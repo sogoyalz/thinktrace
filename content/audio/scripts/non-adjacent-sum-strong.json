@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "group_id": "non-adjacent-sum-strong",
+  "title": "Non-adjacent Sum: strong model interview",
+  "priority": "P2",
+  "sequence": 425,
+  "category": "full-interview",
+  "problem_id": "non-adjacent-sum",
+  "objective": "Model a strong Non-adjacent Sum interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 10 and 13; feedback examples in 12 and 17); the follow-up and hint clips for this problem are in fu-non-adjacent-sum.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "non-adjacent-sum-strong-01",
+      "speaker": "interviewer-b",
+      "text": "A row of lockers holds non-negative amounts. You can open any lockers as long as no two opened ones are next to each other. Return the largest total you can collect.",
+      "note": "problem statement"
+    },
+    {
+      "id": "non-adjacent-sum-strong-02",
+      "speaker": "candidate-b",
+      "text": "Can I open no lockers at all? And can an amount be zero?",
+      "note": "clarification"
+    },
+    {
+      "id": "non-adjacent-sum-strong-03",
+      "speaker": "interviewer-b",
+      "text": "Opening none gives zero, and amounts are zero or more.",
+      "note": "contract"
+    },
+    {
+      "id": "non-adjacent-sum-strong-04",
+      "speaker": "candidate-b",
+      "text": "So for two, seven, nine, three, one, the best is two plus nine plus one, which is twelve. For five, one, one, five, it's ten, from the first and last.",
+      "note": "example"
+    },
+    {
+      "id": "non-adjacent-sum-strong-05",
+      "speaker": "candidate-b",
+      "text": "Trying every valid set of lockers works, but that's exponential.",
+      "note": "brute force"
+    },
+    {
+      "id": "non-adjacent-sum-strong-06",
+      "speaker": "interviewer-b",
+      "text": "Why not just take every other locker?",
+      "note": "alternative probe"
+    },
+    {
+      "id": "non-adjacent-sum-strong-07",
+      "speaker": "candidate-b",
+      "text": "Because skipping two in a row can be better. In five, one, one, five, both alternating patterns give six, but the best is ten.",
+      "note": "why not greedy"
+    },
+    {
+      "id": "non-adjacent-sum-strong-08",
+      "speaker": "candidate-b",
+      "text": "Instead, I decide one locker at a time. The best total for the first i lockers either skips locker i, or opens it and adds its amount to the best total for the first i minus two.",
+      "note": "key idea"
+    },
+    {
+      "id": "non-adjacent-sum-strong-09",
+      "speaker": "interviewer-b",
+      "text": "Why is that enough?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "non-adjacent-sum-strong-10",
+      "speaker": "candidate-b",
+      "text": "Any plan either opens locker i or doesn't. If it does, it can't open locker i minus one, so the rest is a plan for the first i minus two. If it doesn't, the rest is a plan for the first i minus one. Taking the larger covers both.",
+      "note": "recurrence"
+    },
+    {
+      "id": "non-adjacent-sum-strong-11",
+      "speaker": "candidate-b",
+      "text": "So I keep two numbers: the best total up to the previous locker, and the best up to the one before that. Both start at zero. For each amount, the new best is the larger of the previous best, and the earlier best plus the amount.",
+      "note": "implementation"
+    },
+    {
+      "id": "non-adjacent-sum-strong-12",
+      "speaker": "interviewer-b",
+      "text": "Do the first two lockers need special cases?",
+      "note": "detail probe"
+    },
+    {
+      "id": "non-adjacent-sum-strong-13",
+      "speaker": "candidate-b",
+      "text": "Not when both values start at zero. The first locker gives the larger of zero and its amount, and the second gives the larger of that and its own amount.",
+      "note": "base cases"
+    },
+    {
+      "id": "non-adjacent-sum-strong-14",
+      "speaker": "interviewer-b",
+      "text": "What would you test, and what does it cost?",
+      "note": "testing and complexity probe"
+    },
+    {
+      "id": "non-adjacent-sum-strong-15",
+      "speaker": "candidate-b",
+      "text": "An empty row, one locker, two lockers, zeros, and a case where the best plan skips two in a row. It's linear time and constant space, since I only keep two running values.",
+      "note": "tests and complexity"
+    }
+  ]
+}

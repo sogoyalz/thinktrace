@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "stair-ways-recover",
+  "title": "Stair Ways: mistake and recovery",
+  "priority": "P2",
+  "sequence": 624,
+  "category": "recovery-interview",
+  "problem_id": "stair-ways",
+  "compare_with": "stair-ways-strong",
+  "objective": "Show a candidate start with a plausible mistake (setting the number of ways to climb zero steps to zero), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "stair-ways-recover-01",
+      "speaker": "interviewer",
+      "text": "You climb n steps, taking one or two at a time. How many distinct sequences of moves reach exactly the top?",
+      "note": "problem statement"
+    },
+    {
+      "id": "stair-ways-recover-02",
+      "speaker": "candidate",
+      "text": "Every way ends with a one-step or a two-step move, so ways of n is ways of n minus one plus ways of n minus two. For the base cases, ways of zero is zero and ways of one is one.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "stair-ways-recover-03",
+      "speaker": "interviewer",
+      "text": "What does that give for n equals two?",
+      "note": "counterexample"
+    },
+    {
+      "id": "stair-ways-recover-04",
+      "speaker": "candidate",
+      "text": "Ways of one plus ways of zero, so one plus zero, which is one. But there are two ways: one step then one step, or a single two-step. I've lost the move that jumps straight from the bottom to the top.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "stair-ways-recover-05",
+      "speaker": "candidate",
+      "text": "Ways of zero isn't zero. There's exactly one way to climb zero steps: take no moves. The contract says so too.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "stair-ways-recover-06",
+      "speaker": "candidate",
+      "text": "So ways of zero is one. Then ways of two is one plus one, which is two, and ways of three is two plus one, which is three.",
+      "note": "fix and re-trace"
+    },
+    {
+      "id": "stair-ways-recover-07",
+      "speaker": "interviewer",
+      "text": "Why do you add the two counts?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "stair-ways-recover-08",
+      "speaker": "candidate",
+      "text": "Every sequence ends with exactly one kind of move, so the two groups don't overlap, and together they cover every sequence.",
+      "note": "invariant"
+    },
+    {
+      "id": "stair-ways-recover-09",
+      "speaker": "interviewer",
+      "text": "How would you compute it for n near ninety?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "stair-ways-recover-10",
+      "speaker": "candidate",
+      "text": "Plain recursion would be exponential, so I'd keep just the last two values in a loop. That's linear time and constant space. I'd test zero, one and two, which caught this, and a large n.",
+      "note": "tests and complexity"
+    }
+  ]
+}

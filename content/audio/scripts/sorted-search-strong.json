@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "sorted-search-strong",
+  "title": "Sorted Search: strong model interview",
+  "priority": "P2",
+  "sequence": 406,
+  "category": "full-interview",
+  "problem_id": "sorted-search",
+  "objective": "Model a strong Sorted Search interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 10 and 13; feedback examples in 12 and 17); the follow-up and hint clips for this problem are in fu-sorted-search.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "sorted-search-strong-01",
+      "speaker": "interviewer",
+      "text": "Given a list of distinct integers sorted in ascending order, and a target, return the target's index, or minus one if it isn't there. Aim for logarithmic time.",
+      "note": "problem statement"
+    },
+    {
+      "id": "sorted-search-strong-02",
+      "speaker": "candidate",
+      "text": "Can the list be empty? And since the values are distinct, there's only one index I could return?",
+      "note": "clarification"
+    },
+    {
+      "id": "sorted-search-strong-03",
+      "speaker": "interviewer",
+      "text": "It can be empty, and yes, the index is unique.",
+      "note": "contract"
+    },
+    {
+      "id": "sorted-search-strong-04",
+      "speaker": "candidate",
+      "text": "So in one, three, five, seven, searching for five gives two, and searching for four gives minus one.",
+      "note": "example"
+    },
+    {
+      "id": "sorted-search-strong-05",
+      "speaker": "candidate",
+      "text": "A scan checks every element, which is linear. Logarithmic time means discarding half of the remaining range at each step.",
+      "note": "brute force"
+    },
+    {
+      "id": "sorted-search-strong-06",
+      "speaker": "interviewer",
+      "text": "How do you decide which half to discard?",
+      "note": "optimization probe"
+    },
+    {
+      "id": "sorted-search-strong-07",
+      "speaker": "candidate",
+      "text": "I compare the target with the middle value. If the middle is smaller, everything to its left is smaller too, because the list is sorted, so the target can only be on the right. And the other way round.",
+      "note": "key idea"
+    },
+    {
+      "id": "sorted-search-strong-08",
+      "speaker": "interviewer",
+      "text": "What does your range mean, exactly?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "sorted-search-strong-09",
+      "speaker": "candidate",
+      "text": "I use a closed range from low to high. The invariant is: if the target is in the list, its index is between low and high, inclusive.",
+      "note": "invariant"
+    },
+    {
+      "id": "sorted-search-strong-10",
+      "speaker": "candidate",
+      "text": "So I loop while low is at most high. I take the middle and return it on a match. Otherwise low moves to the middle plus one, or high to the middle minus one. If the loop ends, I return minus one.",
+      "note": "implementation"
+    },
+    {
+      "id": "sorted-search-strong-11",
+      "speaker": "interviewer",
+      "text": "Why plus one and minus one, and not just the middle?",
+      "note": "detail probe"
+    },
+    {
+      "id": "sorted-search-strong-12",
+      "speaker": "candidate",
+      "text": "I've already ruled out the middle. If I kept it in the range, a range of two elements could stay the same forever. With plus or minus one, the range shrinks every step.",
+      "note": "boundary updates"
+    },
+    {
+      "id": "sorted-search-strong-13",
+      "speaker": "interviewer",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "sorted-search-strong-14",
+      "speaker": "candidate",
+      "text": "An empty list, a single element that matches and one that doesn't, targets smaller and larger than everything, and targets at either end.",
+      "note": "test cases"
+    },
+    {
+      "id": "sorted-search-strong-15",
+      "speaker": "interviewer",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "sorted-search-strong-16",
+      "speaker": "candidate",
+      "text": "Each step halves the range, so logarithmic time and constant extra space.",
+      "note": "complexity"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "top-k-frequent-recover",
+  "title": "Top K Frequent: mistake and recovery",
+  "priority": "P2",
+  "sequence": 628,
+  "category": "recovery-interview",
+  "problem_id": "top-k-frequent",
+  "compare_with": "top-k-frequent-strong",
+  "objective": "Show a candidate start with a plausible mistake (keeping the largest count at the top of the heap, so the most frequent value is evicted first), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "top-k-frequent-recover-01",
+      "speaker": "interviewer-b",
+      "text": "Given a list of integers and k, return the k values that appear most often, in any order. The answer is guaranteed to be unique.",
+      "note": "problem statement"
+    },
+    {
+      "id": "top-k-frequent-recover-02",
+      "speaker": "candidate-b",
+      "text": "First I count each value. Then I keep a heap of at most k values, with the largest count at the top. When the heap grows past k, I pop the top.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "top-k-frequent-recover-03",
+      "speaker": "interviewer-b",
+      "text": "Say seven appears five times, eight three times, nine once, and k is one. What's left at the end?",
+      "note": "counterexample"
+    },
+    {
+      "id": "top-k-frequent-recover-04",
+      "speaker": "candidate-b",
+      "text": "I push seven, then eight, and the heap is too big, so I pop the top, which is seven. Then nine comes in and eight goes out. I'd return nine, the least frequent value.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "top-k-frequent-recover-05",
+      "speaker": "candidate-b",
+      "text": "When the heap is too big, I should remove the weakest of the values I'm keeping, not the strongest.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "top-k-frequent-recover-06",
+      "speaker": "candidate-b",
+      "text": "So it's a min heap by count. The root is the least frequent value I'm keeping, and that's the one I pop when the heap grows past k.",
+      "note": "fix"
+    },
+    {
+      "id": "top-k-frequent-recover-07",
+      "speaker": "interviewer-b",
+      "text": "Why does that leave exactly the top k?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "top-k-frequent-recover-08",
+      "speaker": "candidate-b",
+      "text": "After each step, the heap holds the k most frequent values seen so far. A new value survives only if it beats the weakest one at the root. And because the answer is unique, a tie at the boundary can't change the result.",
+      "note": "invariant"
+    },
+    {
+      "id": "top-k-frequent-recover-09",
+      "speaker": "interviewer-b",
+      "text": "Cost and tests?",
+      "note": "testing probe"
+    },
+    {
+      "id": "top-k-frequent-recover-10",
+      "speaker": "candidate-b",
+      "text": "Counting is linear, and each distinct value costs log k in the heap. I'd test k equals one, which caught this, k equal to the number of distinct values, a single distinct value, and negative numbers.",
+      "note": "tests and complexity"
+    }
+  ]
+}

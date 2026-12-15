@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "anagram-groups-strong",
+  "title": "Anagram Groups: strong model interview",
+  "priority": "P2",
+  "sequence": 404,
+  "category": "full-interview",
+  "problem_id": "anagram-groups",
+  "objective": "Model a strong Anagram Groups interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 10 and 13; feedback examples in 12 and 17); the follow-up and hint clips for this problem are in fu-anagram-groups.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "anagram-groups-strong-01",
+      "speaker": "interviewer-b",
+      "text": "Given a list of lowercase words, group together the words that are rearrangements of each other. Return the groups in any order. Talk me through your approach.",
+      "note": "problem statement"
+    },
+    {
+      "id": "anagram-groups-strong-02",
+      "speaker": "candidate-b",
+      "text": "Should repeated words stay as separate entries? And how should I treat the empty string?",
+      "note": "clarification"
+    },
+    {
+      "id": "anagram-groups-strong-03",
+      "speaker": "interviewer-b",
+      "text": "Repeated words stay. The empty string forms its own group, and order inside a group doesn't matter.",
+      "note": "contract"
+    },
+    {
+      "id": "anagram-groups-strong-04",
+      "speaker": "candidate-b",
+      "text": "So for eat, tea, tan, ate, nat, bat, the groups are eat, tea and ate, then tan and nat, then bat on its own.",
+      "note": "example"
+    },
+    {
+      "id": "anagram-groups-strong-05",
+      "speaker": "candidate-b",
+      "text": "A simple approach compares each word with one member of every existing group. With n words of length up to k, that's about n squared times k.",
+      "note": "brute force"
+    },
+    {
+      "id": "anagram-groups-strong-06",
+      "speaker": "interviewer-b",
+      "text": "Can you avoid comparing against every group?",
+      "note": "optimization probe"
+    },
+    {
+      "id": "anagram-groups-strong-07",
+      "speaker": "candidate-b",
+      "text": "Yes, if each word can produce a key that's the same for all its anagrams. Sorting the letters does that: eat, tea and ate all become a e t. Then a dictionary from key to list groups everything in one pass.",
+      "note": "key idea"
+    },
+    {
+      "id": "anagram-groups-strong-08",
+      "speaker": "interviewer-b",
+      "text": "Why is the sorted word a safe key?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "anagram-groups-strong-09",
+      "speaker": "candidate-b",
+      "text": "Two words are anagrams exactly when they have the same letters with the same counts, and that's exactly when their sorted forms are equal. So each word joins its anagrams' group and no other.",
+      "note": "invariant"
+    },
+    {
+      "id": "anagram-groups-strong-10",
+      "speaker": "candidate-b",
+      "text": "In code, for each word I compute the sorted key and append the word to that key's list. At the end I return the dictionary's lists.",
+      "note": "implementation"
+    },
+    {
+      "id": "anagram-groups-strong-11",
+      "speaker": "interviewer-b",
+      "text": "Why not use the set of letters as the key?",
+      "note": "detail probe"
+    },
+    {
+      "id": "anagram-groups-strong-12",
+      "speaker": "candidate-b",
+      "text": "A set drops the counts. a a b and a b b have the same set of letters, but they aren't anagrams. The key has to keep repeated letters.",
+      "note": "key keeps counts"
+    },
+    {
+      "id": "anagram-groups-strong-13",
+      "speaker": "interviewer-b",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "anagram-groups-strong-14",
+      "speaker": "candidate-b",
+      "text": "An empty list, a single empty string, repeated identical words, all words in one group, and no two words related.",
+      "note": "test cases"
+    },
+    {
+      "id": "anagram-groups-strong-15",
+      "speaker": "interviewer-b",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "anagram-groups-strong-16",
+      "speaker": "candidate-b",
+      "text": "Sorting each word costs k log k, so n times k log k in total, with linear space for the groups. With only twenty-six letters, a tuple of letter counts could be the key instead, which brings it down to n times k.",
+      "note": "complexity and trade-off"
+    }
+  ]
+}

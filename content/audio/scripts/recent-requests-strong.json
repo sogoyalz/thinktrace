@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "recent-requests-strong",
+  "title": "Recent Requests: strong model interview",
+  "priority": "P2",
+  "sequence": 413,
+  "category": "full-interview",
+  "problem_id": "recent-requests",
+  "objective": "Model a strong Recent Requests interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 10 and 13; feedback examples in 12 and 17); the follow-up and hint clips for this problem are in fu-recent-requests.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "recent-requests-strong-01",
+      "speaker": "interviewer",
+      "text": "Requests arrive at the given times, which never decrease. For each request at time t, report how many requests, including itself, arrived in the inclusive range from t minus window to t.",
+      "note": "problem statement"
+    },
+    {
+      "id": "recent-requests-strong-02",
+      "speaker": "candidate",
+      "text": "Inclusive on both ends, so a request exactly window ago still counts? And do requests at the same time all count?",
+      "note": "clarification"
+    },
+    {
+      "id": "recent-requests-strong-03",
+      "speaker": "interviewer",
+      "text": "Yes to both. The window can also be zero.",
+      "note": "contract"
+    },
+    {
+      "id": "recent-requests-strong-04",
+      "speaker": "candidate",
+      "text": "With a window of ten and times one, five, eleven and twelve, the answers are one, two, three and three. At twelve, the range starts at two, so the request at one drops out.",
+      "note": "example"
+    },
+    {
+      "id": "recent-requests-strong-05",
+      "speaker": "candidate",
+      "text": "For each request I could count backwards over the earlier ones. That's quadratic in the worst case.",
+      "note": "brute force"
+    },
+    {
+      "id": "recent-requests-strong-06",
+      "speaker": "interviewer",
+      "text": "What repeated work does that do?",
+      "note": "optimization probe"
+    },
+    {
+      "id": "recent-requests-strong-07",
+      "speaker": "candidate",
+      "text": "It looks at old requests again and again. But since times never decrease, once a request is too old for one time, it's too old for every later one, so I can drop it for good.",
+      "note": "key idea"
+    },
+    {
+      "id": "recent-requests-strong-08",
+      "speaker": "candidate",
+      "text": "That suggests a queue. For each time, I append it, then pop from the front while the front is earlier than t minus window. The queue's length is the answer.",
+      "note": "implementation"
+    },
+    {
+      "id": "recent-requests-strong-09",
+      "speaker": "interviewer",
+      "text": "Why is checking only the front enough?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "recent-requests-strong-10",
+      "speaker": "candidate",
+      "text": "The queue is in arrival order, so the oldest request is at the front. If the front is in range, everything behind it is too, so I can stop there.",
+      "note": "invariant"
+    },
+    {
+      "id": "recent-requests-strong-11",
+      "speaker": "interviewer",
+      "text": "Strictly earlier, or at most?",
+      "note": "detail probe"
+    },
+    {
+      "id": "recent-requests-strong-12",
+      "speaker": "candidate",
+      "text": "Strictly earlier. A request at exactly t minus window is inside the inclusive range, so popping it would undercount.",
+      "note": "boundary"
+    },
+    {
+      "id": "recent-requests-strong-13",
+      "speaker": "interviewer",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "recent-requests-strong-14",
+      "speaker": "candidate",
+      "text": "No requests, a window of zero, many requests at the same time, a request exactly window old, and large gaps that empty the queue.",
+      "note": "test cases"
+    },
+    {
+      "id": "recent-requests-strong-15",
+      "speaker": "interviewer",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "recent-requests-strong-16",
+      "speaker": "candidate",
+      "text": "Each time enters and leaves the queue at most once, so the total is linear. The space is the most requests active at once.",
+      "note": "complexity"
+    }
+  ]
+}

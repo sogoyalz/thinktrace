@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "min-stack-recover",
+  "title": "Min-Tracking Stack: mistake and recovery",
+  "priority": "P2",
+  "sequence": 612,
+  "category": "recovery-interview",
+  "problem_id": "min-stack",
+  "compare_with": "min-stack-strong",
+  "objective": "Show a candidate start with a plausible mistake (keeping one global minimum, which is wrong once the minimum is popped), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "min-stack-recover-01",
+      "speaker": "interviewer-b",
+      "text": "Design a stack with push, pop, top and get min, each in constant time. Pop, top and get min are never called on an empty stack.",
+      "note": "problem statement"
+    },
+    {
+      "id": "min-stack-recover-02",
+      "speaker": "candidate-b",
+      "text": "I'll keep a normal stack and one variable for the minimum. On push, if the new value is smaller, I update the variable. Get min returns it.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "min-stack-recover-03",
+      "speaker": "interviewer-b",
+      "text": "Push five, then two, then pop. What does get min return?",
+      "note": "counterexample"
+    },
+    {
+      "id": "min-stack-recover-04",
+      "speaker": "candidate-b",
+      "text": "After pushing two, the minimum is two. Popping removes two, but my variable still says two. Only five is left, so get min should be five.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "min-stack-recover-05",
+      "speaker": "candidate-b",
+      "text": "One variable remembers the smallest value ever pushed, not the smallest value still on the stack. Once the minimum is popped, I've lost the one before it.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "min-stack-recover-06",
+      "speaker": "candidate-b",
+      "text": "So each entry stores its value together with the minimum at or below it. On push, the new minimum is the smaller of the value and the minimum stored in the current top.",
+      "note": "fix"
+    },
+    {
+      "id": "min-stack-recover-07",
+      "speaker": "interviewer-b",
+      "text": "How does pop work now?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "min-stack-recover-08",
+      "speaker": "candidate-b",
+      "text": "Pop just removes the top entry. The new top already stores the minimum of everything below it, so get min reads it straight away.",
+      "note": "invariant"
+    },
+    {
+      "id": "min-stack-recover-09",
+      "speaker": "interviewer-b",
+      "text": "What about repeated minimums?",
+      "note": "edge probe"
+    },
+    {
+      "id": "min-stack-recover-10",
+      "speaker": "candidate-b",
+      "text": "Push two, two again, then pop once. The remaining two still stores a minimum of two, which is right. I'd test that, popping the current minimum, and descending pushes. Every operation is constant time, with linear space.",
+      "note": "tests and complexity"
+    }
+  ]
+}

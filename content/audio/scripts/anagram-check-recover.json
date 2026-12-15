@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "anagram-check-recover",
+  "title": "Anagram Check: mistake and recovery",
+  "priority": "P2",
+  "sequence": 603,
+  "category": "recovery-interview",
+  "problem_id": "anagram-check",
+  "compare_with": "anagram-check-strong",
+  "objective": "Show a candidate start with a plausible mistake (comparing only the sets of letters, which ignores how often each letter appears), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "anagram-check-recover-01",
+      "speaker": "interviewer-b",
+      "text": "Given two lowercase strings, return true if one is a rearrangement of the other, using every character exactly as often as it appears.",
+      "note": "problem statement"
+    },
+    {
+      "id": "anagram-check-recover-02",
+      "speaker": "candidate-b",
+      "text": "I'll turn each string into a set of letters and compare the sets. If they match, the strings use the same letters, so they're anagrams.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "anagram-check-recover-03",
+      "speaker": "interviewer-b",
+      "text": "What do you return for a a b and a b b?",
+      "note": "counterexample"
+    },
+    {
+      "id": "anagram-check-recover-04",
+      "speaker": "candidate-b",
+      "text": "Both sets are a and b, so I'd return true. But the first has two a's and the second has two b's. They aren't rearrangements of each other, so my answer is wrong.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "anagram-check-recover-05",
+      "speaker": "candidate-b",
+      "text": "A set throws away how many times each letter appears, and the definition depends on exactly those counts.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "anagram-check-recover-06",
+      "speaker": "candidate-b",
+      "text": "So I'll count instead. If the lengths differ, I return false. Otherwise I keep twenty-six counters, add one for each letter of the first string, and subtract one for each letter of the second.",
+      "note": "fix"
+    },
+    {
+      "id": "anagram-check-recover-07",
+      "speaker": "interviewer-b",
+      "text": "And when do you return true?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "anagram-check-recover-08",
+      "speaker": "candidate-b",
+      "text": "When every counter ends at zero. Each counter holds the difference between the two strings for one letter, so all zeros means every letter appears equally often.",
+      "note": "invariant"
+    },
+    {
+      "id": "anagram-check-recover-09",
+      "speaker": "interviewer-b",
+      "text": "Anything you'd check before you finish?",
+      "note": "testing probe"
+    },
+    {
+      "id": "anagram-check-recover-10",
+      "speaker": "candidate-b",
+      "text": "I'd keep a a b against a b b as a test, since it caught me, plus two empty strings and different lengths. It's linear time, and the space is constant because the alphabet is fixed.",
+      "note": "tests and complexity"
+    }
+  ]
+}

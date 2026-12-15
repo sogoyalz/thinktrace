@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "merge-sorted-lists-recover",
+  "title": "Merge Sorted Lists: mistake and recovery",
+  "priority": "P2",
+  "sequence": 616,
+  "category": "recovery-interview",
+  "problem_id": "merge-sorted-lists",
+  "compare_with": "merge-sorted-lists-strong",
+  "objective": "Show a candidate start with a plausible mistake (stopping when one list runs out and forgetting to attach the rest of the other), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "merge-sorted-lists-recover-01",
+      "speaker": "interviewer",
+      "text": "Two sorted linked lists. Merge them into one sorted list by relinking the existing nodes.",
+      "note": "problem statement"
+    },
+    {
+      "id": "merge-sorted-lists-recover-02",
+      "speaker": "candidate",
+      "text": "I'll use a dummy head and a tail pointer. While both lists have nodes, I attach the smaller front node and move on. Then I return the node after the dummy.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "merge-sorted-lists-recover-03",
+      "speaker": "interviewer",
+      "text": "Merge one, two, three with a list holding just four.",
+      "note": "counterexample"
+    },
+    {
+      "id": "merge-sorted-lists-recover-04",
+      "speaker": "candidate",
+      "text": "One, two and three are each smaller than four, so I attach them. Now the first list is empty and the loop stops. I return one, two, three, and four is missing.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "merge-sorted-lists-recover-05",
+      "speaker": "candidate",
+      "text": "The loop stops as soon as either list runs out, but the other one can still have nodes.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "merge-sorted-lists-recover-06",
+      "speaker": "candidate",
+      "text": "After the loop, I attach whichever list is left, all at once. Its nodes are already sorted, and each is at least as large as the tail, so there's nothing left to compare.",
+      "note": "fix"
+    },
+    {
+      "id": "merge-sorted-lists-recover-07",
+      "speaker": "interviewer",
+      "text": "Why at least as large as the tail?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "merge-sorted-lists-recover-08",
+      "speaker": "candidate",
+      "text": "I always attach the smaller front node. So every node still waiting is at least as large as everything already merged, and the merged part stays sorted.",
+      "note": "invariant"
+    },
+    {
+      "id": "merge-sorted-lists-recover-09",
+      "speaker": "interviewer",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "merge-sorted-lists-recover-10",
+      "speaker": "candidate",
+      "text": "One list running out first, which caught this, both empty, one empty, and equal values across the lists. It's linear in the total length, with constant extra space, because I only relink nodes.",
+      "note": "tests and complexity"
+    }
+  ]
+}

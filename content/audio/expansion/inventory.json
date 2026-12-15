@@ -17,16 +17,17 @@
     "conditions": [
       "prepaid credits only: no overage, purchases, renewal or plan changes",
       "new voices (interviewer-b, candidate-b, instructor) approved by the owner in chat on 2026-12-14 after the voice-sample listening check",
-      "scripts are validated and marked approved before generation; one take per clip; retakes only for a real defect"
+      "scripts are validated and marked approved before generation; one take per clip; retakes only for a real defect",
+      "2026-12-15, owner in chat: extend to 90 interview variants (5 strong and 17 recovery interviews added); recovery ceiling raised to 22,500 and the unused headroom of written categories lowered, so ceilings plus reserve stay within the approved cap"
     ]
   },
   "ceilings": {
-    "full-interview": 22100,
-    "weak-variant": 16700,
-    "recovery-interview": 7200,
-    "comparison": 4800,
-    "interviewer-bank": 14100,
-    "course": 11600,
+    "full-interview": 19500,
+    "weak-variant": 9500,
+    "recovery-interview": 22500,
+    "comparison": 3600,
+    "interviewer-bank": 10000,
+    "course": 7500,
     "algohear": 9750,
     "exercise": 6600,
     "debugging": 6200,
@@ -231,7 +232,7 @@
         "instructor"
       ],
       "target_clips": 8,
-      "target_chars": 1200,
+      "target_chars": 1166,
       "purpose": "owner listening check of Eric, River and Alice on technical terms before broad use",
       "module": "quality gate (not shipped to learners)"
     },
@@ -245,7 +246,7 @@
         "interviewer"
       ],
       "target_clips": 14,
-      "target_chars": 1190,
+      "target_chars": 994,
       "purpose": "greetings, problem presentation, how to think aloud, time expectations",
       "module": "offline adaptive interviewer"
     },
@@ -259,7 +260,7 @@
         "interviewer"
       ],
       "target_clips": 14,
-      "target_chars": 1190,
+      "target_chars": 829,
       "purpose": "restatement, constraints, assumptions, input and output types, ambiguity",
       "module": "offline adaptive interviewer"
     },
@@ -273,7 +274,7 @@
         "interviewer"
       ],
       "target_clips": 14,
-      "target_chars": 1190,
+      "target_chars": 757,
       "purpose": "simple solution first, why this algorithm, alternatives, justification",
       "module": "offline adaptive interviewer"
     },
@@ -287,7 +288,7 @@
         "interviewer"
       ],
       "target_clips": 14,
-      "target_chars": 1190,
+      "target_chars": 711,
       "purpose": "can it be faster, wasted work, structure alternatives, memory trade-offs, worst case",
       "module": "offline adaptive interviewer"
     },
@@ -301,7 +302,7 @@
         "interviewer"
       ],
       "target_clips": 14,
-      "target_chars": 1190,
+      "target_chars": 698,
       "purpose": "decisions, state, loop conditions, recursion, updates",
       "module": "offline adaptive interviewer"
     },
@@ -315,7 +316,7 @@
         "interviewer"
       ],
       "target_clips": 14,
-      "target_chars": 1190,
+      "target_chars": 648,
       "purpose": "ordinary cases, empty input, duplicates, boundaries, verifying correctness",
       "module": "offline adaptive interviewer"
     },
@@ -329,7 +330,7 @@
         "interviewer"
       ],
       "target_clips": 14,
-      "target_chars": 1190,
+      "target_chars": 790,
       "purpose": "reconsider, graded generic hints, thinking time, acknowledging a correction",
       "module": "offline adaptive interviewer"
     },
@@ -343,7 +344,7 @@
         "interviewer"
       ],
       "target_clips": 14,
-      "target_chars": 1190,
+      "target_chars": 747,
       "purpose": "final complexity, summary, improvements, trade-offs, closing",
       "module": "offline adaptive interviewer"
     },
@@ -357,7 +358,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 417,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -373,7 +374,7 @@
         "instructor"
       ],
       "target_clips": 6,
-      "target_chars": 1098,
+      "target_chars": 647,
       "purpose": "variant B; strong side reuses the P0 good interview; instructor commentary",
       "module": "interview library / compare"
     },
@@ -387,7 +388,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 427,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -403,7 +404,7 @@
         "instructor"
       ],
       "target_clips": 6,
-      "target_chars": 1098,
+      "target_chars": 550,
       "purpose": "variant B; strong side reuses the P0 good interview; instructor commentary",
       "module": "interview library / compare"
     },
@@ -417,7 +418,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 367,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -433,7 +434,7 @@
         "instructor"
       ],
       "target_clips": 6,
-      "target_chars": 1098,
+      "target_chars": 578,
       "purpose": "variant B; strong side reuses the P0 good interview; instructor commentary",
       "module": "interview library / compare"
     },
@@ -447,7 +448,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 330,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -463,7 +464,7 @@
         "instructor"
       ],
       "target_clips": 6,
-      "target_chars": 1098,
+      "target_chars": 507,
       "purpose": "variant B; strong side reuses the P0 good interview; instructor commentary",
       "module": "interview library / compare"
     },
@@ -477,7 +478,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 412,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -493,7 +494,7 @@
         "instructor"
       ],
       "target_clips": 6,
-      "target_chars": 1098,
+      "target_chars": 472,
       "purpose": "variant B; strong side reuses the P0 good interview; instructor commentary",
       "module": "interview library / compare"
     },
@@ -508,7 +509,7 @@
         "interviewer"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1651,
       "purpose": "variant A anchor: clarify, brute force, optimize (sets), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -523,7 +524,7 @@
         "interviewer-b"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1549,
       "purpose": "variant A anchor: clarify, brute force, optimize (frequency counting), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -538,7 +539,7 @@
         "interviewer"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1505,
       "purpose": "variant A anchor: clarify, brute force, optimize (prefix and suffix products), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -553,7 +554,7 @@
         "interviewer-b"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1618,
       "purpose": "variant A anchor: clarify, brute force, optimize (modified binary search), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -568,7 +569,7 @@
         "interviewer"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1478,
       "purpose": "variant A anchor: clarify, brute force, optimize (sliding window), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -583,7 +584,7 @@
         "interviewer-b"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1418,
       "purpose": "variant A anchor: clarify, brute force, optimize (stack design), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -597,8 +598,8 @@
         "candidate",
         "interviewer"
       ],
-      "target_clips": 16,
-      "target_chars": 2208,
+      "target_clips": 15,
+      "target_chars": 1434,
       "purpose": "variant A anchor: clarify, brute force, optimize (pointer updates), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -613,7 +614,7 @@
         "interviewer-b"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1461,
       "purpose": "variant A anchor: clarify, brute force, optimize (fast and slow pointers), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -628,7 +629,7 @@
         "interviewer"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1405,
       "purpose": "variant A anchor: clarify, brute force, optimize (linked list merging), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -643,7 +644,7 @@
         "interviewer-b"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1386,
       "purpose": "variant A anchor: clarify, brute force, optimize (tree recursion), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -658,7 +659,7 @@
         "interviewer"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1509,
       "purpose": "variant A anchor: clarify, brute force, optimize (tree invariants), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -673,7 +674,7 @@
         "interviewer-b"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1346,
       "purpose": "variant A anchor: clarify, brute force, optimize (breadth-first search), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -688,7 +689,7 @@
         "interviewer"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1430,
       "purpose": "variant A anchor: clarify, brute force, optimize (graph traversal), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -703,7 +704,7 @@
         "interviewer-b"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1487,
       "purpose": "variant A anchor: clarify, brute force, optimize (topological sort), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -718,7 +719,7 @@
         "interviewer"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1403,
       "purpose": "variant A anchor: clarify, brute force, optimize (dynamic programming), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -732,8 +733,8 @@
         "candidate-b",
         "interviewer-b"
       ],
-      "target_clips": 16,
-      "target_chars": 2208,
+      "target_clips": 14,
+      "target_chars": 1367,
       "purpose": "variant A anchor: clarify, brute force, optimize (unbounded knapsack DP), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -748,7 +749,7 @@
         "interviewer"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1382,
       "purpose": "variant A anchor: clarify, brute force, optimize (sorting), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -762,8 +763,8 @@
         "candidate-b",
         "interviewer-b"
       ],
-      "target_clips": 16,
-      "target_chars": 2208,
+      "target_clips": 15,
+      "target_chars": 1364,
       "purpose": "variant A anchor: clarify, brute force, optimize (heaps), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -778,7 +779,7 @@
         "interviewer"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1405,
       "purpose": "variant A anchor: clarify, brute force, optimize (backtracking), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -793,7 +794,7 @@
         "interviewer-b"
       ],
       "target_clips": 16,
-      "target_chars": 2208,
+      "target_chars": 1549,
       "purpose": "variant A anchor: clarify, brute force, optimize (data structure design), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -807,7 +808,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 474,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -821,7 +822,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 465,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -835,7 +836,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 405,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -849,7 +850,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 527,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -863,7 +864,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 429,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -877,7 +878,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 400,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -891,7 +892,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 456,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -905,7 +906,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 453,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -919,7 +920,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 479,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -933,7 +934,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 443,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -947,7 +948,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 451,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -961,7 +962,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 476,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -975,7 +976,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 415,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -989,7 +990,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 424,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -1003,7 +1004,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 467,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -1017,7 +1018,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 336,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -1031,7 +1032,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 493,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -1045,7 +1046,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 377,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -1059,7 +1060,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 415,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -1073,7 +1074,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 366,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -1087,7 +1088,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 520,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -1101,7 +1102,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 392,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -1115,7 +1116,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 379,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -1129,7 +1130,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 395,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -1143,7 +1144,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 618,
+      "target_chars": 489,
       "purpose": "4 problem-specific follow-ups + 2 graded hints",
       "module": "offline adaptive interviewer"
     },
@@ -1159,7 +1160,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 665,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1175,7 +1176,7 @@
         "interviewer-b"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 612,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1191,7 +1192,7 @@
         "interviewer-b"
       ],
       "target_clips": 8,
-      "target_chars": 1560,
+      "target_chars": 678,
       "purpose": "variant B with its own short strong excerpt (no anchor interview)",
       "module": "interview library / compare"
     },
@@ -1207,7 +1208,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 607,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1223,7 +1224,7 @@
         "interviewer"
       ],
       "target_clips": 8,
-      "target_chars": 1560,
+      "target_chars": 721,
       "purpose": "variant B with its own short strong excerpt (no anchor interview)",
       "module": "interview library / compare"
     },
@@ -1239,7 +1240,7 @@
         "interviewer-b"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 614,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1255,7 +1256,7 @@
         "interviewer-b"
       ],
       "target_clips": 8,
-      "target_chars": 1560,
+      "target_chars": 713,
       "purpose": "variant B with its own short strong excerpt (no anchor interview)",
       "module": "interview library / compare"
     },
@@ -1271,7 +1272,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 540,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1287,7 +1288,7 @@
         "interviewer-b"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 593,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1303,7 +1304,7 @@
         "interviewer"
       ],
       "target_clips": 8,
-      "target_chars": 1560,
+      "target_chars": 675,
       "purpose": "variant B with its own short strong excerpt (no anchor interview)",
       "module": "interview library / compare"
     },
@@ -1319,7 +1320,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 591,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1335,7 +1336,7 @@
         "interviewer-b"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 517,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1351,7 +1352,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 595,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1367,7 +1368,7 @@
         "interviewer-b"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 538,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1383,7 +1384,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 527,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1399,7 +1400,7 @@
         "interviewer-b"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 539,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1415,7 +1416,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 573,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1431,7 +1432,7 @@
         "interviewer-b"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 533,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1447,7 +1448,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 490,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1463,7 +1464,7 @@
         "interviewer-b"
       ],
       "target_clips": 8,
-      "target_chars": 1560,
+      "target_chars": 719,
       "purpose": "variant B with its own short strong excerpt (no anchor interview)",
       "module": "interview library / compare"
     },
@@ -1479,7 +1480,7 @@
         "interviewer-b"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 509,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1495,7 +1496,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 544,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1511,7 +1512,7 @@
         "interviewer-b"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 466,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1527,7 +1528,7 @@
         "interviewer"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 525,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1543,7 +1544,7 @@
         "interviewer-b"
       ],
       "target_clips": 6,
-      "target_chars": 1002,
+      "target_chars": 521,
       "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
       "module": "interview library / compare"
     },
@@ -1558,7 +1559,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 401,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1573,7 +1574,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 356,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1588,7 +1589,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 349,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1603,7 +1604,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 399,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1618,7 +1619,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 371,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1633,7 +1634,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 380,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1648,7 +1649,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 383,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1663,7 +1664,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 443,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1678,7 +1679,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 356,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1693,7 +1694,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 446,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1708,7 +1709,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 337,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1723,7 +1724,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 350,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1738,7 +1739,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 467,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1753,7 +1754,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 361,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1768,7 +1769,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 389,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1783,7 +1784,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 600,
+      "target_chars": 422,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -1799,7 +1800,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 1089,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -1815,7 +1816,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 1006,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -1831,7 +1832,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 851,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -1847,7 +1848,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 840,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -1863,7 +1864,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 789,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -1879,7 +1880,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 803,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -1895,7 +1896,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 778,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -1911,7 +1912,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 796,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -1927,7 +1928,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 855,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -1943,7 +1944,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 743,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -1959,7 +1960,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 722,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -1975,7 +1976,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 759,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -1991,7 +1992,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 795,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -2007,7 +2008,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 792,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -2023,7 +2024,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 794,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -2039,7 +2040,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 1450,
+      "target_chars": 805,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -2053,7 +2054,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 490,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2067,7 +2068,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 523,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2081,7 +2082,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 544,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2095,7 +2096,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 517,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2109,7 +2110,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 517,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2123,7 +2124,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 490,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2137,7 +2138,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 527,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2151,7 +2152,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 481,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2165,7 +2166,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 447,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2179,7 +2180,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 477,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2193,7 +2194,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 512,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2207,7 +2208,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 466,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2221,7 +2222,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 513,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2235,7 +2236,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 470,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2249,7 +2250,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 650,
+      "target_chars": 451,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2371,6 +2372,336 @@
       "target_clips": 10,
       "target_chars": 1800,
       "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "duplicate-check-recover",
+      "title": "Duplicate Check: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "duplicate-check",
+      "roles": [
+        "candidate",
+        "interviewer"
+      ],
+      "target_clips": 10,
+      "target_chars": 1144,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "anagram-check-recover",
+      "title": "Anagram Check: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "anagram-check",
+      "roles": [
+        "candidate-b",
+        "interviewer-b"
+      ],
+      "target_clips": 10,
+      "target_chars": 1174,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "anagram-groups-recover",
+      "title": "Anagram Groups: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "anagram-groups",
+      "roles": [
+        "candidate-b",
+        "interviewer-b"
+      ],
+      "target_clips": 10,
+      "target_chars": 1206,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "product-of-others-recover",
+      "title": "Product of Others: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "product-of-others",
+      "roles": [
+        "candidate",
+        "interviewer"
+      ],
+      "target_clips": 10,
+      "target_chars": 1222,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "sorted-search-recover",
+      "title": "Sorted Search: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "sorted-search",
+      "roles": [
+        "candidate",
+        "interviewer"
+      ],
+      "target_clips": 10,
+      "target_chars": 1201,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "sorted-pair-sum-recover",
+      "title": "Sorted Pair Sum: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "sorted-pair-sum",
+      "roles": [
+        "candidate-b",
+        "interviewer-b"
+      ],
+      "target_clips": 10,
+      "target_chars": 1310,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "min-stack-recover",
+      "title": "Min-Tracking Stack: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "min-stack",
+      "roles": [
+        "candidate-b",
+        "interviewer-b"
+      ],
+      "target_clips": 10,
+      "target_chars": 1181,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "recent-requests-recover",
+      "title": "Recent Requests: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "recent-requests",
+      "roles": [
+        "candidate",
+        "interviewer"
+      ],
+      "target_clips": 10,
+      "target_chars": 1216,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "cycle-check-recover",
+      "title": "Cycle Check: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "cycle-check",
+      "roles": [
+        "candidate-b",
+        "interviewer-b"
+      ],
+      "target_clips": 10,
+      "target_chars": 1154,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "merge-sorted-lists-recover",
+      "title": "Merge Sorted Lists: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "merge-sorted-lists",
+      "roles": [
+        "candidate",
+        "interviewer"
+      ],
+      "target_clips": 10,
+      "target_chars": 1111,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "tree-depth-recover",
+      "title": "Tree Depth: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "tree-depth",
+      "roles": [
+        "candidate-b",
+        "interviewer-b"
+      ],
+      "target_clips": 10,
+      "target_chars": 1121,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "level-order-recover",
+      "title": "Level Order: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "level-order",
+      "roles": [
+        "candidate-b",
+        "interviewer-b"
+      ],
+      "target_clips": 10,
+      "target_chars": 1153,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "stair-ways-recover",
+      "title": "Stair Ways: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "stair-ways",
+      "roles": [
+        "candidate",
+        "interviewer"
+      ],
+      "target_clips": 10,
+      "target_chars": 1134,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "non-adjacent-sum-recover",
+      "title": "Non-adjacent Sum: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "non-adjacent-sum",
+      "roles": [
+        "candidate-b",
+        "interviewer-b"
+      ],
+      "target_clips": 10,
+      "target_chars": 1268,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "merge-intervals-recover",
+      "title": "Merge Intervals: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "merge-intervals",
+      "roles": [
+        "candidate",
+        "interviewer"
+      ],
+      "target_clips": 10,
+      "target_chars": 1198,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "top-k-frequent-recover",
+      "title": "Top K Frequent: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "top-k-frequent",
+      "roles": [
+        "candidate-b",
+        "interviewer-b"
+      ],
+      "target_clips": 10,
+      "target_chars": 1235,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "all-subsets-recover",
+      "title": "All Subsets: mistake and recovery",
+      "category": "recovery-interview",
+      "priority": "P2",
+      "problem_id": "all-subsets",
+      "roles": [
+        "candidate",
+        "interviewer"
+      ],
+      "target_clips": 10,
+      "target_chars": 1267,
+      "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "anagram-groups-strong",
+      "title": "Anagram Groups: complete interview",
+      "category": "full-interview",
+      "priority": "P2",
+      "problem_id": "anagram-groups",
+      "roles": [
+        "candidate-b",
+        "interviewer-b"
+      ],
+      "target_clips": 16,
+      "target_chars": 1732,
+      "purpose": "variant A anchor for a problem that had none (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "sorted-search-strong",
+      "title": "Sorted Search: complete interview",
+      "category": "full-interview",
+      "priority": "P2",
+      "problem_id": "sorted-search",
+      "roles": [
+        "candidate",
+        "interviewer"
+      ],
+      "target_clips": 16,
+      "target_chars": 1588,
+      "purpose": "variant A anchor for a problem that had none (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "sorted-pair-sum-strong",
+      "title": "Sorted Pair Sum: complete interview",
+      "category": "full-interview",
+      "priority": "P2",
+      "problem_id": "sorted-pair-sum",
+      "roles": [
+        "candidate-b",
+        "interviewer-b"
+      ],
+      "target_clips": 16,
+      "target_chars": 1723,
+      "purpose": "variant A anchor for a problem that had none (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "recent-requests-strong",
+      "title": "Recent Requests: complete interview",
+      "category": "full-interview",
+      "priority": "P2",
+      "problem_id": "recent-requests",
+      "roles": [
+        "candidate",
+        "interviewer"
+      ],
+      "target_clips": 16,
+      "target_chars": 1585,
+      "purpose": "variant A anchor for a problem that had none (added 2026-12-15 to reach 90 interviews)",
+      "module": "interview library / replay"
+    },
+    {
+      "group_id": "non-adjacent-sum-strong",
+      "title": "Non-adjacent Sum: complete interview",
+      "category": "full-interview",
+      "priority": "P2",
+      "problem_id": "non-adjacent-sum",
+      "roles": [
+        "candidate-b",
+        "interviewer-b"
+      ],
+      "target_clips": 15,
+      "target_chars": 1717,
+      "purpose": "variant A anchor for a problem that had none (added 2026-12-15 to reach 90 interviews)",
       "module": "interview library / replay"
     },
     {

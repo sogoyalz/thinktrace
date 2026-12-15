@@ -44,7 +44,7 @@ Snapshot: 2026-12-15 (UTC). The directive's target is 300 unique questions. Thes
 - Each question is tied to the 30-problem curriculum or a named concept, so the course, AlgoHear and the interviewer can link to it.
 - Notation is written for speech ("Big O of n squared", not the symbols); `validate --scripts-only` enforces this.
 - Complexity answers must match the approach list of the relevant pack.
-- Write scripts before generating, keeping P2 order: recoveries first (see `INTERVIEW_LIBRARY_PLAN.md`), then exercises and debugging, then coaching.
+- Write scripts before generating, keeping P2 order: the remaining 8 recoveries first (see `INTERVIEW_LIBRARY_PLAN.md`), then exercises and debugging, then coaching.
 
 ## 4. Open questions for the owner
 

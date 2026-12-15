@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "duplicate-check-recover",
+  "title": "Duplicate Check: mistake and recovery",
+  "priority": "P2",
+  "sequence": 602,
+  "category": "recovery-interview",
+  "problem_id": "duplicate-check",
+  "compare_with": "duplicate-check-strong",
+  "objective": "Show a candidate start with a plausible mistake (adding each value to the set before checking for it), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "duplicate-check-recover-01",
+      "speaker": "interviewer",
+      "text": "Given a list of integers, return true if any value appears at least twice, and false otherwise. The list can be empty, and you shouldn't modify it.",
+      "note": "problem statement"
+    },
+    {
+      "id": "duplicate-check-recover-02",
+      "speaker": "candidate",
+      "text": "I'll keep a set of values. For each number, I add it to the set, then check whether it's in the set. If it is, I return true.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "duplicate-check-recover-03",
+      "speaker": "interviewer",
+      "text": "Try it on one, two, three.",
+      "note": "counterexample"
+    },
+    {
+      "id": "duplicate-check-recover-04",
+      "speaker": "candidate",
+      "text": "I add one, then check for one. It's there, so I return true. But one, two, three has no duplicates, so that's wrong.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "duplicate-check-recover-05",
+      "speaker": "candidate",
+      "text": "The problem is the order. Once I've added the value, the check always finds the value itself. The set should only hold values from earlier positions.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "duplicate-check-recover-06",
+      "speaker": "candidate",
+      "text": "So I check first and add after. If the number is already in the set, an earlier copy exists, so I return true. Otherwise I add it and move on.",
+      "note": "fix"
+    },
+    {
+      "id": "duplicate-check-recover-07",
+      "speaker": "interviewer",
+      "text": "Why is that correct now?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "duplicate-check-recover-08",
+      "speaker": "candidate",
+      "text": "Before each check, the set holds exactly the values before the current position. So a hit means an earlier copy, and the second copy of any repeated value is always caught.",
+      "note": "invariant"
+    },
+    {
+      "id": "duplicate-check-recover-09",
+      "speaker": "interviewer",
+      "text": "How would you make sure this doesn't come back?",
+      "note": "testing probe"
+    },
+    {
+      "id": "duplicate-check-recover-10",
+      "speaker": "candidate",
+      "text": "I'd test a list with no duplicates first, since that's what exposed it. Then an empty list, a duplicate at the very end, and all values equal. It's linear time on average, with linear extra space.",
+      "note": "tests and complexity"
+    }
+  ]
+}

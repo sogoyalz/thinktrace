@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "non-adjacent-sum-recover",
+  "title": "Non-adjacent Sum: mistake and recovery",
+  "priority": "P2",
+  "sequence": 625,
+  "category": "recovery-interview",
+  "problem_id": "non-adjacent-sum",
+  "compare_with": "non-adjacent-sum-strong",
+  "objective": "Show a candidate start with a plausible mistake (assuming the best plan alternates, and taking the larger of the odd and even positions), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "non-adjacent-sum-recover-01",
+      "speaker": "interviewer-b",
+      "text": "A row of lockers holds non-negative amounts. You can open any lockers as long as no two are next to each other. Return the largest total.",
+      "note": "problem statement"
+    },
+    {
+      "id": "non-adjacent-sum-recover-02",
+      "speaker": "candidate-b",
+      "text": "No two adjacent means every other locker. So I'll sum the even positions and the odd positions, and return the larger.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "non-adjacent-sum-recover-03",
+      "speaker": "interviewer-b",
+      "text": "Try the amounts five, one, one, five.",
+      "note": "counterexample"
+    },
+    {
+      "id": "non-adjacent-sum-recover-04",
+      "speaker": "candidate-b",
+      "text": "The even positions give five plus one, six. The odd positions give one plus five, also six. But I could open the first and last lockers for ten, and they aren't next to each other.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "non-adjacent-sum-recover-05",
+      "speaker": "candidate-b",
+      "text": "I assumed the best plan alternates perfectly. But skipping two lockers in a row is allowed, and sometimes it's better.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "non-adjacent-sum-recover-06",
+      "speaker": "candidate-b",
+      "text": "So I'll decide locker by locker. For the first i lockers, the best total either skips locker i, or opens it and adds its amount to the best total two lockers back.",
+      "note": "fix"
+    },
+    {
+      "id": "non-adjacent-sum-recover-07",
+      "speaker": "interviewer-b",
+      "text": "Why are those the only two options?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "non-adjacent-sum-recover-08",
+      "speaker": "candidate-b",
+      "text": "If I open locker i, I can't open the one before it, so the rest of the plan comes from the first i minus two lockers. If I skip it, the rest comes from the first i minus one. The larger of the two is the best.",
+      "note": "invariant"
+    },
+    {
+      "id": "non-adjacent-sum-recover-09",
+      "speaker": "interviewer-b",
+      "text": "What does that give for five, one, one, five?",
+      "note": "check the fix"
+    },
+    {
+      "id": "non-adjacent-sum-recover-10",
+      "speaker": "candidate-b",
+      "text": "The best totals go five, five, six, and then the larger of six and five plus five, which is ten. I only keep the last two values, so it's linear time and constant space. I'd test this case, an empty row, one locker, and zeros.",
+      "note": "re-trace, tests and complexity"
+    }
+  ]
+}

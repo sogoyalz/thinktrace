@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "merge-intervals-recover",
+  "title": "Merge Intervals: mistake and recovery",
+  "priority": "P2",
+  "sequence": 627,
+  "category": "recovery-interview",
+  "problem_id": "merge-intervals",
+  "compare_with": "merge-intervals-strong",
+  "objective": "Show a candidate start with a plausible mistake (setting the merged end to the new interval's end instead of the larger of the two ends), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "merge-intervals-recover-01",
+      "speaker": "interviewer",
+      "text": "Given a list of closed intervals, merge every group that overlaps or touches, and return the merged intervals sorted by start.",
+      "note": "problem statement"
+    },
+    {
+      "id": "merge-intervals-recover-02",
+      "speaker": "candidate",
+      "text": "I'll sort by start. Then if an interval starts at or before the end of the last merged one, I extend it by setting its end to the new interval's end. Otherwise I start a new one.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "merge-intervals-recover-03",
+      "speaker": "interviewer",
+      "text": "What happens with one to ten, and two to three?",
+      "note": "counterexample"
+    },
+    {
+      "id": "merge-intervals-recover-04",
+      "speaker": "candidate",
+      "text": "Two is before ten, so I merge and set the end to three. I'd return one to three, but the answer is one to ten. The second interval sits inside the first, and I cut it short.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "merge-intervals-recover-05",
+      "speaker": "candidate",
+      "text": "I assumed a later start means a later end. Sorting by start says nothing about the ends.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "merge-intervals-recover-06",
+      "speaker": "candidate",
+      "text": "So the merged end is the larger of the two ends. That handles containment and partial overlap the same way.",
+      "note": "fix"
+    },
+    {
+      "id": "merge-intervals-recover-07",
+      "speaker": "interviewer",
+      "text": "Is the rest of your approach still right?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "merge-intervals-recover-08",
+      "speaker": "candidate",
+      "text": "Yes. After sorting, an interval can only join the current block if it starts at or before the block's end. If it starts after, no later interval can reach back, because they all start later still. So each block is final when I move on.",
+      "note": "invariant"
+    },
+    {
+      "id": "merge-intervals-recover-09",
+      "speaker": "interviewer",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "merge-intervals-recover-10",
+      "speaker": "candidate",
+      "text": "One interval containing another, which caught this, touching ends like one to four and four to five, unsorted input, and an empty list. Sorting costs n log n, and the sweep is linear.",
+      "note": "tests and complexity"
+    }
+  ]
+}

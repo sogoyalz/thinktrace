@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "product-of-others-recover",
+  "title": "Product of Others: mistake and recovery",
+  "priority": "P2",
+  "sequence": 605,
+  "category": "recovery-interview",
+  "problem_id": "product-of-others",
+  "compare_with": "product-of-others-strong",
+  "objective": "Show a candidate start with a plausible mistake (updating the running product before storing it, so each position includes its own value), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "product-of-others-recover-01",
+      "speaker": "interviewer",
+      "text": "Given a list of integers, return a list where position i holds the product of every element except the one at i. You can't use division.",
+      "note": "problem statement"
+    },
+    {
+      "id": "product-of-others-recover-02",
+      "speaker": "candidate",
+      "text": "I'll do a left pass and then a right pass. In the left pass, I multiply the running product by the current value, then store it at position i.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "product-of-others-recover-03",
+      "speaker": "interviewer",
+      "text": "Trace one, two, three, four through that left pass.",
+      "note": "counterexample"
+    },
+    {
+      "id": "product-of-others-recover-04",
+      "speaker": "candidate",
+      "text": "The running product becomes one, two, six, twenty-four, and I store those. But position zero should hold the product of nothing to its left, which is one, and position one should hold just one, not two. Each position includes its own value.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "product-of-others-recover-05",
+      "speaker": "candidate",
+      "text": "I updated the running product before using it. The left pass should store the product of everything strictly before i.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "product-of-others-recover-06",
+      "speaker": "candidate",
+      "text": "So I store first, then multiply. The left pass gives one, one, two, six. The right pass works the same way from the end: multiply in the product of everything after i, then update it.",
+      "note": "fix"
+    },
+    {
+      "id": "product-of-others-recover-07",
+      "speaker": "interviewer",
+      "text": "What's the final output?",
+      "note": "check the fix"
+    },
+    {
+      "id": "product-of-others-recover-08",
+      "speaker": "candidate",
+      "text": "The right products are twenty-four, twelve, four, one. Multiplying gives twenty-four, twelve, eight, six, which matches the expected answer.",
+      "note": "re-trace"
+    },
+    {
+      "id": "product-of-others-recover-09",
+      "speaker": "interviewer",
+      "text": "What would you test now?",
+      "note": "testing probe"
+    },
+    {
+      "id": "product-of-others-recover-10",
+      "speaker": "candidate",
+      "text": "This exact example, then one zero, two zeros, negative values, and a list of length two. It's still two linear passes, with constant extra space besides the output.",
+      "note": "tests and complexity"
+    }
+  ]
+}

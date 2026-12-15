@@ -21,8 +21,9 @@ This is the persistent tracker: a new session resumes from here and the run log 
 | Failed | 0 bad files. One rejected request (b49, all-subsets-weak-02: the 429, never started) |
 | Listening review | **none** for any clip, including the voice sample |
 | Written, not generated (P1) | 169 clips, 13,932 credits: all-subsets-weak 02..06, lru-cache-weak 01..06, 16 comparisons, 16 course chapters, 15 AlgoHear lessons |
+| Written, not generated (P2) | 22 groups added 2026-12-15 for 90 interviews: 17 recoveries and 5 strong interviews, 249 clips (15 already exist as identical clips), 14,130 credits |
 | Not written (P2) | 41 groups, about 345 clips, 27,340 credits at target size |
-| Remaining plan + reserve | 41,272 + 7,350 = 48,622 -> fits; 29,427 not committed (`expansion report --balance 78049`) |
+| Remaining plan + reserve | 55,402 + 7,350 = 62,752 -> fits; 15,297 not committed (`expansion report --balance 78049`) |
 | Deadline | credits reset 2026-12-20 05:24 UTC |
 | Phase 3 | paused |
 
@@ -33,18 +34,18 @@ This is the persistent tracker: a new session resumes from here and the run log 
 | 2A audit | done | below |
 | 2B problem packs | done | 30 packs, all pass `tests/test_problems.py` |
 | 2C complete interviews | done (audio) | 20 strong, all generated |
-| 2D weak variants, comparisons, recoveries | in progress | weak 28/30 complete; comparisons written, not generated; recoveries P2, not written |
+| 2D weak variants, comparisons, recoveries | in progress | weak 28/30 complete; comparisons written, not generated; recoveries 17 of 25 written |
 | 2E interviewer bank | done (audio) | 112 generic + 180 follow-up and hint clips |
 | 2F course | written | 16 chapters; audio pending (P1) |
 | 2G AlgoHear | half written | 15 core written, audio pending; 15 extra not written (P2) |
 | 2H exercises, debugging, coaching | not started | P2 |
 | 2I generation and preservation | in progress | the report now compares only remaining work with the balance (fixed 2026-12-15) |
-| Interview count toward 90 | audited | 68 planned; proposal for +22 in `docs/INTERVIEW_LIBRARY_PLAN.md` §3, needs owner approval |
+| Interview count toward 90 | approved 2026-12-15 | 90 planned (30 strong, 30 weak, 30 recovery); the 22 added interviews are written and approved; see `docs/INTERVIEW_LIBRARY_PLAN.md` |
 
 ## Next steps, in order
 
 1. When the limit resets: `account_get_usage`, then reconcile. Expect 52,951 used, or more if b49's charges posted differently. Then continue P1 with `expansion next --balance B --max-clips 16` from all-subsets-weak-02.
-2. Write the P2 scripts: recoveries first, plus the +22 interviews if the owner approves, then exercises, debugging and coaching. Validate, then generate.
+2. Write the remaining P2 scripts: the 8 planned recoveries first, then exercises, debugging and coaching. Validate. Generate P2 in inventory order: recoveries and the 5 new strong interviews come before AlgoHear extras, debugging and exercises.
 3. Refresh the manifest, back up, and write `docs/AUDIO_GENERATION_FINAL_REPORT.md`.
 4. Resume Phase 3.
 
@@ -56,7 +57,7 @@ This is the persistent tracker: a new session resumes from here and the run log 
 ## Open owner items
 
 - [ ] Listen to the voice sample and a sample of every category. No clip has been reviewed by ear.
-- [ ] Decide on the +22 interviews for 90 variants (raise the recovery ceiling to about 22,500).
+- [x] Extend to 90 interview variants: approved by the owner in chat on 2026-12-15. The recovery ceiling is now 22,500, and the unused headroom of written categories was lowered, so ceilings plus reserve come to 105,600, within the 109,500 cap.
 - [ ] Decide on drafting-tool names in committed `source` and `disclosure` fields before any push (`docs/CONTENT_INVENTORY.md` §4).
 - [ ] Two backups of the audio pack; confirm `rights.json`.
 

@@ -15,14 +15,14 @@ The expansion plan and status live at the repo root (`AUDIO_EXPANSION_PLAN.md`, 
 | Item | Value | Basis |
 |---|---:|---|
 | Problem packs | 30 | `content/problems/`; every reference and brute force passes `tests/test_problems.py` |
-| Script groups | 149 written; 177 planned in the expansion inventory, plus 13 original P0 groups | `content/audio/scripts/` |
-| Clips with written scripts | 1,145 | manifest `asset_count` |
+| Script groups | 171 written; 199 planned in the expansion inventory, plus 13 original P0 groups | `content/audio/scripts/` |
+| Clips with written scripts | 1,394 | manifest `asset_count` |
 | Clips generated and validated | 976 | `validate --assets`: 976/976 pass |
 | Unique audio files | 951 | 25 clips replay an existing file (identical voice, model and text) |
 | Measured audio | 95.7 min | sum of `duration_ms` in the manifest. P0: about 21 min; expansion: 74.8 min |
 | Audio on disk | 106 MB | `private/audio`, not committed |
 | Written but not generated | 169 clips | all P1: see §3 |
-| Planned, not yet written | 41 groups, about 345 clips | all P2: see §3 |
+| Planned, not yet written | 41 groups, about 345 clips | all P2: see §3. The 22 interviews added on 2026-12-15 are already written |
 | Listening review | none | no clip has been heard by a reviewer. In the manifest, `review_status: approved` means the script was approved, not the audio |
 | Distribution rights | unconfirmed | every clip is `verify-before-redistribution`; audio stays in `private/` |
 
@@ -41,7 +41,8 @@ The expansion plan and status live at the repo root (`AUDIO_EXPANSION_PLAN.md`, 
 | Communication course (`course-01..16`) | P1 | 16 | 80 | 0 | | written and approved |
 | AlgoHear lessons, core (`ah-*`) | P1 | 15 | 30 | 0 | | written and approved |
 | AlgoHear lessons, extra | P2 | 15 | 30 | 0 | | not written |
-| Mistake-and-recovery interviews | P2 | 8 | 80 | 0 | | not written |
+| Mistake-and-recovery interviews | P2 | 25 | 250 | 7 | | 17 written and approved (added 2026-12-15); 8 not written. 7 lines already exist as identical clips |
+| Strong interviews for the 5 problems without one | P2 | 5 | 79 | 8 | | written and approved (added 2026-12-15); 8 short lines already exist as identical clips |
 | Exercises (verbal, complexity, compare, edge case) | P2 | 12 | 120 | 0 | | not written |
 | Debugging challenges | P2 | 3 | 90 | 0 | | not written |
 | Coaching feedback | P2 | 3 | 25 | 0 | | not written |
@@ -51,10 +52,11 @@ The expansion plan and status live at the repo root (`AUDIO_EXPANSION_PLAN.md`, 
 | Work | Clips | Credits (estimate) | Blocker |
 |---|---:|---:|---|
 | P1, written and approved: 11 weak-variant lines, 48 comparison, 80 course, 30 AlgoHear | 169 | 13,932 | ElevenLabs daily generation limit (hit 2026-12-15 03:42 UTC) |
-| P2, not written: recoveries, extra AlgoHear, exercises, debugging, coaching | about 345 | 27,340 (target sizes) | scripts first, then generation |
-| All remaining planned work | about 514 | 41,272 | `expansion report` figure, which counts every clip not yet generated |
+| P2, written and approved: 17 recoveries and 5 strong interviews | 234 (249 less 15 that already exist) | 14,130 | generation, after P1 |
+| P2, not written: 8 recoveries, extra AlgoHear, exercises, debugging, coaching | about 345 | 27,340 (target sizes) | scripts first, then generation |
+| All remaining planned work | about 750 | 55,402 | `expansion report` figure, which counts every clip not yet generated |
 
-The balance is 78,049 credits, from the run log. After the remaining plan (41,272) and the retake reserve (7,350), 29,427 credits are not committed to anything. The reset deadline is 2026-12-20 05:24 UTC.
+The balance is 78,049 credits, from the run log. After the remaining plan (55,402) and the retake reserve (7,350), 15,297 credits are not committed to anything. The reset deadline is 2026-12-20 05:24 UTC.
 
 ## 4. Gaps against the plan's acceptance criteria
 
@@ -62,5 +64,5 @@ These are not done. They are listed so nobody assumes them:
 - **Code snapshots.** No problem pack has `snapshots.json`, and no interview turn carries a `snapshot` id. The Learn view needs them to show code next to the audio.
 - **AlgoHear trace events.** No lesson has `trace_events` yet, so lessons cannot sync to a visualizer.
 - **Replay demonstrations.** No Reasoning Replay event sequences exist. The strong interviews are meant to become the demos, but no events have been authored.
-- **Interview count.** The plan reaches 68 interview variants, not 90. See `INTERVIEW_LIBRARY_PLAN.md` §3.
+- **Interview count.** Resolved on 2026-12-15: the plan now covers 90 interview variants, and 82 of them are written. See `INTERVIEW_LIBRARY_PLAN.md`.
 - **Drafting-tool names in committed content.** 89 lines in committed files under `content/` (mostly `source` and `disclosure` fields) name the tool that drafted them. The owner's repo rule asks that no LLM names appear in anything pushed to GitHub. This needs an owner decision before any push. Changing those fields does not alter audio digests.

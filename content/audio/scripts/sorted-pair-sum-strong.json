@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "sorted-pair-sum-strong",
+  "title": "Sorted Pair Sum: strong model interview",
+  "priority": "P2",
+  "sequence": 409,
+  "category": "full-interview",
+  "problem_id": "sorted-pair-sum",
+  "objective": "Model a strong Sorted Pair Sum interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 10 and 13; feedback examples in 12 and 17); the follow-up and hint clips for this problem are in fu-sorted-pair-sum.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "sorted-pair-sum-strong-01",
+      "speaker": "interviewer-b",
+      "text": "Given a list of integers sorted in non-decreasing order and a target, return two positions i less than j whose values add to the target, or an empty list if there aren't any. Use constant extra space.",
+      "note": "problem statement"
+    },
+    {
+      "id": "sorted-pair-sum-strong-02",
+      "speaker": "candidate-b",
+      "text": "Can I use the same position twice? And if several pairs work, does it matter which one I return?",
+      "note": "clarification"
+    },
+    {
+      "id": "sorted-pair-sum-strong-03",
+      "speaker": "interviewer-b",
+      "text": "Not the same position, but equal values at different positions are fine. Any valid pair is accepted.",
+      "note": "contract"
+    },
+    {
+      "id": "sorted-pair-sum-strong-04",
+      "speaker": "candidate-b",
+      "text": "So for one, three, four, six with a target of seven, I could return zero and three, for one plus six. With a target of two, there's no pair.",
+      "note": "example"
+    },
+    {
+      "id": "sorted-pair-sum-strong-05",
+      "speaker": "candidate-b",
+      "text": "Checking every pair works, at quadratic time and constant space. A hash map would be linear, but it breaks the space rule and ignores the sorting.",
+      "note": "brute force"
+    },
+    {
+      "id": "sorted-pair-sum-strong-06",
+      "speaker": "interviewer-b",
+      "text": "So how would you use the sorting?",
+      "note": "optimization probe"
+    },
+    {
+      "id": "sorted-pair-sum-strong-07",
+      "speaker": "candidate-b",
+      "text": "I'll start one pointer at each end. If the sum is too small, the left pointer moves up. If it's too large, the right pointer moves down. If it matches, I return both positions.",
+      "note": "key idea"
+    },
+    {
+      "id": "sorted-pair-sum-strong-08",
+      "speaker": "interviewer-b",
+      "text": "Why can't that skip the answer?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "sorted-pair-sum-strong-09",
+      "speaker": "candidate-b",
+      "text": "If the sum is too small, the left value is too small even with the largest value still in range, so it can't be in any remaining pair. Discarding it loses nothing. The same goes for the right value when the sum is too large.",
+      "note": "invariant"
+    },
+    {
+      "id": "sorted-pair-sum-strong-10",
+      "speaker": "candidate-b",
+      "text": "In code, left starts at zero and right at the last index, and the loop runs while left is less than right. That condition also stops me using one position twice.",
+      "note": "implementation"
+    },
+    {
+      "id": "sorted-pair-sum-strong-11",
+      "speaker": "interviewer-b",
+      "text": "Why move only one pointer at a time?",
+      "note": "detail probe"
+    },
+    {
+      "id": "sorted-pair-sum-strong-12",
+      "speaker": "candidate-b",
+      "text": "Each comparison proves something about one value only. If I moved both, I could discard a value that's still part of an answer.",
+      "note": "one pointer per step"
+    },
+    {
+      "id": "sorted-pair-sum-strong-13",
+      "speaker": "interviewer-b",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "sorted-pair-sum-strong-14",
+      "speaker": "candidate-b",
+      "text": "An empty list, a single element, no valid pair, a pair of equal values like three and three, and negative numbers.",
+      "note": "test cases"
+    },
+    {
+      "id": "sorted-pair-sum-strong-15",
+      "speaker": "interviewer-b",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "sorted-pair-sum-strong-16",
+      "speaker": "candidate-b",
+      "text": "Each step discards one element, so linear time, and constant extra space, because I only keep two indices.",
+      "note": "complexity"
+    }
+  ]
+}

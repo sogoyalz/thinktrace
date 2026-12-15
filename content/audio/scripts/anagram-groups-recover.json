@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "anagram-groups-recover",
+  "title": "Anagram Groups: mistake and recovery",
+  "priority": "P2",
+  "sequence": 604,
+  "category": "recovery-interview",
+  "problem_id": "anagram-groups",
+  "compare_with": "anagram-groups-strong",
+  "objective": "Show a candidate start with a plausible mistake (storing each group in a set, which drops repeated words), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "anagram-groups-recover-01",
+      "speaker": "interviewer-b",
+      "text": "Given a list of lowercase words, group the words that are rearrangements of each other. Groups can come in any order, and repeated words stay in the output as separate entries.",
+      "note": "problem statement"
+    },
+    {
+      "id": "anagram-groups-recover-02",
+      "speaker": "candidate-b",
+      "text": "Anagrams have the same letters in sorted order, so the sorted word is my key. Each key maps to a set of words, and at the end I return each set as a list.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "anagram-groups-recover-03",
+      "speaker": "interviewer-b",
+      "text": "What happens with eat, tea, eat?",
+      "note": "counterexample"
+    },
+    {
+      "id": "anagram-groups-recover-04",
+      "speaker": "candidate-b",
+      "text": "Both eats sort to a e t, so they join tea in the same set. But a set keeps only one copy of eat, so I'd return eat and tea. The contract says the repeated eat stays, so I've lost a word.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "anagram-groups-recover-05",
+      "speaker": "candidate-b",
+      "text": "I reached for a set out of habit, to avoid duplicates. Here the duplicates are part of the answer.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "anagram-groups-recover-06",
+      "speaker": "candidate-b",
+      "text": "So each key maps to a list, and I append every word as I see it. Nothing is ever removed or merged.",
+      "note": "fix"
+    },
+    {
+      "id": "anagram-groups-recover-07",
+      "speaker": "interviewer-b",
+      "text": "Is the sorted key still right?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "anagram-groups-recover-08",
+      "speaker": "candidate-b",
+      "text": "Yes. Two words are anagrams exactly when their sorted letters are equal, so every word lands in its anagrams' group and no other. The key was fine. Only the container was wrong.",
+      "note": "invariant"
+    },
+    {
+      "id": "anagram-groups-recover-09",
+      "speaker": "interviewer-b",
+      "text": "How would you catch a lost word in future?",
+      "note": "testing probe"
+    },
+    {
+      "id": "anagram-groups-recover-10",
+      "speaker": "candidate-b",
+      "text": "The number of words across all groups must equal the input length, so I'd check that. I'd test repeated words, an empty string, and an empty list. Sorting each word costs k log k, so the total is n times k log k.",
+      "note": "tests and complexity"
+    }
+  ]
+}

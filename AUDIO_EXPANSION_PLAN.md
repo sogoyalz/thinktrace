@@ -70,27 +70,31 @@ The ledger is append-only and fsynced, and file writes are atomic: that is exist
 
 ## 4. Content inventory (`content/audio/expansion/inventory.json`)
 
-### Current inventory (from `expansion report`, 2026-12-15)
+### Current inventory (from `expansion report`, 2026-12-15, after the extension to 90 interviews)
 
-Character counts are real where scripts exist, and targets where they do not.
+Character counts are real where scripts exist, and targets where they do not. Since 2026-12-15 the inventory's `target_chars` for each written group equals its real script size.
 
 | Category | Priority | Groups | Clips | Chars | Credits | Ceiling |
 |---|---|---:|---:|---:|---:|---:|
-| Complete (strong) interviews | P1 | 20 | 316 | 29,147 | 14,574 | 22,100 |
-| Weak-communication variants | P0/P1 | 30 | 190 | 17,359 | 8,680 | 16,700 |
-| Mistake and recovery | P2 | 8 | 80 | 14,400 | 7,200 | 7,200 |
-| Weak vs strong comparisons | P1 | 16 | 48 | 6,210 | 3,105 | 4,800 |
-| Interviewer bank (8 generic + 30 problem) | P0/P1 | 38 | 292 | 19,053 | 9,526 | 14,100 |
-| Communication course | P1 | 16 | 80 | 13,217 | 6,608 | 11,600 |
+| Complete (strong) interviews | P1, 5 in P2 | 25 | 395 | 37,492 | 18,746 | 19,500 |
+| Weak-communication variants | P0/P1 | 30 | 190 | 17,359 | 8,680 | 9,500 |
+| Mistake and recovery (17 written, 8 not) | P2 | 25 | 250 | 34,695 | 17,348 | 22,500 |
+| Weak vs strong comparisons | P1 | 16 | 48 | 6,210 | 3,105 | 3,600 |
+| Interviewer bank (8 generic + 30 problem) | P0/P1 | 38 | 292 | 19,053 | 9,526 | 10,000 |
+| Communication course | P1 | 16 | 80 | 13,217 | 6,608 | 7,500 |
 | AlgoHear (15 core P1, 15 extra P2) | P1/P2 | 30 | 60 | 17,175 | 8,588 | 9,750 |
 | Exercises | P2 | 12 | 120 | 13,200 | 6,600 | 6,600 |
 | Debugging challenges | P2 | 3 | 90 | 12,330 | 6,165 | 6,200 |
 | Coaching feedback | P2 | 3 | 25 | 5,000 | 2,500 | 2,500 |
 | Voice sample | P0 | 1 | 8 | 1,166 | 583 | 600 |
-| **Total** | | **177** | **1,309** | **148,257** | **74,128** | **102,150** |
+| **Total** | | **199** | **1,558** | **176,897** | **88,448** | **98,250** |
 | Reserve for retakes | | | | | | 7,350 |
 
-Real scripts came out shorter than the targets: 148,257 characters against 202,780 planned. That is why about 29,400 credits are not committed after the remaining plan and the reserve. `docs/INTERVIEW_LIBRARY_PLAN.md` §3 proposes using about 19,000 of them to reach 90 interview variants.
+**Extension to 90 interviews.** The owner approved it in chat on 2026-12-15. It added 5 strong and 17 recovery interviews, so all 30 problems now have one interview of each type (see `docs/INTERVIEW_LIBRARY_PLAN.md`).
+
+**Ceilings.** The recovery ceiling rose from 7,200 to 22,500. The unused headroom of categories whose scripts are written was lowered: full interviews 22,100 to 19,500, weak 16,700 to 9,500, comparisons 4,800 to 3,600, bank 14,100 to 10,000, course 11,600 to 7,500. Ceilings plus reserve went from 109,500 to 105,600, still within the approved cap.
+
+**Credits.** With the 78,049 balance, the remaining plan (55,402) and the reserve leave 15,297 uncommitted.
 
 ### Original inventory (2026-12-14, superseded)
 

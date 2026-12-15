@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "recent-requests-recover",
+  "title": "Recent Requests: mistake and recovery",
+  "priority": "P2",
+  "sequence": 613,
+  "category": "recovery-interview",
+  "problem_id": "recent-requests",
+  "compare_with": "recent-requests-strong",
+  "objective": "Show a candidate start with a plausible mistake (treating the boundary as exclusive and removing requests that are exactly window old), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "recent-requests-recover-01",
+      "speaker": "interviewer",
+      "text": "Requests arrive at given times, which never decrease. For each request at time t, report how many requests arrived from t minus window to t, inclusive.",
+      "note": "problem statement"
+    },
+    {
+      "id": "recent-requests-recover-02",
+      "speaker": "candidate",
+      "text": "I'll keep a queue of times. For each new time, I append it, then pop from the front while the front time is at most t minus window.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "recent-requests-recover-03",
+      "speaker": "interviewer",
+      "text": "The window is ten. Requests arrive at one and eleven. What do you report for the second?",
+      "note": "counterexample"
+    },
+    {
+      "id": "recent-requests-recover-04",
+      "speaker": "candidate",
+      "text": "Eleven minus ten is one. The front is one, which is at most one, so I pop it and report one. But the range is inclusive, so the request at time one still counts. The answer is two.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "recent-requests-recover-05",
+      "speaker": "candidate",
+      "text": "I got the boundary wrong. A request is too old only if it's strictly earlier than t minus window.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "recent-requests-recover-06",
+      "speaker": "candidate",
+      "text": "So I pop while the front is less than t minus window. Then the queue holds exactly the requests in the inclusive range, and its length is the answer.",
+      "note": "fix"
+    },
+    {
+      "id": "recent-requests-recover-07",
+      "speaker": "interviewer",
+      "text": "Why is it safe to drop requests for good?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "recent-requests-recover-08",
+      "speaker": "candidate",
+      "text": "Times never decrease. If a request is too old for t, it's too old for every later request, so it never needs to come back. Each time enters and leaves the queue at most once.",
+      "note": "invariant"
+    },
+    {
+      "id": "recent-requests-recover-09",
+      "speaker": "interviewer",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "recent-requests-recover-10",
+      "speaker": "candidate",
+      "text": "A request exactly window old, which caught this, a window of zero, several requests at the same time, and large gaps. The total work is linear, and the queue holds only active requests.",
+      "note": "tests and complexity"
+    }
+  ]
+}

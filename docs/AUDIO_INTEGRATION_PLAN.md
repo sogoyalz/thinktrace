@@ -13,7 +13,7 @@ The app does not exist yet: Phase 3 is paused. So nothing here has been tested i
 | Follow-ups and hints (`fu-*`) | 180 (180) | 9, 16 | problem-specific follow-ups scored against `problem.json` `expected` | yes |
 | Strong anchor interviews (`*-strong`, `*-good`) | 377 (377): 316 new, 61 P0 | 13: learning module; 10: replay demos | Learn journey: listen with captions; replay with code at time | audio yes; **code snapshots missing** |
 | Weak variants (`*-weak`) | 190 (179) | 13; 12 and 17 for feedback examples | strong vs weak view; the coach line as a feedback example | 28 of 30 complete |
-| Recoveries (`*-recover`) | 40 P0 (40); 80 P2 planned | 13, 17 | mistake-and-recovery examples | P0 yes; P2 not written |
+| Recoveries (`*-recover`) | 40 P0 (40); 250 P2 | 13, 17 | mistake-and-recovery examples | P0 yes; 17 P2 written, 8 not written |
 | Comparisons (`cmp-*`) | 48 (0) | 13, linked from the course | short weak vs strong lines with commentary | written; audio pending (P1) |
 | Communication course | 80 (0) | 13 (player), 17 (exercise) | chapter player and spoken exercise | written; audio pending (P1) |
 | AlgoHear core | 30 (0) | 13; 18 trace narration | lesson catalog, narration player | written; **no `trace_events`** |

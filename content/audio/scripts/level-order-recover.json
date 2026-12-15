@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "level-order-recover",
+  "title": "Level Order: mistake and recovery",
+  "priority": "P2",
+  "sequence": 620,
+  "category": "recovery-interview",
+  "problem_id": "level-order",
+  "compare_with": "level-order-strong",
+  "objective": "Show a candidate start with a plausible mistake (not fixing the level size before the inner loop, so levels run together), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "level-order-recover-01",
+      "speaker": "interviewer-b",
+      "text": "Return a binary tree's values level by level, from top to bottom, and left to right within each level.",
+      "note": "problem statement"
+    },
+    {
+      "id": "level-order-recover-02",
+      "speaker": "candidate-b",
+      "text": "I'll use a queue. For each level, I keep popping nodes into it and pushing their children, for as long as the queue has nodes.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "level-order-recover-03",
+      "speaker": "interviewer-b",
+      "text": "Trace a root of one, with children two and three.",
+      "note": "counterexample"
+    },
+    {
+      "id": "level-order-recover-04",
+      "speaker": "candidate-b",
+      "text": "I pop one and push two and three. The queue isn't empty, so I keep filling the same level with two, then three. I'd return a single level of one, two, three. The answer is one, then two and three.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "level-order-recover-05",
+      "speaker": "candidate-b",
+      "text": "The children join the queue while I'm still filling the current level, so nothing marks where the level ends.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "level-order-recover-06",
+      "speaker": "candidate-b",
+      "text": "So before the inner loop, I record how many nodes are in the queue. That's exactly the current level. I pop that many, and the children I push wait for the next level.",
+      "note": "fix"
+    },
+    {
+      "id": "level-order-recover-07",
+      "speaker": "interviewer-b",
+      "text": "Why does that count give exactly one level?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "level-order-recover-08",
+      "speaker": "candidate-b",
+      "text": "When a level starts, the queue holds that level and nothing else, from left to right. Every child I push goes behind them, so popping exactly that many takes the whole level and no more.",
+      "note": "invariant"
+    },
+    {
+      "id": "level-order-recover-09",
+      "speaker": "interviewer-b",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "level-order-recover-10",
+      "speaker": "candidate-b",
+      "text": "This three-node tree, an empty tree, a skewed tree, and missing left children. I push left before right. It's linear time, with space for the widest level.",
+      "note": "tests and complexity"
+    }
+  ]
+}

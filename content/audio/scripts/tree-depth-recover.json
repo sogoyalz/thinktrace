@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "tree-depth-recover",
+  "title": "Tree Depth: mistake and recovery",
+  "priority": "P2",
+  "sequence": 617,
+  "category": "recovery-interview",
+  "problem_id": "tree-depth",
+  "compare_with": "tree-depth-strong",
+  "objective": "Show a candidate start with a plausible mistake (returning one for a missing child, which counts empty subtrees as nodes), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "tree-depth-recover-01",
+      "speaker": "interviewer-b",
+      "text": "Return the depth of a binary tree: the number of nodes on the longest path from the root down to a leaf. An empty tree has depth zero.",
+      "note": "problem statement"
+    },
+    {
+      "id": "tree-depth-recover-02",
+      "speaker": "candidate-b",
+      "text": "Recursion. The depth is one plus the larger depth of the two subtrees. When I reach a missing child, I return one, because I've hit the bottom.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "tree-depth-recover-03",
+      "speaker": "interviewer-b",
+      "text": "What do you return for a single node?",
+      "note": "counterexample"
+    },
+    {
+      "id": "tree-depth-recover-04",
+      "speaker": "candidate-b",
+      "text": "Its two missing children each return one, so I'd return one plus one, which is two. But a single node has depth one. I'm counting the missing children as nodes.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "tree-depth-recover-05",
+      "speaker": "candidate-b",
+      "text": "A missing child isn't a node, so it shouldn't add anything. The contract even says an empty tree has depth zero.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "tree-depth-recover-06",
+      "speaker": "candidate-b",
+      "text": "So the base case returns zero. Then a single node gives one plus zero, which is one.",
+      "note": "fix"
+    },
+    {
+      "id": "tree-depth-recover-07",
+      "speaker": "interviewer-b",
+      "text": "Why does the recursion work in general?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "tree-depth-recover-08",
+      "speaker": "candidate-b",
+      "text": "By induction. The empty tree has depth zero. For any other tree, a longest path goes through the root and then down a longest path in one subtree, so it's one plus the larger subtree depth.",
+      "note": "invariant"
+    },
+    {
+      "id": "tree-depth-recover-09",
+      "speaker": "interviewer-b",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "tree-depth-recover-10",
+      "speaker": "candidate-b",
+      "text": "A single node, which caught this, an empty tree, a long one-sided chain, and uneven subtrees. It's linear time. The call stack grows with the height, so a very deep chain might need an iterative version.",
+      "note": "tests and complexity"
+    }
+  ]
+}
