@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-binary-search-trees",
+  "title": "AlgoHear: binary search trees",
+  "priority": "P2",
+  "sequence": 836,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on binary search trees: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-binary-search-trees-01",
+      "speaker": "instructor",
+      "text": "A binary search tree keeps smaller values in each node's left subtree and larger values in its right subtree. Search, insert and delete follow one path down from the root, so they take time proportional to the height. An inorder traversal visits the values in sorted order.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-binary-search-trees-02",
+      "speaker": "instructor",
+      "text": "In an interview, say that the cost depends on the height: logarithmic when the tree is balanced, but linear when values arrive in sorted order and the tree becomes a chain. A common mistake is checking each node only against its children, not against every ancestor. Example: inserting one to five in order builds a chain of height five.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}

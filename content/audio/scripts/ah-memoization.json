@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-memoization",
+  "title": "AlgoHear: memoization",
+  "priority": "P2",
+  "sequence": 842,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on memoization: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-memoization-01",
+      "speaker": "instructor",
+      "text": "Memoization stores the result of each function call, keyed by its arguments, so a repeated call returns at once. It turns a recursion that solves the same subproblems again and again into one that solves each subproblem once. Use it when a recursive solution has overlapping subproblems.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-memoization-02",
+      "speaker": "instructor",
+      "text": "In an interview, name the state the cache is keyed by, and multiply the number of states by the work per state to get the cost. Memoization works top down; tabulation fills the same table bottom up and avoids deep recursion. A common mistake is a cache key that leaves out a parameter. Example: counting stair climbs drops from exponential to linear.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}

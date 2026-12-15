@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-prefix-sums",
+  "title": "AlgoHear: prefix sums",
+  "priority": "P2",
+  "sequence": 833,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on prefix sums: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-prefix-sums-01",
+      "speaker": "instructor",
+      "text": "A prefix sum array stores, at each position, the total of every element before it. After one linear pass, the sum of any range is the difference of two prefix values, in constant time. Use it when you answer many range-sum questions on data that doesn't change.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-prefix-sums-02",
+      "speaker": "instructor",
+      "text": "In an interview, state your indexing. With an extra zero at the front, the sum from i to j inclusive is prefix of j plus one, minus prefix of i. Off-by-one errors here are the classic mistake. Example: in one, two, three, four, five, the sum from index two to four is fifteen minus three, which is twelve.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}

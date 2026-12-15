@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-arrays",
+  "title": "AlgoHear: arrays",
+  "priority": "P2",
+  "sequence": 830,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on arrays: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-arrays-01",
+      "speaker": "instructor",
+      "text": "An array stores its elements in one contiguous block, so reading or writing any position by index takes constant time. Appending to a dynamic array is constant time amortized: it occasionally doubles its capacity and copies everything over, and those copies average out.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-arrays-02",
+      "speaker": "instructor",
+      "text": "In an interview, separate the cheap operations from the expensive ones. Indexing and appending are cheap, but inserting or deleting near the front shifts every later element, which is linear. A common mistake is calling a front insertion inside a loop constant time. Example: appending results, then reversing once, is linear overall.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-greedy",
+  "title": "AlgoHear: greedy algorithms",
+  "priority": "P2",
+  "sequence": 841,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on greedy algorithms: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-greedy-01",
+      "speaker": "instructor",
+      "text": "A greedy algorithm makes the choice that looks best right now and never revisits it. When it's correct, it's usually simple and fast. Classic examples are choosing the meeting that ends earliest, to fit the most meetings into a day, and always merging the two smallest piles first.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-greedy-02",
+      "speaker": "instructor",
+      "text": "In an interview, a greedy choice needs a reason, such as an exchange argument: any optimal answer can be changed to include your choice without getting worse. Without one, try a small counterexample. A common mistake is greedy coin change: with coins one, three and four, greedy makes six with three coins, but two threes need only two.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}

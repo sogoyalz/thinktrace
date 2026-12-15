@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-tries",
+  "title": "AlgoHear: tries",
+  "priority": "P2",
+  "sequence": 844,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on tries: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-tries-01",
+      "speaker": "instructor",
+      "text": "A trie, or prefix tree, stores strings character by character along paths from the root, so words that share a prefix share a path. Finding a word, or checking whether any word starts with a prefix, takes time proportional to the length of that word or prefix.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-tries-02",
+      "speaker": "instructor",
+      "text": "In an interview, mention the marker on the node where each word ends, because a prefix of a stored word isn't necessarily a word itself. Forgetting that marker is a common mistake. Tries trade memory for speed, since each node can hold many children. Example: autocomplete collects every word below a prefix's node.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}

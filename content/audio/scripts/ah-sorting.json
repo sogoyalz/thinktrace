@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-sorting",
+  "title": "AlgoHear: sorting",
+  "priority": "P2",
+  "sequence": 834,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on sorting: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-sorting-01",
+      "speaker": "instructor",
+      "text": "Sorting puts elements in order, and comparison sorts such as merge sort take n log n time. Sorting first often turns a hard problem into a simple scan: equal values become neighbours, intervals can be swept from left to right, and two pointers can work in from both ends.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-sorting-02",
+      "speaker": "instructor",
+      "text": "In an interview, include the sort in your total cost, and say whether you sort the caller's data or a copy. A stable sort keeps equal elements in their original order, which matters when you sort by one key after another. A common mistake is calling a solution linear when it sorts first. Example: merging intervals is n log n because of the sort.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}

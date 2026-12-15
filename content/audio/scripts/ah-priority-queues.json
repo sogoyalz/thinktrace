@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-priority-queues",
+  "title": "AlgoHear: priority queues",
+  "priority": "P2",
+  "sequence": 843,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on priority queues: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-priority-queues-01",
+      "speaker": "instructor",
+      "text": "A priority queue always hands back its smallest, or largest, element first. A binary heap implements it with insert and remove in logarithmic time, and a look at the top in constant time. Use it to repeatedly take the next most urgent item.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-priority-queues-02",
+      "speaker": "instructor",
+      "text": "In an interview, say which end you need and why. To keep the k largest values, use a min heap of size k, so the weakest of them sits on top and can be replaced. A common mistake is a max heap of everything, which costs more when k is small. Building a heap from n values takes linear time. Example: merging k sorted lists.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}

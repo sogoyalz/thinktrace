@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-sets",
+  "title": "AlgoHear: sets",
+  "priority": "P2",
+  "sequence": 831,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on sets: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-sets-01",
+      "speaker": "instructor",
+      "text": "A hash set stores distinct values and answers whether a value is present in constant time on average. Use it to remove duplicates, to remember what you've already seen, or to test membership inside a loop.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-sets-02",
+      "speaker": "instructor",
+      "text": "In an interview, say average case: a lookup is constant on average, but many collisions can make it linear. A set keeps no order and no counts. A common mistake is using a set when the problem needs how often a value appears; that needs a map of counts. Example: detecting a repeated value in one pass.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}

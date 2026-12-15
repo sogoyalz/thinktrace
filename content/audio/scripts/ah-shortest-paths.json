@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-shortest-paths",
+  "title": "AlgoHear: shortest paths",
+  "priority": "P2",
+  "sequence": 840,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on shortest paths: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-shortest-paths-01",
+      "speaker": "instructor",
+      "text": "Shortest path algorithms find the cheapest route between nodes. When every edge costs the same, breadth-first search is enough. With non-negative weights, Dijkstra's algorithm repeatedly settles the closest unsettled node using a priority queue, in about nodes plus edges, times log of nodes.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-shortest-paths-02",
+      "speaker": "instructor",
+      "text": "In an interview, check the weights first. Dijkstra's algorithm fails with negative edges, because a node settled early could later be reached more cheaply. Bellman-Ford handles negative edges by relaxing every edge repeatedly, at a higher cost. A common mistake is using breadth-first search on weighted edges. Example: a road map with travel times.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}

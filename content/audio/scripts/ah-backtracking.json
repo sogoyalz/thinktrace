@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-backtracking",
+  "title": "AlgoHear: backtracking",
+  "priority": "P2",
+  "sequence": 835,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on backtracking: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-backtracking-01",
+      "speaker": "instructor",
+      "text": "Backtracking builds a solution one choice at a time. At each step it makes a choice, explores everything that follows from it, then undoes the choice and tries the next one. Use it to list every subset, permutation or valid arrangement, and prune branches that can no longer succeed.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-backtracking-02",
+      "speaker": "instructor",
+      "text": "In an interview, describe the decision made at each level, the state you carry, and what you undo. A common mistake is saving a reference to the current path instead of a copy, so every saved answer changes later. Expect exponential time, because the output itself can be exponential. Example: three values have eight subsets.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}

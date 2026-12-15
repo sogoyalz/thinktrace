@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-topological-sort",
+  "title": "AlgoHear: topological sort",
+  "priority": "P2",
+  "sequence": 839,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on topological sort: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-topological-sort-01",
+      "speaker": "instructor",
+      "text": "A topological order lists the nodes of a directed graph so that every edge points forward, from earlier to later. It exists exactly when the graph has no cycle. Use it to schedule tasks with dependencies, such as courses with prerequisites, or build steps.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-topological-sort-02",
+      "speaker": "instructor",
+      "text": "In an interview, describe the method: count each node's incoming edges, repeatedly take a node with none left, and reduce the counts of its neighbours. If fewer than all the nodes come out, there's a cycle. A common mistake is drawing an edge the wrong way round. It runs in time linear in nodes plus edges.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}

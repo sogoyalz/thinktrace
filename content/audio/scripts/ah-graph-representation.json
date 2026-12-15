@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-graph-representation",
+  "title": "AlgoHear: graph representation",
+  "priority": "P2",
+  "sequence": 838,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on graph representation: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-graph-representation-01",
+      "speaker": "instructor",
+      "text": "A graph is a set of nodes joined by edges. An adjacency list stores each node's neighbours, using space proportional to nodes plus edges. An adjacency matrix stores a yes or no for every pair of nodes, using space proportional to nodes squared.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-graph-representation-02",
+      "speaker": "instructor",
+      "text": "In an interview, say which one you'll build and why. Adjacency lists suit sparse graphs and fast iteration over neighbours, while a matrix suits dense graphs and constant-time edge checks. State whether edges are directed and whether they carry weights. A common mistake is adding only one direction for an undirected edge. Example: prerequisites form a directed graph.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}

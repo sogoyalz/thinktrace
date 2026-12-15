@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-deques",
+  "title": "AlgoHear: deques",
+  "priority": "P2",
+  "sequence": 832,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on deques: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ah-deques-01",
+      "speaker": "instructor",
+      "text": "A deque, or double-ended queue, adds and removes at both ends in constant time, so it can act as a queue, a stack, or both. Use it for breadth-first search, for sliding windows, and whenever you drop old items from one end while adding new ones at the other.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-deques-02",
+      "speaker": "instructor",
+      "text": "In an interview, say which end each operation uses, and why. A common mistake is removing from the front of a plain list, which shifts every element and costs linear time. A deque of indices whose values only decrease gives the maximum of every window in linear total time. Example: counting recent requests in a time window.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ]
+}
