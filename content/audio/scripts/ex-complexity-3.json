@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "group_id": "ex-complexity-3",
+  "title": "Complexity analysis exercises, set 3",
+  "priority": "P2",
+  "sequence": 907,
+  "category": "exercise",
+  "problem_id": null,
+  "objective": "Spoken complexity analysis prompts. Answers are scored against the text bank in content/exercises/bank.json.",
+  "integration": "Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).",
+  "allow_partial": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
+  "disclosure": "Exercise prompts voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ex-complexity-3-01",
+      "speaker": "instructor",
+      "text": "Memoized stair climbing for n steps: what's the time and space, and where does the space go?",
+      "note": "memoized stairs"
+    },
+    {
+      "id": "ex-complexity-3-02",
+      "speaker": "instructor",
+      "text": "Generating all subsets of n elements, copying each one into the output: what's the total time?",
+      "note": "output-bound subsets"
+    },
+    {
+      "id": "ex-complexity-3-03",
+      "speaker": "instructor",
+      "text": "How many permutations do n distinct elements have, and what does generating all of them cost?",
+      "note": "permutations"
+    },
+    {
+      "id": "ex-complexity-3-04",
+      "speaker": "instructor",
+      "text": "A table for the longest common subsequence of strings of lengths m and n: what are the time and space, and can the space be reduced?",
+      "note": "two-string table"
+    },
+    {
+      "id": "ex-complexity-3-05",
+      "speaker": "instructor",
+      "text": "The recursive tree depth function calls itself twice per node. Why is it still linear time?",
+      "note": "two calls but linear"
+    },
+    {
+      "id": "ex-complexity-3-06",
+      "speaker": "instructor",
+      "text": "A binary search is written by slicing the list in half at each step. What does the slicing do to the cost?",
+      "note": "slicing in binary search"
+    },
+    {
+      "id": "ex-complexity-3-07",
+      "speaker": "instructor",
+      "text": "A hash map lookup is usually called constant time. What is its worst case, and when does it happen?",
+      "note": "hash worst case"
+    },
+    {
+      "id": "ex-complexity-3-08",
+      "speaker": "instructor",
+      "text": "Checking every pair in a list of n items: how many pairs are there?",
+      "note": "counting pairs"
+    },
+    {
+      "id": "ex-complexity-3-09",
+      "speaker": "instructor",
+      "text": "A solution sorts the input, then uses a hash set. What are the total time and extra space?",
+      "note": "combined costs"
+    },
+    {
+      "id": "ex-complexity-3-10",
+      "speaker": "instructor",
+      "text": "Why can a linear-time algorithm be slower than a quadratic one on small inputs?",
+      "note": "constants matter"
+    }
+  ]
+}

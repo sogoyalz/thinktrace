@@ -1,0 +1,2458 @@
+{
+  "schema_version": 1,
+  "about": "Spoken exercise prompts. Only the prompt is audio; concepts, alternatives, misconceptions, hint and model answer are text the app shows or scores against.",
+  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts",
+  "sets": {
+    "ex-verbal-1": [
+      {
+        "id": "ex-verbal-1-01",
+        "kind": "verbal",
+        "topic": "hash map lookup order",
+        "difficulty": "easy",
+        "problem_id": "pair-sum",
+        "prompt": "In the pair sum problem, why does it matter that you check the map before you insert the current value?",
+        "required_concepts": [
+          "a value must not pair with itself",
+          "the map should hold only earlier positions",
+          "check, then insert"
+        ],
+        "accepted_alternatives": [
+          "store a list of indices per value and require different indices"
+        ],
+        "misconceptions": [
+          "saying the order makes no difference"
+        ],
+        "hint": "Think about a list with a single three and a target of six.",
+        "model_answer": "If I insert first, a value can find itself: one three with a target of six would match its own index. Checking first means the map only holds earlier positions, so any match is a different, earlier index."
+      },
+      {
+        "id": "ex-verbal-1-02",
+        "kind": "verbal",
+        "topic": "sets for duplicates",
+        "difficulty": "easy",
+        "problem_id": "duplicate-check",
+        "prompt": "Why does a set detect a duplicate in one pass, and what does that cost in memory?",
+        "required_concepts": [
+          "the second copy finds the first in the set",
+          "average constant lookup",
+          "linear extra space in the worst case"
+        ],
+        "accepted_alternatives": [
+          "sorting a copy uses n log n time but no hashing"
+        ],
+        "misconceptions": [
+          "claiming hashing is constant time in the worst case"
+        ],
+        "hint": "What is in the set when you reach the second copy of a value?",
+        "model_answer": "By the time I reach the second copy of any value, the first copy is already in the set, so I stop there. Lookups are constant on average, so it's linear time, but the set can grow to hold every value, so linear extra space."
+      },
+      {
+        "id": "ex-verbal-1-03",
+        "kind": "verbal",
+        "topic": "counting characters",
+        "difficulty": "easy",
+        "problem_id": "anagram-check",
+        "prompt": "Explain why counting characters is enough to decide whether two strings are anagrams.",
+        "required_concepts": [
+          "anagrams have identical character counts",
+          "the reverse also holds",
+          "different lengths fail at once"
+        ],
+        "accepted_alternatives": [
+          "comparing sorted strings"
+        ],
+        "misconceptions": [
+          "comparing only the set of letters"
+        ],
+        "hint": "What stays the same when you rearrange the letters of a word?",
+        "model_answer": "Rearranging letters never changes how many times each letter appears, and if every count matches, the letters can be rearranged into each other. So equal counts are exactly the condition. Different lengths can be rejected straight away."
+      },
+      {
+        "id": "ex-verbal-1-04",
+        "kind": "verbal",
+        "topic": "prefix and suffix products",
+        "difficulty": "medium",
+        "problem_id": "product-of-others",
+        "prompt": "Explain how prefix and suffix products avoid division, and why zeros cause no trouble.",
+        "required_concepts": [
+          "answer is product left times product right",
+          "two linear passes",
+          "no division means no divide by zero"
+        ],
+        "accepted_alternatives": [
+          "counting zeros and dividing when division is allowed"
+        ],
+        "misconceptions": [
+          "including the element itself in its own prefix"
+        ],
+        "hint": "Split the product of everything except position i into two parts.",
+        "model_answer": "The answer at i is the product of everything to its left times everything to its right. One pass builds the left products and a second multiplies in the right products. I only multiply, never divide, so zeros are just values."
+      },
+      {
+        "id": "ex-verbal-1-05",
+        "kind": "verbal",
+        "topic": "grouping keys",
+        "difficulty": "easy",
+        "problem_id": "anagram-groups",
+        "prompt": "When grouping anagrams, why must the key keep repeated letters? Give an example where a weaker key fails.",
+        "required_concepts": [
+          "key must be equal exactly for anagrams",
+          "a set of letters loses counts",
+          "example such as a a b and a b b"
+        ],
+        "accepted_alternatives": [
+          "a tuple of twenty-six counts as the key"
+        ],
+        "misconceptions": [
+          "using a set of letters"
+        ],
+        "hint": "Compare the words a a b and a b b.",
+        "model_answer": "A key must be the same for two words exactly when they are anagrams. A set of letters drops counts, so a a b and a b b get the same key even though they aren't anagrams. The sorted word, or a tuple of letter counts, keeps the counts."
+      },
+      {
+        "id": "ex-verbal-1-06",
+        "kind": "verbal",
+        "topic": "prefix sums",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "Explain how a prefix sum array answers the sum of any range in constant time.",
+        "required_concepts": [
+          "prefix holds the total before each position",
+          "range sum is a difference of two prefixes",
+          "one linear pass to build"
+        ],
+        "accepted_alternatives": [
+          "a running total with a leading zero"
+        ],
+        "misconceptions": [
+          "off-by-one in the range ends"
+        ],
+        "hint": "What do you subtract from the total up to j to get the total from i to j?",
+        "model_answer": "After one pass, prefix of k holds the sum of the first k elements. The sum from i to j inclusive is prefix of j plus one minus prefix of i, which is one subtraction, so constant time per question."
+      },
+      {
+        "id": "ex-verbal-1-07",
+        "kind": "verbal",
+        "topic": "average-case hashing",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "What does average case constant time mean for a hash map, and when can a lookup get slow?",
+        "required_concepts": [
+          "expected cost over typical inputs",
+          "collisions put keys in the same bucket",
+          "worst case linear"
+        ],
+        "accepted_alternatives": [
+          "mention resizing costs that are amortized"
+        ],
+        "misconceptions": [
+          "saying lookups are always constant"
+        ],
+        "hint": "What happens when many keys land in the same bucket?",
+        "model_answer": "It means a lookup takes constant time on typical inputs, assuming keys spread evenly over buckets. If many keys collide in one bucket, a lookup has to check them all, which in the worst case is linear."
+      },
+      {
+        "id": "ex-verbal-1-08",
+        "kind": "verbal",
+        "topic": "sliding window",
+        "difficulty": "medium",
+        "problem_id": "longest-unique-window",
+        "prompt": "In the longest substring without repeats, why does the left edge of the window never need to move backwards?",
+        "required_concepts": [
+          "any window starting before the repeat contains it twice",
+          "left only moves forward",
+          "total work is linear"
+        ],
+        "accepted_alternatives": [
+          "using a set and shrinking one step at a time"
+        ],
+        "misconceptions": [
+          "jumping left to a stale position before the window"
+        ],
+        "hint": "Could any window that starts before the earlier copy be valid?",
+        "model_answer": "When a character repeats, every window that starts at or before its earlier copy contains it twice, so none of those can be the answer. So left jumps past that copy and never goes back, which also makes the whole scan linear."
+      },
+      {
+        "id": "ex-verbal-1-09",
+        "kind": "verbal",
+        "topic": "two pointers",
+        "difficulty": "medium",
+        "problem_id": "sorted-pair-sum",
+        "prompt": "In a sorted pair sum, why is it safe to move the left pointer when the sum is too small?",
+        "required_concepts": [
+          "left value is too small even with the largest remaining value",
+          "discarding it loses no pair",
+          "one pointer moves per step"
+        ],
+        "accepted_alternatives": [
+          "a binary search for each complement"
+        ],
+        "misconceptions": [
+          "moving both pointers at once"
+        ],
+        "hint": "Pair the left value with the largest value still in range.",
+        "model_answer": "If the left value plus the largest remaining value is still too small, the left value can't reach the target with anything still in range. So it can't be part of any remaining answer, and discarding it is safe."
+      },
+      {
+        "id": "ex-verbal-1-10",
+        "kind": "verbal",
+        "topic": "heap of size k",
+        "difficulty": "medium",
+        "problem_id": "top-k-frequent",
+        "prompt": "Explain why a min heap of size k keeps the k most frequent values.",
+        "required_concepts": [
+          "root is the weakest of the kept values",
+          "new value replaces the root only if stronger",
+          "cost d log k"
+        ],
+        "accepted_alternatives": [
+          "bucket counting by frequency in linear time"
+        ],
+        "misconceptions": [
+          "using a max heap and popping the top"
+        ],
+        "hint": "Which of the kept values should be thrown out when a stronger one arrives?",
+        "model_answer": "The heap's root is the least frequent of the values I'm keeping. A new value only stays if it beats that root, so after every step the heap holds the k most frequent values seen so far, at log k per value."
+      }
+    ],
+    "ex-verbal-2": [
+      {
+        "id": "ex-verbal-2-01",
+        "kind": "verbal",
+        "topic": "binary search invariant",
+        "difficulty": "easy",
+        "problem_id": "sorted-search",
+        "prompt": "State the invariant of binary search on a closed range, and explain why the loop always ends.",
+        "required_concepts": [
+          "if present, the target is between low and high",
+          "each step excludes the middle",
+          "the range strictly shrinks"
+        ],
+        "accepted_alternatives": [
+          "a half-open range with low less than high"
+        ],
+        "misconceptions": [
+          "setting low to the middle"
+        ],
+        "hint": "What must be true about low and high on every pass, if the target exists?",
+        "model_answer": "If the target is in the list, its index is between low and high inclusive. Each step rules out the middle and one side, so the range strictly shrinks, and the loop ends after about log n steps."
+      },
+      {
+        "id": "ex-verbal-2-02",
+        "kind": "verbal",
+        "topic": "first occurrence",
+        "difficulty": "medium",
+        "problem_id": "sorted-first-match",
+        "prompt": "With duplicates in a sorted list, how do you find the first occurrence of a value with binary search?",
+        "required_concepts": [
+          "do not stop at the first match",
+          "keep searching left after a match",
+          "converge on the lower bound"
+        ],
+        "accepted_alternatives": [
+          "remember the best match and continue left"
+        ],
+        "misconceptions": [
+          "returning the first middle that matches"
+        ],
+        "hint": "Is a matching middle necessarily the first copy?",
+        "model_answer": "A match in the middle might not be the first copy, so I keep going left. I move high down whenever the middle is at least the target, which converges on the first position not less than the target, then I check that it holds the target."
+      },
+      {
+        "id": "ex-verbal-2-03",
+        "kind": "verbal",
+        "topic": "rotated search",
+        "difficulty": "medium",
+        "problem_id": "rotated-search",
+        "prompt": "In a rotated sorted list, how do you tell which half around the middle is sorted?",
+        "required_concepts": [
+          "compare the value at low with the value at the middle",
+          "less than or equal means the left half is sorted",
+          "distinct values"
+        ],
+        "accepted_alternatives": [
+          "compare the middle with the value at high"
+        ],
+        "misconceptions": [
+          "a strict comparison when low equals the middle"
+        ],
+        "hint": "Compare the value at low with the value at the middle.",
+        "model_answer": "If the value at low is less than or equal to the value at the middle, the left half is sorted; otherwise the right half is. Then the sorted half's endpoints tell me whether the target can be inside it."
+      },
+      {
+        "id": "ex-verbal-2-04",
+        "kind": "verbal",
+        "topic": "stacks for brackets",
+        "difficulty": "easy",
+        "problem_id": "balanced-delimiters",
+        "prompt": "Why does a stack fit bracket matching better than a counter for each bracket type?",
+        "required_concepts": [
+          "closers must match the most recent opener",
+          "counters lose order",
+          "stack empty at the end"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "counters accept crossed brackets"
+        ],
+        "hint": "Try open round, open square, close round, close square.",
+        "model_answer": "A closer must match the most recently opened bracket. Counters only know how many are open, not in what order, so they accept crossed pairs. A stack keeps the order, so I check the top on every closer and need it empty at the end."
+      },
+      {
+        "id": "ex-verbal-2-05",
+        "kind": "verbal",
+        "topic": "min stack",
+        "difficulty": "medium",
+        "problem_id": "min-stack",
+        "prompt": "Explain how a stack can still report its minimum in constant time after pops.",
+        "required_concepts": [
+          "each entry stores the minimum at or below it",
+          "pop restores the previous minimum",
+          "constant time per operation"
+        ],
+        "accepted_alternatives": [
+          "a second stack of minimums that keeps duplicates"
+        ],
+        "misconceptions": [
+          "one global minimum variable"
+        ],
+        "hint": "What should each entry remember about the entries beneath it?",
+        "model_answer": "Each entry stores its value and the minimum of itself and everything below it. Popping removes one entry, and the new top already knows the minimum of what's left, so get min stays constant time."
+      },
+      {
+        "id": "ex-verbal-2-06",
+        "kind": "verbal",
+        "topic": "queue window",
+        "difficulty": "easy",
+        "problem_id": "recent-requests",
+        "prompt": "When counting requests in a time window, why can old requests be removed from the queue for good?",
+        "required_concepts": [
+          "times never decrease",
+          "too old for now means too old later",
+          "each request leaves once"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "removing requests exactly window old"
+        ],
+        "hint": "Could a request that's too old now become relevant again?",
+        "model_answer": "Times never decrease, so a request that's older than the window for this time is older than the window for every later time too. It can never count again, so popping it is permanent and safe."
+      },
+      {
+        "id": "ex-verbal-2-07",
+        "kind": "verbal",
+        "topic": "stack versus queue traversal",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "What changes when a graph traversal uses a stack instead of a queue?",
+        "required_concepts": [
+          "queue gives breadth-first order",
+          "stack gives depth-first order",
+          "only the queue version finds shortest unweighted paths"
+        ],
+        "accepted_alternatives": [
+          "recursion as an implicit stack"
+        ],
+        "misconceptions": [
+          "claiming both find shortest paths"
+        ],
+        "hint": "In which order do discovered nodes come back out?",
+        "model_answer": "A queue returns nodes in the order they were found, so the traversal moves outward level by level and reaches each node by a shortest unweighted path. A stack returns the newest node first, so it dives deep. Both visit everything, but only the queue gives shortest paths."
+      },
+      {
+        "id": "ex-verbal-2-08",
+        "kind": "verbal",
+        "topic": "monotonic stack",
+        "difficulty": "hard",
+        "problem_id": null,
+        "prompt": "Explain how a stack finds the next greater element for every position in a single pass.",
+        "required_concepts": [
+          "stack holds positions still waiting for an answer",
+          "values on the stack decrease",
+          "each position is pushed and popped once"
+        ],
+        "accepted_alternatives": [
+          "scanning from the right with a stack of candidates"
+        ],
+        "misconceptions": [
+          "calling it quadratic because of the inner loop"
+        ],
+        "hint": "Which earlier positions does a new, larger value answer?",
+        "model_answer": "I keep a stack of positions that haven't found a greater value yet; their values decrease from bottom to top. A new value pops every smaller one, and it's their answer. Each position is pushed and popped once, so it's linear overall."
+      },
+      {
+        "id": "ex-verbal-2-09",
+        "kind": "verbal",
+        "topic": "amortized cost",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "A loop sometimes pops many items at once. Explain why the total can still be linear.",
+        "required_concepts": [
+          "count total work, not worst single step",
+          "each item pushed and popped at most once",
+          "amortized constant per item"
+        ],
+        "accepted_alternatives": [
+          "a potential or accounting argument"
+        ],
+        "misconceptions": [
+          "multiplying the worst inner loop by n"
+        ],
+        "hint": "How many times can one item be popped over the whole run?",
+        "model_answer": "I count the total work rather than the worst single step. Every item is pushed once and popped at most once, so all the pops together cost at most n, even if one step pops many. That's linear overall, or constant per item amortized."
+      },
+      {
+        "id": "ex-verbal-2-10",
+        "kind": "verbal",
+        "topic": "binary search on the answer",
+        "difficulty": "hard",
+        "problem_id": null,
+        "prompt": "How can binary search find the smallest workable value, like the least ship capacity that delivers all packages in d days, without a sorted list?",
+        "required_concepts": [
+          "the predicate is monotonic",
+          "search over possible answers",
+          "a feasibility check per guess"
+        ],
+        "accepted_alternatives": [
+          "describing low as the largest package and high as the total weight"
+        ],
+        "misconceptions": [
+          "thinking binary search needs a sorted input array"
+        ],
+        "hint": "If a capacity works, does every larger capacity also work?",
+        "model_answer": "Feasibility is monotonic: if a capacity works, any larger one works too. So I binary search over capacities, from the largest package to the total weight, and check each guess with a greedy pass that counts days. The smallest capacity that passes is the answer."
+      }
+    ],
+    "ex-verbal-3": [
+      {
+        "id": "ex-verbal-3-01",
+        "kind": "verbal",
+        "topic": "reversing a list",
+        "difficulty": "easy",
+        "problem_id": "reverse-list",
+        "prompt": "Explain the role of each pointer when you reverse a linked list in place.",
+        "required_concepts": [
+          "prev is the reversed part",
+          "current is the untouched part",
+          "save next before relinking"
+        ],
+        "accepted_alternatives": [
+          "recursive reversal"
+        ],
+        "misconceptions": [
+          "relinking before saving next"
+        ],
+        "hint": "What would you lose if you overwrote current's next first?",
+        "model_answer": "prev points to the head of the part already reversed, current to the head of the part not yet touched, and next is saved before I relink, so I don't lose the rest. Each step moves one node across, and at the end prev is the new head."
+      },
+      {
+        "id": "ex-verbal-3-02",
+        "kind": "verbal",
+        "topic": "fast and slow pointers",
+        "difficulty": "medium",
+        "problem_id": "cycle-check",
+        "prompt": "Why must a fast and a slow pointer meet when a linked list has a cycle?",
+        "required_concepts": [
+          "both eventually enter the cycle",
+          "the gap closes by one each step",
+          "they meet within a lap"
+        ],
+        "accepted_alternatives": [
+          "a visited set, at linear memory"
+        ],
+        "misconceptions": [
+          "arguing from repeated values"
+        ],
+        "hint": "Inside the cycle, how does the distance between them change each step?",
+        "model_answer": "Once both pointers are inside the cycle, the fast one gains exactly one node per step. The gap shrinks by one each time, so it reaches zero, and they meet, within one lap. Without a cycle, fast simply reaches the end."
+      },
+      {
+        "id": "ex-verbal-3-03",
+        "kind": "verbal",
+        "topic": "dummy head",
+        "difficulty": "easy",
+        "problem_id": "merge-sorted-lists",
+        "prompt": "Why does a dummy head node make merging two sorted lists simpler?",
+        "required_concepts": [
+          "no special case for the first node",
+          "a tail pointer to append to",
+          "return the node after the dummy"
+        ],
+        "accepted_alternatives": [
+          "choosing the head before the loop"
+        ],
+        "misconceptions": [
+          "forgetting to attach the leftover list"
+        ],
+        "hint": "What would the code look like if the merged list starts empty?",
+        "model_answer": "With a dummy node, there's always a tail to attach to, so the first node needs no special case. I append the smaller front node each time, attach the leftover list at the end, and return the node after the dummy."
+      },
+      {
+        "id": "ex-verbal-3-04",
+        "kind": "verbal",
+        "topic": "tree depth recursion",
+        "difficulty": "easy",
+        "problem_id": "tree-depth",
+        "prompt": "Explain the recursive definition of a tree's depth, including the base case.",
+        "required_concepts": [
+          "empty tree has depth zero",
+          "one plus the larger subtree depth",
+          "induction on height"
+        ],
+        "accepted_alternatives": [
+          "counting levels with a queue"
+        ],
+        "misconceptions": [
+          "returning one for an empty tree"
+        ],
+        "hint": "What should a missing child contribute?",
+        "model_answer": "An empty tree has depth zero. Any other tree's longest path goes through the root and then down the deeper subtree, so its depth is one plus the larger of the two subtree depths."
+      },
+      {
+        "id": "ex-verbal-3-05",
+        "kind": "verbal",
+        "topic": "search tree validity",
+        "difficulty": "medium",
+        "problem_id": "valid-search-tree",
+        "prompt": "Why isn't it enough to compare each node of a search tree with its own children?",
+        "required_concepts": [
+          "every ancestor constrains a node",
+          "pass down lower and upper bounds",
+          "example of a deep violation"
+        ],
+        "accepted_alternatives": [
+          "an inorder traversal that must strictly increase"
+        ],
+        "misconceptions": [
+          "allowing equal values"
+        ],
+        "hint": "Where can a node sit that's fine for its parent but wrong for its grandparent?",
+        "model_answer": "A node must respect every ancestor, not just its parent. In a tree with root five, left child three, and six as three's right child, every parent check passes, but six sits in five's left subtree. Passing down bounds catches it."
+      },
+      {
+        "id": "ex-verbal-3-06",
+        "kind": "verbal",
+        "topic": "levels in breadth-first search",
+        "difficulty": "easy",
+        "problem_id": "level-order",
+        "prompt": "How do you separate levels in a breadth-first traversal of a tree?",
+        "required_concepts": [
+          "record the queue size when a level starts",
+          "pop exactly that many",
+          "children wait for the next level"
+        ],
+        "accepted_alternatives": [
+          "store each node's depth with it"
+        ],
+        "misconceptions": [
+          "filling the level until the queue is empty"
+        ],
+        "hint": "How many nodes belong to the current level when it starts?",
+        "model_answer": "When a level starts, the queue holds exactly that level. I record its size and pop that many nodes, pushing their children behind them. The children then form the next level."
+      },
+      {
+        "id": "ex-verbal-3-07",
+        "kind": "verbal",
+        "topic": "inorder order",
+        "difficulty": "easy",
+        "problem_id": "tree-inorder",
+        "prompt": "Why does an inorder traversal of a binary search tree visit values in sorted order?",
+        "required_concepts": [
+          "left subtree values are smaller",
+          "node visited between its subtrees",
+          "induction"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "confusing inorder with preorder"
+        ],
+        "hint": "What does inorder visit before and after each node?",
+        "model_answer": "Inorder visits the whole left subtree, then the node, then the right subtree. In a search tree, everything on the left is smaller and everything on the right is larger, so by induction the values come out in sorted order."
+      },
+      {
+        "id": "ex-verbal-3-08",
+        "kind": "verbal",
+        "topic": "recursion space",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "Why does a recursive tree traversal use space proportional to the tree's height?",
+        "required_concepts": [
+          "one stack frame per level on the current path",
+          "height is log n when balanced",
+          "height is n for a chain"
+        ],
+        "accepted_alternatives": [
+          "an explicit stack has the same bound"
+        ],
+        "misconceptions": [
+          "saying log n for every tree"
+        ],
+        "hint": "How many calls are active at the deepest point?",
+        "model_answer": "Only the calls along the current root-to-node path are active at once, one frame per level, so the stack grows with the height. That's log n for a balanced tree but n for a chain."
+      },
+      {
+        "id": "ex-verbal-3-09",
+        "kind": "verbal",
+        "topic": "ancestor in a search tree",
+        "difficulty": "hard",
+        "problem_id": null,
+        "prompt": "In a binary search tree, how do you find the lowest common ancestor of two values without visiting the whole tree?",
+        "required_concepts": [
+          "both smaller: go left",
+          "both larger: go right",
+          "otherwise the current node splits them"
+        ],
+        "accepted_alternatives": [
+          "a recursive version of the same walk"
+        ],
+        "misconceptions": [
+          "searching both subtrees as in a general tree"
+        ],
+        "hint": "Compare both values with the current node.",
+        "model_answer": "Start at the root. If both values are smaller, the ancestor is in the left subtree; if both are larger, it's on the right. Otherwise the current node separates them, or equals one of them, so it's the lowest common ancestor. That follows one path, so it's proportional to the height."
+      },
+      {
+        "id": "ex-verbal-3-10",
+        "kind": "verbal",
+        "topic": "recursion to iteration",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "When would you turn a recursive traversal into an iterative one, and how?",
+        "required_concepts": [
+          "deep inputs can exceed the recursion limit",
+          "an explicit stack replaces the call stack",
+          "same complexity"
+        ],
+        "accepted_alternatives": [
+          "raising the recursion limit, with its risks"
+        ],
+        "misconceptions": [
+          "claiming iteration uses less memory in general"
+        ],
+        "hint": "What happens with a chain of a hundred thousand nodes?",
+        "model_answer": "When the input can be very deep, like a long chain, recursion can hit the language's depth limit. I'd keep my own stack of pending nodes instead. The time and space bounds stay the same; it just avoids the call stack limit."
+      }
+    ],
+    "ex-verbal-4": [
+      {
+        "id": "ex-verbal-4-01",
+        "kind": "verbal",
+        "topic": "marking visited",
+        "difficulty": "medium",
+        "problem_id": "island-count",
+        "prompt": "In a flood fill, why mark a cell visited when you push it rather than when you pop it?",
+        "required_concepts": [
+          "a cell could be pushed by several neighbours",
+          "marking on push adds it once",
+          "less repeated work"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "believing marking on pop gives wrong counts rather than extra work"
+        ],
+        "hint": "How many neighbours could push the same cell before it's popped?",
+        "model_answer": "If I mark only on pop, a cell can be pushed by each of its neighbours before it's processed, so the stack fills with duplicates. Marking it when I push means each cell enters at most once. The count is the same; the wasted work isn't."
+      },
+      {
+        "id": "ex-verbal-4-02",
+        "kind": "verbal",
+        "topic": "shortest path by levels",
+        "difficulty": "medium",
+        "problem_id": "shortest-grid-route",
+        "prompt": "Why does breadth-first search find the shortest route in a grid where every move costs the same?",
+        "required_concepts": [
+          "explores in order of distance",
+          "first time a cell is reached is via a shortest path",
+          "equal edge costs"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "using depth-first search and stopping at the first arrival"
+        ],
+        "hint": "In what order of distance does a queue hand back cells?",
+        "model_answer": "The queue processes every cell at distance one before any at distance two, and so on. So the first time I reach the target, no shorter route can exist, because all shorter distances were already explored. That needs every move to cost the same."
+      },
+      {
+        "id": "ex-verbal-4-03",
+        "kind": "verbal",
+        "topic": "cycle detection in ordering",
+        "difficulty": "medium",
+        "problem_id": "course-order",
+        "prompt": "How does a topological sort tell you that no valid course order exists?",
+        "required_concepts": [
+          "courses in a cycle never reach zero prerequisites",
+          "count the courses placed",
+          "fewer than n means a cycle"
+        ],
+        "accepted_alternatives": [
+          "three-colour depth-first search finding a back edge"
+        ],
+        "misconceptions": [
+          "returning a partial order"
+        ],
+        "hint": "What happens to the remaining-prerequisite counts of courses on a cycle?",
+        "model_answer": "Each course on a cycle waits for another course on the same cycle, so none of them ever reaches zero remaining prerequisites. If I place fewer than n courses, a cycle exists, and I return an empty list."
+      },
+      {
+        "id": "ex-verbal-4-04",
+        "kind": "verbal",
+        "topic": "three colours",
+        "difficulty": "hard",
+        "problem_id": null,
+        "prompt": "Explain how three colours in a depth-first search detect a cycle in a directed graph.",
+        "required_concepts": [
+          "white unvisited, grey on the current path, black finished",
+          "an edge to a grey node closes a cycle",
+          "black nodes are safe"
+        ],
+        "accepted_alternatives": [
+          "an on-path set plus a visited set"
+        ],
+        "misconceptions": [
+          "treating any visited node as a cycle"
+        ],
+        "hint": "What does it mean to reach a node that is still on the current path?",
+        "model_answer": "White means unvisited, grey means on the current path, and black means fully explored. Reaching a grey node means the path loops back to itself, which is a cycle. Reaching a black node is fine, because everything below it is already known to be safe."
+      },
+      {
+        "id": "ex-verbal-4-05",
+        "kind": "verbal",
+        "topic": "adjacency lists",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "Why are adjacency lists usually preferred for sparse graphs?",
+        "required_concepts": [
+          "space proportional to nodes plus edges",
+          "iterate only real neighbours",
+          "a matrix needs nodes squared"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "ignoring that a matrix gives constant-time edge checks"
+        ],
+        "hint": "How much memory does a matrix need for ten thousand nodes?",
+        "model_answer": "Adjacency lists store only the edges that exist, so space is nodes plus edges, and visiting a node's neighbours costs only its degree. A matrix needs nodes squared space, which is wasteful when most pairs aren't connected."
+      },
+      {
+        "id": "ex-verbal-4-06",
+        "kind": "verbal",
+        "topic": "negative weights",
+        "difficulty": "hard",
+        "problem_id": null,
+        "prompt": "Why can Dijkstra's algorithm give a wrong answer when an edge has a negative weight?",
+        "required_concepts": [
+          "settled nodes are assumed final",
+          "a later negative edge can lower a settled distance",
+          "Bellman-Ford handles negative edges"
+        ],
+        "accepted_alternatives": [
+          "an example with three nodes"
+        ],
+        "misconceptions": [
+          "saying it only becomes slower"
+        ],
+        "hint": "Can a node settled early still get a cheaper route later?",
+        "model_answer": "Dijkstra's algorithm settles the closest node and never revisits it, which is only safe if paths can't get cheaper by going further. A negative edge can make a longer path cheaper than a node's settled distance, so the answer can be wrong. Bellman-Ford handles negative edges."
+      },
+      {
+        "id": "ex-verbal-4-07",
+        "kind": "verbal",
+        "topic": "union-find",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "How does union-find tell whether two nodes are already connected?",
+        "required_concepts": [
+          "each set has a representative",
+          "find follows parents to the root",
+          "same root means connected"
+        ],
+        "accepted_alternatives": [
+          "mention path compression and union by rank"
+        ],
+        "misconceptions": [
+          "comparing direct parents only"
+        ],
+        "hint": "What does find return for every node in the same group?",
+        "model_answer": "Each group has one representative at its root. Find follows parent links up to that root, and two nodes are connected exactly when they reach the same root. With path compression and union by rank, each operation is nearly constant amortized."
+      },
+      {
+        "id": "ex-verbal-4-08",
+        "kind": "verbal",
+        "topic": "two-colouring",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "How would you check whether a graph's nodes can be split into two groups with every edge between the groups?",
+        "required_concepts": [
+          "colour by alternating levels",
+          "an edge between same colours fails",
+          "check every component"
+        ],
+        "accepted_alternatives": [
+          "depth-first colouring"
+        ],
+        "misconceptions": [
+          "starting only from one node in a disconnected graph"
+        ],
+        "hint": "Try colouring neighbours the opposite colour as you traverse.",
+        "model_answer": "I traverse each component, giving every neighbour the opposite colour. If I ever find an edge between two nodes of the same colour, it fails; that happens exactly when there's an odd cycle. Otherwise the two colours are the two groups."
+      },
+      {
+        "id": "ex-verbal-4-09",
+        "kind": "verbal",
+        "topic": "connected components",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "How do you count the connected components of an undirected graph, and what does it cost?",
+        "required_concepts": [
+          "start a traversal from each unvisited node",
+          "each start is one component",
+          "linear in nodes plus edges"
+        ],
+        "accepted_alternatives": [
+          "union-find over the edges"
+        ],
+        "misconceptions": [
+          "forgetting isolated nodes"
+        ],
+        "hint": "What does it mean when you reach a node no earlier traversal visited?",
+        "model_answer": "I loop over every node, and each time I find one not yet visited, I count a new component and traverse everything reachable from it. Each node and edge is handled once, so it's linear in nodes plus edges. Isolated nodes count as components too."
+      },
+      {
+        "id": "ex-verbal-4-10",
+        "kind": "verbal",
+        "topic": "trees versus graphs",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "What changes when you traverse a general graph instead of a tree?",
+        "required_concepts": [
+          "graphs can have cycles",
+          "a node can be reached by several paths",
+          "a visited set is needed"
+        ],
+        "accepted_alternatives": [
+          "for undirected trees, tracking the parent is enough"
+        ],
+        "misconceptions": [
+          "omitting the visited set"
+        ],
+        "hint": "Can a traversal reach the same graph node twice?",
+        "model_answer": "In a tree each node has one path from the root, so a traversal reaches it once. A general graph can have cycles and several paths to a node, so without a visited set the traversal can repeat work or loop forever."
+      }
+    ],
+    "ex-verbal-5": [
+      {
+        "id": "ex-verbal-5-01",
+        "kind": "verbal",
+        "topic": "stair recurrence",
+        "difficulty": "easy",
+        "problem_id": "stair-ways",
+        "prompt": "Why is the number of ways to climb n steps the sum of the ways for n minus one and n minus two?",
+        "required_concepts": [
+          "every sequence ends with a one or a two step move",
+          "the two groups don't overlap",
+          "base case of zero steps is one"
+        ],
+        "accepted_alternatives": [
+          "recognising the Fibonacci pattern"
+        ],
+        "misconceptions": [
+          "ways of zero equal to zero"
+        ],
+        "hint": "Look at the very last move of any sequence.",
+        "model_answer": "Every way to reach step n ends with either a one-step move from n minus one, or a two-step move from n minus two. Those two groups don't overlap and cover everything, so the counts add. Zero steps has exactly one way: no moves."
+      },
+      {
+        "id": "ex-verbal-5-02",
+        "kind": "verbal",
+        "topic": "greedy coin change",
+        "difficulty": "easy",
+        "problem_id": "fewest-coins",
+        "prompt": "Why can a greedy choice of the largest coin fail to give the fewest coins? Give an example.",
+        "required_concepts": [
+          "largest coin can leave an expensive remainder",
+          "counterexample",
+          "dynamic programming tries every last coin"
+        ],
+        "accepted_alternatives": [
+          "any valid counterexample"
+        ],
+        "misconceptions": [
+          "saying greedy always works"
+        ],
+        "hint": "Try coins one, three and four with an amount of six.",
+        "model_answer": "Taking the largest coin can leave a remainder that needs many coins. With coins one, three and four and an amount of six, greedy takes four, one, one, which is three coins, but three plus three uses two."
+      },
+      {
+        "id": "ex-verbal-5-03",
+        "kind": "verbal",
+        "topic": "take or skip",
+        "difficulty": "medium",
+        "problem_id": "non-adjacent-sum",
+        "prompt": "Explain the take-or-skip recurrence for collecting the largest total from non-adjacent lockers.",
+        "required_concepts": [
+          "skip locker i: best of the first i minus one",
+          "take it: best of the first i minus two plus its amount",
+          "keep the larger"
+        ],
+        "accepted_alternatives": [
+          "two rolling variables"
+        ],
+        "misconceptions": [
+          "taking every other locker"
+        ],
+        "hint": "If you open locker i, which locker can't you open?",
+        "model_answer": "For the first i lockers, either I skip locker i, and the best total is the best for the first i minus one, or I open it, which rules out the one before, giving the best for the first i minus two plus its amount. The answer is the larger."
+      },
+      {
+        "id": "ex-verbal-5-04",
+        "kind": "verbal",
+        "topic": "memoization and tabulation",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "What's the difference between memoization and tabulation, and when would you pick each?",
+        "required_concepts": [
+          "memoization caches recursive calls top down",
+          "tabulation fills a table bottom up",
+          "same states, same asymptotic cost"
+        ],
+        "accepted_alternatives": [
+          "tabulation can drop old rows to save space"
+        ],
+        "misconceptions": [
+          "thinking one is always asymptotically faster"
+        ],
+        "hint": "Which one decides the order the subproblems are solved in?",
+        "model_answer": "Memoization keeps the recursive solution and caches each result, so only the states actually needed are solved. Tabulation fills a table from the base cases up in a fixed order, avoiding recursion depth limits and often allowing less memory. I'd memoize first for clarity, and tabulate when depth or memory matters."
+      },
+      {
+        "id": "ex-verbal-5-05",
+        "kind": "verbal",
+        "topic": "choosing a state",
+        "difficulty": "hard",
+        "problem_id": null,
+        "prompt": "How do you choose the state for a dynamic programming solution?",
+        "required_concepts": [
+          "the smallest information that determines the rest of the answer",
+          "subproblems must overlap",
+          "write the transition from smaller states"
+        ],
+        "accepted_alternatives": [
+          "start from a brute-force recursion and see what its arguments are"
+        ],
+        "misconceptions": [
+          "adding information that doesn't affect future choices"
+        ],
+        "hint": "Look at the arguments of a correct brute-force recursion.",
+        "model_answer": "I look for the least information about the choices so far that fully determines the best future result. Often that's just the arguments of a brute-force recursion. Then I write how each state is built from smaller ones, and the cost is the number of states times the work per state."
+      },
+      {
+        "id": "ex-verbal-5-06",
+        "kind": "verbal",
+        "topic": "subsets by decisions",
+        "difficulty": "medium",
+        "problem_id": "all-subsets",
+        "prompt": "Why does backtracking over include-or-exclude choices produce every subset exactly once?",
+        "required_concepts": [
+          "one decision per element",
+          "each subset is one path of decisions",
+          "two to the n leaves"
+        ],
+        "accepted_alternatives": [
+          "counting through binary masks"
+        ],
+        "misconceptions": [
+          "restarting from index zero and producing duplicates"
+        ],
+        "hint": "How many decision sequences correspond to one subset?",
+        "model_answer": "Each element gets exactly one decision, include or exclude, so a full path of decisions describes exactly one subset, and every subset has exactly one such path. The tree has two to the n leaves, one per subset."
+      },
+      {
+        "id": "ex-verbal-5-07",
+        "kind": "verbal",
+        "topic": "pruning",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "What does pruning mean in backtracking? Give an example.",
+        "required_concepts": [
+          "stop exploring a branch that can't succeed",
+          "a condition checked before recursing",
+          "same answers, less work"
+        ],
+        "accepted_alternatives": [
+          "sorting candidates first so pruning triggers earlier"
+        ],
+        "misconceptions": [
+          "pruning branches that could still succeed"
+        ],
+        "hint": "When building sums from positive numbers, what can you conclude once the total passes the target?",
+        "model_answer": "Pruning means abandoning a branch as soon as it can't lead to a valid answer. For example, when building combinations of positive numbers that add to a target, once the running total exceeds the target, adding more can only make it larger, so I stop that branch."
+      },
+      {
+        "id": "ex-verbal-5-08",
+        "kind": "verbal",
+        "topic": "greedy exchange argument",
+        "difficulty": "hard",
+        "problem_id": null,
+        "prompt": "How would you argue that always choosing the meeting that ends earliest fits the most meetings?",
+        "required_concepts": [
+          "exchange argument",
+          "the earliest end leaves the most room",
+          "repeat on the rest"
+        ],
+        "accepted_alternatives": [
+          "induction on the number of meetings chosen"
+        ],
+        "misconceptions": [
+          "choosing the shortest meeting"
+        ],
+        "hint": "Take any optimal schedule and look at its first meeting.",
+        "model_answer": "Take any best schedule. Its first meeting ends no earlier than the meeting that ends earliest, so I can swap that one in without overlapping anything else. The schedule stays just as large. Repeating the argument on the rest shows greedy is optimal."
+      },
+      {
+        "id": "ex-verbal-5-09",
+        "kind": "verbal",
+        "topic": "sorting intervals",
+        "difficulty": "medium",
+        "problem_id": "merge-intervals",
+        "prompt": "Why does sorting by start turn merging intervals into a single pass?",
+        "required_concepts": [
+          "overlapping intervals become adjacent",
+          "a later interval cannot reach back",
+          "end is the maximum of both ends"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "taking the new interval's end instead of the maximum"
+        ],
+        "hint": "After sorting, can an interval overlap an earlier block it isn't next to?",
+        "model_answer": "After sorting by start, an interval can only overlap the current block if it starts at or before the block's end. If it starts later, every following interval starts later still, so the block is final. Each interval is examined once after the sort."
+      },
+      {
+        "id": "ex-verbal-5-10",
+        "kind": "verbal",
+        "topic": "LRU design",
+        "difficulty": "medium",
+        "problem_id": "lru-cache",
+        "prompt": "Why does an LRU cache need both a hash map and a doubly linked list?",
+        "required_concepts": [
+          "map finds a key's node in constant time",
+          "list orders keys by recency",
+          "doubly linked to unlink in constant time"
+        ],
+        "accepted_alternatives": [
+          "an ordered dictionary that does both"
+        ],
+        "misconceptions": [
+          "forgetting that get changes recency"
+        ],
+        "hint": "Which two questions must each answer quickly?",
+        "model_answer": "The map answers where a key's node is, in constant time. The list keeps keys ordered from least to most recently used, so the eviction candidate is at the front. It's doubly linked so a node can be unlinked and moved in constant time."
+      }
+    ],
+    "ex-complexity-1": [
+      {
+        "id": "ex-complexity-1-01",
+        "kind": "complexity",
+        "topic": "triangular loop",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "An outer loop runs i from one to n, and an inner loop runs j from i to n. What's the time complexity, and why?",
+        "required_concepts": [
+          "inner loop runs n, then n minus one, and so on",
+          "sum is about n squared over two",
+          "quadratic"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling it n log n"
+        ],
+        "hint": "Add up how many times the inner loop runs.",
+        "model_answer": "The inner loop runs n times, then n minus one, down to one. That sums to n times n plus one over two, which is quadratic."
+      },
+      {
+        "id": "ex-complexity-1-02",
+        "kind": "complexity",
+        "topic": "halving loop",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "A loop starts at n and halves the value until it reaches one. How many iterations is that?",
+        "required_concepts": [
+          "each step halves",
+          "about log base two of n steps",
+          "logarithmic"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling it linear"
+        ],
+        "hint": "How many halvings take a thousand down to one?",
+        "model_answer": "Each iteration halves the value, so it takes about log base two of n iterations to reach one. That's logarithmic."
+      },
+      {
+        "id": "ex-complexity-1-03",
+        "kind": "complexity",
+        "topic": "doubling inner loop",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "An outer loop runs n times, and an inner loop doubles j from one until it passes n. What's the total?",
+        "required_concepts": [
+          "inner loop is logarithmic",
+          "outer loop is linear",
+          "n log n"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling it quadratic"
+        ],
+        "hint": "How many times can j double before it passes n?",
+        "model_answer": "The inner loop doubles each time, so it runs about log n times. The outer loop runs n times, so the total is n log n."
+      },
+      {
+        "id": "ex-complexity-1-04",
+        "kind": "complexity",
+        "topic": "sort then scan",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "You sort a list of n numbers, then scan it once. What's the overall time?",
+        "required_concepts": [
+          "sort is n log n",
+          "scan is linear",
+          "the larger term wins"
+        ],
+        "accepted_alternatives": [
+          "mention extra space of the sort"
+        ],
+        "misconceptions": [
+          "calling it linear"
+        ],
+        "hint": "Which part grows faster?",
+        "model_answer": "Sorting costs n log n and the scan costs n, so the total is n log n, dominated by the sort."
+      },
+      {
+        "id": "ex-complexity-1-05",
+        "kind": "complexity",
+        "topic": "membership in a list",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "Inside a loop over n items, the code checks whether each item is in a Python list of n items. What's the cost, and how would you reduce it?",
+        "required_concepts": [
+          "list membership is a linear scan",
+          "quadratic overall",
+          "a set makes lookups constant on average"
+        ],
+        "accepted_alternatives": [
+          "sorting and binary searching"
+        ],
+        "misconceptions": [
+          "assuming the in check is constant"
+        ],
+        "hint": "How does a list answer whether it contains a value?",
+        "model_answer": "Checking membership in a list scans it, so each check is linear and the loop is quadratic. Putting the values in a set makes each check constant on average, so the whole loop becomes linear."
+      },
+      {
+        "id": "ex-complexity-1-06",
+        "kind": "complexity",
+        "topic": "linear recursion depth",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "A recursive function calls itself once with n minus one until n reaches zero. What's its space complexity?",
+        "required_concepts": [
+          "n frames on the call stack at once",
+          "linear space",
+          "no frame returns until the base case"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling it constant space"
+        ],
+        "hint": "How many calls are active when the base case runs?",
+        "model_answer": "Each call waits for the next, so at the deepest point there are n plus one frames on the stack. That's linear space, even though each frame is small."
+      },
+      {
+        "id": "ex-complexity-1-07",
+        "kind": "complexity",
+        "topic": "two recursive calls",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "A recursive function calls itself twice with n minus one until n reaches zero. Roughly how many calls does it make?",
+        "required_concepts": [
+          "the call tree doubles each level",
+          "about two to the n plus one calls",
+          "exponential"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling it n squared"
+        ],
+        "hint": "How many calls are there at each level of the call tree?",
+        "model_answer": "Each level of the call tree has twice as many calls as the one above, over n levels, so the total is about two to the n plus one. That's exponential time, though the stack depth is only n."
+      },
+      {
+        "id": "ex-complexity-1-08",
+        "kind": "complexity",
+        "topic": "merge sort",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "Merge sort splits a list in half, sorts both halves and merges them in linear time. Why is the total n log n?",
+        "required_concepts": [
+          "log n levels of splitting",
+          "each level does linear merging work",
+          "multiply them"
+        ],
+        "accepted_alternatives": [
+          "recurrence T of n equals two T of n over two plus n"
+        ],
+        "misconceptions": [
+          "forgetting the merge cost"
+        ],
+        "hint": "How much merging happens across one whole level?",
+        "model_answer": "The list can be halved about log n times, so there are log n levels. At each level the merges together touch all n elements once. That's n work per level times log n levels."
+      },
+      {
+        "id": "ex-complexity-1-09",
+        "kind": "complexity",
+        "topic": "amortized append",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "Appending to a dynamic array sometimes copies every element. Why is appending still constant time on average?",
+        "required_concepts": [
+          "capacity doubles",
+          "total copying is at most about two n",
+          "amortized constant"
+        ],
+        "accepted_alternatives": [
+          "an accounting argument"
+        ],
+        "misconceptions": [
+          "saying it's linear per append"
+        ],
+        "hint": "Add up all the copies over n appends.",
+        "model_answer": "The array doubles its capacity when full, so copies happen at sizes one, two, four, and so on. Those add up to less than two n over n appends, so each append costs constant time amortized."
+      },
+      {
+        "id": "ex-complexity-1-10",
+        "kind": "complexity",
+        "topic": "string building",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "A loop builds a string by adding one character at a time to an immutable string. What can that cost for n characters, and what's the fix?",
+        "required_concepts": [
+          "each concatenation may copy the whole string",
+          "quadratic in the worst case",
+          "collect pieces in a list and join once"
+        ],
+        "accepted_alternatives": [
+          "mention that some runtimes optimise this but it isn't guaranteed"
+        ],
+        "misconceptions": [
+          "assuming concatenation is always constant"
+        ],
+        "hint": "What does a new immutable string require each time?",
+        "model_answer": "Each concatenation can create a new string and copy everything so far, so the total can be quadratic. Collecting the characters in a list and joining once at the end is linear. Some runtimes optimise the simple case, but it's not guaranteed."
+      }
+    ],
+    "ex-complexity-2": [
+      {
+        "id": "ex-complexity-2-01",
+        "kind": "complexity",
+        "topic": "heap operations",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "What do insert and remove-top cost in a binary heap of n items, and why?",
+        "required_concepts": [
+          "the heap is a complete tree",
+          "height is log n",
+          "sift up or down along one path"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling remove-top constant"
+        ],
+        "hint": "How tall is a complete binary tree with n nodes?",
+        "model_answer": "A binary heap is a complete tree of height about log n. Insert sifts the new item up one path and remove-top sifts the replacement down one path, so both are logarithmic. Looking at the top is constant."
+      },
+      {
+        "id": "ex-complexity-2-02",
+        "kind": "complexity",
+        "topic": "building a heap",
+        "difficulty": "hard",
+        "problem_id": null,
+        "prompt": "What does it cost to build a heap from n items all at once, and why isn't it n log n?",
+        "required_concepts": [
+          "sift down from the last parent to the root",
+          "most nodes are near the bottom and move little",
+          "linear total"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "n inserts of log n each"
+        ],
+        "hint": "How far can a node near the bottom move down?",
+        "model_answer": "Building bottom up, I sift down each parent. Half the nodes are leaves and don't move, a quarter move at most one level, and so on. That sum is bounded by a constant times n, so heapify is linear."
+      },
+      {
+        "id": "ex-complexity-2-03",
+        "kind": "complexity",
+        "topic": "window total work",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "In the sliding window for the longest substring without repeats, the inner loop can move the left edge many times. Why is the total still linear?",
+        "required_concepts": [
+          "left only moves forward",
+          "each index is added once and removed once",
+          "total moves at most n"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "multiplying the inner loop by n"
+        ],
+        "hint": "How many times can the left edge move in total?",
+        "model_answer": "The right edge moves n times, and the left edge only ever moves forward, so it also moves at most n times in total. Each character enters and leaves the window once, so the whole scan is linear."
+      },
+      {
+        "id": "ex-complexity-2-04",
+        "kind": "complexity",
+        "topic": "graph traversal cost",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "Breadth-first search runs on a graph with V nodes and E edges. What are the time and space?",
+        "required_concepts": [
+          "each node enqueued once",
+          "each edge examined once or twice",
+          "time V plus E, space V"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling it V squared for adjacency lists"
+        ],
+        "hint": "How many times is each node and each edge handled?",
+        "model_answer": "Each node enters the queue at most once and each edge is checked when its endpoint is processed, so the time is V plus E. The queue and visited set hold at most V nodes, so the space is V."
+      },
+      {
+        "id": "ex-complexity-2-05",
+        "kind": "complexity",
+        "topic": "search tree worst case",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "What does searching a binary search tree with n nodes cost in the worst case, and when does that happen?",
+        "required_concepts": [
+          "cost is the height",
+          "height is n when values were inserted in sorted order",
+          "logarithmic only when balanced"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "always calling it log n"
+        ],
+        "hint": "What shape does the tree take if you insert one, two, three, four in order?",
+        "model_answer": "A search follows one path, so it costs the height. If values were inserted in sorted order, the tree is a chain of height n, so the worst case is linear. A balanced tree keeps it logarithmic."
+      },
+      {
+        "id": "ex-complexity-2-06",
+        "kind": "complexity",
+        "topic": "top k with a heap",
+        "difficulty": "medium",
+        "problem_id": "top-k-frequent",
+        "prompt": "Top k frequent uses a count map and a min heap of size k over d distinct values. What's the time?",
+        "required_concepts": [
+          "counting is linear in n",
+          "each distinct value costs log k",
+          "n plus d log k"
+        ],
+        "accepted_alternatives": [
+          "bucket counting gives linear"
+        ],
+        "misconceptions": [
+          "n log n by sorting everything"
+        ],
+        "hint": "Separate the counting phase from the heap phase.",
+        "model_answer": "Counting is one pass, so linear in n. Then each of the d distinct values is pushed into a heap of size at most k, at log k each. The total is n plus d log k."
+      },
+      {
+        "id": "ex-complexity-2-07",
+        "kind": "complexity",
+        "topic": "coin change table",
+        "difficulty": "medium",
+        "problem_id": "fewest-coins",
+        "prompt": "What are the time and space of the bottom-up coin change solution for an amount A with c coin values?",
+        "required_concepts": [
+          "A plus one states",
+          "each state tries c coins",
+          "time A times c, space A"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling it exponential"
+        ],
+        "hint": "How many amounts do you fill in, and how much work is each one?",
+        "model_answer": "I fill one entry for each amount from zero to A, and each entry tries all c coins, so the time is A times c. The table has A plus one entries, so the space is linear in A."
+      },
+      {
+        "id": "ex-complexity-2-08",
+        "kind": "complexity",
+        "topic": "union-find cost",
+        "difficulty": "hard",
+        "problem_id": null,
+        "prompt": "With path compression and union by rank, what does each union-find operation cost?",
+        "required_concepts": [
+          "amortized nearly constant",
+          "inverse Ackermann function",
+          "trees stay very flat"
+        ],
+        "accepted_alternatives": [
+          "saying effectively constant in practice"
+        ],
+        "misconceptions": [
+          "calling it log n without the optimisations named"
+        ],
+        "hint": "What do the two optimisations do to the trees' height?",
+        "model_answer": "With both optimisations, the trees stay extremely flat, and the amortized cost per operation is the inverse Ackermann function of n, which is at most four or five for any practical n. So it's effectively constant."
+      },
+      {
+        "id": "ex-complexity-2-09",
+        "kind": "complexity",
+        "topic": "trie lookup",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "What does looking up a word of length L in a trie cost, and does it depend on how many words are stored?",
+        "required_concepts": [
+          "one step per character",
+          "time proportional to L",
+          "independent of the number of words"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling it log of the number of words"
+        ],
+        "hint": "How many nodes does the lookup visit?",
+        "model_answer": "The lookup follows one node per character, so it takes time proportional to L, no matter how many words the trie holds."
+      },
+      {
+        "id": "ex-complexity-2-10",
+        "kind": "complexity",
+        "topic": "topological sort cost",
+        "difficulty": "easy",
+        "problem_id": "course-order",
+        "prompt": "A topological sort runs over V courses and E prerequisite pairs. What are the time and space?",
+        "required_concepts": [
+          "build adjacency and counts once",
+          "each course and pair processed once",
+          "time and space V plus E"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling it V squared"
+        ],
+        "hint": "How many times is each pair looked at?",
+        "model_answer": "Building the graph touches each course and each pair once, and the main loop removes each course once and decrements along each pair once. So time and space are both V plus E."
+      }
+    ],
+    "ex-complexity-3": [
+      {
+        "id": "ex-complexity-3-01",
+        "kind": "complexity",
+        "topic": "memoized stairs",
+        "difficulty": "easy",
+        "problem_id": "stair-ways",
+        "prompt": "Memoized stair climbing for n steps: what's the time and space, and where does the space go?",
+        "required_concepts": [
+          "n distinct states, each solved once",
+          "linear time",
+          "cache and call stack are each linear"
+        ],
+        "accepted_alternatives": [
+          "the two-variable loop uses constant space"
+        ],
+        "misconceptions": [
+          "still calling it exponential"
+        ],
+        "hint": "How many different arguments can the function receive?",
+        "model_answer": "There are only n plus one distinct arguments, and each is computed once, so the time is linear. The space is linear too: the cache holds n entries and the recursion can go n calls deep. A loop with two variables brings space to constant."
+      },
+      {
+        "id": "ex-complexity-3-02",
+        "kind": "complexity",
+        "topic": "output-bound subsets",
+        "difficulty": "medium",
+        "problem_id": "all-subsets",
+        "prompt": "Generating all subsets of n elements, copying each one into the output: what's the total time?",
+        "required_concepts": [
+          "two to the n subsets",
+          "each copy up to n elements",
+          "n times two to the n"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "ignoring the copying cost"
+        ],
+        "hint": "How many subsets are there, and how long is each copy?",
+        "model_answer": "There are two to the n subsets and each copy can take up to n steps, so the total is n times two to the n. No algorithm can do much better, since the output itself is that large."
+      },
+      {
+        "id": "ex-complexity-3-03",
+        "kind": "complexity",
+        "topic": "permutations",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "How many permutations do n distinct elements have, and what does generating all of them cost?",
+        "required_concepts": [
+          "n factorial permutations",
+          "each has length n",
+          "about n times n factorial"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling it two to the n"
+        ],
+        "hint": "How many choices are there for the first position, then the second?",
+        "model_answer": "There are n choices for the first position, n minus one for the second, and so on, which is n factorial. Writing each one out costs n, so the total is about n times n factorial."
+      },
+      {
+        "id": "ex-complexity-3-04",
+        "kind": "complexity",
+        "topic": "two-string table",
+        "difficulty": "hard",
+        "problem_id": null,
+        "prompt": "A table for the longest common subsequence of strings of lengths m and n: what are the time and space, and can the space be reduced?",
+        "required_concepts": [
+          "m times n cells",
+          "constant work per cell",
+          "keep two rows for the length only"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "claiming the reduced version can still rebuild the subsequence easily"
+        ],
+        "hint": "Which rows does each cell depend on?",
+        "model_answer": "There are m times n cells, each filled in constant time, so time and space are m times n. Each row only depends on the previous one, so if I only need the length, two rows are enough, which is linear in the shorter string."
+      },
+      {
+        "id": "ex-complexity-3-05",
+        "kind": "complexity",
+        "topic": "two calls but linear",
+        "difficulty": "medium",
+        "problem_id": "tree-depth",
+        "prompt": "The recursive tree depth function calls itself twice per node. Why is it still linear time?",
+        "required_concepts": [
+          "each node is visited exactly once",
+          "the two calls go to different subtrees",
+          "calls equal nodes plus missing children"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling it two to the n"
+        ],
+        "hint": "Do the two calls ever revisit the same node?",
+        "model_answer": "The two calls go to different subtrees, so every node is visited exactly once. The total number of calls is the nodes plus the missing children, which is linear."
+      },
+      {
+        "id": "ex-complexity-3-06",
+        "kind": "complexity",
+        "topic": "slicing in binary search",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "A binary search is written by slicing the list in half at each step. What does the slicing do to the cost?",
+        "required_concepts": [
+          "each slice copies half the remaining list",
+          "copies add up to about n",
+          "linear time instead of logarithmic"
+        ],
+        "accepted_alternatives": [
+          "pass indices instead of slices"
+        ],
+        "misconceptions": [
+          "still calling it logarithmic"
+        ],
+        "hint": "How many elements does each slice copy?",
+        "model_answer": "Each slice copies the remaining half, so the copies are n over two, n over four, and so on, adding up to about n. The search becomes linear time. Passing low and high indices instead keeps it logarithmic."
+      },
+      {
+        "id": "ex-complexity-3-07",
+        "kind": "complexity",
+        "topic": "hash worst case",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "A hash map lookup is usually called constant time. What is its worst case, and when does it happen?",
+        "required_concepts": [
+          "all keys collide",
+          "a lookup scans the colliding keys",
+          "linear worst case"
+        ],
+        "accepted_alternatives": [
+          "mention adversarial inputs"
+        ],
+        "misconceptions": [
+          "saying it's always constant"
+        ],
+        "hint": "What happens if every key hashes to the same bucket?",
+        "model_answer": "If many keys hash to the same bucket, a lookup has to compare against all of them, so the worst case is linear. That's rare with a good hash function, which is why we say constant on average."
+      },
+      {
+        "id": "ex-complexity-3-08",
+        "kind": "complexity",
+        "topic": "counting pairs",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "Checking every pair in a list of n items: how many pairs are there?",
+        "required_concepts": [
+          "n times n minus one over two",
+          "quadratic"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "n squared pairs including each item with itself"
+        ],
+        "hint": "How many partners does the first item have, then the second?",
+        "model_answer": "The first item pairs with n minus one others, the second with n minus two new ones, and so on, giving n times n minus one over two pairs. That's quadratic."
+      },
+      {
+        "id": "ex-complexity-3-09",
+        "kind": "complexity",
+        "topic": "combined costs",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "A solution sorts the input, then uses a hash set. What are the total time and extra space?",
+        "required_concepts": [
+          "sort is n log n",
+          "set work is linear on average",
+          "space is linear for the set"
+        ],
+        "accepted_alternatives": [
+          "mention the sort's own space"
+        ],
+        "misconceptions": [
+          "adding the terms as n log n plus n and keeping both"
+        ],
+        "hint": "Which term dominates the time?",
+        "model_answer": "Sorting is n log n and the set work is linear on average, so the total time is n log n. The set needs linear extra space, plus whatever the sort itself uses."
+      },
+      {
+        "id": "ex-complexity-3-10",
+        "kind": "complexity",
+        "topic": "constants matter",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "Why can a linear-time algorithm be slower than a quadratic one on small inputs?",
+        "required_concepts": [
+          "big O hides constant factors",
+          "it describes growth",
+          "small inputs can favour simple code"
+        ],
+        "accepted_alternatives": [
+          "mention cache behaviour or setup costs"
+        ],
+        "misconceptions": [
+          "saying big O gives exact running time"
+        ],
+        "hint": "What does big O leave out?",
+        "model_answer": "Big O describes how cost grows, ignoring constant factors and setup. A linear algorithm with heavy overhead per step can lose to a simple quadratic one when n is small. It wins once n is large enough."
+      }
+    ],
+    "ex-compare-1": [
+      {
+        "id": "ex-compare-1-01",
+        "kind": "compare",
+        "topic": "set versus sorting",
+        "difficulty": "easy",
+        "problem_id": "duplicate-check",
+        "prompt": "Compare a hash set with sorting a copy for detecting duplicates.",
+        "required_concepts": [
+          "set: linear average time, linear space",
+          "sorting: n log n time",
+          "sorting in place would change the caller's list"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling hashing worst-case constant"
+        ],
+        "hint": "Compare time, memory, and whether the input changes.",
+        "model_answer": "A set finds a duplicate in linear time on average but uses linear extra space. Sorting a copy costs n log n and also needs space for the copy, but avoids hashing. Sorting the original in place saves memory but changes the caller's data."
+      },
+      {
+        "id": "ex-compare-1-02",
+        "kind": "compare",
+        "topic": "breadth-first versus depth-first",
+        "difficulty": "easy",
+        "problem_id": "shortest-grid-route",
+        "prompt": "Compare breadth-first and depth-first search for the shortest route in a grid where every move costs the same.",
+        "required_concepts": [
+          "breadth-first finds shortest paths",
+          "depth-first can find a long path first",
+          "both visit each cell once"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "saying depth-first also finds shortest paths"
+        ],
+        "hint": "Which one explores in order of distance?",
+        "model_answer": "Breadth-first search explores in order of distance, so its first arrival is a shortest route. Depth-first search may reach the goal by a long detour first, so it doesn't guarantee the shortest route. Both are linear in the grid size."
+      },
+      {
+        "id": "ex-compare-1-03",
+        "kind": "compare",
+        "topic": "recursion versus explicit stack",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "Compare recursion with an explicit stack for a depth-first traversal of a very deep tree.",
+        "required_concepts": [
+          "same time and space bounds",
+          "recursion can hit the depth limit",
+          "explicit stack is more code but safer"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "claiming the stack version is asymptotically faster"
+        ],
+        "hint": "What happens at a depth of a hundred thousand?",
+        "model_answer": "Both visit every node once and use space proportional to the height. Recursion is shorter to write but can exceed the language's recursion limit on a deep tree. An explicit stack avoids that limit at the cost of a little more code."
+      },
+      {
+        "id": "ex-compare-1-04",
+        "kind": "compare",
+        "topic": "sorted array versus hash map",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "Compare a sorted array with binary search against a hash map for answering lookups.",
+        "required_concepts": [
+          "hash map: constant average lookup",
+          "sorted array: log n lookup, ordered queries",
+          "sorted array is costly to update"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "ignoring range or nearest-value queries"
+        ],
+        "hint": "Which one can answer what's the next larger value?",
+        "model_answer": "A hash map answers exact lookups in constant average time and handles inserts cheaply. A sorted array takes log n per lookup and linear time per insert, but it also answers ordered questions like the next larger value or a range."
+      },
+      {
+        "id": "ex-compare-1-05",
+        "kind": "compare",
+        "topic": "heap versus sorting",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "Compare a min heap of size k with sorting everything to find the k largest values.",
+        "required_concepts": [
+          "heap: n log k",
+          "sorting: n log n",
+          "heap uses only k space"
+        ],
+        "accepted_alternatives": [
+          "quickselect averages linear"
+        ],
+        "misconceptions": [
+          "using a max heap of everything"
+        ],
+        "hint": "How big does the heap ever get?",
+        "model_answer": "Sorting costs n log n and gives the values in order. A min heap of size k costs n log k and only k extra space, which is better when k is much smaller than n."
+      },
+      {
+        "id": "ex-compare-1-06",
+        "kind": "compare",
+        "topic": "memoization versus tabulation",
+        "difficulty": "easy",
+        "problem_id": "stair-ways",
+        "prompt": "Compare memoization and bottom-up tabulation for counting the ways to climb n stairs.",
+        "required_concepts": [
+          "both linear time",
+          "memoization uses recursion depth n",
+          "tabulation can keep two variables"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling memoization exponential"
+        ],
+        "hint": "Which one can drop old values?",
+        "model_answer": "Both solve each of the n states once, so both are linear time. Memoization is the natural recursion plus a cache, but it recurses n deep. Tabulation loops upward and only needs the last two values, so it uses constant space."
+      },
+      {
+        "id": "ex-compare-1-07",
+        "kind": "compare",
+        "topic": "list versus matrix",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "Compare an adjacency list and an adjacency matrix for a graph with ten thousand nodes and twenty thousand edges.",
+        "required_concepts": [
+          "list: space nodes plus edges",
+          "matrix: a hundred million cells",
+          "list suits this sparse graph"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "choosing the matrix for constant edge checks without considering memory"
+        ],
+        "hint": "How many cells would the matrix need?",
+        "model_answer": "A matrix needs ten thousand squared, a hundred million cells, almost all empty. Lists need about thirty thousand entries and let me iterate each node's real neighbours. For this sparse graph, lists win; a matrix only helps when edge checks dominate and memory allows."
+      },
+      {
+        "id": "ex-compare-1-08",
+        "kind": "compare",
+        "topic": "two pointers versus hash map",
+        "difficulty": "medium",
+        "problem_id": "sorted-pair-sum",
+        "prompt": "Compare two pointers and a hash map for pair sum when the input is already sorted.",
+        "required_concepts": [
+          "both linear time",
+          "two pointers use constant space",
+          "hash map ignores the sorting"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling two pointers n log n when no sort is needed"
+        ],
+        "hint": "Which uses the fact that the input is sorted?",
+        "model_answer": "Both run in linear time. The hash map needs linear extra space and doesn't use the order. Two pointers use the sorting to discard one value per step with constant extra space, so they're the better fit here."
+      },
+      {
+        "id": "ex-compare-1-09",
+        "kind": "compare",
+        "topic": "list queue versus deque",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "Compare a queue built on a Python list with one built on a deque.",
+        "required_concepts": [
+          "popping from the front of a list is linear",
+          "deque pops from both ends in constant time",
+          "same append cost"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "assuming list pop at index zero is constant"
+        ],
+        "hint": "What happens to the other elements when you remove the first one from a list?",
+        "model_answer": "Removing the first element of a list shifts every other element, which is linear, so a queue on a list can become quadratic overall. A deque adds and removes at both ends in constant time, so it's the right structure for a queue."
+      },
+      {
+        "id": "ex-compare-1-10",
+        "kind": "compare",
+        "topic": "iterative versus recursive reversal",
+        "difficulty": "medium",
+        "problem_id": "reverse-list",
+        "prompt": "Compare the three-pointer and the recursive approach to reversing a linked list.",
+        "required_concepts": [
+          "both linear time",
+          "iterative uses constant space",
+          "recursive uses stack space linear in length"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "forgetting the recursive version must clear the old head's next pointer"
+        ],
+        "hint": "How much stack does the recursive version use on a long list?",
+        "model_answer": "Both run in linear time. The three-pointer loop uses constant extra space. The recursive version is elegant but uses one stack frame per node, so it's linear space and can hit the recursion limit on long lists."
+      }
+    ],
+    "ex-compare-2": [
+      {
+        "id": "ex-compare-2-01",
+        "kind": "compare",
+        "topic": "Dijkstra versus breadth-first search",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "Compare Dijkstra's algorithm and breadth-first search for finding shortest routes.",
+        "required_concepts": [
+          "breadth-first needs equal edge costs",
+          "Dijkstra handles non-negative weights",
+          "Dijkstra costs an extra log factor"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "using breadth-first search on weighted edges"
+        ],
+        "hint": "What do the edge weights look like?",
+        "model_answer": "Breadth-first search is linear but only finds shortest routes when every edge costs the same. Dijkstra's algorithm handles any non-negative weights using a priority queue, at about nodes plus edges times log of nodes."
+      },
+      {
+        "id": "ex-compare-2-02",
+        "kind": "compare",
+        "topic": "union-find versus depth-first search",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "Compare union-find and depth-first search for counting connected components.",
+        "required_concepts": [
+          "both near linear",
+          "union-find handles edges arriving over time",
+          "depth-first search needs the whole graph built"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "claiming union-find is always faster"
+        ],
+        "hint": "What if edges arrive one at a time and you need the count after each?",
+        "model_answer": "On a fixed graph, both are close to linear. Depth-first search is simple once the adjacency lists are built. Union-find shines when edges arrive over time, because it can update the component count after each edge without starting over."
+      },
+      {
+        "id": "ex-compare-2-03",
+        "kind": "compare",
+        "topic": "greedy versus dynamic programming",
+        "difficulty": "medium",
+        "problem_id": "fewest-coins",
+        "prompt": "Compare greedy and dynamic programming for making change with the fewest coins.",
+        "required_concepts": [
+          "greedy is fast but only correct for some coin systems",
+          "dynamic programming always correct",
+          "amount times coins"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "assuming greedy works for every coin set"
+        ],
+        "hint": "Does greedy work for coins one, three and four?",
+        "model_answer": "Greedy is fast and correct for some coin systems, but fails for others, such as coins one, three and four with an amount of six. Dynamic programming always finds the minimum, in time proportional to the amount times the number of coins."
+      },
+      {
+        "id": "ex-compare-2-04",
+        "kind": "compare",
+        "topic": "two ways to validate a tree",
+        "difficulty": "medium",
+        "problem_id": "valid-search-tree",
+        "prompt": "Compare an inorder check with passing down bounds to validate a binary search tree.",
+        "required_concepts": [
+          "inorder must strictly increase",
+          "bounds check each node against ancestors",
+          "both linear time"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "allowing equal values in either"
+        ],
+        "hint": "What does each approach compare each node with?",
+        "model_answer": "An inorder traversal must produce strictly increasing values, which needs only the previous value. Passing down bounds checks each node against the tightest ancestor limits. Both are linear time; the bounds version can stop at the first bad node without finishing the traversal."
+      },
+      {
+        "id": "ex-compare-2-05",
+        "kind": "compare",
+        "topic": "two topological sorts",
+        "difficulty": "hard",
+        "problem_id": "course-order",
+        "prompt": "Compare the in-degree method and depth-first search for topological sorting.",
+        "required_concepts": [
+          "both linear in nodes plus edges",
+          "in-degree method detects cycles by count",
+          "depth-first search detects back edges with colours"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "forgetting to reverse the depth-first finish order"
+        ],
+        "hint": "How does each one notice a cycle?",
+        "model_answer": "Both are linear. The in-degree method repeatedly takes nodes with no remaining prerequisites and detects a cycle when nodes are left over. Depth-first search outputs nodes in reverse finish order and detects a cycle when it meets a node still on the current path."
+      },
+      {
+        "id": "ex-compare-2-06",
+        "kind": "compare",
+        "topic": "trie versus hash set",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "Compare a trie and a hash set for checking whether any stored word starts with a given prefix.",
+        "required_concepts": [
+          "trie answers prefix queries in prefix length",
+          "a set needs every prefix stored or a scan",
+          "trie uses more memory per character"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "saying a hash set can answer prefix queries directly"
+        ],
+        "hint": "What would a set need to store to answer prefix questions?",
+        "model_answer": "A trie answers a prefix query by walking one node per character. A hash set of whole words can only check exact words, so it would need every prefix stored too, or a scan of all words. The trie uses more memory per character but fits prefix questions."
+      },
+      {
+        "id": "ex-compare-2-07",
+        "kind": "compare",
+        "topic": "quicksort versus merge sort",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "Compare quicksort and merge sort.",
+        "required_concepts": [
+          "both n log n on average",
+          "quicksort worst case quadratic",
+          "merge sort stable with linear extra space"
+        ],
+        "accepted_alternatives": [
+          "random pivots make quicksort's worst case unlikely"
+        ],
+        "misconceptions": [
+          "calling quicksort always n log n"
+        ],
+        "hint": "What happens to quicksort with a bad pivot every time?",
+        "model_answer": "Both average n log n. Quicksort sorts in place and is fast in practice, but bad pivots make it quadratic in the worst case. Merge sort is n log n in every case and stable, but needs linear extra space for merging."
+      },
+      {
+        "id": "ex-compare-2-08",
+        "kind": "compare",
+        "topic": "sorted map versus hash map",
+        "difficulty": "medium",
+        "problem_id": null,
+        "prompt": "Compare a balanced search tree and a hash map for storing scores you'll need to list in sorted order.",
+        "required_concepts": [
+          "hash map: constant average operations, no order",
+          "balanced tree: log n operations, ordered",
+          "sorting the hash map costs n log n each time"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "ignoring how often the ordered view is needed"
+        ],
+        "hint": "How often do you need the sorted view?",
+        "model_answer": "A hash map gives constant average inserts and lookups but no order, so listing in order means sorting each time. A balanced tree costs log n per operation but keeps scores ordered, so ranks and ranges come directly. Frequent ordered queries favour the tree."
+      },
+      {
+        "id": "ex-compare-2-09",
+        "kind": "compare",
+        "topic": "buckets versus heap",
+        "difficulty": "medium",
+        "problem_id": "top-k-frequent",
+        "prompt": "Compare bucket counting with a heap for finding the k most frequent values.",
+        "required_concepts": [
+          "buckets: linear time and space",
+          "heap: n plus d log k",
+          "buckets need frequencies bounded by n"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "sorting all values by count"
+        ],
+        "hint": "What's the largest possible frequency?",
+        "model_answer": "Frequencies are at most n, so I can put values in buckets by count and read from the top, which is linear time and linear space. A heap costs n plus d log k but only k extra space for the heap. Both beat sorting by count when k is small."
+      },
+      {
+        "id": "ex-compare-2-10",
+        "kind": "compare",
+        "topic": "iterative versus recursive binary search",
+        "difficulty": "easy",
+        "problem_id": null,
+        "prompt": "Compare an iterative and a recursive binary search.",
+        "required_concepts": [
+          "same logarithmic time",
+          "recursive uses log n stack space",
+          "iterative uses constant space"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "calling the recursive version linear space"
+        ],
+        "hint": "How deep does the recursion go?",
+        "model_answer": "Both take logarithmic time. The recursive version uses one stack frame per halving, so log n space, while the loop uses constant space. The iterative version is usually preferred, though the recursion depth is never a real problem here."
+      }
+    ],
+    "ex-edge-1": [
+      {
+        "id": "ex-edge-1-01",
+        "kind": "edge",
+        "topic": "pair sum edge cases",
+        "difficulty": "easy",
+        "problem_id": "pair-sum",
+        "prompt": "Which edge cases would you test for pair sum, and why does each one matter?",
+        "required_concepts": [
+          "target twice a value with one copy",
+          "two equal values that do pair",
+          "no solution",
+          "negative numbers"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "only testing the happy path"
+        ],
+        "hint": "Think about a value pairing with itself.",
+        "model_answer": "A single three with a target of six checks that an index can't pair with itself. Two threes check that equal values at different positions do pair. A no-solution case checks the return value, and negative numbers check the complement arithmetic."
+      },
+      {
+        "id": "ex-edge-1-02",
+        "kind": "edge",
+        "topic": "binary search edge cases",
+        "difficulty": "easy",
+        "problem_id": "sorted-search",
+        "prompt": "Which edge cases matter most for binary search?",
+        "required_concepts": [
+          "empty list",
+          "single element",
+          "target at either end",
+          "target smaller or larger than everything",
+          "two elements"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "skipping the two-element case"
+        ],
+        "hint": "Where do loop conditions and boundary updates usually go wrong?",
+        "model_answer": "An empty list, a single element found and not found, targets at the first and last positions, targets outside the range, and a two-element list, which exposes an update that doesn't shrink the range."
+      },
+      {
+        "id": "ex-edge-1-03",
+        "kind": "edge",
+        "topic": "reversal edge cases",
+        "difficulty": "easy",
+        "problem_id": "reverse-list",
+        "prompt": "Which inputs could break a linked list reversal?",
+        "required_concepts": [
+          "empty list",
+          "single node",
+          "two nodes",
+          "very long list for recursion"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "returning the old head"
+        ],
+        "hint": "What's the smallest list where pointers actually change?",
+        "model_answer": "An empty list and a single node check that nothing breaks with no work to do. Two nodes are the smallest case where links actually flip. A very long list checks recursion depth if the solution is recursive."
+      },
+      {
+        "id": "ex-edge-1-04",
+        "kind": "edge",
+        "topic": "interval edge cases",
+        "difficulty": "easy",
+        "problem_id": "merge-intervals",
+        "prompt": "Which edge cases matter when merging intervals?",
+        "required_concepts": [
+          "touching intervals",
+          "one interval containing another",
+          "unsorted input",
+          "empty list",
+          "single interval"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "forgetting containment"
+        ],
+        "hint": "Think about intervals that share only an endpoint, and one inside another.",
+        "model_answer": "Touching intervals like one to four and four to five check the contract on endpoints. An interval inside another checks that the merged end is the larger end. Unsorted input checks the sort, and empty or single-interval lists check the boundaries."
+      },
+      {
+        "id": "ex-edge-1-05",
+        "kind": "edge",
+        "topic": "island edge cases",
+        "difficulty": "easy",
+        "problem_id": "island-count",
+        "prompt": "Which edge cases matter when counting islands in a grid?",
+        "required_concepts": [
+          "empty grid",
+          "all water",
+          "all land",
+          "diagonal-only neighbours",
+          "single row or column"
+        ],
+        "accepted_alternatives": [
+          "checking the grid is unchanged"
+        ],
+        "misconceptions": [
+          "counting diagonal neighbours"
+        ],
+        "hint": "What connects two cells, and what doesn't?",
+        "model_answer": "An empty grid and all water should give zero, and all land should give one. Cells touching only diagonally check that diagonals don't connect. A single row or column checks the boundary handling, and comparing the grid afterwards checks it wasn't modified."
+      },
+      {
+        "id": "ex-edge-1-06",
+        "kind": "edge",
+        "topic": "cache edge cases",
+        "difficulty": "medium",
+        "problem_id": "lru-cache",
+        "prompt": "Which edge cases matter for an LRU cache?",
+        "required_concepts": [
+          "capacity one",
+          "update an existing key when full",
+          "get a missing key",
+          "a get that changes eviction order"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "evicting on update"
+        ],
+        "hint": "Which operations count as a use?",
+        "model_answer": "Capacity one evicts on every new key. Updating an existing key while full must not evict anything. A get on a missing key returns minus one without changing order. And a get must refresh a key so it isn't the next evicted."
+      },
+      {
+        "id": "ex-edge-1-07",
+        "kind": "edge",
+        "topic": "window edge cases",
+        "difficulty": "medium",
+        "problem_id": "longest-unique-window",
+        "prompt": "Which edge cases matter for the longest substring without repeats?",
+        "required_concepts": [
+          "empty string",
+          "one repeated character",
+          "all distinct",
+          "repeat outside the current window",
+          "spaces and symbols"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "moving the left edge backwards"
+        ],
+        "hint": "What happens when a character's last position is behind the window?",
+        "model_answer": "An empty string gives zero and a string of one repeated character gives one. All distinct characters give the full length. A string like a, b, b, a checks that an old position behind the window is ignored. Spaces and symbols check the character handling."
+      },
+      {
+        "id": "ex-edge-1-08",
+        "kind": "edge",
+        "topic": "bracket edge cases",
+        "difficulty": "easy",
+        "problem_id": "balanced-delimiters",
+        "prompt": "Which edge cases matter for bracket matching?",
+        "required_concepts": [
+          "empty string",
+          "starts with a closer",
+          "unclosed opener",
+          "crossed bracket types"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "only checking counts"
+        ],
+        "hint": "Think about the stack being empty at the wrong moment.",
+        "model_answer": "An empty string is balanced. Starting with a closer must fail immediately on an empty stack. An unclosed opener must fail because the stack isn't empty at the end. Crossed types like round, square, close round, close square must fail on the mismatch."
+      },
+      {
+        "id": "ex-edge-1-09",
+        "kind": "edge",
+        "topic": "product edge cases",
+        "difficulty": "medium",
+        "problem_id": "product-of-others",
+        "prompt": "Which edge cases would you test for the product of all other elements?",
+        "required_concepts": [
+          "one zero",
+          "two zeros",
+          "negative values",
+          "length two",
+          "all ones"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "dividing by the total product"
+        ],
+        "hint": "What happens to every answer when there are two zeros?",
+        "model_answer": "With one zero, only that position has a non-zero product. With two zeros, every answer is zero. Negative values check signs, length two checks the boundaries of both passes, and all ones is a quick sanity check."
+      },
+      {
+        "id": "ex-edge-1-10",
+        "kind": "edge",
+        "topic": "search tree edge cases",
+        "difficulty": "medium",
+        "problem_id": "valid-search-tree",
+        "prompt": "Which edge cases matter when validating a binary search tree?",
+        "required_concepts": [
+          "empty tree",
+          "single node",
+          "violation deep in a subtree",
+          "duplicate values",
+          "very large or small values"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "using fixed numeric sentinels"
+        ],
+        "hint": "Where could a node be fine for its parent but wrong for an ancestor?",
+        "model_answer": "An empty tree and a single node are valid. A violation two levels down checks that ancestors' limits are passed along. Duplicates must fail. Very large or small values check that the bounds don't use sentinel numbers that collide with real data."
+      }
+    ],
+    "ex-edge-2": [
+      {
+        "id": "ex-edge-2-01",
+        "kind": "edge",
+        "topic": "coin change edge cases",
+        "difficulty": "easy",
+        "problem_id": "fewest-coins",
+        "prompt": "Which edge cases matter for the fewest-coins problem?",
+        "required_concepts": [
+          "amount zero",
+          "impossible amount",
+          "coin larger than the amount",
+          "a case where greedy fails"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "returning the infinity sentinel"
+        ],
+        "hint": "What should happen when no combination works?",
+        "model_answer": "Amount zero needs zero coins. An impossible amount must return minus one, not a sentinel. A coin larger than the amount must be skipped. Coins one, three and four with an amount of six checks that the solution isn't greedy."
+      },
+      {
+        "id": "ex-edge-2-02",
+        "kind": "edge",
+        "topic": "ordering edge cases",
+        "difficulty": "medium",
+        "problem_id": "course-order",
+        "prompt": "Which edge cases matter when ordering courses with prerequisites?",
+        "required_concepts": [
+          "no prerequisites",
+          "a cycle",
+          "a course that requires itself",
+          "duplicate pairs",
+          "disconnected groups"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "returning a partial order on a cycle"
+        ],
+        "hint": "What should come back when no order exists?",
+        "model_answer": "No prerequisites should return all courses. A cycle, including a course that requires itself, must return an empty list. Duplicate pairs check that counts and edges agree, and disconnected groups check that every course is placed."
+      },
+      {
+        "id": "ex-edge-2-03",
+        "kind": "edge",
+        "topic": "cycle detector edge cases",
+        "difficulty": "easy",
+        "problem_id": "cycle-check",
+        "prompt": "Which inputs would you use to test a linked list cycle detector?",
+        "required_concepts": [
+          "empty list",
+          "single node without a cycle",
+          "node pointing to itself",
+          "cycle back to the head",
+          "repeated values without a cycle"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "detecting cycles by value"
+        ],
+        "hint": "Which case would fool a detector that compares values?",
+        "model_answer": "An empty list and a single node check the null handling. A node pointing to itself is the smallest cycle. A cycle back to the head checks a full loop. Repeated values without a cycle check that the detector compares nodes, not values."
+      },
+      {
+        "id": "ex-edge-2-04",
+        "kind": "edge",
+        "topic": "min stack edge cases",
+        "difficulty": "easy",
+        "problem_id": "min-stack",
+        "prompt": "Which edge cases matter for a stack that tracks its minimum?",
+        "required_concepts": [
+          "repeated minimum values",
+          "popping the current minimum",
+          "descending pushes",
+          "single element"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "a minimum stack that drops duplicates"
+        ],
+        "hint": "What happens if the same minimum is pushed twice and popped once?",
+        "model_answer": "Pushing the same minimum twice and popping once must still report it. Popping the current minimum must restore the previous one. Descending pushes change the minimum every time, and a single element checks the base case."
+      },
+      {
+        "id": "ex-edge-2-05",
+        "kind": "edge",
+        "topic": "time window edge cases",
+        "difficulty": "medium",
+        "problem_id": "recent-requests",
+        "prompt": "Which edge cases matter for counting requests in a time window?",
+        "required_concepts": [
+          "no requests",
+          "window of zero",
+          "many requests at the same time",
+          "a request exactly window old",
+          "large gaps"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "an exclusive bound"
+        ],
+        "hint": "Is a request exactly window old inside or outside the range?",
+        "model_answer": "No requests returns an empty result. A window of zero counts only requests at the same time. Many simultaneous requests all count. A request exactly window old is still inside the inclusive range, and large gaps check that the queue empties correctly."
+      },
+      {
+        "id": "ex-edge-2-06",
+        "kind": "edge",
+        "topic": "depth edge cases",
+        "difficulty": "easy",
+        "problem_id": "tree-depth",
+        "prompt": "Which edge cases matter when computing a tree's depth?",
+        "required_concepts": [
+          "empty tree",
+          "single node",
+          "long one-sided chain",
+          "uneven subtrees"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "counting edges instead of nodes"
+        ],
+        "hint": "Does depth count nodes or edges here?",
+        "model_answer": "An empty tree is zero and a single node is one, which checks nodes versus edges. A long one-sided chain checks recursion depth, and uneven subtrees check that the larger side is chosen."
+      },
+      {
+        "id": "ex-edge-2-07",
+        "kind": "edge",
+        "topic": "subset edge cases",
+        "difficulty": "easy",
+        "problem_id": "all-subsets",
+        "prompt": "Which edge cases matter when generating all subsets?",
+        "required_concepts": [
+          "empty input gives one empty subset",
+          "one element",
+          "negative values",
+          "the largest allowed size"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "returning an empty list for empty input"
+        ],
+        "hint": "How many subsets does an empty list have?",
+        "model_answer": "An empty list has exactly one subset, the empty one. One element gives two subsets. Negative values check nothing depends on sign, and the largest allowed size, ten, should give one thousand and twenty-four subsets."
+      },
+      {
+        "id": "ex-edge-2-08",
+        "kind": "edge",
+        "topic": "top k edge cases",
+        "difficulty": "easy",
+        "problem_id": "top-k-frequent",
+        "prompt": "Which edge cases matter for finding the k most frequent values?",
+        "required_concepts": [
+          "k equal to the number of distinct values",
+          "one distinct value",
+          "k equal to one",
+          "negative values"
+        ],
+        "accepted_alternatives": [],
+        "misconceptions": [
+          "returning counts instead of values"
+        ],
+        "hint": "What should come back when k covers every distinct value?",
+        "model_answer": "When k equals the number of distinct values, every value is returned. One distinct value and k equal to one are the smallest cases. Negative values check that values aren't confused with counts or indices."
+      },
+      {
+        "id": "ex-edge-2-09",
+        "kind": "edge",
+        "topic": "stair edge cases",
+        "difficulty": "easy",
+        "problem_id": "stair-ways",
+        "prompt": "Which edge cases matter for counting the ways to climb stairs?",
+        "required_concepts": [
+          "n is zero",
+          "n is one",
+          "n is two",
+          "large n"
+        ],
+        "accepted_alternatives": [
+          "mention fixed-width overflow in other languages"
+        ],
+        "misconceptions": [
+          "ways of zero equal to zero"
+        ],
+        "hint": "How many ways are there to climb zero steps?",
+        "model_answer": "Zero steps has one way, which checks the base case. One and two steps give one and two ways. A large n, near ninety, checks the solution is not exponential, and in languages with fixed-width integers it checks for overflow."
+      },
+      {
+        "id": "ex-edge-2-10",
+        "kind": "edge",
+        "topic": "midpoint overflow",
+        "difficulty": "hard",
+        "problem_id": null,
+        "prompt": "Why can computing the middle of a range overflow, and how do you avoid it?",
+        "required_concepts": [
+          "low plus high can exceed the integer range",
+          "use low plus half the difference",
+          "Python integers don't overflow"
+        ],
+        "accepted_alternatives": [
+          "an unsigned shift in some languages"
+        ],
+        "misconceptions": [
+          "saying it can never happen"
+        ],
+        "hint": "What happens when low and high are both near the largest integer?",
+        "model_answer": "In languages with fixed-width integers, low plus high can exceed the largest value and wrap around. Computing low plus half of high minus low avoids it. Python's integers grow as needed, so it's not an issue there, but it's worth mentioning."
+      }
+    ]
+  }
+}

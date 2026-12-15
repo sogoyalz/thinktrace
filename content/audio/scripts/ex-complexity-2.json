@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "group_id": "ex-complexity-2",
+  "title": "Complexity analysis exercises, set 2",
+  "priority": "P2",
+  "sequence": 906,
+  "category": "exercise",
+  "problem_id": null,
+  "objective": "Spoken complexity analysis prompts. Answers are scored against the text bank in content/exercises/bank.json.",
+  "integration": "Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).",
+  "allow_partial": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
+  "disclosure": "Exercise prompts voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ex-complexity-2-01",
+      "speaker": "instructor",
+      "text": "What do insert and remove-top cost in a binary heap of n items, and why?",
+      "note": "heap operations"
+    },
+    {
+      "id": "ex-complexity-2-02",
+      "speaker": "instructor",
+      "text": "What does it cost to build a heap from n items all at once, and why isn't it n log n?",
+      "note": "building a heap"
+    },
+    {
+      "id": "ex-complexity-2-03",
+      "speaker": "instructor",
+      "text": "In the sliding window for the longest substring without repeats, the inner loop can move the left edge many times. Why is the total still linear?",
+      "note": "window total work"
+    },
+    {
+      "id": "ex-complexity-2-04",
+      "speaker": "instructor",
+      "text": "Breadth-first search runs on a graph with V nodes and E edges. What are the time and space?",
+      "note": "graph traversal cost"
+    },
+    {
+      "id": "ex-complexity-2-05",
+      "speaker": "instructor",
+      "text": "What does searching a binary search tree with n nodes cost in the worst case, and when does that happen?",
+      "note": "search tree worst case"
+    },
+    {
+      "id": "ex-complexity-2-06",
+      "speaker": "instructor",
+      "text": "Top k frequent uses a count map and a min heap of size k over d distinct values. What's the time?",
+      "note": "top k with a heap"
+    },
+    {
+      "id": "ex-complexity-2-07",
+      "speaker": "instructor",
+      "text": "What are the time and space of the bottom-up coin change solution for an amount A with c coin values?",
+      "note": "coin change table"
+    },
+    {
+      "id": "ex-complexity-2-08",
+      "speaker": "instructor",
+      "text": "With path compression and union by rank, what does each union-find operation cost?",
+      "note": "union-find cost"
+    },
+    {
+      "id": "ex-complexity-2-09",
+      "speaker": "instructor",
+      "text": "What does looking up a word of length L in a trie cost, and does it depend on how many words are stored?",
+      "note": "trie lookup"
+    },
+    {
+      "id": "ex-complexity-2-10",
+      "speaker": "instructor",
+      "text": "A topological sort runs over V courses and E prerequisite pairs. What are the time and space?",
+      "note": "topological sort cost"
+    }
+  ]
+}

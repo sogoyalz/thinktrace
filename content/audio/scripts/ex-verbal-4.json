@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "group_id": "ex-verbal-4",
+  "title": "Verbal reasoning exercises, set 4",
+  "priority": "P2",
+  "sequence": 903,
+  "category": "exercise",
+  "problem_id": null,
+  "objective": "Spoken verbal reasoning prompts. Answers are scored against the text bank in content/exercises/bank.json.",
+  "integration": "Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).",
+  "allow_partial": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
+  "disclosure": "Exercise prompts voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ex-verbal-4-01",
+      "speaker": "instructor",
+      "text": "In a flood fill, why mark a cell visited when you push it rather than when you pop it?",
+      "note": "marking visited"
+    },
+    {
+      "id": "ex-verbal-4-02",
+      "speaker": "instructor",
+      "text": "Why does breadth-first search find the shortest route in a grid where every move costs the same?",
+      "note": "shortest path by levels"
+    },
+    {
+      "id": "ex-verbal-4-03",
+      "speaker": "instructor",
+      "text": "How does a topological sort tell you that no valid course order exists?",
+      "note": "cycle detection in ordering"
+    },
+    {
+      "id": "ex-verbal-4-04",
+      "speaker": "instructor",
+      "text": "Explain how three colours in a depth-first search detect a cycle in a directed graph.",
+      "note": "three colours"
+    },
+    {
+      "id": "ex-verbal-4-05",
+      "speaker": "instructor",
+      "text": "Why are adjacency lists usually preferred for sparse graphs?",
+      "note": "adjacency lists"
+    },
+    {
+      "id": "ex-verbal-4-06",
+      "speaker": "instructor",
+      "text": "Why can Dijkstra's algorithm give a wrong answer when an edge has a negative weight?",
+      "note": "negative weights"
+    },
+    {
+      "id": "ex-verbal-4-07",
+      "speaker": "instructor",
+      "text": "How does union-find tell whether two nodes are already connected?",
+      "note": "union-find"
+    },
+    {
+      "id": "ex-verbal-4-08",
+      "speaker": "instructor",
+      "text": "How would you check whether a graph's nodes can be split into two groups with every edge between the groups?",
+      "note": "two-colouring"
+    },
+    {
+      "id": "ex-verbal-4-09",
+      "speaker": "instructor",
+      "text": "How do you count the connected components of an undirected graph, and what does it cost?",
+      "note": "connected components"
+    },
+    {
+      "id": "ex-verbal-4-10",
+      "speaker": "instructor",
+      "text": "What changes when you traverse a general graph instead of a tree?",
+      "note": "trees versus graphs"
+    }
+  ]
+}

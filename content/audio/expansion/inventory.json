@@ -2966,7 +2966,7 @@
         "instructor"
       ],
       "target_clips": 10,
-      "target_chars": 1100,
+      "target_chars": 888,
       "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
       "module": "exercises"
     },
@@ -2980,7 +2980,7 @@
         "instructor"
       ],
       "target_clips": 10,
-      "target_chars": 1100,
+      "target_chars": 915,
       "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
       "module": "exercises"
     },
@@ -2994,7 +2994,7 @@
         "instructor"
       ],
       "target_clips": 10,
-      "target_chars": 1100,
+      "target_chars": 781,
       "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
       "module": "exercises"
     },
@@ -3008,7 +3008,7 @@
         "instructor"
       ],
       "target_clips": 10,
-      "target_chars": 1100,
+      "target_chars": 808,
       "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
       "module": "exercises"
     },
@@ -3022,7 +3022,7 @@
         "instructor"
       ],
       "target_clips": 10,
-      "target_chars": 1100,
+      "target_chars": 806,
       "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
       "module": "exercises"
     },
@@ -3036,7 +3036,7 @@
         "instructor"
       ],
       "target_clips": 10,
-      "target_chars": 1100,
+      "target_chars": 1089,
       "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
       "module": "exercises"
     },
@@ -3050,7 +3050,7 @@
         "instructor"
       ],
       "target_clips": 10,
-      "target_chars": 1100,
+      "target_chars": 974,
       "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
       "module": "exercises"
     },
@@ -3064,7 +3064,7 @@
         "instructor"
       ],
       "target_clips": 10,
-      "target_chars": 1100,
+      "target_chars": 943,
       "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
       "module": "exercises"
     },
@@ -3078,7 +3078,7 @@
         "instructor"
       ],
       "target_clips": 10,
-      "target_chars": 1100,
+      "target_chars": 852,
       "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
       "module": "exercises"
     },
@@ -3092,7 +3092,7 @@
         "instructor"
       ],
       "target_clips": 10,
-      "target_chars": 1100,
+      "target_chars": 750,
       "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
       "module": "exercises"
     },
@@ -3106,7 +3106,7 @@
         "instructor"
       ],
       "target_clips": 10,
-      "target_chars": 1100,
+      "target_chars": 556,
       "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
       "module": "exercises"
     },
@@ -3120,7 +3120,7 @@
         "instructor"
       ],
       "target_clips": 10,
-      "target_chars": 1100,
+      "target_chars": 610,
       "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
       "module": "exercises"
     },

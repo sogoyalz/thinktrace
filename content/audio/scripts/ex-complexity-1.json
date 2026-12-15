@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "group_id": "ex-complexity-1",
+  "title": "Complexity analysis exercises, set 1",
+  "priority": "P2",
+  "sequence": 905,
+  "category": "exercise",
+  "problem_id": null,
+  "objective": "Spoken complexity analysis prompts. Answers are scored against the text bank in content/exercises/bank.json.",
+  "integration": "Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).",
+  "allow_partial": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
+  "disclosure": "Exercise prompts voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ex-complexity-1-01",
+      "speaker": "instructor",
+      "text": "An outer loop runs i from one to n, and an inner loop runs j from i to n. What's the time complexity, and why?",
+      "note": "triangular loop"
+    },
+    {
+      "id": "ex-complexity-1-02",
+      "speaker": "instructor",
+      "text": "A loop starts at n and halves the value until it reaches one. How many iterations is that?",
+      "note": "halving loop"
+    },
+    {
+      "id": "ex-complexity-1-03",
+      "speaker": "instructor",
+      "text": "An outer loop runs n times, and an inner loop doubles j from one until it passes n. What's the total?",
+      "note": "doubling inner loop"
+    },
+    {
+      "id": "ex-complexity-1-04",
+      "speaker": "instructor",
+      "text": "You sort a list of n numbers, then scan it once. What's the overall time?",
+      "note": "sort then scan"
+    },
+    {
+      "id": "ex-complexity-1-05",
+      "speaker": "instructor",
+      "text": "Inside a loop over n items, the code checks whether each item is in a Python list of n items. What's the cost, and how would you reduce it?",
+      "note": "membership in a list"
+    },
+    {
+      "id": "ex-complexity-1-06",
+      "speaker": "instructor",
+      "text": "A recursive function calls itself once with n minus one until n reaches zero. What's its space complexity?",
+      "note": "linear recursion depth"
+    },
+    {
+      "id": "ex-complexity-1-07",
+      "speaker": "instructor",
+      "text": "A recursive function calls itself twice with n minus one until n reaches zero. Roughly how many calls does it make?",
+      "note": "two recursive calls"
+    },
+    {
+      "id": "ex-complexity-1-08",
+      "speaker": "instructor",
+      "text": "Merge sort splits a list in half, sorts both halves and merges them in linear time. Why is the total n log n?",
+      "note": "merge sort"
+    },
+    {
+      "id": "ex-complexity-1-09",
+      "speaker": "instructor",
+      "text": "Appending to a dynamic array sometimes copies every element. Why is appending still constant time on average?",
+      "note": "amortized append"
+    },
+    {
+      "id": "ex-complexity-1-10",
+      "speaker": "instructor",
+      "text": "A loop builds a string by adding one character at a time to an immutable string. What can that cost for n characters, and what's the fix?",
+      "note": "string building"
+    }
+  ]
+}

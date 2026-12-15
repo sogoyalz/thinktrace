@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "group_id": "ex-verbal-2",
+  "title": "Verbal reasoning exercises, set 2",
+  "priority": "P2",
+  "sequence": 901,
+  "category": "exercise",
+  "problem_id": null,
+  "objective": "Spoken verbal reasoning prompts. Answers are scored against the text bank in content/exercises/bank.json.",
+  "integration": "Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).",
+  "allow_partial": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
+  "disclosure": "Exercise prompts voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ex-verbal-2-01",
+      "speaker": "instructor",
+      "text": "State the invariant of binary search on a closed range, and explain why the loop always ends.",
+      "note": "binary search invariant"
+    },
+    {
+      "id": "ex-verbal-2-02",
+      "speaker": "instructor",
+      "text": "With duplicates in a sorted list, how do you find the first occurrence of a value with binary search?",
+      "note": "first occurrence"
+    },
+    {
+      "id": "ex-verbal-2-03",
+      "speaker": "instructor",
+      "text": "In a rotated sorted list, how do you tell which half around the middle is sorted?",
+      "note": "rotated search"
+    },
+    {
+      "id": "ex-verbal-2-04",
+      "speaker": "instructor",
+      "text": "Why does a stack fit bracket matching better than a counter for each bracket type?",
+      "note": "stacks for brackets"
+    },
+    {
+      "id": "ex-verbal-2-05",
+      "speaker": "instructor",
+      "text": "Explain how a stack can still report its minimum in constant time after pops.",
+      "note": "min stack"
+    },
+    {
+      "id": "ex-verbal-2-06",
+      "speaker": "instructor",
+      "text": "When counting requests in a time window, why can old requests be removed from the queue for good?",
+      "note": "queue window"
+    },
+    {
+      "id": "ex-verbal-2-07",
+      "speaker": "instructor",
+      "text": "What changes when a graph traversal uses a stack instead of a queue?",
+      "note": "stack versus queue traversal"
+    },
+    {
+      "id": "ex-verbal-2-08",
+      "speaker": "instructor",
+      "text": "Explain how a stack finds the next greater element for every position in a single pass.",
+      "note": "monotonic stack"
+    },
+    {
+      "id": "ex-verbal-2-09",
+      "speaker": "instructor",
+      "text": "A loop sometimes pops many items at once. Explain why the total can still be linear.",
+      "note": "amortized cost"
+    },
+    {
+      "id": "ex-verbal-2-10",
+      "speaker": "instructor",
+      "text": "How can binary search find the smallest workable value, like the least ship capacity that delivers all packages in d days, without a sorted list?",
+      "note": "binary search on the answer"
+    }
+  ]
+}

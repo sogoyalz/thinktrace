@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "group_id": "ex-compare-2",
+  "title": "Algorithm comparison exercises, set 2",
+  "priority": "P2",
+  "sequence": 909,
+  "category": "exercise",
+  "problem_id": null,
+  "objective": "Spoken algorithm comparison prompts. Answers are scored against the text bank in content/exercises/bank.json.",
+  "integration": "Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).",
+  "allow_partial": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
+  "disclosure": "Exercise prompts voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ex-compare-2-01",
+      "speaker": "instructor",
+      "text": "Compare Dijkstra's algorithm and breadth-first search for finding shortest routes.",
+      "note": "Dijkstra versus breadth-first search"
+    },
+    {
+      "id": "ex-compare-2-02",
+      "speaker": "instructor",
+      "text": "Compare union-find and depth-first search for counting connected components.",
+      "note": "union-find versus depth-first search"
+    },
+    {
+      "id": "ex-compare-2-03",
+      "speaker": "instructor",
+      "text": "Compare greedy and dynamic programming for making change with the fewest coins.",
+      "note": "greedy versus dynamic programming"
+    },
+    {
+      "id": "ex-compare-2-04",
+      "speaker": "instructor",
+      "text": "Compare an inorder check with passing down bounds to validate a binary search tree.",
+      "note": "two ways to validate a tree"
+    },
+    {
+      "id": "ex-compare-2-05",
+      "speaker": "instructor",
+      "text": "Compare the in-degree method and depth-first search for topological sorting.",
+      "note": "two topological sorts"
+    },
+    {
+      "id": "ex-compare-2-06",
+      "speaker": "instructor",
+      "text": "Compare a trie and a hash set for checking whether any stored word starts with a given prefix.",
+      "note": "trie versus hash set"
+    },
+    {
+      "id": "ex-compare-2-07",
+      "speaker": "instructor",
+      "text": "Compare quicksort and merge sort.",
+      "note": "quicksort versus merge sort"
+    },
+    {
+      "id": "ex-compare-2-08",
+      "speaker": "instructor",
+      "text": "Compare a balanced search tree and a hash map for storing scores you'll need to list in sorted order.",
+      "note": "sorted map versus hash map"
+    },
+    {
+      "id": "ex-compare-2-09",
+      "speaker": "instructor",
+      "text": "Compare bucket counting with a heap for finding the k most frequent values.",
+      "note": "buckets versus heap"
+    },
+    {
+      "id": "ex-compare-2-10",
+      "speaker": "instructor",
+      "text": "Compare an iterative and a recursive binary search.",
+      "note": "iterative versus recursive binary search"
+    }
+  ]
+}

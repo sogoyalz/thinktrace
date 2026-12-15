@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "group_id": "ex-verbal-1",
+  "title": "Verbal reasoning exercises, set 1",
+  "priority": "P2",
+  "sequence": 900,
+  "category": "exercise",
+  "problem_id": null,
+  "objective": "Spoken verbal reasoning prompts. Answers are scored against the text bank in content/exercises/bank.json.",
+  "integration": "Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).",
+  "allow_partial": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
+  "disclosure": "Exercise prompts voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ex-verbal-1-01",
+      "speaker": "instructor",
+      "text": "In the pair sum problem, why does it matter that you check the map before you insert the current value?",
+      "note": "hash map lookup order"
+    },
+    {
+      "id": "ex-verbal-1-02",
+      "speaker": "instructor",
+      "text": "Why does a set detect a duplicate in one pass, and what does that cost in memory?",
+      "note": "sets for duplicates"
+    },
+    {
+      "id": "ex-verbal-1-03",
+      "speaker": "instructor",
+      "text": "Explain why counting characters is enough to decide whether two strings are anagrams.",
+      "note": "counting characters"
+    },
+    {
+      "id": "ex-verbal-1-04",
+      "speaker": "instructor",
+      "text": "Explain how prefix and suffix products avoid division, and why zeros cause no trouble.",
+      "note": "prefix and suffix products"
+    },
+    {
+      "id": "ex-verbal-1-05",
+      "speaker": "instructor",
+      "text": "When grouping anagrams, why must the key keep repeated letters? Give an example where a weaker key fails.",
+      "note": "grouping keys"
+    },
+    {
+      "id": "ex-verbal-1-06",
+      "speaker": "instructor",
+      "text": "Explain how a prefix sum array answers the sum of any range in constant time.",
+      "note": "prefix sums"
+    },
+    {
+      "id": "ex-verbal-1-07",
+      "speaker": "instructor",
+      "text": "What does average case constant time mean for a hash map, and when can a lookup get slow?",
+      "note": "average-case hashing"
+    },
+    {
+      "id": "ex-verbal-1-08",
+      "speaker": "instructor",
+      "text": "In the longest substring without repeats, why does the left edge of the window never need to move backwards?",
+      "note": "sliding window"
+    },
+    {
+      "id": "ex-verbal-1-09",
+      "speaker": "instructor",
+      "text": "In a sorted pair sum, why is it safe to move the left pointer when the sum is too small?",
+      "note": "two pointers"
+    },
+    {
+      "id": "ex-verbal-1-10",
+      "speaker": "instructor",
+      "text": "Explain why a min heap of size k keeps the k most frequent values.",
+      "note": "heap of size k"
+    }
+  ]
+}

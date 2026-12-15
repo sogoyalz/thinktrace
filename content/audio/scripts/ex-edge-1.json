@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "group_id": "ex-edge-1",
+  "title": "Edge cases exercises, set 1",
+  "priority": "P2",
+  "sequence": 910,
+  "category": "exercise",
+  "problem_id": null,
+  "objective": "Spoken edge cases prompts. Answers are scored against the text bank in content/exercises/bank.json.",
+  "integration": "Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).",
+  "allow_partial": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
+  "disclosure": "Exercise prompts voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ex-edge-1-01",
+      "speaker": "instructor",
+      "text": "Which edge cases would you test for pair sum, and why does each one matter?",
+      "note": "pair sum edge cases"
+    },
+    {
+      "id": "ex-edge-1-02",
+      "speaker": "instructor",
+      "text": "Which edge cases matter most for binary search?",
+      "note": "binary search edge cases"
+    },
+    {
+      "id": "ex-edge-1-03",
+      "speaker": "instructor",
+      "text": "Which inputs could break a linked list reversal?",
+      "note": "reversal edge cases"
+    },
+    {
+      "id": "ex-edge-1-04",
+      "speaker": "instructor",
+      "text": "Which edge cases matter when merging intervals?",
+      "note": "interval edge cases"
+    },
+    {
+      "id": "ex-edge-1-05",
+      "speaker": "instructor",
+      "text": "Which edge cases matter when counting islands in a grid?",
+      "note": "island edge cases"
+    },
+    {
+      "id": "ex-edge-1-06",
+      "speaker": "instructor",
+      "text": "Which edge cases matter for an LRU cache?",
+      "note": "cache edge cases"
+    },
+    {
+      "id": "ex-edge-1-07",
+      "speaker": "instructor",
+      "text": "Which edge cases matter for the longest substring without repeats?",
+      "note": "window edge cases"
+    },
+    {
+      "id": "ex-edge-1-08",
+      "speaker": "instructor",
+      "text": "Which edge cases matter for bracket matching?",
+      "note": "bracket edge cases"
+    },
+    {
+      "id": "ex-edge-1-09",
+      "speaker": "instructor",
+      "text": "Which edge cases would you test for the product of all other elements?",
+      "note": "product edge cases"
+    },
+    {
+      "id": "ex-edge-1-10",
+      "speaker": "instructor",
+      "text": "Which edge cases matter when validating a binary search tree?",
+      "note": "search tree edge cases"
+    }
+  ]
+}

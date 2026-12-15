@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "group_id": "ex-edge-2",
+  "title": "Edge cases exercises, set 2",
+  "priority": "P2",
+  "sequence": 911,
+  "category": "exercise",
+  "problem_id": null,
+  "objective": "Spoken edge cases prompts. Answers are scored against the text bank in content/exercises/bank.json.",
+  "integration": "Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).",
+  "allow_partial": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
+  "disclosure": "Exercise prompts voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ex-edge-2-01",
+      "speaker": "instructor",
+      "text": "Which edge cases matter for the fewest-coins problem?",
+      "note": "coin change edge cases"
+    },
+    {
+      "id": "ex-edge-2-02",
+      "speaker": "instructor",
+      "text": "Which edge cases matter when ordering courses with prerequisites?",
+      "note": "ordering edge cases"
+    },
+    {
+      "id": "ex-edge-2-03",
+      "speaker": "instructor",
+      "text": "Which inputs would you use to test a linked list cycle detector?",
+      "note": "cycle detector edge cases"
+    },
+    {
+      "id": "ex-edge-2-04",
+      "speaker": "instructor",
+      "text": "Which edge cases matter for a stack that tracks its minimum?",
+      "note": "min stack edge cases"
+    },
+    {
+      "id": "ex-edge-2-05",
+      "speaker": "instructor",
+      "text": "Which edge cases matter for counting requests in a time window?",
+      "note": "time window edge cases"
+    },
+    {
+      "id": "ex-edge-2-06",
+      "speaker": "instructor",
+      "text": "Which edge cases matter when computing a tree's depth?",
+      "note": "depth edge cases"
+    },
+    {
+      "id": "ex-edge-2-07",
+      "speaker": "instructor",
+      "text": "Which edge cases matter when generating all subsets?",
+      "note": "subset edge cases"
+    },
+    {
+      "id": "ex-edge-2-08",
+      "speaker": "instructor",
+      "text": "Which edge cases matter for finding the k most frequent values?",
+      "note": "top k edge cases"
+    },
+    {
+      "id": "ex-edge-2-09",
+      "speaker": "instructor",
+      "text": "Which edge cases matter for counting the ways to climb stairs?",
+      "note": "stair edge cases"
+    },
+    {
+      "id": "ex-edge-2-10",
+      "speaker": "instructor",
+      "text": "Why can computing the middle of a range overflow, and how do you avoid it?",
+      "note": "midpoint overflow"
+    }
+  ]
+}

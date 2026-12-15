@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "group_id": "ex-verbal-3",
+  "title": "Verbal reasoning exercises, set 3",
+  "priority": "P2",
+  "sequence": 902,
+  "category": "exercise",
+  "problem_id": null,
+  "objective": "Spoken verbal reasoning prompts. Answers are scored against the text bank in content/exercises/bank.json.",
+  "integration": "Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).",
+  "allow_partial": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
+  "disclosure": "Exercise prompts voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ex-verbal-3-01",
+      "speaker": "instructor",
+      "text": "Explain the role of each pointer when you reverse a linked list in place.",
+      "note": "reversing a list"
+    },
+    {
+      "id": "ex-verbal-3-02",
+      "speaker": "instructor",
+      "text": "Why must a fast and a slow pointer meet when a linked list has a cycle?",
+      "note": "fast and slow pointers"
+    },
+    {
+      "id": "ex-verbal-3-03",
+      "speaker": "instructor",
+      "text": "Why does a dummy head node make merging two sorted lists simpler?",
+      "note": "dummy head"
+    },
+    {
+      "id": "ex-verbal-3-04",
+      "speaker": "instructor",
+      "text": "Explain the recursive definition of a tree's depth, including the base case.",
+      "note": "tree depth recursion"
+    },
+    {
+      "id": "ex-verbal-3-05",
+      "speaker": "instructor",
+      "text": "Why isn't it enough to compare each node of a search tree with its own children?",
+      "note": "search tree validity"
+    },
+    {
+      "id": "ex-verbal-3-06",
+      "speaker": "instructor",
+      "text": "How do you separate levels in a breadth-first traversal of a tree?",
+      "note": "levels in breadth-first search"
+    },
+    {
+      "id": "ex-verbal-3-07",
+      "speaker": "instructor",
+      "text": "Why does an inorder traversal of a binary search tree visit values in sorted order?",
+      "note": "inorder order"
+    },
+    {
+      "id": "ex-verbal-3-08",
+      "speaker": "instructor",
+      "text": "Why does a recursive tree traversal use space proportional to the tree's height?",
+      "note": "recursion space"
+    },
+    {
+      "id": "ex-verbal-3-09",
+      "speaker": "instructor",
+      "text": "In a binary search tree, how do you find the lowest common ancestor of two values without visiting the whole tree?",
+      "note": "ancestor in a search tree"
+    },
+    {
+      "id": "ex-verbal-3-10",
+      "speaker": "instructor",
+      "text": "When would you turn a recursive traversal into an iterative one, and how?",
+      "note": "recursion to iteration"
+    }
+  ]
+}

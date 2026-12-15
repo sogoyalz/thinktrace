@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "group_id": "ex-verbal-5",
+  "title": "Verbal reasoning exercises, set 5",
+  "priority": "P2",
+  "sequence": 904,
+  "category": "exercise",
+  "problem_id": null,
+  "objective": "Spoken verbal reasoning prompts. Answers are scored against the text bank in content/exercises/bank.json.",
+  "integration": "Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).",
+  "allow_partial": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
+  "disclosure": "Exercise prompts voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ex-verbal-5-01",
+      "speaker": "instructor",
+      "text": "Why is the number of ways to climb n steps the sum of the ways for n minus one and n minus two?",
+      "note": "stair recurrence"
+    },
+    {
+      "id": "ex-verbal-5-02",
+      "speaker": "instructor",
+      "text": "Why can a greedy choice of the largest coin fail to give the fewest coins? Give an example.",
+      "note": "greedy coin change"
+    },
+    {
+      "id": "ex-verbal-5-03",
+      "speaker": "instructor",
+      "text": "Explain the take-or-skip recurrence for collecting the largest total from non-adjacent lockers.",
+      "note": "take or skip"
+    },
+    {
+      "id": "ex-verbal-5-04",
+      "speaker": "instructor",
+      "text": "What's the difference between memoization and tabulation, and when would you pick each?",
+      "note": "memoization and tabulation"
+    },
+    {
+      "id": "ex-verbal-5-05",
+      "speaker": "instructor",
+      "text": "How do you choose the state for a dynamic programming solution?",
+      "note": "choosing a state"
+    },
+    {
+      "id": "ex-verbal-5-06",
+      "speaker": "instructor",
+      "text": "Why does backtracking over include-or-exclude choices produce every subset exactly once?",
+      "note": "subsets by decisions"
+    },
+    {
+      "id": "ex-verbal-5-07",
+      "speaker": "instructor",
+      "text": "What does pruning mean in backtracking? Give an example.",
+      "note": "pruning"
+    },
+    {
+      "id": "ex-verbal-5-08",
+      "speaker": "instructor",
+      "text": "How would you argue that always choosing the meeting that ends earliest fits the most meetings?",
+      "note": "greedy exchange argument"
+    },
+    {
+      "id": "ex-verbal-5-09",
+      "speaker": "instructor",
+      "text": "Why does sorting by start turn merging intervals into a single pass?",
+      "note": "sorting intervals"
+    },
+    {
+      "id": "ex-verbal-5-10",
+      "speaker": "instructor",
+      "text": "Why does an LRU cache need both a hash map and a doubly linked list?",
+      "note": "LRU design"
+    }
+  ]
+}

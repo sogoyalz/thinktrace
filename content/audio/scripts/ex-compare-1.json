@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "group_id": "ex-compare-1",
+  "title": "Algorithm comparison exercises, set 1",
+  "priority": "P2",
+  "sequence": 908,
+  "category": "exercise",
+  "problem_id": null,
+  "objective": "Spoken algorithm comparison prompts. Answers are scored against the text bank in content/exercises/bank.json.",
+  "integration": "Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).",
+  "allow_partial": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
+  "disclosure": "Exercise prompts voiced with synthetic speech.",
+  "turns": [
+    {
+      "id": "ex-compare-1-01",
+      "speaker": "instructor",
+      "text": "Compare a hash set with sorting a copy for detecting duplicates.",
+      "note": "set versus sorting"
+    },
+    {
+      "id": "ex-compare-1-02",
+      "speaker": "instructor",
+      "text": "Compare breadth-first and depth-first search for the shortest route in a grid where every move costs the same.",
+      "note": "breadth-first versus depth-first"
+    },
+    {
+      "id": "ex-compare-1-03",
+      "speaker": "instructor",
+      "text": "Compare recursion with an explicit stack for a depth-first traversal of a very deep tree.",
+      "note": "recursion versus explicit stack"
+    },
+    {
+      "id": "ex-compare-1-04",
+      "speaker": "instructor",
+      "text": "Compare a sorted array with binary search against a hash map for answering lookups.",
+      "note": "sorted array versus hash map"
+    },
+    {
+      "id": "ex-compare-1-05",
+      "speaker": "instructor",
+      "text": "Compare a min heap of size k with sorting everything to find the k largest values.",
+      "note": "heap versus sorting"
+    },
+    {
+      "id": "ex-compare-1-06",
+      "speaker": "instructor",
+      "text": "Compare memoization and bottom-up tabulation for counting the ways to climb n stairs.",
+      "note": "memoization versus tabulation"
+    },
+    {
+      "id": "ex-compare-1-07",
+      "speaker": "instructor",
+      "text": "Compare an adjacency list and an adjacency matrix for a graph with ten thousand nodes and twenty thousand edges.",
+      "note": "list versus matrix"
+    },
+    {
+      "id": "ex-compare-1-08",
+      "speaker": "instructor",
+      "text": "Compare two pointers and a hash map for pair sum when the input is already sorted.",
+      "note": "two pointers versus hash map"
+    },
+    {
+      "id": "ex-compare-1-09",
+      "speaker": "instructor",
+      "text": "Compare a queue built on a Python list with one built on a deque.",
+      "note": "list queue versus deque"
+    },
+    {
+      "id": "ex-compare-1-10",
+      "speaker": "instructor",
+      "text": "Compare the three-pointer and the recursive approach to reversing a linked list.",
+      "note": "iterative versus recursive reversal"
+    }
+  ]
+}
