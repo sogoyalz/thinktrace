@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "content" / "audio" / "manifest.json"
 OUT = ROOT / "private" / "review" / "index.html"
 RESULTS = ROOT / "content" / "audio" / "listening_review.json"
+TRANSCRIPTS = ROOT / "docs" / "automation" / "TRANSCRIPT_VERIFICATION.json"
 
 DECISIONS = {"approved", "flagged"}
 ACRONYMS = re.compile(r"\b(BFS|DFS|BST|AVL|LRU|FIFO|LIFO|API|SQL|DP)\b")
@@ -51,6 +52,28 @@ def risk_tags(asset: dict[str, Any]) -> list[str]:
     if str(asset.get("speaker_role", "")).startswith("candidate"):
         tags.append("dialogue")
     return tags
+
+
+OK_STATUSES = {"PASS", "PASS_WITH_MINOR_VARIATION"}
+
+
+def transcript_checks(rows: list[dict[str, Any]], store: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """asset_id -> the local recognizer's result for that clip's file, compared with its spoken text now."""
+    from .transcript import compare  # local import: the review page works without the stt group installed
+
+    heard_by_sha: dict[str, str] = {}
+    for entry in (store.get("transcripts") or {}).values():
+        if "text" in entry:
+            heard_by_sha.setdefault(entry["sha256"], entry["text"])
+    out = {}
+    for a in rows:
+        heard = heard_by_sha.get(str(a.get("file_sha256")))
+        if heard is None:
+            continue
+        v = compare(str(a.get("spoken_text", "")), heard)
+        out[str(a["asset_id"])] = {"status": v.status, "wer": v.wer, "heard": heard, "diff": v.diff,
+                                   "technical": sorted(set(v.technical))}
+    return out
 
 
 def sample(assets: list[dict[str, Any]], per_category: int = PER_CATEGORY) -> set[str]:
@@ -88,12 +111,15 @@ def unique_files(assets: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return list(seen.values())
 
 
-def page_rows(manifest: dict[str, Any]) -> list[dict[str, Any]]:
+def page_rows(manifest: dict[str, Any], store: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     assets = [a for a in manifest["assets"] if a.get("status") == "validated" and a.get("path")]
     rows = unique_files(assets)
-    chosen = sample(rows)
+    checks = transcript_checks(rows, store or {})
+    # the sample: every category and voice, plus every clip the recognizer disagrees with
+    chosen = sample(rows) | {aid for aid, c in checks.items() if c["status"] not in OK_STATUSES}
     out = []
     for a in rows:
+        check = checks.get(str(a["asset_id"]))
         out.append({
             "id": a["asset_id"], "group": a.get("lesson_id"), "category": a["category"],
             "problem": a.get("problem_id"), "role": a["speaker_role"], "note": a.get("note") or "",
@@ -101,6 +127,9 @@ def page_rows(manifest: dict[str, Any]) -> list[dict[str, Any]]:
             "src": "../audio/" + Path(str(a["path"])).name, "sha": a["file_sha256"],
             "ms": a.get("duration_ms"), "tags": risk_tags(a), "sample": a["asset_id"] in chosen,
             "also": a.get("also", []),
+            "stt": check["status"] if check else "not-run", "wer": check["wer"] if check else None,
+            "heard": check["heard"] if check else "", "diff": check["diff"] if check else [],
+            "tech": check["technical"] if check else [],
         })
     return out
 
@@ -125,6 +154,10 @@ audio{width:100%;margin:6px 0}
 .decide{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .decide input[type=text]{flex:1;min-width:240px;font:inherit;padding:3px 6px}
 .note{font-size:12px;color:#5b6475}
+.stt{font-size:13px;margin:4px 0;padding:6px 8px;background:#f8f9fb;border-radius:6px}
+.st-PASS,.st-PASS_WITH_MINOR_VARIATION{background:#e3f3e8}.st-not-run{background:#eef1f6}
+.st-REVIEW_REQUIRED,.st-POSSIBLE_TECHNICAL_ERROR,.st-POSSIBLE_TRUNCATION,.st-TRANSCRIPTION_FAILED{background:#fde7e5}
+del{color:#b3261e}ins{color:#2e7d4f;text-decoration:none;font-weight:600}
 </style></head><body>
 <header><h1>ThinkTrace listening review</h1>
 <div class="bar">
@@ -132,11 +165,14 @@ audio{width:100%;margin:6px 0}
 <select id="cat"><option value="">all categories</option></select>
 <select id="state"><option value="">any decision</option><option value="none">not decided</option>
 <option value="approved">approved</option><option value="flagged">flagged</option></select>
+<select id="stt"><option value="">any transcript check</option><option value="ok">recognizer agrees</option>
+<option value="bad">recognizer disagrees</option><option value="not-run">not checked</option></select>
 <input type="search" id="q" placeholder="search text or id">
 <button id="export">Export decisions</button>
 <span id="counts" class="note"></span></div>
 <div class="note">Plays local files from private/audio. Decisions are kept in this browser until exported.
-Synthetic speech: none of these are real candidates or interviewers.</div></header>
+Synthetic speech: none of these are real candidates or interviewers. The transcript check is a local
+speech recognizer: a disagreement means "listen to this", not "this is wrong".</div></header>
 <main id="list"></main>
 <script>
 const ROWS = __DATA__;
@@ -146,11 +182,21 @@ const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 const cats = [...new Set(ROWS.map(r => r.category))].sort();
 for (const c of cats) { const o = document.createElement("option"); o.value = o.textContent = c; cat.appendChild(o); }
 function esc(s){return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function sttBox(r){
+  if (r.stt === "not-run") return `<div class="stt st-not-run">transcript check: not run</div>`;
+  const diff = r.diff.map(([k, a, b]) => k === "ok" ? esc(a) : k === "del" ? `<del>${esc(a)}</del>`
+    : k === "ins" ? `<ins>+${esc(b)}</ins>` : `<del>${esc(a)}</del><ins>${esc(b)}</ins>`).join(" ");
+  return `<div class="stt st-${r.stt}"><b>${esc(r.stt)}</b> · word error rate ${(r.wer*100).toFixed(1)}%
+    ${r.tech.length ? ` · technical words: ${esc(r.tech.join(", "))}` : ""}
+    <div>heard: ${esc(r.heard)}</div>${r.stt.startsWith("PASS") && r.wer === 0 ? "" : `<div>expected vs heard: ${diff}</div>`}</div>`;
+}
 function render(){
   const q = document.getElementById("q").value.toLowerCase();
   const rows = ROWS.filter(r => (!onlySample.checked || r.sample) && (!cat.value || r.category === cat.value)
     && (!document.getElementById("state").value || (state[r.id]?.decision || "none") === document.getElementById("state").value)
-    && (!q || (r.id + " " + r.display).toLowerCase().includes(q)));
+    && (!q || (r.id + " " + r.display).toLowerCase().includes(q))
+    && (!stt.value || (stt.value === "not-run" ? r.stt === "not-run" : stt.value === "ok"
+        ? ["PASS", "PASS_WITH_MINOR_VARIATION"].includes(r.stt) : !["PASS", "PASS_WITH_MINOR_VARIATION", "not-run"].includes(r.stt))));
   list.innerHTML = rows.map(r => {
     const s = state[r.id] || {};
     return `<div class="clip ${s.decision || ""}" data-id="${r.id}">
@@ -161,6 +207,7 @@ function render(){
       <div class="text">${esc(r.display)}</div>
       ${r.spoken !== r.display ? `<div class="spoken">spoken: ${esc(r.spoken)}</div>` : ""}
       <div class="note">${esc(r.note)}</div>
+      ${sttBox(r)}
       <audio controls preload="none" src="${esc(r.src)}"></audio>
       <div class="decide">
         <label><input type="radio" name="d-${r.id}" value="approved" ${s.decision==="approved"?"checked":""}> sounds right</label>
@@ -180,7 +227,7 @@ list.addEventListener("change", e => {
   if (e.target.type === "text") s.reason = e.target.value;
   s.reviewed_at = new Date().toISOString(); save(); render();
 });
-for (const el of [onlySample, cat, document.getElementById("state")]) el.addEventListener("change", render);
+for (const el of [onlySample, cat, stt, document.getElementById("state")]) el.addEventListener("change", render);
 document.getElementById("q").addEventListener("input", render);
 document.getElementById("export").addEventListener("click", () => {
   const out = {schema_version: 1, exported_at: new Date().toISOString(),
@@ -194,8 +241,8 @@ render();
 """
 
 
-def build(manifest: dict[str, Any]) -> str:
-    rows = page_rows(manifest)
+def build(manifest: dict[str, Any], store: dict[str, Any] | None = None) -> str:
+    rows = page_rows(manifest, store)
     data = json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")
     return PAGE.replace("__DATA__", data).replace("__SAMPLE__", str(sum(r["sample"] for r in rows)))
 
@@ -232,9 +279,10 @@ def main() -> int:
     args = ap.parse_args()
     manifest = json.loads(MANIFEST.read_text())
     if args.cmd == "build":
+        store = json.loads(TRANSCRIPTS.read_text()) if TRANSCRIPTS.is_file() else {}
         OUT.parent.mkdir(parents=True, exist_ok=True)
-        OUT.write_text(build(manifest))
-        rows = page_rows(manifest)
+        OUT.write_text(build(manifest, store))
+        rows = page_rows(manifest, store)
         print(f"wrote {OUT.relative_to(ROOT)}: {len(rows)} files, {sum(r['sample'] for r in rows)} in the first sample")
         return 0
     existing = json.loads(RESULTS.read_text()) if RESULTS.exists() else None

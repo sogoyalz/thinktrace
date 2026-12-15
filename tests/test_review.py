@@ -62,3 +62,22 @@ def test_apply_records_only_valid_listening_decisions() -> None:
     assert record["decisions"]["c0-01"]["reason"] == "says O as zero"
     assert len(problems) == 4
     json.dumps(record)
+
+
+def test_page_shows_transcript_checks_and_samples_every_disagreement() -> None:
+    from tools.audio.review import build, page_rows
+
+    def clip(i: int, text: str) -> dict[str, object]:
+        return {"asset_id": f"c-{i}", "lesson_id": "g", "category": "drill", "problem_id": None,
+                "speaker_role": "interviewer", "display_text": text, "spoken_text": text,
+                "path": f"private/audio/c-{i}.abc.mp3", "file_sha256": f"s{i}", "duration_ms": 1000,
+                "status": "validated"}
+
+    manifest = {"assets": [clip(i, f"Explain step number {i} of the loop.") for i in range(20)]}
+    store = {"transcripts": {"k1": {"sha256": "s3", "text": "Explain step number three of the loop."},
+                             "k2": {"sha256": "s15", "text": "Explain step number fifty of the loop."}}}
+    rows = {r["id"]: r for r in page_rows(manifest, store)}
+    assert rows["c-3"]["stt"] == "PASS" and rows["c-0"]["stt"] == "not-run"
+    assert rows["c-15"]["stt"] == "POSSIBLE_TECHNICAL_ERROR" and rows["c-15"]["sample"]
+    assert ["sub", "fifteen", "fifty"] in rows["c-15"]["diff"]
+    assert "recognizer disagrees" in build(manifest, store)
