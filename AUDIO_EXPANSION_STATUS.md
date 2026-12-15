@@ -148,3 +148,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b40 | 16 | 829 | 26,405 | 84,064 | lru-cache-strong-14, 16, duplicate-check-weak-01..06, anagram-check-weak-01..06, anagram-groups-weak-01..02 |
 | b41 | 16 | 676 | 27,081 | 83,388 | anagram-groups-weak-03..08, product-of-others-weak-01..06, sorted-search-weak-01..04 |
 | b42 | 16 | 727 | 27,808 | 82,661 | sorted-search-weak-05..08, rotated-search-weak-01..06, sorted-pair-sum-weak-01..06 |
+| b43 | 16 | 823 | 28,631 | 81,838 | sorted-pair-sum-weak-07..08, longest-unique-window-weak-01..06, min-stack-weak-01..06, recent-requests-weak-01..02 |
+| b44 | 16 | 629 | 29,260 | 81,209 | recent-requests-weak-03..08, reverse-list-weak-01, 03..06, cycle-check-weak-01..05 |
