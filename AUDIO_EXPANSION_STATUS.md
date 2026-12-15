@@ -132,3 +132,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b24 | 16 | 769 | 14,570 | 95,899 | rotated-search-strong-02..16, longest-unique-window-strong-01 |
 | b25 | 16 | 728 | 15,298 | 95,171 | longest-unique-window-strong-02..16, min-stack-strong-01; account reconciled before this batch (35,101 used = ledger) |
 | b26 | 16 | 745 | 16,043 | 94,426 | min-stack-strong-02..14 and 16 (15 shares an existing file), reverse-list-strong-01..02 |
+| b27 | 16 | 825 | 16,868 | 93,601 | reverse-list-strong-03..13 and 15 (14 shared), cycle-check-strong-01..04 |
+| b28 | 16 | 734 | 17,602 | 92,867 | cycle-check-strong-05..13, 15, 16 (14 shared), merge-sorted-lists-strong-01..05 |
