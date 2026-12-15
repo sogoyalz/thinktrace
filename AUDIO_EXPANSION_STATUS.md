@@ -121,3 +121,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b13 | 16 | 590 | 7,338 | 103,131 | fu-product-of-others-4, hint-product-of-others-1..2, fu-sorted-search-1..4, hint-sorted-search-1..2, fu-rotated-search-1..4, hint-rotated-search-1..2, fu-sorted-pair-sum-1 |
 | b14 | 16 | 608 | 7,946 | 102,523 | fu-sorted-pair-sum-2..4, hint-sorted-pair-sum-1..2, fu-longest-unique-window-1..4, hint-longest-unique-window-1..2, fu-min-stack-1..4, hint-min-stack-1 |
 | b15 | 16 | 610 | 8,556 | 101,913 | hint-min-stack-2, fu-recent-requests-1..4, hint-recent-requests-1..2, fu-reverse-list-1..4, hint-reverse-list-1..2, fu-cycle-check-1..3; account reconciled before this batch (28,477 used = ledger) |
+| b16 | 16 | 587 | 9,143 | 101,326 | fu-cycle-check-4, hint-cycle-check-1..2, fu-merge-sorted-lists-1..4, hint-merge-sorted-lists-1..2, fu-tree-depth-1..4, hint-tree-depth-1..2, fu-valid-search-tree-1 |
+| b17 | 16 | 570 | 9,713 | 100,756 | fu-valid-search-tree-2..4, hint-valid-search-tree-1..2, fu-level-order-1..3, hint-level-order-1..2, fu-island-count-1..4, hint-island-count-1..2 |
