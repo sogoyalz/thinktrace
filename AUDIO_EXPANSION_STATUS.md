@@ -11,10 +11,10 @@ This is the persistent tracker: a new session resumes from here and the run log 
 
 | Item | Value |
 |---|---|
-| Phase | P1 generation, paused by the ElevenLabs **daily generation limit** (429 `daily_generation_limit_reached` on the 7th call of b49). The reset time is not given |
+| Phase | Advanced expansion directive (2026-12-15), Phase E1 done. Generation paused again by the ElevenLabs **daily generation limit** after 28 calls on 2026-12-15 04:18-04:23 UTC; script writing continues |
 | Approval | owner, in chat 2026-12-14: up to about 109,500 prepaid credits, 1 take per clip, voices Matilda, Will, Eric, River, Alice, model `eleven_v4` |
-| Expansion spent | 32,420 credits from the run log (ledger: 32,437.5, which conservatively counts 17.5 for the rejected b49 call) |
-| Balance | 78,049, conservative, from the run log. The account read 52,714 used at the stop, which equals ledger before b49 + 1,631; b49's 237 had not posted yet. Expect 52,951 at the next check |
+| Expansion spent | 33,942 credits from the run log (the ledger also counts the 6 rejected requests at their estimates, conservatively) |
+| Balance | 76,527 from the run log. The account read 52,951 at 04:18 UTC (exact match); b50-b52 add 1,522 |
 | Overage | 0 at every check |
 | Generated and validated | 976 clips (181 P0 + 795 expansion), 951 unique files, 95.7 min measured, `validate --assets` 976/976 |
 | Reused instead of generated | 25 clips (identical voice, model and text), about 250 credits saved |
@@ -132,3 +132,7 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b47 | 16 | 664 | 31,457 | 79,012 | course-order-weak-02..06, stair-ways-weak-01..06, non-adjacent-sum-weak-01..05 |
 | b48 | 16 | 726 | 32,183 | 78,286 | non-adjacent-sum-weak-06..08, fewest-coins-weak-01..06, merge-intervals-weak-01..06, top-k-frequent-weak-01 |
 | b49 (partial) | 6 | 237 | 32,420 | 78,049 | top-k-frequent-weak-02..06, all-subsets-weak-01; stopped by ElevenLabs 429 daily_generation_limit_reached on the 7th call (all-subsets-weak-02) and the 8th; both rejected before start, no retry. 9 never-sent reservations released as cancelled; all-subsets-weak-02 recorded as failed, so the ledger conservatively counts its 17.5 estimate (ledger spent 51,337.5). Account read 52,714 right after the stop, equal to ledger before b49 + 1,631, so the 237 for the six completed clips had not posted yet; expect 52,951 at next check |
+| reconcile | | | | | 2026-12-15 04:18 UTC, start of the advanced expansion directive: account 52,951 used of 131,000 (78,049 left), overage 0, status active, credit reset 2026-12-20 05:24:17 UTC. Equals the ledger + 1,631, so b49 posted exactly |
+| b50 (probe) | 1 | 17 | 32,437 | 78,032 | all-subsets-weak-02: one gated request, 36 min after the 429, to check availability. It succeeded |
+| b51 | 16 | 863 | 33,300 | 77,169 | all-subsets-weak-03..06, lru-cache-weak-01..06 (weak variants now 30/30), cmp-clarification, cmp-algorithm-selection |
+| b52 (partial) | 11 | 642 | 33,942 | 76,527 | cmp-structure-justification, cmp-brute-force, cmp-optimization, cmp-complexity-weak and -strong. 429 daily_generation_limit_reached again on 5 of the last 8 calls (cmp-complexity-why, cmp-correctness-weak/-strong/-why, cmp-loop-invariants-weak); not retried, released as failed (conservative). 28 generations succeeded between 04:18 and 04:23. The pattern fits a rolling window of roughly 980 generations: slots free as old generations age out, with the bulk expected after 2026-12-16 00:32 UTC, 24 h after this run's first generation. This is an inference, not a published limit |
