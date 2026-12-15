@@ -136,3 +136,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b28 | 16 | 734 | 17,602 | 92,867 | cycle-check-strong-05..13, 15, 16 (14 shared), merge-sorted-lists-strong-01..05 |
 | b29 | 16 | 763 | 18,365 | 92,104 | merge-sorted-lists-strong-06..12, 14, 16 (13, 15 shared), tree-depth-strong-01..07; account reconciled before this batch (38,133 used = ledger) |
 | b30 (partial) | 4 | 190 | 18,555 | 91,914 | tree-depth-strong-08..11; stopped mid-batch at a usage limit, all 4 fetched and recorded; resume from tree-depth-strong-12 |
+| b31 | 16 | 790 | 19,345 | 91,124 | tree-depth-strong-12..14, 16 (15 shared), valid-search-tree-strong-01..12; the 12 unsent b30 reservations were released as not-sent after the account showed 39,086 used (exactly the generated clips) |
+| b32 | 16 | 732 | 20,077 | 90,392 | valid-search-tree-strong-13, 14, 16 (15 shared), level-order-strong-01..12 and 14 |
