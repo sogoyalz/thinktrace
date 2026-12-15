@@ -134,3 +134,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b26 | 16 | 745 | 16,043 | 94,426 | min-stack-strong-02..14 and 16 (15 shares an existing file), reverse-list-strong-01..02 |
 | b27 | 16 | 825 | 16,868 | 93,601 | reverse-list-strong-03..13 and 15 (14 shared), cycle-check-strong-01..04 |
 | b28 | 16 | 734 | 17,602 | 92,867 | cycle-check-strong-05..13, 15, 16 (14 shared), merge-sorted-lists-strong-01..05 |
+| b29 | 16 | 763 | 18,365 | 92,104 | merge-sorted-lists-strong-06..12, 14, 16 (13, 15 shared), tree-depth-strong-01..07; account reconciled before this batch (38,133 used = ledger) |
+| b30 (partial) | 4 | 190 | 18,555 | 91,914 | tree-depth-strong-08..11; stopped mid-batch at a usage limit, all 4 fetched and recorded; resume from tree-depth-strong-12 |
