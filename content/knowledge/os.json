@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "module": "17: Operating systems interview content",
+  "about": "Spoken concept questions with what a strong answer covers, follow-ups and common mistakes. The learner answers aloud; feedback compares the answer with the key points. Behaviour is described for typical modern systems such as Linux, and the answers say where details vary by system.",
+  "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+  "questions": [
+    {
+      "id": "os-process-vs-thread",
+      "level": "intro",
+      "question": "What is the difference between a process and a thread?",
+      "key_points": [
+        "a process has its own address space; threads of one process share that address space",
+        "threads share heap memory and open files but each has its own stack and registers",
+        "switching between threads of one process is usually cheaper than switching processes, because the address space stays the same",
+        "a crash or memory corruption in one thread can bring down the whole process; separate processes are isolated"
+      ],
+      "follow_ups": [
+        "When would you choose several processes over several threads?",
+        "What does a thread need of its own, and why?"
+      ],
+      "common_mistakes": [
+        "saying threads never share memory",
+        "saying threads are always faster, without naming the cost of shared state"
+      ],
+      "audio": "os-process-vs-thread"
+    },
+    {
+      "id": "os-context-switch",
+      "level": "core",
+      "question": "What happens during a context switch, and why does it cost time?",
+      "key_points": [
+        "the kernel saves the running task's registers and program counter and restores another task's",
+        "switching to another process also changes the address space, which can flush or invalidate translation caches",
+        "caches warmed by the old task are cold for the new one, an indirect cost often larger than the save and restore",
+        "switches happen on timer interrupts, blocking calls, or when a higher-priority task becomes ready"
+      ],
+      "follow_ups": [
+        "Why can too many threads make a program slower?"
+      ],
+      "common_mistakes": [
+        "counting only the register save and ignoring cache effects"
+      ],
+      "audio": "os-context-switch"
+    },
+    {
+      "id": "os-virtual-memory",
+      "level": "core",
+      "question": "What is virtual memory, and what problems does it solve?",
+      "key_points": [
+        "each process sees its own address space, which the hardware translates to physical memory through page tables",
+        "it isolates processes: one cannot read another's memory by address",
+        "memory is managed in fixed-size pages, so physical memory need not be contiguous",
+        "pages can be loaded on demand and moved out to disk, so a process can use more than is resident at once"
+      ],
+      "follow_ups": [
+        "What is a page fault, and is it always an error?",
+        "What does the translation lookaside buffer do?"
+      ],
+      "common_mistakes": [
+        "equating virtual memory with swap space only",
+        "calling every page fault an error"
+      ],
+      "audio": "os-virtual-memory"
+    },
+    {
+      "id": "os-page-fault",
+      "level": "deeper",
+      "question": "A program is slow and you see many page faults. What could be happening?",
+      "key_points": [
+        "minor faults map a page already in memory and are cheap; major faults read from disk and are slow",
+        "the working set may not fit in memory, so pages are repeatedly evicted and reloaded, which is called thrashing",
+        "access patterns matter: walking memory in order is friendlier than jumping around",
+        "fixes include using less memory, improving locality, or adding memory"
+      ],
+      "follow_ups": [
+        "How would you tell minor from major faults on a real system?"
+      ],
+      "common_mistakes": [
+        "treating all page faults as equally expensive"
+      ],
+      "audio": "os-page-fault"
+    },
+    {
+      "id": "os-system-call",
+      "level": "intro",
+      "question": "What is a system call, and why can't a program just do the work itself?",
+      "key_points": [
+        "a system call is a controlled request from user code to the kernel, for example to read a file or open a socket",
+        "the processor runs user code in a restricted mode, so direct access to devices and other processes is blocked",
+        "the call switches into kernel mode, the kernel checks permissions, does the work and returns",
+        "the mode switch costs time, so programs batch work, for example by buffering writes"
+      ],
+      "follow_ups": [
+        "Why does writing one byte at a time to a file tend to be slow?"
+      ],
+      "common_mistakes": [
+        "confusing a system call with an ordinary library function call"
+      ],
+      "audio": "os-system-call"
+    },
+    {
+      "id": "os-scheduling",
+      "level": "core",
+      "question": "How does a scheduler decide which task runs next, and what trade-offs does it balance?",
+      "key_points": [
+        "it chooses among ready tasks; blocked tasks wait for an event such as input",
+        "it balances throughput, response time for interactive tasks, and fairness",
+        "time slices let many tasks share a core; shorter slices improve response but add switching overhead",
+        "priorities help urgent work, but a starving low-priority task needs some protection, such as ageing"
+      ],
+      "follow_ups": [
+        "What is starvation, and how can a scheduler prevent it?"
+      ],
+      "common_mistakes": [
+        "assuming tasks simply run in arrival order"
+      ],
+      "audio": "os-scheduling"
+    },
+    {
+      "id": "os-file-descriptor",
+      "level": "intro",
+      "question": "What is a file descriptor?",
+      "key_points": [
+        "a small integer a process uses to refer to an open file, socket, pipe or similar resource",
+        "the kernel keeps the real state, such as the current offset, behind it",
+        "descriptors are a limited resource per process, so leaking them eventually makes opens fail",
+        "child processes can inherit descriptors, which is how shell redirection works"
+      ],
+      "follow_ups": [
+        "What happens if a long-running server forgets to close sockets?"
+      ],
+      "common_mistakes": [
+        "thinking a descriptor is the file itself or a file name"
+      ],
+      "audio": "os-file-descriptor"
+    },
+    {
+      "id": "os-stack-vs-heap",
+      "level": "intro",
+      "question": "What is the difference between the stack and the heap?",
+      "key_points": [
+        "the stack holds function call frames: local variables and return addresses, freed automatically when a function returns",
+        "each thread has its own stack, usually of limited size, so deep recursion can overflow it",
+        "the heap holds memory whose lifetime is not tied to one call, allocated and freed explicitly or by a garbage collector",
+        "stack allocation is very cheap; heap allocation costs more and can fragment"
+      ],
+      "follow_ups": [
+        "Why can a recursive tree traversal fail on a very deep tree?"
+      ],
+      "common_mistakes": [
+        "saying the stack and the heap are the data structures of the same names"
+      ],
+      "audio": "os-stack-vs-heap"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-os-1",
+ "title": "Operating systems questions",
+ "priority": "P2",
+ "sequence": 1001,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 17; the learner answers aloud.",
+ "integration": "Module 17: question audio; key points, follow-ups and examples in content/knowledge/os.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "os-process-vs-thread",
+   "speaker": "interviewer",
+   "text": "What is the difference between a process and a thread?",
+   "note": "intro"
+  },
+  {
+   "id": "os-context-switch",
+   "speaker": "interviewer",
+   "text": "What happens during a context switch, and why does it cost time?",
+   "note": "core"
+  },
+  {
+   "id": "os-virtual-memory",
+   "speaker": "interviewer",
+   "text": "What is virtual memory, and what problems does it solve?",
+   "note": "core"
+  },
+  {
+   "id": "os-page-fault",
+   "speaker": "interviewer",
+   "text": "A program is slow and you see many page faults. What could be happening?",
+   "note": "deeper"
+  },
+  {
+   "id": "os-system-call",
+   "speaker": "interviewer",
+   "text": "What is a system call, and why can't a program just do the work itself?",
+   "note": "intro"
+  },
+  {
+   "id": "os-scheduling",
+   "speaker": "interviewer",
+   "text": "How does a scheduler decide which task runs next, and what trade-offs does it balance?",
+   "note": "core"
+  },
+  {
+   "id": "os-file-descriptor",
+   "speaker": "interviewer",
+   "text": "What is a file descriptor?",
+   "note": "intro"
+  },
+  {
+   "id": "os-stack-vs-heap",
+   "speaker": "interviewer",
+   "text": "What is the difference between the stack and the heap?",
+   "note": "intro"
+  }
+ ]
+}

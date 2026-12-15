@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-oop-1",
+ "title": "Object-oriented design questions",
+ "priority": "P2",
+ "sequence": 1005,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 22; the learner answers aloud.",
+ "integration": "Module 22: question audio; key points, follow-ups and examples in content/knowledge/oop.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "oop-encapsulation",
+   "speaker": "interviewer",
+   "text": "What is encapsulation, and why does it matter?",
+   "note": "intro"
+  },
+  {
+   "id": "oop-composition",
+   "speaker": "interviewer",
+   "text": "When would you prefer composition over inheritance?",
+   "note": "core"
+  },
+  {
+   "id": "oop-polymorphism",
+   "speaker": "interviewer",
+   "text": "What is polymorphism? Give an example.",
+   "note": "intro"
+  },
+  {
+   "id": "oop-liskov",
+   "speaker": "interviewer",
+   "text": "Is a square a kind of rectangle, in code? Explain with the substitution principle.",
+   "note": "deeper"
+  },
+  {
+   "id": "oop-single-responsibility",
+   "speaker": "interviewer",
+   "text": "What does it mean for a class to have a single responsibility?",
+   "note": "core"
+  },
+  {
+   "id": "oop-dependency-injection",
+   "speaker": "interviewer",
+   "text": "What is dependency injection, and how does it help testing?",
+   "note": "core"
+  },
+  {
+   "id": "oop-interface",
+   "speaker": "interviewer",
+   "text": "What is an interface, or abstract base class, for?",
+   "note": "intro"
+  },
+  {
+   "id": "oop-mutable-default",
+   "speaker": "interviewer",
+   "text": "Why is a mutable default argument a common Python bug in classes and functions?",
+   "note": "deeper"
+  }
+ ]
+}

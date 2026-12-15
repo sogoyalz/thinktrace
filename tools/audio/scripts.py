@@ -28,6 +28,8 @@ CATEGORIES = {
     # advanced modules (owner directive 2026-12-15, section 10)
     "pressure", "solution-studio", "branching", "communication-gym", "speech-code", "behavioral", "interruptions",
     "system-design",
+    # content modules 7, 17-22, 25 and 26 (owner request 2026-12-15); drafts until the owner approves them
+    "knowledge", "resume", "code-review",
 }
 # Expansion scripts must say what they teach and which app module plays them.
 EXPANSION_CATEGORIES = {
@@ -35,7 +37,7 @@ EXPANSION_CATEGORIES = {
     "exercise", "debugging", "coaching", "voice-sample",
     # advanced modules (owner directive 2026-12-15, section 10)
     "pressure", "solution-studio", "branching", "communication-gym", "speech-code", "behavioral", "interruptions",
-    "system-design",
+    "system-design", "knowledge", "resume", "code-review",
 }
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 # Notation a TTS voice reads badly: O(n), -1, ==, snake_case, x * y, a % b.

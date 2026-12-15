@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "cr-1",
+ "title": "Code review simulator intros",
+ "priority": "P2",
+ "sequence": 1008,
+ "category": "code-review",
+ "problem_id": null,
+ "objective": "Short spoken framing for each code review exercise.",
+ "integration": "Module 7: intro audio above the submitted code; findings in content/code_review/reviews.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "disclosure": "Teaching audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "cr-duplicate-nested",
+   "speaker": "instructor",
+   "text": "This duplicate check passes every test. Review it as if it were going into a shared codebase.",
+   "note": "duplicate-check"
+  },
+  {
+   "id": "cr-pair-slices",
+   "speaker": "instructor",
+   "text": "This pair sum is correct. What would you say about its cost?",
+   "note": "pair-sum"
+  },
+  {
+   "id": "cr-search-linear",
+   "speaker": "instructor",
+   "text": "The problem asks for logarithmic time on a sorted list. This passes the tests. Is it acceptable?",
+   "note": "sorted-search"
+  },
+  {
+   "id": "cr-merge-mutates",
+   "speaker": "instructor",
+   "text": "This merge returns the right answer. Look at what it does to the caller's data.",
+   "note": "merge-intervals"
+  },
+  {
+   "id": "cr-window-backwards",
+   "speaker": "instructor",
+   "text": "This sliding window looks standard. Check the line that moves the left edge.",
+   "note": "longest-unique-window"
+  },
+  {
+   "id": "cr-coins-greedy",
+   "speaker": "instructor",
+   "text": "This coin counter takes the biggest coin it can each time. Is that always right?",
+   "note": "fewest-coins"
+  },
+  {
+   "id": "cr-product-division",
+   "speaker": "instructor",
+   "text": "This product of others handles zeros carefully and passes every test. Read the problem statement again before you approve it.",
+   "note": "product-of-others"
+  },
+  {
+   "id": "cr-duplicate-sorts-input",
+   "speaker": "instructor",
+   "text": "This version sorts and compares neighbours. It is fast enough. Anything else?",
+   "note": "duplicate-check"
+  }
+ ]
+}

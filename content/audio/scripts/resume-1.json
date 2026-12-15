@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "resume-1",
+ "title": "Project and resume questions",
+ "priority": "P2",
+ "sequence": 1007,
+ "category": "resume",
+ "problem_id": null,
+ "objective": "Questions about the learner's own projects; no example answers by design.",
+ "integration": "Module 25: question audio; structure and include or avoid lists in content/resume/prompts.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "resume-walkthrough",
+   "speaker": "interviewer",
+   "text": "Walk me through a project on your resume that you're proud of.",
+   "note": "clarity, ownership and depth"
+  },
+  {
+   "id": "resume-hardest-part",
+   "speaker": "interviewer",
+   "text": "What was the hardest technical problem in that project, and how did you solve it?",
+   "note": "problem solving and technical depth"
+  },
+  {
+   "id": "resume-trade-off",
+   "speaker": "interviewer",
+   "text": "Tell me about a design decision in your project where you chose between two options.",
+   "note": "judgement about trade-offs"
+  },
+  {
+   "id": "resume-do-differently",
+   "speaker": "interviewer",
+   "text": "If you started that project again, what would you do differently?",
+   "note": "reflection"
+  },
+  {
+   "id": "resume-scale",
+   "speaker": "interviewer",
+   "text": "How many people used it, and what would break first if usage grew a hundred times?",
+   "note": "honesty about scale and reasoning about limits"
+  },
+  {
+   "id": "resume-team-role",
+   "speaker": "interviewer",
+   "text": "That was a team project. What exactly did you build yourself?",
+   "note": "ownership and honesty"
+  },
+  {
+   "id": "resume-technology-choice",
+   "speaker": "interviewer",
+   "text": "Why did you choose that language or framework for the project?",
+   "note": "reasoning behind tools"
+  },
+  {
+   "id": "resume-testing",
+   "speaker": "interviewer",
+   "text": "How did you know your project worked correctly?",
+   "note": "testing and verification habits"
+  }
+ ]
+}

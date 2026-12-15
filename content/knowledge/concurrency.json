@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "module": "18: Concurrency interview content",
+  "about": "Spoken concept questions on concurrency, with what a strong answer covers. Items with code have a small deterministic Python example that the tests run, so every claim about the example is checked.",
+  "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+  "questions": [
+    {
+      "id": "cc-race-condition",
+      "level": "intro",
+      "question": "What is a race condition? Give a small example.",
+      "key_points": [
+        "the result depends on the timing of operations by several threads on shared state",
+        "a classic case is two threads incrementing a counter: read, add one, write back can interleave and lose an update",
+        "the fix is to make the read-modify-write atomic, with a lock or an atomic operation, or to avoid sharing",
+        "races are hard to reproduce because they depend on scheduling"
+      ],
+      "follow_ups": [
+        "Why might the bug never appear in your tests?"
+      ],
+      "common_mistakes": [
+        "assuming an increment is a single indivisible step"
+      ],
+      "example_code": "def interleave():\n    counter = 0\n    a = counter      # thread A reads 0\n    b = counter      # thread B reads 0\n    counter = a + 1  # A writes 1\n    counter = b + 1  # B writes 1: A's update is lost\n    return counter\n",
+      "example_check": "assert interleave() == 1  # two increments, but the result is 1",
+      "audio": "cc-race-condition"
+    },
+    {
+      "id": "cc-deadlock",
+      "level": "core",
+      "question": "What is a deadlock, and how do you prevent one?",
+      "key_points": [
+        "two or more threads each wait for a resource another holds, so none can proceed",
+        "the four conditions: mutual exclusion, hold and wait, no preemption, and a circular wait",
+        "breaking any one prevents deadlock; the most practical is a global lock order so no cycle can form",
+        "timeouts or try-lock can detect and back off, at the cost of retries"
+      ],
+      "follow_ups": [
+        "Two threads transfer money between the same two accounts in opposite directions. How do you avoid deadlock?"
+      ],
+      "common_mistakes": [
+        "confusing deadlock with a slow program",
+        "saying more locks always make code safer"
+      ],
+      "example_code": "def lock_order(a, b):\n    # always take the lower id first, whatever the transfer direction\n    return tuple(sorted((a, b)))\n",
+      "example_check": "assert lock_order(7, 3) == lock_order(3, 7) == (3, 7)",
+      "audio": "cc-deadlock"
+    },
+    {
+      "id": "cc-mutex-vs-semaphore",
+      "level": "core",
+      "question": "What is the difference between a mutex and a semaphore?",
+      "key_points": [
+        "a mutex gives exclusive access: one holder at a time, and normally the holder releases it",
+        "a counting semaphore allows up to N holders, useful for limiting access to a pool such as connections",
+        "a semaphore can also signal between threads: one releases, another acquires",
+        "a binary semaphore resembles a mutex but usually has no notion of an owner"
+      ],
+      "follow_ups": [
+        "How would you limit a service to five concurrent database connections?"
+      ],
+      "common_mistakes": [
+        "saying they are the same thing"
+      ],
+      "audio": "cc-mutex-vs-semaphore"
+    },
+    {
+      "id": "cc-producer-consumer",
+      "level": "core",
+      "question": "How would you design a producer and consumer that share a bounded queue?",
+      "key_points": [
+        "producers block or wait when the queue is full; consumers wait when it is empty",
+        "the queue's state is protected by a lock, with condition variables or semaphores for full and empty",
+        "waiting must re-check its condition in a loop, because a wake-up does not guarantee the condition holds",
+        "a bounded queue gives back pressure, so a fast producer cannot exhaust memory"
+      ],
+      "follow_ups": [
+        "Why check the condition in a loop rather than with a single if?"
+      ],
+      "common_mistakes": [
+        "busy-waiting in a loop instead of blocking",
+        "an unbounded queue with no back pressure"
+      ],
+      "audio": "cc-producer-consumer"
+    },
+    {
+      "id": "cc-gil",
+      "level": "deeper",
+      "question": "In CPython, does using threads make CPU-heavy Python code run faster?",
+      "key_points": [
+        "in the standard CPython build, the global interpreter lock lets only one thread run Python bytecode at a time",
+        "so threads rarely speed up pure-Python CPU work; they do help when threads wait on input and output",
+        "for CPU work, use processes, or code that releases the lock, such as many native libraries",
+        "newer CPython versions offer an optional build without the global lock, so check which build is in use"
+      ],
+      "follow_ups": [
+        "Your web scraper spends most of its time waiting on the network. Threads or processes?"
+      ],
+      "common_mistakes": [
+        "saying the global lock makes Python code thread-safe; compound operations can still interleave"
+      ],
+      "audio": "cc-gil"
+    },
+    {
+      "id": "cc-concurrency-vs-parallelism",
+      "level": "core",
+      "question": "What is the difference between concurrency and parallelism?",
+      "key_points": [
+        "concurrency is structuring a program so several tasks make progress in overlapping time",
+        "parallelism is actually running at the same instant on several cores",
+        "an event loop is concurrent on one thread: tasks yield while they wait on input and output",
+        "concurrency helps waiting-heavy work; parallelism helps computation-heavy work"
+      ],
+      "follow_ups": [
+        "What happens to an event loop if one task runs a long computation without yielding?"
+      ],
+      "common_mistakes": [
+        "using the two words as synonyms"
+      ],
+      "audio": "cc-concurrency-vs-parallelism"
+    },
+    {
+      "id": "cc-atomic",
+      "level": "deeper",
+      "question": "What does atomic mean, and is checking then acting on a value atomic?",
+      "key_points": [
+        "atomic means other threads see the operation either not at all or completely, never half done",
+        "check-then-act is two steps: the value can change between the check and the act",
+        "the fix is one atomic step, such as compare-and-swap, or holding a lock across both",
+        "the same problem appears outside threads, for example checking a file exists and then creating it"
+      ],
+      "follow_ups": [
+        "How does compare-and-swap help build a lock-free counter?"
+      ],
+      "common_mistakes": [
+        "assuming two individually safe operations are safe together"
+      ],
+      "example_code": "def check_then_act():\n    stock = 1\n    a_sees = stock > 0   # buyer A checks\n    b_sees = stock > 0   # buyer B checks before A acts\n    sold = 0\n    if a_sees:\n        stock -= 1\n        sold += 1\n    if b_sees:\n        stock -= 1\n        sold += 1\n    return stock, sold\n",
+      "example_check": "assert check_then_act() == (-1, 2)  # one item sold twice",
+      "audio": "cc-atomic"
+    },
+    {
+      "id": "cc-thread-pool",
+      "level": "intro",
+      "question": "Why use a thread pool instead of starting a new thread for every task?",
+      "key_points": [
+        "creating and destroying threads costs time and memory",
+        "a fixed pool caps how many tasks run at once, protecting memory and downstream services",
+        "tasks wait in a queue when every worker is busy",
+        "the pool size depends on the work: near the core count for computation, larger for waiting-heavy work"
+      ],
+      "follow_ups": [
+        "How would you choose the pool size?"
+      ],
+      "common_mistakes": [
+        "an unbounded number of threads under load"
+      ],
+      "audio": "cc-thread-pool"
+    }
+  ]
+}

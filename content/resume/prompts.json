@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "module": "25: Project and resume communication",
+  "about": "Questions about the learner's own projects and resume, with a structure and what to include or avoid. As in the behavioural module there are deliberately no example answers: the learner talks about their own work, and feedback covers structure, clarity and honesty about their own role, never whether the project is impressive enough.",
+  "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+  "structure": [
+    "goal: what the project was for and who used it",
+    "your role: what you personally did, separate from the team",
+    "decisions: one or two technical choices and the reasons",
+    "result: what happened, measured if you can, honest if it was small",
+    "next: what you would change or do next"
+  ],
+  "prompts": [
+    {
+      "id": "resume-walkthrough",
+      "prompt": "Walk me through a project on your resume that you're proud of.",
+      "assesses": "clarity, ownership and depth",
+      "include": ["the problem it solved", "your own part in it", "one decision and why you made it"],
+      "avoid": ["listing technologies without saying what they did", "saying we for everything"],
+      "audio": "resume-walkthrough"
+    },
+    {
+      "id": "resume-hardest-part",
+      "prompt": "What was the hardest technical problem in that project, and how did you solve it?",
+      "assesses": "problem solving and technical depth",
+      "include": ["why it was hard", "what you tried first", "how you knew the fix worked"],
+      "avoid": ["a problem that was hard only because of a deadline", "skipping the failed attempts"],
+      "audio": "resume-hardest-part"
+    },
+    {
+      "id": "resume-trade-off",
+      "prompt": "Tell me about a design decision in your project where you chose between two options.",
+      "assesses": "judgement about trade-offs",
+      "include": ["both options", "what each would cost", "what decided it"],
+      "avoid": ["presenting the choice as obvious"],
+      "audio": "resume-trade-off"
+    },
+    {
+      "id": "resume-do-differently",
+      "prompt": "If you started that project again, what would you do differently?",
+      "assesses": "reflection",
+      "include": ["a specific change", "what you learned that leads to it"],
+      "avoid": ["saying you would change nothing", "blaming others"],
+      "audio": "resume-do-differently"
+    },
+    {
+      "id": "resume-scale",
+      "prompt": "How many people used it, and what would break first if usage grew a hundred times?",
+      "assesses": "honesty about scale and reasoning about limits",
+      "include": ["the real numbers, even if small", "the first bottleneck you expect, and why"],
+      "avoid": ["inflating the numbers", "claiming nothing would break"],
+      "audio": "resume-scale"
+    },
+    {
+      "id": "resume-team-role",
+      "prompt": "That was a team project. What exactly did you build yourself?",
+      "assesses": "ownership and honesty",
+      "include": ["the parts you wrote or decided", "how your part connected to the rest"],
+      "avoid": ["claiming the whole project", "underselling real work out of modesty"],
+      "audio": "resume-team-role"
+    },
+    {
+      "id": "resume-technology-choice",
+      "prompt": "Why did you choose that language or framework for the project?",
+      "assesses": "reasoning behind tools",
+      "include": ["the actual reason, even if it was familiarity", "what you would weigh today"],
+      "avoid": ["claiming a careful evaluation that did not happen"],
+      "audio": "resume-technology-choice"
+    },
+    {
+      "id": "resume-testing",
+      "prompt": "How did you know your project worked correctly?",
+      "assesses": "testing and verification habits",
+      "include": ["what you tested and how", "a bug that testing caught, or one it missed"],
+      "avoid": ["saying it just worked"],
+      "audio": "resume-testing"
+    }
+  ]
+}

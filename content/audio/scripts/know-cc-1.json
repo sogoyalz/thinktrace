@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-cc-1",
+ "title": "Concurrency questions",
+ "priority": "P2",
+ "sequence": 1002,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 18; the learner answers aloud.",
+ "integration": "Module 18: question audio; key points, follow-ups and examples in content/knowledge/concurrency.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "cc-race-condition",
+   "speaker": "interviewer",
+   "text": "What is a race condition? Give a small example.",
+   "note": "intro"
+  },
+  {
+   "id": "cc-deadlock",
+   "speaker": "interviewer",
+   "text": "What is a deadlock, and how do you prevent one?",
+   "note": "core"
+  },
+  {
+   "id": "cc-mutex-vs-semaphore",
+   "speaker": "interviewer",
+   "text": "What is the difference between a mutex and a semaphore?",
+   "note": "core"
+  },
+  {
+   "id": "cc-producer-consumer",
+   "speaker": "interviewer",
+   "text": "How would you design a producer and consumer that share a bounded queue?",
+   "note": "core"
+  },
+  {
+   "id": "cc-gil",
+   "speaker": "interviewer",
+   "text": "In CPython, does using threads make CPU-heavy Python code run faster?",
+   "note": "deeper"
+  },
+  {
+   "id": "cc-concurrency-vs-parallelism",
+   "speaker": "interviewer",
+   "text": "What is the difference between concurrency and parallelism?",
+   "note": "core"
+  },
+  {
+   "id": "cc-atomic",
+   "speaker": "interviewer",
+   "text": "What does atomic mean, and is checking then acting on a value atomic?",
+   "note": "deeper"
+  },
+  {
+   "id": "cc-thread-pool",
+   "speaker": "interviewer",
+   "text": "Why use a thread pool instead of starting a new thread for every task?",
+   "note": "intro"
+  }
+ ]
+}

@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "module": "7: Code review simulator",
+  "about": "The learner reviews a submitted solution to one of the practice problems and says aloud what they would change, then compares with the listed findings. Every finding is checked by the tests. A correctness finding comes with a counterexample that the submission fails and the improved version passes. A side-effect finding is shown by running the code. A requirement finding is checked in the source. The improved version must pass every authored test for the problem.",
+  "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+  "finding_kinds": ["correctness", "complexity", "requirement", "side-effect", "readability"],
+  "reviews": [
+    {
+      "id": "cr-duplicate-nested",
+      "problem_id": "duplicate-check",
+      "function": "has_duplicate",
+      "intro": "This duplicate check passes every test. Review it as if it were going into a shared codebase.",
+      "submission": "def has_duplicate(nums):\n    for i in range(len(nums)):\n        for j in range(len(nums)):\n            if i != j and nums[i] == nums[j]:\n                return True\n    return False\n",
+      "findings": [
+        {"kind": "complexity", "line": 3, "severity": "major", "comment": "Every pair is compared, twice over: quadratic time. With up to a hundred thousand values that is billions of comparisons. A set makes it linear on average."},
+        {"kind": "readability", "line": 3, "severity": "minor", "comment": "Starting j at i plus one would compare each pair once and remove the i not equal to j check."}
+      ],
+      "improved": "def has_duplicate(nums):\n    seen = set()\n    for x in nums:\n        if x in seen:\n            return True\n        seen.add(x)\n    return False\n",
+      "audio": "cr-duplicate-nested"
+    },
+    {
+      "id": "cr-pair-slices",
+      "problem_id": "pair-sum",
+      "function": "pair_sum",
+      "intro": "This pair sum is correct. What would you say about its cost?",
+      "submission": "def pair_sum(nums, target):\n    for i, x in enumerate(nums):\n        if target - x in nums[i + 1:]:\n            return [i, nums.index(target - x, i + 1)]\n    return []\n",
+      "findings": [
+        {"kind": "complexity", "line": 3, "severity": "major", "comment": "The slice copies the rest of the list and the membership test scans it, on every step: quadratic time and a new list each time. A map from value to index makes one pass."},
+        {"kind": "readability", "line": 4, "severity": "minor", "comment": "The complement is computed three times. Name it once."}
+      ],
+      "improved": "def pair_sum(nums, target):\n    index_of = {}\n    for i, x in enumerate(nums):\n        need = target - x\n        if need in index_of:\n            return [index_of[need], i]\n        index_of[x] = i\n    return []\n",
+      "audio": "cr-pair-slices"
+    },
+    {
+      "id": "cr-search-linear",
+      "problem_id": "sorted-search",
+      "function": "sorted_search",
+      "intro": "The problem asks for logarithmic time on a sorted list. This passes the tests. Is it acceptable?",
+      "submission": "def sorted_search(nums, target):\n    if target in nums:\n        return nums.index(target)\n    return -1\n",
+      "findings": [
+        {"kind": "requirement", "line": 2, "severity": "major", "comment": "It ignores the sorted order and scans the list, twice when the target is present. The statement asks for logarithmic time; use binary search.", "check": {"must_not_contain": ".index(", "improved_must_contain": "//"}}
+      ],
+      "improved": "def sorted_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n",
+      "audio": "cr-search-linear"
+    },
+    {
+      "id": "cr-merge-mutates",
+      "problem_id": "merge-intervals",
+      "function": "merge_intervals",
+      "intro": "This merge returns the right answer. Look at what it does to the caller's data.",
+      "submission": "def merge_intervals(intervals):\n    intervals.sort()\n    out = []\n    for iv in intervals:\n        if out and iv[0] <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], iv[1])\n        else:\n            out.append(iv)\n    return out\n",
+      "findings": [
+        {"kind": "side-effect", "line": 2, "severity": "major", "comment": "It sorts the caller's list in place, so the caller's order is lost.", "demo_input": {"intervals": [[5, 6], [1, 2]]}},
+        {"kind": "side-effect", "line": 6, "severity": "major", "comment": "The output reuses the caller's inner lists, so widening a merged interval changes the caller's interval too. Copy each interval before changing it.", "demo_input": {"intervals": [[1, 3], [2, 6]]}}
+      ],
+      "improved": "def merge_intervals(intervals):\n    out = []\n    for start, end in sorted(intervals):\n        if out and start <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], end)\n        else:\n            out.append([start, end])\n    return out\n",
+      "audio": "cr-merge-mutates"
+    },
+    {
+      "id": "cr-window-backwards",
+      "problem_id": "longest-unique-window",
+      "function": "longest_unique_window",
+      "intro": "This sliding window looks standard. Check the line that moves the left edge.",
+      "submission": "def longest_unique_window(s):\n    last = {}\n    left = best = 0\n    for i, c in enumerate(s):\n        if c in last:\n            left = last[c] + 1\n        last[c] = i\n        best = max(best, i - left + 1)\n    return best\n",
+      "findings": [
+        {"kind": "correctness", "line": 6, "severity": "critical", "comment": "When a character's last position is already left of the window, the left edge moves backwards and lets a repeat back in. Take the larger of the current left edge and the new one.", "counterexample": {"input": {"s": "abba"}, "expected": 2}}
+      ],
+      "improved": "def longest_unique_window(s):\n    last = {}\n    left = best = 0\n    for i, c in enumerate(s):\n        if c in last:\n            left = max(left, last[c] + 1)\n        last[c] = i\n        best = max(best, i - left + 1)\n    return best\n",
+      "audio": "cr-window-backwards"
+    },
+    {
+      "id": "cr-coins-greedy",
+      "problem_id": "fewest-coins",
+      "function": "fewest_coins",
+      "intro": "This coin counter takes the biggest coin it can each time. Is that always right?",
+      "submission": "def fewest_coins(coins, amount):\n    count = 0\n    for c in sorted(coins, reverse=True):\n        count += amount // c\n        amount %= c\n    return count if amount == 0 else -1\n",
+      "findings": [
+        {"kind": "correctness", "line": 3, "severity": "critical", "comment": "Greedy is not optimal for every coin set. With one, three and four, six takes four plus one plus one, three coins, but three plus three is two.", "counterexample": {"input": {"coins": [1, 3, 4], "amount": 6}, "expected": 2}},
+        {"kind": "correctness", "line": 6, "severity": "critical", "comment": "Greedy can also miss an amount that is reachable. With five and three, eleven takes five twice and gets stuck at one, but five plus three plus three works.", "counterexample": {"input": {"coins": [5, 3], "amount": 11}, "expected": 3}}
+      ],
+      "improved": "def fewest_coins(coins, amount):\n    inf = amount + 1\n    best = [0] + [inf] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a and best[a - c] + 1 < best[a]:\n                best[a] = best[a - c] + 1\n    return best[amount] if best[amount] < inf else -1\n",
+      "audio": "cr-coins-greedy"
+    },
+    {
+      "id": "cr-product-division",
+      "problem_id": "product-of-others",
+      "function": "product_of_others",
+      "intro": "This product of others handles zeros carefully and passes every test. Read the problem statement again before you approve it.",
+      "submission": "def product_of_others(nums):\n    zeros = nums.count(0)\n    total = 1\n    for x in nums:\n        if x != 0:\n            total *= x\n    if zeros > 1:\n        return [0] * len(nums)\n    if zeros == 1:\n        return [total if x == 0 else 0 for x in nums]\n    return [total // x for x in nums]\n",
+      "findings": [
+        {"kind": "requirement", "line": 11, "severity": "major", "comment": "The statement forbids division. Use a prefix product from the left and a suffix product from the right.", "check": {"must_not_contain": "//", "improved_must_contain": "suffix"}},
+        {"kind": "readability", "line": 2, "severity": "minor", "comment": "Three separate zero cases are easy to get wrong. The prefix and suffix version needs none."}
+      ],
+      "improved": "def product_of_others(nums):\n    out = [1] * len(nums)\n    prefix = 1\n    for i, x in enumerate(nums):\n        out[i] = prefix\n        prefix *= x\n    suffix = 1\n    for i in range(len(nums) - 1, -1, -1):\n        out[i] *= suffix\n        suffix *= nums[i]\n    return out\n",
+      "audio": "cr-product-division"
+    },
+    {
+      "id": "cr-duplicate-sorts-input",
+      "problem_id": "duplicate-check",
+      "function": "has_duplicate",
+      "intro": "This version sorts and compares neighbours. It is fast enough. Anything else?",
+      "submission": "def has_duplicate(nums):\n    nums.sort()\n    for i in range(1, len(nums)):\n        if nums[i] == nums[i - 1]:\n            return True\n    return False\n",
+      "findings": [
+        {"kind": "side-effect", "line": 2, "severity": "major", "comment": "It reorders the caller's list. A function that answers a question should not change its input. Sort a copy, or use a set.", "demo_input": {"nums": [3, 1, 2]}}
+      ],
+      "improved": "def has_duplicate(nums):\n    ordered = sorted(nums)\n    for i in range(1, len(ordered)):\n        if ordered[i] == ordered[i - 1]:\n            return True\n    return False\n",
+      "audio": "cr-duplicate-sorts-input"
+    }
+  ]
+}

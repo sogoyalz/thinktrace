@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-db-1",
+ "title": "Database questions",
+ "priority": "P2",
+ "sequence": 1003,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 19; the learner answers aloud.",
+ "integration": "Module 19: question audio; key points, follow-ups and examples in content/knowledge/databases.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "db-index",
+   "speaker": "interviewer",
+   "text": "What is a database index, and what does it cost?",
+   "note": "intro"
+  },
+  {
+   "id": "db-acid",
+   "speaker": "interviewer",
+   "text": "What do the letters in ACID stand for, in your own words?",
+   "note": "intro"
+  },
+  {
+   "id": "db-isolation",
+   "speaker": "interviewer",
+   "text": "What problems do transaction isolation levels prevent?",
+   "note": "deeper"
+  },
+  {
+   "id": "db-normalization",
+   "speaker": "interviewer",
+   "text": "What is normalisation, and when would you denormalise?",
+   "note": "core"
+  },
+  {
+   "id": "db-join",
+   "speaker": "interviewer",
+   "text": "What is the difference between an inner join and a left join?",
+   "note": "intro"
+  },
+  {
+   "id": "db-n-plus-one",
+   "speaker": "interviewer",
+   "text": "What is the N plus one query problem?",
+   "note": "core"
+  },
+  {
+   "id": "db-sql-vs-nosql",
+   "speaker": "interviewer",
+   "text": "When would you choose a relational database, and when a document or key-value store?",
+   "note": "core"
+  },
+  {
+   "id": "db-sql-injection",
+   "speaker": "interviewer",
+   "text": "What is SQL injection, and how do you prevent it?",
+   "note": "intro"
+  }
+ ]
+}

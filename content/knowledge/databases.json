@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "module": "19: Database interview content",
+  "about": "Spoken concept questions on databases. Items with SQL have a small example that the tests run against an in-memory SQLite database, so each stated result is checked. Isolation behaviour is described by the SQL standard levels; real databases differ in details, and the answers say so.",
+  "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+  "questions": [
+    {
+      "id": "db-index",
+      "level": "intro",
+      "question": "What is a database index, and what does it cost?",
+      "key_points": [
+        "an index is an extra sorted structure, often a B-tree, that finds rows by a column without scanning the whole table",
+        "lookups and range queries on the indexed column go from linear to roughly logarithmic",
+        "every insert, update and delete must also update the index, so writes get slower",
+        "indexes use storage, and an index on a column that is rarely filtered on is pure cost"
+      ],
+      "follow_ups": [
+        "Would you index a column that holds only true or false?",
+        "Why can an index on last name and first name help a query on last name alone but not on first name alone?"
+      ],
+      "common_mistakes": [
+        "indexing every column",
+        "ignoring the write cost"
+      ],
+      "example_sql": "CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT);\nCREATE INDEX idx_email ON users(email);",
+      "example_query": "EXPLAIN QUERY PLAN SELECT id FROM users WHERE email = 'a@example.com'",
+      "example_expect_contains": "idx_email",
+      "audio": "db-index"
+    },
+    {
+      "id": "db-acid",
+      "level": "intro",
+      "question": "What do the letters in ACID stand for, in your own words?",
+      "key_points": [
+        "atomicity: a transaction's changes happen completely or not at all",
+        "consistency: a transaction moves the database from one valid state to another, keeping its constraints",
+        "isolation: concurrent transactions do not see each other's partial work, to the degree the isolation level promises",
+        "durability: once committed, changes survive a crash"
+      ],
+      "follow_ups": [
+        "A transfer debits one account and the server crashes before the credit. What should the database guarantee?"
+      ],
+      "common_mistakes": [
+        "reciting the words without saying what each one protects against"
+      ],
+      "example_sql": "CREATE TABLE acct (id INTEGER PRIMARY KEY, bal INTEGER CHECK (bal >= 0));\nINSERT INTO acct VALUES (1, 50), (2, 0);",
+      "example_transaction": [
+        "UPDATE acct SET bal = bal + 100 WHERE id = 2",
+        "UPDATE acct SET bal = bal - 100 WHERE id = 1"
+      ],
+      "example_query": "SELECT bal FROM acct ORDER BY id",
+      "example_expect_rows": [[50], [0]],
+      "example_note": "The debit breaks the check constraint, so the code rolls the whole transaction back and the earlier credit disappears too. Some databases abort only the failing statement and leave the transaction open, so the rollback must be explicit.",
+      "audio": "db-acid"
+    },
+    {
+      "id": "db-isolation",
+      "level": "deeper",
+      "question": "What problems do transaction isolation levels prevent?",
+      "key_points": [
+        "a dirty read sees another transaction's uncommitted change; read committed prevents it",
+        "a non-repeatable read gets a different value when reading the same row twice; repeatable read prevents it",
+        "a phantom read sees new rows appear in a repeated range query; serializable prevents it",
+        "stronger isolation costs concurrency, and real databases implement and name the levels differently"
+      ],
+      "follow_ups": [
+        "Which anomaly could double-book the last seat on a flight?"
+      ],
+      "common_mistakes": [
+        "assuming every database defaults to serializable"
+      ],
+      "audio": "db-isolation"
+    },
+    {
+      "id": "db-normalization",
+      "level": "core",
+      "question": "What is normalisation, and when would you denormalise?",
+      "key_points": [
+        "normalising stores each fact once, so an update cannot leave two copies disagreeing",
+        "for example, a customer's address lives in a customers table, not copied into every order",
+        "denormalising copies data to make frequent reads cheaper, accepting extra work to keep copies in step",
+        "the choice depends on the read and write pattern"
+      ],
+      "follow_ups": [
+        "An order should show the address it was shipped to, even if the customer moves later. Is copying the address wrong here?"
+      ],
+      "common_mistakes": [
+        "treating normalisation as always right or always slow"
+      ],
+      "audio": "db-normalization"
+    },
+    {
+      "id": "db-join",
+      "level": "intro",
+      "question": "What is the difference between an inner join and a left join?",
+      "key_points": [
+        "an inner join keeps only rows that match in both tables",
+        "a left join keeps every row from the left table, with nulls where the right table has no match",
+        "a left join is how you find rows with no match, by filtering for the null",
+        "filtering the right table in the where clause can quietly turn a left join back into an inner join"
+      ],
+      "follow_ups": [
+        "How would you list customers who have never placed an order?"
+      ],
+      "common_mistakes": [
+        "expecting a left join to drop unmatched rows"
+      ],
+      "example_sql": "CREATE TABLE c (id INTEGER, name TEXT);\nCREATE TABLE o (cid INTEGER);\nINSERT INTO c VALUES (1, 'ana'), (2, 'ben');\nINSERT INTO o VALUES (1);",
+      "example_query": "SELECT c.name FROM c LEFT JOIN o ON o.cid = c.id WHERE o.cid IS NULL",
+      "example_expect_rows": [["ben"]],
+      "audio": "db-join"
+    },
+    {
+      "id": "db-n-plus-one",
+      "level": "core",
+      "question": "What is the N plus one query problem?",
+      "key_points": [
+        "code runs one query for a list, then one more query per item, so N items cost N plus one round trips",
+        "it often hides behind an object mapper that loads related records lazily",
+        "the fix is one query with a join, or one batched query with an in clause",
+        "round trips, not the database's own work, usually dominate the cost"
+      ],
+      "follow_ups": [
+        "How would you notice this in a running service?"
+      ],
+      "common_mistakes": [
+        "adding an index, which does not reduce the number of round trips"
+      ],
+      "audio": "db-n-plus-one"
+    },
+    {
+      "id": "db-sql-vs-nosql",
+      "level": "core",
+      "question": "When would you choose a relational database, and when a document or key-value store?",
+      "key_points": [
+        "relational fits structured data with relationships, ad hoc queries and multi-row transactions",
+        "key-value stores fit simple lookups by key at very high scale",
+        "document stores fit records read and written as a whole, with a flexible shape",
+        "the deciding questions are the access patterns, consistency needs and how the data will grow"
+      ],
+      "follow_ups": [
+        "What do you give up when you choose a store without joins?"
+      ],
+      "common_mistakes": [
+        "saying one kind is simply faster or more modern"
+      ],
+      "audio": "db-sql-vs-nosql"
+    },
+    {
+      "id": "db-sql-injection",
+      "level": "intro",
+      "question": "What is SQL injection, and how do you prevent it?",
+      "key_points": [
+        "building a query by pasting user input into the SQL text lets input change the query itself",
+        "parameterised queries send the SQL and the values separately, so input is always treated as data",
+        "escaping by hand is fragile; use the driver's parameters",
+        "least-privilege database accounts limit the damage if something slips through"
+      ],
+      "follow_ups": [
+        "Can you parameterise a table name? What would you do instead?"
+      ],
+      "common_mistakes": [
+        "relying on input filtering alone"
+      ],
+      "example_sql": "CREATE TABLE u (name TEXT);\nINSERT INTO u VALUES ('ana'), ('ben');",
+      "example_query": "SELECT count(*) FROM u WHERE name = ?",
+      "example_params": ["x' OR '1'='1"],
+      "example_expect_rows": [[0]],
+      "example_note": "As a parameter, the attack string is just a name that matches nobody.",
+      "audio": "db-sql-injection"
+    }
+  ]
+}

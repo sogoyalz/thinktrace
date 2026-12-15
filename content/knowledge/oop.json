@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "module": "22: Object-oriented programming interview content",
+  "about": "Spoken concept questions on object-oriented design. Items with code have a small Python example that the tests run, so each claim about the example is checked.",
+  "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+  "questions": [
+    {
+      "id": "oop-encapsulation",
+      "level": "intro",
+      "question": "What is encapsulation, and why does it matter?",
+      "key_points": [
+        "an object keeps its state behind methods, so callers depend on behaviour, not on the data layout",
+        "it lets the object protect its own rules, for example that a balance never goes negative",
+        "the internals can change without breaking callers",
+        "getters and setters for every field give little of this benefit"
+      ],
+      "follow_ups": [
+        "How does Python signal that an attribute is internal, and does it enforce it?"
+      ],
+      "common_mistakes": [
+        "equating encapsulation with making every field private and adding a getter"
+      ],
+      "example_code": "class Account:\n    def __init__(self):\n        self._balance = 0\n    def withdraw(self, amount):\n        if amount > self._balance:\n            raise ValueError('insufficient funds')\n        self._balance -= amount\n\ndef try_overdraw():\n    a = Account()\n    try:\n        a.withdraw(5)\n    except ValueError:\n        return a._balance\n",
+      "example_check": "assert try_overdraw() == 0  # the rule held: the balance never went negative",
+      "audio": "oop-encapsulation"
+    },
+    {
+      "id": "oop-composition",
+      "level": "core",
+      "question": "When would you prefer composition over inheritance?",
+      "key_points": [
+        "inheritance says is-a and couples the subclass to the parent's internals",
+        "composition says has-a: an object holds collaborators and delegates to them",
+        "composition lets behaviour be swapped at run time and avoids deep, fragile hierarchies",
+        "inheritance still fits a true is-a relationship with a stable base"
+      ],
+      "follow_ups": [
+        "A logger needs to write to a file, the console or the network. How would you design it?"
+      ],
+      "common_mistakes": [
+        "using inheritance only to reuse a few methods"
+      ],
+      "example_code": "class FileSink:\n    def __init__(self):\n        self.lines = []\n    def write(self, s):\n        self.lines.append(s)\n\nclass Logger:\n    def __init__(self, sink):\n        self.sink = sink\n    def info(self, msg):\n        self.sink.write('INFO ' + msg)\n\ndef run():\n    sink = FileSink()\n    Logger(sink).info('ready')\n    return sink.lines\n",
+      "example_check": "assert run() == ['INFO ready']",
+      "audio": "oop-composition"
+    },
+    {
+      "id": "oop-polymorphism",
+      "level": "intro",
+      "question": "What is polymorphism? Give an example.",
+      "key_points": [
+        "code calls the same operation on different kinds of objects, and each kind responds in its own way",
+        "for example, an area method on circles and squares lets one loop total the area of mixed shapes",
+        "it removes chains of type checks from the calling code",
+        "in Python, any object with the right method works, which is often called duck typing"
+      ],
+      "follow_ups": [
+        "What is the risk of a long if-else chain that checks types?"
+      ],
+      "common_mistakes": [
+        "confusing polymorphism with overloading only"
+      ],
+      "example_code": "class Square:\n    def __init__(self, s):\n        self.s = s\n    def area(self):\n        return self.s * self.s\n\nclass Rect:\n    def __init__(self, w, h):\n        self.w, self.h = w, h\n    def area(self):\n        return self.w * self.h\n\ndef total(shapes):\n    return sum(s.area() for s in shapes)\n",
+      "example_check": "assert total([Square(2), Rect(2, 3)]) == 10",
+      "audio": "oop-polymorphism"
+    },
+    {
+      "id": "oop-liskov",
+      "level": "deeper",
+      "question": "Is a square a kind of rectangle, in code? Explain with the substitution principle.",
+      "key_points": [
+        "the substitution principle says code written for a base type must keep working with any subtype",
+        "if a rectangle lets you set width and height independently, a square that keeps them equal breaks that expectation",
+        "a function that sets width to two and height to five expects area ten, and gets twenty-five from such a square",
+        "the fix is not to model it as inheritance, for example separate immutable shapes"
+      ],
+      "follow_ups": [
+        "How would immutable shapes avoid the problem?"
+      ],
+      "common_mistakes": [
+        "deciding inheritance from real-world categories rather than from behaviour"
+      ],
+      "example_code": "class Rect:\n    def __init__(self):\n        self.w = self.h = 0\n    def set_w(self, w):\n        self.w = w\n    def set_h(self, h):\n        self.h = h\n    def area(self):\n        return self.w * self.h\n\nclass Square(Rect):\n    def set_w(self, w):\n        self.w = self.h = w\n    def set_h(self, h):\n        self.w = self.h = h\n\ndef stretch(r):\n    r.set_w(2)\n    r.set_h(5)\n    return r.area()\n",
+      "example_check": "assert stretch(Rect()) == 10 and stretch(Square()) == 25",
+      "audio": "oop-liskov"
+    },
+    {
+      "id": "oop-single-responsibility",
+      "level": "core",
+      "question": "What does it mean for a class to have a single responsibility?",
+      "key_points": [
+        "a class should have one reason to change, serving one concern",
+        "a report class that also formats, emails and stores the report changes whenever any of those needs change",
+        "splitting by concern makes each part easier to test and replace",
+        "taken too far, it produces many tiny classes that are hard to follow, so it is a judgement"
+      ],
+      "follow_ups": [
+        "How would you split a class that parses, validates and saves user input?"
+      ],
+      "common_mistakes": [
+        "reading it as one method per class"
+      ],
+      "audio": "oop-single-responsibility"
+    },
+    {
+      "id": "oop-dependency-injection",
+      "level": "core",
+      "question": "What is dependency injection, and how does it help testing?",
+      "key_points": [
+        "an object receives its collaborators, such as a clock or a database client, instead of creating them",
+        "tests can pass in a fake, for example a clock fixed at a known time",
+        "it makes dependencies visible in the constructor",
+        "it does not require a framework; passing arguments is enough"
+      ],
+      "follow_ups": [
+        "How would you test code that behaves differently after midnight?"
+      ],
+      "common_mistakes": [
+        "assuming it needs a container or framework"
+      ],
+      "example_code": "class Greeter:\n    def __init__(self, clock):\n        self.clock = clock\n    def greet(self):\n        return 'good morning' if self.clock() < 12 else 'good afternoon'\n",
+      "example_check": "assert Greeter(lambda: 9).greet() == 'good morning' and Greeter(lambda: 15).greet() == 'good afternoon'",
+      "audio": "oop-dependency-injection"
+    },
+    {
+      "id": "oop-interface",
+      "level": "intro",
+      "question": "What is an interface, or abstract base class, for?",
+      "key_points": [
+        "it names the operations a kind of object must provide, without saying how",
+        "callers depend on the interface, so implementations can be swapped",
+        "an abstract base class can refuse to create objects that leave a required method out",
+        "keep interfaces small, so implementers are not forced to provide methods they do not need"
+      ],
+      "follow_ups": [
+        "What goes wrong with one large interface that every storage class must implement?"
+      ],
+      "common_mistakes": [
+        "defining an interface with a single implementation and no reason to expect more"
+      ],
+      "example_code": "from abc import ABC, abstractmethod\n\nclass Store(ABC):\n    @abstractmethod\n    def get(self, key): ...\n\nclass Incomplete(Store):\n    pass\n\ndef can_create():\n    try:\n        Incomplete()\n        return True\n    except TypeError:\n        return False\n",
+      "example_check": "assert can_create() is False",
+      "audio": "oop-interface"
+    },
+    {
+      "id": "oop-mutable-default",
+      "level": "deeper",
+      "question": "Why is a mutable default argument a common Python bug in classes and functions?",
+      "key_points": [
+        "a default value is created once, when the function is defined, not on each call",
+        "a default empty list is therefore shared by every call that relies on it",
+        "objects created with that default end up sharing one list",
+        "use None as the default and create a new list inside the function"
+      ],
+      "follow_ups": [
+        "How would you spot this in a code review?"
+      ],
+      "common_mistakes": [
+        "assuming each call gets a fresh empty list"
+      ],
+      "example_code": "class Cart:\n    def __init__(self, items=[]):\n        self.items = items\n\ndef shared():\n    a, b = Cart(), Cart()\n    a.items.append('apple')\n    return b.items\n",
+      "example_check": "assert shared() == ['apple']  # b sees a's item",
+      "audio": "oop-mutable-default"
+    }
+  ]
+}

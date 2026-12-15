@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "module": "20: Networking interview content",
+  "about": "Spoken concept questions on networking. Numbers are typical orders of magnitude for reasoning, not measurements of any particular network.",
+  "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+  "questions": [
+    {
+      "id": "net-tcp-vs-udp",
+      "level": "intro",
+      "question": "What is the difference between TCP and UDP, and when would you use each?",
+      "key_points": [
+        "TCP gives a reliable, ordered byte stream over a connection, retransmitting lost data",
+        "UDP sends independent datagrams with no delivery or order guarantee and no connection setup",
+        "TCP suits most request and response traffic; UDP suits real-time audio, video and games, where late data is useless",
+        "protocols such as QUIC build reliability on top of UDP to avoid some of TCP's head-of-line blocking"
+      ],
+      "follow_ups": [
+        "Why might a video call prefer to drop a late packet instead of waiting for it?"
+      ],
+      "common_mistakes": [
+        "saying UDP is simply faster without naming what it gives up"
+      ],
+      "audio": "net-tcp-vs-udp"
+    },
+    {
+      "id": "net-what-happens-url",
+      "level": "core",
+      "question": "What happens when you type a web address into a browser and press enter?",
+      "key_points": [
+        "the name is resolved to an address with DNS, often answered from a cache",
+        "the browser opens a TCP or QUIC connection to the server, then negotiates TLS for HTTPS",
+        "it sends an HTTP request and receives a response with status, headers and body",
+        "the browser parses the page and makes more requests for scripts, styles and images, then renders"
+      ],
+      "follow_ups": [
+        "Which of these steps can be skipped on a second visit, and why?"
+      ],
+      "common_mistakes": [
+        "skipping name resolution or the secure handshake"
+      ],
+      "audio": "net-what-happens-url"
+    },
+    {
+      "id": "net-dns",
+      "level": "intro",
+      "question": "How does DNS work, at a high level?",
+      "key_points": [
+        "DNS maps names to records such as addresses",
+        "a resolver asks the root servers, then the top-level domain servers, then the domain's authoritative servers",
+        "answers carry a time to live, and are cached at many levels to keep lookups fast",
+        "caching is why a DNS change can take a while to reach everyone"
+      ],
+      "follow_ups": [
+        "You changed a server's address and some users still reach the old one. Why?"
+      ],
+      "common_mistakes": [
+        "thinking every lookup goes all the way to the root"
+      ],
+      "audio": "net-dns"
+    },
+    {
+      "id": "net-http-status",
+      "level": "intro",
+      "question": "What do the HTTP status code families mean?",
+      "key_points": [
+        "two hundreds: success",
+        "three hundreds: redirection, go somewhere else or use a cached copy",
+        "four hundreds: the client's request is wrong, such as not found or not authorised",
+        "five hundreds: the server failed to handle a valid request"
+      ],
+      "follow_ups": [
+        "A client sends malformed input and your server crashes and returns five hundred. What should it have returned?"
+      ],
+      "common_mistakes": [
+        "returning a success status with an error message in the body"
+      ],
+      "audio": "net-http-status"
+    },
+    {
+      "id": "net-latency-bandwidth",
+      "level": "core",
+      "question": "What is the difference between latency and bandwidth?",
+      "key_points": [
+        "latency is how long one piece of data takes to arrive; bandwidth is how much data per second the link carries",
+        "small requests are dominated by latency, large transfers by bandwidth",
+        "round trips add up: a chatty protocol with many small requests is slow on a high-latency link even with plenty of bandwidth",
+        "batching, caching and keeping connections open reduce the number of round trips"
+      ],
+      "follow_ups": [
+        "Your page makes forty small requests. Would more bandwidth help much?"
+      ],
+      "common_mistakes": [
+        "treating the two as the same thing"
+      ],
+      "audio": "net-latency-bandwidth"
+    },
+    {
+      "id": "net-tls",
+      "level": "core",
+      "question": "What does TLS protect, and what does it not?",
+      "key_points": [
+        "it encrypts data in transit, so others on the path cannot read it",
+        "it detects tampering with the data in transit",
+        "certificates let the client check it is talking to the named server",
+        "it does not protect data on the server, and does not hide which server you connect to from everyone on the path"
+      ],
+      "follow_ups": [
+        "Why does a certificate need to be signed by an authority the browser trusts?"
+      ],
+      "common_mistakes": [
+        "saying HTTPS makes a website safe in general"
+      ],
+      "audio": "net-tls"
+    },
+    {
+      "id": "net-load-balancer",
+      "level": "core",
+      "question": "What does a load balancer do, and how does it pick a server?",
+      "key_points": [
+        "it spreads incoming requests over several servers and stops sending to unhealthy ones",
+        "common policies are round robin, fewest active connections, and hashing a key so the same user reaches the same server",
+        "it can work at the connection level or at the request level, where it can route by path",
+        "it can itself be a single point of failure, so it is usually run in pairs or as a managed service"
+      ],
+      "follow_ups": [
+        "Why can sticky sessions make scaling harder?"
+      ],
+      "common_mistakes": [
+        "forgetting health checks"
+      ],
+      "audio": "net-load-balancer"
+    },
+    {
+      "id": "net-idempotent",
+      "level": "deeper",
+      "question": "A client times out and retries a payment request. How do you make sure the customer isn't charged twice?",
+      "key_points": [
+        "a timeout does not tell the client whether the server did the work",
+        "make the operation idempotent: the client sends a unique key, and the server stores the result for that key",
+        "a repeated request with the same key returns the stored result instead of charging again",
+        "GET, PUT and DELETE are meant to be idempotent; POST is not, unless you add a key"
+      ],
+      "follow_ups": [
+        "How long should the server remember the keys?"
+      ],
+      "common_mistakes": [
+        "assuming a timeout means the request failed"
+      ],
+      "audio": "net-idempotent"
+    }
+  ]
+}

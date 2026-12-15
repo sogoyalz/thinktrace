@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-se-1",
+ "title": "Software engineering and testing questions",
+ "priority": "P2",
+ "sequence": 1006,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 26; the learner answers aloud.",
+ "integration": "Module 26: question audio; key points, follow-ups and examples in content/knowledge/testing.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "se-test-pyramid",
+   "speaker": "interviewer",
+   "text": "What kinds of tests would you write for a new feature, and in what proportion?",
+   "note": "intro"
+  },
+  {
+   "id": "se-edge-cases",
+   "speaker": "interviewer",
+   "text": "How do you choose test cases for a function?",
+   "note": "intro"
+  },
+  {
+   "id": "se-mocking",
+   "speaker": "interviewer",
+   "text": "When should you use a mock or fake in a test, and when not?",
+   "note": "core"
+  },
+  {
+   "id": "se-flaky-test",
+   "speaker": "interviewer",
+   "text": "A test passes on your machine but fails now and then in the build. How do you investigate?",
+   "note": "core"
+  },
+  {
+   "id": "se-code-review",
+   "speaker": "interviewer",
+   "text": "What do you look for when reviewing someone's code?",
+   "note": "intro"
+  },
+  {
+   "id": "se-version-control",
+   "speaker": "interviewer",
+   "text": "How do you keep a change easy to review and safe to undo?",
+   "note": "intro"
+  },
+  {
+   "id": "se-tdd",
+   "speaker": "interviewer",
+   "text": "What is test-driven development, and when is it useful?",
+   "note": "core"
+  },
+  {
+   "id": "se-technical-debt",
+   "speaker": "interviewer",
+   "text": "How do you decide when to pay down technical debt?",
+   "note": "core"
+  }
+ ]
+}
