@@ -146,3 +146,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b38 | 16 | 743 | 24,699 | 85,770 | top-k-frequent-strong-10..12, 14, 15, all-subsets-strong-01..11 |
 | b39 | 16 | 877 | 25,576 | 84,893 | all-subsets-strong-12..14, 16, lru-cache-strong-01..12; reconciled: 46,107 used = ledger 44,476 + 1,631, no overage |
 | b40 | 16 | 829 | 26,405 | 84,064 | lru-cache-strong-14, 16, duplicate-check-weak-01..06, anagram-check-weak-01..06, anagram-groups-weak-01..02 |
+| b41 | 16 | 676 | 27,081 | 83,388 | anagram-groups-weak-03..08, product-of-others-weak-01..06, sorted-search-weak-01..04 |
+| b42 | 16 | 727 | 27,808 | 82,661 | sorted-search-weak-05..08, rotated-search-weak-01..06, sorted-pair-sum-weak-01..06 |
