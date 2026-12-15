@@ -109,3 +109,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b1 | 16 | 561 | 1,142 | 109,327 | ivb-open-01..14, ivb-understand-01..02 |
 | b2 | 16 | 465 | 1,607 | 108,862 | ivb-understand-03..14, ivb-reason-01..04 |
 | b3 | 16 | 386 | 1,993 | 108,476 | ivb-reason-05..14, ivb-optimize-01..06; account reconciled exactly at b2 (22,138 used) |
+| b4 | 16 | 432 | 2,425 | 108,044 | ivb-optimize-07..14, ivb-implement-01..08; account reconciled exactly (22,956 used) |
+| b5 | 16 | 354 | 2,779 | 107,690 | ivb-implement-09..14, ivb-test-01..10 |
