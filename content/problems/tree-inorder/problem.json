@@ -23,5 +23,129 @@
     "tree-inorder-recover"
   ],
   "review_status": "draft",
-  "source": "original; drafted, needs owner review"
+  "source": "original; drafted, needs owner review",
+  "topics": [
+    "trees",
+    "recursion",
+    "stacks"
+  ],
+  "assumptions": [
+    "an empty tree returns an empty list",
+    "inorder means left subtree, node, then right subtree"
+  ],
+  "learning_objectives": [
+    "state the recursive definition of inorder",
+    "convert recursion to an explicit stack",
+    "explain the recursion-depth risk on skewed trees"
+  ],
+  "approaches": [
+    {
+      "id": "recursive",
+      "name": "Recursive traversal",
+      "function": "tree_inorder",
+      "idea": "visit left, record node, visit right",
+      "time": "O(n)",
+      "space": "O(h) call stack"
+    },
+    {
+      "id": "iterative",
+      "name": "Explicit stack",
+      "function": "tree_inorder_iterative",
+      "idea": "push the left spine, pop, then move right",
+      "time": "O(n)",
+      "space": "O(h)"
+    }
+  ],
+  "correctness": "By induction on the tree: the left subtree's values are recorded in order, then the node, then the right subtree's values; the stack version reproduces the same call order by holding the nodes whose left side is still being processed.",
+  "edge_cases": [
+    "empty tree",
+    "single node",
+    "left-skewed chain",
+    "right-skewed chain",
+    "deep chain beyond the recursion limit"
+  ],
+  "common_mistakes": [
+    "recording the node before its left subtree",
+    "losing nodes when popping in the iterative version",
+    "recursion overflow on deep trees"
+  ],
+  "communication_mistakes": [
+    "describing the iterative version without saying what the stack holds"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-tree-inorder-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate writes recursion",
+      "text": "What does each recursive call guarantee when it returns?",
+      "expected": [
+        "the subtree's values are recorded in order"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What does each recursive call guarantee when it returns?"
+    },
+    {
+      "id": "fu-tree-inorder-2",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate states complexity",
+      "text": "How much memory does recursion use for a very skewed tree?",
+      "expected": [
+        "linear in the height",
+        "a chain can exceed the recursion limit"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "How much memory does recursion use for a very skewed tree?"
+    },
+    {
+      "id": "fu-tree-inorder-3",
+      "stage": "implementation",
+      "difficulty": "stretch",
+      "trigger": "candidate finishes recursively",
+      "text": "How would you write this without recursion?",
+      "expected": [
+        "an explicit stack",
+        "push the left spine, pop, record, go right"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "How would you write this without recursion?"
+    },
+    {
+      "id": "fu-tree-inorder-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate tests",
+      "text": "Which tree shapes would you test?",
+      "expected": [
+        "empty",
+        "single",
+        "left chain",
+        "right chain"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which tree shapes would you test?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-tree-inorder-1",
+      "level": 1,
+      "text": "Write down what inorder means for a node and its two subtrees."
+    },
+    {
+      "id": "hint-tree-inorder-2",
+      "level": 2,
+      "text": "Without recursion, which nodes do you need to come back to, and in what order?"
+    }
+  ],
+  "integration_status": "content-only"
 }

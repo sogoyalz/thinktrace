@@ -24,7 +24,12 @@ CATEGORIES = {
     "prompt-bank", "worked-interview", "contrast-interview", "drill", "onboarding", "concept",
     # Phase 2 expansion (content/audio/expansion/inventory.json)
     "full-interview", "weak-variant", "recovery-interview", "comparison", "interviewer-bank", "course", "algohear",
-    "exercise", "debugging", "coaching",
+    "exercise", "debugging", "coaching", "voice-sample",
+}
+# Expansion scripts must say what they teach and which app module plays them.
+EXPANSION_CATEGORIES = {
+    "full-interview", "weak-variant", "recovery-interview", "comparison", "interviewer-bank", "course", "algohear",
+    "exercise", "debugging", "coaching", "voice-sample",
 }
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 # Notation a TTS voice reads badly: O(n), -1, ==, snake_case, x * y, a % b.
@@ -99,6 +104,10 @@ def load_groups(scripts_dir: Path = SCRIPTS_DIR, max_chars: int = 2500) -> list[
             errors.append(f"{where}: bad category {raw.get('category')!r}")
         if raw.get("review_status") not in REVIEW_STATES:
             errors.append(f"{where}: bad review_status {raw.get('review_status')!r}")
+        if raw.get("category") in EXPANSION_CATEGORIES:
+            for key in ("objective", "integration"):
+                if not isinstance(raw.get(key), str) or not raw[key].strip():
+                    errors.append(f"{where}: expansion scripts need a non-empty {key!r}")
         if not isinstance(raw.get("sequence"), int):
             errors.append(f"{where}: sequence must be an integer")
         turns = raw.get("turns")

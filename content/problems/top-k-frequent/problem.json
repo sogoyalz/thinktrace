@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "id": "top-k-frequent",
+  "version": 1,
+  "title": "Top K Frequent",
+  "topic": "heaps",
+  "topics": [
+    "hashing",
+    "heaps",
+    "bucket sort"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "top_k_frequent",
+  "signature": "def top_k_frequent(nums: list[int], k: int) -> list[int]:",
+  "statement": "Given a list of integers and k, return the k values that appear most often, in any order. The input guarantees that the answer is unique.",
+  "input": {
+    "nums": "non-empty list of integers",
+    "k": "1 <= k <= number of distinct values"
+  },
+  "output": "k distinct values, any order",
+  "constraints": [
+    "1 <= len(nums) <= 10^5",
+    "the k-th and (k+1)-th largest counts differ"
+  ],
+  "assumptions": [
+    "the answer is unique",
+    "output order does not matter"
+  ],
+  "starter_code": "def top_k_frequent(nums: list[int], k: int) -> list[int]:\n    pass\n",
+  "learning_objectives": [
+    "separate counting from selecting",
+    "justify a size-k min-heap and its cost",
+    "know the linear bucket alternative"
+  ],
+  "approaches": [
+    {
+      "id": "sort",
+      "name": "Count, then sort by count",
+      "function": "top_k_frequent_sort",
+      "idea": "sort distinct values by count",
+      "time": "O(n + d log d)",
+      "space": "O(d)"
+    },
+    {
+      "id": "heap",
+      "name": "Count, then keep a size-k min-heap",
+      "function": "top_k_frequent",
+      "idea": "the heap root is the weakest of the current top k",
+      "time": "O(n + d log k)",
+      "space": "O(d)"
+    },
+    {
+      "id": "buckets",
+      "name": "Count, then bucket by frequency",
+      "function": "top_k_frequent_buckets",
+      "idea": "index buckets by count and read from the highest",
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  ],
+  "correctness": "After counting, the heap always holds the k most frequent values seen so far: a new value enters only if it beats the weakest one, which is at the root.",
+  "edge_cases": [
+    "k equals the number of distinct values",
+    "single distinct value",
+    "negative values",
+    "k is one"
+  ],
+  "common_mistakes": [
+    "using a max-heap of everything when k is small",
+    "returning counts instead of values",
+    "sorting the whole input instead of the distinct counts"
+  ],
+  "communication_mistakes": [
+    "saying 'use a heap' without saying what it holds and why its root matters"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-top-k-frequent-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate counts first",
+      "text": "Once you have the counts, what is the real question you are answering?",
+      "expected": [
+        "selecting the k largest counts"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Once you have the counts, what is the real question you are answering?"
+    },
+    {
+      "id": "fu-top-k-frequent-2",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate uses a heap",
+      "text": "Why a min-heap of size k rather than a max-heap of everything?",
+      "expected": [
+        "the root is the weakest of the top k",
+        "cost is log k per value instead of log d"
+      ],
+      "alternatives": [
+        "a max-heap of all values is fine when k is close to d"
+      ],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "Why a min-heap of size k rather than a max-heap of everything?"
+    },
+    {
+      "id": "fu-top-k-frequent-3",
+      "stage": "optimization",
+      "difficulty": "stretch",
+      "trigger": "candidate finishes",
+      "text": "Can you avoid the logarithmic factor entirely?",
+      "expected": [
+        "bucket values by frequency",
+        "frequencies are at most n"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Can you avoid the logarithmic factor entirely?"
+    },
+    {
+      "id": "fu-top-k-frequent-4",
+      "stage": "assumption",
+      "difficulty": "core",
+      "trigger": "candidate starts",
+      "text": "What should happen if two values tie for the last spot?",
+      "expected": [
+        "clarify",
+        "here the input guarantees no tie at the boundary"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "What should happen if two values tie for the last spot?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-top-k-frequent-1",
+      "level": 1,
+      "text": "Split the work: first find how often each value appears."
+    },
+    {
+      "id": "hint-top-k-frequent-2",
+      "level": 2,
+      "text": "To keep only the best k as you go, which item would you want to be able to remove quickly?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

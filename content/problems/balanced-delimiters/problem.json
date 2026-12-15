@@ -23,5 +23,127 @@
     "balanced-delimiters-recover"
   ],
   "review_status": "draft",
-  "source": "original; drafted, needs owner review"
+  "source": "original; drafted, needs owner review",
+  "topics": [
+    "stacks",
+    "strings"
+  ],
+  "assumptions": [
+    "the string contains only the six bracket characters",
+    "an empty string is balanced"
+  ],
+  "learning_objectives": [
+    "explain why the most recent unmatched opener must close first",
+    "use a stack and state its contents",
+    "name the three ways a string fails"
+  ],
+  "approaches": [
+    {
+      "id": "reduce",
+      "name": "Remove matched pairs until nothing changes",
+      "function": "balanced_delimiters_reduce",
+      "idea": "repeatedly delete adjacent pairs",
+      "time": "O(n^2)",
+      "space": "O(n)"
+    },
+    {
+      "id": "stack",
+      "name": "Stack of unmatched openers",
+      "function": "balanced_delimiters",
+      "idea": "push openers, pop and compare on closers",
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  ],
+  "correctness": "The stack always holds the unmatched openers in order. A closer is valid only if it matches the most recent unmatched opener; the string is balanced exactly when every closer matches and nothing is left at the end.",
+  "edge_cases": [
+    "empty string",
+    "single opener",
+    "single closer",
+    "wrong type of closer",
+    "correct counts but wrong order"
+  ],
+  "common_mistakes": [
+    "counting brackets instead of checking order",
+    "popping from an empty stack",
+    "forgetting to check the stack is empty at the end"
+  ],
+  "communication_mistakes": [
+    "saying 'use a stack' without explaining why last in first out matches nesting"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-balanced-delimiters-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate counts brackets",
+      "text": "Counting matches the numbers. Can you find a string with equal counts that is still not balanced?",
+      "expected": [
+        "a closer before its opener",
+        "crossed types like an opening paren then a closing square bracket"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Counting matches the numbers. Can you find a string with equal counts that is still not balanced?"
+    },
+    {
+      "id": "fu-balanced-delimiters-2",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate uses a stack",
+      "text": "Why is a stack the right structure here?",
+      "expected": [
+        "the most recently opened bracket must close first",
+        "last in first out"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "Why is a stack the right structure here?"
+    },
+    {
+      "id": "fu-balanced-delimiters-3",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "What are the different ways a string can fail?",
+      "expected": [
+        "a closer with nothing open",
+        "the wrong type of closer",
+        "openers left at the end"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "What are the different ways a string can fail?"
+    },
+    {
+      "id": "fu-balanced-delimiters-4",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate states complexity",
+      "text": "What is the worst case for memory?",
+      "expected": [
+        "linear, when every character is an opener"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "What is the worst case for memory?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-balanced-delimiters-1",
+      "level": 1,
+      "text": "When you see a closing bracket, which opening bracket must it match?"
+    },
+    {
+      "id": "hint-balanced-delimiters-2",
+      "level": 2,
+      "text": "Keep the openers you have not matched yet. Which one do you need to look at first?"
+    }
+  ],
+  "integration_status": "content-only"
 }

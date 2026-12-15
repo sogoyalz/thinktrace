@@ -25,5 +25,129 @@
     "pair-sum-recover"
   ],
   "review_status": "draft",
-  "source": "original; drafted, needs owner review"
+  "source": "original; drafted, needs owner review",
+  "topics": [
+    "arrays",
+    "hashing"
+  ],
+  "assumptions": [
+    "exactly the indices are returned, smaller first",
+    "an index may not be used twice",
+    "any valid pair is accepted"
+  ],
+  "learning_objectives": [
+    "state the brute-force baseline and its cost",
+    "explain the complement lookup",
+    "explain why checking before inserting prevents reusing an index"
+  ],
+  "approaches": [
+    {
+      "id": "brute",
+      "name": "Check every pair",
+      "function": "pair_sum_brute",
+      "idea": "two nested loops over index pairs",
+      "time": "O(n^2)",
+      "space": "O(1)"
+    },
+    {
+      "id": "hash",
+      "name": "One pass with a complement map",
+      "function": "pair_sum",
+      "idea": "for each value, look up target minus value among earlier values",
+      "time": "O(n)",
+      "space": "O(n)"
+    }
+  ],
+  "correctness": "When the second index of a valid pair is reached, its complement's index is already in the map, because every earlier value was inserted; checking before inserting means a value can never pair with itself.",
+  "edge_cases": [
+    "empty list",
+    "no valid pair",
+    "duplicate values forming the pair",
+    "negative values",
+    "target equal to twice one value that appears once"
+  ],
+  "common_mistakes": [
+    "inserting before checking, so a value pairs with itself",
+    "returning values instead of indices",
+    "sorting and losing the original indices"
+  ],
+  "communication_mistakes": [
+    "jumping to the hash map without stating the baseline",
+    "not saying what the map stores, value to index"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-pair-sum-1",
+      "stage": "optimization",
+      "difficulty": "core",
+      "trigger": "candidate gives nested loops",
+      "text": "Your nested loops work. What repeated work could you avoid?",
+      "expected": [
+        "for each value we only need one specific partner",
+        "store seen values for constant-time lookup"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Your nested loops work. What repeated work could you avoid?"
+    },
+    {
+      "id": "fu-pair-sum-2",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate uses a map",
+      "text": "What exactly do you store in the map, and why do you check before inserting?",
+      "expected": [
+        "value to index",
+        "checking first stops a value pairing with itself"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What exactly do you store in the map, and why do you check before inserting?"
+    },
+    {
+      "id": "fu-pair-sum-3",
+      "stage": "assumption",
+      "difficulty": "core",
+      "trigger": "candidate starts",
+      "text": "What should happen if the same value appears twice and the target is double that value?",
+      "expected": [
+        "those two different indices form a valid pair"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "What should happen if the same value appears twice and the target is double that value?"
+    },
+    {
+      "id": "fu-pair-sum-4",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "What do you trade to get linear time?",
+      "expected": [
+        "linear extra memory for the map"
+      ],
+      "alternatives": [
+        "sorting with two pointers uses less memory but loses indices unless you keep them"
+      ],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "What do you trade to get linear time?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-pair-sum-1",
+      "level": 1,
+      "text": "For a given value, which single other value would complete the pair?"
+    },
+    {
+      "id": "hint-pair-sum-2",
+      "level": 2,
+      "text": "How could you remember the values you have already seen, together with where you saw them?"
+    }
+  ],
+  "integration_status": "content-only"
 }

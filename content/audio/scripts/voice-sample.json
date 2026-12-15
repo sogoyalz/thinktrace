@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "group_id": "voice-sample",
+  "title": "Voice and pronunciation sample: Eric, River and Alice",
+  "priority": "P0",
+  "sequence": 1,
+  "category": "voice-sample",
+  "problem_id": null,
+  "objective": "Let the owner hear the three new voices on technical terms (Big O, BFS, DFS, LRU, AVL, hash maps, recursion, dynamic programming) in questions, explanations, hints and coaching before they are used widely.",
+  "integration": "Quality gate only. Not shipped to learners; results decide whether the new voices are used in later batches.",
+  "allow_partial": false,
+  "auto_spoken": true,
+  "review_status": "approved",
+  "source": "original; written for the voice check; technical claims match the reference solutions in content/problems",
+  "turns": [
+    {"id": "vs-ivb-question", "speaker": "interviewer-b", "note": "interviewer question: BFS and DFS",
+     "text": "Let's start. Given a grid of open and blocked cells, would you use BFS or DFS to find the shortest route, and why?"},
+    {"id": "vs-cdb-bfs", "speaker": "candidate-b", "note": "candidate explanation",
+     "text": "I'd use BFS. Every step costs the same, so exploring in rings means the first time I reach the end, it's by a shortest route. DFS could find a longer path first."},
+    {"id": "vs-cdb-bigo", "speaker": "candidate-b", "note": "Big O and math expressions",
+     "text": "Sorting costs O(n log n), but the hash map version is O(n) time and O(n) space. The nested loops would be O(n^2)."},
+    {"id": "vs-ivb-lru", "speaker": "interviewer-b", "note": "acronyms: LRU, AVL",
+     "text": "Good. For an LRU cache, why a hash map plus a doubly linked list, rather than an AVL tree?"},
+    {"id": "vs-ivb-hint", "speaker": "interviewer-b", "note": "hint delivery",
+     "text": "Here's a hint. If the list were sorted, how much of it could one comparison rule out?"},
+    {"id": "vs-ins-dp", "speaker": "instructor", "note": "dynamic programming explanation",
+     "text": "In dynamic programming, name the state first. Here, best of i is the largest total using the first i lockers. It equals the larger of best of i minus one, and best of i minus two plus locker i."},
+    {"id": "vs-ins-recursion", "speaker": "instructor", "note": "recursion explanation",
+     "text": "A recursive function makes two promises: a base case that stops, and a call on a smaller input that returns the right answer for it. With two to the n subsets, the output alone takes exponential time."},
+    {"id": "vs-ins-coach", "speaker": "instructor", "note": "evidence-based coaching feedback",
+     "text": "Your solution was correct. What was missing was the reason. You said the two pointers would meet, but not why the gap closes by one each step. Say that sentence out loud next time."}
+  ]
+}

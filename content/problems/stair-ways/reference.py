@@ -1,6 +1,6 @@
 """Reference solutions for stair-ways."""
 import random
-from functools import lru_cache
+from functools import cache
 
 
 def stair_ways(n: int) -> int:
@@ -11,7 +11,7 @@ def stair_ways(n: int) -> int:
 
 
 def stair_ways_memo(n: int) -> int:
-    @lru_cache(maxsize=None)
+    @cache
     def ways(k: int) -> int:
         return 1 if k <= 1 else ways(k - 1) + ways(k - 2)
 

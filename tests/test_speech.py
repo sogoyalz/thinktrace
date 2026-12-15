@@ -33,7 +33,8 @@ def write(d: Path, gid: str, turns: list[dict[str, str]], **extra: object) -> No
     d.mkdir(parents=True, exist_ok=True)
     (d / f"{gid}.json").write_text(json.dumps({
         "schema_version": 1, "group_id": gid, "title": gid, "priority": "P1", "sequence": 1,
-        "category": "course", "review_status": "draft", "turns": turns, **extra}))
+        "category": "course", "review_status": "draft", "objective": "test", "integration": "test",
+        "turns": turns, **extra}))
 
 
 def test_auto_spoken_only_when_asked(tmp_path: Path) -> None:

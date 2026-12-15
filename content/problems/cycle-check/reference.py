@@ -12,7 +12,7 @@ class Node:
 
 def build(values: list[int], pos: int) -> Node | None:
     nodes = [Node(v) for v in values]
-    for a, b in zip(nodes, nodes[1:]):
+    for a, b in zip(nodes, nodes[1:], strict=False):
         a.next = b
     if nodes and pos >= 0:
         nodes[-1].next = nodes[pos]

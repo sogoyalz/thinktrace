@@ -1,6 +1,6 @@
 """Reference solutions for fewest-coins."""
 import random
-from functools import lru_cache
+from functools import cache
 
 
 def fewest_coins(coins: list[int], amount: int) -> int:
@@ -14,7 +14,7 @@ def fewest_coins(coins: list[int], amount: int) -> int:
 
 
 def fewest_coins_brute(coins: list[int], amount: int) -> int:
-    @lru_cache(maxsize=None)
+    @cache
     def go(rest: int) -> float:
         if rest == 0:
             return 0

@@ -73,6 +73,9 @@ def validate_inventory(inv: dict[str, Any]) -> list[str]:
     approval = inv.get("approval") or {}
     if approval.get("approved") and not isinstance(approval.get("max_credits"), (int, float)):
         errors.append("approval.approved needs approval.max_credits")
+    cap = approval.get("max_credits")
+    if isinstance(cap, (int, float)) and sum(ceilings.values()) + reserve > cap:
+        errors.append(f"ceilings {sum(ceilings.values())} + reserve {reserve} exceed the approved cap {cap}")
     return errors
 
 
@@ -181,6 +184,9 @@ def gate(inv: dict[str, Any], groups: list[Group], ledger: Ledger, config: dict[
         if payload is None:
             problems.append(f"{aid}: no approved voice for role {asset.speaker_role!r}")
             continue
+        voice_entry = (config.get("voices") or {}).get(asset.speaker_role) or {}
+        if voice_entry.get("listening_review") == "pending" and cat != "voice-sample":
+            problems.append(f"{aid}: voice for {asset.speaker_role!r} awaits the owner's listening review")
         cost = credits_for(asset.chars, inv)
         done = ledger.generated_for(canonical_digest(payload)) is not None
         if done and not retake:

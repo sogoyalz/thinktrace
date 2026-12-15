@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "id": "all-subsets",
+  "version": 1,
+  "title": "All Subsets",
+  "topic": "backtracking",
+  "topics": [
+    "backtracking",
+    "recursion",
+    "bit manipulation"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "all_subsets",
+  "signature": "def all_subsets(nums: list[int]) -> list[list[int]]:",
+  "statement": "Given a list of distinct integers, return every subset, including the empty subset and the full list. Subsets may be returned in any order, and the values inside a subset in any order.",
+  "input": {
+    "nums": "distinct integers, 0 to 10 of them"
+  },
+  "output": "all 2^n subsets",
+  "constraints": [
+    "0 <= len(nums) <= 10",
+    "values are distinct"
+  ],
+  "assumptions": [
+    "values are distinct",
+    "any order is accepted"
+  ],
+  "starter_code": "def all_subsets(nums: list[int]) -> list[list[int]]:\n    pass\n",
+  "learning_objectives": [
+    "describe the include-or-exclude decision tree",
+    "explain why the output size forces exponential time",
+    "relate subsets to binary masks"
+  ],
+  "approaches": [
+    {
+      "id": "backtrack",
+      "name": "Include or exclude each element",
+      "function": "all_subsets",
+      "idea": "depth-first over decisions, recording each path",
+      "time": "O(n 2^n)",
+      "space": "O(n) besides output"
+    },
+    {
+      "id": "bitmask",
+      "name": "Count through binary masks",
+      "function": "all_subsets_bitmask",
+      "idea": "bit i of the mask says whether nums[i] is in the subset",
+      "time": "O(n 2^n)",
+      "space": "O(1) besides output"
+    },
+    {
+      "id": "iterative",
+      "name": "Grow from the empty set",
+      "function": "all_subsets_iterative",
+      "idea": "for each element, copy every existing subset with it added",
+      "time": "O(n 2^n)",
+      "space": "O(1) besides output"
+    }
+  ],
+  "correctness": "Each subset corresponds to exactly one sequence of include or exclude choices, one per element, so the decision tree produces every subset exactly once.",
+  "edge_cases": [
+    "empty list",
+    "one element",
+    "negative values",
+    "ten elements"
+  ],
+  "common_mistakes": [
+    "appending the same mutable list and then changing it",
+    "forgetting the empty subset",
+    "producing duplicates by restarting from index zero"
+  ],
+  "communication_mistakes": [
+    "calling it 'just recursion' without describing the decision at each level"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-all-subsets-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate draws the tree",
+      "text": "What decision does each level of your recursion make?",
+      "expected": [
+        "include or exclude one element"
+      ],
+      "alternatives": [
+        "each level picks the next element to add"
+      ],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "What decision does each level of your recursion make?"
+    },
+    {
+      "id": "fu-all-subsets-2",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate states complexity",
+      "text": "Why can't any algorithm do better than exponential time here?",
+      "expected": [
+        "there are two to the n subsets to output",
+        "each can be up to n long"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "Why can't any algorithm do better than exponential time here?"
+    },
+    {
+      "id": "fu-all-subsets-3",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate appends results",
+      "text": "When you record a subset, why do you copy the current path?",
+      "expected": [
+        "the path keeps changing as you backtrack",
+        "otherwise every recorded subset ends up the same"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "When you record a subset, why do you copy the current path?"
+    },
+    {
+      "id": "fu-all-subsets-4",
+      "stage": "reasoning",
+      "difficulty": "stretch",
+      "trigger": "candidate finishes",
+      "text": "How could binary numbers from zero to two to the n minus one generate the subsets?",
+      "expected": [
+        "each bit marks whether an element is included"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "How could binary numbers from zero to two to the n minus one generate the subsets?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-all-subsets-1",
+      "level": 1,
+      "text": "For each element, there are exactly two choices."
+    },
+    {
+      "id": "hint-all-subsets-2",
+      "level": 2,
+      "text": "Walk the elements in order, and record the current choice path every time you reach the end."
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

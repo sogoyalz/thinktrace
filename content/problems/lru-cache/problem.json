@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "id": "lru-cache",
+  "version": 1,
+  "title": "LRU Cache",
+  "topic": "data structure design",
+  "topics": [
+    "design",
+    "hashing",
+    "linked lists"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "lru_cache_ops",
+  "signature": "def lru_cache_ops(ops: list[list]) -> list:",
+  "statement": "Design a cache with a fixed capacity that evicts the least recently used key when it is full. get(key) returns the value or -1 and marks the key as recently used; put(key, value) inserts or updates the key, marks it recently used, and evicts the least recently used key if the capacity is exceeded. The function receives ['init', capacity] followed by ['get', key] and ['put', key, value] operations and returns one output per operation: None for init and put, the result for get. Both get and put should take constant average time.",
+  "input": {
+    "ops": "first ['init', capacity >= 1], then get and put operations"
+  },
+  "output": "list with one entry per operation",
+  "constraints": [
+    "1 <= capacity <= 3000",
+    "up to 2 * 10^5 operations"
+  ],
+  "assumptions": [
+    "updating an existing key counts as a use and never evicts",
+    "get on a missing key returns -1 and changes nothing"
+  ],
+  "starter_code": "def lru_cache_ops(ops: list[list]) -> list:\n    pass\n",
+  "learning_objectives": [
+    "explain why a hash map alone cannot find the least recent key quickly",
+    "combine a hash map with a doubly linked list",
+    "describe exactly which links change on get and put"
+  ],
+  "approaches": [
+    {
+      "id": "list",
+      "name": "Recency list scan",
+      "function": "lru_cache_ops_list",
+      "idea": "keep keys in a list ordered by use; move by search",
+      "time": "O(capacity) per operation",
+      "space": "O(capacity)"
+    },
+    {
+      "id": "linked",
+      "name": "Hash map plus doubly linked list",
+      "function": "lru_cache_ops",
+      "idea": "map key to node; list keeps recency order with sentinels",
+      "time": "O(1) average per operation",
+      "space": "O(capacity)"
+    }
+  ],
+  "correctness": "The list always orders keys from least to most recently used, because every get or put moves its key to the most recent end; so the node after the head sentinel is always the right one to evict.",
+  "edge_cases": [
+    "capacity one",
+    "update an existing key when full",
+    "get a missing key",
+    "repeated gets changing the eviction order"
+  ],
+  "common_mistakes": [
+    "evicting on update of an existing key",
+    "forgetting that get changes recency",
+    "singly linked list that cannot unlink in constant time"
+  ],
+  "communication_mistakes": [
+    "naming the two structures without saying which question each one answers"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-lru-cache-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate proposes a hash map",
+      "text": "A hash map finds keys quickly. How would you find the least recently used key quickly?",
+      "expected": [
+        "keep a recency order",
+        "a doubly linked list with constant-time moves"
+      ],
+      "alternatives": [
+        "an ordered dictionary that supports move to end"
+      ],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "A hash map finds keys quickly. How would you find the least recently used key quickly?"
+    },
+    {
+      "id": "fu-lru-cache-2",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate uses a linked list",
+      "text": "Why does the list need to be doubly linked?",
+      "expected": [
+        "to unlink a node in constant time you need its previous node"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "Why does the list need to be doubly linked?"
+    },
+    {
+      "id": "fu-lru-cache-3",
+      "stage": "correctness",
+      "difficulty": "core",
+      "trigger": "candidate writes put",
+      "text": "What should happen when you put a key that already exists while the cache is full?",
+      "expected": [
+        "update the value and move it to most recent",
+        "nothing is evicted"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What should happen when you put a key that already exists while the cache is full?"
+    },
+    {
+      "id": "fu-lru-cache-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "Which sequence would show that a get changes which key gets evicted next?",
+      "expected": [
+        "put two keys, get the first, put a third",
+        "the second key should be evicted"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which sequence would show that a get changes which key gets evicted next?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-lru-cache-1",
+      "level": 1,
+      "text": "You need two things fast: find a key, and find the oldest key."
+    },
+    {
+      "id": "hint-lru-cache-2",
+      "level": 2,
+      "text": "What structure can move any element to the front and remove from the back, both in constant time, if you already hold a pointer to the element?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

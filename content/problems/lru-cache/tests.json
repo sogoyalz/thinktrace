@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "problem_id": "lru-cache",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example",
+      "kind": "example",
+      "input": {
+        "ops": [
+          [
+            "init",
+            2
+          ],
+          [
+            "put",
+            1,
+            1
+          ],
+          [
+            "put",
+            2,
+            2
+          ],
+          [
+            "get",
+            1
+          ],
+          [
+            "put",
+            3,
+            3
+          ],
+          [
+            "get",
+            2
+          ],
+          [
+            "put",
+            4,
+            4
+          ],
+          [
+            "get",
+            1
+          ],
+          [
+            "get",
+            3
+          ],
+          [
+            "get",
+            4
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        1,
+        null,
+        -1,
+        null,
+        -1,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "capacity-one",
+      "kind": "edge",
+      "input": {
+        "ops": [
+          [
+            "init",
+            1
+          ],
+          [
+            "put",
+            1,
+            1
+          ],
+          [
+            "put",
+            2,
+            2
+          ],
+          [
+            "get",
+            1
+          ],
+          [
+            "get",
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        -1,
+        2
+      ]
+    },
+    {
+      "id": "update-when-full",
+      "kind": "edge",
+      "input": {
+        "ops": [
+          [
+            "init",
+            2
+          ],
+          [
+            "put",
+            1,
+            1
+          ],
+          [
+            "put",
+            2,
+            2
+          ],
+          [
+            "put",
+            1,
+            10
+          ],
+          [
+            "get",
+            1
+          ],
+          [
+            "get",
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        10,
+        2
+      ]
+    },
+    {
+      "id": "missing",
+      "kind": "edge",
+      "input": {
+        "ops": [
+          [
+            "init",
+            3
+          ],
+          [
+            "get",
+            9
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        -1
+      ]
+    },
+    {
+      "id": "get-changes-order",
+      "kind": "edge",
+      "input": {
+        "ops": [
+          [
+            "init",
+            2
+          ],
+          [
+            "put",
+            1,
+            1
+          ],
+          [
+            "put",
+            2,
+            2
+          ],
+          [
+            "get",
+            1
+          ],
+          [
+            "put",
+            3,
+            3
+          ],
+          [
+            "get",
+            2
+          ],
+          [
+            "get",
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        1,
+        null,
+        -1,
+        1
+      ]
+    },
+    {
+      "id": "overwrite",
+      "kind": "edge",
+      "input": {
+        "ops": [
+          [
+            "init",
+            2
+          ],
+          [
+            "put",
+            7,
+            1
+          ],
+          [
+            "put",
+            7,
+            5
+          ],
+          [
+            "get",
+            7
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        5
+      ]
+    }
+  ]
+}

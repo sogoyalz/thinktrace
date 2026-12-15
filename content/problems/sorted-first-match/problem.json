@@ -24,5 +24,131 @@
     "sorted-first-match-recover"
   ],
   "review_status": "draft",
-  "source": "original; drafted, needs owner review"
+  "source": "original; drafted, needs owner review",
+  "topics": [
+    "binary search",
+    "arrays"
+  ],
+  "assumptions": [
+    "the list is sorted non-decreasing",
+    "duplicates are allowed, so the first occurrence is wanted",
+    "return -1 when absent"
+  ],
+  "learning_objectives": [
+    "state a loop invariant for binary search",
+    "explain why the search keeps going left after a match",
+    "use a half-open range to avoid off-by-one errors"
+  ],
+  "approaches": [
+    {
+      "id": "scan",
+      "name": "Linear scan",
+      "function": "sorted_first_match_scan",
+      "idea": "walk from the left until the first match",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    {
+      "id": "lower-bound",
+      "name": "Binary search for the lower bound",
+      "function": "sorted_first_match",
+      "idea": "shrink a half-open range keeping smaller values on the left",
+      "time": "O(log n)",
+      "space": "O(1)"
+    }
+  ],
+  "correctness": "Invariant: everything before lo is smaller than the target and everything from hi on is at least the target. When lo meets hi, lo is the first position that could hold the target, so one comparison decides the answer.",
+  "edge_cases": [
+    "empty list",
+    "target smaller than everything",
+    "target larger than everything",
+    "all values equal to the target",
+    "target missing between two values"
+  ],
+  "common_mistakes": [
+    "returning the first match found instead of continuing left",
+    "mixing closed and half-open bounds",
+    "infinite loop when mid is not moved past"
+  ],
+  "communication_mistakes": [
+    "writing binary search without stating what lo and hi mean",
+    "not explaining why the search continues after finding the target"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-sorted-first-match-1",
+      "stage": "correctness",
+      "difficulty": "core",
+      "trigger": "candidate writes binary search",
+      "text": "What is true about the elements before lo and from hi onward at every step?",
+      "expected": [
+        "before lo are smaller than the target",
+        "from hi on are at least the target"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What is true about the elements before lo and from hi onward at every step?"
+    },
+    {
+      "id": "fu-sorted-first-match-2",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate stops at a match",
+      "text": "You found the target. How do you know it is the first occurrence?",
+      "expected": [
+        "you do not yet",
+        "keep searching the left half"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "You found the target. How do you know it is the first occurrence?"
+    },
+    {
+      "id": "fu-sorted-first-match-3",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "Which inputs would catch an off-by-one mistake?",
+      "expected": [
+        "empty",
+        "one element",
+        "target at either end",
+        "all duplicates"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which inputs would catch an off-by-one mistake?"
+    },
+    {
+      "id": "fu-sorted-first-match-4",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate states complexity",
+      "text": "Why is this logarithmic, and when would a scan be good enough?",
+      "expected": [
+        "the range halves every step",
+        "a scan is fine for very small inputs"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "Why is this logarithmic, and when would a scan be good enough?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-sorted-first-match-1",
+      "level": 1,
+      "text": "Because the list is sorted, one comparison in the middle tells you which half can't hold the first match."
+    },
+    {
+      "id": "hint-sorted-first-match-2",
+      "level": 2,
+      "text": "Even after you see the target, the first one could still be further left."
+    }
+  ],
+  "integration_status": "content-only"
 }

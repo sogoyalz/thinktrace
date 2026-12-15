@@ -25,5 +25,131 @@
     "shortest-grid-route-recover"
   ],
   "review_status": "draft",
-  "source": "original; drafted, needs owner review"
+  "source": "original; drafted, needs owner review",
+  "topics": [
+    "graphs",
+    "grids",
+    "BFS"
+  ],
+  "assumptions": [
+    "moves are up, down, left and right with equal cost",
+    "blocked start or end means no route",
+    "start equal to end costs zero"
+  ],
+  "learning_objectives": [
+    "explain why breadth-first search gives shortest paths with equal edge costs",
+    "mark cells visited when enqueued",
+    "compare with depth-first search and with relaxation"
+  ],
+  "approaches": [
+    {
+      "id": "relax",
+      "name": "Repeated relaxation",
+      "function": "shortest_grid_route_relax",
+      "idea": "lower distances until nothing changes",
+      "time": "O(cells squared)",
+      "space": "O(cells)"
+    },
+    {
+      "id": "bfs",
+      "name": "Breadth-first search",
+      "function": "shortest_grid_route",
+      "idea": "explore in rings of increasing distance",
+      "time": "O(rows times cols)",
+      "space": "O(rows times cols)"
+    }
+  ],
+  "correctness": "The queue removes cells in non-decreasing distance order, so the first time a cell is reached it is by a shortest route; marking on enqueue keeps each cell's first, smallest distance.",
+  "edge_cases": [
+    "start equals end",
+    "blocked start or end",
+    "no route",
+    "single row",
+    "open grid"
+  ],
+  "common_mistakes": [
+    "using depth-first search and taking the first route found",
+    "marking visited when dequeuing, adding cells many times",
+    "forgetting bounds checks"
+  ],
+  "communication_mistakes": [
+    "saying 'BFS finds the shortest path' without saying it relies on equal step costs"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-shortest-grid-route-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate picks BFS",
+      "text": "Why does breadth-first search find the shortest route here, while depth-first search may not?",
+      "expected": [
+        "it explores by increasing distance",
+        "every step costs the same"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "Why does breadth-first search find the shortest route here, while depth-first search may not?"
+    },
+    {
+      "id": "fu-shortest-grid-route-2",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate writes the queue loop",
+      "text": "When do you mark a cell as visited, and why then?",
+      "expected": [
+        "when it is added to the queue",
+        "so it is never added twice"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "When do you mark a cell as visited, and why then?"
+    },
+    {
+      "id": "fu-shortest-grid-route-3",
+      "stage": "optimization",
+      "difficulty": "stretch",
+      "trigger": "candidate finishes",
+      "text": "What changes if some cells cost more to enter than others?",
+      "expected": [
+        "BFS no longer works",
+        "use Dijkstra with a priority queue"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "What changes if some cells cost more to enter than others?"
+    },
+    {
+      "id": "fu-shortest-grid-route-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate tests",
+      "text": "Which grids would you try first?",
+      "expected": [
+        "start equals end",
+        "blocked start",
+        "unreachable end",
+        "single row"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which grids would you try first?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-shortest-grid-route-1",
+      "level": 1,
+      "text": "Think of the grid as a graph where every move costs the same."
+    },
+    {
+      "id": "hint-shortest-grid-route-2",
+      "level": 2,
+      "text": "If you explore every cell one step away, then every cell two steps away, what do you know when you first reach the end?"
+    }
+  ],
+  "integration_status": "content-only"
 }

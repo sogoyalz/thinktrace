@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "problem_id": "lru-cache",
+  "version": 1,
+  "levels": {
+    "0": "observed materially wrong claim or behaviour",
+    "1": "partial",
+    "2": "sufficient",
+    "3": "strong, evidence-backed",
+    "null": "not observed / not applicable"
+  },
+  "criteria": [
+    {
+      "id": "assumptions",
+      "name": "Problem understanding & assumptions",
+      "weight": 15,
+      "expected_facts": [
+        "update is a use",
+        "missing get returns minus one"
+      ]
+    },
+    {
+      "id": "approach",
+      "name": "Approach & alternatives",
+      "weight": 20,
+      "expected_facts": [
+        "hash map plus doubly linked list"
+      ]
+    },
+    {
+      "id": "correctness",
+      "name": "Correctness reasoning",
+      "weight": 20,
+      "expected_facts": [
+        "list ordered by recency"
+      ]
+    },
+    {
+      "id": "complexity",
+      "name": "Complexity & trade-offs",
+      "weight": 15,
+      "expected_facts": [
+        "O(1) average per operation",
+        "O(capacity) space"
+      ]
+    },
+    {
+      "id": "testing",
+      "name": "Testing & edge cases",
+      "weight": 20,
+      "expected_facts": [
+        "get changes eviction",
+        "update when full",
+        "capacity one"
+      ]
+    },
+    {
+      "id": "communication",
+      "name": "Communication structure & revisions",
+      "weight": 10,
+      "expected_facts": [
+        "names what each structure answers"
+      ]
+    }
+  ],
+  "common_mistakes": [
+    "evicting on update of an existing key",
+    "forgetting that get changes recency",
+    "singly linked list that cannot unlink in constant time"
+  ],
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

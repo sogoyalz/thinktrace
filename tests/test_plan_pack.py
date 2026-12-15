@@ -67,8 +67,10 @@ def test_lint_rejects_unspoken_notation(tmp_path: Path) -> None:
 
 def test_real_scripts_validate_and_reference_real_problems() -> None:
     groups = load_groups()
-    assert len(groups) == 13
-    assert sum(len(g.assets) for g in groups) == 181
+    original = [g for g in groups if g.category in {"prompt-bank", "worked-interview", "contrast-interview", "drill",
+                                                    "onboarding"}]
+    assert len(original) == 13  # the original P0 library is preserved as the expansion grows
+    assert sum(len(g.assets) for g in original) == 181
     assert validate.check_scripts(groups) == []
 
 
@@ -76,7 +78,7 @@ def test_manifest_without_verified_config_has_no_digests(tmp_path: Path) -> None
     groups = load_groups()
     unverified = load_config() | {"model_id": None, "credits_per_char": None}
     m = plan.build_manifest(groups, unverified, Ledger(tmp_path / "none.jsonl"))
-    assert m["asset_count"] == 181
+    assert m["asset_count"] == sum(len(g.assets) for g in groups) >= 181
     a = m["assets"][0]
     assert a["request_digest"] is None and a["estimated_credits"] is None and a["status"] in {"draft", "reviewed"}
     assert a["duration_ms"] is None and a["actual_credits"] is None  # unknown is null, not zero

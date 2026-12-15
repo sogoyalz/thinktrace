@@ -39,21 +39,24 @@
       "proposed": {
         "voice_id": "cjVigY5qzO86Huf0OWal",
         "name": "Eric (premade, American, conversational)"
-      }
+      },
+      "listening_review": "pending"
     },
     "candidate-b": {
       "voice_id": "SAz9YHcvj6GT2YYXdXww",
       "proposed": {
         "voice_id": "SAz9YHcvj6GT2YYXdXww",
         "name": "River (premade, American, neutral, informative)"
-      }
+      },
+      "listening_review": "pending"
     },
     "instructor": {
       "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
       "proposed": {
         "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
         "name": "Alice (premade, British, educator)"
-      }
+      },
+      "listening_review": "pending"
     }
   },
   "channel": "mcp",

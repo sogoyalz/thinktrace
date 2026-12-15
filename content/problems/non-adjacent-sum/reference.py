@@ -14,7 +14,7 @@ def non_adjacent_sum_brute(values: list[int]) -> int:
     best = 0
     for pick in product((0, 1), repeat=len(values)):
         if all(not (pick[i] and pick[i + 1]) for i in range(len(values) - 1)):
-            best = max(best, sum(v for v, p in zip(values, pick) if p))
+            best = max(best, sum(v for v, p in zip(values, pick, strict=False) if p))
     return best
 
 

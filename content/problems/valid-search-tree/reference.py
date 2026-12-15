@@ -25,7 +25,7 @@ def is_search_tree_inorder(root: Tree) -> bool:
             walk(node["right"])
 
     walk(root)
-    return all(a < b for a, b in zip(values, values[1:]))
+    return all(a < b for a, b in zip(values, values[1:], strict=False))
 
 
 def random_tree(rng: random.Random, n: int) -> Tree:

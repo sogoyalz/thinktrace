@@ -7,9 +7,11 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from tools.audio import expansion
 from tools.audio.ledger import Ledger
-from tools.audio.scripts import canonical_digest, load_config, load_groups, request_payload
+from tools.audio.scripts import ScriptError, canonical_digest, load_config, load_groups, request_payload
 
 
 def inv_base(approved: bool = True) -> dict[str, Any]:
@@ -32,7 +34,7 @@ def write_group(d: Path, gid: str, category: str, sizes: list[int], status: str 
     d.mkdir(parents=True, exist_ok=True)
     (d / f"{gid}.json").write_text(json.dumps({
         "schema_version": 1, "group_id": gid, "title": gid, "priority": "P1", "sequence": 1,
-        "category": category, "review_status": status,
+        "category": category, "review_status": status, "objective": "test", "integration": "test",
         "turns": [{"id": f"{gid}-{i}", "speaker": "narrator", "text": (f"{gid}x{i} " * n)[:n]}
                   for i, n in enumerate(sizes)],
     }))
@@ -213,3 +215,36 @@ def test_next_batch_is_ordered_gated_and_skips_done(tmp_path: Path) -> None:
     items = expansion.next_batch(inv, groups, ledger, load_config(), balance=1000, max_clips=10)
     assert [i["asset_id"] for i in items] == ["c1-1"]  # stops at the ceiling, keeps order
     assert expansion.next_batch(inv_base(approved=False), groups, ledger, load_config(), 1000, 10) == []
+
+
+def test_ceilings_and_reserve_fit_the_approved_cap() -> None:
+    inv = inv_base()
+    inv["approval"] = {"approved": True, "max_credits": 650}
+    assert "exceed the approved cap" in "\n".join(expansion.validate_inventory(inv))
+    real = expansion.load_inventory()
+    assert sum(real["ceilings"].values()) + real["reserve_credits"] <= real["approval"]["max_credits"]
+    assert real["approval"]["max_credits"] <= real["verified"]["balance_credits"]
+
+
+def test_expansion_scripts_need_objective_and_integration(tmp_path: Path) -> None:
+    (tmp_path / "e1.json").write_text(json.dumps({
+        "schema_version": 1, "group_id": "e1", "title": "e1", "priority": "P1", "sequence": 1,
+        "category": "course", "review_status": "draft", "turns": [{"id": "e1-0", "speaker": "narrator", "text": "hi"}]}))
+    with pytest.raises(ScriptError, match="objective"):
+        load_groups(tmp_path)
+
+
+def test_voice_pending_review_is_blocked_outside_the_sample(tmp_path: Path) -> None:
+    inv = inv_base()
+    inv["ceilings"]["voice-sample"] = 300
+    inv["groups"].append({"group_id": "vs", "category": "voice-sample", "priority": "P0", "target_chars": 10})
+    write_group(tmp_path, "c1", "course", [20])
+    write_group(tmp_path, "vs", "voice-sample", [20])
+    groups = load_groups(tmp_path)
+    config = load_config()
+    config["voices"]["narrator"] = {"voice_id": "x", "listening_review": "pending"}
+    ledger = Ledger(tmp_path / "l.jsonl")
+    blocked, _ = expansion.gate(inv, groups, ledger, config, ["c1-0"], balance=1000)
+    assert any("listening review" in p for p in blocked)
+    ok, _ = expansion.gate(inv, groups, ledger, config, ["vs-0"], balance=1000)
+    assert not ok, ok

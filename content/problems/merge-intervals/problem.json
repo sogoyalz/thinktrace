@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "id": "merge-intervals",
+  "version": 1,
+  "title": "Merge Intervals",
+  "topic": "sorting",
+  "topics": [
+    "arrays",
+    "sorting",
+    "intervals"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "merge_intervals",
+  "signature": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:",
+  "statement": "Given a list of closed intervals [start, end], merge every group of intervals that overlap or touch, and return the merged intervals sorted by start.",
+  "input": {
+    "intervals": "list of [start, end] with start <= end, in any order, may be empty"
+  },
+  "output": "sorted list of disjoint merged intervals",
+  "constraints": [
+    "0 <= len(intervals) <= 10^4",
+    "0 <= start <= end <= 10^4"
+  ],
+  "assumptions": [
+    "intervals that touch, such as one to four and four to five, merge",
+    "input order is arbitrary"
+  ],
+  "starter_code": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    pass\n",
+  "learning_objectives": [
+    "explain why sorting by start makes overlaps adjacent",
+    "state the sweep invariant",
+    "account for the sort in the complexity"
+  ],
+  "approaches": [
+    {
+      "id": "repeat",
+      "name": "Merge pairs until nothing changes",
+      "function": "merge_intervals_repeat",
+      "idea": "repeatedly merge any overlapping pair",
+      "time": "O(n^3)",
+      "space": "O(n)"
+    },
+    {
+      "id": "sort-sweep",
+      "name": "Sort by start, then sweep",
+      "function": "merge_intervals",
+      "idea": "extend the last merged interval or start a new one",
+      "time": "O(n log n)",
+      "space": "O(n)"
+    }
+  ],
+  "correctness": "After sorting by start, an interval can only overlap the current merged block if its start is at most the block's end; otherwise no later interval can reach back past it, so the block is final.",
+  "edge_cases": [
+    "empty",
+    "single interval",
+    "touching ends",
+    "one interval containing another",
+    "unsorted input",
+    "all disjoint"
+  ],
+  "common_mistakes": [
+    "taking the new interval's end instead of the maximum of both ends",
+    "forgetting to sort",
+    "treating touching intervals as separate when the contract merges them"
+  ],
+  "communication_mistakes": [
+    "saying 'sort and merge' without explaining why sorting is what makes a single pass correct"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-merge-intervals-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate sorts first",
+      "text": "Why does sorting by start let you merge in a single pass?",
+      "expected": [
+        "overlapping intervals become adjacent",
+        "a later interval cannot reach back past a closed block"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "Why does sorting by start let you merge in a single pass?"
+    },
+    {
+      "id": "fu-merge-intervals-2",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate extends a block",
+      "text": "When an interval overlaps the current block, what should the new end be?",
+      "expected": [
+        "the larger of the two ends",
+        "a contained interval must not shrink the block"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "When an interval overlaps the current block, what should the new end be?"
+    },
+    {
+      "id": "fu-merge-intervals-3",
+      "stage": "assumption",
+      "difficulty": "core",
+      "trigger": "candidate starts",
+      "text": "Should intervals that only touch at an endpoint be merged?",
+      "expected": [
+        "clarify",
+        "here they merge because the intervals are closed"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "Should intervals that only touch at an endpoint be merged?"
+    },
+    {
+      "id": "fu-merge-intervals-4",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "Where does most of the running time go?",
+      "expected": [
+        "the sort, n log n",
+        "the sweep itself is linear"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "Where does most of the running time go?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-merge-intervals-1",
+      "level": 1,
+      "text": "What if the intervals were ordered by where they start?"
+    },
+    {
+      "id": "hint-merge-intervals-2",
+      "level": 2,
+      "text": "Walking in that order, when does an interval join the block you are building, and when does it start a new one?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}
