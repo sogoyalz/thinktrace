@@ -176,3 +176,4 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b83 | 16 | 2,260 | 67,878 | 42,568 (expected) | non-adjacent-sum-strong-15 (complete), AlgoHear concept explainers: arrays, sets, deques, prefix sums, sorting, backtracking, binary search trees (01..02 each), balanced-trees-01 |
 | b84 | 16 | 2,352 | 70,230 | 40,216 (expected) | AlgoHear concept explainers: balanced-trees-02, graph representation, topological sort, shortest paths, greedy, memoization, priority queues, tries (01..02 each); dbg-1-01-question |
 | reconcile | – | – | 70,230 | 40,216 (live) | live account after b84: 90,784 used of 131,000; matches the expected balance exactly; overage 0, status active |
+| b85 | 16 | 962 | 71,192 | 39,254 (expected) | debugging drills dbg-1-01 hint and explanation, dbg-1-02..05 (complete), dbg-1-06 question and hint |
