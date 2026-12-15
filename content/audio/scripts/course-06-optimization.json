@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-06-optimization",
+  "title": "Course 6: optimization",
+  "priority": "P1",
+  "sequence": 706,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 6 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-06-optimization-01",
+      "speaker": "instructor",
+      "text": "Optimizing is easiest to explain as removing a specific waste. Look at your brute force, and ask what it computes again and again. Then ask what you could remember, sort, or precompute so that the work happens once. Say the waste first, then the change, then the new cost. That order lets the interviewer follow and check you.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-06-optimization-02",
+      "speaker": "candidate",
+      "text": "I can make it faster with a hash map trick.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-06-optimization-03",
+      "speaker": "candidate-b",
+      "text": "The inner loop searches for the complement every time. If I store each value in a hash map as I pass it, that search becomes one lookup, so the total drops from quadratic to linear on average.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-06-optimization-04",
+      "speaker": "instructor",
+      "text": "Exercise. Take a brute force you know. Say aloud: the repeated work, the idea that removes it, and the new time and space cost.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-06-optimization-05",
+      "speaker": "instructor",
+      "text": "To sum up: name the waste, name the fix, and give the new cost. Optimization is a story the interviewer can follow.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

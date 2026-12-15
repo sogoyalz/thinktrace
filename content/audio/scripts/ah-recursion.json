@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-recursion",
+  "title": "AlgoHear: recursion",
+  "priority": "P1",
+  "sequence": 803,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on recursion: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "turns": [
+    {
+      "id": "ah-recursion-01",
+      "speaker": "instructor",
+      "text": "Recursion solves a problem by solving smaller copies of the same problem. It fits naturally with trees, nested structures, and divide and conquer. Every recursive function needs a base case it answers directly, and a step that moves toward that base case.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-recursion-02",
+      "speaker": "instructor",
+      "text": "In an interview, say the base case, what one call promises, and how results combine. Common mistakes are a missing or wrong base case, and ignoring recursion depth on large inputs. The call stack uses space proportional to the depth. Example: tree depth is one plus the larger child depth.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

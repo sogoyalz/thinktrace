@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-13-recovering",
+  "title": "Course 13: recovering",
+  "priority": "P1",
+  "sequence": 713,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 13 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-13-recovering-01",
+      "speaker": "instructor",
+      "text": "Everyone makes mistakes in interviews. What matters is how you recover. When something fails, say so calmly, find the smallest input that shows the problem, and trace it. Then go back to the idea your solution depends on, and make the smallest fix. A clear recovery can be a strong signal, not a weak one.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-13-recovering-02",
+      "speaker": "candidate-b",
+      "text": "Oh no, that's wrong. Sorry, let me start again from scratch.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-13-recovering-03",
+      "speaker": "candidate",
+      "text": "That fails when the earlier copy is outside the window. My invariant says the window has no repeats, so left should never move back. I'll take the larger of the two positions.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-13-recovering-04",
+      "speaker": "instructor",
+      "text": "Exercise. Take a bug you once had. Practise the recovery aloud: name the failing input, trace it, state the broken assumption, and describe the fix.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-13-recovering-05",
+      "speaker": "instructor",
+      "text": "To sum up: stay calm, shrink the failing case, trace it, fix the smallest thing, and say why the fix works.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

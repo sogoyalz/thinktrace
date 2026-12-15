@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-brute-force",
+  "title": "Compare: brute force",
+  "priority": "P1",
+  "sequence": 604,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on brute force, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-brute-force-weak",
+      "speaker": "candidate",
+      "text": "The brute force is obviously too slow, so I'll skip it.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-brute-force-strong",
+      "speaker": "candidate",
+      "text": "The direct approach checks every pair, which is quadratic. It's correct, so it's my fallback, and it shows the repeated work I want to remove.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-brute-force-why",
+      "speaker": "instructor",
+      "text": "Skipping the brute force throws away two things: a correct baseline, and the clue to the optimization. Stating it briefly, with its cost, takes seconds and shows you can always produce a working answer.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

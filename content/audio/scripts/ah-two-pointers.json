@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-two-pointers",
+  "title": "AlgoHear: two pointers",
+  "priority": "P1",
+  "sequence": 812,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on two pointers: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "turns": [
+    {
+      "id": "ah-two-pointers-01",
+      "speaker": "instructor",
+      "text": "Two pointers move through data together, often from both ends of a sorted list, or at different speeds. Each move rules out options you no longer need, so one linear pass can replace a nested loop.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-two-pointers-02",
+      "speaker": "instructor",
+      "text": "In an interview, say why each move is safe. If the sum is too small, the left value can't pair with anything up to the right pointer, so moving it loses nothing. Mistakes include moving both pointers at once and letting them cross. Example: a pair sum in a sorted list.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

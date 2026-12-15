@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-11-complexity",
+  "title": "Course 11: complexity",
+  "priority": "P1",
+  "sequence": 711,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 11 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-11-complexity-01",
+      "speaker": "instructor",
+      "text": "When you state complexity, give the reason, not just the label. Say how many times the main work happens, and what each step costs. Mention space as well as time, and any assumption, such as hash lookups being constant only on average. If there's a trade-off between time and memory, say which you chose, and why.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-11-complexity-02",
+      "speaker": "candidate-b",
+      "text": "It's O of n.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-11-complexity-03",
+      "speaker": "candidate",
+      "text": "Each element is processed once, and each lookup is constant on average, so it's linear time on average. The map can hold every element, so extra space is linear too.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-11-complexity-04",
+      "speaker": "instructor",
+      "text": "Exercise. For three solutions you know, state the time and space cost, with a one-sentence reason each, including any average-case assumption.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-11-complexity-05",
+      "speaker": "instructor",
+      "text": "To sum up: count the work, name the assumptions, include space, and mention the trade-off.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

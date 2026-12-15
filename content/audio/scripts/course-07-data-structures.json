@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-07-data-structures",
+  "title": "Course 7: data structures",
+  "priority": "P1",
+  "sequence": 707,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 7 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-07-data-structures-01",
+      "speaker": "instructor",
+      "text": "Choosing a data structure is choosing which questions become cheap. A set answers: have I seen this? A hash map answers: what did I store for this key? A stack gives the most recent item, a queue the oldest, and a heap the smallest or largest. When you pick one, say which question it answers in your solution, and what it stores.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-07-data-structures-02",
+      "speaker": "candidate-b",
+      "text": "I'll use a hash map, since that's usually the answer.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-07-data-structures-03",
+      "speaker": "candidate",
+      "text": "I'll keep a hash map from each value to its index. The question I need answered quickly is whether the complement has appeared, and where.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-07-data-structures-04",
+      "speaker": "instructor",
+      "text": "Exercise. For a set, a hash map, a stack, a queue, and a heap, say one sentence each: the question it answers cheaply, and a problem where that question matters.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-07-data-structures-05",
+      "speaker": "instructor",
+      "text": "To sum up: justify a data structure by the question it answers and what it stores, not by habit.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

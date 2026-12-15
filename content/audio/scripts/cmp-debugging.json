@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-debugging",
+  "title": "Compare: debugging",
+  "priority": "P1",
+  "sequence": 613,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on debugging, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-debugging-weak",
+      "speaker": "candidate",
+      "text": "It's broken. Let me rewrite it a different way.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-debugging-strong",
+      "speaker": "candidate",
+      "text": "It fails on a single element. Tracing it, low and high start equal, but my loop runs only while low is less than high, so it never checks that element. The condition should be less than or equal.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-debugging-why",
+      "speaker": "instructor",
+      "text": "Rewriting hides the bug without understanding it. The strong line finds the smallest failing input, traces it, and names the exact condition and the fix. Interviewers value that process more than code that's right first time.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

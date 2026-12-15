@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-dynamic-programming",
+  "title": "Compare: dynamic programming",
+  "priority": "P1",
+  "sequence": 610,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on dynamic programming, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-dynamic-programming-weak",
+      "speaker": "candidate",
+      "text": "It's a DP problem, so I'll make a table.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-dynamic-programming-strong",
+      "speaker": "candidate",
+      "text": "Let best of i be the most I can collect from the first i lockers. The last locker is skipped or opened, so best of i is the larger of best of i minus one, and best of i minus two plus its value.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-dynamic-programming-why",
+      "speaker": "instructor",
+      "text": "Calling something a DP problem is only a label. The strong line defines the state in one sentence, then derives the recurrence from a single choice. With the state defined, the base cases almost write themselves.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

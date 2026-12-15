@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-stacks",
+  "title": "AlgoHear: stacks",
+  "priority": "P1",
+  "sequence": 809,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on stacks: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "turns": [
+    {
+      "id": "ah-stacks-01",
+      "speaker": "instructor",
+      "text": "A stack is last in, first out: you push and pop at the same end, in constant time. Use one whenever the most recent unfinished item matters, such as matching brackets, undo, or simulating recursion.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-stacks-02",
+      "speaker": "instructor",
+      "text": "In an interview, say what each entry means. For brackets, each entry is an opener still waiting for its closer. Mistakes include popping an empty stack, and forgetting to check that the stack is empty at the end. Every push and pop is constant time.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

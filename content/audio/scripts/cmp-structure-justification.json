@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-structure-justification",
+  "title": "Compare: structure justification",
+  "priority": "P1",
+  "sequence": 603,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on structure justification, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-structure-justification-weak",
+      "speaker": "candidate",
+      "text": "I'll use a hash map for this.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-structure-justification-strong",
+      "speaker": "candidate",
+      "text": "I'll keep a hash map from each value to its index, so for any number I can ask, in constant average time, whether its complement appeared earlier.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-structure-justification-why",
+      "speaker": "instructor",
+      "text": "Naming a structure isn't a justification. Say what it maps from and to, and which question it answers quickly. Then the interviewer can check the idea before any code exists.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

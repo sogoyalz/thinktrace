@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-15-defending",
+  "title": "Course 15: defending",
+  "priority": "P1",
+  "sequence": 715,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 15 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-15-defending-01",
+      "speaker": "instructor",
+      "text": "Interviewers often push back to see whether you understand your own choices. Defending a choice isn't about being stubborn. Explain the reason behind it, acknowledge its cost, and compare it fairly with the alternative. If the interviewer has spotted a real problem, say so and adjust. Both responses show understanding.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-15-defending-02",
+      "speaker": "candidate-b",
+      "text": "I just think it's better this way.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-15-defending-03",
+      "speaker": "candidate",
+      "text": "I chose the hash map for linear time on average. The cost is linear extra memory. If memory were the constraint, sorting a copy would use less extra space, at n log n time.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-15-defending-04",
+      "speaker": "instructor",
+      "text": "Exercise. For a solution you've written, ask a friend to say: why not the other approach? Answer with the reason, the cost, and when you would switch.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-15-defending-05",
+      "speaker": "instructor",
+      "text": "To sum up: defend with reasons and costs, compare alternatives fairly, and change your mind when the evidence says so.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

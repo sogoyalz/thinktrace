@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-complexity",
+  "title": "Compare: complexity",
+  "priority": "P1",
+  "sequence": 606,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on complexity, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-complexity-weak",
+      "speaker": "candidate",
+      "text": "It's O of n, so it's fast.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-complexity-strong",
+      "speaker": "candidate",
+      "text": "Each element is visited once, and each set lookup is constant on average, so it's linear time on average, with linear extra space for the set.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-complexity-why",
+      "speaker": "instructor",
+      "text": "A bare big O label invites doubt. The strong line counts the work, names the assumption behind it, average-case hashing, and includes space. Giving the reason takes seconds, and it's what interviewers listen for.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

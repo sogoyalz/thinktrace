@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-dfs",
+  "title": "AlgoHear: dfs",
+  "priority": "P1",
+  "sequence": 806,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on dfs: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "turns": [
+    {
+      "id": "ah-dfs-01",
+      "speaker": "instructor",
+      "text": "Depth-first search follows one path as far as it can before backing up, using recursion or an explicit stack. Use it to explore every reachable node, find connected regions, detect cycles, or try choices in backtracking.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-dfs-02",
+      "speaker": "instructor",
+      "text": "In an interview, say what one complete search corresponds to, such as one island in a grid. Mistakes include forgetting to mark visited cells, and deep recursion on large inputs, which an explicit stack avoids. It's linear in nodes plus edges. Example: counting islands.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

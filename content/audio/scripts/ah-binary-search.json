@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-binary-search",
+  "title": "AlgoHear: binary search",
+  "priority": "P1",
+  "sequence": 802,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on binary search: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "turns": [
+    {
+      "id": "ah-binary-search-01",
+      "speaker": "instructor",
+      "text": "Binary search finds a target in sorted data by comparing with the middle, and discarding the half that can't contain it. Use it whenever the data, or the space of possible answers, is ordered. Each step halves the range, so it takes logarithmic time.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-binary-search-02",
+      "speaker": "instructor",
+      "text": "In an interview, state the invariant: if the target exists, it lies between low and high. Classic mistakes are setting low to the middle instead of the middle plus one, and the wrong loop condition. Example: finding seven in one, three, five, seven takes three comparisons.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

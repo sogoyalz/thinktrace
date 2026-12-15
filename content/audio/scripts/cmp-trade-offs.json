@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-trade-offs",
+  "title": "Compare: trade offs",
+  "priority": "P1",
+  "sequence": 614,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on trade offs, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-trade-offs-weak",
+      "speaker": "candidate",
+      "text": "The set version is better.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-trade-offs-strong",
+      "speaker": "candidate",
+      "text": "The set version is linear on average, but uses linear memory. Sorting a copy is n log n, without hashing. If memory were tight, I'd sort instead.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-trade-offs-why",
+      "speaker": "instructor",
+      "text": "Better depends on what you're optimizing. The strong line names what each option costs in time and memory, and says when it would switch. That shows judgement, not just one memorised answer.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

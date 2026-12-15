@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-08-recursion",
+  "title": "Course 8: recursion",
+  "priority": "P1",
+  "sequence": 708,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 8 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-08-recursion-01",
+      "speaker": "instructor",
+      "text": "Recursion is easier to explain when you treat each call as a promise. Say the base case: the smallest input you answer directly. Then say what one recursive call returns, and how you combine those results. You don't need to trace every call. If the base case is right and the combination is right, the recursion is right.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-08-recursion-02",
+      "speaker": "candidate",
+      "text": "It calls itself on the children until it's done.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-08-recursion-03",
+      "speaker": "candidate-b",
+      "text": "An empty tree has depth zero. For any other node, the calls on its children return their depths, and the node's depth is one plus the larger of them.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-08-recursion-04",
+      "speaker": "instructor",
+      "text": "Exercise. For a recursive function you know, say three things aloud: the base case, what one call promises, and how results are combined. Then say how deep the recursion can go.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-08-recursion-05",
+      "speaker": "instructor",
+      "text": "To sum up: base case, promise, combination. And mention recursion depth whenever inputs can be large.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

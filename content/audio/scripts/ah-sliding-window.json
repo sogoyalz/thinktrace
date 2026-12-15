@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-sliding-window",
+  "title": "AlgoHear: sliding window",
+  "priority": "P1",
+  "sequence": 813,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on sliding window: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "turns": [
+    {
+      "id": "ah-sliding-window-01",
+      "speaker": "instructor",
+      "text": "A sliding window keeps a contiguous range between a left and a right edge, extending the right and shrinking the left as needed. Use it for the longest or shortest substring or subarray that meets a condition. Each index enters and leaves once, so it's linear.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-sliding-window-02",
+      "speaker": "instructor",
+      "text": "In an interview, state what the window guarantees, such as no repeated characters. Mistakes include moving the left edge backwards, and off-by-one window lengths. Example: the longest run without a repeated character in a b c a b c b b has length three.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

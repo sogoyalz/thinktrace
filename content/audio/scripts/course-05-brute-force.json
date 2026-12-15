@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-05-brute-force",
+  "title": "Course 5: brute force",
+  "priority": "P1",
+  "sequence": 705,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 5 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-05-brute-force-01",
+      "speaker": "instructor",
+      "text": "The brute force is the simplest correct solution, usually trying every possibility. Many candidates skip it because it's slow, but stating it has real value. It proves you can solve the problem, gives you a baseline to test against, and often shows exactly which work is repeated. That repeated work is your path to a faster solution.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-05-brute-force-02",
+      "speaker": "candidate-b",
+      "text": "The obvious way is too slow, so I won't bother with it.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-05-brute-force-03",
+      "speaker": "candidate",
+      "text": "The brute force tries every pair, which is quadratic time. It's correct, and it shows the waste: for each element, I search the rest of the list again.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-05-brute-force-04",
+      "speaker": "instructor",
+      "text": "Exercise. For your next practice problem, state the brute force in one sentence, with its cost. Then name the step inside it that repeats work.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-05-brute-force-05",
+      "speaker": "instructor",
+      "text": "To sum up: say the brute force briefly, give its cost, and use it to find the repeated work you'll remove.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

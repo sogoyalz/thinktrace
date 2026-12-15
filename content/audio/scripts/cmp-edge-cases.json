@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-edge-cases",
+  "title": "Compare: edge cases",
+  "priority": "P1",
+  "sequence": 612,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on edge cases, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-edge-cases-weak",
+      "speaker": "candidate",
+      "text": "Edge cases should be fine.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-edge-cases-strong",
+      "speaker": "candidate",
+      "text": "With two zeros, every product is zero. With one zero, only its own position is non-zero. My two passes never divide, so both cases are handled.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-edge-cases-why",
+      "speaker": "instructor",
+      "text": "Saying edge cases are fine skips the work. The strong line picks the cases specific to this problem, works out the expected answer, and ties it to the design choice that handles it.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

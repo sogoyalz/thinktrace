@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-tree-traversal",
+  "title": "AlgoHear: tree traversal",
+  "priority": "P1",
+  "sequence": 804,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on tree traversal: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "turns": [
+    {
+      "id": "ah-tree-traversal-01",
+      "speaker": "instructor",
+      "text": "Tree traversal visits every node in a fixed order. Preorder visits a node before its children, inorder between its left and right subtrees, and postorder after both. Choose the order that matches the question. An inorder walk of a search tree gives sorted values.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-tree-traversal-02",
+      "speaker": "instructor",
+      "text": "In an interview, say which order you need, and why. For example: postorder, because a node's answer depends on its children. Mistakes include mixing up the orders and forgetting empty children. Every traversal takes linear time, with space for the depth.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

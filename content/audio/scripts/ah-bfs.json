@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-bfs",
+  "title": "AlgoHear: bfs",
+  "priority": "P1",
+  "sequence": 805,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on bfs: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "turns": [
+    {
+      "id": "ah-bfs-01",
+      "speaker": "instructor",
+      "text": "Breadth-first search explores a graph or tree level by level, using a queue. It visits everything one step away before anything two steps away. Use it for shortest paths in unweighted graphs, and for processing a tree level by level.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-bfs-02",
+      "speaker": "instructor",
+      "text": "In an interview, say that the queue returns nodes in discovery order, and mark nodes visited when you add them. A common mistake is marking them on removal, which adds the same node many times. It runs in time linear in nodes plus edges. Example: the fewest moves through a grid maze.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

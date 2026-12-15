@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-12-testing",
+  "title": "Course 12: testing",
+  "priority": "P1",
+  "sequence": 712,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 12 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-12-testing-01",
+      "speaker": "instructor",
+      "text": "Testing in an interview shows that you know where code breaks. Pick a few cases on purpose: the smallest input, such as an empty list or one element; the extremes; repeated values; and a case with no valid answer. Walk through at least one by hand against your code, and say what you expect before you check.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-12-testing-02",
+      "speaker": "candidate",
+      "text": "I'd run a few random tests.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-12-testing-03",
+      "speaker": "candidate-b",
+      "text": "I'll test an empty list, a single element, two equal values, negative numbers, and a list with no valid pair. Tracing the single element, the loop runs once and returns an empty list, as expected.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-12-testing-04",
+      "speaker": "instructor",
+      "text": "Exercise. For your last solution, list five targeted tests, and say why each one could break the code. Then trace one by hand, aloud.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-12-testing-05",
+      "speaker": "instructor",
+      "text": "To sum up: choose tests that could fail, say the expected result first, and trace at least one.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

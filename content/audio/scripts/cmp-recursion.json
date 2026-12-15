@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-recursion",
+  "title": "Compare: recursion",
+  "priority": "P1",
+  "sequence": 609,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on recursion, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-recursion-weak",
+      "speaker": "candidate",
+      "text": "It's recursive, so it just works.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-recursion-strong",
+      "speaker": "candidate",
+      "text": "The base case is the empty tree, with depth zero. For any other node, I trust the calls on its children, and combine them as one plus the larger depth.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-recursion-why",
+      "speaker": "instructor",
+      "text": "Recursion works because of a base case and a combination step. Name both, and say what one recursive call promises. That's the whole argument, and it fits in two sentences.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

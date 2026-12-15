@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-02-understanding-the-problem",
+  "title": "Course 2: understanding the problem",
+  "priority": "P1",
+  "sequence": 702,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 2 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-02-understanding-the-problem-01",
+      "speaker": "instructor",
+      "text": "Many interview mistakes start before any code is written: the candidate solves a slightly different problem. Understanding the problem means pinning down the inputs, the outputs, and the rules. Can the input be empty? Can values repeat, or be negative? If several answers are valid, which one is wanted? Say your assumptions aloud, and work one small example by hand to confirm the expected output.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-02-understanding-the-problem-02",
+      "speaker": "candidate",
+      "text": "Got it, return the pair. I'll assume the numbers are positive.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-02-understanding-the-problem-03",
+      "speaker": "candidate-b",
+      "text": "Can the numbers be negative or repeated? And if two pairs work, should I return any one of them? Let me try the example: two and seven sum to nine, so I'd return positions zero and one.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-02-understanding-the-problem-04",
+      "speaker": "instructor",
+      "text": "Exercise. Read your next problem statement slowly. List every assumption you're making, then turn each one into a question. Finally, work the smallest example by hand, and say the expected output aloud.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-02-understanding-the-problem-05",
+      "speaker": "instructor",
+      "text": "To sum up: clarify before you solve. Ask about empty input, duplicates, negatives, and which answer to return, then confirm the contract with a worked example.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

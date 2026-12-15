@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-complexity",
+  "title": "AlgoHear: complexity",
+  "priority": "P1",
+  "sequence": 814,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on complexity: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "turns": [
+    {
+      "id": "ah-complexity-01",
+      "speaker": "instructor",
+      "text": "Complexity describes how running time and memory grow with the input size. Big O gives an upper bound on that growth, ignoring constant factors. Use it to compare approaches, and to predict which one will scale.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-complexity-02",
+      "speaker": "instructor",
+      "text": "In an interview, give the reason: how many times the main work runs, and what each step costs. Include space, and name assumptions such as average-case hashing. A common mistake is quoting a label without a reason. Example: sorting, then one scan, is n log n.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

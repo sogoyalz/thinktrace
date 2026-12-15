@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-clarification",
+  "title": "Compare: clarification",
+  "priority": "P1",
+  "sequence": 601,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on clarification, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-clarification-weak",
+      "speaker": "candidate",
+      "text": "Okay, I'll start coding. I'll assume the input is valid.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-clarification-strong",
+      "speaker": "candidate",
+      "text": "Before I code, can the list be empty, and can values repeat? If several answers are valid, is any one acceptable?",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-clarification-why",
+      "speaker": "instructor",
+      "text": "The first line assumes silently. The second turns each assumption into a question the interviewer can answer, so the code rests on an agreed contract instead of a guess. Ask about empty input, duplicates, and which answer to return.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

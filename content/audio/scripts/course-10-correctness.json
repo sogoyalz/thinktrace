@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-10-correctness",
+  "title": "Course 10: correctness",
+  "priority": "P1",
+  "sequence": 710,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 10 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-10-correctness-01",
+      "speaker": "instructor",
+      "text": "A passing example doesn't prove that a solution is right. To argue correctness, give a reason that holds for every input. Often that's an invariant, something that stays true at every step, or an argument that the solution can't miss an answer. You don't need a formal proof. One or two clear sentences are enough in an interview.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-10-correctness-02",
+      "speaker": "candidate",
+      "text": "It works on the example, so it should be correct.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-10-correctness-03",
+      "speaker": "candidate-b",
+      "text": "Any valid pair has an earlier and a later index. When the scan reaches the later one, the earlier value is already stored, so the pair can't be missed.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-10-correctness-04",
+      "speaker": "instructor",
+      "text": "Exercise. For a solution you've written, finish this sentence aloud: this can't miss an answer, because. Keep it under twenty seconds.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-10-correctness-05",
+      "speaker": "instructor",
+      "text": "To sum up: replace it passed the example with a reason that covers every input.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

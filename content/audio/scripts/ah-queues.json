@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-queues",
+  "title": "AlgoHear: queues",
+  "priority": "P1",
+  "sequence": 810,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on queues: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "turns": [
+    {
+      "id": "ah-queues-01",
+      "speaker": "instructor",
+      "text": "A queue is first in, first out: you add at the back and remove from the front. Use one when items must be handled in arrival order, such as breadth-first search, or counting recent events in a time window.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-queues-02",
+      "speaker": "instructor",
+      "text": "In an interview, say why the front item is the one to handle next, and when removing it is permanent. A common mistake is a plain list with slow removal from the front; use a double-ended queue. Operations are constant time. Example: dropping requests older than a window.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-01-technical-interviews",
+  "title": "Course 1: technical interviews",
+  "priority": "P1",
+  "sequence": 701,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 1 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-01-technical-interviews-01",
+      "speaker": "instructor",
+      "text": "Welcome to the first chapter. A technical interview isn't only a test of whether your code runs. The interviewer is watching how you think: how you clarify a problem, choose an approach, check it, and explain it. Two candidates with identical code can get very different results, because only one let the interviewer follow the reasoning. In this course, you'll practise saying that reasoning out loud, one skill at a time.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-01-technical-interviews-02",
+      "speaker": "candidate-b",
+      "text": "I've basically got it. Let me just write the code, and I'll explain at the end if there's time.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-01-technical-interviews-03",
+      "speaker": "candidate",
+      "text": "Let me restate the problem to check I've understood it. Then I'll describe a simple approach before writing anything, so you can stop me if I'm heading the wrong way.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-01-technical-interviews-04",
+      "speaker": "instructor",
+      "text": "Exercise. Take a problem you've solved before. Before writing any code, say three sentences aloud: what the problem asks, one question you'd ask the interviewer, and the first approach you'd try. Record yourself, then listen back.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-01-technical-interviews-05",
+      "speaker": "instructor",
+      "text": "To sum up: interviews reward reasoning the interviewer can hear. Restate, ask, outline, then code. The rest of this course breaks that habit into small steps you can practise.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

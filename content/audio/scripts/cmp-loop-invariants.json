@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-loop-invariants",
+  "title": "Compare: loop invariants",
+  "priority": "P1",
+  "sequence": 608,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on loop invariants, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-loop-invariants-weak",
+      "speaker": "candidate",
+      "text": "The left and right pointers move until they find it.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-loop-invariants-strong",
+      "speaker": "candidate",
+      "text": "Throughout the loop, if the target exists, it's between left and right inclusive. Each step keeps that true and shrinks the range, so the loop ends with the answer, or proof there isn't one.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-loop-invariants-why",
+      "speaker": "instructor",
+      "text": "Describing movement isn't the same as stating a guarantee. An invariant says what stays true on every pass. Once it's said aloud, correctness and termination follow, and off-by-one bugs become visible.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

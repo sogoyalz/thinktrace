@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-03-initial-approach",
+  "title": "Course 3: initial approach",
+  "priority": "P1",
+  "sequence": 703,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 3 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-03-initial-approach-01",
+      "speaker": "instructor",
+      "text": "Once the problem is clear, describe an approach before you write code. It doesn't have to be the best one. A simple, correct plan gives you a fallback, and gives the interviewer something to react to. Say what the approach does in one or two sentences, and roughly what it costs. Then ask whether to code it, or to look for something better.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-03-initial-approach-02",
+      "speaker": "candidate-b",
+      "text": "I'm thinking. I'll figure it out as I code.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-03-initial-approach-03",
+      "speaker": "candidate",
+      "text": "My first idea is to check every pair. That's quadratic, but it's clearly correct. Should I code that first, or would you like me to look for something faster?",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-03-initial-approach-04",
+      "speaker": "instructor",
+      "text": "Exercise. For three problems you know, state an initial approach in at most two sentences, including its time cost. Then say the question you'd use to check in with the interviewer.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-03-initial-approach-05",
+      "speaker": "instructor",
+      "text": "To sum up: state a plan before coding, even a simple one. Give its cost, and check in. It keeps you and the interviewer aligned.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

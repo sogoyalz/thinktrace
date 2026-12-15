@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-correctness",
+  "title": "Compare: correctness",
+  "priority": "P1",
+  "sequence": 607,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on correctness, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-correctness-weak",
+      "speaker": "candidate",
+      "text": "I'm pretty sure this works. It passed the example.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-correctness-strong",
+      "speaker": "candidate",
+      "text": "Any valid pair has an earlier and a later index. When I reach the later one, the earlier value is already in the map, so I can't miss a pair.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-correctness-why",
+      "speaker": "instructor",
+      "text": "One passing example shows very little. The strong line gives a reason that covers every input: a fact that is always true at the right moment in the code. That's what convinces an interviewer.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

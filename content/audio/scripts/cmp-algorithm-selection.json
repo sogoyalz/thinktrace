@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-algorithm-selection",
+  "title": "Compare: algorithm selection",
+  "priority": "P1",
+  "sequence": 602,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on algorithm selection, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-algorithm-selection-weak",
+      "speaker": "candidate",
+      "text": "I'll use binary search here.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-algorithm-selection-strong",
+      "speaker": "candidate",
+      "text": "The list is sorted and I only need one position, so binary search fits: each comparison rules out half of what's left.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-algorithm-selection-why",
+      "speaker": "instructor",
+      "text": "Both lines choose the same algorithm. The strong one ties the choice to a property of the input, sorted order, and says what each step buys. That shows the interviewer you'd notice if the property were missing.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

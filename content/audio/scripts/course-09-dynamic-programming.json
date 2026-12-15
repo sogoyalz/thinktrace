@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-09-dynamic-programming",
+  "title": "Course 9: dynamic programming",
+  "priority": "P1",
+  "sequence": 709,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 9 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-09-dynamic-programming-01",
+      "speaker": "instructor",
+      "text": "Dynamic programming starts with a state you can define in one sentence, such as the fewest coins needed to make amount a. Next, find the choice that connects a state to smaller ones, often the last step. The recurrence follows from that choice, and the base cases from the smallest states. Say the state first. Everything else depends on it.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-09-dynamic-programming-02",
+      "speaker": "candidate-b",
+      "text": "This is a DP problem, so I'll make an array and fill it in.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-09-dynamic-programming-03",
+      "speaker": "candidate",
+      "text": "Let best of a be the fewest coins that make amount a. The last coin is one of the denominations, so best of a is one plus the minimum of best of a minus each coin. Best of zero is zero.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-09-dynamic-programming-04",
+      "speaker": "instructor",
+      "text": "Exercise. For two dynamic programming problems, say the state in one sentence, the choice that gives the recurrence, and the base case. Only then think about the size of the table.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-09-dynamic-programming-05",
+      "speaker": "instructor",
+      "text": "To sum up: define the state, derive the recurrence from a choice, then fix the base cases.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-optimization",
+  "title": "Compare: optimization",
+  "priority": "P1",
+  "sequence": 605,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on optimization, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-optimization-weak",
+      "speaker": "candidate",
+      "text": "I can make this faster with some tricks.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-optimization-strong",
+      "speaker": "candidate",
+      "text": "The nested loop searches the rest of the list again for every element. If I remember what I've already seen, each search becomes a single lookup.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-optimization-why",
+      "speaker": "instructor",
+      "text": "Tricks says nothing. The strong line names the repeated work first, then the change that removes it. An optimization is easiest to follow when it's framed as removing one specific waste.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-loop-invariants",
+  "title": "AlgoHear: loop invariants",
+  "priority": "P1",
+  "sequence": 815,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on loop invariants: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "turns": [
+    {
+      "id": "ah-loop-invariants-01",
+      "speaker": "instructor",
+      "text": "A loop invariant is a statement that's true before and after every pass of a loop. Choose one that, together with the exit condition, gives the result. Use it to argue correctness and to catch off-by-one errors.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-loop-invariants-02",
+      "speaker": "instructor",
+      "text": "In an interview, say it in one sentence, for example: if the target exists, it's between low and high. Then show that each step keeps it true and makes progress. A common mistake is describing what the loop does, instead of what stays true.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

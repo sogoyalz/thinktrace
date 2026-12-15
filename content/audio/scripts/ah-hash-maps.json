@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-hash-maps",
+  "title": "AlgoHear: hash maps",
+  "priority": "P1",
+  "sequence": 801,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on hash maps: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "turns": [
+    {
+      "id": "ah-hash-maps-01",
+      "speaker": "instructor",
+      "text": "A hash map stores values under keys, and finds a key's value in constant time on average. Use one when you keep asking: has this appeared, or what did I store for this key? It works by hashing each key to a slot, so lookups skip searching.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-hash-maps-02",
+      "speaker": "instructor",
+      "text": "In an interview, say what it maps from and to. For example: each value to its index, so I can find the complement in one lookup. Common mistakes are calling lookups worst-case constant, and storing before checking. Space grows with the number of keys.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

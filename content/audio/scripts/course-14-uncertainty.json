@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-14-uncertainty",
+  "title": "Course 14: uncertainty",
+  "priority": "P1",
+  "sequence": 714,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 14 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-14-uncertainty-01",
+      "speaker": "instructor",
+      "text": "You'll often be unsure, and that's fine. Interviewers don't expect instant answers. They want to see how you handle not knowing. Say what you do know, propose a direction, and say how you'll check it. Asking a focused question is also a strength, as long as it shows what you've already worked out.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-14-uncertainty-02",
+      "speaker": "candidate",
+      "text": "Um, I don't really know. Maybe a heap? I'm not sure.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-14-uncertainty-03",
+      "speaker": "candidate-b",
+      "text": "I'm not certain yet. I need the k most frequent values, so I'm considering a heap of size k. Let me check whether its root is what I'd compare each new value against.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-14-uncertainty-04",
+      "speaker": "instructor",
+      "text": "Exercise. The next time you're stuck, say three sentences: what you know, an idea to try, and how you'll test it. Practise this on a problem you haven't solved before.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-14-uncertainty-05",
+      "speaker": "instructor",
+      "text": "To sum up: turn uncertainty into visible reasoning. Say what you know, what you'll try, and how you'll check.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-uncertainty",
+  "title": "Compare: uncertainty",
+  "priority": "P1",
+  "sequence": 615,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on uncertainty, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-uncertainty-weak",
+      "speaker": "candidate",
+      "text": "Um, I don't know. Maybe a heap? I'm not sure.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-uncertainty-strong",
+      "speaker": "candidate",
+      "text": "I'm not certain yet. I need the k largest counts, so I'm considering a heap of size k. Let me check whether its root is what I'd compare each new value against.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-uncertainty-why",
+      "speaker": "instructor",
+      "text": "Uncertainty is normal. The strong line states what's known, proposes an idea, and says how it will check it. That turns hesitation into visible reasoning the interviewer can help with.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

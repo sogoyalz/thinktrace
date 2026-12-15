@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-16-completing",
+  "title": "Course 16: completing",
+  "priority": "P1",
+  "sequence": 716,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 16 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-16-completing-01",
+      "speaker": "instructor",
+      "text": "Finishing well matters. When your code is done, don't just stop. Walk through one test, state the final time and space cost, and mention one limitation or possible improvement. Then ask the interviewer whether they'd like you to go further. A clear ending leaves an impression of control.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-16-completing-02",
+      "speaker": "candidate",
+      "text": "Okay, I think that's it.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-16-completing-03",
+      "speaker": "candidate-b",
+      "text": "To wrap up: I traced the empty and single-element cases, and the solution runs in linear time with linear extra space. With more time, I'd look at very large inputs. Would you like me to go further on any part?",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-16-completing-04",
+      "speaker": "instructor",
+      "text": "Exercise. Practise a thirty-second closing for your last solution: one test you traced, the final cost, one limitation, and a question for the interviewer.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-16-completing-05",
+      "speaker": "instructor",
+      "text": "To sum up: test, state the cost, name a limitation, and invite the next question. That completes the interview, and this course.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

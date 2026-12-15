@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-recovery",
+  "title": "Compare: recovery",
+  "priority": "P1",
+  "sequence": 616,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on recovery, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-recovery-weak",
+      "speaker": "candidate",
+      "text": "Oh no, that's wrong. Sorry, I'll start over.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-recovery-strong",
+      "speaker": "candidate",
+      "text": "That fails when the earlier copy is outside the window. My invariant says the window has no repeats, so left should only move forward. I'll take the larger of the two positions.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-recovery-why",
+      "speaker": "instructor",
+      "text": "Starting over discards everything that was right. The strong line names the failing case, goes back to the invariant, and makes the smallest fix. Calm recovery often impresses more than never slipping.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

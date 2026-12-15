@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "group_id": "course-04-thinking-aloud",
+  "title": "Course 4: thinking aloud",
+  "priority": "P1",
+  "sequence": 704,
+  "category": "course",
+  "problem_id": null,
+  "objective": "Chapter 4 of the communication course: teach one habit, demonstrate it weak and strong, set a spoken exercise and summarise.",
+  "integration": "Communication course chapter player in the learning module (Phase 13); the exercise feeds communication drills (Phase 17).",
+  "turns": [
+    {
+      "id": "course-04-thinking-aloud-01",
+      "speaker": "instructor",
+      "text": "Thinking aloud doesn't mean narrating every keystroke. It means sharing your decisions: what you're trying, why, and what you expect to happen. When you go quiet for a long time, the interviewer can't help you or give you credit. Aim to say the purpose of each step, and to flag when you're unsure.",
+      "note": "lesson narration"
+    },
+    {
+      "id": "course-04-thinking-aloud-02",
+      "speaker": "candidate",
+      "text": "So, i equals zero, then for j in range, then if, hmm, okay, plus one.",
+      "note": "weak demo"
+    },
+    {
+      "id": "course-04-thinking-aloud-03",
+      "speaker": "candidate-b",
+      "text": "I'm going to scan once and remember the values I've seen, because then each element needs only one lookup. Right now I'm deciding whether to check or store first.",
+      "note": "strong demo"
+    },
+    {
+      "id": "course-04-thinking-aloud-04",
+      "speaker": "instructor",
+      "text": "Exercise. Solve a small problem while recording yourself. Listen back, and count the moments where you went quiet for more than ten seconds. For each one, write the sentence you could have said.",
+      "note": "exercise prompt"
+    },
+    {
+      "id": "course-04-thinking-aloud-05",
+      "speaker": "instructor",
+      "text": "To sum up: share intentions and decisions, not keystrokes. Say why, not just what, and keep the interviewer with you.",
+      "note": "summary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

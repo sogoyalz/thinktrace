@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "group_id": "cmp-testing",
+  "title": "Compare: testing",
+  "priority": "P1",
+  "sequence": 611,
+  "category": "comparison",
+  "problem_id": null,
+  "objective": "Contrast a weak and a strong line on testing, spoken in the same voice so only the content differs.",
+  "integration": "Learning module comparison examples (Phase 13) and the strong-versus-weak view; also linked from the matching course chapter.",
+  "turns": [
+    {
+      "id": "cmp-testing-weak",
+      "speaker": "candidate",
+      "text": "I'd test it with a few examples.",
+      "note": "weak line"
+    },
+    {
+      "id": "cmp-testing-strong",
+      "speaker": "candidate",
+      "text": "I'd test an empty list, a single element, a duplicate at the very end, negative values, and a case with no answer.",
+      "note": "strong line"
+    },
+    {
+      "id": "cmp-testing-why",
+      "speaker": "instructor",
+      "text": "A few examples is only a promise. Named cases show which boundaries you thought about: empty input, one element, the extremes, and no answer. Choose tests that could actually break your code.",
+      "note": "instructor commentary"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "group_id": "ah-linked-lists",
+  "title": "AlgoHear: linked lists",
+  "priority": "P1",
+  "sequence": 811,
+  "category": "algohear",
+  "problem_id": null,
+  "objective": "Audio lesson on linked lists: what it is, when to use it, how to say it in an interview, common mistakes, cost and an example.",
+  "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
+  "turns": [
+    {
+      "id": "ah-linked-lists-01",
+      "speaker": "instructor",
+      "text": "A linked list is a chain of nodes, each pointing to the next. Inserting or removing next to a node you already hold takes constant time, but finding a position means walking from the head. Use it when you relink items rather than index them.",
+      "note": "what, why, when, how"
+    },
+    {
+      "id": "ah-linked-lists-02",
+      "speaker": "instructor",
+      "text": "In an interview, say what each pointer means at every step, and save a node's next before changing it. A placeholder node before the head removes special cases. A common mistake is losing the rest of the list. Example: reversing a list with previous and current pointers.",
+      "note": "interview phrasing, mistakes, cost, example"
+    }
+  ],
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "disclosure": "Teaching audio voiced with synthetic speech; the candidate lines are fictional examples, not recordings of real students."
+}
