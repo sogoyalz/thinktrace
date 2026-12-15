@@ -11003,6 +11003,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "A loop sometimes pops many items at once. Explain why the total can still be linear.",
    "seconds": 0.65
+  },
+  "0c59eda69dfcd60e115e01cb": {
+   "sha256": "cd19a7bfe7227b434d4c14433bd9ae078c6c1fefe29f661b21f33b4399f894ce",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How can binary search find the smallest workable value, like the least ship capacity that delivers all packages in D days, without a sorted list?",
+   "seconds": 3.36
+  },
+  "5efe5da9cfc118d16ea14ffb": {
+   "sha256": "2923ff541feddfe4bd5c42568cf9adb3720a0cc1a4c4e4cd9fde9b7be6d058b2",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Explain the role of each pointer when you reverse a linked list in place.",
+   "seconds": 0.73
+  },
+  "952ac523144f987cc912170a": {
+   "sha256": "021d3058a81b4269b6264fca45d77b8335ac5c55aaf16ad97074da97baa30f0a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why must a fast and a slow pointer meet when a linked list has a cycle?",
+   "seconds": 0.86
+  },
+  "b3d645763a5a1bce26ef933c": {
+   "sha256": "d4dfa132aeb5e634ebe8c96fddf553625eb8bf0f41f44bb2300544b67e4b5c9c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why does a dummy head node make merging two sorted lists simpler?",
+   "seconds": 0.65
+  },
+  "6b134a8a81d124905a829770": {
+   "sha256": "51aa46a0d857561f3a3d133f480cb7f53dcda7b95706e7ff4ca73b69d8de5541",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Explain the recursive definition of a tree's depth, including the base case.",
+   "seconds": 0.86
+  },
+  "635aba1d792278aa2646ca0f": {
+   "sha256": "fb61f5042cea2ae7307b2a35ac557a1bca68200886bc0e8a281c6c3582906891",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why isn't it enough to compare each node of a search tree with its own children?",
+   "seconds": 0.73
+  },
+  "0dfddd94252d64e459de0ee0": {
+   "sha256": "6680ebedc6881a9d9bea258041a20471fcb903e15c916b88b78846b3914f87dd",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you separate levels in a breadth-first traversal of a tree?",
+   "seconds": 0.73
+  },
+  "f09b9b3b916ed41a85e0220a": {
+   "sha256": "d65f246c7fb58fc5667acdf133c6b0f906d470e54ae21a9cb9bdd82b0d820111",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why does an in-order traversal of a binary search tree visit values in sorted order?",
+   "seconds": 0.86
+  },
+  "3f75992d00e754782dadb8ba": {
+   "sha256": "79389193c994f8b046c836b75e052408e13a2478d29253a3a6887e56242c9621",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why does a recursive tree traversal use space proportional to the tree's height?",
+   "seconds": 0.68
+  },
+  "b5cf42af425686013f8d4f15": {
+   "sha256": "10a83fb0969fd14616028be0f573d53f3b3947bf30d872615986d31ae7c0b80c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In a binary search tree, how do you find the lowest common ancestor of two values without visiting the whole tree?",
+   "seconds": 0.91
+  },
+  "75717b05e82745b4800dcd3b": {
+   "sha256": "e2edddfd8b06ec5b86f63cd1c94fb620d1a558abc304b55fefd00d125d943be9",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When would you turn a recursive traversal into an iterative one and how?",
+   "seconds": 0.71
+  },
+  "8aa1056285984f08802824cf": {
+   "sha256": "e3c208e775cfb9b6ae78a91e27b371a56c59adc4ad0426d57b6d84ca57b3d578",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In a flood fill, why mark a cell visited when you push it rather than when you pop it?",
+   "seconds": 0.7
+  },
+  "d976804af207e62de357321e": {
+   "sha256": "985d39d09fe5bceb058d6c7605898979b1f2cd1c7f4b533e6f704738f3f6f9d7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why does breadth-first search find the shortest route in a grid where every move costs the same?",
+   "seconds": 0.67
+  },
+  "63b8ac47ce6834de43dbcfd7": {
+   "sha256": "71bf3f99d8fe60b09a215ab7574c73e9edca89eb8a04d22bf88968fa680e0e80",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How does a topological sort tell you that no valid course order exists?",
+   "seconds": 0.68
+  },
+  "c857ef994884fae4bb3b4eff": {
+   "sha256": "7b6d0808762a397771feaefb748e77d1426b5a62dc8f85c183d32a3471ad32df",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Explain how three colours in a depth-first search detect a cycle in a directed graph.",
+   "seconds": 0.61
+  },
+  "49eeed1794c2b370f8afeb25": {
+   "sha256": "aa3b412277829ec52bfe5f4bc32b20b2a84b6c91c6de259f1dc66e9a1d12b2b0",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why are adjacency lists usually preferred for sparse graphs?",
+   "seconds": 0.64
   }
  },
  "summary": {
