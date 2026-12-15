@@ -10779,6 +10779,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Try coins 1, 3 and 4 with an amount of 6.",
    "seconds": 0.65
+  },
+  "3e336c6645f93a22e688ebf9": {
+   "sha256": "a7ba4067126578e2039b1f9d5af70dc8cdf2ebae43cec2bb5289a3a5a0f47811",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In the Pairsum problem, why does it matter that you check the map before you insert the current value?",
+   "seconds": 2.67
+  },
+  "e97ad26fdff6b7ba12fc0aef": {
+   "sha256": "dbc36411c64ca7c665e8fdd3c964c5fb1efd3d84042e233e285b66f6f83170be",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why does a set detect a duplicate in one pass and what does that cost in memory?",
+   "seconds": 0.61
+  },
+  "419f025d4356a56d90822689": {
+   "sha256": "8388b2c5794fefd35ac3d96d644540a05f379be7bfda4ed6db9895727364746e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Explain why counting characters is enough to decide whether two strings are anagrams.",
+   "seconds": 0.62
+  },
+  "7fd1460d4e6720857f5e431c": {
+   "sha256": "1dd42d38b0d88328c73ea9c3b94c4d5cc880cdcd0324b71314b6e539fe1c1a9c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Greedy takes four, one and one, which is three coins, while three plus three uses two. Build up the best answer for every smaller amount, trying each coin as the last one.",
+   "seconds": 0.78
+  },
+  "571987be3670e051d32bdea8": {
+   "sha256": "619bde49148aa8440b8dfc0efd63d36e0829912f2ed686add8ab9d0dfce93c4a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This counts the ways to climb n steps, one or two at a time. It says there's only one way to climb two steps. Why?",
+   "seconds": 0.69
+  },
+  "2429c3ea7cf1a1fa68055601": {
+   "sha256": "ff5cce8ac35b14267843a67143fac7bca6196832078ebe07a58fa0a2c15620ec",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How many ways are there to climb zero steps?",
+   "seconds": 0.59
+  },
+  "540097e17bc250556f2229e1": {
+   "sha256": "7fa44776b9207d83afc54ef93143d333c0bf09cbbb0e1368047024043428792a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "There is exactly one way to climb zero steps, by making no moves, but the table starts it at zero, so the two-step jump from the ground is never counted. Set ways of zero to one.",
+   "seconds": 0.73
+  },
+  "a94421e20b8c4d4a3191cca9": {
+   "sha256": "1a391d49f7760fff24973dbbd8b2d680fa2d806f3da617ef8af9e9b9f28bb08f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This finds the largest total from lockers where no two chosen lockers are next to each other. It tries only two patterns. Which input beats both?",
+   "seconds": 0.7
+  },
+  "f490e3fe1e35af8b870dee6b": {
+   "sha256": "85004ca889467b54f9fe5cfc624e3efcc12e0f2e0e9afa3614132473950aeeb9",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Could the best choice skip two lockers in a row?",
+   "seconds": 0.62
+  },
+  "833f4c66a5e95e95f76849cd": {
+   "sha256": "8b35b57cf2358c6911128ecfd4d2ef5895956b9a0b36d67b829489153c295e71",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "It only compares the even positions with the odd ones, but the best answer may skip two in a row. 2, 1, 1, 9 is best as 2 plus 9. For each locker, keep the best total with and without it.",
+   "seconds": 0.77
+  },
+  "37fe58b5b925adac95fb4457": {
+   "sha256": "0cf02de4a7fc9e720eb84d20c0329690eb2c282e5e0df431911c087cd0a1f890",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This backtracking function lists every subset. It returns the right number of subsets, but they're all empty. Why?",
+   "seconds": 0.68
+  },
+  "076773e36d7e824de6227cbb": {
+   "sha256": "ef10db0124706596477434df831bac101ba28eec825d5664acbcd6952be942af",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Is each saved subset its own list?",
+   "seconds": 0.58
+  },
+  "87da93e999295e8774a44ccd": {
+   "sha256": "4f6fce9b92e92faa623ee04095fe66461f7b089d05a838565913a73bbe5936a2",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Every saved answer is the same path list, which is empty again once the search finishes undoing its choices. Save a copy of the path at each leaf.",
+   "seconds": 0.6
+  },
+  "1cbca73d3826f7e4c525da07": {
+   "sha256": "19286a349387f3b104908ab938dabc6135655b50e4cd4348a46685a2fddcf953",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This cache evicts the least recently used key when it's full. After reading a key, the cache evicts that key next. What's missing?",
+   "seconds": 0.6
+  },
+  "464be9ce2da105632aa10593": {
+   "sha256": "fd2c4dc18613cd5c9a64ed6b739c601ccb022add2bd1cdc52e97b7a34375d277",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Does it get counters using the key?",
+   "seconds": 0.49
+  },
+  "b25499ee129db3925c1d1260": {
+   "sha256": "11c8549cbb39edd459aa8a25d4c4cbb2ebace7fc025705aa5358931cacbb5a50",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Get returns the value but leaves the keys position unchanged, so a key that was just read can still be the oldest. Move the key to the most recent end on every successful get.",
+   "seconds": 0.66
   }
  },
  "summary": {
