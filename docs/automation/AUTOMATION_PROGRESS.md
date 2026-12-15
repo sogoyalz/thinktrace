@@ -85,3 +85,29 @@ about 19,400 for debugging, coaching and the advanced modules, which are not wri
 Remaining: the owner decides about the two b58 timeouts, then b59 onward continues the course. The
 written plan still to generate is 42,916 credits, plus a 7,350 reserve. The advanced modules wait on
 owner-approved ceilings.
+
+## Interactive session, 2026-12-15 15:40–16:30 UTC (owner directive "December 15 Progress Review")
+
+| Measure | Value |
+|---|---|
+| Audio files discovered | 1,151 clips in 1,106 unique files (45 clips reuse an identical file) |
+| Integrity verified (decode, format, hash, naming) | 1,151 / 1,151; 0 hard failures |
+| Transcript verification completed | 1,151 / 1,151 (local recognizer, QA only) |
+| Transcript passed | 1,146 (1,123 exact, 23 minor variation) |
+| Awaiting listening | 3 confirmed by two recognizers, plus 2 timing flags (slow-for-text) |
+| Manual listening completed / approved | 0 / 0. No person has listened yet; nothing is recorded as approved |
+| Confirmed audio defects | 0 (none can be confirmed without listening) |
+| Scripts validated | 212 groups, 1,739 clips |
+| Generated this session | 48 clips (b59–b61), 4,596 credits, every charge matched |
+| Course | all 16 chapters voiced |
+| Unique audio duration | 123.6 min |
+| Live balance | 68,857 read at 16:13 UTC; 65,594 expected after b60 and b61 |
+| Tests | ruff, mypy and pytest all pass |
+| Backups | two verified copies, checksums match |
+
+Other work this session:
+- Exact credit reconciliation (`CREDIT_RECONCILIATION.md`).
+- Neutral provenance wording on 245 `source` fields, with a private record of the earlier wording.
+- Debugging contracts completed: root cause, fix, failing test, expected and actual result, and a shared rubric.
+- The review page now shows the recognizer's transcript and differences.
+- The scheduled task was rewritten for the owner's directive.

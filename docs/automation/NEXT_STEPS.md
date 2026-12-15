@@ -1,47 +1,36 @@
 # Next steps
 
-Updated by the scheduled runs. Items marked **owner** need a decision from the project owner.
+Updated 2026-12-15 16:25 UTC (owner's interactive session). Items marked **owner** need the project owner.
 
 ## Queue (in order)
 
-1. **Blocked: owner** b58 timeouts. `course-08-recursion-01` (160 credits) and
-   `course-09-dynamic-programming-03` (92) timed out. The account shows both were charged, but their
-   generation ids were never returned. Generation stays paused, because `expansion next` stops at the
-   first of them: its failed attempt counts as the first take, so a new call would be a retake.
-   Options:
-   - (a) Find the two generations on flow VXQyxxYy4thq4lTLcu3q in the ElevenLabs canvas, generated
-     around 14:28-14:43 and 15:00-15:15 UTC on 2026-12-15. Record them through `record_mcp`/`fetch_mcp`
-     with no new charge.
-   - (b) Approve one retake each (252 credits) with `expansion gate --retake`.
-   - (c) Defer both clips and let generation continue past them.
-2. Then continue the course from course-11 (balance 70,190 from the API at 15:20 UTC), then the
-   AlgoHear lessons, 25 recovery and 5 strong interviews, the 12 exercise sets, dbg-1..3 (90 clips,
-   about 5,474 credits) and coach-1..3 (25 clips, about 2,458 credits). Use `private/ops/prep.sh bNN <balance>`;
-   the next batch is b59. The written plan still to generate is 42,916 credits, plus a reserve of 7,350.
-   About 19,900 is uncommitted.
-3. **owner** Advanced modules (pressure scenarios, multiple-solution studio, branching simulator,
-   communication gym, replay demos, speech-code consistency) and the under-represented areas need
-   new inventory categories and ceilings. None exist, so no scripts were written for them. Approve
-   ceilings from the uncommitted ~19,900 (keeping the 3,000 floor) and they can be written next run.
+1. **Generate the rest of the written queue.**
+   - 588 clips remain, about 38,286 credits: 22 AlgoHear lessons, the recovery and remaining strong interviews, 12 exercise sets, dbg-1..3 and coach-1..3.
+   - Run `private/ops/prep.sh bNN <live balance>`; the next batch is b62.
+   - Expected balance after b61 is 65,594: 62,143 from the live reading at 16:13 UTC, plus 1,249 for b60 and 2,014 for b61, both fetched with exact charges. Read the live value again before the next batch.
+2. **Advanced modules A–H** (owner-approved ceilings, about 10,000 in total; see the scheduled task prompt).
+   - Add the inventory categories, then write text-first content and tests, then voice only what adds value.
+   - These fit: 65,594 − 38,286 queue − 7,350 reserve − 3,000 floor = 16,958 uncommitted.
+3. **Reasoning Replay:** 30+ demos from existing interview clips, with no new audio.
+4. **apps/web:** dependencies with a lockfile, tests, then the playback component. This is non-billable; do it when generation is paused.
 
 ## Owner decisions
 
-- [ ] **owner** b58 timeouts: option (a), (b) or (c) above.
-- [ ] **owner** Ceilings for the advanced modules and under-represented areas (item 3).
-- [ ] **owner** Install a local speech-to-text engine (for example `faster-whisper` with a small
-      English model) so spoken content can be compared with the transcript. Nothing was installed.
-- [ ] **owner** `apps/web` has no `pnpm-lock.yaml` and no installed dependencies, so
-      `pnpm -C apps/web test` cannot run. Installing without a lockfile would pull unpinned
-      packages; decide when Phase 3 resumes.
-- [ ] **owner** Listen to `sgr-weak-02` (20 characters in 3.2 s; flagged slow-for-text) and to a
-      sample of every category: `uv run python -m tools.audio.review build`.
-- [ ] **owner** Review the new written content before it is voiced: `content/debugging/` (5 draft
-      defects were corrected, listed in AUTOMATION_PROGRESS) and `content/coaching/feedback.json`.
-- [ ] **owner** Two backups of the audio pack; confirm `rights.json`.
+- [ ] **owner** Listen to the three clips that both recognizers disagree with. They are the first in the review page's sample; details are in `TRANSCRIPT_REVIEW.md`:
+  - `ivb-open-14`: "I'm following" heard as "Unfollowing";
+  - `fu-sorted-first-match-1`: the variable `hi` heard as "he";
+  - `merge-intervals-strong-12`: "sort a copy" heard as "sort of copy".
+  - Also `sgr-weak-02` and `drill` clips flagged slow-for-text.
+  - Flag any real defect in the page. Only then can a regeneration be paid from the quality reserve.
+- [ ] **owner** Spot-listen across every category and voice: `uv run python -m tools.audio.review build`, then open `private/review/index.html`. Export the decisions and run `uv run python -m tools.audio.review apply <file>`.
+- [ ] **owner** ElevenLabs Prohibited Use Policy §1 (version of 09 Oct 2026) bars apps or experiences directed at under-18s without ElevenLabs' written approval. If ThinkTrace may target school students, this needs a decision before any release.
+- [ ] **owner** Distribution rights are still unconfirmed, so all audio stays private (`content/audio/rights.json`).
+- [ ] **owner** Review the new written content before it is voiced:
+  - `content/debugging/` (contracts and the rubric are now complete);
+  - `content/coaching/feedback.json`.
 
-## Notes
+## Done 2026-12-15 (no owner action needed)
 
-- Generation calls were slow this run: about 15 minutes between the first and second call of b58,
-  and the first call of each 8-call message timed out. If this recurs, send smaller messages
-  (4 calls) and check the account after each message.
-- `private/ops/p2_dbg_draft.py` is superseded by `content/debugging/`; edit the content, not the draft.
+- b58 timeouts resolved: both clips were generated again in b59. The 252 credits charged for them are recorded in `CREDIT_RECONCILIATION.md`.
+- A local speech-to-text engine is installed in an isolated environment group, and all 1,151 files were transcribed and compared with their scripts.
+- Backups are verified in `private/backups/` and `~/ThinkTraceBackups/`; the latest was taken at 16:21 UTC.
