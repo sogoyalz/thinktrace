@@ -158,3 +158,4 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | reconcile 17:24 UTC | – | – | – | 59,233 | Live account: 71,767 used of 131,000, overage 0, no open reservations. Matches the expected balance exactly, which confirms the six calls rejected in b66 were not charged. The ledger still counts their 369-credit estimate (conservative; ledger spent 70,847 vs live 71,767 differs for the earlier recorded reasons). |
 | b68 | 16 | 890 | 52,103 | 58,343 (expected) | reverse-list-recover-04..10 (complete), duplicate-check-recover-01..09 |
 | b69 | 16 | 1,005 | 53,108 | 57,338 (expected) | duplicate-check-recover-10 (complete), anagram-check-recover-01..10 (complete), anagram-groups-recover-01..05 |
+| b70 | 16 | 949 | 54,057 | 56,389 (expected) | anagram-groups-recover-06..10 (complete), product-of-others-recover-01..10 (complete), sorted-search-recover-01 |
