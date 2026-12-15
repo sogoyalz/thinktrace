@@ -7,20 +7,20 @@ This is the persistent tracker: a new session resumes from here and the run log 
 - **Other docs:** `docs/QUESTION_BANK_PLAN.md`, `docs/INTERVIEW_LIBRARY_PLAN.md`, `docs/COMMUNICATION_COURSE_PLAN.md`, `docs/OFFLINE_INTERVIEWER_PLAN.md` and `docs/AUDIO_INTEGRATION_PLAN.md`.
 - **Where these files live.** The directive asks for this file and the plan under `docs/`. They stay at the repo root, where the tooling and earlier sessions point.
 
-## Current state (2026-12-15 03:45 UTC, after partial batch b49)
+## Current state (2026-12-15 08:30 UTC, after batch b57)
 
 | Item | Value |
 |---|---|
-| Phase | Advanced expansion directive (2026-12-15), Phase E1 done. Generation paused again by the ElevenLabs **daily generation limit** after 28 calls on 2026-12-15 04:18-04:23 UTC; script writing continues |
+| Phase | Advanced expansion directive (2026-12-15). The daily generation limit had cleared by 08:15 UTC; the scheduled run generated b53-b57 (65 clips) and stopped at a checkpoint, not at a limit |
 | Approval | owner, in chat 2026-12-14: up to about 109,500 prepaid credits, 1 take per clip, voices Matilda, Will, Eric, River, Alice, model `eleven_v4` |
-| Expansion spent | 33,942 credits from the run log (the ledger also counts the 6 rejected requests at their estimates, conservatively) |
-| Balance | 76,527 from the run log. The account read 52,951 at 04:18 UTC (exact match); b50-b52 add 1,522 |
+| Expansion spent | 39,039 credits from the run log (the ledger also counts the 6 rejected requests at their estimates, conservatively) |
+| Balance | 71,430. The account read 59,570 used at 08:27 UTC, an exact match with the run log |
 | Overage | 0 at every check |
-| Generated and validated | 976 clips (181 P0 + 795 expansion), 951 unique files, 95.7 min measured, `validate --assets` 976/976 |
+| Generated and validated | 1,089 clips, 1,044 unique files, 110.3 min measured; health check 0 hard failures, 1 clip for listening |
 | Reused instead of generated | 25 clips (identical voice, model and text), about 250 credits saved |
 | Failed | 0 bad files. One rejected request (b49, all-subsets-weak-02: the 429, never started) |
 | Listening review | **none** for any clip, including the voice sample |
-| Written, not generated (P1) | 169 clips, 13,932 credits: all-subsets-weak 02..06, lru-cache-weak 01..06, 16 comparisons, 16 course chapters, 15 AlgoHear lessons |
+| Written, not generated (P1) | comparisons and weak variants are complete; course chapters 08-16 and the rest of 07, and the 15 AlgoHear core lessons remain |
 | Written, not generated (P2) | 22 groups added 2026-12-15 for 90 interviews: 17 recoveries and 5 strong interviews, 249 clips (15 already exist as identical clips), 14,130 credits |
 | Not written (P2) | 41 groups, about 345 clips, 27,340 credits at target size |
 | Remaining plan + reserve | 55,402 + 7,350 = 62,752 -> fits; 15,297 not committed (`expansion report --balance 78049`) |
@@ -140,3 +140,6 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b53 (probe) | 1 | 106 | 34,048 | 76,421 | cmp-complexity-why; daily limit had cleared |
 | b54 | 16 | 993 | 35,041 | 75,428 | cmp-correctness, -loop-invariants, -recursion, -dynamic-programming, -testing (weak/strong/why), cmp-edge-cases-weak |
 | b55 | 16 | 1,235 | 36,276 | 74,193 | cmp-edge-cases-strong/-why, cmp-debugging, -trade-offs, -uncertainty, -recovery; comparisons 48/48; course-01-technical-interviews-01..02 |
+| b56 | 16 | 1,475 | 37,751 | 72,718 | course-01-technical-interviews-03..05, course-02-understanding-the-problem-01..05, course-03-initial-approach-01..05, course-04-thinking-aloud-01..03 |
+| b57 | 16 | 1,288 | 39,039 | 71,430 | course-04-thinking-aloud-04..05, course-05-brute-force-01..05, course-06-optimization-01..05, course-07-data-structures-01..04 |
+| reconcile | | | | | 2026-12-15 08:27 UTC: account 59,570 used (71,430 left), overage 0. Equals the start-of-run reading + 5,097 charged in b53-b57, exact |

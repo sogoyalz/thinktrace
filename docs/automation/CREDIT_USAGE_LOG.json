@@ -33,6 +33,31 @@
    "clips": 16,
    "charged": 1235,
    "remaining_after": 74193
+  },
+  {
+   "time_utc": "2026-12-15T08:23Z",
+   "source": "ledger",
+   "batch": "b56",
+   "clips": 16,
+   "charged": 1475,
+   "remaining_after": 72718
+  },
+  {
+   "time_utc": "2026-12-15T08:26Z",
+   "source": "ledger",
+   "batch": "b57",
+   "clips": 16,
+   "charged": 1288,
+   "remaining_after": 71430
+  },
+  {
+   "time_utc": "2026-12-15T08:27Z",
+   "source": "account_get_usage",
+   "used": 59570,
+   "limit": 131000,
+   "remaining": 71430,
+   "overage_usd": "0",
+   "note": "reconciled: start 54,473 + 5,097 charged this run, exact"
   }
  ]
 }

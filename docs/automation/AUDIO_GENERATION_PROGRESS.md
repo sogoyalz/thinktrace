@@ -9,3 +9,5 @@ log in `AUDIO_EXPANSION_STATUS.md`. All generation: flow VXQyxxYy4thq4lTLcu3q, m
 | b53 | run-20261215-0813 | 1 | 106 | cmp-complexity-why (probe after the previous run's daily-limit stop; succeeded) |
 | b54 | run-20261215-0813 | 16 | 993 | cmp correctness, loop invariants, recursion, dynamic programming, testing; cmp-edge-cases-weak |
 | b55 | run-20261215-0813 | 16 | 1,235 | cmp edge cases, debugging, trade-offs, uncertainty, recovery (comparisons now 48/48); course-01 clips 01-02 |
+| b56 | run-20261215-0813 | 16 | 1,475 | course-01 (03-05), course-02, course-03, course-04 (01-03) |
+| b57 | run-20261215-0813 | 16 | 1,288 | course-04 (04-05), course-05, course-06, course-07 (01-04) |

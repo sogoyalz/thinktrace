@@ -4,8 +4,9 @@ Updated by the scheduled runs. Items marked **owner** need a decision from the p
 
 ## Queue (in order)
 
-1. Continue generation: course chapters, AlgoHear lessons (30), the 25 recovery and 5 new strong
-   interviews, the 12 exercise prompt sets. Use `private/ops/prep.sh bNN <balance>`.
+1. Continue generation from course-07-data-structures-05 (next batch b58, balance 71,430 as of
+   08:27 UTC): the rest of the course, then AlgoHear lessons (30), the 25 recovery and 5 new strong
+   interviews, and the 12 exercise prompt sets. Use `private/ops/prep.sh b58 <balance>`.
 2. Write the 30 debugging challenges from `private/ops/p2_dbg_draft.py` into `content/debugging/`
    with tests, then scripts dbg-1..3.
 3. Write coaching sets coach-1..3.
@@ -21,3 +22,9 @@ Updated by the scheduled runs. Items marked **owner** need a decision from the p
 - [ ] **owner** Listen to `sgr-weak-02` (20 characters in 3.2 s; flagged slow-for-text) and to a
       sample of every category: `uv run python -m tools.audio.review build`.
 - [ ] **owner** Two backups of the audio pack; confirm `rights.json`.
+
+## Improvements noted
+
+- `tools.audio.validate --assets` probes every file with ffprobe on every call and keeps no cache.
+  It took over 10 minutes under load. It could reuse the sha256-keyed measurements in
+  `docs/automation/AUDIO_VALIDATION_MANIFEST.json`, as `tools.audio.health` does.

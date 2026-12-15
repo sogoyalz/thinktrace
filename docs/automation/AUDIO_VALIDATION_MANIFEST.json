@@ -1,11 +1,11 @@
 {
  "schema_version": 1,
  "summary": {
-  "clips": 1057,
-  "files": 1012,
-  "clean": 1056,
+  "clips": 1089,
+  "files": 1044,
+  "clean": 1088,
   "needs_listening": 1,
-  "unique_audio_seconds": 6236.3,
+  "unique_audio_seconds": 6619.1,
   "flag_counts": {
    "slow-for-text": 1
   },
@@ -21,8 +21,8 @@
    "clip_db": -0.1
   },
   "check_version": 2,
-  "checked_at_utc": "2026-12-15T08:21:07Z",
-  "seconds": 0.6
+  "checked_at_utc": "2026-12-15T08:29:38Z",
+  "seconds": 0.7
  },
  "files": [
   {
@@ -3403,6 +3403,710 @@
    },
    "clips": {
     "course-01-technical-interviews-02": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-01-technical-interviews-03.0e9c13675847.mp3",
+   "sha256": "2531a516cad616741ed6f453a40b75d9297f318b909fdea159b8344b645aa35a",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 8.88,
+    "mean_db": -23.8,
+    "max_db": -3.8,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-01-technical-interviews-03": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-01-technical-interviews-04.aa5584a8aa86.mp3",
+   "sha256": "3932fdf6ecab0a322a086111896c2f8a7c9c9e6986359dec81924ef57c62075e",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 15.84,
+    "mean_db": -24.0,
+    "max_db": -3.6,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-01-technical-interviews-04": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-01-technical-interviews-05.0075b5194240.mp3",
+   "sha256": "55906a2729721b44e885549e2280f6154d36b7fa8aa21c0148f464d211760890",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 13.44,
+    "mean_db": -23.8,
+    "max_db": -2.5,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-01-technical-interviews-05": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-02-understanding-the-problem-01.fc8e20691335.mp3",
+   "sha256": "c90247dc84d6f3bbd1ccb34a56cd2068b0a683d30251591b6ec35fbae7ed54df",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 27.44,
+    "mean_db": -23.6,
+    "max_db": -2.3,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-02-understanding-the-problem-01": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-02-understanding-the-problem-02.53d420e425f8.mp3",
+   "sha256": "b4f0917a390915799a5320f1ccec61d0aa8b1d14e0d9ce1f1c19d757edccc8ec",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 3.92,
+    "mean_db": -23.3,
+    "max_db": -4.4,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-02-understanding-the-problem-02": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-02-understanding-the-problem-03.35eb05989c3a.mp3",
+   "sha256": "adbf32c03a8447f55edcc4302cba304df01b99e0aaea1b06cef5be4d5e6c6744",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 12.64,
+    "mean_db": -23.9,
+    "max_db": -4.7,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-02-understanding-the-problem-03": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-02-understanding-the-problem-04.806a70905595.mp3",
+   "sha256": "990baef4912d482d7f0c44be61865e464c33ca19a6c5218ad96d06a7e6ba4e02",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 14.72,
+    "mean_db": -23.7,
+    "max_db": -2.1,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-02-understanding-the-problem-04": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-02-understanding-the-problem-05.5c7149dbcf88.mp3",
+   "sha256": "f55130c07cbfb9963dd2a0a31efa2f0199063f0680cbf008e2076c4c468d0b20",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 12.0,
+    "mean_db": -23.7,
+    "max_db": -3.9,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-02-understanding-the-problem-05": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-03-initial-approach-01.d2d1ad49533a.mp3",
+   "sha256": "73e1eaaae7d4d0a7c43a5a3c4ffc8ff196f808f82b34b1ac2f642f13149885bc",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 21.44,
+    "mean_db": -23.9,
+    "max_db": -2.5,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-03-initial-approach-01": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-03-initial-approach-02.c58b08e8a255.mp3",
+   "sha256": "1426a90f14bfa716b286a9756b3626e6927ceb054c971721cc54189fa76755aa",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 3.04,
+    "mean_db": -23.3,
+    "max_db": -4.9,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-03-initial-approach-02": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-03-initial-approach-03.d0e7f4b4f05d.mp3",
+   "sha256": "c65329dd646c3c5b8f7a5bf41a12f48553c41819a17be0cf5f74228756275902",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 9.28,
+    "mean_db": -23.9,
+    "max_db": -3.5,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-03-initial-approach-03": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-03-initial-approach-04.126b5f12ff17.mp3",
+   "sha256": "eaed4be404def93ecd4103522e063de2d11762a45f0e234eef71b51b450946d7",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 11.92,
+    "mean_db": -24.0,
+    "max_db": -4.0,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-03-initial-approach-04": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-03-initial-approach-05.3d6cd47e6c14.mp3",
+   "sha256": "df290ae4aa41e6dbb81aaaebc83bed142cda92323aecd45ae7b6e5443bfa0157",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 9.68,
+    "mean_db": -23.8,
+    "max_db": -4.7,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-03-initial-approach-05": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-04-thinking-aloud-01.2d2b697e7123.mp3",
+   "sha256": "5ef74f1ffe463231d5b7937fabd20108cb9de6548fbe446ec467d292c03a5e05",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 19.12,
+    "mean_db": -23.1,
+    "max_db": -2.1,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-04-thinking-aloud-01": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-04-thinking-aloud-02.a3a471e1d9f5.mp3",
+   "sha256": "64bf8cc40e808fce5026b52a368ce53363feb0391fbad3fe6a20a38a50e5a3d7",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 8.96,
+    "mean_db": -26.8,
+    "max_db": -5.8,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-04-thinking-aloud-02": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-04-thinking-aloud-03.83c17e7f0af7.mp3",
+   "sha256": "36a6874dd54b99032875afb16818f8c9c088073bc0c8e1271231417ede8b55b0",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 10.24,
+    "mean_db": -23.9,
+    "max_db": -4.6,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-04-thinking-aloud-03": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-04-thinking-aloud-04.fd4969b08fbb.mp3",
+   "sha256": "aabfbf73411e21ef64403c36d79dd1f4359377832c6da78f3dd297989bcacb3d",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 12.56,
+    "mean_db": -24.0,
+    "max_db": -3.8,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-04-thinking-aloud-04": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-04-thinking-aloud-05.b24b6e19b440.mp3",
+   "sha256": "8173f798e640b47ef598bf2add06bd1f5026143f7351580eec3c69d74cb0b9b3",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 9.6,
+    "mean_db": -24.2,
+    "max_db": -1.8,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-04-thinking-aloud-05": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-05-brute-force-01.2918af83d72c.mp3",
+   "sha256": "1abf20e8371644cedd8d8699963f7440806724653a1233fc9511c85b625451fc",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 22.56,
+    "mean_db": -23.7,
+    "max_db": -1.7,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-05-brute-force-01": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-05-brute-force-02.ca26fcbf35a2.mp3",
+   "sha256": "8c0e7bd8401dc90ae9873e29f352b4e59a507b4ab08bc08e8b2780e98cb8665c",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 3.84,
+    "mean_db": -23.5,
+    "max_db": -4.3,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-05-brute-force-02": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-05-brute-force-03.f63d61dba198.mp3",
+   "sha256": "9dbb52cc9167904a5e73397dc5bbfffe3a6725196d30d1308fc08cdf06ad93b9",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 9.84,
+    "mean_db": -24.3,
+    "max_db": -3.9,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-05-brute-force-03": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-05-brute-force-04.ba5803741c35.mp3",
+   "sha256": "2845cba36fa9f632f9cb0e97bb48f026820634d42e078e352bf31c2a9b29e4e3",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 10.64,
+    "mean_db": -23.8,
+    "max_db": -4.1,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-05-brute-force-04": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-05-brute-force-05.435bfcbfbcfe.mp3",
+   "sha256": "cf7adb168dbe78641c046eaf2affeec9abb609a1592d5be78b99847c51b6acb1",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 7.52,
+    "mean_db": -23.7,
+    "max_db": -5.1,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-05-brute-force-05": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-06-optimization-01.1b9a861c10ca.mp3",
+   "sha256": "5f9fb1dd6ebf73a7a25c9b3fc3b44dde79184c88be00512c462a05fe1fca5bf4",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 22.96,
+    "mean_db": -23.2,
+    "max_db": -2.1,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-06-optimization-01": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-06-optimization-02.4024b755cfd9.mp3",
+   "sha256": "a9c133561908504be1fff8073cd845b745b5df5359cccbe424caa1ea0073c4d0",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 2.64,
+    "mean_db": -24.2,
+    "max_db": -5.5,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-06-optimization-02": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-06-optimization-03.1ace56c2acdc.mp3",
+   "sha256": "78b6eb92171c3d4f88ab2548c67f831346461fd4c67a07ad45a05ade77f29dc1",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 12.24,
+    "mean_db": -24.1,
+    "max_db": -4.8,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-06-optimization-03": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-06-optimization-04.0cdd7bfbfbc7.mp3",
+   "sha256": "d8dcb37d0d22820e6e6ec1be45a4df7664a499ffab230ab30006230e3003f573",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 10.08,
+    "mean_db": -23.2,
+    "max_db": -3.5,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-06-optimization-04": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-06-optimization-05.7ff1404656c3.mp3",
+   "sha256": "4a83e279dfe15ee59a22db377ab3077bfc9d74054591ca0dbec4ad5447918472",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 8.8,
+    "mean_db": -24.2,
+    "max_db": -3.0,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-06-optimization-05": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-07-data-structures-01.a1d8de0761b7.mp3",
+   "sha256": "6f7b520dd32456f2c6f024add060933360277a9b50b95f1a194d68f9fcc3c383",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 23.28,
+    "mean_db": -23.9,
+    "max_db": -2.9,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-07-data-structures-01": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-07-data-structures-02.21e6a48763b3.mp3",
+   "sha256": "364e7fdf65c3fe630aca687a078ceabadcd9aacd18b598f9f4495279d550a65e",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 3.2,
+    "mean_db": -24.1,
+    "max_db": -5.1,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-07-data-structures-02": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-07-data-structures-03.521fe0384a2c.mp3",
+   "sha256": "2028deef322d9a69f7813d796354da8a0aadb3d1bd8682f0408634b825b1312f",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 7.92,
+    "mean_db": -24.3,
+    "max_db": -4.6,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-07-data-structures-03": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/course-07-data-structures-04.fde29265e966.mp3",
+   "sha256": "fb4770a28e1a437678511091961e635dde43fa2a4cdaca99d2fe09f3248fb906",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 12.56,
+    "mean_db": -23.8,
+    "max_db": -4.4,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "course-07-data-structures-04": {
      "flags": [],
      "transcript_check": "not-run"
     }
