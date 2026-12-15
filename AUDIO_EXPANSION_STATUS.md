@@ -98,3 +98,14 @@ Next steps, in order:
 7. Write the remaining docs the directive asks for. Phase 3 stays paused.
 
 Paid expansion generation so far: none. Balance still 110,469 as of 2026-12-14.
+
+## Run log (continuation directive, 2026-12-14)
+
+Rule: before each batch, the balance passed to the gate is min(account remaining, 110,469 minus expansion spend in the ledger). The account's usage counter lags behind charges. All generation uses flow VXQyxxYy4thq4lTLcu3q at 1 take.
+
+| Batch | Clips | Credits charged | Expansion spend total | Conservative balance after | Notes |
+|---|---:|---:|---:|---:|---|
+| voice-sample | 8 | 581 | 581 | 109,888 | new voices; owner listening review pending; files in private/voice-sample-2026-12-14 |
+| b1 | 16 | 561 | 1,142 | 109,327 | ivb-open-01..14, ivb-understand-01..02 |
+| b2 | 16 | 465 | 1,607 | 108,862 | ivb-understand-03..14, ivb-reason-01..04 |
+| b3 | 16 | 386 | 1,993 | 108,476 | ivb-reason-05..14, ivb-optimize-01..06; account reconciled exactly at b2 (22,138 used) |
