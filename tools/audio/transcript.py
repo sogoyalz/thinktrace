@@ -44,7 +44,7 @@ from .scripts import REPO_ROOT
 
 MANIFEST = REPO_ROOT / "content" / "audio" / "manifest.json"
 RESULTS = REPO_ROOT / "docs" / "automation" / "TRANSCRIPT_VERIFICATION.json"
-NORMALIZER_VERSION = 3
+NORMALIZER_VERSION = 4
 VERIFIER_VERSION = 1
 DEFAULT_ENGINE = "mlx:mlx-community/whisper-large-v3-turbo"
 MINOR_WER = 0.05
@@ -60,15 +60,25 @@ CONTRACTIONS = {
     "shouldn't": "should not", "couldn't": "could not", "haven't": "have not", "hasn't": "has not",
     "we'll": "we will", "you'll": "you will", "it'll": "it will", "here's": "here is", "who's": "who is",
     "where's": "where is", "we've": "we have", "you've": "you have", "they'll": "they will", "he's": "he is",
-    "she's": "she is", "can not": "cannot", "ok": "okay", "lo": "low", "hi": "high",
+    "she's": "she is", "can not": "cannot", "in queue": "enqueue", "de queue": "dequeue", "ok": "okay", "lo": "low", "hi": "high",
 }
-SPOKEN_FORMS = [  # recognizer notation -> the words the scripts use
+FILLERS = {"um", "uh", "ah", "hmm", "mm", "er", "erm"}  # hesitation sounds: recognizers drop or keep them freely
+# Words a recognizer cannot tell apart by sound, and British/American spellings: both sides map to one form.
+EQUIVALENT = {
+    "cue": "queue", "q": "queue", "breath": "breadth", "route": "root", "write": "right", "then": "than",
+    "past": "passed", "allowed": "aloud", "eye": "i", "recognise": "recognize", "judgement": "judgment",
+    "memorised": "memorized", "practise": "practice", "behaviour": "behavior", "optimise": "optimize",
+    "initialise": "initialize", "colour": "color", "analyse": "analyze",
+}
+SPOKEN_FORMS: list[tuple[str, Any]] = [  # recognizer notation -> the words the scripts use
     (r"\bo\s*\(\s*1\s*\)", " big o of one "),
     (r"\bo\s*\(", " big o of "),
     (r"\bbig[- ]o\b(?! of)", " big o of"),
     (r"\b([a-z0-9]+)\s*(?:\^\s*2|²)", r" \1 squared "),
     (r"\b([a-z0-9]+)\s*(?:\^\s*3|³)", r" \1 cubed "),
     (r"\b2\s*\^\s*n\b", " two to the n "),
+    (r"\b\d+(?:-\d+){2,}\b", lambda m: " " + m.group(0).replace("-", " ") + " "),  # 10-5-12: a list
+    (r"\b(\d+)\s*-\s*(\d+)\b", r" \1 to \2 "),  # 1-4: a range said aloud, "one to four"
     (r"(?<![\w])-(\d)", r" minus \1"),
     (r"\b([a-z])\s*-\s*(\d)", r"\1 minus \2"),
     (r"\b([a-z0-9])\s*\+\s*([a-z0-9])", r"\1 plus \2"),
@@ -88,6 +98,9 @@ TECH = {
     "trie", "minus", "plus", "times", "over", "infinity", "true", "false", "null", "none", "n", "k", "v", "e",
     "left", "right", "mid", "middle", "low", "high", "min", "max", "minimum", "maximum", "first", "last",
 } | set(ONES) | set(TENS[2:]) | {"hundred", "thousand", "million"}
+
+
+NUMBER_WORDS = set(ONES) | set(TENS[2:])
 
 
 def number_words(n: int) -> str:
@@ -110,20 +123,39 @@ def normalize(text: str) -> list[str]:
     for pat, rep in SPOKEN_FORMS:
         t = re.sub(pat, rep, t)
     t = re.sub(r"(\d),(\d{3})", r"\1\2", t)
+    t = re.sub(r"(\d+)'?s\b", lambda m: " " + number_words(int(m.group(1))) + "s ", t)  # 3s -> threes
     t = re.sub(r"\d+", lambda m: " " + number_words(int(m.group(0))) + " ", t)
     t = re.sub(r"[-_/]", " ", t)
     t = re.sub(r"[^a-z' ]", " ", t)
-    words = []
+    words: list[str] = []
     for w in t.split():
         w = w.strip("'")
-        if not w:
+        if w.endswith("'s") and w[:-2] in NUMBER_WORDS:  # "five's" -> "fives"
+            w = w[:-2] + "s"
+        if not w or w in FILLERS:
             continue
-        words.extend(CONTRACTIONS.get(w, w).split())
+        words.extend(EQUIVALENT.get(x, x) for x in CONTRACTIONS.get(w, w).split())
     out = " ".join(words)
     for k, v in CONTRACTIONS.items():
         if " " in k:
             out = out.replace(k, v)
-    return out.split()
+    out = re.sub(r"\ba (hundred|thousand|million)\b", r"one \1", out)
+    return join_letters(out.split())
+
+
+def join_letters(words: list[str]) -> list[str]:
+    """Spelled-out letters ("a b b") as one token, the way recognizers often write them ("abb")."""
+    out: list[str] = []
+    run: list[str] = []
+    for w in [*words, ""]:
+        if len(w) == 1:
+            run.append(w)
+            continue
+        out.extend(["".join(run)] if len(run) >= 3 else run)
+        run = []
+        if w:
+            out.append(w)
+    return out
 
 
 def align(ref: list[str], hyp: list[str]) -> list[tuple[str, str | None, str | None]]:
@@ -187,7 +219,8 @@ def join_compounds(ref: list[str], hyp: list[str]) -> list[str]:
         w = hyp[i]
         if w in pairs and w not in ref:
             out.extend(pairs[w])
-        elif i + 1 < len(hyp) and w + hyp[i + 1] in ref and w not in ref:
+        elif i + 1 < len(hyp) and w + hyp[i + 1] in ref and not any(
+                ref[k] == w and ref[k + 1] == hyp[i + 1] for k in range(len(ref) - 1)):
             out.append(w + hyp[i + 1])
             i += 1
         else:
