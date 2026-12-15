@@ -10667,6 +10667,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "This returns the number of nodes on the longest path from the root down. The empty tree is right, but every other answer is one too small. Where does the missing one go?",
    "seconds": 0.67
+  },
+  "c1f7af5d11f18365d35fa4cf": {
+   "sha256": "7125cdb9ef18de18d0dbb8687a11af23e86db8e4c652639813c419e77e9f3493",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How deep is a tree with a single node?",
+   "seconds": 2.77
+  },
+  "9940d9dc0bb4aa5eace96300": {
+   "sha256": "739c3b4475c2b4ff21422c8ba0f75def9563b8048b8f6da3eee66dc795bd8efa",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The leaf case returns zero, so the function counts the edges on the path, not the nodes. A leaf is one node deep. Return one for a leaf, or drop that case and let an empty subtree return zero.",
+   "seconds": 0.65
+  },
+  "9534362afe6be18ec0e999a9": {
+   "sha256": "ef7ed6b88931be4b75ec8623f1aba7ab8ee1c5cece2bd68db1fce7736b7cd2ec",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This validates a binary search tree by comparing each node with its children. It accepts a tree that breaks the rule. Find one.",
+   "seconds": 0.56
+  },
+  "0bf17a351e6a880024599cb9": {
+   "sha256": "4e4fe7fd8baf337b7097535390a3631c15f2f3114e9b67328cbda84ed9857e1c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Put a large value deep in the root's left subtree.",
+   "seconds": 0.55
+  },
+  "3fae548062115672966e905c": {
+   "sha256": "0084ae970cd4b5fd8d193d3922bfc5c3ab9ee3601c5301d91bdae35e750a8fb1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "5 with a left child 3 and 6 as 3's right child passes every parent check, but 6 is in 5's left subtree. Pass each node the bound set by all its ancestors.",
+   "seconds": 0.65
+  },
+  "4bb7c2153420515e52c9d5f1": {
+   "sha256": "32e9d288781fe96fac6de5988740d82e52cefbb829fd098a4fdafd86430193b0",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This lists a tree's values, level by level, left to right. Each level holds the right values, but not in left to right order. Why?",
+   "seconds": 0.64
+  },
+  "80e80a08ab002a874398b8ad": {
+   "sha256": "6b065616673df06d8b772433bc6b909b08be952d49f37824b09e29e00877f12a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which end of the list does each node come from?",
+   "seconds": 0.64
+  },
+  "a59799eb7e05c16928a1b32d": {
+   "sha256": "65174956c25e5ebff877075a0c05b1bcb94bbb7d024cafcb2e106cbb61dac8e4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Nodes are taken from the back of the list, so the last node added comes out first and a level of 2 comes out reversed. A queue removes from the front. Take nodes in the order they were added.",
+   "seconds": 0.87
+  },
+  "257635179f7221d4e6710210": {
+   "sha256": "f8887ee71f26710ef864b0b9e05e6a2eb20cf64fac64b9ff8d6bb9fc62cd28f5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This counts islands, where land connects only up, down, left or right. It undercounts one small grid. Which grid and why?",
+   "seconds": 0.78
+  },
+  "f1e378cbd0d9e4cdff20d82a": {
+   "sha256": "303cd22b55e4b5fd684a8440fff9d601347703fce963dec081ff7e8e912a0625",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How many neighbours does the step list give each cell?",
+   "seconds": 0.65
+  },
+  "b544c0c61d1b39331428639b": {
+   "sha256": "042268e0d8704324ed9e09c6275dbfde38f87719fabd757ce2dc3f89524ca15f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The step list includes the four diagonals, so two cells touching only at a corner join one island. Keep only the four straight steps.",
+   "seconds": 0.77
+  },
+  "14fc2680ec67a6c4fcfa7cb5": {
+   "sha256": "6e870ec1943163d051506845b08ddae01b1ba18ccac4099a5095972de8375400",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A pair A, B, means course B comes before course A. This returns an order for the courses, but the order is backwards. Where's the mistake?",
+   "seconds": 0.82
+  },
+  "9914da54944b965e0a269763": {
+   "sha256": "0fee5f83159ca343b9d6e5e3bfd37547bf9b77e39b7b158aeaf085b521fed016",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "For the pair 1-0, which course should have the incoming edge?",
+   "seconds": 0.72
+  },
+  "2df3f7590f5bc65cf5c8fb4f": {
+   "sha256": "d148e54170897aecbbc718af499980a57db74331b57434cc34e8722051613ac3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The edge is drawn from A to B as the pair is written, so the course that needs a prerequisite is taken first. The edge must go from the prerequisite B to the course A.",
+   "seconds": 0.83
+  },
+  "48d8ec6eb116cc89cc54d25a": {
+   "sha256": "6e9999823d3b76af0182157e8758c9b0d333d0abe34c97565fc94abbbf78f850",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This makes an amount with the fewest coins by always taking the largest coin that fits. One test gets a valid answer that isn't the fewest, which...",
+   "seconds": 0.8
+  },
+  "167d449698f62fefcd081345": {
+   "sha256": "c33469b62388b6e1a62bf78e1b3a459bfbc0bb1723d259f582910f5856d437aa",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Try coins 1, 3 and 4 with an amount of 6.",
+   "seconds": 0.65
   }
  },
  "summary": {
