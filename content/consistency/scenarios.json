@@ -1,0 +1,1694 @@
+{
+ "schema_version": 1,
+ "module": "E: Speech and code consistency",
+ "about": "The learner hears or reads what a candidate says about their code, reads the code, and decides whether they agree. Each debugging challenge gives a matched pair: the same claim against the buggy code (inconsistent) and the fixed code (consistent). The evidence is the challenge's revealing test case; tests run both snapshots to confirm every label. No new audio: the reveal plays the challenge's existing explanation clip, and the claim is shown as text.",
+ "source": "original; AI-assisted draft for ThinkTrace; labels checked by running both snapshots in tests/test_consistency.py; needs owner review",
+ "scenarios": [
+  {
+   "id": "self-pair-buggy",
+   "challenge": "self-pair",
+   "problem_id": "pair-sum",
+   "function": "pair_sum",
+   "claim": "I check the map before storing the current value, so a number can never pair with itself.",
+   "code": "content/debugging/self-pair/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      3,
+      2,
+      4
+     ],
+     6
+    ],
+    "expected": [
+     1,
+     2
+    ],
+    "actual": {
+     "kind": "returns",
+     "value": [
+      0,
+      0
+     ]
+    }
+   },
+   "explanation": "The value is stored before the map is checked, so three finds itself and the function returns zero and zero.",
+   "reveal_audio": "dbg-1-01-explanation"
+  },
+  {
+   "id": "self-pair-fixed",
+   "challenge": "self-pair",
+   "problem_id": "pair-sum",
+   "function": "pair_sum",
+   "claim": "I check the map before storing the current value, so a number can never pair with itself.",
+   "code": "content/debugging/self-pair/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      3,
+      2,
+      4
+     ],
+     6
+    ],
+    "expected": [
+     1,
+     2
+    ]
+   },
+   "explanation": "The code does what the claim says. Checking first, then storing, means the map only holds earlier positions.",
+   "reveal_audio": "dbg-1-01-explanation"
+  },
+  {
+   "id": "unsorted-scan-buggy",
+   "challenge": "unsorted-scan",
+   "problem_id": "duplicate-check",
+   "function": "has_duplicate",
+   "claim": "I sort first, so equal values end up next to each other and comparing neighbours finds any duplicate.",
+   "code": "content/debugging/unsorted-scan/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      2,
+      1
+     ]
+    ],
+    "expected": true,
+    "actual": {
+     "kind": "returns",
+     "value": false
+    }
+   },
+   "explanation": "Neighbour comparison assumes the list is sorted, but nothing sorts it, so one, two, one is missed.",
+   "reveal_audio": "dbg-1-02-explanation"
+  },
+  {
+   "id": "unsorted-scan-fixed",
+   "challenge": "unsorted-scan",
+   "problem_id": "duplicate-check",
+   "function": "has_duplicate",
+   "claim": "I sort first, so equal values end up next to each other and comparing neighbours finds any duplicate.",
+   "code": "content/debugging/unsorted-scan/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      2,
+      1
+     ]
+    ],
+    "expected": true
+   },
+   "explanation": "The code does what the claim says. Sorting a copy first puts equal values side by side, at a cost of n log n time.",
+   "reveal_audio": "dbg-1-02-explanation"
+  },
+  {
+   "id": "letter-set-buggy",
+   "challenge": "letter-set",
+   "problem_id": "anagram-check",
+   "function": "is_anagram",
+   "claim": "I compare how many times each letter appears, so words with the same letters in different amounts aren't anagrams.",
+   "code": "content/debugging/letter-set/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     "aab",
+     "abb"
+    ],
+    "expected": false,
+    "actual": {
+     "kind": "returns",
+     "value": true
+    }
+   },
+   "explanation": "A set keeps which letters appear but not how many times, so a a b and a b b look the same.",
+   "reveal_audio": "dbg-1-03-explanation"
+  },
+  {
+   "id": "letter-set-fixed",
+   "challenge": "letter-set",
+   "problem_id": "anagram-check",
+   "function": "is_anagram",
+   "claim": "I compare how many times each letter appears, so words with the same letters in different amounts aren't anagrams.",
+   "code": "content/debugging/letter-set/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     "aab",
+     "abb"
+    ],
+    "expected": false
+   },
+   "explanation": "The code does what the claim says. Comparing letter counts keeps the repeats and gives the right answer.",
+   "reveal_audio": "dbg-1-03-explanation"
+  },
+  {
+   "id": "divide-by-zero-buggy",
+   "challenge": "divide-by-zero",
+   "problem_id": "product-of-others",
+   "function": "product_of_others",
+   "claim": "I never divide, so zeros in the input are handled like any other value.",
+   "code": "content/debugging/divide-by-zero/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      0,
+      3
+     ]
+    ],
+    "expected": [
+     0,
+     3,
+     0
+    ],
+    "actual": {
+     "kind": "raises",
+     "detail": "ZeroDivisionError"
+    }
+   },
+   "explanation": "It divides the total by each value, so a zero causes a division by zero, and the total itself is zero anyway.",
+   "reveal_audio": "dbg-1-04-explanation"
+  },
+  {
+   "id": "divide-by-zero-fixed",
+   "challenge": "divide-by-zero",
+   "problem_id": "product-of-others",
+   "function": "product_of_others",
+   "claim": "I never divide, so zeros in the input are handled like any other value.",
+   "code": "content/debugging/divide-by-zero/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      0,
+      3
+     ]
+    ],
+    "expected": [
+     0,
+     3,
+     0
+    ]
+   },
+   "explanation": "The code does what the claim says. Multiplying a running product from the left by one from the right never divides.",
+   "reveal_audio": "dbg-1-04-explanation"
+  },
+  {
+   "id": "zero-best-buggy",
+   "challenge": "zero-best",
+   "problem_id": null,
+   "function": "max_subarray",
+   "claim": "The best sum starts at the first value, so a list of only negative numbers still returns its largest value.",
+   "code": "content/debugging/zero-best/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      -3,
+      -1,
+      -2
+     ]
+    ],
+    "expected": -1,
+    "actual": {
+     "kind": "returns",
+     "value": 0
+    }
+   },
+   "explanation": "The best sum starts at zero, which is the sum of an empty run. When every value is negative it returns zero instead of minus one.",
+   "reveal_audio": "dbg-1-05-explanation"
+  },
+  {
+   "id": "zero-best-fixed",
+   "challenge": "zero-best",
+   "problem_id": null,
+   "function": "max_subarray",
+   "claim": "The best sum starts at the first value, so a list of only negative numbers still returns its largest value.",
+   "code": "content/debugging/zero-best/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      -3,
+      -1,
+      -2
+     ]
+    ],
+    "expected": -1
+   },
+   "explanation": "The code does what the claim says. Starting the best at the first value fixes it.",
+   "reveal_audio": "dbg-1-05-explanation"
+  },
+  {
+   "id": "range-off-by-one-buggy",
+   "challenge": "range-off-by-one",
+   "problem_id": null,
+   "function": "range_sum",
+   "claim": "My range sum includes both ends, index i and index j.",
+   "code": "content/debugging/range-off-by-one/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     2,
+     4
+    ],
+    "expected": 12,
+    "actual": {
+     "kind": "returns",
+     "value": 7
+    }
+   },
+   "explanation": "With the leading zero, prefix of k is the sum of the first k values, so prefix of j stops before index j.",
+   "reveal_audio": "dbg-1-06-explanation"
+  },
+  {
+   "id": "range-off-by-one-fixed",
+   "challenge": "range-off-by-one",
+   "problem_id": null,
+   "function": "range_sum",
+   "claim": "My range sum includes both ends, index i and index j.",
+   "code": "content/debugging/range-off-by-one/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     2,
+     4
+    ],
+    "expected": 12
+   },
+   "explanation": "The code does what the claim says. The inclusive sum is prefix of j plus one, minus prefix of i.",
+   "reveal_audio": "dbg-1-06-explanation"
+  },
+  {
+   "id": "stale-left-buggy",
+   "challenge": "stale-left",
+   "problem_id": "longest-unique-window",
+   "function": "longest_unique_window",
+   "claim": "The left edge of my window only ever moves forward.",
+   "code": "content/debugging/stale-left/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     "abba"
+    ],
+    "expected": 2,
+    "actual": {
+     "kind": "returns",
+     "value": 3
+    }
+   },
+   "explanation": "At the last a, its previous position is behind the window, so the left edge jumps backwards and lets the repeated b back in.",
+   "reveal_audio": "dbg-1-07-explanation"
+  },
+  {
+   "id": "stale-left-fixed",
+   "challenge": "stale-left",
+   "problem_id": "longest-unique-window",
+   "function": "longest_unique_window",
+   "claim": "The left edge of my window only ever moves forward.",
+   "code": "content/debugging/stale-left/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     "abba"
+    ],
+    "expected": 2
+   },
+   "explanation": "The code does what the claim says. The left edge must only move forward, so take the larger of the two.",
+   "reveal_audio": "dbg-1-07-explanation"
+  },
+  {
+   "id": "mirror-index-buggy",
+   "challenge": "mirror-index",
+   "problem_id": null,
+   "function": "is_palindrome",
+   "claim": "I compare each position with its mirror from the end, so the first character is checked against the last.",
+   "code": "content/debugging/mirror-index/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     "ab"
+    ],
+    "expected": false,
+    "actual": {
+     "kind": "returns",
+     "value": true
+    }
+   },
+   "explanation": "The mirror of position i is minus i minus one. At i equals zero the code reads index minus zero, which is the first character again, so it compares the first letter with itself.",
+   "reveal_audio": "dbg-1-08-explanation"
+  },
+  {
+   "id": "mirror-index-fixed",
+   "challenge": "mirror-index",
+   "problem_id": null,
+   "function": "is_palindrome",
+   "claim": "I compare each position with its mirror from the end, so the first character is checked against the last.",
+   "code": "content/debugging/mirror-index/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     "ab"
+    ],
+    "expected": false
+   },
+   "explanation": "The code does what the claim says. Compare position i with minus i minus one, so position zero is checked against the last character.",
+   "reveal_audio": "dbg-1-08-explanation"
+  },
+  {
+   "id": "merge-end-buggy",
+   "challenge": "merge-end",
+   "problem_id": "merge-intervals",
+   "function": "merge_intervals",
+   "claim": "When intervals overlap, the merged block keeps the larger of the two ends.",
+   "code": "content/debugging/merge-end/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      [
+       1,
+       5
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      1,
+      5
+     ]
+    ],
+    "actual": {
+     "kind": "returns",
+     "value": [
+      [
+       1,
+       3
+      ]
+     ]
+    }
+   },
+   "explanation": "On overlap, the code replaces the block's end with the new interval's end, even when that end is smaller. One to five and two to three become one to three.",
+   "reveal_audio": "dbg-1-09-explanation"
+  },
+  {
+   "id": "merge-end-fixed",
+   "challenge": "merge-end",
+   "problem_id": "merge-intervals",
+   "function": "merge_intervals",
+   "claim": "When intervals overlap, the merged block keeps the larger of the two ends.",
+   "code": "content/debugging/merge-end/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      [
+       1,
+       5
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      1,
+      5
+     ]
+    ]
+   },
+   "explanation": "The code does what the claim says. The block keeps the larger end.",
+   "reveal_audio": "dbg-1-09-explanation"
+  },
+  {
+   "id": "wrong-pointer-buggy",
+   "challenge": "wrong-pointer",
+   "problem_id": "sorted-pair-sum",
+   "function": "sorted_pair_sum",
+   "claim": "If the sum is too small I move the left pointer right, and if it's too large I move the right pointer left.",
+   "code": "content/debugging/wrong-pointer/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     7
+    ],
+    "expected": [
+     2,
+     3
+    ],
+    "actual": {
+     "kind": "returns",
+     "value": []
+    }
+   },
+   "explanation": "When the sum is too small, the code moves the right pointer down, which only makes the sum smaller.",
+   "reveal_audio": "dbg-1-10-explanation"
+  },
+  {
+   "id": "wrong-pointer-fixed",
+   "challenge": "wrong-pointer",
+   "problem_id": "sorted-pair-sum",
+   "function": "sorted_pair_sum",
+   "claim": "If the sum is too small I move the left pointer right, and if it's too large I move the right pointer left.",
+   "code": "content/debugging/wrong-pointer/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     7
+    ],
+    "expected": [
+     2,
+     3
+    ]
+   },
+   "explanation": "The code does what the claim says. The left pointer should move up instead, and the right pointer should move down when the sum is too large.",
+   "reveal_audio": "dbg-1-10-explanation"
+  },
+  {
+   "id": "closed-range-loop-buggy",
+   "challenge": "closed-range-loop",
+   "problem_id": "sorted-search",
+   "function": "sorted_search",
+   "claim": "My range is closed, so the loop keeps going while low is less than or equal to high.",
+   "code": "content/debugging/closed-range-loop/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      5
+     ],
+     5
+    ],
+    "expected": 0,
+    "actual": {
+     "kind": "returns",
+     "value": -1
+    }
+   },
+   "explanation": "With a closed range, low equal to high still leaves one candidate, but the loop stops when low is no longer less than high.",
+   "reveal_audio": "dbg-2-01-explanation"
+  },
+  {
+   "id": "closed-range-loop-fixed",
+   "challenge": "closed-range-loop",
+   "problem_id": "sorted-search",
+   "function": "sorted_search",
+   "claim": "My range is closed, so the loop keeps going while low is less than or equal to high.",
+   "code": "content/debugging/closed-range-loop/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      5
+     ],
+     5
+    ],
+    "expected": 0
+   },
+   "explanation": "The code does what the claim says. The condition must be low less than or equal to high.",
+   "reveal_audio": "dbg-2-01-explanation"
+  },
+  {
+   "id": "first-match-buggy",
+   "challenge": "first-match",
+   "problem_id": "sorted-first-match",
+   "function": "first_match",
+   "claim": "When I find a match I remember it and keep searching to the left, so I return the first copy.",
+   "code": "content/debugging/first-match/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      2,
+      2,
+      2,
+      3
+     ],
+     2
+    ],
+    "expected": 1,
+    "actual": {
+     "kind": "returns",
+     "value": 2
+    }
+   },
+   "explanation": "It returns the first match it lands on, which may be in the middle of a run of copies.",
+   "reveal_audio": "dbg-2-02-explanation"
+  },
+  {
+   "id": "first-match-fixed",
+   "challenge": "first-match",
+   "problem_id": "sorted-first-match",
+   "function": "first_match",
+   "claim": "When I find a match I remember it and keep searching to the left, so I return the first copy.",
+   "code": "content/debugging/first-match/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      2,
+      2,
+      2,
+      3
+     ],
+     2
+    ],
+    "expected": 1
+   },
+   "explanation": "The code does what the claim says. Remember the match, then keep searching the left half, so the last one remembered is the first copy.",
+   "reveal_audio": "dbg-2-02-explanation"
+  },
+  {
+   "id": "strict-half-buggy",
+   "challenge": "strict-half",
+   "problem_id": "rotated-search",
+   "function": "rotated_search",
+   "claim": "A left half with a single element counts as sorted.",
+   "code": "content/debugging/strict-half/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      3,
+      1
+     ],
+     1
+    ],
+    "expected": 1,
+    "actual": {
+     "kind": "returns",
+     "value": -1
+    }
+   },
+   "explanation": "A one-element left half is sorted, but the strict comparison says it isn't, so the code reasons about a right half that isn't sorted and discards the target.",
+   "reveal_audio": "dbg-2-03-explanation"
+  },
+  {
+   "id": "strict-half-fixed",
+   "challenge": "strict-half",
+   "problem_id": "rotated-search",
+   "function": "rotated_search",
+   "claim": "A left half with a single element counts as sorted.",
+   "code": "content/debugging/strict-half/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      3,
+      1
+     ],
+     1
+    ],
+    "expected": 1
+   },
+   "explanation": "The code does what the claim says. Use less than or equal.",
+   "reveal_audio": "dbg-2-03-explanation"
+  },
+  {
+   "id": "leftover-openers-buggy",
+   "challenge": "leftover-openers",
+   "problem_id": "balanced-delimiters",
+   "function": "is_balanced",
+   "claim": "At the end I only return true if the stack is empty.",
+   "code": "content/debugging/leftover-openers/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     "(("
+    ],
+    "expected": false,
+    "actual": {
+     "kind": "returns",
+     "value": true
+    }
+   },
+   "explanation": "Every closer is checked, but the function returns true without looking at what's left. Two open brackets leave the stack non-empty.",
+   "reveal_audio": "dbg-2-04-explanation"
+  },
+  {
+   "id": "leftover-openers-fixed",
+   "challenge": "leftover-openers",
+   "problem_id": "balanced-delimiters",
+   "function": "is_balanced",
+   "claim": "At the end I only return true if the stack is empty.",
+   "code": "content/debugging/leftover-openers/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     "(("
+    ],
+    "expected": false
+   },
+   "explanation": "The code does what the claim says. Return true only when the stack is empty.",
+   "reveal_audio": "dbg-2-04-explanation"
+  },
+  {
+   "id": "single-minimum-buggy",
+   "challenge": "single-minimum",
+   "problem_id": "min-stack",
+   "function": "min_stack_ops",
+   "claim": "Every entry stores the minimum at or below it, so after a pop the minimum is still right.",
+   "code": "content/debugging/single-minimum/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      [
+       "push",
+       2
+      ],
+      [
+       "push",
+       1
+      ],
+      [
+       "pop"
+      ],
+      [
+       "min"
+      ]
+     ]
+    ],
+    "expected": [
+     null,
+     null,
+     null,
+     2
+    ],
+    "actual": {
+     "kind": "returns",
+     "value": [
+      null,
+      null,
+      null,
+      1
+     ]
+    }
+   },
+   "explanation": "One variable holds the minimum, and a pop never restores the previous one.",
+   "reveal_audio": "dbg-2-05-explanation"
+  },
+  {
+   "id": "single-minimum-fixed",
+   "challenge": "single-minimum",
+   "problem_id": "min-stack",
+   "function": "min_stack_ops",
+   "claim": "Every entry stores the minimum at or below it, so after a pop the minimum is still right.",
+   "code": "content/debugging/single-minimum/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      [
+       "push",
+       2
+      ],
+      [
+       "push",
+       1
+      ],
+      [
+       "pop"
+      ],
+      [
+       "min"
+      ]
+     ]
+    ],
+    "expected": [
+     null,
+     null,
+     null,
+     2
+    ]
+   },
+   "explanation": "The code does what the claim says. Storing, with every entry, the minimum at or below it means the new top always knows the right answer.",
+   "reveal_audio": "dbg-2-05-explanation"
+  },
+  {
+   "id": "inclusive-window-buggy",
+   "challenge": "inclusive-window",
+   "problem_id": "recent-requests",
+   "function": "recent_counts",
+   "claim": "A request exactly one window ago still counts as recent.",
+   "code": "content/debugging/inclusive-window/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      100,
+      3001
+     ],
+     3000
+    ],
+    "expected": [
+     1,
+     2,
+     3
+    ],
+    "actual": {
+     "kind": "returns",
+     "value": [
+      1,
+      2,
+      2
+     ]
+    }
+   },
+   "explanation": "The range includes t minus the window, but the loop also removes a request at exactly that time.",
+   "reveal_audio": "dbg-2-06-explanation"
+  },
+  {
+   "id": "inclusive-window-fixed",
+   "challenge": "inclusive-window",
+   "problem_id": "recent-requests",
+   "function": "recent_counts",
+   "claim": "A request exactly one window ago still counts as recent.",
+   "code": "content/debugging/inclusive-window/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      100,
+      3001
+     ],
+     3000
+    ],
+    "expected": [
+     1,
+     2,
+     3
+    ]
+   },
+   "explanation": "The code does what the claim says. The pop condition should be strictly less than t minus the window.",
+   "reveal_audio": "dbg-2-06-explanation"
+  },
+  {
+   "id": "lost-rest-buggy",
+   "challenge": "lost-rest",
+   "problem_id": "reverse-list",
+   "function": "reverse_list",
+   "claim": "I save the next node before I relink the current one.",
+   "code": "content/debugging/lost-rest/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "expected": [
+     3,
+     2,
+     1
+    ],
+    "actual": {
+     "kind": "returns",
+     "value": [
+      1
+     ]
+    }
+   },
+   "explanation": "Current's next is pointed back at prev, and then the code moves to current's next, which is now prev, not the rest of the list.",
+   "reveal_audio": "dbg-2-07-explanation"
+  },
+  {
+   "id": "lost-rest-fixed",
+   "challenge": "lost-rest",
+   "problem_id": "reverse-list",
+   "function": "reverse_list",
+   "claim": "I save the next node before I relink the current one.",
+   "code": "content/debugging/lost-rest/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "expected": [
+     3,
+     2,
+     1
+    ]
+   },
+   "explanation": "The code does what the claim says. Save next before relinking, then move to the saved node.",
+   "reveal_audio": "dbg-2-07-explanation"
+  },
+  {
+   "id": "leftover-tail-buggy",
+   "challenge": "leftover-tail",
+   "problem_id": "merge-sorted-lists",
+   "function": "merge_sorted",
+   "claim": "After the loop I append whatever is left in either list.",
+   "code": "content/debugging/leftover-tail/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      5
+     ],
+     [
+      2
+     ]
+    ],
+    "expected": [
+     1,
+     2,
+     5
+    ],
+    "actual": {
+     "kind": "returns",
+     "value": [
+      1,
+      2
+     ]
+    }
+   },
+   "explanation": "The loop stops as soon as either list is used up, and whatever remains in the other list is never added.",
+   "reveal_audio": "dbg-2-08-explanation"
+  },
+  {
+   "id": "leftover-tail-fixed",
+   "challenge": "leftover-tail",
+   "problem_id": "merge-sorted-lists",
+   "function": "merge_sorted",
+   "claim": "After the loop I append whatever is left in either list.",
+   "code": "content/debugging/leftover-tail/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      5
+     ],
+     [
+      2
+     ]
+    ],
+    "expected": [
+     1,
+     2,
+     5
+    ]
+   },
+   "explanation": "The code does what the claim says. After the loop, append the leftovers of both lists.",
+   "reveal_audio": "dbg-2-08-explanation"
+  },
+  {
+   "id": "value-cycle-buggy",
+   "challenge": "value-cycle",
+   "problem_id": "cycle-check",
+   "function": "has_cycle",
+   "claim": "I remember the nodes themselves, not their values, so equal values don't look like a cycle.",
+   "code": "content/debugging/value-cycle/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      1
+     ],
+     -1
+    ],
+    "expected": false,
+    "actual": {
+     "kind": "returns",
+     "value": true
+    }
+   },
+   "explanation": "It remembers node values, so two separate nodes holding one look like a revisit.",
+   "reveal_audio": "dbg-2-09-explanation"
+  },
+  {
+   "id": "value-cycle-fixed",
+   "challenge": "value-cycle",
+   "problem_id": "cycle-check",
+   "function": "has_cycle",
+   "claim": "I remember the nodes themselves, not their values, so equal values don't look like a cycle.",
+   "code": "content/debugging/value-cycle/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      1
+     ],
+     -1
+    ],
+    "expected": false
+   },
+   "explanation": "The code does what the claim says. A cycle means reaching the same node again, so it must remember the nodes themselves, not their values.",
+   "reveal_audio": "dbg-2-09-explanation"
+  },
+  {
+   "id": "index-by-value-buggy",
+   "challenge": "index-by-value",
+   "problem_id": null,
+   "function": "next_greater",
+   "claim": "The stack holds positions, so every answer is written to its own position.",
+   "code": "content/debugging/index-by-value/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      2,
+      2,
+      3
+     ]
+    ],
+    "expected": [
+     3,
+     3,
+     -1
+    ],
+    "actual": {
+     "kind": "returns",
+     "value": [
+      3,
+      -1,
+      -1
+     ]
+    }
+   },
+   "explanation": "The stack holds values, and each answer is written at the first index of that value, so both twos write to position zero.",
+   "reveal_audio": "dbg-2-10-explanation"
+  },
+  {
+   "id": "index-by-value-fixed",
+   "challenge": "index-by-value",
+   "problem_id": null,
+   "function": "next_greater",
+   "claim": "The stack holds positions, so every answer is written to its own position.",
+   "code": "content/debugging/index-by-value/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      2,
+      2,
+      3
+     ]
+    ],
+    "expected": [
+     3,
+     3,
+     -1
+    ]
+   },
+   "explanation": "The code does what the claim says. Keep indices on the stack, and write each answer to its own index.",
+   "reveal_audio": "dbg-2-10-explanation"
+  },
+  {
+   "id": "depth-base-buggy",
+   "challenge": "depth-base",
+   "problem_id": "tree-depth",
+   "function": "tree_depth",
+   "claim": "A single leaf has depth one.",
+   "code": "content/debugging/depth-base/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      null,
+      null
+     ]
+    ],
+    "expected": 1,
+    "actual": {
+     "kind": "returns",
+     "value": 0
+    }
+   },
+   "explanation": "The leaf case returns zero, so the function counts the edges on the path, not the nodes. A leaf is one node deep.",
+   "reveal_audio": "dbg-3-01-explanation"
+  },
+  {
+   "id": "depth-base-fixed",
+   "challenge": "depth-base",
+   "problem_id": "tree-depth",
+   "function": "tree_depth",
+   "claim": "A single leaf has depth one.",
+   "code": "content/debugging/depth-base/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      null,
+      null
+     ]
+    ],
+    "expected": 1
+   },
+   "explanation": "The code does what the claim says. Return one for a leaf, or drop that case and let an empty subtree return zero.",
+   "reveal_audio": "dbg-3-01-explanation"
+  },
+  {
+   "id": "parent-only-buggy",
+   "challenge": "parent-only",
+   "problem_id": "valid-search-tree",
+   "function": "is_search_tree",
+   "claim": "Each node is checked against bounds from all of its ancestors, not just its parent.",
+   "code": "content/debugging/parent-only/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      5,
+      [
+       3,
+       null,
+       [
+        6,
+        null,
+        null
+       ]
+      ],
+      null
+     ]
+    ],
+    "expected": false,
+    "actual": {
+     "kind": "returns",
+     "value": true
+    }
+   },
+   "explanation": "Five with a left child three, and six as three's right child, passes every parent check, but six is in five's left subtree.",
+   "reveal_audio": "dbg-3-02-explanation"
+  },
+  {
+   "id": "parent-only-fixed",
+   "challenge": "parent-only",
+   "problem_id": "valid-search-tree",
+   "function": "is_search_tree",
+   "claim": "Each node is checked against bounds from all of its ancestors, not just its parent.",
+   "code": "content/debugging/parent-only/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      5,
+      [
+       3,
+       null,
+       [
+        6,
+        null,
+        null
+       ]
+      ],
+      null
+     ]
+    ],
+    "expected": false
+   },
+   "explanation": "The code does what the claim says. Pass each node the bounds set by all its ancestors.",
+   "reveal_audio": "dbg-3-02-explanation"
+  },
+  {
+   "id": "popped-from-end-buggy",
+   "challenge": "popped-from-end",
+   "problem_id": "level-order",
+   "function": "level_order",
+   "claim": "I take nodes from the front of the queue, in the order they were added.",
+   "code": "content/debugging/popped-from-end/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      [
+       2,
+       null,
+       null
+      ],
+      [
+       3,
+       null,
+       null
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "actual": {
+     "kind": "returns",
+     "value": [
+      [
+       1
+      ],
+      [
+       3,
+       2
+      ]
+     ]
+    }
+   },
+   "explanation": "Nodes are taken from the back of the list, so the last node added comes out first and a level of two comes out reversed.",
+   "reveal_audio": "dbg-3-03-explanation"
+  },
+  {
+   "id": "popped-from-end-fixed",
+   "challenge": "popped-from-end",
+   "problem_id": "level-order",
+   "function": "level_order",
+   "claim": "I take nodes from the front of the queue, in the order they were added.",
+   "code": "content/debugging/popped-from-end/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      [
+       2,
+       null,
+       null
+      ],
+      [
+       3,
+       null,
+       null
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   },
+   "explanation": "The code does what the claim says. A queue removes from the front: take nodes in the order they were added.",
+   "reveal_audio": "dbg-3-03-explanation"
+  },
+  {
+   "id": "diagonal-links-buggy",
+   "challenge": "diagonal-links",
+   "problem_id": "island-count",
+   "function": "island_count",
+   "claim": "Cells only connect up, down, left and right, never diagonally.",
+   "code": "content/debugging/diagonal-links/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    "expected": 2,
+    "actual": {
+     "kind": "returns",
+     "value": 1
+    }
+   },
+   "explanation": "The step list includes the four diagonals, so two cells touching only at a corner join one island.",
+   "reveal_audio": "dbg-3-04-explanation"
+  },
+  {
+   "id": "diagonal-links-fixed",
+   "challenge": "diagonal-links",
+   "problem_id": "island-count",
+   "function": "island_count",
+   "claim": "Cells only connect up, down, left and right, never diagonally.",
+   "code": "content/debugging/diagonal-links/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    "expected": 2
+   },
+   "explanation": "The code does what the claim says. Keep only the four straight steps.",
+   "reveal_audio": "dbg-3-04-explanation"
+  },
+  {
+   "id": "reversed-edges-buggy",
+   "challenge": "reversed-edges",
+   "problem_id": "course-order",
+   "function": "course_order",
+   "claim": "Each edge goes from the prerequisite to the course that needs it.",
+   "code": "content/debugging/reversed-edges/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     2,
+     [
+      [
+       1,
+       0
+      ]
+     ]
+    ],
+    "expected": [
+     0,
+     1
+    ],
+    "actual": {
+     "kind": "returns",
+     "value": [
+      1,
+      0
+     ]
+    }
+   },
+   "explanation": "The edge is drawn from a to b, as the pair is written, so the course that needs a prerequisite is taken first.",
+   "reveal_audio": "dbg-3-05-explanation"
+  },
+  {
+   "id": "reversed-edges-fixed",
+   "challenge": "reversed-edges",
+   "problem_id": "course-order",
+   "function": "course_order",
+   "claim": "Each edge goes from the prerequisite to the course that needs it.",
+   "code": "content/debugging/reversed-edges/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     2,
+     [
+      [
+       1,
+       0
+      ]
+     ]
+    ],
+    "expected": [
+     0,
+     1
+    ]
+   },
+   "explanation": "The code does what the claim says. The edge must go from the prerequisite b to the course a.",
+   "reveal_audio": "dbg-3-05-explanation"
+  },
+  {
+   "id": "greedy-coins-buggy",
+   "challenge": "greedy-coins",
+   "problem_id": "fewest-coins",
+   "function": "fewest_coins",
+   "claim": "For every amount I try each coin as the last one, so I don't rely on taking the largest coin first.",
+   "code": "content/debugging/greedy-coins/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      3,
+      4
+     ],
+     6
+    ],
+    "expected": 2,
+    "actual": {
+     "kind": "returns",
+     "value": 3
+    }
+   },
+   "explanation": "Greedy takes four, one and one, which is three coins, while three plus three uses two.",
+   "reveal_audio": "dbg-3-06-explanation"
+  },
+  {
+   "id": "greedy-coins-fixed",
+   "challenge": "greedy-coins",
+   "problem_id": "fewest-coins",
+   "function": "fewest_coins",
+   "claim": "For every amount I try each coin as the last one, so I don't rely on taking the largest coin first.",
+   "code": "content/debugging/greedy-coins/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      3,
+      4
+     ],
+     6
+    ],
+    "expected": 2
+   },
+   "explanation": "The code does what the claim says. Build up the best answer for every smaller amount, trying each coin as the last one.",
+   "reveal_audio": "dbg-3-06-explanation"
+  },
+  {
+   "id": "zero-ways-buggy",
+   "challenge": "zero-ways",
+   "problem_id": "stair-ways",
+   "function": "stair_ways",
+   "claim": "There's exactly one way to climb zero steps, so the table starts with one.",
+   "code": "content/debugging/zero-ways/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     2
+    ],
+    "expected": 2,
+    "actual": {
+     "kind": "returns",
+     "value": 1
+    }
+   },
+   "explanation": "There is exactly one way to climb zero steps, by making no moves, but the table starts it at zero. So the two-step jump from the ground is never counted.",
+   "reveal_audio": "dbg-3-07-explanation"
+  },
+  {
+   "id": "zero-ways-fixed",
+   "challenge": "zero-ways",
+   "problem_id": "stair-ways",
+   "function": "stair_ways",
+   "claim": "There's exactly one way to climb zero steps, so the table starts with one.",
+   "code": "content/debugging/zero-ways/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     2
+    ],
+    "expected": 2
+   },
+   "explanation": "The code does what the claim says. Set ways of zero to one.",
+   "reveal_audio": "dbg-3-07-explanation"
+  },
+  {
+   "id": "every-other-buggy",
+   "challenge": "every-other",
+   "problem_id": "non-adjacent-sum",
+   "function": "non_adjacent_sum",
+   "claim": "For each locker I keep the best total with it and without it.",
+   "code": "content/debugging/every-other/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      2,
+      1,
+      1,
+      9
+     ]
+    ],
+    "expected": 11,
+    "actual": {
+     "kind": "returns",
+     "value": 10
+    }
+   },
+   "explanation": "It only compares the even positions with the odd ones, but the best answer may skip two in a row. Two, one, one, nine is best as two plus nine.",
+   "reveal_audio": "dbg-3-08-explanation"
+  },
+  {
+   "id": "every-other-fixed",
+   "challenge": "every-other",
+   "problem_id": "non-adjacent-sum",
+   "function": "non_adjacent_sum",
+   "claim": "For each locker I keep the best total with it and without it.",
+   "code": "content/debugging/every-other/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      2,
+      1,
+      1,
+      9
+     ]
+    ],
+    "expected": 11
+   },
+   "explanation": "The code does what the claim says. For each locker, keep the best total with and without it.",
+   "reveal_audio": "dbg-3-08-explanation"
+  },
+  {
+   "id": "shared-path-buggy",
+   "challenge": "shared-path",
+   "problem_id": "all-subsets",
+   "function": "all_subsets",
+   "claim": "At each leaf I save a copy of the current path, not the path itself.",
+   "code": "content/debugging/shared-path/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      2
+     ]
+    ],
+    "expected": [
+     [],
+     [
+      2
+     ],
+     [
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "actual": {
+     "kind": "returns",
+     "value": [
+      [],
+      [],
+      [],
+      []
+     ]
+    }
+   },
+   "explanation": "Every saved answer is the same path list, which is empty again once the search finishes undoing its choices.",
+   "reveal_audio": "dbg-3-09-explanation"
+  },
+  {
+   "id": "shared-path-fixed",
+   "challenge": "shared-path",
+   "problem_id": "all-subsets",
+   "function": "all_subsets",
+   "claim": "At each leaf I save a copy of the current path, not the path itself.",
+   "code": "content/debugging/shared-path/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      1,
+      2
+     ]
+    ],
+    "expected": [
+     [],
+     [
+      2
+     ],
+     [
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "explanation": "The code does what the claim says. Save a copy of the path at each leaf.",
+   "reveal_audio": "dbg-3-09-explanation"
+  },
+  {
+   "id": "read-not-use-buggy",
+   "challenge": "read-not-use",
+   "problem_id": "lru-cache",
+   "function": "lru_cache_ops",
+   "claim": "Every successful get moves the key to the most recent end.",
+   "code": "content/debugging/read-not-use/buggy.py",
+   "label": "inconsistent",
+   "evidence": {
+    "case": [
+     [
+      [
+       "init",
+       2
+      ],
+      [
+       "put",
+       1,
+       1
+      ],
+      [
+       "put",
+       2,
+       2
+      ],
+      [
+       "get",
+       1
+      ],
+      [
+       "put",
+       3,
+       3
+      ],
+      [
+       "get",
+       2
+      ],
+      [
+       "get",
+       1
+      ]
+     ]
+    ],
+    "expected": [
+     null,
+     null,
+     null,
+     1,
+     null,
+     -1,
+     1
+    ],
+    "actual": {
+     "kind": "returns",
+     "value": [
+      null,
+      null,
+      null,
+      1,
+      null,
+      2,
+      -1
+     ]
+    }
+   },
+   "explanation": "Get returns the value but leaves the key's position unchanged, so a key that was just read can still be the oldest.",
+   "reveal_audio": "dbg-3-10-explanation"
+  },
+  {
+   "id": "read-not-use-fixed",
+   "challenge": "read-not-use",
+   "problem_id": "lru-cache",
+   "function": "lru_cache_ops",
+   "claim": "Every successful get moves the key to the most recent end.",
+   "code": "content/debugging/read-not-use/fixed.py",
+   "label": "consistent",
+   "evidence": {
+    "case": [
+     [
+      [
+       "init",
+       2
+      ],
+      [
+       "put",
+       1,
+       1
+      ],
+      [
+       "put",
+       2,
+       2
+      ],
+      [
+       "get",
+       1
+      ],
+      [
+       "put",
+       3,
+       3
+      ],
+      [
+       "get",
+       2
+      ],
+      [
+       "get",
+       1
+      ]
+     ]
+    ],
+    "expected": [
+     null,
+     null,
+     null,
+     1,
+     null,
+     -1,
+     1
+    ]
+   },
+   "explanation": "The code does what the claim says. Move the key to the most recent end on every successful get.",
+   "reveal_audio": "dbg-3-10-explanation"
+  }
+ ]
+}

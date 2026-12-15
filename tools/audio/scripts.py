@@ -25,11 +25,17 @@ CATEGORIES = {
     # Phase 2 expansion (content/audio/expansion/inventory.json)
     "full-interview", "weak-variant", "recovery-interview", "comparison", "interviewer-bank", "course", "algohear",
     "exercise", "debugging", "coaching", "voice-sample",
+    # advanced modules (owner directive 2026-12-15, section 10)
+    "pressure", "solution-studio", "branching", "communication-gym", "speech-code", "behavioral", "interruptions",
+    "system-design",
 }
 # Expansion scripts must say what they teach and which app module plays them.
 EXPANSION_CATEGORIES = {
     "full-interview", "weak-variant", "recovery-interview", "comparison", "interviewer-bank", "course", "algohear",
     "exercise", "debugging", "coaching", "voice-sample",
+    # advanced modules (owner directive 2026-12-15, section 10)
+    "pressure", "solution-studio", "branching", "communication-gym", "speech-code", "behavioral", "interruptions",
+    "system-design",
 }
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 # Notation a TTS voice reads badly: O(n), -1, ==, snake_case, x * y, a % b.

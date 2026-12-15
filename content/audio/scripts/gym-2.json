@@ -1,0 +1,107 @@
+{
+ "schema_version": 1,
+ "group_id": "gym-2",
+ "title": "Communication gym prompts, set 2",
+ "priority": "P2",
+ "sequence": 972,
+ "category": "communication-gym",
+ "problem_id": null,
+ "objective": "Voiced prompts for timed explanation drills.",
+ "integration": "Advanced module D, Communication Gym; text in content/gym/exercises.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "disclosure": "Coaching prompts voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "gym-recover-wrong-cost",
+   "speaker": "coach",
+   "text": "You just said your solution is linear, but it sorts. Correct yourself.",
+   "note": "recover: merge-intervals"
+  },
+  {
+   "id": "gym-recover-failed-test",
+   "speaker": "coach",
+   "text": "Your test just failed. Talk me through what you do next.",
+   "note": "recover: reverse-list"
+  },
+  {
+   "id": "gym-recover-blank",
+   "speaker": "coach",
+   "text": "You've lost your train of thought. How do you get back on track?",
+   "note": "recover: course-order"
+  },
+  {
+   "id": "gym-improve-vague-pair",
+   "speaker": "coach",
+   "text": "Here's a vague explanation. Rewrite it so it's precise.",
+   "note": "improve: pair-sum"
+  },
+  {
+   "id": "gym-improve-rambling-bfs",
+   "speaker": "coach",
+   "text": "This explanation rambles. Cut it to the essentials.",
+   "note": "improve: shortest-grid-route"
+  },
+  {
+   "id": "gym-improve-no-reason",
+   "speaker": "coach",
+   "text": "This explanation gives no reasons. Add them.",
+   "note": "improve: valid-search-tree"
+  },
+  {
+   "id": "gym-correctness-two-pointers",
+   "speaker": "coach",
+   "text": "Convince me your two pointer search can't skip the answer.",
+   "note": "correctness: sorted-pair-sum"
+  },
+  {
+   "id": "gym-correctness-kahn",
+   "speaker": "coach",
+   "text": "Why does your course order algorithm detect a cycle?",
+   "note": "correctness: course-order"
+  },
+  {
+   "id": "gym-correctness-dp",
+   "speaker": "coach",
+   "text": "Why is your locker recurrence correct?",
+   "note": "correctness: non-adjacent-sum"
+  },
+  {
+   "id": "gym-uncertainty-complexity",
+   "speaker": "coach",
+   "text": "You're not sure of the space cost. Say so, and reason it out.",
+   "note": "uncertainty: fewest-coins"
+  },
+  {
+   "id": "gym-uncertainty-edge",
+   "speaker": "coach",
+   "text": "You're unsure whether duplicates break your solution. What do you say?",
+   "note": "uncertainty: rotated-search"
+  },
+  {
+   "id": "gym-uncertainty-api",
+   "speaker": "coach",
+   "text": "You can't remember whether the library heap is a min heap or a max heap. Handle it.",
+   "note": "uncertainty: top-k-frequent"
+  },
+  {
+   "id": "gym-summary-merge",
+   "speaker": "coach",
+   "text": "Summarize your whole solution in three sentences.",
+   "note": "summarize: merge-intervals"
+  },
+  {
+   "id": "gym-summary-stairs",
+   "speaker": "coach",
+   "text": "Summarize the stair ways solution for a teammate.",
+   "note": "summarize: stair-ways"
+  },
+  {
+   "id": "gym-summary-inorder",
+   "speaker": "coach",
+   "text": "Summarize your iterative inorder traversal in three sentences.",
+   "note": "summarize: tree-inorder"
+  }
+ ]
+}

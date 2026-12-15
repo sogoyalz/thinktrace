@@ -1,0 +1,230 @@
+{
+ "schema_version": 1,
+ "module": "F: Behavioural communication",
+ "about": "Behavioural questions with a structure to follow and what to include or avoid. There are deliberately no example answers: an invented story would teach learners to invent stories. Learners answer from their own experience, including school, projects, clubs or work; the app's feedback is about structure and clarity only, never about whether an experience is impressive enough.",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "structure": [
+  "situation: one or two sentences of context",
+  "task: what you were responsible for",
+  "action: what you did, in the first person, with the reasons",
+  "result: what happened, measured if you can",
+  "reflection: what you learned or would change"
+ ],
+ "prompts": [
+  {
+   "id": "behave-difficult-bug",
+   "prompt": "Tell me about a time you tracked down a difficult bug.",
+   "assesses": "debugging process and persistence",
+   "include": [
+    "how you narrowed it down",
+    "what evidence you used",
+    "how you confirmed the fix"
+   ],
+   "avoid": [
+    "describing the bug but not your process",
+    "claiming you found it instantly"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-difficult-bug"
+  },
+  {
+   "id": "behave-disagreement",
+   "prompt": "Tell me about a time you disagreed with a teammate about a technical decision.",
+   "assesses": "respectful disagreement, using evidence",
+   "include": [
+    "what each side argued",
+    "how you used evidence",
+    "how it was resolved, even if you didn't win"
+   ],
+   "avoid": [
+    "blaming the other person",
+    "a story where you were simply right"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-disagreement"
+  },
+  {
+   "id": "behave-learned-fast",
+   "prompt": "Tell me about a time you had to learn something new quickly.",
+   "assesses": "learning strategy",
+   "include": [
+    "how you decided what to learn first",
+    "how you checked you understood it",
+    "what you produced"
+   ],
+   "avoid": [
+    "listing resources without saying how you used them"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-learned-fast"
+  },
+  {
+   "id": "behave-mistake",
+   "prompt": "Tell me about a mistake you made, and what you did about it.",
+   "assesses": "ownership and recovery",
+   "include": [
+    "owning the mistake plainly",
+    "what you did to limit the damage",
+    "what you changed afterwards"
+   ],
+   "avoid": [
+    "a disguised strength such as working too hard",
+    "blaming circumstances"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-mistake"
+  },
+  {
+   "id": "behave-deadline",
+   "prompt": "Tell me about a time you had more work than time.",
+   "assesses": "prioritisation",
+   "include": [
+    "how you decided what mattered most",
+    "what you said to the people affected",
+    "what you dropped or delayed"
+   ],
+   "avoid": [
+    "saying you simply worked harder"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-deadline"
+  },
+  {
+   "id": "behave-feedback",
+   "prompt": "Tell me about feedback you received that changed how you work.",
+   "assesses": "openness to feedback",
+   "include": [
+    "the specific feedback",
+    "your first reaction, honestly",
+    "the concrete change you made"
+   ],
+   "avoid": [
+    "vague feedback such as 'be better'",
+    "no visible change"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-feedback"
+  },
+  {
+   "id": "behave-helped-someone",
+   "prompt": "Tell me about a time you helped someone else get unstuck.",
+   "assesses": "collaboration and teaching",
+   "include": [
+    "how you found out what they already understood",
+    "how you helped without taking over",
+    "what they did next"
+   ],
+   "avoid": [
+    "solving it for them and calling that help"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-helped-someone"
+  },
+  {
+   "id": "behave-ambiguous-task",
+   "prompt": "Tell me about a time the requirements weren't clear.",
+   "assesses": "handling ambiguity",
+   "include": [
+    "the questions you asked",
+    "the assumption you made and how you stated it",
+    "how you checked it later"
+   ],
+   "avoid": [
+    "guessing silently"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-ambiguous-task"
+  },
+  {
+   "id": "behave-proud-project",
+   "prompt": "Tell me about a project you're proud of.",
+   "assesses": "depth of contribution",
+   "include": [
+    "your own part, separated from the team's",
+    "one hard decision and why you made it",
+    "the outcome"
+   ],
+   "avoid": [
+    "describing the whole team's work as yours",
+    "a feature list with no decisions"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-proud-project"
+  },
+  {
+   "id": "behave-failure",
+   "prompt": "Tell me about something that didn't work out.",
+   "assesses": "resilience and reflection",
+   "include": [
+    "why it didn't work, honestly",
+    "what you tried",
+    "what you'd do differently"
+   ],
+   "avoid": [
+    "a story with no real failure"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-failure"
+  }
+ ]
+}

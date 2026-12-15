@@ -1,0 +1,95 @@
+{
+ "schema_version": 1,
+ "group_id": "pressure-3",
+ "title": "Interview under pressure, set 3",
+ "priority": "P2",
+ "sequence": 943,
+ "category": "pressure",
+ "problem_id": null,
+ "objective": "Interviewer follow-ups that change a constraint mid-interview, so learners practise adapting a solution aloud.",
+ "integration": "Advanced module A, Interview Under Pressure: played after a learner finishes a problem; text in content/pressure/scenarios.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; AI-assisted draft for ThinkTrace; problem facts checked against the problem packs; needs owner review",
+ "disclosure": "Interviewer prompts voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "pressure-wide-levels",
+   "speaker": "interviewer-b",
+   "text": "The tree is extremely wide but shallow, and extra memory is tight.",
+   "note": "level-order: limited-memory"
+  },
+  {
+   "id": "pressure-two-distinct-window",
+   "speaker": "interviewer-b",
+   "text": "Now allow at most two distinct characters in the window, repeats included.",
+   "note": "longest-unique-window: different-output"
+  },
+  {
+   "id": "pressure-stream-window",
+   "speaker": "interviewer-b",
+   "text": "Characters arrive as a stream. Report the best length after each one.",
+   "note": "longest-unique-window: streaming"
+  },
+  {
+   "id": "pressure-list-lru",
+   "speaker": "interviewer-b",
+   "text": "Can't you just keep the keys in a list and move a key to the end when it's used?",
+   "note": "lru-cache: disagreement"
+  },
+  {
+   "id": "pressure-lfu-cache",
+   "speaker": "interviewer-b",
+   "text": "Change it to evict the least frequently used key instead.",
+   "note": "lru-cache: different-output"
+  },
+  {
+   "id": "pressure-threads-lru",
+   "speaker": "interviewer-b",
+   "text": "Many threads now call get and put at the same time.",
+   "note": "lru-cache: concurrency"
+  },
+  {
+   "id": "pressure-stream-intervals",
+   "speaker": "interviewer-b",
+   "text": "Intervals now arrive one at a time. Keep the merged set up to date.",
+   "note": "merge-intervals: streaming"
+  },
+  {
+   "id": "pressure-sorted-intervals",
+   "speaker": "interviewer-b",
+   "text": "Suppose the intervals already come sorted by start.",
+   "note": "merge-intervals: changed-input"
+  },
+  {
+   "id": "pressure-touching-intervals",
+   "speaker": "interviewer-b",
+   "text": "Intervals that only touch, like one to two and two to three, shouldn't merge.",
+   "note": "merge-intervals: disagreement"
+  },
+  {
+   "id": "pressure-k-lists",
+   "speaker": "interviewer-b",
+   "text": "Now merge k sorted lists instead of two.",
+   "note": "merge-sorted-lists: different-output"
+  },
+  {
+   "id": "pressure-lean-min-stack",
+   "speaker": "interviewer-b",
+   "text": "Memory is tight, and most pushes are larger than the current minimum.",
+   "note": "min-stack: limited-memory"
+  },
+  {
+   "id": "pressure-circle-lockers",
+   "speaker": "interviewer-b",
+   "text": "The lockers now stand in a circle, so the first and last are neighbours.",
+   "note": "non-adjacent-sum: changed-input"
+  },
+  {
+   "id": "pressure-zeros-product",
+   "speaker": "interviewer-b",
+   "text": "The list may contain zeros. Does your solution still hold?",
+   "note": "product-of-others: changed-input"
+  }
+ ]
+}

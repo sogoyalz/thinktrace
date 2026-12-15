@@ -1,0 +1,820 @@
+{
+ "schema_version": 1,
+ "module": "B: Multiple Solution Studio",
+ "about": "Side-by-side comparisons of the valid approaches in each problem pack. Every approach is a reference implementation in content/problems/<id>/reference.py; tests run each one against all of the problem's test cases and against each other on random inputs. Time and space are copied from the problem pack.",
+ "source": "original; AI-assisted draft for ThinkTrace; every approach is a reference implementation run against the problem's tests in tests/test_studio.py; needs owner review",
+ "comparisons": [
+  {
+   "id": "studio-all-subsets",
+   "problem_id": "all-subsets",
+   "default_approach": "backtrack",
+   "deciding_question": "Will you need to prune subsets that can't succeed?",
+   "approaches": [
+    {
+     "id": "backtrack",
+     "name": "Include or exclude each element",
+     "function": "all_subsets",
+     "time": "O(n 2^n)",
+     "space": "O(n) besides output",
+     "prefer_when": "you want to prune: it is easy to stop a branch early when a condition fails"
+    },
+    {
+     "id": "bitmask",
+     "name": "Count through binary masks",
+     "function": "all_subsets_bitmask",
+     "time": "O(n 2^n)",
+     "space": "O(1) besides output",
+     "prefer_when": "n is small and you want a loop with no recursion; each number from zero to two to the n is a subset"
+    },
+    {
+     "id": "iterative",
+     "name": "Grow from the empty set",
+     "function": "all_subsets_iterative",
+     "time": "O(n 2^n)",
+     "space": "O(1) besides output",
+     "prefer_when": "you want the simplest code: start from the empty set and copy every subset with the new value added"
+    }
+   ],
+   "summary": "All three cost the same, n times two to the n. Backtracking wins when you need to prune; the others are simpler loops.",
+   "audio": "studio-all-subsets"
+  },
+  {
+   "id": "studio-anagram-check",
+   "problem_id": "anagram-check",
+   "default_approach": "count",
+   "deciding_question": "How long are the strings, and how large is the alphabet?",
+   "approaches": [
+    {
+     "id": "sort",
+     "name": "Sort both strings",
+     "function": "is_anagram_sorted",
+     "time": "O(n log n)",
+     "space": "O(n)",
+     "prefer_when": "strings are short and clarity matters most; two sorted strings either match or they don't"
+    },
+    {
+     "id": "count",
+     "name": "Count characters",
+     "function": "is_anagram",
+     "time": "O(n)",
+     "space": "O(1) for a fixed alphabet",
+     "prefer_when": "strings are long or there are many checks; counting is linear for a fixed alphabet"
+    }
+   ],
+   "summary": "Sorting is simplest at n log n; counting letters is linear. For short strings, either is fine.",
+   "audio": "studio-anagram-check"
+  },
+  {
+   "id": "studio-anagram-groups",
+   "problem_id": "anagram-groups",
+   "default_approach": "sorted-key",
+   "deciding_question": "How many words are there?",
+   "approaches": [
+    {
+     "id": "pairwise",
+     "name": "Compare each word with each group",
+     "function": "group_anagrams_pairwise",
+     "time": "O(n^2 k)",
+     "space": "O(nk)",
+     "prefer_when": "there are only a handful of words; it needs no hashing but compares every pair"
+    },
+    {
+     "id": "sorted-key",
+     "name": "Dictionary keyed by sorted letters",
+     "function": "group_anagrams",
+     "time": "O(n k log k)",
+     "space": "O(nk)",
+     "prefer_when": "almost always: each word's sorted letters is a key that groups it in one pass"
+    }
+   ],
+   "summary": "Comparing every pair is quadratic in the words. A sorted-letters key groups them in one pass.",
+   "audio": "studio-anagram-groups"
+  },
+  {
+   "id": "studio-balanced-delimiters",
+   "problem_id": "balanced-delimiters",
+   "default_approach": "stack",
+   "deciding_question": "Is this throwaway code or a real check?",
+   "approaches": [
+    {
+     "id": "reduce",
+     "name": "Remove matched pairs until nothing changes",
+     "function": "balanced_delimiters_reduce",
+     "time": "O(n^2)",
+     "space": "O(n)",
+     "prefer_when": "you want a quick throwaway check: delete matched pairs until nothing changes; quadratic"
+    },
+    {
+     "id": "stack",
+     "name": "Stack of unmatched openers",
+     "function": "balanced_delimiters",
+     "time": "O(n)",
+     "space": "O(n)",
+     "prefer_when": "always in an interview: one pass, and it also tells you where the first error is"
+    }
+   ],
+   "summary": "Deleting matched pairs repeatedly is quadratic. A stack does it in one pass.",
+   "audio": "studio-balanced-delimiters"
+  },
+  {
+   "id": "studio-course-order",
+   "problem_id": "course-order",
+   "default_approach": "kahn",
+   "deciding_question": "Do you need to explain a cycle, and how deep can the graph be?",
+   "approaches": [
+    {
+     "id": "kahn",
+     "name": "Repeatedly take courses with no remaining prerequisites",
+     "function": "course_order",
+     "time": "O(V + E)",
+     "space": "O(V + E)",
+     "prefer_when": "graphs may be large or deep: it is iterative and naturally reports a cycle when courses remain"
+    },
+    {
+     "id": "dfs",
+     "name": "Depth-first search with three colours",
+     "function": "course_order_dfs",
+     "time": "O(V + E)",
+     "space": "O(V + E)",
+     "prefer_when": "you also need the courses on a cycle, or the graph is small enough for recursion"
+    }
+   ],
+   "summary": "Both are linear. Kahn's algorithm is iterative; depth-first search can also name the cycle.",
+   "audio": "studio-course-order"
+  },
+  {
+   "id": "studio-cycle-check",
+   "problem_id": "cycle-check",
+   "default_approach": "floyd",
+   "deciding_question": "Is extra memory allowed?",
+   "approaches": [
+    {
+     "id": "visited",
+     "name": "Remember visited nodes",
+     "function": "has_cycle_visited",
+     "time": "O(n)",
+     "space": "O(n)",
+     "prefer_when": "memory is not a concern and you want the clearest code"
+    },
+    {
+     "id": "floyd",
+     "name": "Slow and fast pointers",
+     "function": "has_cycle",
+     "time": "O(n)",
+     "space": "O(1)",
+     "prefer_when": "the problem asks for constant extra memory"
+    }
+   ],
+   "summary": "Both are linear. A visited set is clearest; fast and slow pointers use constant memory.",
+   "audio": "studio-cycle-check"
+  },
+  {
+   "id": "studio-duplicate-check",
+   "problem_id": "duplicate-check",
+   "default_approach": "set",
+   "deciding_question": "Can you use extra memory, and may the list be reordered?",
+   "approaches": [
+    {
+     "id": "brute",
+     "name": "Compare every pair",
+     "function": "has_duplicate_brute",
+     "time": "O(n^2)",
+     "space": "O(1)",
+     "prefer_when": "the list is tiny and memory is precious"
+    },
+    {
+     "id": "sort",
+     "name": "Sort a copy, compare neighbours",
+     "function": "has_duplicate_sorted",
+     "time": "O(n log n)",
+     "space": "O(n)",
+     "prefer_when": "memory is tight and the list may be reordered"
+    },
+    {
+     "id": "set",
+     "name": "Remember seen values in a set",
+     "function": "has_duplicate",
+     "time": "O(n) average",
+     "space": "O(n)",
+     "prefer_when": "the default: linear time on average, linear memory"
+    }
+   ],
+   "summary": "A set is linear with linear memory. Sorting uses less memory at n log n. Nested loops only for tiny lists.",
+   "audio": "studio-duplicate-check"
+  },
+  {
+   "id": "studio-fewest-coins",
+   "problem_id": "fewest-coins",
+   "default_approach": "dp",
+   "deciding_question": "Does the brute force recompute the same amounts?",
+   "approaches": [
+    {
+     "id": "brute",
+     "name": "Try every first coin recursively",
+     "function": "fewest_coins_brute",
+     "time": "exponential",
+     "space": "O(amount)",
+     "prefer_when": "only to explain the recurrence; it is exponential"
+    },
+    {
+     "id": "dp",
+     "name": "Bottom-up over amounts",
+     "function": "fewest_coins",
+     "time": "O(amount times coins)",
+     "space": "O(amount)",
+     "prefer_when": "always for real inputs: amount times coins time, one entry per amount"
+    }
+   ],
+   "summary": "Trying every combination is exponential. A table over amounts solves each amount once.",
+   "audio": "studio-fewest-coins"
+  },
+  {
+   "id": "studio-island-count",
+   "problem_id": "island-count",
+   "default_approach": "flood",
+   "deciding_question": "Is the grid fixed, or does it change?",
+   "approaches": [
+    {
+     "id": "flood",
+     "name": "Flood fill with an explicit stack",
+     "function": "island_count",
+     "time": "O(rows times cols)",
+     "space": "O(rows times cols)",
+     "prefer_when": "the grid is fixed: simple, linear, one search per island"
+    },
+    {
+     "id": "union-find",
+     "name": "Union-find over land cells",
+     "function": "island_count_union_find",
+     "time": "O(rows times cols) amortized",
+     "space": "O(rows times cols)",
+     "prefer_when": "land is added over time, or you need to merge regions incrementally"
+    }
+   ],
+   "summary": "Flood fill is simplest for a fixed grid. Union-find handles cells added over time.",
+   "audio": "studio-island-count"
+  },
+  {
+   "id": "studio-level-order",
+   "problem_id": "level-order",
+   "default_approach": "bfs",
+   "deciding_question": "Is the tree wider than it is deep?",
+   "approaches": [
+    {
+     "id": "dfs",
+     "name": "DFS with depth",
+     "function": "level_order_dfs",
+     "time": "O(n)",
+     "space": "O(h) stack",
+     "prefer_when": "the tree is wide and shallow, so a path costs less memory than a level"
+    },
+    {
+     "id": "bfs",
+     "name": "Queue, one level at a time",
+     "function": "level_order",
+     "time": "O(n)",
+     "space": "O(w)",
+     "prefer_when": "the default: the queue already visits nodes level by level"
+    }
+   ],
+   "summary": "Breadth-first search matches the levels directly. Depth-first with a depth index saves memory on wide trees.",
+   "audio": "studio-level-order"
+  },
+  {
+   "id": "studio-longest-unique-window",
+   "problem_id": "longest-unique-window",
+   "default_approach": "window",
+   "deciding_question": "Does the brute force restart work it could keep?",
+   "approaches": [
+    {
+     "id": "brute",
+     "name": "Grow from every start",
+     "function": "longest_unique_window_brute",
+     "time": "O(n^2)",
+     "space": "O(k)",
+     "prefer_when": "only as a baseline to explain the idea"
+    },
+    {
+     "id": "window",
+     "name": "Sliding window with last positions",
+     "function": "longest_unique_window",
+     "time": "O(n)",
+     "space": "O(k) for k distinct characters",
+     "prefer_when": "always: each character enters and leaves the window once"
+    }
+   ],
+   "summary": "Checking every substring is quadratic. A sliding window keeps its work and runs in linear time.",
+   "audio": "studio-longest-unique-window"
+  },
+  {
+   "id": "studio-lru-cache",
+   "problem_id": "lru-cache",
+   "default_approach": "linked",
+   "deciding_question": "How large is the capacity?",
+   "approaches": [
+    {
+     "id": "list",
+     "name": "Recency list scan",
+     "function": "lru_cache_ops_list",
+     "time": "O(capacity) per operation",
+     "space": "O(capacity)",
+     "prefer_when": "the capacity is tiny, so a linear move is cheap and the code is short"
+    },
+    {
+     "id": "linked",
+     "name": "Hash map plus doubly linked list",
+     "function": "lru_cache_ops",
+     "time": "O(1) average per operation",
+     "space": "O(capacity)",
+     "prefer_when": "the default: a map plus a doubly linked list makes each operation constant"
+    }
+   ],
+   "summary": "A plain list is fine for a tiny cache. A map with a linked list makes every operation constant.",
+   "audio": "studio-lru-cache"
+  },
+  {
+   "id": "studio-merge-intervals",
+   "problem_id": "merge-intervals",
+   "default_approach": "sort-sweep",
+   "deciding_question": "Would sorting make overlaps adjacent?",
+   "approaches": [
+    {
+     "id": "repeat",
+     "name": "Merge pairs until nothing changes",
+     "function": "merge_intervals_repeat",
+     "time": "O(n^3)",
+     "space": "O(n)",
+     "prefer_when": "never in practice; it merges pairs until nothing changes and is cubic"
+    },
+    {
+     "id": "sort-sweep",
+     "name": "Sort by start, then sweep",
+     "function": "merge_intervals",
+     "time": "O(n log n)",
+     "space": "O(n)",
+     "prefer_when": "always: sort by start once, then one pass merges neighbours"
+    }
+   ],
+   "summary": "Merging pairs repeatedly is very slow. Sorting by start makes overlaps neighbours, so one pass is enough.",
+   "audio": "studio-merge-intervals"
+  },
+  {
+   "id": "studio-merge-sorted-lists",
+   "problem_id": "merge-sorted-lists",
+   "default_approach": "splice",
+   "deciding_question": "May you relink the existing nodes?",
+   "approaches": [
+    {
+     "id": "collect",
+     "name": "Collect values and sort",
+     "function": "merge_sorted_lists_collect",
+     "time": "O((m+n) log(m+n))",
+     "space": "O(m+n)",
+     "prefer_when": "you can't modify the nodes and simplicity matters more than speed"
+    },
+    {
+     "id": "splice",
+     "name": "Splice with a dummy head",
+     "function": "merge_sorted_lists",
+     "time": "O(m+n)",
+     "space": "O(1)",
+     "prefer_when": "the default: relink nodes in one pass, constant extra memory"
+    }
+   ],
+   "summary": "Collecting and sorting values ignores that the lists are sorted. Splicing merges them in one pass.",
+   "audio": "studio-merge-sorted-lists"
+  },
+  {
+   "id": "studio-min-stack",
+   "problem_id": "min-stack",
+   "default_approach": "pairs",
+   "deciding_question": "How often is the minimum requested?",
+   "approaches": [
+    {
+     "id": "scan",
+     "name": "Scan for the minimum",
+     "function": "min_stack_scan",
+     "time": "O(n) for get_min",
+     "space": "O(n)",
+     "prefer_when": "get-min is rare; it scans the stack each time"
+    },
+    {
+     "id": "pairs",
+     "name": "Store the running minimum with each element",
+     "function": "min_stack",
+     "time": "O(1) per operation",
+     "space": "O(n)",
+     "prefer_when": "the default: each entry stores the minimum at or below it, so every operation is constant"
+    }
+   ],
+   "summary": "Scanning for the minimum is linear per call. Storing it with each entry makes it constant.",
+   "audio": "studio-min-stack"
+  },
+  {
+   "id": "studio-non-adjacent-sum",
+   "problem_id": "non-adjacent-sum",
+   "default_approach": "dp",
+   "deciding_question": "Do subproblems repeat?",
+   "approaches": [
+    {
+     "id": "brute",
+     "name": "Try every valid subset",
+     "function": "non_adjacent_sum_brute",
+     "time": "O(2^n)",
+     "space": "O(n)",
+     "prefer_when": "only to explain the choice at each locker; it is exponential"
+    },
+    {
+     "id": "dp",
+     "name": "Take or skip, two variables",
+     "function": "non_adjacent_sum",
+     "time": "O(n)",
+     "space": "O(1)",
+     "prefer_when": "always: keep the best total with and without the previous locker"
+    }
+   ],
+   "summary": "Trying every choice is exponential. Keeping two running totals makes it linear with constant memory.",
+   "audio": "studio-non-adjacent-sum"
+  },
+  {
+   "id": "studio-pair-sum",
+   "problem_id": "pair-sum",
+   "default_approach": "hash",
+   "deciding_question": "Is extra memory allowed?",
+   "approaches": [
+    {
+     "id": "brute",
+     "name": "Check every pair",
+     "function": "pair_sum_brute",
+     "time": "O(n^2)",
+     "space": "O(1)",
+     "prefer_when": "the list is tiny, or extra memory is not allowed"
+    },
+    {
+     "id": "hash",
+     "name": "One pass with a complement map",
+     "function": "pair_sum",
+     "time": "O(n)",
+     "space": "O(n)",
+     "prefer_when": "the default: one pass with a map of earlier values"
+    }
+   ],
+   "summary": "Nested loops are quadratic with no extra memory. A map of earlier values makes it one pass.",
+   "audio": "studio-pair-sum"
+  },
+  {
+   "id": "studio-product-of-others",
+   "problem_id": "product-of-others",
+   "default_approach": "prefix-suffix",
+   "deciding_question": "Can each answer be built from products you already have?",
+   "approaches": [
+    {
+     "id": "brute",
+     "name": "Multiply all others for each position",
+     "function": "product_of_others_brute",
+     "time": "O(n^2)",
+     "space": "O(1) besides output",
+     "prefer_when": "the list is tiny; it multiplies everything else for each position"
+    },
+    {
+     "id": "prefix-suffix",
+     "name": "Left products then right products",
+     "function": "product_of_others",
+     "time": "O(n)",
+     "space": "O(1) besides output",
+     "prefer_when": "always: two passes, no division, and zeros need no special case"
+    }
+   ],
+   "summary": "Multiplying everything else for each position is quadratic. Prefix and suffix products make it linear.",
+   "audio": "studio-product-of-others"
+  },
+  {
+   "id": "studio-recent-requests",
+   "problem_id": "recent-requests",
+   "default_approach": "queue",
+   "deciding_question": "Does the window only ever move forward?",
+   "approaches": [
+    {
+     "id": "scan",
+     "name": "Count backwards for each request",
+     "function": "recent_requests_scan",
+     "time": "O(n^2)",
+     "space": "O(1) besides output",
+     "prefer_when": "there are only a few requests"
+    },
+    {
+     "id": "queue",
+     "name": "Queue of active requests",
+     "function": "recent_requests",
+     "time": "O(n) amortized",
+     "space": "O(w) active requests",
+     "prefer_when": "the default: old requests leave the front, so each is added and removed once"
+    }
+   ],
+   "summary": "Re-counting the window for each request is quadratic. A queue drops old requests once, amortized linear.",
+   "audio": "studio-recent-requests"
+  },
+  {
+   "id": "studio-reverse-list",
+   "problem_id": "reverse-list",
+   "default_approach": "iterative",
+   "deciding_question": "Could the list be long enough to overflow the call stack?",
+   "approaches": [
+    {
+     "id": "iterative",
+     "name": "Three pointers",
+     "function": "reverse_list",
+     "time": "O(n)",
+     "space": "O(1)",
+     "prefer_when": "the default: three pointers, constant memory"
+    },
+    {
+     "id": "recursive",
+     "name": "Reverse the rest, then attach",
+     "function": "reverse_list_recursive",
+     "time": "O(n)",
+     "space": "O(n) call stack",
+     "prefer_when": "the list is short and you find the recursive definition clearer"
+    }
+   ],
+   "summary": "Both are linear. The loop uses constant memory; recursion uses one stack frame per node.",
+   "audio": "studio-reverse-list"
+  },
+  {
+   "id": "studio-rotated-search",
+   "problem_id": "rotated-search",
+   "default_approach": "binary",
+   "deciding_question": "Are the values distinct?",
+   "approaches": [
+    {
+     "id": "linear",
+     "name": "Scan",
+     "function": "rotated_search_linear",
+     "time": "O(n)",
+     "space": "O(1)",
+     "prefer_when": "the list is small, or it may contain duplicates"
+    },
+    {
+     "id": "binary",
+     "name": "Binary search using the sorted half",
+     "function": "rotated_search",
+     "time": "O(log n)",
+     "space": "O(1)",
+     "prefer_when": "the default for distinct values: one half is always sorted"
+    }
+   ],
+   "summary": "A scan is linear. With distinct values, one half is always sorted, so binary search still works.",
+   "audio": "studio-rotated-search"
+  },
+  {
+   "id": "studio-shortest-grid-route",
+   "problem_id": "shortest-grid-route",
+   "default_approach": "bfs",
+   "deciding_question": "Do all steps cost the same?",
+   "approaches": [
+    {
+     "id": "relax",
+     "name": "Repeated relaxation",
+     "function": "shortest_grid_route_relax",
+     "time": "O(cells squared)",
+     "space": "O(cells)",
+     "prefer_when": "you want to explain shortest paths in general; it repeats updates until nothing improves"
+    },
+    {
+     "id": "bfs",
+     "name": "Breadth-first search",
+     "function": "shortest_grid_route",
+     "time": "O(rows times cols)",
+     "space": "O(rows times cols)",
+     "prefer_when": "every step costs the same: the first time you reach a cell is the shortest"
+    }
+   ],
+   "summary": "Relaxing every cell until nothing changes is slow. With equal steps, breadth-first search is linear.",
+   "audio": "studio-shortest-grid-route"
+  },
+  {
+   "id": "studio-sorted-first-match",
+   "problem_id": "sorted-first-match",
+   "default_approach": "lower-bound",
+   "deciding_question": "Is the list large, or searched many times?",
+   "approaches": [
+    {
+     "id": "scan",
+     "name": "Linear scan",
+     "function": "sorted_first_match_scan",
+     "time": "O(n)",
+     "space": "O(1)",
+     "prefer_when": "the list is small or searched once"
+    },
+    {
+     "id": "lower-bound",
+     "name": "Binary search for the lower bound",
+     "function": "sorted_first_match",
+     "time": "O(log n)",
+     "space": "O(1)",
+     "prefer_when": "the default: keep searching left after a match"
+    }
+   ],
+   "summary": "A scan is linear. Binary search that keeps going left finds the first copy in log n.",
+   "audio": "studio-sorted-first-match"
+  },
+  {
+   "id": "studio-sorted-pair-sum",
+   "problem_id": "sorted-pair-sum",
+   "default_approach": "two-pointers",
+   "deciding_question": "What does the sorted order tell you after each comparison?",
+   "approaches": [
+    {
+     "id": "brute",
+     "name": "Check every pair",
+     "function": "sorted_pair_sum_brute",
+     "time": "O(n^2)",
+     "space": "O(1)",
+     "prefer_when": "the list is tiny"
+    },
+    {
+     "id": "two-pointers",
+     "name": "Pointers from both ends",
+     "function": "sorted_pair_sum",
+     "time": "O(n)",
+     "space": "O(1)",
+     "prefer_when": "always: the sorted order tells you which pointer to move"
+    }
+   ],
+   "summary": "Nested loops ignore the order. Two pointers use it to discard a value at every step.",
+   "audio": "studio-sorted-pair-sum"
+  },
+  {
+   "id": "studio-sorted-search",
+   "problem_id": "sorted-search",
+   "default_approach": "binary",
+   "deciding_question": "How large is the list?",
+   "approaches": [
+    {
+     "id": "linear",
+     "name": "Scan left to right",
+     "function": "sorted_search_linear",
+     "time": "O(n)",
+     "space": "O(1)",
+     "prefer_when": "the list is small; a scan is simpler and hard to get wrong"
+    },
+    {
+     "id": "binary",
+     "name": "Binary search on a closed range",
+     "function": "sorted_search",
+     "time": "O(log n)",
+     "space": "O(1)",
+     "prefer_when": "the list is large or searched many times"
+    }
+   ],
+   "summary": "For a few items a scan is fine. For large lists binary search takes log n steps.",
+   "audio": "studio-sorted-search"
+  },
+  {
+   "id": "studio-stair-ways",
+   "problem_id": "stair-ways",
+   "default_approach": "iterative",
+   "deciding_question": "Does the recursion repeat the same steps?",
+   "approaches": [
+    {
+     "id": "recursion",
+     "name": "Plain recursion",
+     "function": "stair_ways_recursive",
+     "time": "O(2^n)",
+     "space": "O(n)",
+     "prefer_when": "only to state the recurrence; it is exponential"
+    },
+    {
+     "id": "memo",
+     "name": "Memoized recursion",
+     "function": "stair_ways_memo",
+     "time": "O(n)",
+     "space": "O(n)",
+     "prefer_when": "you want to keep the recursive shape but avoid repeated work"
+    },
+    {
+     "id": "iterative",
+     "name": "Two running values",
+     "function": "stair_ways",
+     "time": "O(n)",
+     "space": "O(1)",
+     "prefer_when": "the default: two running values, linear time, constant memory"
+    }
+   ],
+   "summary": "Plain recursion is exponential. Memoising makes it linear; a loop with two values also saves memory.",
+   "audio": "studio-stair-ways"
+  },
+  {
+   "id": "studio-top-k-frequent",
+   "problem_id": "top-k-frequent",
+   "default_approach": "heap",
+   "deciding_question": "How does k compare with the number of distinct values?",
+   "approaches": [
+    {
+     "id": "sort",
+     "name": "Count, then sort by count",
+     "function": "top_k_frequent_sort",
+     "time": "O(n + d log d)",
+     "space": "O(d)",
+     "prefer_when": "the input is small, so sorting the counts is simplest"
+    },
+    {
+     "id": "heap",
+     "name": "Count, then keep a size-k min-heap",
+     "function": "top_k_frequent",
+     "time": "O(n + d log k)",
+     "space": "O(d)",
+     "prefer_when": "k is small compared with the distinct values"
+    },
+    {
+     "id": "buckets",
+     "name": "Count, then bucket by frequency",
+     "function": "top_k_frequent_buckets",
+     "time": "O(n)",
+     "space": "O(n)",
+     "prefer_when": "you need linear time: counts can't exceed n, so bucket by count"
+    }
+   ],
+   "summary": "Sorting counts is simplest. A heap of size k is faster when k is small. Buckets by count are linear.",
+   "audio": "studio-top-k-frequent"
+  },
+  {
+   "id": "studio-tree-depth",
+   "problem_id": "tree-depth",
+   "default_approach": "recursive",
+   "deciding_question": "How deep can the tree be?",
+   "approaches": [
+    {
+     "id": "recursive",
+     "name": "Depth from subtrees",
+     "function": "tree_depth",
+     "time": "O(n)",
+     "space": "O(h) call stack",
+     "prefer_when": "the default: one plus the deeper child, in three lines"
+    },
+    {
+     "id": "bfs",
+     "name": "Count levels",
+     "function": "tree_depth_bfs",
+     "time": "O(n)",
+     "space": "O(w) queue width",
+     "prefer_when": "the tree may be very deep, so recursion could overflow"
+    }
+   ],
+   "summary": "Recursion is shortest. Counting levels breadth-first avoids deep recursion.",
+   "audio": "studio-tree-depth"
+  },
+  {
+   "id": "studio-tree-inorder",
+   "problem_id": "tree-inorder",
+   "default_approach": "recursive",
+   "deciding_question": "Do you need to pause the traversal, or worry about depth?",
+   "approaches": [
+    {
+     "id": "recursive",
+     "name": "Recursive traversal",
+     "function": "tree_inorder",
+     "time": "O(n)",
+     "space": "O(h) call stack",
+     "prefer_when": "the default: left, node, right, exactly as defined"
+    },
+    {
+     "id": "iterative",
+     "name": "Explicit stack",
+     "function": "tree_inorder_iterative",
+     "time": "O(n)",
+     "space": "O(h)",
+     "prefer_when": "the tree may be deep, or you need to pause and resume the traversal"
+    }
+   ],
+   "summary": "Recursion mirrors the definition. An explicit stack avoids deep recursion and lets you pause.",
+   "audio": "studio-tree-inorder"
+  },
+  {
+   "id": "studio-valid-search-tree",
+   "problem_id": "valid-search-tree",
+   "default_approach": "bounds",
+   "deciding_question": "What exactly must each node satisfy?",
+   "approaches": [
+    {
+     "id": "inorder",
+     "name": "Inorder must strictly increase",
+     "function": "is_search_tree_inorder",
+     "time": "O(n)",
+     "space": "O(n)",
+     "prefer_when": "you want a simple check: a valid tree's inorder values are strictly increasing"
+    },
+    {
+     "id": "bounds",
+     "name": "Pass down allowed ranges",
+     "function": "is_search_tree",
+     "time": "O(n)",
+     "space": "O(h)",
+     "prefer_when": "you want each node checked against every ancestor directly, with memory only for the height"
+    }
+   ],
+   "summary": "Both are linear. Inorder checks sorted order; passing bounds down checks every ancestor directly.",
+   "audio": "studio-valid-search-tree"
+  }
+ ]
+}

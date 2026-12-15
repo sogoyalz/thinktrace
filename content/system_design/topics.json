@@ -1,0 +1,236 @@
+{
+ "schema_version": 1,
+ "module": "H: System design (text-first)",
+ "about": "Introductory system design topics, mainly text. Only the short opening is voiced. The content teaches what to clarify and which trade-offs to discuss; numbers are given as reasoning examples, not as facts about any real product.",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "topics": [
+  {
+   "id": "sd-url-shortener",
+   "title": "Design a URL shortener",
+   "intro": "Let's design a service that turns long web addresses into short ones and redirects people who visit them.",
+   "clarify": [
+    "How many new links per day, and how many redirects?",
+    "Do links expire?",
+    "Can users choose custom names?",
+    "Do we need click statistics?"
+   ],
+   "components": [
+    "an API to create and resolve links",
+    "a key-value store from short code to long address",
+    "a code generator: a counter encoded in base sixty-two, or random codes checked for collisions",
+    "a cache in front of the store, since reads far outnumber writes"
+   ],
+   "trade_offs": [
+    "counter-based codes are short and collision-free but guessable; random codes are not guessable but need a collision check",
+    "a redirect status that browsers cache saves load but hides later clicks from statistics"
+   ],
+   "links_to_practice": [
+    "Redirects usually outnumber creations by a large factor, so design for reads first.",
+    "Seven base sixty-two characters give about three and a half trillion codes."
+   ],
+   "common_mistakes": [
+    "skipping the read-to-write ratio",
+    "no plan for collisions"
+   ],
+   "audio": "sd-url-shortener"
+  },
+  {
+   "id": "sd-rate-limiter",
+   "title": "Design a rate limiter",
+   "intro": "Let's design a component that limits how many requests each user can make per minute.",
+   "clarify": [
+    "Per user, per address, or per key?",
+    "Is a short burst allowed?",
+    "One server or many?",
+    "What should a rejected client receive?"
+   ],
+   "components": [
+    "a counter store shared by all servers, such as an in-memory database",
+    "an algorithm: fixed window, sliding window, or token bucket",
+    "a response telling the client when to retry"
+   ],
+   "trade_offs": [
+    "fixed windows are simple but allow double bursts at window edges",
+    "token buckets allow controlled bursts",
+    "a shared store adds a network hop to every request; local limits are faster but less exact"
+   ],
+   "links_to_practice": [
+    "The recent requests problem is a sliding window log for a single user."
+   ],
+   "common_mistakes": [
+    "forgetting that many servers share the limit",
+    "no answer for what the client sees"
+   ],
+   "audio": "sd-rate-limiter"
+  },
+  {
+   "id": "sd-chat",
+   "title": "Design a one-to-one chat service",
+   "intro": "Let's design a service where two people can send each other messages in real time.",
+   "clarify": [
+    "How many users online at once?",
+    "Do messages need to arrive in order?",
+    "Delivered and read receipts?",
+    "Do we keep history, and for how long?"
+   ],
+   "components": [
+    "persistent connections from clients to gateway servers",
+    "a message store partitioned by conversation",
+    "a way to find which gateway a recipient is connected to",
+    "a queue for offline delivery"
+   ],
+   "trade_offs": [
+    "ordering per conversation is achievable; global ordering is expensive and rarely needed",
+    "storing first then delivering is safer; delivering first is faster"
+   ],
+   "links_to_practice": [
+    "Ordering within a conversation is like a per-conversation sequence number."
+   ],
+   "common_mistakes": [
+    "ignoring offline recipients",
+    "assuming one server"
+   ],
+   "audio": "sd-chat"
+  },
+  {
+   "id": "sd-news-feed",
+   "title": "Design a news feed",
+   "intro": "Let's design the feed that shows each user recent posts from the people they follow.",
+   "clarify": [
+    "How many followers can one account have?",
+    "Ranked or newest first?",
+    "How fresh must the feed be?"
+   ],
+   "components": [
+    "a post store",
+    "a follow graph",
+    "a feed builder: push posts to followers' feeds on write, or pull at read time",
+    "a cache of each user's recent feed"
+   ],
+   "trade_offs": [
+    "push on write is fast to read but expensive for accounts with millions of followers",
+    "pull on read is cheap to write but slow to read; many systems mix the two"
+   ],
+   "links_to_practice": [
+    "Merging the newest posts from many followed accounts is merging k sorted lists."
+   ],
+   "common_mistakes": [
+    "one strategy for every account size"
+   ],
+   "audio": "sd-news-feed"
+  },
+  {
+   "id": "sd-autocomplete",
+   "title": "Design search autocomplete",
+   "intro": "Let's design the suggestions that appear as someone types in a search box.",
+   "clarify": [
+    "How many suggestions?",
+    "Ranked by popularity, by the user's history, or both?",
+    "How quickly must new trends appear?"
+   ],
+   "components": [
+    "a prefix structure such as a trie, storing the top suggestions at each node",
+    "an offline job that recomputes popularity",
+    "a cache for common prefixes"
+   ],
+   "trade_offs": [
+    "precomputing top results per prefix makes reads fast but updates slow",
+    "fresher trends need more frequent rebuilds"
+   ],
+   "links_to_practice": [
+    "Keeping the top k per node is the top k frequent problem."
+   ],
+   "common_mistakes": [
+    "searching the whole trie on every keystroke"
+   ],
+   "audio": "sd-autocomplete"
+  },
+  {
+   "id": "sd-file-storage",
+   "title": "Design a file storage service",
+   "intro": "Let's design a service where people upload files and download them later from any device.",
+   "clarify": [
+    "Maximum file size?",
+    "Do files sync across devices?",
+    "Sharing with other users?",
+    "Versions?"
+   ],
+   "components": [
+    "metadata store for names, owners and versions",
+    "blob storage for file contents, split into chunks",
+    "upload in chunks so a failed upload can resume",
+    "content hashes to skip uploading unchanged chunks"
+   ],
+   "trade_offs": [
+    "chunking adds bookkeeping but enables resume and deduplication",
+    "strong consistency of metadata matters more than of blobs"
+   ],
+   "links_to_practice": [
+    "Detecting unchanged chunks by hash is the duplicate check problem at scale."
+   ],
+   "common_mistakes": [
+    "storing whole files as one object",
+    "no plan for interrupted uploads"
+   ],
+   "audio": "sd-file-storage"
+  },
+  {
+   "id": "sd-notification",
+   "title": "Design a notification service",
+   "intro": "Let's design a service that sends notifications to users by email, text message and app alert.",
+   "clarify": [
+    "How many per day?",
+    "Are some urgent?",
+    "Can users opt out per channel?",
+    "What if a provider fails?"
+   ],
+   "components": [
+    "an API that accepts notification requests",
+    "a queue per channel",
+    "workers that call each provider",
+    "a preferences store",
+    "retries with backoff and a dead-letter queue"
+   ],
+   "trade_offs": [
+    "at-least-once delivery may send duplicates; deduplication keys reduce that",
+    "separate queues stop one slow channel delaying the others"
+   ],
+   "links_to_practice": [
+    "Retry with backoff is a rate-limiting problem in reverse."
+   ],
+   "common_mistakes": [
+    "ignoring user preferences",
+    "no retry plan"
+   ],
+   "audio": "sd-notification"
+  },
+  {
+   "id": "sd-parking-lot",
+   "title": "Design a parking lot system",
+   "intro": "Let's design the software for a parking garage: entry, payment and finding free spaces.",
+   "clarify": [
+    "How many levels and spaces?",
+    "Different space sizes?",
+    "How is payment calculated?",
+    "Do drivers reserve spaces?"
+   ],
+   "components": [
+    "entities for levels, spaces, tickets and payments",
+    "a structure that finds the nearest free space of the right size",
+    "entry and exit flows",
+    "a pricing component"
+   ],
+   "trade_offs": [
+    "a sorted structure per size finds the nearest free space quickly; a scan is simpler for small garages",
+    "this is mostly object modelling, so clarity of responsibilities matters more than scale"
+   ],
+   "links_to_practice": [
+    "Finding the nearest free space is a priority queue or sorted search problem."
+   ],
+   "common_mistakes": [
+    "jumping to classes before clarifying the rules"
+   ],
+   "audio": "sd-parking-lot"
+  }
+ ]
+}

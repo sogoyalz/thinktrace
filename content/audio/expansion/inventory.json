@@ -18,21 +18,30 @@
       "prepaid credits only: no overage, purchases, renewal or plan changes",
       "new voices (interviewer-b, candidate-b, instructor) approved by the owner in chat on 2026-12-14 after the voice-sample listening check",
       "scripts are validated and marked approved before generation; one take per clip; retakes only for a real defect",
-      "2026-12-15, owner in chat: extend to 90 interview variants (5 strong and 17 recovery interviews added); recovery ceiling raised to 22,500 and the unused headroom of written categories lowered, so ceilings plus reserve stay within the approved cap"
+      "2026-12-15, owner in chat: extend to 90 interview variants (5 strong and 17 recovery interviews added); recovery ceiling raised to 22,500 and the unused headroom of written categories lowered, so ceilings plus reserve stay within the approved cap",
+      "2026-12-15, owner directive sections 9 and 10: advanced modules A to H get ceilings of 2,500, 1,500, 1,500, 1,500, 1,000, 750, 750 and 500 (10,000 in all); the unused headroom of the written categories was lowered so every ceiling still covers its planned credits, and ceilings plus reserve stay within the approved cap"
     ]
   },
   "ceilings": {
-    "full-interview": 19500,
-    "weak-variant": 9500,
-    "recovery-interview": 22500,
-    "comparison": 3600,
-    "interviewer-bank": 10000,
-    "course": 7500,
-    "algohear": 9750,
-    "exercise": 6600,
+    "full-interview": 19000,
+    "weak-variant": 8900,
+    "recovery-interview": 16000,
+    "comparison": 3200,
+    "interviewer-bank": 9600,
+    "course": 6700,
+    "algohear": 8400,
+    "exercise": 5200,
     "debugging": 6200,
     "coaching": 2500,
-    "voice-sample": 600
+    "voice-sample": 600,
+    "pressure": 2500,
+    "solution-studio": 1500,
+    "branching": 1500,
+    "communication-gym": 1500,
+    "speech-code": 1000,
+    "behavioral": 750,
+    "interruptions": 750,
+    "system-design": 500
   },
   "reserve_credits": 7350,
   "existing_problems": [
@@ -3165,6 +3174,189 @@
       "target_chars": 1800,
       "purpose": "evidence-linked feedback lines tied to fictional transcript segments",
       "module": "review / feedback"
+    },
+    {
+      "group_id": "behave-1",
+      "title": "Behavioural questions",
+      "category": "behavioral",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "coach",
+        "interviewer"
+      ],
+      "target_clips": 11,
+      "target_chars": 777,
+      "purpose": "behavioural questions and a short framing",
+      "module": "F: Behavioural communication"
+    },
+    {
+      "group_id": "gym-1",
+      "title": "Communication gym prompts, set 1",
+      "category": "communication-gym",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "coach"
+      ],
+      "target_clips": 15,
+      "target_chars": 1009,
+      "purpose": "prompts for timed speaking drills",
+      "module": "D: Communication Gym"
+    },
+    {
+      "group_id": "gym-2",
+      "title": "Communication gym prompts, set 2",
+      "category": "communication-gym",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "coach"
+      ],
+      "target_clips": 15,
+      "target_chars": 862,
+      "purpose": "prompts for timed speaking drills",
+      "module": "D: Communication Gym"
+    },
+    {
+      "group_id": "intr-1",
+      "title": "Interruptions",
+      "category": "interruptions",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer-b"
+      ],
+      "target_clips": 15,
+      "target_chars": 702,
+      "purpose": "interviewer interruptions for recovery drills",
+      "module": "G: Interruptions and recovery"
+    },
+    {
+      "group_id": "pressure-1",
+      "title": "Interview under pressure, set 1",
+      "category": "pressure",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer-b"
+      ],
+      "target_clips": 13,
+      "target_chars": 991,
+      "purpose": "interviewer follow-ups that change a constraint",
+      "module": "A: Interview Under Pressure"
+    },
+    {
+      "group_id": "pressure-2",
+      "title": "Interview under pressure, set 2",
+      "category": "pressure",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer-b"
+      ],
+      "target_clips": 13,
+      "target_chars": 856,
+      "purpose": "interviewer follow-ups that change a constraint",
+      "module": "A: Interview Under Pressure"
+    },
+    {
+      "group_id": "pressure-3",
+      "title": "Interview under pressure, set 3",
+      "category": "pressure",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer-b"
+      ],
+      "target_clips": 13,
+      "target_chars": 831,
+      "purpose": "interviewer follow-ups that change a constraint",
+      "module": "A: Interview Under Pressure"
+    },
+    {
+      "group_id": "pressure-4",
+      "title": "Interview under pressure, set 4",
+      "category": "pressure",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer-b"
+      ],
+      "target_clips": 13,
+      "target_chars": 811,
+      "purpose": "interviewer follow-ups that change a constraint",
+      "module": "A: Interview Under Pressure"
+    },
+    {
+      "group_id": "pressure-5",
+      "title": "Interview under pressure, set 5",
+      "category": "pressure",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer-b"
+      ],
+      "target_clips": 5,
+      "target_chars": 240,
+      "purpose": "interviewer follow-ups that change a constraint",
+      "module": "A: Interview Under Pressure"
+    },
+    {
+      "group_id": "sd-1",
+      "title": "System design openers",
+      "category": "system-design",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "instructor"
+      ],
+      "target_clips": 8,
+      "target_chars": 700,
+      "purpose": "short openers for text-first topics",
+      "module": "H: System design"
+    },
+    {
+      "group_id": "sim-1",
+      "title": "Branching simulator: missing branches",
+      "category": "branching",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 2,
+      "target_chars": 185,
+      "purpose": "interviewer replies missing from the existing bank",
+      "module": "C: Branching simulator"
+    },
+    {
+      "group_id": "studio-1",
+      "title": "Solution studio summaries, set 1",
+      "category": "solution-studio",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "instructor"
+      ],
+      "target_clips": 15,
+      "target_chars": 1424,
+      "purpose": "one spoken comparison of approaches per problem",
+      "module": "B: Multiple Solution Studio"
+    },
+    {
+      "group_id": "studio-2",
+      "title": "Solution studio summaries, set 2",
+      "category": "solution-studio",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "instructor"
+      ],
+      "target_clips": 15,
+      "target_chars": 1394,
+      "purpose": "one spoken comparison of approaches per problem",
+      "module": "B: Multiple Solution Studio"
     }
   ]
 }

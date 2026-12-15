@@ -1,0 +1,1082 @@
+{
+ "schema_version": 1,
+ "module": "A: Interview Under Pressure",
+ "about": "Changing-constraint follow-ups. The interviewer's twist is voiced; the expected reasoning, alternatives, model response and coaching stay text. answer_approach names an approach in the problem pack when the answer is one of its tested implementations, and is null for a new idea that has no tested implementation here.",
+ "source": "original; AI-assisted draft for ThinkTrace; problem facts checked against the problem packs; needs owner review",
+ "kinds": [
+  "larger-input",
+  "limited-memory",
+  "streaming",
+  "read-only",
+  "different-output",
+  "worst-case",
+  "disagreement",
+  "changed-input",
+  "concurrency"
+ ],
+ "scenarios": [
+  {
+   "id": "larger-pair-sum",
+   "problem_id": "pair-sum",
+   "kind": "larger-input",
+   "interviewer": "Now the list has ten billion numbers on disk, far more than fits in memory. What changes?",
+   "what_changes": "The map of earlier values no longer fits in memory.",
+   "expected_reasoning": [
+    "memory, not time, is the first limit to break",
+    "external sorting keeps disk access sequential",
+    "positions must travel with values through the sort"
+   ],
+   "alternatives": [
+    "hash-partition values into chunks on disk and pair chunk by chunk: works, but more bookkeeping",
+    "nested loops over the file: quadratic disk reads, far too slow"
+   ],
+   "model_response": "The map won't fit. I'd sort value and position pairs with an external merge sort, then run two pointers inward over the sorted file, reading blocks from both ends. That's n log n time, sequential reads, and memory for only a few blocks.",
+   "coaching": "Name the resource that breaks first, here memory, before proposing a fix.",
+   "answer_approach": null,
+   "audio": "pressure-larger-pair-sum"
+  },
+  {
+   "id": "readonly-pair-sum",
+   "problem_id": "pair-sum",
+   "kind": "read-only",
+   "interviewer": "Suppose you must not modify the list and may use only constant extra memory.",
+   "what_changes": "No map, and no sorted copy.",
+   "expected_reasoning": [
+    "both faster approaches need extra memory or a reordering",
+    "the nested loops still fit the constraint",
+    "returning values instead of positions would allow an in-place sort"
+   ],
+   "alternatives": [
+    "sort in place with two pointers: breaks the read-only rule and loses the original positions"
+   ],
+   "model_response": "Then the map is out, and I can't sort a copy. The nested loops use constant memory at quadratic time, so that's my answer. If I could reorder the list and return values instead of positions, sorting plus two pointers would bring it to n log n.",
+   "coaching": "When a constraint rules out your best idea, say so and fall back deliberately.",
+   "answer_approach": "brute",
+   "audio": "pressure-readonly-pair-sum"
+  },
+  {
+   "id": "stream-pair-sum",
+   "problem_id": "pair-sum",
+   "kind": "streaming",
+   "interviewer": "Numbers now arrive one at a time. Report the first pair as soon as it exists.",
+   "what_changes": "The input is never complete; answers must be given online.",
+   "expected_reasoning": [
+    "the one-pass map already only looks at earlier values",
+    "check before storing still prevents reuse",
+    "memory grows with the number of distinct values seen"
+   ],
+   "alternatives": [
+    "re-scan everything on each arrival: quadratic overall"
+   ],
+   "model_response": "My one-pass solution already works online. For each new number I look up the complement among the values seen so far, report a pair if it's there, and only then store the new number. Each arrival is constant time on average.",
+   "coaching": "Check whether your existing solution already meets the new requirement before redesigning.",
+   "answer_approach": "hash",
+   "audio": "pressure-stream-pair-sum"
+  },
+  {
+   "id": "all-pairs-pair-sum",
+   "problem_id": "pair-sum",
+   "kind": "different-output",
+   "interviewer": "Return every pair of positions that adds up to the target, not just one.",
+   "what_changes": "The output itself can be quadratic in size.",
+   "expected_reasoning": [
+    "with many equal values the number of pairs grows like n squared",
+    "a map from value to all its positions",
+    "time is linear plus the size of the output"
+   ],
+   "alternatives": [
+    "nested loops: always quadratic, even when there are few pairs"
+   ],
+   "model_response": "I'd map each value to the list of positions seen so far. For each new position, every earlier position of the complement makes a pair. That's linear time plus the number of pairs, which can be quadratic when many values are equal, so no method can do better in the worst case.",
+   "coaching": "When the output can be large, measure cost against the output size, not just the input.",
+   "answer_approach": null,
+   "audio": "pressure-all-pairs-pair-sum"
+  },
+  {
+   "id": "memory-duplicates",
+   "problem_id": "duplicate-check",
+   "kind": "limited-memory",
+   "interviewer": "Use constant extra memory. You may now modify the list.",
+   "what_changes": "The set is no longer allowed, but reordering is.",
+   "expected_reasoning": [
+    "sorting brings equal values next to each other",
+    "an in-place sort such as heapsort keeps memory constant",
+    "one pass over neighbours finishes it"
+   ],
+   "alternatives": [
+    "nested loops: constant memory but quadratic time"
+   ],
+   "model_response": "I'd sort the list in place, for example with heapsort, then compare each value with its neighbour. That's n log n time and constant extra memory. I'd mention that it changes the caller's list.",
+   "coaching": "Say out loud the side effect your solution has on the input.",
+   "answer_approach": "sort",
+   "audio": "pressure-memory-duplicates"
+  },
+  {
+   "id": "readonly-duplicates",
+   "problem_id": "duplicate-check",
+   "kind": "read-only",
+   "interviewer": "The list has n plus one values, each between one and n. Find the repeated value without changing the list, in constant memory.",
+   "what_changes": "A repeat is guaranteed, values double as positions, and both sorting and a set are ruled out.",
+   "expected_reasoning": [
+    "treat each value as a pointer to the next position",
+    "a repeated value means two positions point to one place, which forms a cycle",
+    "fast and slow pointers find the cycle's entrance, which is the repeated value"
+   ],
+   "alternatives": [
+    "sort a copy: needs linear memory",
+    "binary search on the value range, counting values below the middle: n log n time, constant memory"
+   ],
+   "model_response": "Because every value is a valid position, following value to position forms a linked structure, and the repeated value is where two arrows meet. Fast and slow pointers find that entrance in linear time and constant memory, and the list is never changed.",
+   "coaching": "Look for structure the new constraint adds, here values that double as positions.",
+   "answer_approach": null,
+   "audio": "pressure-readonly-duplicates"
+  },
+  {
+   "id": "approximate-duplicates",
+   "problem_id": "duplicate-check",
+   "kind": "larger-input",
+   "interviewer": "There are billions of values, and a small chance of error is acceptable. What would you do?",
+   "what_changes": "Exact answers cost too much memory; some error is allowed.",
+   "expected_reasoning": [
+    "a Bloom filter answers 'seen before' with no false negatives",
+    "a false positive may report a duplicate that isn't there",
+    "candidates can be confirmed exactly in a second pass"
+   ],
+   "alternatives": [
+    "external sort: exact, but slow and disk heavy"
+   ],
+   "model_response": "I'd use a Bloom filter. If it says a value is new, that's certain; if it says seen, it might be wrong. So 'no duplicate' is reliable, and I'd confirm any reported duplicate in a second pass over a small candidate set. Memory is a few bits per value.",
+   "coaching": "When accuracy is traded for memory, say exactly which answer can be wrong.",
+   "answer_approach": null,
+   "audio": "pressure-approximate-duplicates"
+  },
+  {
+   "id": "unicode-anagram",
+   "problem_id": "anagram-check",
+   "kind": "changed-input",
+   "interviewer": "The strings may now contain any Unicode characters, not just lowercase letters.",
+   "what_changes": "A fixed array of twenty-six counts no longer covers the alphabet.",
+   "expected_reasoning": [
+    "count characters in a map instead of an array",
+    "ask how to treat case, accents and combined characters",
+    "time stays linear"
+   ],
+   "alternatives": [
+    "sort both strings: still works, n log n"
+   ],
+   "model_response": "A twenty-six slot array won't cover it, so I'd count with a map from character to count. Before coding I'd ask whether uppercase and lowercase count as the same letter, and whether accented letters should be normalized first, because that changes the answer.",
+   "coaching": "A changed input domain is a cue to ask new clarifying questions.",
+   "answer_approach": "count",
+   "audio": "pressure-unicode-anagram"
+  },
+  {
+   "id": "sort-anagram",
+   "problem_id": "anagram-check",
+   "kind": "disagreement",
+   "interviewer": "I think sorting both strings is simpler. Why not just do that?",
+   "what_changes": "The interviewer prefers a different, valid approach.",
+   "expected_reasoning": [
+    "sorting is correct and simpler to write",
+    "counting is linear, sorting n log n",
+    "for short strings the difference is negligible"
+   ],
+   "alternatives": [
+    "counting characters: linear time, a little more code"
+   ],
+   "model_response": "Sorting is correct and simpler, and for short strings I'd happily use it. Counting is linear instead of n log n, so it matters only for long strings or many comparisons. If clarity matters more here, sorting is a fine choice.",
+   "coaching": "Agree when the other approach is valid, then state the condition that would change your mind.",
+   "answer_approach": "sort",
+   "audio": "pressure-sort-anagram"
+  },
+  {
+   "id": "long-words-anagram-groups",
+   "problem_id": "anagram-groups",
+   "kind": "worst-case",
+   "interviewer": "What if each word is a hundred thousand characters long?",
+   "what_changes": "Sorting every word as its key becomes the dominant cost.",
+   "expected_reasoning": [
+    "sorting a word of length k costs k log k",
+    "a key of twenty-six letter counts costs only k to build",
+    "the count key has constant size"
+   ],
+   "alternatives": [
+    "compare words pairwise: quadratic in the number of words"
+   ],
+   "model_response": "Sorting each word costs k log k, which dominates for long words. I'd use the twenty-six letter counts as the key instead: linear in the word length, and the key itself is small and fixed in size.",
+   "coaching": "Re-derive which term in your complexity dominates when one parameter grows.",
+   "answer_approach": null,
+   "audio": "pressure-long-words-anagram-groups"
+  },
+  {
+   "id": "huge-list-anagram-groups",
+   "problem_id": "anagram-groups",
+   "kind": "larger-input",
+   "interviewer": "The word list is huge, but every word is at most ten letters.",
+   "what_changes": "The number of words dominates, not their length.",
+   "expected_reasoning": [
+    "sorting a ten letter key is effectively constant",
+    "the grouping map's memory is the real cost",
+    "keys allow splitting the work across machines"
+   ],
+   "alternatives": [
+    "pairwise comparison: quadratic in the number of words"
+   ],
+   "model_response": "With short words, the sorted key costs a constant per word, so the whole pass is linear in the number of words. Memory for the groups dominates. If it doesn't fit on one machine, I'd route each word by its key, so every group lands in one place.",
+   "coaching": "When one parameter is bounded, say which cost actually dominates.",
+   "answer_approach": "sorted-key",
+   "audio": "pressure-huge-list-anagram-groups"
+  },
+  {
+   "id": "stream-delimiters",
+   "problem_id": "balanced-delimiters",
+   "kind": "streaming",
+   "interviewer": "The string arrives as a stream too long to store. Can you still check it?",
+   "what_changes": "Characters can't be revisited.",
+   "expected_reasoning": [
+    "the stack approach reads each character once",
+    "memory is the nesting depth, not the length",
+    "a mismatch lets you stop early"
+   ],
+   "alternatives": [
+    "repeatedly deleting matched pairs: needs the whole string"
+   ],
+   "model_response": "Yes. The stack approach reads each character once, so it works on a stream. Memory is the current nesting depth, not the length, and I can stop as soon as a closer doesn't match.",
+   "coaching": "Point out which part of your solution decides the memory cost.",
+   "answer_approach": "stack",
+   "audio": "pressure-stream-delimiters"
+  },
+  {
+   "id": "one-type-delimiters",
+   "problem_id": "balanced-delimiters",
+   "kind": "limited-memory",
+   "interviewer": "Suppose there's only one kind of bracket, and you may use constant memory.",
+   "what_changes": "With a single bracket type, the stack only ever holds identical items.",
+   "expected_reasoning": [
+    "a counter replaces the stack",
+    "the count must never go below zero",
+    "it must end at zero"
+   ],
+   "alternatives": [
+    "keep the full stack: correct, but linear memory"
+   ],
+   "model_response": "With one bracket type, the stack only holds copies of the same character, so a counter is enough. Add one for an opener, subtract one for a closer, fail if it ever goes below zero, and succeed only if it ends at zero.",
+   "coaching": "Ask what your data structure really stores; sometimes a number is enough.",
+   "answer_approach": null,
+   "audio": "pressure-one-type-delimiters"
+  },
+  {
+   "id": "position-delimiters",
+   "problem_id": "balanced-delimiters",
+   "kind": "different-output",
+   "interviewer": "Return the position of the first problem instead of true or false.",
+   "what_changes": "The answer must locate the error.",
+   "expected_reasoning": [
+    "store positions on the stack instead of characters",
+    "a mismatched closer is reported at its own position",
+    "if openers remain at the end, report the oldest unclosed one"
+   ],
+   "alternatives": [],
+   "model_response": "I'd push positions instead of characters. A closer that doesn't match, or arrives with an empty stack, is the error at its own position. If the string ends with openers left, the problem is the oldest one, at the bottom of the stack. A balanced string returns minus one.",
+   "coaching": "Define every case of the new output before coding it.",
+   "answer_approach": null,
+   "audio": "pressure-position-delimiters"
+  },
+  {
+   "id": "count-courses",
+   "problem_id": "course-order",
+   "kind": "disagreement",
+   "interviewer": "Why not just sort the courses by how many prerequisites they have?",
+   "what_changes": "The interviewer suggests a plausible but wrong shortcut.",
+   "expected_reasoning": [
+    "a prerequisite count ignores which course is required",
+    "a chain of single prerequisites gives ties",
+    "ties can be broken in the wrong order"
+   ],
+   "alternatives": [
+    "Kahn's algorithm: only takes a course once all its prerequisites are done"
+   ],
+   "model_response": "Counts lose the order. Take a chain: course one needs course zero, and course two needs course one. Courses one and two each have one prerequisite, so sorting can put course two before course one. Removing courses only when their prerequisites are done avoids that.",
+   "coaching": "Answer a wrong suggestion with a small counterexample, not just a no.",
+   "answer_approach": "kahn",
+   "audio": "pressure-count-courses"
+  },
+  {
+   "id": "cycle-courses",
+   "problem_id": "course-order",
+   "kind": "different-output",
+   "interviewer": "If no order exists, return the courses that form the cycle.",
+   "what_changes": "The failure case now needs evidence.",
+   "expected_reasoning": [
+    "depth-first search with three colours finds a back edge",
+    "the current path is kept on a stack",
+    "the cycle is the path from the repeated course back to itself"
+   ],
+   "alternatives": [
+    "Kahn's algorithm: tells you a cycle exists, but not which courses form it"
+   ],
+   "model_response": "I'd use depth-first search with three states: unvisited, on the current path, and finished. Reaching a course that is on the current path means a cycle, and the cycle is the part of the path from that course to the end.",
+   "coaching": "Choose the algorithm whose state already holds the evidence you must return.",
+   "answer_approach": "dfs",
+   "audio": "pressure-cycle-courses"
+  },
+  {
+   "id": "large-courses",
+   "problem_id": "course-order",
+   "kind": "larger-input",
+   "interviewer": "A million courses and ten million prerequisite pairs. Anything to watch out for?",
+   "what_changes": "The graph is large, and deep chains are possible.",
+   "expected_reasoning": [
+    "both methods are linear in courses plus pairs",
+    "a recursive search may exceed the recursion limit",
+    "compact adjacency lists keep memory near the number of pairs"
+   ],
+   "alternatives": [
+    "recursive depth-first search: risks a stack overflow on long chains"
+   ],
+   "model_response": "Both algorithms stay linear, so time is fine. The risk is recursion: a chain of a million courses would overflow the call stack. I'd use Kahn's algorithm, which is iterative, with integer adjacency lists.",
+   "coaching": "At scale, check limits beyond big O, such as recursion depth.",
+   "answer_approach": "kahn",
+   "audio": "pressure-large-courses"
+  },
+  {
+   "id": "set-cycle",
+   "problem_id": "cycle-check",
+   "kind": "disagreement",
+   "interviewer": "A set of visited nodes is much clearer. Why bother with two pointers?",
+   "what_changes": "The interviewer prefers the simpler approach.",
+   "expected_reasoning": [
+    "a visited set is correct and linear",
+    "the problem asks for constant extra memory",
+    "if memory were free, the set would be a fine choice"
+   ],
+   "alternatives": [
+    "fast and slow pointers: constant memory, slightly harder to explain"
+   ],
+   "model_response": "The set is clearer and also linear. I chose two pointers because the problem asks for constant extra memory, and the set grows with the list. Without that constraint I'd use the set.",
+   "coaching": "Tie your choice to the stated constraint.",
+   "answer_approach": "floyd",
+   "audio": "pressure-set-cycle"
+  },
+  {
+   "id": "entry-cycle",
+   "problem_id": "cycle-check",
+   "kind": "different-output",
+   "interviewer": "Now return the node where the cycle begins.",
+   "what_changes": "Detection is not enough; the entrance is needed.",
+   "expected_reasoning": [
+    "after the pointers meet, restart one from the head",
+    "move both one step at a time",
+    "they meet at the entrance, because the head-to-entrance distance matches the meeting-point-to-entrance distance around the cycle"
+   ],
+   "alternatives": [
+    "a visited set: returns the first repeated node directly, with linear memory"
+   ],
+   "model_response": "After fast and slow meet, I move one pointer back to the head and step both one node at a time. They meet at the entrance, because the distance from the head to the entrance equals the distance from the meeting point forward to the entrance, around the cycle. Still constant memory.",
+   "coaching": "Give the one-line reason a trick works, not only the steps.",
+   "answer_approach": null,
+   "audio": "pressure-entry-cycle"
+  },
+  {
+   "id": "big-amount-coins",
+   "problem_id": "fewest-coins",
+   "kind": "larger-input",
+   "interviewer": "The amount is now a billion, with only three coin values. Does your table still work?",
+   "what_changes": "A table with one entry per amount is far too large.",
+   "expected_reasoning": [
+    "in an optimal answer, any smaller coin appears fewer times than the largest coin's value",
+    "otherwise that many small coins could become fewer large coins",
+    "only a bounded part of the amount uses small coins; the rest is the largest coin"
+   ],
+   "alternatives": [
+    "greedy: only correct for canonical coin systems"
+   ],
+   "model_response": "A billion entries is too many. But in an optimal answer, a smaller coin can't appear as many times as the largest coin's value, or I could swap them for fewer large coins. So small coins cover only a bounded part of the amount. I'd fill the table up to that bound and use the largest coin for the rest.",
+   "coaching": "Look for an exchange argument that bounds the search.",
+   "answer_approach": null,
+   "audio": "pressure-big-amount-coins"
+  },
+  {
+   "id": "which-coins",
+   "problem_id": "fewest-coins",
+   "kind": "different-output",
+   "interviewer": "Return the coins used, not just how many.",
+   "what_changes": "The answer must be reconstructed.",
+   "expected_reasoning": [
+    "record, for each amount, which coin gave its best answer",
+    "walk back from the target amount",
+    "the extra memory is one entry per amount"
+   ],
+   "alternatives": [],
+   "model_response": "Alongside the best count for each amount, I'd store the last coin used to reach it. Then I start at the target and repeatedly subtract that stored coin until I reach zero. Same time, one more entry per amount.",
+   "coaching": "To return a solution, store the choice that produced each optimum.",
+   "answer_approach": "dp",
+   "audio": "pressure-which-coins"
+  },
+  {
+   "id": "greedy-coins",
+   "problem_id": "fewest-coins",
+   "kind": "disagreement",
+   "interviewer": "Greedy works for real money. Why not take the largest coin first?",
+   "what_changes": "The interviewer proposes greedy.",
+   "expected_reasoning": [
+    "greedy is optimal for canonical systems such as common currencies",
+    "it fails for coins one, three and four with amount six",
+    "unless the system is known to be canonical, the table is needed"
+   ],
+   "alternatives": [
+    "dynamic programming: always correct, slower"
+   ],
+   "model_response": "For coin systems like common currencies, greedy is optimal. But with coins one, three and four and an amount of six, greedy takes four, one and one, three coins, while three and three is two. Unless the coins are known to be safe for greedy, I'd keep the table.",
+   "coaching": "A single small counterexample settles a greedy question.",
+   "answer_approach": "dp",
+   "audio": "pressure-greedy-coins"
+  },
+  {
+   "id": "mutable-islands",
+   "problem_id": "island-count",
+   "kind": "limited-memory",
+   "interviewer": "Memory is tight, and now you're allowed to modify the grid.",
+   "what_changes": "A separate visited grid is no longer needed.",
+   "expected_reasoning": [
+    "sink each land cell by setting it to water when visited",
+    "use an explicit stack to avoid deep recursion",
+    "mention that the caller's grid is changed"
+   ],
+   "alternatives": [
+    "union-find: still needs a parent array"
+   ],
+   "model_response": "I'd mark visited land by turning it into water, so no visited grid is needed. I'd use an explicit stack instead of recursion, since one large island could make the recursion very deep. And I'd tell the caller their grid is changed.",
+   "coaching": "Say how the new permission removes a cost.",
+   "answer_approach": "flood",
+   "audio": "pressure-mutable-islands"
+  },
+  {
+   "id": "adding-islands",
+   "problem_id": "island-count",
+   "kind": "streaming",
+   "interviewer": "Land cells are now added one at a time. Report the island count after each one.",
+   "what_changes": "The grid changes, and answers are needed after every change.",
+   "expected_reasoning": [
+    "recounting from scratch each time is far too slow",
+    "union-find merges islands as cells join",
+    "each new cell starts as its own island; each successful union removes one"
+   ],
+   "alternatives": [
+    "re-run flood fill after every addition: quadratic overall"
+   ],
+   "model_response": "I'd use union-find. Each new land cell starts as its own island, so the count goes up by one. Then I union it with each neighbouring land cell, and every union that joins two different islands takes one away. Each addition is nearly constant time.",
+   "coaching": "When the input changes over time, look for a structure that updates incrementally.",
+   "answer_approach": "union-find",
+   "audio": "pressure-adding-islands"
+  },
+  {
+   "id": "rows-islands",
+   "problem_id": "island-count",
+   "kind": "larger-input",
+   "interviewer": "The grid is a satellite image of ten billion cells, read one row at a time.",
+   "what_changes": "The whole grid can't be held in memory.",
+   "expected_reasoning": [
+    "only the previous row's labels are needed to connect the current row",
+    "union-find over labels merges islands that meet in the current row",
+    "an island is counted when it can no longer grow"
+   ],
+   "alternatives": [
+    "load the whole grid: does not fit"
+   ],
+   "model_response": "I'd keep only two rows in memory, with an island label for each land cell. Cells in the new row join the labels of their neighbours above and beside them, with union-find over labels. That's the standard row-by-row labelling, and memory stays proportional to one row.",
+   "coaching": "For data too big for memory, ask how little state you need at each step.",
+   "answer_approach": null,
+   "audio": "pressure-rows-islands"
+  },
+  {
+   "id": "zigzag-levels",
+   "problem_id": "level-order",
+   "kind": "different-output",
+   "interviewer": "Return the levels in zigzag order: left to right, then right to left.",
+   "what_changes": "Every other level must be reversed.",
+   "expected_reasoning": [
+    "the breadth-first traversal stays the same",
+    "reverse the values of every other level",
+    "time stays linear"
+   ],
+   "alternatives": [],
+   "model_response": "I'd keep the same breadth-first traversal and reverse the values of every other level before adding it to the answer. It's still linear time.",
+   "coaching": "Reuse the core algorithm and change only the output step when you can.",
+   "answer_approach": "bfs",
+   "audio": "pressure-zigzag-levels"
+  },
+  {
+   "id": "wide-levels",
+   "problem_id": "level-order",
+   "kind": "limited-memory",
+   "interviewer": "The tree is extremely wide but shallow, and extra memory is tight.",
+   "what_changes": "The breadth-first queue holds a whole level at once.",
+   "expected_reasoning": [
+    "the queue's size is the width of the widest level",
+    "a depth-first walk keeps only the current path",
+    "pass the depth and append to that level's list"
+   ],
+   "alternatives": [
+    "breadth-first with a queue: memory equal to the widest level"
+   ],
+   "model_response": "The queue would hold a whole level, which is huge here. A depth-first walk only keeps the current path, which is short. I'd pass each node's depth and append its value to that level's list. Left before right keeps the order inside each level.",
+   "coaching": "Compare where each approach spends its memory, not only its time.",
+   "answer_approach": "dfs",
+   "audio": "pressure-wide-levels"
+  },
+  {
+   "id": "two-distinct-window",
+   "problem_id": "longest-unique-window",
+   "kind": "different-output",
+   "interviewer": "Now allow at most two distinct characters in the window, repeats included.",
+   "what_changes": "The window's rule changes from no repeats to a distinct count.",
+   "expected_reasoning": [
+    "keep a count of each character in the window",
+    "shrink from the left while more than two are distinct",
+    "still linear time"
+   ],
+   "alternatives": [
+    "check every substring: quadratic"
+   ],
+   "model_response": "I'd keep a count of each character in the window. Adding a character may make three distinct ones; then I move the left edge forward, decreasing counts, until only two remain. Each character enters and leaves once, so it's linear.",
+   "coaching": "State the window's invariant again when the rule changes.",
+   "answer_approach": null,
+   "audio": "pressure-two-distinct-window"
+  },
+  {
+   "id": "stream-window",
+   "problem_id": "longest-unique-window",
+   "kind": "streaming",
+   "interviewer": "Characters arrive as a stream. Report the best length after each one.",
+   "what_changes": "The input is open-ended.",
+   "expected_reasoning": [
+    "the sliding window already processes characters once, in order",
+    "keep last-seen positions, the left edge and the best length",
+    "memory depends on the alphabet, not the stream length"
+   ],
+   "alternatives": [],
+   "model_response": "The sliding window is already online. I keep each character's last position, the left edge and the best length so far, and update them in constant time per character. Memory depends only on the alphabet size.",
+   "coaching": "Notice when your solution is already incremental.",
+   "answer_approach": "window",
+   "audio": "pressure-stream-window"
+  },
+  {
+   "id": "list-lru",
+   "problem_id": "lru-cache",
+   "kind": "disagreement",
+   "interviewer": "Can't you just keep the keys in a list and move a key to the end when it's used?",
+   "what_changes": "The interviewer proposes a simpler structure.",
+   "expected_reasoning": [
+    "moving a key inside a list costs linear time",
+    "for a small capacity this is fine",
+    "a map plus a doubly linked list makes every operation constant"
+   ],
+   "alternatives": [
+    "ordered dictionary: constant time, built on the same idea"
+   ],
+   "model_response": "That works, and for a small capacity I'd accept it. But finding and moving a key in a list is linear in the capacity. With a map from key to node in a doubly linked list, every get and put is constant time.",
+   "coaching": "Accept a simpler design when the constraints allow it, and say when they wouldn't.",
+   "answer_approach": "linked",
+   "audio": "pressure-list-lru"
+  },
+  {
+   "id": "lfu-cache",
+   "problem_id": "lru-cache",
+   "kind": "different-output",
+   "interviewer": "Change it to evict the least frequently used key instead.",
+   "what_changes": "Eviction now depends on use counts, with recency only for ties.",
+   "expected_reasoning": [
+    "track each key's count",
+    "group keys by count, each group ordered by recency",
+    "track the smallest count so eviction is constant time"
+   ],
+   "alternatives": [
+    "a heap by count: log time per operation"
+   ],
+   "model_response": "I'd store each key's value and use count, and keep, for every count, the keys with that count in recency order. I also track the minimum count. Eviction removes the oldest key at the minimum count. Every operation stays constant on average.",
+   "coaching": "Break a new eviction rule into what must be found fast.",
+   "answer_approach": null,
+   "audio": "pressure-lfu-cache"
+  },
+  {
+   "id": "threads-lru",
+   "problem_id": "lru-cache",
+   "kind": "concurrency",
+   "interviewer": "Many threads now call get and put at the same time.",
+   "what_changes": "Concurrent access can corrupt the map and the list.",
+   "expected_reasoning": [
+    "even get changes the recency order, so reads need protection too",
+    "one lock around both structures is simplest and correct",
+    "sharding by key reduces contention"
+   ],
+   "alternatives": [
+    "a read-write lock: doesn't help, because get also writes"
+   ],
+   "model_response": "Even get moves a key to the front, so every operation writes. The simplest correct design is one lock around both the map and the list. If contention is a problem, I'd split the cache into shards by key, each with its own lock and capacity.",
+   "coaching": "Check whether an operation that sounds read-only actually changes state.",
+   "answer_approach": "linked",
+   "audio": "pressure-threads-lru"
+  },
+  {
+   "id": "stream-intervals",
+   "problem_id": "merge-intervals",
+   "kind": "streaming",
+   "interviewer": "Intervals now arrive one at a time. Keep the merged set up to date.",
+   "what_changes": "Sorting everything once is no longer possible.",
+   "expected_reasoning": [
+    "keep merged intervals in a structure ordered by start",
+    "a new interval only merges with neighbours it overlaps",
+    "each interval is merged away at most once"
+   ],
+   "alternatives": [
+    "re-sort and re-merge after each arrival: n log n per arrival"
+   ],
+   "model_response": "I'd keep the merged intervals in a balanced tree ordered by start. For a new interval I find the neighbours it overlaps or touches, remove them and insert one combined interval. Each interval is removed at most once, so it's log n per arrival, amortized.",
+   "coaching": "For streaming input, look for an ordered structure you can update locally.",
+   "answer_approach": null,
+   "audio": "pressure-stream-intervals"
+  },
+  {
+   "id": "sorted-intervals",
+   "problem_id": "merge-intervals",
+   "kind": "changed-input",
+   "interviewer": "Suppose the intervals already come sorted by start.",
+   "what_changes": "The sort is no longer needed.",
+   "expected_reasoning": [
+    "skip the sorting step",
+    "the single sweep remains",
+    "time drops to linear"
+   ],
+   "alternatives": [],
+   "model_response": "Then I skip the sort and keep only the sweep, which makes it linear. I'd still assert or document that the input is sorted, since the result is wrong otherwise.",
+   "coaching": "Remove work the new guarantee makes unnecessary, and state the guarantee you rely on.",
+   "answer_approach": "sort-sweep",
+   "audio": "pressure-sorted-intervals"
+  },
+  {
+   "id": "touching-intervals",
+   "problem_id": "merge-intervals",
+   "kind": "disagreement",
+   "interviewer": "Intervals that only touch, like one to two and two to three, shouldn't merge.",
+   "what_changes": "The contract changes: touching is no longer overlap.",
+   "expected_reasoning": [
+    "change the overlap test from 'at most' to 'strictly less than'",
+    "update the tests that expect touching intervals to merge",
+    "confirm the endpoints are still inclusive"
+   ],
+   "alternatives": [],
+   "model_response": "Then the merge test changes from 'next start is at most the current end' to 'strictly less than'. I'd update the touching test case and confirm whether the intervals are still closed, because that decides which test is right.",
+   "coaching": "When the contract changes, update the tests along with the code.",
+   "answer_approach": "sort-sweep",
+   "audio": "pressure-touching-intervals"
+  },
+  {
+   "id": "k-lists",
+   "problem_id": "merge-sorted-lists",
+   "kind": "different-output",
+   "interviewer": "Now merge k sorted lists instead of two.",
+   "what_changes": "Merging one list at a time repeats work.",
+   "expected_reasoning": [
+    "merging sequentially costs about n times k",
+    "a min-heap of the current heads gives n log k",
+    "merging in pairs, round by round, also gives n log k"
+   ],
+   "alternatives": [
+    "collect everything and sort: n log n"
+   ],
+   "model_response": "Merging one list at a time keeps re-walking the growing result, about n times k. I'd keep the current head of every list in a min-heap and repeatedly take the smallest, which is n log k. Merging pairs of lists in rounds gives the same bound.",
+   "coaching": "When a parameter grows from two to k, re-check the cost of the obvious extension.",
+   "answer_approach": null,
+   "audio": "pressure-k-lists"
+  },
+  {
+   "id": "lean-min-stack",
+   "problem_id": "min-stack",
+   "kind": "limited-memory",
+   "interviewer": "Memory is tight, and most pushes are larger than the current minimum.",
+   "what_changes": "Storing a minimum with every entry wastes memory.",
+   "expected_reasoning": [
+    "keep a second stack of minimums only",
+    "push to it only when the value is at most the current minimum",
+    "pop it when the popped value equals its top"
+   ],
+   "alternatives": [
+    "pairs of value and minimum: twice the memory"
+   ],
+   "model_response": "I'd keep a separate stack of minimums and push to it only when a value is at most the current minimum. When I pop a value equal to its top, I pop that too. Equal values must be pushed, or a duplicate minimum would be lost too early.",
+   "coaching": "Mention the edge case your optimisation creates, here duplicate minimums.",
+   "answer_approach": null,
+   "audio": "pressure-lean-min-stack"
+  },
+  {
+   "id": "circle-lockers",
+   "problem_id": "non-adjacent-sum",
+   "kind": "changed-input",
+   "interviewer": "The lockers now stand in a circle, so the first and last are neighbours.",
+   "what_changes": "The first and last lockers can't both be opened.",
+   "expected_reasoning": [
+    "solve the line without the last locker",
+    "solve the line without the first locker",
+    "take the better of the two; handle a single locker separately"
+   ],
+   "alternatives": [],
+   "model_response": "The first and last can't both be opened, so I'd solve the straight row twice: once without the last locker and once without the first, and take the larger. A single locker is its own answer. Still linear time.",
+   "coaching": "Split a new constraint into cases you already know how to solve.",
+   "answer_approach": "dp",
+   "audio": "pressure-circle-lockers"
+  },
+  {
+   "id": "zeros-product",
+   "problem_id": "product-of-others",
+   "kind": "changed-input",
+   "interviewer": "The list may contain zeros. Does your solution still hold?",
+   "what_changes": "Zeros break the total-divided-by-value shortcut, not the prefix approach.",
+   "expected_reasoning": [
+    "prefix and suffix products never divide",
+    "one zero makes every other position zero",
+    "two zeros make every position zero"
+   ],
+   "alternatives": [
+    "divide the total product by each value: fails on zeros"
+   ],
+   "model_response": "Yes, prefix and suffix products never divide, so zeros are fine. With one zero, every position except the zero's own is zero; with two or more, everything is zero. That's exactly why the division shortcut would fail here.",
+   "coaching": "Test your solution against the new input before saying yes.",
+   "answer_approach": "prefix-suffix",
+   "audio": "pressure-zeros-product"
+  },
+  {
+   "id": "overflow-product",
+   "problem_id": "product-of-others",
+   "kind": "worst-case",
+   "interviewer": "The values are large, and the products overflow sixty-four bit integers.",
+   "what_changes": "Fixed-width arithmetic is no longer safe.",
+   "expected_reasoning": [
+    "Python integers don't overflow, but most languages' do",
+    "ask whether a modulus is expected",
+    "prefix and suffix products work modulo a number without needing inverses"
+   ],
+   "alternatives": [
+    "division modulo a number: needs inverses, which may not exist"
+   ],
+   "model_response": "In Python the integers grow, but in most languages they'd overflow. I'd ask whether the answer is wanted modulo some number. If so, prefix and suffix products work with modular multiplication and need no division, which is another advantage of this approach.",
+   "coaching": "Ask what the caller expects before choosing a numeric fix.",
+   "answer_approach": "prefix-suffix",
+   "audio": "pressure-overflow-product"
+  },
+  {
+   "id": "memory-requests",
+   "problem_id": "recent-requests",
+   "kind": "limited-memory",
+   "interviewer": "Times are very large, and the list is huge, but the window is small. How much memory do you need?",
+   "what_changes": "Only requests inside the window matter.",
+   "expected_reasoning": [
+    "the queue holds only requests inside the current window",
+    "memory is the most requests in any one window",
+    "it does not depend on the total number of requests"
+   ],
+   "alternatives": [
+    "keep all times and binary search: linear memory"
+   ],
+   "model_response": "The queue only holds requests inside the current window, because older ones are removed as time moves on. So memory is the largest number of requests in any one window, not the total number of requests.",
+   "coaching": "Describe memory in terms of what the structure holds at its peak.",
+   "answer_approach": "queue",
+   "audio": "pressure-memory-requests"
+  },
+  {
+   "id": "late-requests",
+   "problem_id": "recent-requests",
+   "kind": "streaming",
+   "interviewer": "Requests may now arrive up to one second out of order.",
+   "what_changes": "Times are no longer non-decreasing, so the front of the queue may not be the oldest.",
+   "expected_reasoning": [
+    "buffer arrivals for the lateness bound",
+    "reorder the buffer with a min-heap",
+    "answer each request once nothing earlier can still arrive"
+   ],
+   "alternatives": [
+    "a balanced tree of times, with rank queries: answers immediately, log n per request"
+   ],
+   "model_response": "Since nothing arrives more than a second late, I'd hold requests in a min-heap for one second, then release them in time order into the original queue logic. Answers are delayed by a second but exact. If answers must be immediate, a balanced tree with rank queries works at log n each.",
+   "coaching": "Use the bound in the new constraint; it usually makes the problem tractable.",
+   "answer_approach": null,
+   "audio": "pressure-late-requests"
+  },
+  {
+   "id": "duplicates-rotated",
+   "problem_id": "rotated-search",
+   "kind": "worst-case",
+   "interviewer": "The rotated list may now contain duplicates.",
+   "what_changes": "Equal values at low, middle and high hide which half is sorted.",
+   "expected_reasoning": [
+    "when the three values are equal, neither half can be ruled out",
+    "shrink both ends by one in that case",
+    "the worst case becomes linear"
+   ],
+   "alternatives": [
+    "linear scan: always linear, simpler"
+   ],
+   "model_response": "With duplicates, low, middle and high can all be equal, and then I can't tell which half is sorted. In that case I move both ends inward by one. It's still logarithmic most of the time, but the worst case, such as all equal values but one, is linear.",
+   "coaching": "Say how the worst case changes, not only the typical case.",
+   "answer_approach": null,
+   "audio": "pressure-duplicates-rotated"
+  },
+  {
+   "id": "weighted-grid",
+   "problem_id": "shortest-grid-route",
+   "kind": "changed-input",
+   "interviewer": "Cells now cost between one and nine to enter. Find the cheapest route.",
+   "what_changes": "Steps have different costs, so fewest steps is not cheapest.",
+   "expected_reasoning": [
+    "breadth-first search assumes equal step costs",
+    "Dijkstra's algorithm with a heap handles weights",
+    "small integer weights allow bucket queues"
+   ],
+   "alternatives": [
+    "breadth-first search: wrong once costs differ"
+   ],
+   "model_response": "Breadth-first search only works when every step costs the same. I'd switch to Dijkstra's algorithm with a min-heap, which is cells times log cells. Since costs are small integers, a bucket queue would make it nearly linear.",
+   "coaching": "Name the assumption your algorithm relied on that the change breaks.",
+   "answer_approach": null,
+   "audio": "pressure-weighted-grid"
+  },
+  {
+   "id": "path-grid",
+   "problem_id": "shortest-grid-route",
+   "kind": "different-output",
+   "interviewer": "Return the route itself, not just its length.",
+   "what_changes": "The answer must be reconstructed.",
+   "expected_reasoning": [
+    "record the cell each cell was discovered from",
+    "walk back from the end to the start",
+    "reverse the walked list"
+   ],
+   "alternatives": [],
+   "model_response": "When I discover a cell, I record the cell I came from. At the end I follow those links back from the end to the start and reverse the list. Same time, one more entry per cell.",
+   "coaching": "Storing parents is the standard way to turn a distance into a path.",
+   "answer_approach": "bfs",
+   "audio": "pressure-path-grid"
+  },
+  {
+   "id": "count-sorted",
+   "problem_id": "sorted-first-match",
+   "kind": "different-output",
+   "interviewer": "Return how many times the target appears.",
+   "what_changes": "The answer needs both ends of the run of copies.",
+   "expected_reasoning": [
+    "find the first position at least the target",
+    "find the first position greater than the target",
+    "the difference is the count, in log n time"
+   ],
+   "alternatives": [
+    "find one copy and scan outwards: linear when there are many copies"
+   ],
+   "model_response": "I'd run two binary searches: one for the first position holding at least the target, and one for the first position holding more than the target. Their difference is the count, in log n time, however many copies there are.",
+   "coaching": "Avoid answers that are fast only when the run of copies is short.",
+   "answer_approach": "lower-bound",
+   "audio": "pressure-count-sorted"
+  },
+  {
+   "id": "small-sorted",
+   "problem_id": "sorted-search",
+   "kind": "disagreement",
+   "interviewer": "The list has twenty items. Isn't a linear scan just as good?",
+   "what_changes": "For tiny inputs the asymptotic difference doesn't matter.",
+   "expected_reasoning": [
+    "at twenty items, both are instant",
+    "the scan is simpler and harder to get wrong",
+    "binary search matters for large lists or many repeated searches"
+   ],
+   "alternatives": [],
+   "model_response": "For twenty items, yes: both are instant, and the scan is simpler and harder to get wrong. Binary search pays off for large lists, or when the same list is searched many times. I'd ask which of those we expect.",
+   "coaching": "Agreeing is fine; tie the choice to the expected input size.",
+   "answer_approach": "linear",
+   "audio": "pressure-small-sorted"
+  },
+  {
+   "id": "three-sorted",
+   "problem_id": "sorted-pair-sum",
+   "kind": "different-output",
+   "interviewer": "Find three positions whose values add up to the target.",
+   "what_changes": "One more value is involved.",
+   "expected_reasoning": [
+    "fix the first value",
+    "run two pointers on the rest for the remaining amount",
+    "quadratic time, constant extra space"
+   ],
+   "alternatives": [
+    "three nested loops: cubic"
+   ],
+   "model_response": "I'd fix the first position and run the two-pointer search on the values after it, for the target minus the fixed value. That's n times n, quadratic, with constant extra space.",
+   "coaching": "Build on the solution you already have.",
+   "answer_approach": null,
+   "audio": "pressure-three-sorted"
+  },
+  {
+   "id": "huge-stairs",
+   "problem_id": "stair-ways",
+   "kind": "larger-input",
+   "interviewer": "Now n is ten to the eighteenth, and you return the answer modulo a large prime.",
+   "what_changes": "Even linear time is too slow.",
+   "expected_reasoning": [
+    "the counts follow the Fibonacci recurrence",
+    "matrix powers or fast doubling compute it in log n steps",
+    "every multiplication is done modulo the prime"
+   ],
+   "alternatives": [
+    "the linear loop: ten to the eighteen steps, too slow"
+   ],
+   "model_response": "The count follows the Fibonacci recurrence, so I can compute it with fast doubling, or by raising a two by two matrix to the n-th power by repeated squaring. That's log n multiplications, each modulo the prime.",
+   "coaching": "When linear is too slow, look for a recurrence you can square.",
+   "answer_approach": null,
+   "audio": "pressure-huge-stairs"
+  },
+  {
+   "id": "broken-stairs",
+   "problem_id": "stair-ways",
+   "kind": "changed-input",
+   "interviewer": "You may now take one, two or three steps, and some steps are broken.",
+   "what_changes": "More moves, and some positions are forbidden.",
+   "expected_reasoning": [
+    "ways to reach a step is the sum of the previous three",
+    "a broken step has zero ways",
+    "still linear time, constant memory"
+   ],
+   "alternatives": [],
+   "model_response": "The number of ways to reach a step becomes the sum of the ways to reach the three steps below it, and a broken step gets zero. I keep the last three values, so it's linear time and constant memory.",
+   "coaching": "Restate the recurrence after the rules change.",
+   "answer_approach": null,
+   "audio": "pressure-broken-stairs"
+  },
+  {
+   "id": "stream-top-k",
+   "problem_id": "top-k-frequent",
+   "kind": "streaming",
+   "interviewer": "Values stream in forever, and memory is limited. Report the top k on demand.",
+   "what_changes": "Exact counts for every distinct value no longer fit.",
+   "expected_reasoning": [
+    "exact answers need a count per distinct value",
+    "the space-saving algorithm keeps only a few counters",
+    "its estimates have a known error bound"
+   ],
+   "alternatives": [
+    "count every value exactly: memory grows with the distinct values"
+   ],
+   "model_response": "Exact counts would need memory for every distinct value. With limited memory I'd use the space-saving algorithm: a fixed number of counters, and when a new value arrives with no free counter, it replaces the smallest one. The results are approximate, with a known bound on the error.",
+   "coaching": "Say clearly when your answer becomes approximate.",
+   "answer_approach": null,
+   "audio": "pressure-stream-top-k"
+  },
+  {
+   "id": "sort-top-k",
+   "problem_id": "top-k-frequent",
+   "kind": "disagreement",
+   "interviewer": "Sorting all the counts is simpler. Why use a heap?",
+   "what_changes": "The interviewer prefers sorting.",
+   "expected_reasoning": [
+    "sorting the distinct values costs d log d",
+    "a heap of size k costs d log k",
+    "for small inputs, sorting is perfectly fine"
+   ],
+   "alternatives": [
+    "buckets by count: linear time"
+   ],
+   "model_response": "Sorting is simpler, and fine for small inputs. The heap only helps when there are many distinct values and k is small: d log k instead of d log d. If it really mattered, counting into buckets is linear.",
+   "coaching": "Compare the two costs explicitly instead of just defending your choice.",
+   "answer_approach": "heap",
+   "audio": "pressure-sort-top-k"
+  },
+  {
+   "id": "chain-depth",
+   "problem_id": "tree-depth",
+   "kind": "worst-case",
+   "interviewer": "The tree is a single chain of a million nodes.",
+   "what_changes": "The recursion would be a million calls deep.",
+   "expected_reasoning": [
+    "the recursive solution may exceed the recursion limit",
+    "a breadth-first level count avoids recursion",
+    "an explicit stack of node and depth also works"
+   ],
+   "alternatives": [
+    "recursion: correct, but overflows on deep trees"
+   ],
+   "model_response": "My recursive version would go a million calls deep and overflow the stack. I'd switch to counting levels breadth-first, or to an explicit stack holding each node with its depth. Both are linear and safe.",
+   "coaching": "Worst-case shape matters as much as size.",
+   "answer_approach": "bfs",
+   "audio": "pressure-chain-depth"
+  },
+  {
+   "id": "morris-inorder",
+   "problem_id": "tree-inorder",
+   "kind": "limited-memory",
+   "interviewer": "Use constant extra memory: no stack and no recursion.",
+   "what_changes": "The usual stack of ancestors is not allowed.",
+   "expected_reasoning": [
+    "Morris traversal temporarily links each predecessor back to its node",
+    "the links are removed on the second visit",
+    "linear time; the tree is restored"
+   ],
+   "alternatives": [
+    "iterative stack: memory proportional to the height"
+   ],
+   "model_response": "I'd use Morris traversal. Before going left, I link the rightmost node of the left subtree back to the current node, so I can return without a stack. On the second visit I remove that link. It's linear time, constant memory, and the tree ends up unchanged.",
+   "coaching": "Mention that a temporary change to the input is undone.",
+   "answer_approach": null,
+   "audio": "pressure-morris-inorder"
+  },
+  {
+   "id": "duplicates-search-tree",
+   "problem_id": "valid-search-tree",
+   "kind": "changed-input",
+   "interviewer": "Duplicates are now allowed, but only in the left subtree.",
+   "what_changes": "Equal values are valid on one side only.",
+   "expected_reasoning": [
+    "the bounds become: left subtree at most the node, right subtree strictly greater",
+    "the inorder check alone can't tell which side an equal value is on",
+    "the bounds approach adapts directly"
+   ],
+   "alternatives": [
+    "inorder non-decreasing check: accepts an equal value on the right, which is wrong"
+   ],
+   "model_response": "With bounds, I'd allow equality on the left: values in the left subtree may equal the node, and values on the right must be strictly greater. The inorder check no longer works on its own, because it can't tell which side an equal value sits on.",
+   "coaching": "Check whether each approach can still express the new rule.",
+   "answer_approach": "bounds",
+   "audio": "pressure-duplicates-search-tree"
+  },
+  {
+   "id": "between-reverse",
+   "problem_id": "reverse-list",
+   "kind": "different-output",
+   "interviewer": "Reverse only the nodes between positions left and right.",
+   "what_changes": "Only a section is reversed, and both ends must be reconnected.",
+   "expected_reasoning": [
+    "walk to the node before the section",
+    "reverse the section with the same pointer steps",
+    "reconnect the section's new head and tail"
+   ],
+   "alternatives": [],
+   "model_response": "I walk to the node just before the section, reverse the section with the same three-pointer steps, and then connect the node before it to the new head, and the old head to the node after it. Linear time, constant memory.",
+   "coaching": "Say how the edges of the changed region reconnect.",
+   "answer_approach": "iterative",
+   "audio": "pressure-between-reverse"
+  },
+  {
+   "id": "thirty-subsets",
+   "problem_id": "all-subsets",
+   "kind": "larger-input",
+   "interviewer": "Now there are thirty values.",
+   "what_changes": "Two to the thirty is about a billion subsets.",
+   "expected_reasoning": [
+    "the output itself is about a billion subsets",
+    "ask what the caller really needs",
+    "a count, a lazy generator, or a pruned search may be enough"
+   ],
+   "alternatives": [
+    "build every subset in memory: impossible at this size"
+   ],
+   "model_response": "Two to the thirty is about a billion subsets, so returning them all isn't practical. I'd ask what's needed: the count is just two to the n; a generator could yield them one at a time from bitmasks; and if only subsets meeting a condition matter, a pruned search could skip most of them.",
+   "coaching": "When the output explodes, ask what the caller actually needs.",
+   "answer_approach": "bitmask",
+   "audio": "pressure-thirty-subsets"
+  }
+ ]
+}

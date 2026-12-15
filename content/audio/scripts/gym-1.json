@@ -1,0 +1,107 @@
+{
+ "schema_version": 1,
+ "group_id": "gym-1",
+ "title": "Communication gym prompts, set 1",
+ "priority": "P2",
+ "sequence": 971,
+ "category": "communication-gym",
+ "problem_id": null,
+ "objective": "Voiced prompts for timed explanation drills.",
+ "integration": "Advanced module D, Communication Gym; text in content/gym/exercises.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "disclosure": "Coaching prompts voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "gym-explain30-pair-sum",
+   "speaker": "coach",
+   "text": "In thirty seconds, explain how you'd find two numbers that add up to a target.",
+   "note": "explain-30: pair-sum"
+  },
+  {
+   "id": "gym-explain30-sorted-search",
+   "speaker": "coach",
+   "text": "In thirty seconds, explain binary search to someone who's never seen it.",
+   "note": "explain-30: sorted-search"
+  },
+  {
+   "id": "gym-explain30-balanced",
+   "speaker": "coach",
+   "text": "In thirty seconds, explain how you'd check that brackets are balanced.",
+   "note": "explain-30: balanced-delimiters"
+  },
+  {
+   "id": "gym-explain60-lru",
+   "speaker": "coach",
+   "text": "Take one minute to explain how you'd build a least recently used cache.",
+   "note": "explain-60: lru-cache"
+  },
+  {
+   "id": "gym-explain60-islands",
+   "speaker": "coach",
+   "text": "Take one minute to explain how you'd count islands in a grid.",
+   "note": "explain-60: island-count"
+  },
+  {
+   "id": "gym-explain60-coins",
+   "speaker": "coach",
+   "text": "Take one minute to explain the fewest coins solution.",
+   "note": "explain-60: fewest-coins"
+  },
+  {
+   "id": "gym-defend-hash",
+   "speaker": "coach",
+   "text": "Defend your choice of a hash map over sorting for this problem.",
+   "note": "defend: pair-sum"
+  },
+  {
+   "id": "gym-defend-bfs",
+   "speaker": "coach",
+   "text": "Why breadth first search here, and not depth first?",
+   "note": "defend: shortest-grid-route"
+  },
+  {
+   "id": "gym-defend-recursion",
+   "speaker": "coach",
+   "text": "Why did you choose recursion, and when would you not?",
+   "note": "defend: tree-depth"
+  },
+  {
+   "id": "gym-complexity-window",
+   "speaker": "coach",
+   "text": "Explain why your sliding window is linear, even though there's a loop inside a loop.",
+   "note": "complexity: longest-unique-window"
+  },
+  {
+   "id": "gym-complexity-heap",
+   "speaker": "coach",
+   "text": "Explain the time and space cost of your heap solution.",
+   "note": "complexity: top-k-frequent"
+  },
+  {
+   "id": "gym-complexity-subsets",
+   "speaker": "coach",
+   "text": "Why can't any algorithm list all subsets faster than yours?",
+   "note": "complexity: all-subsets"
+  },
+  {
+   "id": "gym-bug-self-pair",
+   "speaker": "coach",
+   "text": "Describe a bug you found, so that a teammate could fix it without reading your trace.",
+   "note": "describe-bug: pair-sum"
+  },
+  {
+   "id": "gym-bug-closed-range",
+   "speaker": "coach",
+   "text": "Describe this bug clearly: binary search fails to find a value in a one-element list.",
+   "note": "describe-bug: sorted-search"
+  },
+  {
+   "id": "gym-bug-reversed-edges",
+   "speaker": "coach",
+   "text": "Describe this bug: course order puts a course before its prerequisite.",
+   "note": "describe-bug: course-order"
+  }
+ ]
+}

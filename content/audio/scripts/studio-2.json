@@ -1,0 +1,107 @@
+{
+ "schema_version": 1,
+ "group_id": "studio-2",
+ "title": "Solution studio summaries, set 2",
+ "priority": "P2",
+ "sequence": 952,
+ "category": "solution-studio",
+ "problem_id": null,
+ "objective": "One spoken summary per problem comparing its valid approaches and when each wins.",
+ "integration": "Advanced module B, Multiple Solution Studio: played above the side-by-side view; text in content/studio/comparisons.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; AI-assisted draft for ThinkTrace; every approach is a reference implementation run against the problem's tests in tests/test_studio.py; needs owner review",
+ "disclosure": "Teaching audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "studio-non-adjacent-sum",
+   "speaker": "instructor",
+   "text": "Trying every choice is exponential. Keeping two running totals makes it linear with constant memory.",
+   "note": "non-adjacent-sum"
+  },
+  {
+   "id": "studio-pair-sum",
+   "speaker": "instructor",
+   "text": "Nested loops are quadratic with no extra memory. A map of earlier values makes it one pass.",
+   "note": "pair-sum"
+  },
+  {
+   "id": "studio-product-of-others",
+   "speaker": "instructor",
+   "text": "Multiplying everything else for each position is quadratic. Prefix and suffix products make it linear.",
+   "note": "product-of-others"
+  },
+  {
+   "id": "studio-recent-requests",
+   "speaker": "instructor",
+   "text": "Re-counting the window for each request is quadratic. A queue drops old requests once, amortized linear.",
+   "note": "recent-requests"
+  },
+  {
+   "id": "studio-reverse-list",
+   "speaker": "instructor",
+   "text": "Both are linear. The loop uses constant memory; recursion uses one stack frame per node.",
+   "note": "reverse-list"
+  },
+  {
+   "id": "studio-rotated-search",
+   "speaker": "instructor",
+   "text": "A scan is linear. With distinct values, one half is always sorted, so binary search still works.",
+   "note": "rotated-search"
+  },
+  {
+   "id": "studio-shortest-grid-route",
+   "speaker": "instructor",
+   "text": "Relaxing every cell until nothing changes is slow. With equal steps, breadth-first search is linear.",
+   "note": "shortest-grid-route"
+  },
+  {
+   "id": "studio-sorted-first-match",
+   "speaker": "instructor",
+   "text": "A scan is linear. Binary search that keeps going left finds the first copy in log n.",
+   "note": "sorted-first-match"
+  },
+  {
+   "id": "studio-sorted-pair-sum",
+   "speaker": "instructor",
+   "text": "Nested loops ignore the order. Two pointers use it to discard a value at every step.",
+   "note": "sorted-pair-sum"
+  },
+  {
+   "id": "studio-sorted-search",
+   "speaker": "instructor",
+   "text": "For a few items a scan is fine. For large lists binary search takes log n steps.",
+   "note": "sorted-search"
+  },
+  {
+   "id": "studio-stair-ways",
+   "speaker": "instructor",
+   "text": "Plain recursion is exponential. Memoising makes it linear; a loop with two values also saves memory.",
+   "note": "stair-ways"
+  },
+  {
+   "id": "studio-top-k-frequent",
+   "speaker": "instructor",
+   "text": "Sorting counts is simplest. A heap of size k is faster when k is small. Buckets by count are linear.",
+   "note": "top-k-frequent"
+  },
+  {
+   "id": "studio-tree-depth",
+   "speaker": "instructor",
+   "text": "Recursion is shortest. Counting levels breadth-first avoids deep recursion.",
+   "note": "tree-depth"
+  },
+  {
+   "id": "studio-tree-inorder",
+   "speaker": "instructor",
+   "text": "Recursion mirrors the definition. An explicit stack avoids deep recursion and lets you pause.",
+   "note": "tree-inorder"
+  },
+  {
+   "id": "studio-valid-search-tree",
+   "speaker": "instructor",
+   "text": "Both are linear. Inorder checks sorted order; passing bounds down checks every ancestor directly.",
+   "note": "valid-search-tree"
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "schema_version": 1,
+ "group_id": "pressure-4",
+ "title": "Interview under pressure, set 4",
+ "priority": "P2",
+ "sequence": 944,
+ "category": "pressure",
+ "problem_id": null,
+ "objective": "Interviewer follow-ups that change a constraint mid-interview, so learners practise adapting a solution aloud.",
+ "integration": "Advanced module A, Interview Under Pressure: played after a learner finishes a problem; text in content/pressure/scenarios.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; AI-assisted draft for ThinkTrace; problem facts checked against the problem packs; needs owner review",
+ "disclosure": "Interviewer prompts voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "pressure-overflow-product",
+   "speaker": "interviewer-b",
+   "text": "The values are large, and the products overflow sixty-four bit integers.",
+   "note": "product-of-others: worst-case"
+  },
+  {
+   "id": "pressure-memory-requests",
+   "speaker": "interviewer-b",
+   "text": "Times are very large, and the list is huge, but the window is small. How much memory do you need?",
+   "note": "recent-requests: limited-memory"
+  },
+  {
+   "id": "pressure-late-requests",
+   "speaker": "interviewer-b",
+   "text": "Requests may now arrive up to one second out of order.",
+   "note": "recent-requests: streaming"
+  },
+  {
+   "id": "pressure-duplicates-rotated",
+   "speaker": "interviewer-b",
+   "text": "The rotated list may now contain duplicates.",
+   "note": "rotated-search: worst-case"
+  },
+  {
+   "id": "pressure-weighted-grid",
+   "speaker": "interviewer-b",
+   "text": "Cells now cost between one and nine to enter. Find the cheapest route.",
+   "note": "shortest-grid-route: changed-input"
+  },
+  {
+   "id": "pressure-path-grid",
+   "speaker": "interviewer-b",
+   "text": "Return the route itself, not just its length.",
+   "note": "shortest-grid-route: different-output"
+  },
+  {
+   "id": "pressure-count-sorted",
+   "speaker": "interviewer-b",
+   "text": "Return how many times the target appears.",
+   "note": "sorted-first-match: different-output"
+  },
+  {
+   "id": "pressure-small-sorted",
+   "speaker": "interviewer-b",
+   "text": "The list has twenty items. Isn't a linear scan just as good?",
+   "note": "sorted-search: disagreement"
+  },
+  {
+   "id": "pressure-three-sorted",
+   "speaker": "interviewer-b",
+   "text": "Find three positions whose values add up to the target.",
+   "note": "sorted-pair-sum: different-output"
+  },
+  {
+   "id": "pressure-huge-stairs",
+   "speaker": "interviewer-b",
+   "text": "Now n is ten to the eighteenth, and you return the answer modulo a large prime.",
+   "note": "stair-ways: larger-input"
+  },
+  {
+   "id": "pressure-broken-stairs",
+   "speaker": "interviewer-b",
+   "text": "You may now take one, two or three steps, and some steps are broken.",
+   "note": "stair-ways: changed-input"
+  },
+  {
+   "id": "pressure-stream-top-k",
+   "speaker": "interviewer-b",
+   "text": "Values stream in forever, and memory is limited. Report the top k on demand.",
+   "note": "top-k-frequent: streaming"
+  },
+  {
+   "id": "pressure-sort-top-k",
+   "speaker": "interviewer-b",
+   "text": "Sorting all the counts is simpler. Why use a heap?",
+   "note": "top-k-frequent: disagreement"
+  }
+ ]
+}

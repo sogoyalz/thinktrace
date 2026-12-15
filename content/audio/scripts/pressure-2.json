@@ -1,0 +1,95 @@
+{
+ "schema_version": 1,
+ "group_id": "pressure-2",
+ "title": "Interview under pressure, set 2",
+ "priority": "P2",
+ "sequence": 942,
+ "category": "pressure",
+ "problem_id": null,
+ "objective": "Interviewer follow-ups that change a constraint mid-interview, so learners practise adapting a solution aloud.",
+ "integration": "Advanced module A, Interview Under Pressure: played after a learner finishes a problem; text in content/pressure/scenarios.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; AI-assisted draft for ThinkTrace; problem facts checked against the problem packs; needs owner review",
+ "disclosure": "Interviewer prompts voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "pressure-position-delimiters",
+   "speaker": "interviewer-b",
+   "text": "Return the position of the first problem instead of true or false.",
+   "note": "balanced-delimiters: different-output"
+  },
+  {
+   "id": "pressure-count-courses",
+   "speaker": "interviewer-b",
+   "text": "Why not just sort the courses by how many prerequisites they have?",
+   "note": "course-order: disagreement"
+  },
+  {
+   "id": "pressure-cycle-courses",
+   "speaker": "interviewer-b",
+   "text": "If no order exists, return the courses that form the cycle.",
+   "note": "course-order: different-output"
+  },
+  {
+   "id": "pressure-large-courses",
+   "speaker": "interviewer-b",
+   "text": "A million courses and ten million prerequisite pairs. Anything to watch out for?",
+   "note": "course-order: larger-input"
+  },
+  {
+   "id": "pressure-set-cycle",
+   "speaker": "interviewer-b",
+   "text": "A set of visited nodes is much clearer. Why bother with two pointers?",
+   "note": "cycle-check: disagreement"
+  },
+  {
+   "id": "pressure-entry-cycle",
+   "speaker": "interviewer-b",
+   "text": "Now return the node where the cycle begins.",
+   "note": "cycle-check: different-output"
+  },
+  {
+   "id": "pressure-big-amount-coins",
+   "speaker": "interviewer-b",
+   "text": "The amount is now a billion, with only three coin values. Does your table still work?",
+   "note": "fewest-coins: larger-input"
+  },
+  {
+   "id": "pressure-which-coins",
+   "speaker": "interviewer-b",
+   "text": "Return the coins used, not just how many.",
+   "note": "fewest-coins: different-output"
+  },
+  {
+   "id": "pressure-greedy-coins",
+   "speaker": "interviewer-b",
+   "text": "Greedy works for real money. Why not take the largest coin first?",
+   "note": "fewest-coins: disagreement"
+  },
+  {
+   "id": "pressure-mutable-islands",
+   "speaker": "interviewer-b",
+   "text": "Memory is tight, and now you're allowed to modify the grid.",
+   "note": "island-count: limited-memory"
+  },
+  {
+   "id": "pressure-adding-islands",
+   "speaker": "interviewer-b",
+   "text": "Land cells are now added one at a time. Report the island count after each one.",
+   "note": "island-count: streaming"
+  },
+  {
+   "id": "pressure-rows-islands",
+   "speaker": "interviewer-b",
+   "text": "The grid is a satellite image of ten billion cells, read one row at a time.",
+   "note": "island-count: larger-input"
+  },
+  {
+   "id": "pressure-zigzag-levels",
+   "speaker": "interviewer-b",
+   "text": "Return the levels in zigzag order: left to right, then right to left.",
+   "note": "level-order: different-output"
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "schema_version": 1,
+ "group_id": "pressure-1",
+ "title": "Interview under pressure, set 1",
+ "priority": "P2",
+ "sequence": 941,
+ "category": "pressure",
+ "problem_id": null,
+ "objective": "Interviewer follow-ups that change a constraint mid-interview, so learners practise adapting a solution aloud.",
+ "integration": "Advanced module A, Interview Under Pressure: played after a learner finishes a problem; text in content/pressure/scenarios.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; AI-assisted draft for ThinkTrace; problem facts checked against the problem packs; needs owner review",
+ "disclosure": "Interviewer prompts voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "pressure-larger-pair-sum",
+   "speaker": "interviewer-b",
+   "text": "Now the list has ten billion numbers on disk, far more than fits in memory. What changes?",
+   "note": "pair-sum: larger-input"
+  },
+  {
+   "id": "pressure-readonly-pair-sum",
+   "speaker": "interviewer-b",
+   "text": "Suppose you must not modify the list and may use only constant extra memory.",
+   "note": "pair-sum: read-only"
+  },
+  {
+   "id": "pressure-stream-pair-sum",
+   "speaker": "interviewer-b",
+   "text": "Numbers now arrive one at a time. Report the first pair as soon as it exists.",
+   "note": "pair-sum: streaming"
+  },
+  {
+   "id": "pressure-all-pairs-pair-sum",
+   "speaker": "interviewer-b",
+   "text": "Return every pair of positions that adds up to the target, not just one.",
+   "note": "pair-sum: different-output"
+  },
+  {
+   "id": "pressure-memory-duplicates",
+   "speaker": "interviewer-b",
+   "text": "Use constant extra memory. You may now modify the list.",
+   "note": "duplicate-check: limited-memory"
+  },
+  {
+   "id": "pressure-readonly-duplicates",
+   "speaker": "interviewer-b",
+   "text": "The list has n plus one values, each between one and n. Find the repeated value without changing the list, in constant memory.",
+   "note": "duplicate-check: read-only"
+  },
+  {
+   "id": "pressure-approximate-duplicates",
+   "speaker": "interviewer-b",
+   "text": "There are billions of values, and a small chance of error is acceptable. What would you do?",
+   "note": "duplicate-check: larger-input"
+  },
+  {
+   "id": "pressure-unicode-anagram",
+   "speaker": "interviewer-b",
+   "text": "The strings may now contain any Unicode characters, not just lowercase letters.",
+   "note": "anagram-check: changed-input"
+  },
+  {
+   "id": "pressure-sort-anagram",
+   "speaker": "interviewer-b",
+   "text": "I think sorting both strings is simpler. Why not just do that?",
+   "note": "anagram-check: disagreement"
+  },
+  {
+   "id": "pressure-long-words-anagram-groups",
+   "speaker": "interviewer-b",
+   "text": "What if each word is a hundred thousand characters long?",
+   "note": "anagram-groups: worst-case"
+  },
+  {
+   "id": "pressure-huge-list-anagram-groups",
+   "speaker": "interviewer-b",
+   "text": "The word list is huge, but every word is at most ten letters.",
+   "note": "anagram-groups: larger-input"
+  },
+  {
+   "id": "pressure-stream-delimiters",
+   "speaker": "interviewer-b",
+   "text": "The string arrives as a stream too long to store. Can you still check it?",
+   "note": "balanced-delimiters: streaming"
+  },
+  {
+   "id": "pressure-one-type-delimiters",
+   "speaker": "interviewer-b",
+   "text": "Suppose there's only one kind of bracket, and you may use constant memory.",
+   "note": "balanced-delimiters: limited-memory"
+  }
+ ]
+}

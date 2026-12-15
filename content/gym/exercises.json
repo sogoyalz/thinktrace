@@ -1,0 +1,512 @@
+{
+ "schema_version": 1,
+ "module": "D: Communication Gym",
+ "about": "Short speaking drills. The prompt is voiced; the learner answers aloud within the time limit, and feedback uses the focus criteria below. Model answers are examples of good structure, not scripts to memorise. Every model answer's facts match the problem pack.",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "criteria": {
+  "structure": "Opens with the answer or the plan, then supports it in order.",
+  "precision": "Names the data structure, the invariant or the cost exactly; no vague 'it's efficient'.",
+  "evidence": "Backs a claim with a reason, an example or a trace.",
+  "concision": "Fits the time limit without dropping the key idea.",
+  "honesty": "Says what is uncertain or unverified instead of guessing confidently."
+ },
+ "exercises": [
+  {
+   "id": "explain30-pair-sum",
+   "kind": "explain-30",
+   "problem_id": "pair-sum",
+   "time_limit_s": 30,
+   "prompt": "In thirty seconds, explain how you'd find two numbers that add up to a target.",
+   "focus": [
+    "structure",
+    "precision",
+    "concision"
+   ],
+   "model_answer": "One pass with a map from value to position. For each number I look up the target minus it among earlier values; if it's there, that's the pair. Otherwise I store the number. Linear time, linear memory.",
+   "hints": [
+    "Lead with the data structure.",
+    "End with the cost."
+   ],
+   "audio": "gym-explain30-pair-sum"
+  },
+  {
+   "id": "explain30-sorted-search",
+   "kind": "explain-30",
+   "problem_id": "sorted-search",
+   "time_limit_s": 30,
+   "prompt": "In thirty seconds, explain binary search to someone who's never seen it.",
+   "focus": [
+    "structure",
+    "precision",
+    "concision"
+   ],
+   "model_answer": "Because the list is sorted, checking the middle tells me which half can't contain the target, so I throw that half away. Each step halves what's left, so a million items take about twenty steps.",
+   "hints": [
+    "Say why sorting matters.",
+    "Give one number that shows the speed."
+   ],
+   "audio": "gym-explain30-sorted-search"
+  },
+  {
+   "id": "explain30-balanced",
+   "kind": "explain-30",
+   "problem_id": "balanced-delimiters",
+   "time_limit_s": 30,
+   "prompt": "In thirty seconds, explain how you'd check that brackets are balanced.",
+   "focus": [
+    "structure",
+    "precision",
+    "concision"
+   ],
+   "model_answer": "I push each opener on a stack. Each closer must match the opener on top, which I pop. If a closer doesn't match, or the stack isn't empty at the end, it's unbalanced. One pass, memory up to the nesting depth.",
+   "hints": [
+    "Mention the end-of-string check."
+   ],
+   "audio": "gym-explain30-balanced"
+  },
+  {
+   "id": "explain60-lru",
+   "kind": "explain-60",
+   "problem_id": "lru-cache",
+   "time_limit_s": 60,
+   "prompt": "Take one minute to explain how you'd build a least recently used cache.",
+   "focus": [
+    "structure",
+    "precision",
+    "evidence"
+   ],
+   "model_answer": "I need two things fast: finding a key, and knowing which key is oldest. A map gives the lookup. A doubly linked list keeps keys in recency order, newest at the front. On get, I find the node through the map and move it to the front. On put, I insert or update at the front, and if the cache is over capacity I remove the node at the back and delete its key from the map. Every operation is constant time.",
+   "hints": [
+    "Start from the two operations that must be fast.",
+    "Explain why the list is doubly linked."
+   ],
+   "audio": "gym-explain60-lru"
+  },
+  {
+   "id": "explain60-islands",
+   "kind": "explain-60",
+   "problem_id": "island-count",
+   "time_limit_s": 60,
+   "prompt": "Take one minute to explain how you'd count islands in a grid.",
+   "focus": [
+    "structure",
+    "precision",
+    "evidence"
+   ],
+   "model_answer": "I scan every cell. When I find land that I haven't visited, that's a new island, so I add one and then flood out from it, marking every connected land cell through up, down, left and right. That way each island is counted exactly once. Each cell is visited a constant number of times, so it's linear in the grid size.",
+   "hints": [
+    "Say why an island can't be counted twice.",
+    "Name the four directions."
+   ],
+   "audio": "gym-explain60-islands"
+  },
+  {
+   "id": "explain60-coins",
+   "kind": "explain-60",
+   "problem_id": "fewest-coins",
+   "time_limit_s": 60,
+   "prompt": "Take one minute to explain the fewest coins solution.",
+   "focus": [
+    "structure",
+    "precision",
+    "evidence"
+   ],
+   "model_answer": "Greedy can fail, for example coins one, three and four for six. So I build a table: best of zero is zero, and for every amount, I try each coin as the last one and take one plus the best for what remains. The answer is the entry for the target, or minus one if it was never reachable. Time is amount times the number of coins.",
+   "hints": [
+    "Open with why greedy isn't enough.",
+    "State the recurrence in words."
+   ],
+   "audio": "gym-explain60-coins"
+  },
+  {
+   "id": "defend-hash",
+   "kind": "defend",
+   "problem_id": "pair-sum",
+   "time_limit_s": 45,
+   "prompt": "Defend your choice of a hash map over sorting for this problem.",
+   "focus": [
+    "evidence",
+    "precision",
+    "honesty"
+   ],
+   "model_answer": "The map gives linear time, and it keeps the original positions, which the problem asks for. Sorting would be n log n and I'd have to carry positions along. The cost is linear extra memory; if memory were the tight constraint, I'd reconsider.",
+   "hints": [
+    "Name what the problem requires that sorting complicates.",
+    "Admit the trade-off."
+   ],
+   "audio": "gym-defend-hash"
+  },
+  {
+   "id": "defend-bfs",
+   "kind": "defend",
+   "problem_id": "shortest-grid-route",
+   "time_limit_s": 45,
+   "prompt": "Why breadth first search here, and not depth first?",
+   "focus": [
+    "evidence",
+    "precision"
+   ],
+   "model_answer": "Every step costs the same, and breadth first search reaches cells in order of distance, so the first time I reach the target is the shortest route. Depth first search finds a route, but not necessarily the shortest, so I'd have to explore everything.",
+   "hints": [
+    "Tie the choice to equal step costs."
+   ],
+   "audio": "gym-defend-bfs"
+  },
+  {
+   "id": "defend-recursion",
+   "kind": "defend",
+   "problem_id": "tree-depth",
+   "time_limit_s": 45,
+   "prompt": "Why did you choose recursion, and when would you not?",
+   "focus": [
+    "evidence",
+    "honesty"
+   ],
+   "model_answer": "The depth is one plus the deeper subtree, so recursion states it directly in a few lines. I wouldn't use it if the tree could be very deep, like a long chain, because the call stack could overflow. Then I'd count levels iteratively.",
+   "hints": [
+    "Give the condition that would change your choice."
+   ],
+   "audio": "gym-defend-recursion"
+  },
+  {
+   "id": "complexity-window",
+   "kind": "complexity",
+   "problem_id": "longest-unique-window",
+   "time_limit_s": 45,
+   "prompt": "Explain why your sliding window is linear, even though there's a loop inside a loop.",
+   "focus": [
+    "precision",
+    "evidence"
+   ],
+   "model_answer": "The inner movement only ever moves the left edge forward, and it can move at most n times across the whole run. The right edge also moves n times. So the total work is about two n steps, which is linear, even though the code looks nested.",
+   "hints": [
+    "Count total pointer moves, not loop nesting."
+   ],
+   "audio": "gym-complexity-window"
+  },
+  {
+   "id": "complexity-heap",
+   "kind": "complexity",
+   "problem_id": "top-k-frequent",
+   "time_limit_s": 45,
+   "prompt": "Explain the time and space cost of your heap solution.",
+   "focus": [
+    "precision",
+    "structure"
+   ],
+   "model_answer": "Counting is linear in n. Then for each of the d distinct values I push onto a heap of size k, at log k each, so d log k. Total time n plus d log k. Space is d for the counts and k for the heap.",
+   "hints": [
+    "Name every variable you use, like d and k."
+   ],
+   "audio": "gym-complexity-heap"
+  },
+  {
+   "id": "complexity-subsets",
+   "kind": "complexity",
+   "problem_id": "all-subsets",
+   "time_limit_s": 45,
+   "prompt": "Why can't any algorithm list all subsets faster than yours?",
+   "focus": [
+    "precision",
+    "evidence"
+   ],
+   "model_answer": "There are two to the n subsets, and writing them out takes about n each, so the output alone is about n times two to the n. Any algorithm that returns all of them has to at least produce that output.",
+   "hints": [
+    "Argue from the size of the output."
+   ],
+   "audio": "gym-complexity-subsets"
+  },
+  {
+   "id": "bug-self-pair",
+   "kind": "describe-bug",
+   "problem_id": "pair-sum",
+   "time_limit_s": 45,
+   "prompt": "Describe a bug you found, so that a teammate could fix it without reading your trace.",
+   "focus": [
+    "structure",
+    "precision",
+    "evidence"
+   ],
+   "model_answer": "Pair sum can return the same position twice. On three, two, four with target six it returns zero and zero. The cause is that each value is stored before the map is checked, so three finds itself. Checking first, then storing, fixes it.",
+   "hints": [
+    "Give symptom, failing input, cause and fix, in that order."
+   ],
+   "audio": "gym-bug-self-pair"
+  },
+  {
+   "id": "bug-closed-range",
+   "kind": "describe-bug",
+   "problem_id": "sorted-search",
+   "time_limit_s": 45,
+   "prompt": "Describe this bug clearly: binary search fails to find a value in a one-element list.",
+   "focus": [
+    "structure",
+    "precision"
+   ],
+   "model_answer": "Searching five in a list holding only five returns minus one. The range is closed, so when low equals high there's still one candidate, but the loop condition is low less than high and stops early. Changing it to less than or equal fixes it.",
+   "hints": [
+    "Name the input, the expected and actual result, then the line."
+   ],
+   "audio": "gym-bug-closed-range"
+  },
+  {
+   "id": "bug-reversed-edges",
+   "kind": "describe-bug",
+   "problem_id": "course-order",
+   "time_limit_s": 45,
+   "prompt": "Describe this bug: course order puts a course before its prerequisite.",
+   "focus": [
+    "structure",
+    "precision"
+   ],
+   "model_answer": "With two courses where course one needs course zero, it returns one then zero. The edges are built from the course to its prerequisite, the wrong way round. Building them from prerequisite to course fixes it.",
+   "hints": [
+    "Say which direction the edge should point and why."
+   ],
+   "audio": "gym-bug-reversed-edges"
+  },
+  {
+   "id": "recover-wrong-cost",
+   "kind": "recover",
+   "problem_id": "merge-intervals",
+   "time_limit_s": 30,
+   "prompt": "You just said your solution is linear, but it sorts. Correct yourself.",
+   "focus": [
+    "honesty",
+    "precision"
+   ],
+   "model_answer": "Let me correct that: the sweep is linear, but I sort first, so overall it's n log n. The sort dominates.",
+   "hints": [
+    "Correct it directly, then give the right answer and its reason."
+   ],
+   "audio": "gym-recover-wrong-cost"
+  },
+  {
+   "id": "recover-failed-test",
+   "kind": "recover",
+   "problem_id": "reverse-list",
+   "time_limit_s": 30,
+   "prompt": "Your test just failed. Talk me through what you do next.",
+   "focus": [
+    "structure",
+    "honesty"
+   ],
+   "model_answer": "The output is only the first node, so the rest of the list was lost. I'll trace the loop on one, two, three and watch where current points after the first step. I think I move to current's next after I've already changed it.",
+   "hints": [
+    "Read the actual output before guessing.",
+    "Say what you'll trace."
+   ],
+   "audio": "gym-recover-failed-test"
+  },
+  {
+   "id": "recover-blank",
+   "kind": "recover",
+   "problem_id": "course-order",
+   "time_limit_s": 30,
+   "prompt": "You've lost your train of thought. How do you get back on track?",
+   "focus": [
+    "honesty",
+    "structure"
+   ],
+   "model_answer": "Let me restate where I am: I have the graph built, and I'm about to repeatedly take courses with no remaining prerequisites. Next I need the count of prerequisites for each course.",
+   "hints": [
+    "Restate what's done, then name the next step."
+   ],
+   "audio": "gym-recover-blank"
+  },
+  {
+   "id": "improve-vague-pair",
+   "kind": "improve",
+   "problem_id": "pair-sum",
+   "time_limit_s": 45,
+   "prompt": "Here's a vague explanation. Rewrite it so it's precise.",
+   "focus": [
+    "precision",
+    "structure"
+   ],
+   "model_answer": "I use a map from value to position. For each number, if the target minus it is in the map, I return both positions; otherwise I store it. That's linear time and linear memory.",
+   "hints": [
+    "Replace every vague word with the concrete thing it means."
+   ],
+   "audio": "gym-improve-vague-pair",
+   "weak_version": "I use a hash thing and loop through and check if the other number is there, and it's pretty fast."
+  },
+  {
+   "id": "improve-rambling-bfs",
+   "kind": "improve",
+   "problem_id": "shortest-grid-route",
+   "time_limit_s": 45,
+   "prompt": "This explanation rambles. Cut it to the essentials.",
+   "focus": [
+    "concision",
+    "structure"
+   ],
+   "model_answer": "Breadth first search from the start, one step at a time, skipping walls and visited cells. The first time I reach the end, that number of steps is the shortest. If I never reach it, return minus one.",
+   "hints": [
+    "Keep only what someone needs to rebuild the solution."
+   ],
+   "audio": "gym-improve-rambling-bfs",
+   "weak_version": "So basically, I was thinking, maybe we could, like, look at the neighbours, and then the neighbours of those, and keep doing that, and I guess at some point we get there, and then that's probably the shortest, I think, because we go in layers, sort of."
+  },
+  {
+   "id": "improve-no-reason",
+   "kind": "improve",
+   "problem_id": "valid-search-tree",
+   "time_limit_s": 45,
+   "prompt": "This explanation gives no reasons. Add them.",
+   "focus": [
+    "evidence",
+    "precision"
+   ],
+   "model_answer": "Checking each node only against its parent isn't enough, because a value deep in the left subtree must also be smaller than every ancestor it sits to the left of. So I pass down a lower and upper bound and check each node against both.",
+   "hints": [
+    "For each step, add the 'because'."
+   ],
+   "audio": "gym-improve-no-reason",
+   "weak_version": "I pass down a minimum and a maximum and check each node against them."
+  },
+  {
+   "id": "correctness-two-pointers",
+   "kind": "correctness",
+   "problem_id": "sorted-pair-sum",
+   "time_limit_s": 60,
+   "prompt": "Convince me your two pointer search can't skip the answer.",
+   "focus": [
+    "evidence",
+    "precision"
+   ],
+   "model_answer": "If the sum is too small, the left value can't pair with anything at or before the right pointer, since those are all smaller or equal. So discarding the left value loses nothing. The same argument applies to the right side when the sum is too large. Every value I discard has no partner, so the answer is never skipped.",
+   "hints": [
+    "Argue about the value you discard, not the one you keep."
+   ],
+   "audio": "gym-correctness-two-pointers"
+  },
+  {
+   "id": "correctness-kahn",
+   "kind": "correctness",
+   "problem_id": "course-order",
+   "time_limit_s": 60,
+   "prompt": "Why does your course order algorithm detect a cycle?",
+   "focus": [
+    "evidence",
+    "precision"
+   ],
+   "model_answer": "I only take a course once all its prerequisites are taken. Courses on a cycle each wait for another course on the same cycle, so none of them ever reaches zero remaining prerequisites. If fewer than all courses get taken, a cycle must exist.",
+   "hints": [
+    "Explain why cycle courses are never taken."
+   ],
+   "audio": "gym-correctness-kahn"
+  },
+  {
+   "id": "correctness-dp",
+   "kind": "correctness",
+   "problem_id": "non-adjacent-sum",
+   "time_limit_s": 60,
+   "prompt": "Why is your locker recurrence correct?",
+   "focus": [
+    "evidence",
+    "precision"
+   ],
+   "model_answer": "For each locker there are only two choices. Skip it, and the best is whatever was best up to the previous locker. Take it, and I can't have taken the previous one, so it's this value plus the best up to two lockers back. The larger of those covers every valid choice.",
+   "hints": [
+    "Show that the choices are exhaustive."
+   ],
+   "audio": "gym-correctness-dp"
+  },
+  {
+   "id": "uncertainty-complexity",
+   "kind": "uncertainty",
+   "problem_id": "fewest-coins",
+   "time_limit_s": 30,
+   "prompt": "You're not sure of the space cost. Say so, and reason it out.",
+   "focus": [
+    "honesty",
+    "evidence"
+   ],
+   "model_answer": "I'm not certain, so let me reason it out. The table has one entry per amount up to the target, so it's linear in the amount. The coin list itself I don't copy.",
+   "hints": [
+    "Flag the uncertainty, then reason from the data structures."
+   ],
+   "audio": "gym-uncertainty-complexity"
+  },
+  {
+   "id": "uncertainty-edge",
+   "kind": "uncertainty",
+   "problem_id": "rotated-search",
+   "time_limit_s": 30,
+   "prompt": "You're unsure whether duplicates break your solution. What do you say?",
+   "focus": [
+    "honesty",
+    "precision"
+   ],
+   "model_answer": "I'm not sure, so I'll state my assumption: values are distinct. With duplicates, equal ends could hide which half is sorted, and I'd need to check that case separately.",
+   "hints": [
+    "State the assumption you're making explicitly."
+   ],
+   "audio": "gym-uncertainty-edge"
+  },
+  {
+   "id": "uncertainty-api",
+   "kind": "uncertainty",
+   "problem_id": "top-k-frequent",
+   "time_limit_s": 30,
+   "prompt": "You can't remember whether the library heap is a min heap or a max heap. Handle it.",
+   "focus": [
+    "honesty"
+   ],
+   "model_answer": "I believe Python's heap is a min heap, but I'll say it out loud and structure the code so that's easy to check: I keep the k largest counts by popping the smallest when the heap grows past k.",
+   "hints": [
+    "Say what you believe, and how you'd check."
+   ],
+   "audio": "gym-uncertainty-api"
+  },
+  {
+   "id": "summary-merge",
+   "kind": "summarize",
+   "problem_id": "merge-intervals",
+   "time_limit_s": 30,
+   "prompt": "Summarize your whole solution in three sentences.",
+   "focus": [
+    "concision",
+    "structure"
+   ],
+   "model_answer": "I sort the intervals by start. Then I sweep once, extending the current block when the next interval starts at or before its end, and starting a new block otherwise. That's n log n for the sort and linear for the sweep.",
+   "hints": [
+    "Idea, how, cost: one sentence each."
+   ],
+   "audio": "gym-summary-merge"
+  },
+  {
+   "id": "summary-stairs",
+   "kind": "summarize",
+   "problem_id": "stair-ways",
+   "time_limit_s": 30,
+   "prompt": "Summarize the stair ways solution for a teammate.",
+   "focus": [
+    "concision",
+    "structure"
+   ],
+   "model_answer": "The ways to reach a step are the ways to reach the one below it plus the two below it. I start from one way for zero steps and one for one step and roll forward. Linear time, constant memory.",
+   "hints": [
+    "Give the recurrence first."
+   ],
+   "audio": "gym-summary-stairs"
+  },
+  {
+   "id": "summary-inorder",
+   "kind": "summarize",
+   "problem_id": "tree-inorder",
+   "time_limit_s": 30,
+   "prompt": "Summarize your iterative inorder traversal in three sentences.",
+   "focus": [
+    "concision",
+    "structure"
+   ],
+   "model_answer": "I go left as far as possible, pushing nodes on a stack. Then I pop a node, record it, and move to its right child. I repeat until both the stack and the current node are empty.",
+   "hints": [
+    "Describe the loop, not every line."
+   ],
+   "audio": "gym-summary-inorder"
+  }
+ ]
+}

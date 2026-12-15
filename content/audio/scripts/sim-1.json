@@ -1,0 +1,29 @@
+{
+ "schema_version": 1,
+ "group_id": "sim-1",
+ "title": "Branching simulator: missing branches",
+ "priority": "P2",
+ "sequence": 960,
+ "category": "branching",
+ "problem_id": null,
+ "objective": "The two interviewer replies the simulator needs that the existing bank lacks.",
+ "integration": "Advanced module C, branching simulator (tools/simulator.py, content/simulator/policy.json).",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "disclosure": "Interviewer prompts voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "sim-hint-direct",
+   "speaker": "interviewer",
+   "text": "Let me give you the key idea directly. It's on your screen now. Read it, then tell me how you'd use it.",
+   "note": "hint level 4"
+  },
+  {
+   "id": "sim-switch-ok",
+   "speaker": "interviewer",
+   "text": "Switching approach is fine. Before you do, tell me what made you change your mind.",
+   "note": "learner switches approach"
+  }
+ ]
+}

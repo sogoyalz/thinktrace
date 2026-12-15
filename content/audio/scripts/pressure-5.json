@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "group_id": "pressure-5",
+ "title": "Interview under pressure, set 5",
+ "priority": "P2",
+ "sequence": 945,
+ "category": "pressure",
+ "problem_id": null,
+ "objective": "Interviewer follow-ups that change a constraint mid-interview, so learners practise adapting a solution aloud.",
+ "integration": "Advanced module A, Interview Under Pressure: played after a learner finishes a problem; text in content/pressure/scenarios.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; AI-assisted draft for ThinkTrace; problem facts checked against the problem packs; needs owner review",
+ "disclosure": "Interviewer prompts voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "pressure-chain-depth",
+   "speaker": "interviewer-b",
+   "text": "The tree is a single chain of a million nodes.",
+   "note": "tree-depth: worst-case"
+  },
+  {
+   "id": "pressure-morris-inorder",
+   "speaker": "interviewer-b",
+   "text": "Use constant extra memory: no stack and no recursion.",
+   "note": "tree-inorder: limited-memory"
+  },
+  {
+   "id": "pressure-duplicates-search-tree",
+   "speaker": "interviewer-b",
+   "text": "Duplicates are now allowed, but only in the left subtree.",
+   "note": "valid-search-tree: changed-input"
+  },
+  {
+   "id": "pressure-between-reverse",
+   "speaker": "interviewer-b",
+   "text": "Reverse only the nodes between positions left and right.",
+   "note": "reverse-list: different-output"
+  },
+  {
+   "id": "pressure-thirty-subsets",
+   "speaker": "interviewer-b",
+   "text": "Now there are thirty values.",
+   "note": "all-subsets: larger-input"
+  }
+ ]
+}

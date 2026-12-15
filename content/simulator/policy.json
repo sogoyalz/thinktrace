@@ -1,0 +1,423 @@
+{
+ "schema_version": 1,
+ "module": "C: Branching interview simulator",
+ "about": "Interviewer policy over the existing clip bank (ivb-* generic clips, fu-<problem>-N follow-ups and hint-<problem>-N hints). tools/simulator.py runs it. Two branches had no clip in the bank and are voiced in sim-1: a direct level-four hint and the reply to a learner switching approach.",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "start_stage": "opening",
+ "stages": [
+  "opening",
+  "understanding",
+  "approach",
+  "optimization",
+  "implementation",
+  "testing",
+  "conclusion",
+  "done"
+ ],
+ "events": {
+  "start": "session begins",
+  "restates_problem": "learner restates the problem",
+  "asks_clarification": "learner asks about the input or output",
+  "states_assumption": "learner states an assumption aloud",
+  "silent_long": "no speech for the app's long-silence threshold (a check-in only; silence is never scored)",
+  "apologizes_for_pause": "learner apologises for pausing",
+  "rushes_to_code": "learner starts coding before any approach is stated",
+  "proposes_brute": "learner states a working but slow approach",
+  "proposes_optimal": "learner states an efficient approach",
+  "names_without_reason": "learner names an algorithm without saying why",
+  "states_complexity": "learner states time and space cost",
+  "complexity_wrong": "the stated cost contradicts the reference analysis",
+  "stuck": "no progress in this stage for the app's stuck threshold",
+  "asks_for_hint": "learner asks for a hint",
+  "starts_coding": "learner starts writing code after an approach",
+  "coding_silent": "learner writes code without explaining for a while",
+  "switches_approach": "learner abandons the current approach",
+  "code_done": "learner says the code is finished",
+  "test_fails": "a test the learner runs fails",
+  "fixes_bug": "learner changes the code after a failure",
+  "tests_pass": "the learner's tests pass",
+  "answers": "learner answers the interviewer's last question",
+  "time_low": "a few minutes remain",
+  "time_up": "the session's time is over",
+  "finishes": "learner says they are done"
+ },
+ "max_hint_level": 4,
+ "hint_ladder": {
+  "1": {
+   "clip": "ivb-support-02",
+   "kind": "generic nudge"
+  },
+  "2": {
+   "clip": "hint-{problem}-1",
+   "kind": "problem hint, level one"
+  },
+  "3": {
+   "clip": "hint-{problem}-2",
+   "kind": "problem hint, level two"
+  },
+  "4": {
+   "clip": "sim-hint-direct",
+   "kind": "direct: the app then shows the problem's key idea as text"
+  }
+ },
+ "rules": [
+  {
+   "stage": "opening",
+   "event": "start",
+   "say": [
+    "ivb-open-01",
+    "ivb-open-03",
+    "ivb-open-05"
+   ],
+   "next": "understanding",
+   "why": "greet, invite thinking aloud, then present the problem (its text is on screen)"
+  },
+  {
+   "stage": "understanding",
+   "event": "restates_problem",
+   "say": [
+    "ivb-understand-11"
+   ],
+   "next": null,
+   "why": "check understanding on the example"
+  },
+  {
+   "stage": "understanding",
+   "event": "asks_clarification",
+   "say": [
+    "ivb-understand-14"
+   ],
+   "next": null,
+   "why": "answer and encourage questions"
+  },
+  {
+   "stage": "understanding",
+   "event": "states_assumption",
+   "say": [
+    "ivb-understand-08"
+   ],
+   "next": null,
+   "why": "make the assumption explicit"
+  },
+  {
+   "stage": "understanding",
+   "event": "rushes_to_code",
+   "say": [
+    "ivb-open-09",
+    "fu:assumption|ivb-understand-02"
+   ],
+   "next": null,
+   "why": "slow down and probe an assumption first"
+  },
+  {
+   "stage": "understanding",
+   "event": "proposes_brute",
+   "say": [
+    "ivb-reason-02"
+   ],
+   "next": "optimization",
+   "why": "ask the cost of the brute force"
+  },
+  {
+   "stage": "understanding",
+   "event": "proposes_optimal",
+   "say": [
+    "ivb-reason-03"
+   ],
+   "next": "approach",
+   "why": "ask why that approach"
+  },
+  {
+   "stage": "understanding",
+   "event": "stuck",
+   "say": [
+    "ivb-open-11|hint:next|ivb-support-06"
+   ],
+   "next": null,
+   "why": "suggest a hand example, then hints"
+  },
+  {
+   "stage": "approach",
+   "event": "names_without_reason",
+   "say": [
+    "ivb-reason-07"
+   ],
+   "next": null,
+   "why": "ask for justification"
+  },
+  {
+   "stage": "approach",
+   "event": "states_complexity",
+   "say": [
+    "fu:reasoning|ivb-reason-11"
+   ],
+   "next": null,
+   "why": "one reasoning probe"
+  },
+  {
+   "stage": "approach",
+   "event": "answers",
+   "say": [
+    "ivb-reason-13|ivb-implement-14"
+   ],
+   "next": "implementation",
+   "why": "go ahead and code"
+  },
+  {
+   "stage": "approach",
+   "event": "complexity_wrong",
+   "say": [
+    "ivb-support-01"
+   ],
+   "next": null,
+   "why": "invite a second look"
+  },
+  {
+   "stage": "approach",
+   "event": "starts_coding",
+   "say": [
+    "ivb-reason-10"
+   ],
+   "next": "implementation",
+   "why": "ask for a short plan summary"
+  },
+  {
+   "stage": "approach",
+   "event": "stuck",
+   "say": [
+    "hint:next|ivb-support-06|ivb-support-07"
+   ],
+   "next": null,
+   "why": "hint ladder, then step back"
+  },
+  {
+   "stage": "optimization",
+   "event": "states_complexity",
+   "say": [
+    "fu:optimization|ivb-optimize-02"
+   ],
+   "next": null,
+   "why": "point at repeated work"
+  },
+  {
+   "stage": "optimization",
+   "event": "complexity_wrong",
+   "say": [
+    "ivb-support-01"
+   ],
+   "next": null,
+   "why": "invite a second look"
+  },
+  {
+   "stage": "optimization",
+   "event": "proposes_optimal",
+   "say": [
+    "ivb-reason-03"
+   ],
+   "next": "approach",
+   "why": "ask why the better approach works"
+  },
+  {
+   "stage": "optimization",
+   "event": "stuck",
+   "say": [
+    "hint:next|ivb-support-06|ivb-support-07"
+   ],
+   "next": null,
+   "why": "hint ladder, then step back"
+  },
+  {
+   "stage": "optimization",
+   "event": "starts_coding",
+   "say": [
+    "ivb-optimize-13"
+   ],
+   "next": "implementation",
+   "why": "accept the slower solution"
+  },
+  {
+   "stage": "implementation",
+   "event": "coding_silent",
+   "say": [
+    "ivb-implement-01"
+   ],
+   "next": null,
+   "why": "ask to narrate"
+  },
+  {
+   "stage": "implementation",
+   "event": "switches_approach",
+   "say": [
+    "sim-switch-ok"
+   ],
+   "next": "approach",
+   "why": "allow it, ask for the reason"
+  },
+  {
+   "stage": "implementation",
+   "event": "code_done",
+   "say": [
+    "fu:implementation|ivb-implement-02"
+   ],
+   "next": null,
+   "why": "one implementation probe"
+  },
+  {
+   "stage": "implementation",
+   "event": "answers",
+   "say": [
+    "ivb-test-01"
+   ],
+   "next": "testing",
+   "why": "ask for tests"
+  },
+  {
+   "stage": "implementation",
+   "event": "stuck",
+   "say": [
+    "ivb-implement-10|hint:next|ivb-support-06"
+   ],
+   "next": null,
+   "why": "re-read, then hints"
+  },
+  {
+   "stage": "testing",
+   "event": "test_fails",
+   "say": [
+    "ivb-test-10|ivb-test-02"
+   ],
+   "next": null,
+   "why": "point at the wrong output"
+  },
+  {
+   "stage": "testing",
+   "event": "fixes_bug",
+   "say": [
+    "ivb-test-11"
+   ],
+   "next": null,
+   "why": "ask how the fix was checked"
+  },
+  {
+   "stage": "testing",
+   "event": "tests_pass",
+   "say": [
+    "fu:testing|ivb-test-07"
+   ],
+   "next": null,
+   "why": "one testing probe"
+  },
+  {
+   "stage": "testing",
+   "event": "answers",
+   "say": [
+    "ivb-test-14",
+    "ivb-conclude-01"
+   ],
+   "next": "conclusion",
+   "why": "acknowledge, ask the final cost"
+  },
+  {
+   "stage": "testing",
+   "event": "stuck",
+   "say": [
+    "ivb-test-02|hint:next|ivb-support-06"
+   ],
+   "next": null,
+   "why": "trace, then hints"
+  },
+  {
+   "stage": "conclusion",
+   "event": "states_complexity",
+   "say": [
+    "fu:complexity|ivb-conclude-02"
+   ],
+   "next": null,
+   "why": "probe where the cost comes from"
+  },
+  {
+   "stage": "conclusion",
+   "event": "answers",
+   "say": [
+    "ivb-conclude-03"
+   ],
+   "next": null,
+   "why": "ask for a summary"
+  },
+  {
+   "stage": "conclusion",
+   "event": "complexity_wrong",
+   "say": [
+    "ivb-support-01"
+   ],
+   "next": null,
+   "why": "invite a second look"
+  },
+  {
+   "stage": "conclusion",
+   "event": "finishes",
+   "say": [
+    "ivb-conclude-09",
+    "ivb-conclude-12",
+    "ivb-conclude-14"
+   ],
+   "next": "done",
+   "why": "close"
+  },
+  {
+   "stage": "*",
+   "event": "asks_for_hint",
+   "say": [
+    "hint:next|ivb-support-06|ivb-support-07"
+   ],
+   "next": null,
+   "why": "next hint level"
+  },
+  {
+   "stage": "*",
+   "event": "silent_long",
+   "say": [
+    "ivb-open-12|ivb-support-05"
+   ],
+   "next": null,
+   "why": "check in once, then reassure; silence is never penalised"
+  },
+  {
+   "stage": "*",
+   "event": "apologizes_for_pause",
+   "say": [
+    "ivb-support-05"
+   ],
+   "next": null,
+   "why": "pauses are fine"
+  },
+  {
+   "stage": "*",
+   "event": "complexity_wrong",
+   "say": [
+    "ivb-support-01"
+   ],
+   "next": null,
+   "why": "invite a second look"
+  },
+  {
+   "stage": "*",
+   "event": "time_low",
+   "say": [
+    "ivb-support-13"
+   ],
+   "next": "testing",
+   "why": "move to testing"
+  },
+  {
+   "stage": "*",
+   "event": "time_up",
+   "say": [
+    "ivb-conclude-13",
+    "ivb-conclude-12"
+   ],
+   "next": "done",
+   "why": "stop and point to the report"
+  }
+ ]
+}

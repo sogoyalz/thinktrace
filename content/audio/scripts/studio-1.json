@@ -1,0 +1,107 @@
+{
+ "schema_version": 1,
+ "group_id": "studio-1",
+ "title": "Solution studio summaries, set 1",
+ "priority": "P2",
+ "sequence": 951,
+ "category": "solution-studio",
+ "problem_id": null,
+ "objective": "One spoken summary per problem comparing its valid approaches and when each wins.",
+ "integration": "Advanced module B, Multiple Solution Studio: played above the side-by-side view; text in content/studio/comparisons.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; AI-assisted draft for ThinkTrace; every approach is a reference implementation run against the problem's tests in tests/test_studio.py; needs owner review",
+ "disclosure": "Teaching audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "studio-all-subsets",
+   "speaker": "instructor",
+   "text": "All three cost the same, n times two to the n. Backtracking wins when you need to prune; the others are simpler loops.",
+   "note": "all-subsets"
+  },
+  {
+   "id": "studio-anagram-check",
+   "speaker": "instructor",
+   "text": "Sorting is simplest at n log n; counting letters is linear. For short strings, either is fine.",
+   "note": "anagram-check"
+  },
+  {
+   "id": "studio-anagram-groups",
+   "speaker": "instructor",
+   "text": "Comparing every pair is quadratic in the words. A sorted-letters key groups them in one pass.",
+   "note": "anagram-groups"
+  },
+  {
+   "id": "studio-balanced-delimiters",
+   "speaker": "instructor",
+   "text": "Deleting matched pairs repeatedly is quadratic. A stack does it in one pass.",
+   "note": "balanced-delimiters"
+  },
+  {
+   "id": "studio-course-order",
+   "speaker": "instructor",
+   "text": "Both are linear. Kahn's algorithm is iterative; depth-first search can also name the cycle.",
+   "note": "course-order"
+  },
+  {
+   "id": "studio-cycle-check",
+   "speaker": "instructor",
+   "text": "Both are linear. A visited set is clearest; fast and slow pointers use constant memory.",
+   "note": "cycle-check"
+  },
+  {
+   "id": "studio-duplicate-check",
+   "speaker": "instructor",
+   "text": "A set is linear with linear memory. Sorting uses less memory at n log n. Nested loops only for tiny lists.",
+   "note": "duplicate-check"
+  },
+  {
+   "id": "studio-fewest-coins",
+   "speaker": "instructor",
+   "text": "Trying every combination is exponential. A table over amounts solves each amount once.",
+   "note": "fewest-coins"
+  },
+  {
+   "id": "studio-island-count",
+   "speaker": "instructor",
+   "text": "Flood fill is simplest for a fixed grid. Union-find handles cells added over time.",
+   "note": "island-count"
+  },
+  {
+   "id": "studio-level-order",
+   "speaker": "instructor",
+   "text": "Breadth-first search matches the levels directly. Depth-first with a depth index saves memory on wide trees.",
+   "note": "level-order"
+  },
+  {
+   "id": "studio-longest-unique-window",
+   "speaker": "instructor",
+   "text": "Checking every substring is quadratic. A sliding window keeps its work and runs in linear time.",
+   "note": "longest-unique-window"
+  },
+  {
+   "id": "studio-lru-cache",
+   "speaker": "instructor",
+   "text": "A plain list is fine for a tiny cache. A map with a linked list makes every operation constant.",
+   "note": "lru-cache"
+  },
+  {
+   "id": "studio-merge-intervals",
+   "speaker": "instructor",
+   "text": "Merging pairs repeatedly is very slow. Sorting by start makes overlaps neighbours, so one pass is enough.",
+   "note": "merge-intervals"
+  },
+  {
+   "id": "studio-merge-sorted-lists",
+   "speaker": "instructor",
+   "text": "Collecting and sorting values ignores that the lists are sorted. Splicing merges them in one pass.",
+   "note": "merge-sorted-lists"
+  },
+  {
+   "id": "studio-min-stack",
+   "speaker": "instructor",
+   "text": "Scanning for the minimum is linear per call. Storing it with each entry makes it constant.",
+   "note": "min-stack"
+  }
+ ]
+}

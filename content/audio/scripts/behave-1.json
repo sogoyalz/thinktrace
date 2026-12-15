@@ -1,0 +1,83 @@
+{
+ "schema_version": 1,
+ "group_id": "behave-1",
+ "title": "Behavioural questions",
+ "priority": "P2",
+ "sequence": 980,
+ "category": "behavioral",
+ "problem_id": null,
+ "objective": "Voiced behavioural questions and a short framing for learners.",
+ "integration": "Advanced module F, behavioural communication; text in content/behavioral/prompts.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "disclosure": "Interviewer questions voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "behave-intro",
+   "speaker": "coach",
+   "text": "Behavioural questions ask about something you actually did. Use your own experience, even if it comes from school or a personal project. Give the situation briefly, then spend most of your answer on what you did and why.",
+   "note": "intro"
+  },
+  {
+   "id": "behave-difficult-bug",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you tracked down a difficult bug.",
+   "note": "debugging process and persistence"
+  },
+  {
+   "id": "behave-disagreement",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you disagreed with a teammate about a technical decision.",
+   "note": "respectful disagreement, using evidence"
+  },
+  {
+   "id": "behave-learned-fast",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you had to learn something new quickly.",
+   "note": "learning strategy"
+  },
+  {
+   "id": "behave-mistake",
+   "speaker": "interviewer",
+   "text": "Tell me about a mistake you made, and what you did about it.",
+   "note": "ownership and recovery"
+  },
+  {
+   "id": "behave-deadline",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you had more work than time.",
+   "note": "prioritisation"
+  },
+  {
+   "id": "behave-feedback",
+   "speaker": "interviewer",
+   "text": "Tell me about feedback you received that changed how you work.",
+   "note": "openness to feedback"
+  },
+  {
+   "id": "behave-helped-someone",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you helped someone else get unstuck.",
+   "note": "collaboration and teaching"
+  },
+  {
+   "id": "behave-ambiguous-task",
+   "speaker": "interviewer",
+   "text": "Tell me about a time the requirements weren't clear.",
+   "note": "handling ambiguity"
+  },
+  {
+   "id": "behave-proud-project",
+   "speaker": "interviewer",
+   "text": "Tell me about a project you're proud of.",
+   "note": "depth of contribution"
+  },
+  {
+   "id": "behave-failure",
+   "speaker": "interviewer",
+   "text": "Tell me about something that didn't work out.",
+   "note": "resilience and reflection"
+  }
+ ]
+}

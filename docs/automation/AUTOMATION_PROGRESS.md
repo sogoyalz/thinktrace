@@ -111,3 +111,28 @@ Other work this session:
 - Debugging contracts completed: root cause, fix, failing test, expected and actual result, and a shared rubric.
 - The review page now shows the recognizer's transcript and differences.
 - The scheduled task was rewritten for the owner's directive.
+
+## Interactive session, 2026-12-15 16:35 UTC onwards (owner: "continue with the advanced modules and replay demos")
+
+- **Advanced modules A–H are written and tested** (`docs/ADVANCED_MODULES.md`):
+  - A: 57 pressure scenarios;
+  - B: 30 solution comparisons, with every approach run against its tests;
+  - C: the branching simulator (policy, engine, 60 fixtures);
+  - D: 30 gym drills;
+  - E: 60 consistency scenarios, with labels confirmed by running the code;
+  - F: 10 behavioural prompts, with no invented answers;
+  - G: 15 interruption drills;
+  - H: 8 system design topics.
+- **Reasoning Replay:** 30 demos from existing validated audio, built by `tools/replay.py`.
+  - Sync is at clip level, from measured durations.
+  - Code snapshots are reference implementations; test results are real.
+  - No audio was generated or duplicated.
+- **Inventory:** the module ceilings were added (10,000 in all) and the headroom of the written categories was lowered. Ceilings plus reserve now total 103,650, within the 109,500 cap. 13 new script groups (153 clips, about 5,390 credits) are queued, not generated.
+- **Refactor:** the problem-test helpers moved to `tools/problems.py`, shared by the tests and the replay builder.
+- **Checks:**
+  - ruff and mypy are clean;
+  - 834 tests passed (433 before this session);
+  - `validate --scripts-only` shows 225 groups and 1,892 clips;
+  - assets: 1,151 of 1,151 files pass;
+  - replay is up to date.
+- **No credits were spent in this session.**

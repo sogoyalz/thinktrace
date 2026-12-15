@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "sd-1",
+ "title": "System design openers",
+ "priority": "P2",
+ "sequence": 990,
+ "category": "system-design",
+ "problem_id": null,
+ "objective": "Voiced openings for text-first system design topics.",
+ "integration": "Advanced module H, system design; text in content/system_design/topics.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "disclosure": "Teaching audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "sd-url-shortener",
+   "speaker": "instructor",
+   "text": "Let's design a service that turns long web addresses into short ones and redirects people who visit them.",
+   "note": "Design a URL shortener"
+  },
+  {
+   "id": "sd-rate-limiter",
+   "speaker": "instructor",
+   "text": "Let's design a component that limits how many requests each user can make per minute.",
+   "note": "Design a rate limiter"
+  },
+  {
+   "id": "sd-chat",
+   "speaker": "instructor",
+   "text": "Let's design a service where two people can send each other messages in real time.",
+   "note": "Design a one-to-one chat service"
+  },
+  {
+   "id": "sd-news-feed",
+   "speaker": "instructor",
+   "text": "Let's design the feed that shows each user recent posts from the people they follow.",
+   "note": "Design a news feed"
+  },
+  {
+   "id": "sd-autocomplete",
+   "speaker": "instructor",
+   "text": "Let's design the suggestions that appear as someone types in a search box.",
+   "note": "Design search autocomplete"
+  },
+  {
+   "id": "sd-file-storage",
+   "speaker": "instructor",
+   "text": "Let's design a service where people upload files and download them later from any device.",
+   "note": "Design a file storage service"
+  },
+  {
+   "id": "sd-notification",
+   "speaker": "instructor",
+   "text": "Let's design a service that sends notifications to users by email, text message and app alert.",
+   "note": "Design a notification service"
+  },
+  {
+   "id": "sd-parking-lot",
+   "speaker": "instructor",
+   "text": "Let's design the software for a parking garage: entry, payment and finding free spaces.",
+   "note": "Design a parking lot system"
+  }
+ ]
+}

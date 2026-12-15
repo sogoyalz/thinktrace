@@ -1,0 +1,107 @@
+{
+ "schema_version": 1,
+ "group_id": "intr-1",
+ "title": "Interruptions",
+ "priority": "P2",
+ "sequence": 985,
+ "category": "interruptions",
+ "problem_id": null,
+ "objective": "Voiced interviewer interruptions for recovery drills.",
+ "integration": "Advanced module G, interruptions and recovery; text in content/interruptions/drills.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "disclosure": "Interviewer prompts voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "intr-cut-off-detail",
+   "speaker": "interviewer-b",
+   "text": "Let me stop you there. Give me the high-level idea first.",
+   "note": "learner explaining in detail early on"
+  },
+  {
+   "id": "intr-change-direction",
+   "speaker": "interviewer-b",
+   "text": "Actually, let's pause the code. How would this change if the input were sorted?",
+   "note": "learner is mid-implementation"
+  },
+  {
+   "id": "intr-challenge-claim",
+   "speaker": "interviewer-b",
+   "text": "Are you sure about that? Walk me through it.",
+   "note": "learner states a cost"
+  },
+  {
+   "id": "intr-time-pressure",
+   "speaker": "interviewer-b",
+   "text": "We've got about ten minutes left. What's your priority?",
+   "note": "about ten minutes remain"
+  },
+  {
+   "id": "intr-skip-ahead",
+   "speaker": "interviewer-b",
+   "text": "Let's skip the rest of the tests. What's the complexity?",
+   "note": "learner is testing small cases"
+  },
+  {
+   "id": "intr-unexpected-hint",
+   "speaker": "interviewer-b",
+   "text": "What if you sorted the input first?",
+   "note": "learner is on a slow approach"
+  },
+  {
+   "id": "intr-rapid-question",
+   "speaker": "interviewer-b",
+   "text": "Quick one: what happens with an empty list?",
+   "note": "learner just finished an explanation"
+  },
+  {
+   "id": "intr-repeat-request",
+   "speaker": "interviewer-b",
+   "text": "Sorry, could you say that again more simply?",
+   "note": "learner gave a long answer"
+  },
+  {
+   "id": "intr-wrong-premise",
+   "speaker": "interviewer-b",
+   "text": "So you're sorting first, right?",
+   "note": "learner is explaining"
+  },
+  {
+   "id": "intr-new-constraint",
+   "speaker": "interviewer-b",
+   "text": "Now suppose you can't use any extra memory.",
+   "note": "learner has a working solution"
+  },
+  {
+   "id": "intr-jump-to-code",
+   "speaker": "interviewer-b",
+   "text": "That sounds fine. Can you start coding now?",
+   "note": "learner is still discussing the approach"
+  },
+  {
+   "id": "intr-silence-check",
+   "speaker": "interviewer-b",
+   "text": "What are you thinking right now?",
+   "note": "learner has been quiet for a while"
+  },
+  {
+   "id": "intr-tangent-stop",
+   "speaker": "interviewer-b",
+   "text": "Interesting, but let's stay on the main problem.",
+   "note": "learner discusses an unrelated optimisation"
+  },
+  {
+   "id": "intr-confirm-understanding",
+   "speaker": "interviewer-b",
+   "text": "Before you start, what are you returning exactly?",
+   "note": "after the problem statement"
+  },
+  {
+   "id": "intr-devil-advocate",
+   "speaker": "interviewer-b",
+   "text": "Why not just use brute force? It's simpler.",
+   "note": "learner chose an approach"
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "schema_version": 1,
+ "module": "G: Interruptions and recovery",
+ "about": "The interviewer interrupts at a moment defined by what the learner is doing ('when'), never by a guess about how they feel. The interruption is voiced; the model recovery and principle are text. Feedback is about whether the reply answered the interruption directly; nothing here detects or scores emotion, stress or confidence.",
+ "source": "original; AI-assisted draft for ThinkTrace; needs owner review",
+ "drills": [
+  {
+   "id": "intr-cut-off-detail",
+   "when": "learner explaining in detail early on",
+   "interviewer": "Let me stop you there. Give me the high-level idea first.",
+   "model_recovery": "Sure. The high-level idea is a map from value to position, in one pass. I can go into details next.",
+   "principle": "Answer the question asked, at the level asked, then offer more.",
+   "audio": "intr-cut-off-detail"
+  },
+  {
+   "id": "intr-change-direction",
+   "when": "learner is mid-implementation",
+   "interviewer": "Actually, let's pause the code. How would this change if the input were sorted?",
+   "model_recovery": "If it were sorted, I could use two pointers with constant memory instead of the map. Want me to switch, or finish this version first?",
+   "principle": "Answer the new question, then ask how to proceed.",
+   "audio": "intr-change-direction"
+  },
+  {
+   "id": "intr-challenge-claim",
+   "when": "learner states a cost",
+   "interviewer": "Are you sure about that? Walk me through it.",
+   "model_recovery": "Let me check. The loop runs n times and each lookup is constant on average, so linear. Yes, I'm confident.",
+   "principle": "A challenge is not always a sign you're wrong; re-derive, then commit.",
+   "audio": "intr-challenge-claim"
+  },
+  {
+   "id": "intr-time-pressure",
+   "when": "about ten minutes remain",
+   "interviewer": "We've got about ten minutes left. What's your priority?",
+   "model_recovery": "I'll finish the main loop, then test the example and the empty case. I'll mention the optimisation rather than code it.",
+   "principle": "Say a plan that fits the time, out loud.",
+   "audio": "intr-time-pressure"
+  },
+  {
+   "id": "intr-skip-ahead",
+   "when": "learner is testing small cases",
+   "interviewer": "Let's skip the rest of the tests. What's the complexity?",
+   "model_recovery": "Linear time and linear memory. I'd still want to test duplicates later, but let's move on.",
+   "principle": "Follow the redirect; note briefly what you skipped.",
+   "audio": "intr-skip-ahead"
+  },
+  {
+   "id": "intr-unexpected-hint",
+   "when": "learner is on a slow approach",
+   "interviewer": "What if you sorted the input first?",
+   "model_recovery": "Sorting would put equal values next to each other, so I'd only compare neighbours. That's n log n with less memory. Let me think about whether that beats the current approach.",
+   "principle": "Take a hint as information, think it through aloud.",
+   "audio": "intr-unexpected-hint"
+  },
+  {
+   "id": "intr-rapid-question",
+   "when": "learner just finished an explanation",
+   "interviewer": "Quick one: what happens with an empty list?",
+   "model_recovery": "It returns an empty list, because the loop never runs.",
+   "principle": "A quick question deserves a quick, direct answer.",
+   "audio": "intr-rapid-question"
+  },
+  {
+   "id": "intr-repeat-request",
+   "when": "learner gave a long answer",
+   "interviewer": "Sorry, could you say that again more simply?",
+   "model_recovery": "Sure. I keep track of what I've seen, and for each number I check if its partner is already there.",
+   "principle": "Simplify, don't repeat word for word.",
+   "audio": "intr-repeat-request"
+  },
+  {
+   "id": "intr-wrong-premise",
+   "when": "learner is explaining",
+   "interviewer": "So you're sorting first, right?",
+   "model_recovery": "Not quite. I'm not sorting; I'm using a map, so the order doesn't matter.",
+   "principle": "Correct a wrong summary politely and immediately.",
+   "audio": "intr-wrong-premise"
+  },
+  {
+   "id": "intr-new-constraint",
+   "when": "learner has a working solution",
+   "interviewer": "Now suppose you can't use any extra memory.",
+   "model_recovery": "Then the map is out. I'd fall back to comparing pairs directly, which is quadratic, unless I'm allowed to reorder the list.",
+   "principle": "Name what the constraint removes, then adapt.",
+   "audio": "intr-new-constraint"
+  },
+  {
+   "id": "intr-jump-to-code",
+   "when": "learner is still discussing the approach",
+   "interviewer": "That sounds fine. Can you start coding now?",
+   "model_recovery": "Yes. I'll start with the main loop and leave the edge cases for a moment.",
+   "principle": "Move on when asked; say where you're starting.",
+   "audio": "intr-jump-to-code"
+  },
+  {
+   "id": "intr-silence-check",
+   "when": "learner has been quiet for a while",
+   "interviewer": "What are you thinking right now?",
+   "model_recovery": "I'm deciding whether the window should shrink before or after I add the new character. I think after.",
+   "principle": "Share the decision you're working on, even if unfinished.",
+   "audio": "intr-silence-check"
+  },
+  {
+   "id": "intr-tangent-stop",
+   "when": "learner discusses an unrelated optimisation",
+   "interviewer": "Interesting, but let's stay on the main problem.",
+   "model_recovery": "Fair enough. Back to the main loop: next I update the best length.",
+   "principle": "Let go of the tangent without arguing.",
+   "audio": "intr-tangent-stop"
+  },
+  {
+   "id": "intr-confirm-understanding",
+   "when": "after the problem statement",
+   "interviewer": "Before you start, what are you returning exactly?",
+   "model_recovery": "A list of the two positions, in increasing order, or an empty list if there's no pair.",
+   "principle": "State the output contract precisely.",
+   "audio": "intr-confirm-understanding"
+  },
+  {
+   "id": "intr-devil-advocate",
+   "when": "learner chose an approach",
+   "interviewer": "Why not just use brute force? It's simpler.",
+   "model_recovery": "It is simpler, and for small inputs it's fine. For large inputs it's quadratic, so I'd prefer the map unless we know the input stays small.",
+   "principle": "Acknowledge the point, then give the condition that decides it.",
+   "audio": "intr-devil-advocate"
+  }
+ ]
+}
