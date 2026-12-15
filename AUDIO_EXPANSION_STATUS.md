@@ -130,3 +130,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b22 | 16 | 770 | 12,963 | 97,506 | anagram-check-strong-01..16 (interviewer-b and candidate-b cast) |
 | b23 | 16 | 838 | 13,801 | 96,668 | product-of-others-strong-01..14 and 16 (15 shares the existing "And the cost?" file), rotated-search-strong-01 |
 | b24 | 16 | 769 | 14,570 | 95,899 | rotated-search-strong-02..16, longest-unique-window-strong-01 |
+| b25 | 16 | 728 | 15,298 | 95,171 | longest-unique-window-strong-02..16, min-stack-strong-01; account reconciled before this batch (35,101 used = ledger) |
+| b26 | 16 | 745 | 16,043 | 94,426 | min-stack-strong-02..14 and 16 (15 shares an existing file), reverse-list-strong-01..02 |
