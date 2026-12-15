@@ -10555,6 +10555,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "One variable holds the minimum and a pop never restores the previous one. Storing, with every entry, the minimum at or below it, means the new top always knows the right answer.",
    "seconds": 0.65
+  },
+  "fdf6dde38d7e3a0707b553a2": {
+   "sha256": "09080ec73a2546e004248f9a4024f851f2060698d2038bcb2884f51c283197af",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This counts the requests made in the inclusive range from T minus the window up to T. At one boundary it reports one request too few. Find it.",
+   "seconds": 2.74
+  },
+  "aa3a1c7a480f76fca2e947bb": {
+   "sha256": "1d5c746c71014ab4503663798f47717320fc2bdea868d69ebaa232621072aac8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Is a request made exactly one window ago inside the range?",
+   "seconds": 0.55
+  },
+  "fa555ba62cc30478e1b99b73": {
+   "sha256": "eaa24a8c22f7c9027e35c26bc2a043f155653e2296034485bef96baf2cf568e3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The range includes T minus the window, but the loop also removes a request at exactly that time. The pop condition should be strictly less than T minus the window.",
+   "seconds": 0.64
+  },
+  "818f60294c0ad9b4590e6d15": {
+   "sha256": "bf36689356d5f7c25eb5f3b1831041b53d0516be890ea89311dc457db16b55cf",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This reverses a linked list in place. For a three-node list, it returns only one value. Which line loses the rest?",
+   "seconds": 0.63
+  },
+  "2b8e78507eb64010aa6bae4a": {
+   "sha256": "e8df0bb37c6a05d766c280ae6fb346e686eb32fb80c7d6e0daab676f20d3e1fc",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "After Currents Next is changed, what does Current.Next point to?",
+   "seconds": 0.63
+  },
+  "5e5fa6091190743cf4991ed2": {
+   "sha256": "14c1e742ffc8c1fb31366990d1e4313aa927f84ef0cb45446af2e30923cacbbf",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "CurrentsNext is pointed back at prev and then the code moves to CurrentsNext, which is now prev, not the rest of the list. Save next before relinking, then move to the saved node.",
+   "seconds": 0.89
+  },
+  "cc52e02e74c079e156b525b9": {
+   "sha256": "063743db31330945f965ab06962f86b72ade15e27381b134569020ab148e46a6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This merges two sorted lists. Some values disappear from the output. Which ones and why?",
+   "seconds": 0.69
+  },
+  "2b7ebdf6e78ab09bcc897ee3": {
+   "sha256": "7e5b480976b012d6722aee5057e80f0057d9f2a2dd5ee8866e5906e64714f179",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When one list runs out, what happens to whatever is left in the other?",
+   "seconds": 0.66
+  },
+  "07e27adf438412cc1795fcc6": {
+   "sha256": "9627ed8b0ae150aea4568d27fdf103d09428a43e86732fd9ffaa8c2fe86b2641",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The loop stops as soon as either list is used up and whatever remains in the other list is never added. After the loop, append the leftovers of both lists.",
+   "seconds": 0.83
+  },
+  "154da39197ed2129d8e64874": {
+   "sha256": "3abc0bae0c750e8a41ba5725169ad908b0263062fdacf6ee2774ca85d3a49a2b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This detects a cycle in a linked list by remembering what it has seen. It reports a cycle in a list that has none. Which input?",
+   "seconds": 0.97
+  },
+  "9ffc0d8c467c375718b26a35": {
+   "sha256": "4cd2d17798821652222558c38e95f66c5441e963b350873f5bafe195d987ac02",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Two different nodes can hold the same value.",
+   "seconds": 0.65
+  },
+  "cdc10b257cda2e128918e470": {
+   "sha256": "1e96297ebe3ee092d5e54c6bec3200373f4d96f289cbc6d1fb3bd952f82187af",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "It remembers node values, so two separate nodes that both hold the value 1 look like a revisit. A cycle means reaching the same node again, so it must remember the nodes themselves, not their values.",
+   "seconds": 0.87
+  },
+  "a1e2b2334780f8db47f4b276": {
+   "sha256": "e7e7f200b0a665cde89919faa8ffdbd287e5acec3b989e780ef1b18a789989fd",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This finds, for each position, the next larger value to its right. With repeated values, one answer is missing. Find the cause.",
+   "seconds": 0.65
+  },
+  "c34297d1acff0aba7954e7fb": {
+   "sha256": "5513378f861c6efa3ad34cded86975298b0c700293f7217e92efbcd23535aacf",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "If the same value appears twice, which position does looking it up by value return?",
+   "seconds": 0.55
+  },
+  "3d78278ca9351ef300cc1076": {
+   "sha256": "d056b83eb427f7f1835b38907d8cb0c9e14decd1ddc59d59f16f9e3d8aa711ac",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The stack holds values and each answer is written at the first index of that value, so both 2's write to position 0. Keep indices on the stack and write each answer to its own index.",
+   "seconds": 0.65
+  },
+  "9311bcfdd1d51f7722f924bd": {
+   "sha256": "07f17207d3f6f39f0d1db094924e801539a4438fedc95d3c4eb2bcf4bfea944d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This returns the number of nodes on the longest path from the root down. The empty tree is right, but every other answer is one too small. Where does the missing one go?",
+   "seconds": 0.67
   }
  },
  "summary": {
