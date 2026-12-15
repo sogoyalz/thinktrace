@@ -151,3 +151,4 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | reconcile | | | | | 2026-12-15 17:13 UTC: account 65,430 used (65,570 left), overage 0, no open reservations. Expected 65,406 (62,143 + 1,249 b60 + 2,014 b61); the 24-credit difference is unexplained and recorded as is |
 | b62 | 16 | 1,871 | 46,747 | 63,699 | AlgoHear lessons: stacks, queues, linked lists, two pointers, sliding window, complexity, loop invariants (two clips each); rotated-search-recover-01..02 |
 | b63 | 16 | 1,172 | 47,919 | 62,527 | rotated-search-recover-03..08 and -10, island-count-recover-01..08 and -10 (turn 09 of each reuses an existing clip) |
+| b64 | 16 | 1,155 | 49,074 | 61,372 | fewest-coins-recover-01..10 (complete), lru-cache-recover-01..06 |
