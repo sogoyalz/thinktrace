@@ -113,3 +113,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b5 | 16 | 354 | 2,779 | 107,690 | ivb-implement-09..14, ivb-test-01..10 |
 | b6 | 16 | 445 | 3,224 | 107,245 | ivb-test-11..14, ivb-support-01..12 |
 | b7 | 16 | 417 | 3,641 | 106,828 | ivb-support-13..14, ivb-conclude-01..14; interviewer bank complete (112 clips) |
+| b8 | 16 | 652 | 4,293 | 106,176 | fu-pair-sum-1..4, hint-pair-sum-1..2, pair-weak-01..06, fu-sorted-first-match-1..4 |
+| b9 | 16 | 609 | 4,902 | 105,567 | hint-sorted-first-match-1..2, sfm-weak-01..06, fu-balanced-delimiters-1..4, hint-balanced-delimiters-1..2, bd-weak-01..02; account reconciled exactly (25,433 used) |
