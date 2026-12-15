@@ -119,3 +119,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b11 | 16 | 572 | 6,137 | 104,332 | fu-shortest-grid-route-2..4, hint-shortest-grid-route-1..2, sgr-weak-01..06, fu-duplicate-check-1..4, hint-duplicate-check-1 |
 | b12 | 16 | 611 | 6,748 | 103,721 | hint-duplicate-check-2, fu-anagram-check-1..4, hint-anagram-check-1..2, fu-anagram-groups-1..4, hint-anagram-groups-1..2, fu-product-of-others-1..3 |
 | b13 | 16 | 590 | 7,338 | 103,131 | fu-product-of-others-4, hint-product-of-others-1..2, fu-sorted-search-1..4, hint-sorted-search-1..2, fu-rotated-search-1..4, hint-rotated-search-1..2, fu-sorted-pair-sum-1 |
+| b14 | 16 | 608 | 7,946 | 102,523 | fu-sorted-pair-sum-2..4, hint-sorted-pair-sum-1..2, fu-longest-unique-window-1..4, hint-longest-unique-window-1..2, fu-min-stack-1..4, hint-min-stack-1 |
+| b15 | 16 | 610 | 8,556 | 101,913 | hint-min-stack-2, fu-recent-requests-1..4, hint-recent-requests-1..2, fu-reverse-list-1..4, hint-reverse-list-1..2, fu-cycle-check-1..3; account reconciled before this batch (28,477 used = ledger) |
