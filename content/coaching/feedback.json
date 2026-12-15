@@ -182,7 +182,7 @@
    "criterion": "complexity",
    "kind": "unobserved",
    "segment": null,
-   "line": "I didn't hear the space cost of the queue. It can hold a whole level, which is about half the nodes in a complete tree. Mention it next time, even briefly."
+   "line": "I didn't hear the space cost of the queue. It can hold a whole level, which is about half the nodes in a full tree. Mention it next time, even briefly."
   },
   {
    "id": "coach-2-08",

@@ -357,7 +357,7 @@
      "value": true
     }
    },
-   "explanation": "The mirror of position i is minus i minus one. At i equals zero the code reads index minus zero, which is the first character again, so it compares the first letter with itself.",
+   "explanation": "The mirror of position i is minus i minus one, but the code reads minus i. At i equals zero that's the first character again, so it compares the first letter with itself, and every other comparison is off by one too.",
    "reveal_audio": "dbg-1-08-explanation"
   },
   {
@@ -966,7 +966,7 @@
      "value": true
     }
    },
-   "explanation": "It remembers node values, so two separate nodes holding one look like a revisit.",
+   "explanation": "It remembers node values, so two separate nodes that both hold the value one look like a revisit.",
    "reveal_audio": "dbg-2-09-explanation"
   },
   {

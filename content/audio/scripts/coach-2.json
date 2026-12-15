@@ -52,7 +52,7 @@
   {
    "id": "coach-2-07-feedback",
    "speaker": "instructor",
-   "text": "I didn't hear the space cost of the queue. It can hold a whole level, which is about half the nodes in a complete tree. Mention it next time, even briefly.",
+   "text": "I didn't hear the space cost of the queue. It can hold a whole level, which is about half the nodes in a full tree. Mention it next time, even briefly.",
    "note": "coach-2-07: level-order / complexity / unobserved"
   },
   {

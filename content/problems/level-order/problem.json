@@ -105,7 +105,7 @@
       "text": "How large can the queue get?",
       "expected": [
         "the widest level",
-        "about half the nodes in a complete tree"
+        "about half the nodes in a full tree"
       ],
       "alternatives": [],
       "hint_level": 0,

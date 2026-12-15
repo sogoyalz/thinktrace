@@ -52,7 +52,7 @@
   {
    "id": "studio-duplicate-check",
    "speaker": "instructor",
-   "text": "A set is linear with linear memory. Sorting uses less memory at n log n. Nested loops only for tiny lists.",
+   "text": "A set is linear with linear memory. Sorting a copy takes n log n and still linear memory; only sorting in place saves memory, and it reorders the list. Nested loops only for tiny lists.",
    "note": "duplicate-check"
   },
   {

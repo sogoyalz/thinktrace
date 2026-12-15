@@ -2438,7 +2438,7 @@
         "topic": "midpoint overflow",
         "difficulty": "hard",
         "problem_id": null,
-        "prompt": "Why can computing the middle of a range overflow, and how do you avoid it?",
+        "prompt": "In a language with fixed-width integers, why can computing the middle of a range overflow, and how do you avoid it?",
         "required_concepts": [
           "low plus high can exceed the integer range",
           "use low plus half the difference",

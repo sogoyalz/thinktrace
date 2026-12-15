@@ -148,7 +148,7 @@
   {
    "id": "dbg-2-08-hint",
    "speaker": "instructor",
-   "text": "What happens to the longer list when the shorter one runs out?",
+   "text": "When one list runs out, what happens to whatever is left in the other?",
    "note": "leftover-tail: hint"
   },
   {
@@ -172,7 +172,7 @@
   {
    "id": "dbg-2-09-explanation",
    "speaker": "instructor",
-   "text": "It remembers node values, so two separate nodes holding one look like a revisit. A cycle means reaching the same node again, so it must remember the nodes themselves, not their values.",
+   "text": "It remembers node values, so two separate nodes that both hold the value one look like a revisit. A cycle means reaching the same node again, so it must remember the nodes themselves, not their values.",
    "note": "value-cycle: explanation"
   },
   {

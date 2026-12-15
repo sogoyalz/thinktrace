@@ -188,7 +188,7 @@
      "function": "has_duplicate_sorted",
      "time": "O(n log n)",
      "space": "O(n)",
-     "prefer_when": "memory is tight and the list may be reordered"
+     "prefer_when": "you want a guaranteed n log n bound without hashing"
     },
     {
      "id": "set",
@@ -199,7 +199,7 @@
      "prefer_when": "the default: linear time on average, linear memory"
     }
    ],
-   "summary": "A set is linear with linear memory. Sorting uses less memory at n log n. Nested loops only for tiny lists.",
+   "summary": "A set is linear with linear memory. Sorting a copy takes n log n and still linear memory; only sorting in place saves memory, and it reorders the list. Nested loops only for tiny lists.",
    "audio": "studio-duplicate-check"
   },
   {

@@ -70,7 +70,7 @@
     {
       "id": "ex-edge-2-10",
       "speaker": "instructor",
-      "text": "Why can computing the middle of a range overflow, and how do you avoid it?",
+      "text": "In a language with fixed-width integers, why can computing the middle of a range overflow, and how do you avoid it?",
       "note": "midpoint overflow"
     }
   ]

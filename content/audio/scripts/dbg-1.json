@@ -154,7 +154,7 @@
   {
    "id": "dbg-1-08-explanation",
    "speaker": "instructor",
-   "text": "The mirror of position i is minus i minus one. At i equals zero the code reads index minus zero, which is the first character again, so it compares the first letter with itself.",
+   "text": "The mirror of position i is minus i minus one, but the code reads minus i. At i equals zero that's the first character again, so it compares the first letter with itself, and every other comparison is off by one too.",
    "note": "mirror-index: explanation"
   },
   {
