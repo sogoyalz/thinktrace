@@ -166,3 +166,4 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b74 | 16 | 946 | 57,985 | 52,461 (expected) | merge-sorted-lists-recover-02..08 and -10 (complete; turn 09 reuses an existing clip), tree-depth-recover-01..08 |
 | b75 | 16 | 1,039 | 59,024 | 51,422 (expected) | tree-depth-recover-10 (complete; turn 09 reuses an existing clip), level-order-recover-01..08 and -10 (complete), stair-ways-recover-01..06 |
 | b76 | 16 | 973 | 59,997 | 50,449 (expected) | stair-ways-recover-07..10 (complete), non-adjacent-sum-recover-01..10 (complete), merge-intervals-recover-01..02 |
+| b77 | 16 | 984 | 60,981 | 49,465 (expected) | merge-intervals-recover-03..08 and -10 (complete; turn 09 reuses an existing clip), top-k-frequent-recover-02..10 (complete; turn 01 reuses an existing clip) |
