@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "island-count-recover",
+  "title": "Island Count: mistake and recovery",
+  "priority": "P2",
+  "sequence": 622,
+  "category": "recovery-interview",
+  "problem_id": "island-count",
+  "compare_with": "island-count-strong",
+  "objective": "Show a candidate start with a plausible mistake (turning visited land into water, which modifies an input the contract says to leave alone), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "island-count-recover-01",
+      "speaker": "interviewer",
+      "text": "A grid holds one for land and zero for water. Land cells connected up, down, left or right form an island. Return the number of islands, and don't modify the grid.",
+      "note": "problem statement"
+    },
+    {
+      "id": "island-count-recover-02",
+      "speaker": "candidate",
+      "text": "I'll scan every cell. When I find land, I count an island and flood fill from it, turning each land cell I reach into water, so I never count it again.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "island-count-recover-03",
+      "speaker": "interviewer",
+      "text": "After your function returns, what does the caller's grid look like?",
+      "note": "counterexample"
+    },
+    {
+      "id": "island-count-recover-04",
+      "speaker": "candidate",
+      "text": "Every land cell has become water. The count is right, but I've destroyed the input, and the contract says not to modify it.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "island-count-recover-05",
+      "speaker": "candidate",
+      "text": "I used the grid itself as my visited marker. That's a common trick, but it only works when changing the input is allowed.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "island-count-recover-06",
+      "speaker": "candidate",
+      "text": "So I keep a separate set of visited positions. I add a cell when I push it on my stack, not when I pop it, so each cell is pushed at most once.",
+      "note": "fix"
+    },
+    {
+      "id": "island-count-recover-07",
+      "speaker": "interviewer",
+      "text": "Why is each island counted exactly once?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "island-count-recover-08",
+      "speaker": "candidate",
+      "text": "A fill visits exactly the land reachable from its start, which is one whole island, and marks all of it visited. Later in the scan those cells are skipped, so they never start a new count.",
+      "note": "invariant"
+    },
+    {
+      "id": "island-count-recover-09",
+      "speaker": "interviewer",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "island-count-recover-10",
+      "speaker": "candidate",
+      "text": "That the grid is unchanged afterwards, which caught this, plus all water, all land, land touching only diagonally, and a single row. It's linear in the number of cells, in time and in space for the visited set.",
+      "note": "tests and complexity"
+    }
+  ]
+}

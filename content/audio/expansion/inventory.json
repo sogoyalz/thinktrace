@@ -2261,11 +2261,11 @@
       "priority": "P2",
       "problem_id": "rotated-search",
       "roles": [
-        "interviewer-b",
-        "candidate-b"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 10,
-      "target_chars": 1800,
+      "target_chars": 1583,
       "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
       "module": "interview library / replay"
     },
@@ -2276,11 +2276,11 @@
       "priority": "P2",
       "problem_id": "island-count",
       "roles": [
-        "interviewer-b",
-        "candidate-b"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 10,
-      "target_chars": 1800,
+      "target_chars": 1226,
       "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
       "module": "interview library / replay"
     },
@@ -2291,11 +2291,11 @@
       "priority": "P2",
       "problem_id": "fewest-coins",
       "roles": [
-        "interviewer-b",
-        "candidate-b"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 10,
-      "target_chars": 1800,
+      "target_chars": 1413,
       "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
       "module": "interview library / replay"
     },
@@ -2306,11 +2306,11 @@
       "priority": "P2",
       "problem_id": "lru-cache",
       "roles": [
-        "interviewer-b",
-        "candidate-b"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 10,
-      "target_chars": 1800,
+      "target_chars": 1359,
       "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
       "module": "interview library / replay"
     },
@@ -2321,11 +2321,11 @@
       "priority": "P2",
       "problem_id": "valid-search-tree",
       "roles": [
-        "interviewer-b",
-        "candidate-b"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 10,
-      "target_chars": 1800,
+      "target_chars": 1357,
       "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
       "module": "interview library / replay"
     },
@@ -2336,11 +2336,11 @@
       "priority": "P2",
       "problem_id": "course-order",
       "roles": [
-        "interviewer-b",
-        "candidate-b"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 10,
-      "target_chars": 1800,
+      "target_chars": 1269,
       "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
       "module": "interview library / replay"
     },
@@ -2351,11 +2351,11 @@
       "priority": "P2",
       "problem_id": "longest-unique-window",
       "roles": [
-        "interviewer-b",
-        "candidate-b"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 10,
-      "target_chars": 1800,
+      "target_chars": 1152,
       "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
       "module": "interview library / replay"
     },
@@ -2366,11 +2366,11 @@
       "priority": "P2",
       "problem_id": "reverse-list",
       "roles": [
-        "interviewer-b",
-        "candidate-b"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 10,
-      "target_chars": 1800,
+      "target_chars": 1142,
       "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
       "module": "interview library / replay"
     },

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "longest-unique-window-recover",
+  "title": "Longest Unique Window: mistake and recovery",
+  "priority": "P2",
+  "sequence": 610,
+  "category": "recovery-interview",
+  "problem_id": "longest-unique-window",
+  "compare_with": "longest-unique-window-strong",
+  "objective": "Show a candidate start with a plausible mistake (moving the left edge backwards to a stale position outside the window), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "longest-unique-window-recover-01",
+      "speaker": "interviewer",
+      "text": "Given a string, return the length of the longest contiguous substring with no repeated character.",
+      "note": "problem statement"
+    },
+    {
+      "id": "longest-unique-window-recover-02",
+      "speaker": "candidate",
+      "text": "Sliding window. I remember the last index of each character. When the current character was seen before, I move left to one past its last index. The answer is the largest window I see.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "longest-unique-window-recover-03",
+      "speaker": "interviewer",
+      "text": "Try a, b, b, a.",
+      "note": "counterexample"
+    },
+    {
+      "id": "longest-unique-window-recover-04",
+      "speaker": "candidate",
+      "text": "At the second b, left jumps to two. At the last a, its previous index is zero, so left becomes one. That makes the window b, b, a, of length three, and it repeats b. The answer should be two.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "longest-unique-window-recover-05",
+      "speaker": "candidate",
+      "text": "The first a was already outside my window. Moving left to one past it actually moved left backwards and let the repeated b back in.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "longest-unique-window-recover-06",
+      "speaker": "candidate",
+      "text": "So left only moves forward: it becomes the larger of its current value and one past the last index. A previous copy that's already outside the window is ignored.",
+      "note": "fix"
+    },
+    {
+      "id": "longest-unique-window-recover-07",
+      "speaker": "interviewer",
+      "text": "Why is jumping past an earlier copy safe?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "longest-unique-window-recover-08",
+      "speaker": "candidate",
+      "text": "Every window that starts at or before that copy and ends here contains the character twice. None of them is valid, so skipping them loses nothing.",
+      "note": "invariant"
+    },
+    {
+      "id": "longest-unique-window-recover-09",
+      "speaker": "interviewer",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "longest-unique-window-recover-10",
+      "speaker": "candidate",
+      "text": "a, b, b, a, which caught this, an empty string, one repeated character, all distinct characters, and spaces. It's linear time, with space for the distinct characters.",
+      "note": "tests and complexity"
+    }
+  ]
+}

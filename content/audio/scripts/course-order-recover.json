@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "course-order-recover",
+  "title": "Course Order: mistake and recovery",
+  "priority": "P2",
+  "sequence": 623,
+  "category": "recovery-interview",
+  "problem_id": "course-order",
+  "compare_with": "course-order-strong",
+  "objective": "Show a candidate start with a plausible mistake (drawing each prerequisite edge in the wrong direction), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "course-order-recover-01",
+      "speaker": "interviewer-b",
+      "text": "There are n courses. Each pair a, b means course b must be taken before course a. Return any order that respects every prerequisite, or an empty list if none exists.",
+      "note": "problem statement"
+    },
+    {
+      "id": "course-order-recover-02",
+      "speaker": "candidate-b",
+      "text": "For each pair, I'll add an edge from a to b, count each course's incoming edges, and repeatedly take a course that has none left.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "course-order-recover-03",
+      "speaker": "interviewer-b",
+      "text": "Two courses and one pair: one, zero. What order do you return?",
+      "note": "counterexample"
+    },
+    {
+      "id": "course-order-recover-04",
+      "speaker": "candidate-b",
+      "text": "My edge goes from one to zero, so zero has an incoming edge and one doesn't. I'd take one first, then zero. But the pair means zero comes before one, so my order is backwards.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "course-order-recover-05",
+      "speaker": "candidate-b",
+      "text": "I wrote the edge in the order the pair is written, not the order it means. The edge should point from the prerequisite to the course that needs it.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "course-order-recover-06",
+      "speaker": "candidate-b",
+      "text": "So for a pair a, b, the edge goes from b to a, and a gains one remaining prerequisite. Now zero has none, so it comes first, then one.",
+      "note": "fix and re-trace"
+    },
+    {
+      "id": "course-order-recover-07",
+      "speaker": "interviewer-b",
+      "text": "How do you know when no order exists?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "course-order-recover-08",
+      "speaker": "candidate-b",
+      "text": "In a cycle, no course ever reaches zero remaining prerequisites. So if I place fewer than n courses, I return an empty list rather than a partial order.",
+      "note": "cycle detection"
+    },
+    {
+      "id": "course-order-recover-09",
+      "speaker": "interviewer-b",
+      "text": "What about repeated pairs, and what would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "course-order-recover-10",
+      "speaker": "candidate-b",
+      "text": "Each pair must be counted the same way in the edges and in the counts. I'd test this two-course case, which caught this, a cycle, no prerequisites, and duplicate pairs. It's linear in the number of courses plus pairs.",
+      "note": "tests and complexity"
+    }
+  ]
+}

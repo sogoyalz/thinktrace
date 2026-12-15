@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "group_id": "rotated-search-recover",
+  "title": "Rotated Search: mistake and recovery",
+  "priority": "P2",
+  "sequence": 608,
+  "category": "recovery-interview",
+  "problem_id": "rotated-search",
+  "compare_with": "rotated-search-strong",
+  "objective": "Show a candidate start with a plausible mistake (using a strict comparison to decide whether the left half is sorted), let a concrete input expose it, then name the broken assumption, fix it and re-test.",
+  "integration": "Interview library mistake-and-recovery examples (Phase 13), linked from course chapter 13 and cmp-recovery; feedback examples in Phases 12 and 17.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "rotated-search-recover-01",
+      "speaker": "interviewer-b",
+      "text": "A sorted list of distinct integers was rotated, so some prefix moved to the end. Given the list and a target, return the target's index or minus one, in logarithmic time.",
+      "note": "problem statement"
+    },
+    {
+      "id": "rotated-search-recover-02",
+      "speaker": "candidate-b",
+      "text": "Binary search. At least one half around the middle is sorted. If the value at low is less than the value at the middle, the left half is sorted, otherwise the right half is. Then I check whether the target lies between the sorted half's endpoints.",
+      "note": "flawed start (intentional)"
+    },
+    {
+      "id": "rotated-search-recover-03",
+      "speaker": "interviewer-b",
+      "text": "Search for one in the list three, one.",
+      "note": "counterexample"
+    },
+    {
+      "id": "rotated-search-recover-04",
+      "speaker": "candidate-b",
+      "text": "Low is zero and high is one, so the middle is zero. Three isn't less than three, so I treat the right half as sorted, from three down to one. One isn't between those, so high moves below the middle and I return minus one. But one is at index one.",
+      "note": "trace exposes the bug"
+    },
+    {
+      "id": "rotated-search-recover-05",
+      "speaker": "candidate-b",
+      "text": "When low equals the middle, the left half is a single element, and a single element is sorted. My strict comparison called it unsorted, and then I reasoned about a right half that isn't sorted at all.",
+      "note": "name the broken assumption"
+    },
+    {
+      "id": "rotated-search-recover-06",
+      "speaker": "candidate-b",
+      "text": "So the test is: the value at low is less than or equal to the value at the middle. Now three alone counts as the sorted left half. One isn't in it, so low moves past the middle, and the next step finds one at index one.",
+      "note": "fix and re-trace"
+    },
+    {
+      "id": "rotated-search-recover-07",
+      "speaker": "interviewer-b",
+      "text": "Why is it safe to discard the other half?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "rotated-search-recover-08",
+      "speaker": "candidate-b",
+      "text": "The values are distinct, so one side of the middle is truly sorted, and its endpoints tell me for certain whether the target can be inside. If it can't, it can only be on the other side. And the range shrinks every step.",
+      "note": "invariant"
+    },
+    {
+      "id": "rotated-search-recover-09",
+      "speaker": "interviewer-b",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "rotated-search-recover-10",
+      "speaker": "candidate-b",
+      "text": "Two elements rotated by one, which caught this, a single element, no rotation, the target at the rotation point, and a missing target. It's still logarithmic time and constant space.",
+      "note": "tests and complexity"
+    }
+  ]
+}
