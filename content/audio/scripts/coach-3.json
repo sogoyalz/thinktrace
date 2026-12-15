@@ -1,0 +1,71 @@
+{
+ "schema_version": 1,
+ "group_id": "coach-3",
+ "title": "Coaching feedback set 3",
+ "priority": "P2",
+ "sequence": 917,
+ "category": "coaching",
+ "problem_id": null,
+ "objective": "Spoken coaching feedback that cites its evidence: the time and what the candidate said or did, then one concrete next step. Unobserved opportunities are marked as such.",
+ "integration": "Feedback narration for evidence and rule-based coaching (PROJECT_PLAN Phase 12) and the review UI (Phase 10); examples for communication drills (Phase 17). Each turn's note names the item in content/coaching/feedback.json, which holds the fictional segment.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; written for ThinkTrace from the rubric criteria; fictional segments; needs owner listening review",
+ "disclosure": "Coaching feedback voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "coach-3-01-feedback",
+   "speaker": "instructor",
+   "text": "At eight minutes twenty you tested three and three with a target of six, aimed at the exact risk in your code: a value pairing with itself. Picking tests for a reason beats running random ones.",
+   "note": "coach-3-01: pair-sum / testing / observed-strength"
+  },
+  {
+   "id": "coach-3-02-feedback",
+   "speaker": "instructor",
+   "text": "I didn't hear a test for intervals that only touch, such as one to two and two to three. Your code merges them, which matches the problem, but saying that case out loud would show you checked it.",
+   "note": "coach-3-02: merge-intervals / testing / unobserved"
+  },
+  {
+   "id": "coach-3-03-feedback",
+   "speaker": "instructor",
+   "text": "At seven and a half minutes you tested a balanced string and a wrong closer, then stopped. You didn't try a string with an opener left over, such as a single open bracket. That case needs its own check at the end.",
+   "note": "coach-3-03: balanced-delimiters / testing / observed-gap"
+  },
+  {
+   "id": "coach-3-04-feedback",
+   "speaker": "instructor",
+   "text": "At two and a half minutes you said what you were doing and why at the same moment: marking a cell when you push it, so it isn't pushed twice. That's thinking aloud an interviewer can follow.",
+   "note": "coach-3-04: island-count / communication / observed-strength"
+  },
+  {
+   "id": "coach-3-05-feedback",
+   "speaker": "instructor",
+   "text": "Between three minutes and three forty five you edited the code in silence. The change was good, but I couldn't hear why you made it. A short sentence, such as a read has to count as a use, keeps the interviewer with you.",
+   "note": "coach-3-05: lru-cache / communication / observed-gap"
+  },
+  {
+   "id": "coach-3-06-feedback",
+   "speaker": "instructor",
+   "text": "At six minutes you noticed your edges pointed the wrong way and said so plainly. Catching and naming your own mistake is a strength, and you handled it calmly.",
+   "note": "coach-3-06: course-order / communication / revision"
+  },
+  {
+   "id": "coach-3-07-feedback",
+   "speaker": "instructor",
+   "text": "At one and a half minutes you described the recurrence as adding up the previous ones. Say it precisely: the ways to reach a step are the ways to reach the step before, plus the ways to reach the one two below.",
+   "note": "coach-3-07: stair-ways / communication / observed-gap"
+  },
+  {
+   "id": "coach-3-08-feedback",
+   "speaker": "instructor",
+   "text": "I didn't hear a summary at the end. Ten seconds that restate the approach, its cost and what you tested would close the interview well.",
+   "note": "coach-3-08: min-stack / communication / unobserved"
+  },
+  {
+   "id": "coach-3-09-feedback",
+   "speaker": "instructor",
+   "text": "At four minutes forty you ran the empty tree and a single node first, the two cases where a base case goes wrong, and checked both results against what you'd said they should be.",
+   "note": "coach-3-09: tree-depth / testing / observed-strength"
+  }
+ ]
+}

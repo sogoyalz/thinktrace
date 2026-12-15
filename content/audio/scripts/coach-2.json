@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "coach-2",
+ "title": "Coaching feedback set 2",
+ "priority": "P2",
+ "sequence": 916,
+ "category": "coaching",
+ "problem_id": null,
+ "objective": "Spoken coaching feedback that cites its evidence: the time and what the candidate said or did, then one concrete next step. Unobserved opportunities are marked as such.",
+ "integration": "Feedback narration for evidence and rule-based coaching (PROJECT_PLAN Phase 12) and the review UI (Phase 10); examples for communication drills (Phase 17). Each turn's note names the item in content/coaching/feedback.json, which holds the fictional segment.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; written for ThinkTrace from the rubric criteria; fictional segments; needs owner listening review",
+ "disclosure": "Coaching feedback voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "coach-2-01-feedback",
+   "speaker": "instructor",
+   "text": "At four minutes twenty you argued that any valid pair is found when the scan reaches its later index, because the earlier value is already stored. That one sentence covers every input, not just the example.",
+   "note": "coach-2-01: pair-sum / correctness / observed-strength"
+  },
+  {
+   "id": "coach-2-02-feedback",
+   "speaker": "instructor",
+   "text": "At five minutes you said the solution works on the example, so it's probably right. The test run that followed failed on two intervals that touch. Give a reason that holds for every input, then let the tests confirm it.",
+   "note": "coach-2-02: merge-intervals / correctness / observed-gap"
+  },
+  {
+   "id": "coach-2-03-feedback",
+   "speaker": "instructor",
+   "text": "At five and a half minutes you checked each node only against its children. A value deep in the left subtree can still be larger than the root. Carry the allowed range down the tree instead.",
+   "note": "coach-2-03: valid-search-tree / correctness / observed-gap"
+  },
+  {
+   "id": "coach-2-04-feedback",
+   "speaker": "instructor",
+   "text": "At four minutes your code still had the loop condition you said you'd fix. That was an unfinished draft, not your submitted answer, and the final version handles it. I'm not counting the draft against you.",
+   "note": "coach-2-04: sorted-search / correctness / snapshot"
+  },
+  {
+   "id": "coach-2-05-feedback",
+   "speaker": "instructor",
+   "text": "At six minutes twenty you gave linear time and linear space, and you stated the assumption: average constant time hash lookups. Naming the assumption is what makes a complexity claim trustworthy.",
+   "note": "coach-2-05: pair-sum / complexity / observed-strength"
+  },
+  {
+   "id": "coach-2-06-feedback",
+   "speaker": "instructor",
+   "text": "At three minutes twenty you said sorting is linear. A comparison sort takes n log n time. The rest of your analysis was sound, so correcting that one term would make the whole answer right.",
+   "note": "coach-2-06: duplicate-check / complexity / observed-gap"
+  },
+  {
+   "id": "coach-2-07-feedback",
+   "speaker": "instructor",
+   "text": "I didn't hear the space cost of the queue. It can hold a whole level, which is about half the nodes in a complete tree. Mention it next time, even briefly.",
+   "note": "coach-2-07: level-order / complexity / unobserved"
+  },
+  {
+   "id": "coach-2-08-feedback",
+   "speaker": "instructor",
+   "text": "At seven minutes you derived the time from the table: one entry per amount, each trying every coin. Building the cost from the structure of the solution is clearer than quoting a formula from memory.",
+   "note": "coach-2-08: fewest-coins / complexity / observed-strength"
+  }
+ ]
+}

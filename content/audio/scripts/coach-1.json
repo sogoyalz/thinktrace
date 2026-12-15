@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "coach-1",
+ "title": "Coaching feedback set 1",
+ "priority": "P2",
+ "sequence": 915,
+ "category": "coaching",
+ "problem_id": null,
+ "objective": "Spoken coaching feedback that cites its evidence: the time and what the candidate said or did, then one concrete next step. Unobserved opportunities are marked as such.",
+ "integration": "Feedback narration for evidence and rule-based coaching (PROJECT_PLAN Phase 12) and the review UI (Phase 10); examples for communication drills (Phase 17). Each turn's note names the item in content/coaching/feedback.json, which holds the fictional segment.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; written for ThinkTrace from the rubric criteria; fictional segments; needs owner listening review",
+ "disclosure": "Coaching feedback voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "coach-1-01-feedback",
+   "speaker": "instructor",
+   "text": "At thirty five seconds you asked whether an index can be used twice, and said you'd return an empty list when there's no pair. That settled two edge cases before any code. Keep doing that.",
+   "note": "coach-1-01: pair-sum / assumptions / observed-strength"
+  },
+  {
+   "id": "coach-1-02-feedback",
+   "speaker": "instructor",
+   "text": "Twenty seconds in, you said you'd start coding right away. You didn't ask whether the list can be empty or how large it can get. One sentence of assumptions first would have shaped your choice between a set and sorting.",
+   "note": "coach-1-02: duplicate-check / assumptions / observed-gap"
+  },
+  {
+   "id": "coach-1-03-feedback",
+   "speaker": "instructor",
+   "text": "I didn't hear you say whether the intervals arrive sorted. That isn't a mistake in what you said; it's an opportunity. Next time, state it, because it decides whether you need to sort first.",
+   "note": "coach-1-03: merge-intervals / assumptions / unobserved"
+  },
+  {
+   "id": "coach-1-04-feedback",
+   "speaker": "instructor",
+   "text": "At one minute thirty five you named the brute force, checking every pair in quadratic time, then improved it with a map of earlier values. Starting from a correct baseline made the improvement easy to follow.",
+   "note": "coach-1-04: pair-sum / approach / observed-strength"
+  },
+  {
+   "id": "coach-1-05-feedback",
+   "speaker": "instructor",
+   "text": "At two minutes twenty you chose to always take the largest coin that fits, without checking it. With coins of one, three and four and an amount of six, that gives three coins instead of two. Test a greedy rule on a small case before you commit to it.",
+   "note": "coach-1-05: fewest-coins / approach / observed-gap"
+  },
+  {
+   "id": "coach-1-06-feedback",
+   "speaker": "instructor",
+   "text": "At three and a half minutes you switched from recursion to an explicit stack and said why: a large grid could make the recursion too deep. That's a change of plan with a reason, not a contradiction, and saying the reason is what makes it clear.",
+   "note": "coach-1-06: island-count / approach / revision"
+  },
+  {
+   "id": "coach-1-07-feedback",
+   "speaker": "instructor",
+   "text": "I didn't hear an alternative to sorting every count. You may have known one. Mentioning a heap of size k, or buckets by count, would show you weighed the trade-off.",
+   "note": "coach-1-07: top-k-frequent / approach / unobserved"
+  },
+  {
+   "id": "coach-1-08-feedback",
+   "speaker": "instructor",
+   "text": "At one minute you noticed the input is sorted and used that to choose two pointers instead of a map. Linking the choice to a property of the input is exactly the reasoning an interviewer wants to hear.",
+   "note": "coach-1-08: sorted-pair-sum / approach / observed-strength"
+  }
+ ]
+}

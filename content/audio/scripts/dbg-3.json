@@ -7,7 +7,7 @@
  "category": "debugging",
  "problem_id": null,
  "objective": "Spoken debugging challenges: a question that points at a failing input, a hint, and an explanation of the bug and the fix. The code and test cases are in content/debugging/.",
- "integration": "Practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13). Each turn's note names the challenge id in content/debugging/challenges.json.",
+ "integration": "Practice drills in the learning module (PROJECT_PLAN Phase 13) and communication drills (Phase 17). Each turn's note names the challenge id in content/debugging/challenges.json.",
  "allow_partial": true,
  "review_status": "approved",
  "source": "original; written for ThinkTrace; buggy and fixed code are executed in tests/test_debugging.py; needs owner listening review",

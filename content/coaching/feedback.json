@@ -1,0 +1,306 @@
+{
+ "schema_version": 1,
+ "about": "Coaching feedback lines tied to fictional transcript segments. Every observation cites its evidence (a quote or a recorded event, with its time); kind 'unobserved' marks an opportunity that was not observed, never a fault. 'revision' is a changed mind, not a contradiction; 'snapshot' is unfinished draft code, not a submitted answer. The segments are invented for teaching: no real learner or interview.",
+ "kinds": [
+  "observed-strength",
+  "observed-gap",
+  "unobserved",
+  "revision",
+  "snapshot"
+ ],
+ "items": [
+  {
+   "id": "coach-1-01",
+   "set": "coach-1",
+   "problem_id": "pair-sum",
+   "criterion": "assumptions",
+   "kind": "observed-strength",
+   "segment": {
+    "time_s": 35,
+    "quote": "Can the same index be used twice? I'll assume not, and I'll return an empty list if there's no pair."
+   },
+   "line": "At thirty five seconds you asked whether an index can be used twice, and said you'd return an empty list when there's no pair. That settled two edge cases before any code. Keep doing that."
+  },
+  {
+   "id": "coach-1-02",
+   "set": "coach-1",
+   "problem_id": "duplicate-check",
+   "criterion": "assumptions",
+   "kind": "observed-gap",
+   "segment": {
+    "time_s": 20,
+    "quote": "Okay, so I just need to find if there's a duplicate. Let me start coding."
+   },
+   "line": "Twenty seconds in, you said you'd start coding right away. You didn't ask whether the list can be empty or how large it can get. One sentence of assumptions first would have shaped your choice between a set and sorting."
+  },
+  {
+   "id": "coach-1-03",
+   "set": "coach-1",
+   "problem_id": "merge-intervals",
+   "criterion": "assumptions",
+   "kind": "unobserved",
+   "segment": null,
+   "line": "I didn't hear you say whether the intervals arrive sorted. That isn't a mistake in what you said; it's an opportunity. Next time, state it, because it decides whether you need to sort first."
+  },
+  {
+   "id": "coach-1-04",
+   "set": "coach-1",
+   "problem_id": "pair-sum",
+   "criterion": "approach",
+   "kind": "observed-strength",
+   "segment": {
+    "time_s": 95,
+    "quote": "Brute force checks every pair, that's quadratic. If I remember earlier values in a map, I can do it in one pass."
+   },
+   "line": "At one minute thirty five you named the brute force, checking every pair in quadratic time, then improved it with a map of earlier values. Starting from a correct baseline made the improvement easy to follow."
+  },
+  {
+   "id": "coach-1-05",
+   "set": "coach-1",
+   "problem_id": "fewest-coins",
+   "criterion": "approach",
+   "kind": "observed-gap",
+   "segment": {
+    "time_s": 140,
+    "quote": "I'll always take the biggest coin that fits."
+   },
+   "line": "At two minutes twenty you chose to always take the largest coin that fits, without checking it. With coins of one, three and four and an amount of six, that gives three coins instead of two. Test a greedy rule on a small case before you commit to it."
+  },
+  {
+   "id": "coach-1-06",
+   "set": "coach-1",
+   "problem_id": "island-count",
+   "criterion": "approach",
+   "kind": "revision",
+   "segment": {
+    "time_s": 210,
+    "quote": "Actually, I'll switch from recursion to an explicit stack, because the grid could be large.",
+    "code_version": 3
+   },
+   "line": "At three and a half minutes you switched from recursion to an explicit stack and said why: a large grid could make the recursion too deep. That's a change of plan with a reason, not a contradiction, and saying the reason is what makes it clear."
+  },
+  {
+   "id": "coach-1-07",
+   "set": "coach-1",
+   "problem_id": "top-k-frequent",
+   "criterion": "approach",
+   "kind": "unobserved",
+   "segment": null,
+   "line": "I didn't hear an alternative to sorting every count. You may have known one. Mentioning a heap of size k, or buckets by count, would show you weighed the trade-off."
+  },
+  {
+   "id": "coach-1-08",
+   "set": "coach-1",
+   "problem_id": "sorted-pair-sum",
+   "criterion": "approach",
+   "kind": "observed-strength",
+   "segment": {
+    "time_s": 60,
+    "quote": "The input is sorted, so I can use two pointers from both ends instead of a map."
+   },
+   "line": "At one minute you noticed the input is sorted and used that to choose two pointers instead of a map. Linking the choice to a property of the input is exactly the reasoning an interviewer wants to hear."
+  },
+  {
+   "id": "coach-2-01",
+   "set": "coach-2",
+   "problem_id": "pair-sum",
+   "criterion": "correctness",
+   "kind": "observed-strength",
+   "segment": {
+    "time_s": 260,
+    "quote": "Any valid pair has a later index; when I reach it, the earlier value is already in the map."
+   },
+   "line": "At four minutes twenty you argued that any valid pair is found when the scan reaches its later index, because the earlier value is already stored. That one sentence covers every input, not just the example."
+  },
+  {
+   "id": "coach-2-02",
+   "set": "coach-2",
+   "problem_id": "merge-intervals",
+   "criterion": "correctness",
+   "kind": "observed-gap",
+   "segment": {
+    "time_s": 300,
+    "quote": "It works on the example, so I think it's right.",
+    "tests": "3 of 4 passing; failing: touching intervals"
+   },
+   "line": "At five minutes you said the solution works on the example, so it's probably right. The test run that followed failed on two intervals that touch. Give a reason that holds for every input, then let the tests confirm it."
+  },
+  {
+   "id": "coach-2-03",
+   "set": "coach-2",
+   "problem_id": "valid-search-tree",
+   "criterion": "correctness",
+   "kind": "observed-gap",
+   "segment": {
+    "time_s": 330,
+    "quote": "Each node is bigger than its left child and smaller than its right child, so it's valid."
+   },
+   "line": "At five and a half minutes you checked each node only against its children. A value deep in the left subtree can still be larger than the root. Carry the allowed range down the tree instead."
+  },
+  {
+   "id": "coach-2-04",
+   "set": "coach-2",
+   "problem_id": "sorted-search",
+   "criterion": "correctness",
+   "kind": "snapshot",
+   "segment": {
+    "time_s": 240,
+    "quote": "I'll fix the loop condition in a second.",
+    "code_version": 2,
+    "submitted": false
+   },
+   "line": "At four minutes your code still had the loop condition you said you'd fix. That was an unfinished draft, not your submitted answer, and the final version handles it. I'm not counting the draft against you."
+  },
+  {
+   "id": "coach-2-05",
+   "set": "coach-2",
+   "problem_id": "pair-sum",
+   "criterion": "complexity",
+   "kind": "observed-strength",
+   "segment": {
+    "time_s": 380,
+    "quote": "It's linear time on average, assuming constant-time hash lookups, and linear extra space for the map."
+   },
+   "line": "At six minutes twenty you gave linear time and linear space, and you stated the assumption: average constant time hash lookups. Naming the assumption is what makes a complexity claim trustworthy."
+  },
+  {
+   "id": "coach-2-06",
+   "set": "coach-2",
+   "problem_id": "duplicate-check",
+   "criterion": "complexity",
+   "kind": "observed-gap",
+   "segment": {
+    "time_s": 200,
+    "quote": "Sorting is linear."
+   },
+   "line": "At three minutes twenty you said sorting is linear. A comparison sort takes n log n time. The rest of your analysis was sound, so correcting that one term would make the whole answer right."
+  },
+  {
+   "id": "coach-2-07",
+   "set": "coach-2",
+   "problem_id": "level-order",
+   "criterion": "complexity",
+   "kind": "unobserved",
+   "segment": null,
+   "line": "I didn't hear the space cost of the queue. It can hold a whole level, which is about half the nodes in a complete tree. Mention it next time, even briefly."
+  },
+  {
+   "id": "coach-2-08",
+   "set": "coach-2",
+   "problem_id": "fewest-coins",
+   "criterion": "complexity",
+   "kind": "observed-strength",
+   "segment": {
+    "time_s": 420,
+    "quote": "The table has one entry per amount and each one tries every coin, so it's the amount times the number of coins."
+   },
+   "line": "At seven minutes you derived the time from the table: one entry per amount, each trying every coin. Building the cost from the structure of the solution is clearer than quoting a formula from memory."
+  },
+  {
+   "id": "coach-3-01",
+   "set": "coach-3",
+   "problem_id": "pair-sum",
+   "criterion": "testing",
+   "kind": "observed-strength",
+   "segment": {
+    "time_s": 500,
+    "quote": "Let me try three and three with target six, to make sure one value doesn't pair with itself.",
+    "tests": "[3, 3], target 6: passing"
+   },
+   "line": "At eight minutes twenty you tested three and three with a target of six, aimed at the exact risk in your code: a value pairing with itself. Picking tests for a reason beats running random ones."
+  },
+  {
+   "id": "coach-3-02",
+   "set": "coach-3",
+   "problem_id": "merge-intervals",
+   "criterion": "testing",
+   "kind": "unobserved",
+   "segment": null,
+   "line": "I didn't hear a test for intervals that only touch, such as one to two and two to three. Your code merges them, which matches the problem, but saying that case out loud would show you checked it."
+  },
+  {
+   "id": "coach-3-03",
+   "set": "coach-3",
+   "problem_id": "balanced-delimiters",
+   "criterion": "testing",
+   "kind": "observed-gap",
+   "segment": {
+    "time_s": 450,
+    "quote": "I've tested a balanced string and one with a wrong closer, so I'm done."
+   },
+   "line": "At seven and a half minutes you tested a balanced string and a wrong closer, then stopped. You didn't try a string with an opener left over, such as a single open bracket. That case needs its own check at the end."
+  },
+  {
+   "id": "coach-3-04",
+   "set": "coach-3",
+   "problem_id": "island-count",
+   "criterion": "communication",
+   "kind": "observed-strength",
+   "segment": {
+    "time_s": 150,
+    "quote": "I'm going to mark each land cell as visited when I push it, not when I pop it, so it isn't pushed twice."
+   },
+   "line": "At two and a half minutes you said what you were doing and why at the same moment: marking a cell when you push it, so it isn't pushed twice. That's thinking aloud an interviewer can follow."
+  },
+  {
+   "id": "coach-3-05",
+   "set": "coach-3",
+   "problem_id": "lru-cache",
+   "criterion": "communication",
+   "kind": "observed-gap",
+   "segment": {
+    "time_s": 180,
+    "quote": null,
+    "event": "45 seconds without speech while the code changed",
+    "code_version": 4
+   },
+   "line": "Between three minutes and three forty five you edited the code in silence. The change was good, but I couldn't hear why you made it. A short sentence, such as a read has to count as a use, keeps the interviewer with you."
+  },
+  {
+   "id": "coach-3-06",
+   "set": "coach-3",
+   "problem_id": "course-order",
+   "criterion": "communication",
+   "kind": "revision",
+   "segment": {
+    "time_s": 360,
+    "quote": "Wait, I had the edges backwards. A prerequisite should point to the course that needs it."
+   },
+   "line": "At six minutes you noticed your edges pointed the wrong way and said so plainly. Catching and naming your own mistake is a strength, and you handled it calmly."
+  },
+  {
+   "id": "coach-3-07",
+   "set": "coach-3",
+   "problem_id": "stair-ways",
+   "criterion": "communication",
+   "kind": "observed-gap",
+   "segment": {
+    "time_s": 90,
+    "quote": "So it's like, you know, the thing where you add them up, the previous ones."
+   },
+   "line": "At one and a half minutes you described the recurrence as adding up the previous ones. Say it precisely: the ways to reach a step are the ways to reach the step before, plus the ways to reach the one two below."
+  },
+  {
+   "id": "coach-3-08",
+   "set": "coach-3",
+   "problem_id": "min-stack",
+   "criterion": "communication",
+   "kind": "unobserved",
+   "segment": null,
+   "line": "I didn't hear a summary at the end. Ten seconds that restate the approach, its cost and what you tested would close the interview well."
+  },
+  {
+   "id": "coach-3-09",
+   "set": "coach-3",
+   "problem_id": "tree-depth",
+   "criterion": "testing",
+   "kind": "observed-strength",
+   "segment": {
+    "time_s": 280,
+    "quote": "An empty tree should give zero, and a single node one. Let me run both.",
+    "tests": "empty tree: 0, single node: 1; both passing"
+   },
+   "line": "At four minutes forty you ran the empty tree and a single node first, the two cases where a base case goes wrong, and checked both results against what you'd said they should be."
+  }
+ ]
+}
