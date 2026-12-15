@@ -19,6 +19,7 @@ DEBUG_DIR = ROOT / "content" / "debugging"
 DOC = json.loads((DEBUG_DIR / "challenges.json").read_text(encoding="utf-8"))
 CHALLENGES: list[dict[str, Any]] = DOC["challenges"]
 IDS = [c["id"] for c in CHALLENGES]
+BY_ID = {c["id"]: c for c in CHALLENGES}
 TIME_LIMIT_S = 2.0
 
 
@@ -123,3 +124,42 @@ def test_scripts_speak_the_challenge_text(set_id: str) -> None:
     got = [(t["id"], t["text"], t["note"].split(":")[0]) for t in script["turns"]]
     assert got == expected
     assert script["category"] == "debugging"
+
+
+RUBRIC = json.loads((DEBUG_DIR / "rubric.json").read_text(encoding="utf-8"))
+
+
+def test_rubric_shape() -> None:
+    assert RUBRIC["id"] == "debugging-v1"
+    ids = [c["id"] for c in RUBRIC["criteria"]]
+    assert ids == ["reproduce", "trace", "locate", "root-cause", "fix", "verify"]
+    for crit in RUBRIC["criteria"]:
+        assert all(crit[level].strip() for level in RUBRIC["levels"])
+    assert {"accent", "speaking speed", "thoughtful pauses"} <= set(RUBRIC["never"])
+
+
+@pytest.mark.parametrize("cid", IDS)
+def test_contract_fields(cid: str) -> None:
+    """Root cause, fix, failing test and the recorded wrong output all match the code."""
+    c = BY_ID[cid]
+    assert c["rubric"] == RUBRIC["id"]
+    assert c["root_cause"].strip() and c["fix"].strip() and c["root_cause"] != c["fix"]
+    case = c["cases"][c["reveal_case"]]
+    assert c["expected_behaviour"] == case["expected"]
+    assert c["failing_test"].startswith(f"assert {c['function']}(")
+    assert c["failing_test"].endswith(f"== {json.dumps(case['expected'])}")
+    fn = load(cid, "buggy", c["function"])
+    args = copy.deepcopy(case["args"])
+    if c["input_format"] == "tree":
+        args[0] = to_tree(args[0])
+    actual = c["actual_behaviour"]
+    if actual["kind"] == "returns":
+        with time_limit(TIME_LIMIT_S):
+            got = json.loads(json.dumps(fn(*args)))
+        assert got == actual["value"] != case["expected"]
+    elif actual["kind"] == "raises":
+        with pytest.raises(Exception) as err, time_limit(TIME_LIMIT_S):  # noqa: PT011 - the recorded type is checked below
+            fn(*args)
+        assert type(err.value).__name__ == actual["detail"]
+    else:
+        assert actual["kind"] == "timeout"
