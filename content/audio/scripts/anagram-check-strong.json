@@ -7,7 +7,7 @@
   "category": "full-interview",
   "problem_id": "anagram-check",
   "objective": "Model a strong Anagram Check interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
-  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-anagram-check.",
+  "integration": "Interview library and replay demos (Phases 10 and 13; feedback examples in 12 and 17); the follow-up and hint clips for this problem are in fu-anagram-check.",
   "allow_partial": false,
   "review_status": "approved",
   "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",

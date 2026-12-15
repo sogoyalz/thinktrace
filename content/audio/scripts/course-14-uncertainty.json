@@ -23,7 +23,7 @@
     },
     {
       "id": "course-14-uncertainty-03",
-      "speaker": "candidate-b",
+      "speaker": "candidate",
       "text": "I'm not certain yet. I need the k most frequent values, so I'm considering a heap of size k. Let me check whether its root is what I'd compare each new value against.",
       "note": "strong demo"
     },

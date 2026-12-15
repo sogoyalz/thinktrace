@@ -1,17 +1,70 @@
 # Audio expansion status
 
-Plan: `AUDIO_EXPANSION_PLAN.md`. Dry run: `uv run python -m tools.audio.expansion report --balance <live balance>`.
+This is the persistent tracker: a new session resumes from here and the run log below.
+
+- **Plan:** `AUDIO_EXPANSION_PLAN.md`.
+- **Inventory and gaps:** `docs/CONTENT_INVENTORY.md`.
+- **Other docs:** `docs/QUESTION_BANK_PLAN.md`, `docs/INTERVIEW_LIBRARY_PLAN.md`, `docs/COMMUNICATION_COURSE_PLAN.md`, `docs/OFFLINE_INTERVIEWER_PLAN.md` and `docs/AUDIO_INTEGRATION_PLAN.md`.
+- **Where these files live.** The directive asks for this file and the plan under `docs/`. They stay at the repo root, where the tooling and earlier sessions point.
+
+## Current state (2026-12-15 03:45 UTC, after partial batch b49)
 
 | Item | Value |
 |---|---|
-| State | **Awaiting owner approval.** No paid expansion request has been made |
-| Balance (verified 2026-12-14 via `account_get_usage`) | 110,469 remaining of 131,000; overage 0 |
-| Credits reset | 2026-12-20 05:24 UTC |
-| Verified rate | 0.495 credits/char/take, the same for all four speech models (MCP estimate, 50% discount) |
-| Expansion spent | 0 |
-| Clips generated | 0 of 1,174 planned |
+| Phase | P1 generation, paused by the ElevenLabs **daily generation limit** (429 `daily_generation_limit_reached` on the 7th call of b49). The reset time is not given |
+| Approval | owner, in chat 2026-12-14: up to about 109,500 prepaid credits, 1 take per clip, voices Matilda, Will, Eric, River, Alice, model `eleven_v4` |
+| Expansion spent | 32,420 credits from the run log (ledger: 32,437.5, which conservatively counts 17.5 for the rejected b49 call) |
+| Balance | 78,049, conservative, from the run log. The account read 52,714 used at the stop, which equals ledger before b49 + 1,631; b49's 237 had not posted yet. Expect 52,951 at the next check |
+| Overage | 0 at every check |
+| Generated and validated | 976 clips (181 P0 + 795 expansion), 951 unique files, 95.7 min measured, `validate --assets` 976/976 |
+| Reused instead of generated | 25 clips (identical voice, model and text), about 250 credits saved |
+| Failed | 0 bad files. One rejected request (b49, all-subsets-weak-02: the 429, never started) |
+| Listening review | **none** for any clip, including the voice sample |
+| Written, not generated (P1) | 169 clips, 13,932 credits: all-subsets-weak 02..06, lru-cache-weak 01..06, 16 comparisons, 16 course chapters, 15 AlgoHear lessons |
+| Not written (P2) | 41 groups, about 345 clips, 27,340 credits at target size |
+| Remaining plan + reserve | 41,272 + 7,350 = 48,622 -> fits; 29,427 not committed (`expansion report --balance 78049`) |
+| Deadline | credits reset 2026-12-20 05:24 UTC |
+| Phase 3 | paused |
 
-## 2A: audit of existing assets (2026-12-14)
+## Progress by phase
+
+| Phase | State | Notes |
+|---|---|---|
+| 2A audit | done | below |
+| 2B problem packs | done | 30 packs, all pass `tests/test_problems.py` |
+| 2C complete interviews | done (audio) | 20 strong, all generated |
+| 2D weak variants, comparisons, recoveries | in progress | weak 28/30 complete; comparisons written, not generated; recoveries P2, not written |
+| 2E interviewer bank | done (audio) | 112 generic + 180 follow-up and hint clips |
+| 2F course | written | 16 chapters; audio pending (P1) |
+| 2G AlgoHear | half written | 15 core written, audio pending; 15 extra not written (P2) |
+| 2H exercises, debugging, coaching | not started | P2 |
+| 2I generation and preservation | in progress | the report now compares only remaining work with the balance (fixed 2026-12-15) |
+| Interview count toward 90 | audited | 68 planned; proposal for +22 in `docs/INTERVIEW_LIBRARY_PLAN.md` §3, needs owner approval |
+
+## Next steps, in order
+
+1. When the limit resets: `account_get_usage`, then reconcile. Expect 52,951 used, or more if b49's charges posted differently. Then continue P1 with `expansion next --balance B --max-clips 16` from all-subsets-weak-02.
+2. Write the P2 scripts: recoveries first, plus the +22 interviews if the owner approves, then exercises, debugging and coaching. Validate, then generate.
+3. Refresh the manifest, back up, and write `docs/AUDIO_GENERATION_FINAL_REPORT.md`.
+4. Resume Phase 3.
+
+## Failed or unusual requests
+
+- **b34, course-order-strong-02.** A 409 with no result. Not retried; the generation was found on the flow and recorded (46 credits). No double charge.
+- **b49, all-subsets-weak-02 and the next call.** A 429 daily limit, rejected before starting. The account showed no charge. The first is recorded as `failed` (conservative), the second was never reserved. 9 unsent reservations were released as `cancelled`.
+
+## Open owner items
+
+- [ ] Listen to the voice sample and a sample of every category. No clip has been reviewed by ear.
+- [ ] Decide on the +22 interviews for 90 variants (raise the recovery ceiling to about 22,500).
+- [ ] Decide on drafting-tool names in committed `source` and `disclosure` fields before any push (`docs/CONTENT_INVENTORY.md` §4).
+- [ ] Two backups of the audio pack; confirm `rights.json`.
+
+## History: the 2026-12-14 baseline
+
+The original plan was 120 groups and 1,174 clips. It was replaced the same day by the 30-problem inventory (now 177 groups and 1,309 clips including the voice sample), before any expansion audio was generated.
+
+### 2A: audit of existing assets (2026-12-14)
 
 - 13 groups and 181 clips: 40 prompt-bank, 61 worked-interview, 40 contrast, 30 drill and 10 onboarding. 18,981 spoken characters.
 - Ledger: 181 reserved and 181 generated, 0 failed, 0 unresolved, 0 regenerated. 18,900 credits, 20.97 minutes measured.
@@ -21,83 +74,6 @@ Plan: `AUDIO_EXPANSION_PLAN.md`. Dry run: `uv run python -m tools.audio.expansio
 - 1,631 used credits are not in the ledger: account 20,531 against ledger 18,900. They predate the ledger or came from use outside this pipeline. Not traced further.
 - Five P0 problems already cover pair sum, binary-search bounds, bracket matching, tree traversal and grid BFS. Those are not written again.
 - Five empty flows were created on 2026-12-14 by free `estimate_only` price checks. They cost nothing.
-
-## Dry run (2026-12-14, balance 110,469, 1 take)
-
-```
-category             groups written approved  clips    chars  credits  ceiling   spent  fits
-full-interview           20       0        0    400    60000    30000    30000       0  yes
-contrast-pair            20       0        0    180    39960    19980    20000       0  yes
-recovery-interview        4       0        0     40     8000     4000     4000       0  yes
-interviewer-bank         38       0        0    382    35816    17908    18000       0  yes
-course                   16       0        0     80    28000    14000    14000       0  yes
-algohear                 16       0        0     32    16000     8000     8000       0  yes
-exercise                  6       0        0     60    12000     6000     6000       0  yes
-total                   120       0        0   1174   199776    99888   100000       0
-reserve for retakes and fixes: 10469 credits
-audio estimate: ~3.7 hours (222 min); MCP calls: 1174 generations + 294 download lookups
-balance 110469: plan 99888 + reserve 10469 = 110357 -> fits; left unspent after plan and reserve: 112
-approval: NOT approved: no paid generation
-```
-
-The same plan at 2 takes would cost 199,776 credits. It does not fit: only about half of it could be made.
-
-## Progress by phase
-
-| Phase | State | Notes |
-|---|---|---|
-| 2A audit | done | above |
-| 2B problem packs | not started | 25 new packs; Wave 1 has 10 |
-| 2C complete interviews | not started | |
-| 2D contrasts and recoveries | not started | |
-| 2E interviewer bank | not started | |
-| 2F course | not started | |
-| 2G AlgoHear | not started | |
-| 2H exercises | not started | |
-| 2I generation and preservation | tooling ready | `expansion.py` report and gate; 12 tests |
-
-## Failed assets
-
-None yet.
-
-## Open owner items
-
-- [ ] Approve the cap, the takes setting and the script-approval approach (plan §10).
-- [ ] Phase 2 carry-over: listen to the P0 clips, make two backups of the pack, confirm `rights.json`.
-
-## Resume point (2026-12-14, end of session: usage limit reached)
-
-Owner directive received in chat (Master Audio Expansion Directive). It authorizes generation from prepaid credits once the safeguards pass. 1 take per clip is used, because only take 1 is ever kept.
-
-Done:
-- **Pipeline hardening:**
-  - `expansion.py`: `gate --reserve` writes a reservation before each paid call; `release` closes reservations; `next` builds a deterministic batch queue.
-  - `record_mcp` completes the reserved attempt.
-  - New roles: `interviewer-b` (Eric), `candidate-b` (River), `instructor` (Alice), all premade. They are recorded in `config.json` and `rights.json`.
-  - `speech.py` normalizes notation for speech (`auto_spoken`).
-  - `reuse` turns play existing clips without generating anything.
-  - Config: 0.5 credits/char, 1 take.
-- The 1,631-credit gap is explained: `rights.json` shows it was used before this project started.
-- **Inventory rebuilt** to the 30-problem curriculum: 176 groups, 1,305 clips, 202,780 chars, 101,390 credits planned, 8,700 reserve. It fits 110,469.
-- **21 of 25 new problem packs** are written in `content/problems/`. Each reference solution and brute-force oracle passes its tests, including the randomized cross-checks.
-
-Next steps, in order:
-1. Write the last 4 packs: merge-intervals, top-k-frequent, all-subsets, lru-cache. The authoring helper is in the scratchpad (`packlib.py`); the repo JSON files are the source of truth.
-2. Backfill the 5 P0 packs with `learning_objectives`, `approaches`, `edge_cases`, `communication_mistakes`, `follow_ups` (4) and `hints` (2), then get `tests/test_problems.py` fully green. 8 failures remain, all from these two items.
-3. Set `inventory.approval` (owner directive 2026-12-14, `max_credits` about 109,500).
-4. Phase 2E voice sample of about 6 clips: instructor, interviewer-b and candidate-b with technical terms.
-5. Write P0 scripts: the `ivb-*` generic bank, `fu-*` for the 5 P0 problems (built from each problem's `follow_ups` and `hints`), and `*-weak` for the P0 problems.
-6. Generation loop:
-   - `account_get_usage`
-   - `python -m tools.audio.expansion next --balance B`
-   - `gate --reserve`
-   - MCP `creative_generate_speech` with `generations_count=1`
-   - `creative_get_generations`
-   - `fetch_mcp`
-   - `validate --assets`
-7. Write the remaining docs the directive asks for. Phase 3 stays paused.
-
-Paid expansion generation so far: none. Balance still 110,469 as of 2026-12-14.
 
 ## Run log (continuation directive, 2026-12-14)
 

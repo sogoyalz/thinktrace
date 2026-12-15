@@ -7,7 +7,7 @@
   "category": "interviewer-bank",
   "problem_id": "lru-cache",
   "objective": "Ask the LRU Cache follow-up questions and graded hints with the same wording as the tested problem pack.",
-  "integration": "Offline adaptive interviewer (Phase 13-14) and problem-specific practice; expected answers and rubric links live in problem.json.",
+  "integration": "Offline interviewer: scripted (Phase 9), adaptive policy (Phase 16) and problem-specific practice; expected answers and rubric links live in problem.json.",
   "allow_partial": true,
   "auto_spoken": true,
   "review_status": "approved",

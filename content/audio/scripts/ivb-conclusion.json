@@ -7,7 +7,7 @@
   "category": "interviewer-bank",
   "problem_id": null,
   "objective": "Close the interview: final complexity, summary, improvements, trade-offs, closing.",
-  "integration": "Offline adaptive interviewer (Phase 13-14): the selector picks a line by stage, trigger and hint strength, and waits cooldown_turns before repeating it.",
+  "integration": "Offline interviewer: scripted (Phase 9), adaptive policy (Phase 16): the selector picks a line by stage, trigger and hint strength, and waits cooldown_turns before repeating it.",
   "allow_partial": true,
   "auto_spoken": true,
   "review_status": "approved",

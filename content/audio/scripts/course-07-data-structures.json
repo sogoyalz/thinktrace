@@ -23,7 +23,7 @@
     },
     {
       "id": "course-07-data-structures-03",
-      "speaker": "candidate",
+      "speaker": "candidate-b",
       "text": "I'll keep a hash map from each value to its index. The question I need answered quickly is whether the complement has appeared, and where.",
       "note": "strong demo"
     },

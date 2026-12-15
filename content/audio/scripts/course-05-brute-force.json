@@ -23,7 +23,7 @@
     },
     {
       "id": "course-05-brute-force-03",
-      "speaker": "candidate",
+      "speaker": "candidate-b",
       "text": "The brute force tries every pair, which is quadratic time. It's correct, and it shows the waste: for each element, I search the rest of the list again.",
       "note": "strong demo"
     },

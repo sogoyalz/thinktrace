@@ -23,7 +23,7 @@
     },
     {
       "id": "course-12-testing-03",
-      "speaker": "candidate-b",
+      "speaker": "candidate",
       "text": "I'll test an empty list, a single element, two equal values, negative numbers, and a list with no valid pair. Tracing the single element, the loop runs once and returns an empty list, as expected.",
       "note": "strong demo"
     },

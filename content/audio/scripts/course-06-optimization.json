@@ -23,7 +23,7 @@
     },
     {
       "id": "course-06-optimization-03",
-      "speaker": "candidate-b",
+      "speaker": "candidate",
       "text": "The inner loop searches for the complement every time. If I store each value in a hash map as I pass it, that search becomes one lookup, so the total drops from quadratic to linear on average.",
       "note": "strong demo"
     },

@@ -125,12 +125,18 @@ class CategoryRow:
     chars: int = 0
     planned_credits: float = 0.0
     spent: float = 0.0
+    remaining_credits: float = 0.0  # planned credits of clips not generated yet
 
 
-def category_rows(inv: dict[str, Any], groups: list[Group], ledger: Ledger) -> list[CategoryRow]:
-    """Planned size per category: real script chars where written, the inventory target otherwise."""
+def category_rows(inv: dict[str, Any], groups: list[Group], ledger: Ledger,
+                  generated: set[str] | None = None) -> list[CategoryRow]:
+    """Planned size per category: real script chars where written, the inventory target otherwise.
+
+    generated: asset ids whose audio already exists (reused clips included). Without it, an asset
+    counts as generated when the ledger has spend under its own id."""
     written = {g.group_id: g for g in groups}
     spend = spend_by_asset(ledger)
+    done = generated if generated is not None else set(spend)
     rows = {cat: CategoryRow(cat, float(cap)) for cat, cap in inv["ceilings"].items()}
     for item in inv["groups"]:
         row = rows[item["category"]]
@@ -142,9 +148,11 @@ def category_rows(inv: dict[str, Any], groups: list[Group], ledger: Ledger) -> l
             row.clips += len(script.assets)
             row.chars += script.chars
             row.spent += sum(spend[a.asset_id].first for a in script.assets if a.asset_id in spend)
+            row.remaining_credits += credits_for(sum(a.chars for a in script.assets if a.asset_id not in done), inv)
         else:
             row.clips += int(item.get("target_clips", 0))
             row.chars += int(item["target_chars"])
+            row.remaining_credits += credits_for(int(item["target_chars"]), inv)
     for row in rows.values():
         row.planned_credits = credits_for(row.chars, inv)
     return list(rows.values())
@@ -270,8 +278,20 @@ def next_batch(inv: dict[str, Any], groups: list[Group], ledger: Ledger, config:
     return picked
 
 
-def report(inv: dict[str, Any], groups: list[Group], ledger: Ledger, balance: float | None) -> list[str]:
-    rows = category_rows(inv, groups, ledger)
+def generated_assets(groups: list[Group], ledger: Ledger, config: dict[str, Any]) -> set[str]:
+    """Asset ids whose exact request already has a generated file, including content-addressed reuse."""
+    out = set()
+    for g in groups:
+        for a in g.assets:
+            payload = request_payload(a, config)
+            if payload and ledger.generated_for(canonical_digest(payload)) is not None:
+                out.add(a.asset_id)
+    return out
+
+
+def report(inv: dict[str, Any], groups: list[Group], ledger: Ledger, balance: float | None,
+           generated: set[str] | None = None) -> list[str]:
+    rows = category_rows(inv, groups, ledger, generated)
     takes = inv["takes_per_clip"]
     rate = inv["verified"]["rate_per_char_per_take"]
     lines = [f"rate {rate} credits/char/take x {takes} take(s) = {rate * takes} credits/char "
@@ -296,11 +316,13 @@ def report(inv: dict[str, Any], groups: list[Group], ledger: Ledger, balance: fl
     lines.append(f"reserve for retakes and fixes: {reserve:.0f} credits")
     lines.append(f"audio estimate: ~{chars / CHARS_PER_MINUTE / 60:.1f} hours ({chars / CHARS_PER_MINUTE:.0f} min); "
                  f"MCP calls: {clips} generations + {math.ceil(clips / 4)} download lookups")
+    remaining = sum(r.remaining_credits for r in rows)
+    lines.append(f"not generated yet: {remaining:.0f} credits of the plan")
     if balance is not None:
-        need = planned + reserve
+        need = remaining + reserve
         verdict = "fits" if need <= balance else f"SHORT by {need - balance:.0f}"
-        lines.append(f"balance {balance:.0f}: plan {planned:.0f} + reserve {reserve:.0f} = {need:.0f} -> {verdict}; "
-                     f"left unspent after plan and reserve: {max(balance - need, 0):.0f}")
+        lines.append(f"balance {balance:.0f}: still to generate {remaining:.0f} + reserve {reserve:.0f} = {need:.0f} "
+                     f"-> {verdict}; left unspent after plan and reserve: {max(balance - need, 0):.0f}")
     if over:
         lines.append("over ceiling: " + ", ".join(over))
     approval = inv.get("approval") or {}
@@ -338,10 +360,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     groups = load_groups()
     ledger = Ledger(args.ledger)
-    if args.cmd == "report":
-        print("\n".join(report(inv, groups, ledger, args.balance)))
-        return 0
     config = load_config()
+    if args.cmd == "report":
+        print("\n".join(report(inv, groups, ledger, args.balance, generated_assets(groups, ledger, config))))
+        return 0
     if args.cmd == "next":
         for item in next_batch(inv, groups, ledger, config, args.balance, args.max_clips, args.category):
             print(json.dumps(item, ensure_ascii=False))

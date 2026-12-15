@@ -23,7 +23,7 @@
     },
     {
       "id": "course-10-correctness-03",
-      "speaker": "candidate-b",
+      "speaker": "candidate",
       "text": "Any valid pair has an earlier and a later index. When the scan reaches the later one, the earlier value is already stored, so the pair can't be missed.",
       "note": "strong demo"
     },

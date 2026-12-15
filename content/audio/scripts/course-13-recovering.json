@@ -23,7 +23,7 @@
     },
     {
       "id": "course-13-recovering-03",
-      "speaker": "candidate",
+      "speaker": "candidate-b",
       "text": "That fails when the earlier copy is outside the window. My invariant says the window has no repeats, so left should never move back. I'll take the larger of the two positions.",
       "note": "strong demo"
     },

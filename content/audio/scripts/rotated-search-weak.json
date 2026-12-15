@@ -8,7 +8,7 @@
   "problem_id": "rotated-search",
   "compare_with": "rotated-search-strong",
   "objective": "Show modified binary search named but not reasoned, and have the instructor name exactly what a strong answer says instead.",
-  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phase 13; feedback examples in 12 and 17); the instructor line feeds feedback examples.",
   "allow_partial": false,
   "review_status": "approved",
   "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",

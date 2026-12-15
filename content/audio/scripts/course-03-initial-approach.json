@@ -23,7 +23,7 @@
     },
     {
       "id": "course-03-initial-approach-03",
-      "speaker": "candidate",
+      "speaker": "candidate-b",
       "text": "My first idea is to check every pair. That's quadratic, but it's clearly correct. Should I code that first, or would you like me to look for something faster?",
       "note": "strong demo"
     },

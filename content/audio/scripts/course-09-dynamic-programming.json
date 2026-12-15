@@ -23,7 +23,7 @@
     },
     {
       "id": "course-09-dynamic-programming-03",
-      "speaker": "candidate",
+      "speaker": "candidate-b",
       "text": "Let best of a be the fewest coins that make amount a. The last coin is one of the denominations, so best of a is one plus the minimum of best of a minus each coin. Best of zero is zero.",
       "note": "strong demo"
     },

@@ -1,6 +1,6 @@
 # ThinkTrace implementation status
 
-Updated 2026-12-14 · branch `phase-0-2/audio-pipeline` · states: `not-started`, `in-progress`, `blocked`, `done`
+Updated 2026-12-15 (UTC) · branch `phase-0-2/audio-pipeline` · states: `not-started`, `in-progress`, `blocked`, `done`
 Plans: `PROJECT_PLAN.md` (phases §10, gates are quoted from there) and `AUDIO_GENERATION_PLAN.md`.
 
 ## Summary
@@ -10,7 +10,7 @@ Plans: `PROJECT_PLAN.md` (phases §10, gates are quoted from there) and `AUDIO_G
 | 0 | Project audit and requirements | in-progress | owner: account facts; old-repo audit |
 | 1 | Emergency speech asset authoring | done | all 13 groups approved 2026-12-14 |
 | 2 | Audio generation pipeline and export | in-progress | owner: listening review, two backup copies, rights confirmation |
-| 2A–2I | Audio expansion (parallel, deadline 2026-12-20 05:24 UTC) | in-progress | 2A audit done; owner approval of budget before paid calls; see `AUDIO_EXPANSION_STATUS.md` |
+| 2A–2I | Audio expansion (parallel, deadline 2026-12-20 05:24 UTC) | in-progress | approved 2026-12-14. 976 clips generated; P1 paused by the ElevenLabs daily generation limit. See `AUDIO_EXPANSION_STATUS.md` and `docs/CONTENT_INVENTORY.md` |
 | 3 | Repository bootstrap | in-progress (paused 2026-12-14) | paused for audio expansion; owner: initial commit and push |
 | 4–30 | App build and later phases | not-started | phase order |
 

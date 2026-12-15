@@ -23,7 +23,7 @@
     },
     {
       "id": "course-02-understanding-the-problem-03",
-      "speaker": "candidate-b",
+      "speaker": "candidate",
       "text": "Can the numbers be negative or repeated? And if two pairs work, should I return any one of them? Let me try the example: two and seven sum to nine, so I'd return positions zero and one.",
       "note": "strong demo"
     },

@@ -83,6 +83,20 @@ def test_report_uses_real_chars_when_written(tmp_path: Path) -> None:
     assert "fits" in text and "approved by" in text
 
 
+def test_report_compares_only_what_is_left_with_the_balance(tmp_path: Path) -> None:
+    write_group(tmp_path, "c1", "course", [100, 50])
+    groups = load_groups(tmp_path)
+    ids = [a.asset_id for g in groups for a in g.assets]
+    ledger = Ledger(tmp_path / "l.jsonl")
+    full = {r.category: r for r in expansion.category_rows(inv_base(), groups, ledger)}
+    assert full["course"].remaining_credits == 75
+    part = {r.category: r for r in expansion.category_rows(inv_base(), groups, ledger, generated={ids[0]})}
+    assert part["course"].remaining_credits == 25  # only the 50-char clip is left
+    assert part["exercise"].remaining_credits == part["exercise"].planned_credits  # not written: all left
+    text = "\n".join(expansion.report(inv_base(), groups, ledger, balance=1000, generated=set(ids)))
+    assert "not generated yet:" in text and "still to generate" in text
+
+
 def test_takes_double_the_cost() -> None:
     inv = inv_base()
     assert expansion.credits_for(100, inv) == 50

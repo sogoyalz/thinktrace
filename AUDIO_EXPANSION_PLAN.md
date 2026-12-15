@@ -1,6 +1,6 @@
 # ThinkTrace: audio expansion plan (Phases 2A–2I)
 
-Status: **plan, awaiting owner budget approval.** No paid request has been made for this expansion.
+Status: **approved by the owner in chat on 2026-12-14; generation in progress.** Live numbers are in `AUDIO_EXPANSION_STATUS.md`. Section 4 was replaced on 2026-12-14 by the 30-problem inventory. The original 1,174-clip table is kept below it for the record.
 Progress is tracked in `AUDIO_EXPANSION_STATUS.md`. This plan extends `AUDIO_GENERATION_PLAN.md` and does not replace it.
 Phase 3 onward stays as written in `PROJECT_PLAN.md`. Phase 3 is paused, not abandoned.
 
@@ -70,7 +70,31 @@ The ledger is append-only and fsynced, and file writes are atomic: that is exist
 
 ## 4. Content inventory (`content/audio/expansion/inventory.json`)
 
-Sizes are targets. Once a script is written, the report uses its real character count.
+### Current inventory (from `expansion report`, 2026-12-15)
+
+Character counts are real where scripts exist, and targets where they do not.
+
+| Category | Priority | Groups | Clips | Chars | Credits | Ceiling |
+|---|---|---:|---:|---:|---:|---:|
+| Complete (strong) interviews | P1 | 20 | 316 | 29,147 | 14,574 | 22,100 |
+| Weak-communication variants | P0/P1 | 30 | 190 | 17,359 | 8,680 | 16,700 |
+| Mistake and recovery | P2 | 8 | 80 | 14,400 | 7,200 | 7,200 |
+| Weak vs strong comparisons | P1 | 16 | 48 | 6,210 | 3,105 | 4,800 |
+| Interviewer bank (8 generic + 30 problem) | P0/P1 | 38 | 292 | 19,053 | 9,526 | 14,100 |
+| Communication course | P1 | 16 | 80 | 13,217 | 6,608 | 11,600 |
+| AlgoHear (15 core P1, 15 extra P2) | P1/P2 | 30 | 60 | 17,175 | 8,588 | 9,750 |
+| Exercises | P2 | 12 | 120 | 13,200 | 6,600 | 6,600 |
+| Debugging challenges | P2 | 3 | 90 | 12,330 | 6,165 | 6,200 |
+| Coaching feedback | P2 | 3 | 25 | 5,000 | 2,500 | 2,500 |
+| Voice sample | P0 | 1 | 8 | 1,166 | 583 | 600 |
+| **Total** | | **177** | **1,309** | **148,257** | **74,128** | **102,150** |
+| Reserve for retakes | | | | | | 7,350 |
+
+Real scripts came out shorter than the targets: 148,257 characters against 202,780 planned. That is why about 29,400 credits are not committed after the remaining plan and the reserve. `docs/INTERVIEW_LIBRARY_PLAN.md` §3 proposes using about 19,000 of them to reach 90 interview variants.
+
+### Original inventory (2026-12-14, superseded)
+
+Sizes were targets.
 
 | Phase | Category | Groups | Clips | Chars | Credits (0.5/char) | Ceiling |
 |---|---|---:|---:|---:|---:|---:|
@@ -205,7 +229,7 @@ At the end:
 1. Approve the cap: up to **110,000 credits**. That is the plan of 99,888, plus retakes from the 10,469 reserve, minus a small margin.
 2. Approve **1 take per clip** instead of 2.
 3. Script approval. Owner review of every one of ~200k characters before Dec 20 is not realistic. Proposal:
-   - Each group is drafted, and it must pass every automated check above.
+   - Each group is written in this workstream and must pass every automated check above.
    - The owner reads or listens to a sample of each category in Wave 1, and approves or rejects the category.
    - Later groups in an approved category are marked approved when they pass the same checks.
    - Every clip still gets owner listening review afterwards, with retakes from the reserve.

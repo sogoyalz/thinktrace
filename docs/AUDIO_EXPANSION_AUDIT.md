@@ -1,6 +1,23 @@
 # Audio expansion: audit and progress report
 
 Date: 2026-12-14. Covers Phase 2A (audit) and the preparation work for Phases 2B–2O.
+
+> **Update, 2026-12-15 (UTC).** Sections 1–9 below are the 2026-12-14 baseline, before any expansion audio existed. They are kept as the audit record.
+>
+> Current figures:
+> - **Generation.** 976 clips generated and validated (795 from the expansion), 95.7 min measured. 32,420 credits spent on the expansion; the balance is 78,049.
+> - **Content.** All 30 problem packs written and passing. 136 of 177 inventory groups written.
+> - **Stops.** Generation is paused by the ElevenLabs daily generation limit.
+>
+> Live tracker: `AUDIO_EXPANSION_STATUS.md`. Counts and gaps: `CONTENT_INVENTORY.md`. Interview audit toward 90: `INTERVIEW_LIBRARY_PLAN.md`. Integration map: `AUDIO_INTEGRATION_PLAN.md`.
+>
+> Items in §6–§7 that were open on 2026-12-14 and are now done:
+> - The last 4 packs.
+> - The teaching fields on the 5 original packs.
+> - The approval in `inventory.json`.
+> - The voice sample.
+> - The P0 and P1 scripts.
+> - The planning documents.
 Every number here comes from a command run on 2026-12-14 or from an ElevenLabs MCP call made that day. Each item is labelled **verified**, **planned** or **not done**.
 
 ## 1. Summary
@@ -156,7 +173,7 @@ The tests caught one error in my own expected values (Product of Others, negativ
 - **The 5 original packs** don't have the new teaching fields (follow-ups, hints, approaches, objectives) yet. They still pass their original tests.
 - **The 11 failing tests** come only from those two gaps: 1 curriculum-count test, 5 missing-fields tests and 5 approach tests. The 5 skipped tests are the original packs, which have their own randomized checks instead.
 
-All packs are drafts, drafted and checked by tests. The owner has not reviewed them.
+All packs are drafts, written in this workstream and checked by tests. The owner has not reviewed them.
 
 ## 7. Not started
 
@@ -164,7 +181,7 @@ All packs are drafts, drafted and checked by tests. The owner has not reviewed t
 - Recording the owner's approval in `inventory.json`. Until then the gate blocks every paid batch.
 - The voice and pronunciation sample for the new voices (Phase 2E, about 6 short clips).
 - Debugging challenges as runnable buggy and fixed code, AlgoHear trace events, Reasoning Replay event sequences.
-- The other documents the directive lists: plan, status, inventory, question bank, interview library, course, offline interviewer, integration plan, final report. The plan and status exist at the repo root as `AUDIO_EXPANSION_PLAN.md` and `AUDIO_EXPANSION_STATUS.md`. The plan describes the earlier 1,174-clip inventory, not the current 1,305.
+- The other documents the directive lists: plan, status, inventory, question bank, interview library, course, offline interviewer, integration plan, final report. The plan and status exist at the repo root as `AUDIO_EXPANSION_PLAN.md` and `AUDIO_EXPANSION_STATUS.md`. On 2026-12-14 the plan still described the earlier 1,174-clip inventory. Its section 4 now shows the current inventory.
 - Two backups of the audio pack, by the owner.
 
 ## 8. Phase 3 (paused)
@@ -194,5 +211,5 @@ All packs are drafts, drafted and checked by tests. The owner has not reviewed t
 1. **1 take per clip.** I read your directive's goals (no waste, as much useful content as possible) as covering this. It was not stated explicitly.
 2. **The three new stock voices** (Eric, River, Alice).
 3. **Total cap of about 109,500 credits.** That leaves roughly 1,000 credits of margin under the live balance, which is checked before every batch.
-4. **Script review.** The scripts are drafted and checked automatically. You sample and approve each category in the first wave, and listen to the clips afterwards.
+4. **Script review.** Scripts are written and checked in this workstream. You sample and approve each category in the first wave, and listen to the clips afterwards.
 5. **Distribution rights.** Not confirmed. `rights.json` still says "partially verified", so audio stays in `private/`.

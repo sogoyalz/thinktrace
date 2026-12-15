@@ -23,7 +23,7 @@
     },
     {
       "id": "course-04-thinking-aloud-03",
-      "speaker": "candidate-b",
+      "speaker": "candidate",
       "text": "I'm going to scan once and remember the values I've seen, because then each element needs only one lookup. Right now I'm deciding whether to check or store first.",
       "note": "strong demo"
     },

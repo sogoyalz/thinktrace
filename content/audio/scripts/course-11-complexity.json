@@ -23,7 +23,7 @@
     },
     {
       "id": "course-11-complexity-03",
-      "speaker": "candidate",
+      "speaker": "candidate-b",
       "text": "Each element is processed once, and each lookup is constant on average, so it's linear time on average. The map can hold every element, so extra space is linear too.",
       "note": "strong demo"
     },

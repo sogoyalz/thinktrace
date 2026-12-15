@@ -23,7 +23,7 @@
     },
     {
       "id": "course-08-recursion-03",
-      "speaker": "candidate-b",
+      "speaker": "candidate",
       "text": "An empty tree has depth zero. For any other node, the calls on its children return their depths, and the node's depth is one plus the larger of them.",
       "note": "strong demo"
     },

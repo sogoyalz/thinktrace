@@ -23,7 +23,7 @@
     },
     {
       "id": "course-16-completing-03",
-      "speaker": "candidate-b",
+      "speaker": "candidate",
       "text": "To wrap up: I traced the empty and single-element cases, and the solution runs in linear time with linear extra space. With more time, I'd look at very large inputs. Would you like me to go further on any part?",
       "note": "strong demo"
     },
