@@ -138,3 +138,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b30 (partial) | 4 | 190 | 18,555 | 91,914 | tree-depth-strong-08..11; stopped mid-batch at a usage limit, all 4 fetched and recorded; resume from tree-depth-strong-12 |
 | b31 | 16 | 790 | 19,345 | 91,124 | tree-depth-strong-12..14, 16 (15 shared), valid-search-tree-strong-01..12; the 12 unsent b30 reservations were released as not-sent after the account showed 39,086 used (exactly the generated clips) |
 | b32 | 16 | 732 | 20,077 | 90,392 | valid-search-tree-strong-13, 14, 16 (15 shared), level-order-strong-01..12 and 14 |
+| b33 | 16 | 841 | 20,918 | 89,551 | level-order-strong-16, island-count-strong-01..12, 14, 16, course-order-strong-01 |
+| b34 | 16 | 774 | 21,692 | 88,777 | course-order-strong-02..12, 14, 16, stair-ways-strong-01..03; the course-order-strong-02 call returned a 409 with no result, so it was not retried: the account showed exactly 46 credits more than expected (41,651 used), the flow held one completed generation of that line, and that generation was recovered instead of paying for a second one |
