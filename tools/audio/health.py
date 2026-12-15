@@ -8,9 +8,13 @@ silences. Results are compared with the manifest (file present, hash, duration) 
 (speaking rate). This proves a file plays and is plausibly the right length; it does not prove the
 words are right. That still needs a listening review (tools.audio.review).
 
-Hard failures (exit 1): missing file, hash mismatch, decode error, unreadable duration.
+Hard failures (exit 1): missing or empty file, hash mismatch, decode error, unreadable duration,
+wrong format (not mono 44.1 kHz mp3), bad file name, audio file not referenced by the manifest.
 Warnings: duration drift, unusual speaking rate, long pauses, long leading or trailing silence,
-very quiet audio, one file shared by clips with different text.
+very quiet audio, possible clipping, one file shared by clips with different text.
+
+Measurements are cached by file hash in --cache (with CHECK_VERSION), so unchanged files are not
+decoded again; --full ignores the cache.
 """
 
 from __future__ import annotations
@@ -21,6 +25,7 @@ import json
 import re
 import shutil
 import subprocess
+import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
@@ -31,6 +36,10 @@ from .scripts import REPO_ROOT
 
 MANIFEST = REPO_ROOT / "content" / "audio" / "manifest.json"
 OUT = REPO_ROOT / "private" / "review" / "health.json"
+CACHE = REPO_ROOT / "docs" / "automation" / "AUDIO_VALIDATION_MANIFEST.json"
+AUDIO_DIR = REPO_ROOT / "private" / "audio"
+CHECK_VERSION = 2
+FORMAT = {"codec": "mp3", "sample_rate": 44100, "channels": 1}
 
 SILENCE_DB = -45
 SILENCE_MIN_S = 0.8
@@ -41,8 +50,9 @@ LIMITS = {
     "max_pause_s": 2.5,
     "max_edge_silence_s": 1.5,
     "min_mean_db": -35.0,
+    "clip_db": -0.1,
 }
-HARD = {"missing", "hash-mismatch", "decode-error", "no-duration"}
+HARD = {"missing", "empty", "hash-mismatch", "decode-error", "no-duration", "wrong-format", "bad-name", "orphan-file"}
 
 START_RE = re.compile(r"silence_start: (-?[\d.]+)")
 END_RE = re.compile(r"silence_end: (-?[\d.]+)")
@@ -59,6 +69,10 @@ class Measure:
     max_db: float | None = None
     silences: list[tuple[float, float]] = field(default_factory=list)
     decode_errors: list[str] = field(default_factory=list)
+    codec: str | None = None
+    sample_rate: int | None = None
+    channels: int | None = None
+    bit_rate: int | None = None
 
 
 def parse_ffmpeg(stderr: str, duration_s: float | None) -> Measure:
@@ -82,23 +96,37 @@ def parse_ffmpeg(stderr: str, duration_s: float | None) -> Measure:
     return m
 
 
-def measure(path: Path) -> Measure:
-    probe = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(path)],
+def probe(path: Path) -> tuple[dict[str, Any], str]:
+    run = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries",
+         "stream=codec_name,sample_rate,channels,bit_rate:format=duration", "-of", "json", str(path)],
         capture_output=True, text=True, check=False)
     try:
-        duration: float | None = float(probe.stdout.strip())
-    except ValueError:
+        return json.loads(run.stdout or "{}"), run.stderr.strip()
+    except json.JSONDecodeError:
+        return {}, run.stderr.strip() or "ffprobe output unreadable"
+
+
+def measure(path: Path) -> Measure:
+    info, probe_err = probe(path)
+    try:
+        duration: float | None = float(info["format"]["duration"])
+    except (KeyError, TypeError, ValueError):
         duration = None
     run = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af",
          f"silencedetect=noise={SILENCE_DB}dB:d={SILENCE_MIN_S},volumedetect", "-f", "null", "-"],
         capture_output=True, text=True, check=False)
     m = parse_ffmpeg(run.stderr, duration)
+    stream = (info.get("streams") or [{}])[0]
+    m.codec = stream.get("codec_name")
+    m.sample_rate = int(stream["sample_rate"]) if stream.get("sample_rate") else None
+    m.channels = stream.get("channels")
+    m.bit_rate = int(stream["bit_rate"]) if stream.get("bit_rate") else None
     if run.returncode != 0:
         m.decode_errors.append(f"ffmpeg exit {run.returncode}")
-    if probe.returncode != 0 and probe.stderr.strip():
-        m.decode_errors.append(probe.stderr.strip().splitlines()[0])
+    if probe_err:
+        m.decode_errors.append(probe_err.splitlines()[0])
     return m
 
 
@@ -107,6 +135,10 @@ def judge(asset: dict[str, Any], m: Measure) -> list[str]:
     flags: list[str] = []
     if m.decode_errors:
         flags.append("decode-error")
+    if m.codec is not None and (m.codec, m.sample_rate, m.channels) != tuple(FORMAT.values()):
+        flags.append("wrong-format")
+    if m.max_db is not None and m.max_db >= LIMITS["clip_db"]:
+        flags.append("possible-clipping")
     if not m.duration_s:
         flags.append("no-duration")
         return flags
@@ -142,71 +174,141 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check(assets: list[dict[str, Any]], root: Path = REPO_ROOT, workers: int = 8) -> list[dict[str, Any]]:
+def name_ok(asset: dict[str, Any], digests: dict[str, str]) -> bool:
+    """Files are named <owner asset id>.<first 12 of the request digest>.mp3; a reused file keeps its
+    owner's name, and the owner must be a manifest clip with the same request digest."""
+    m = re.fullmatch(r"private/audio/([a-z0-9-]+)\.([0-9a-f]{12})\.mp3", asset.get("path", ""))
+    digest = str(asset.get("request_digest", ""))
+    if m is None:
+        return False
+    return m.group(2) == digest[:12] and digests.get(m.group(1), "")[:12] == digest[:12]
+
+
+def check(assets: list[dict[str, Any]], root: Path = REPO_ROOT, workers: int = 8,
+          cache: dict[str, Any] | None = None, digests: dict[str, str] | None = None) -> list[dict[str, Any]]:
+    """Measure every referenced file once (reusing cache entries by sha256) and judge every clip."""
+    cache = {} if cache is None else cache
     by_path: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for a in assets:
         by_path[a["path"]].append(a)
 
-    def one(rel: str) -> tuple[str, Measure | None, str | None]:
+    def one(rel: str) -> tuple[str, Measure | None, str | None, int]:
         p = root / rel
         if not p.is_file():
-            return rel, None, None
-        return rel, measure(p), sha256(p)
+            return rel, None, None, -1
+        size = p.stat().st_size
+        digest = sha256(p)
+        hit = cache.get(digest)
+        if hit and hit.get("check_version") == CHECK_VERSION:
+            raw = dict(hit["measure"])
+            raw["silences"] = [tuple(x) for x in raw.get("silences", [])]
+            return rel, Measure(**raw), digest, size
+        return rel, (measure(p) if size else Measure(decode_errors=["empty file"])), digest, size
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         measured = list(pool.map(one, sorted(by_path)))
     rows: list[dict[str, Any]] = []
-    for rel, m, digest in measured:
+    for rel, m, digest, size in measured:
         group = by_path[rel]
         texts = {a.get("spoken_text", "") for a in group}
+        if m is not None and digest is not None:
+            cache[digest] = {"check_version": CHECK_VERSION, "measure": asdict(m)}
         for a in group:
             if m is None:
                 flags = ["missing"]
             else:
                 flags = judge(a, m)
+                if size == 0:
+                    flags.append("empty")
                 if a.get("file_sha256") and digest != a["file_sha256"]:
                     flags.append("hash-mismatch")
                 if len(texts) > 1:
                     flags.append("shared-file-different-text")
+                if digests is not None and not name_ok(a, digests):
+                    flags.append("bad-name")
             rows.append({
                 "asset_id": a["asset_id"], "path": rel, "category": a.get("category"),
-                "speaker_role": a.get("speaker_role"), "chars": len(a.get("spoken_text", "")),
+                "speaker_role": a.get("speaker_role"), "voice_id": a.get("voice_id"),
+                "chars": len(a.get("spoken_text", "")), "sha256": digest,
                 "flags": sorted(set(flags)),
+                "transcript_check": "not-run",
                 "measure": None if m is None else {k: v for k, v in asdict(m).items() if k != "decode_errors"}
                 | {"decode_errors": m.decode_errors[:3]},
             })
     return rows
 
 
-def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
+def orphans(referenced: set[str], audio_dir: Path = AUDIO_DIR, root: Path = REPO_ROOT) -> list[str]:
+    """Audio files on disk that no manifest clip points to."""
+    if not audio_dir.is_dir():
+        return []
+    return sorted(str(p.relative_to(root)) for p in audio_dir.iterdir()
+                  if p.is_file() and p.suffix in {".mp3", ".wav"} and str(p.relative_to(root)) not in referenced)
+
+
+def summarize(rows: list[dict[str, Any]], orphan_files: list[str] | None = None) -> dict[str, Any]:
     counts: dict[str, int] = defaultdict(int)
     for r in rows:
         for f in r["flags"]:
             counts[f] += 1
-    hard = [r["asset_id"] for r in rows if HARD & set(r["flags"])]
+    orphan_files = orphan_files or []
+    if orphan_files:
+        counts["orphan-file"] = len(orphan_files)
+    hard = [r["asset_id"] for r in rows if HARD & set(r["flags"])] + orphan_files
+    seen: dict[str, float] = {}
+    for r in rows:
+        if r["measure"] and r["measure"].get("duration_s"):
+            seen[r["path"]] = r["measure"]["duration_s"]
     return {"clips": len(rows), "files": len({r["path"] for r in rows}),
-            "clean": sum(1 for r in rows if not r["flags"]), "flag_counts": dict(sorted(counts.items())),
-            "hard_failures": hard, "limits": LIMITS}
+            "clean": sum(1 for r in rows if not r["flags"]),
+            "needs_listening": sum(1 for r in rows if r["flags"] and not HARD & set(r["flags"])),
+            "unique_audio_seconds": round(sum(seen.values()), 1),
+            "flag_counts": dict(sorted(counts.items())), "hard_failures": hard,
+            "orphan_files": orphan_files, "limits": LIMITS, "check_version": CHECK_VERSION}
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--manifest", type=Path, default=MANIFEST)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--cache", type=Path, default=CACHE,
+                    help="per-file validation manifest; also the measurement cache")
+    ap.add_argument("--full", action="store_true", help="ignore cached measurements and decode every file")
     ap.add_argument("--limit", type=int)
     args = ap.parse_args(argv)
     if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
         print("ffmpeg and ffprobe are required")
         return 2
     manifest = json.loads(args.manifest.read_text())
-    assets = [a for a in manifest["assets"] if a.get("status") == "validated" and a.get("path")]
+    all_assets = manifest["assets"]
+    digests = {a["asset_id"]: a.get("request_digest", "") for a in all_assets}
+    assets = [a for a in all_assets if a.get("status") == "validated" and a.get("path")]
     if args.limit:
         assets = assets[: args.limit]
-    rows = check(assets)
-    summary = summarize(rows)
+    stored = json.loads(args.cache.read_text()) if args.cache.is_file() and not args.full else {}
+    cache = {f["sha256"]: {"check_version": f.get("check_version"), "measure": f["measure"]}
+             for f in stored.get("files", []) if f.get("sha256") and f.get("measure")}
+    reused = len(cache)
+    started = time.time()
+    rows = check(assets, cache=cache, digests=digests)
+    orphan_files = [] if args.limit else orphans({a["path"] for a in all_assets if a.get("path")})
+    summary = summarize(rows, orphan_files)
+    summary["checked_at_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    summary["seconds"] = round(time.time() - started, 1)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps({"summary": summary, "clips": rows}, indent=1) + "\n")
-    print(f"clips {summary['clips']}  files {summary['files']}  clean {summary['clean']}")
+    if not args.limit:
+        files: dict[str, dict[str, Any]] = {}
+        for r in rows:
+            f = files.setdefault(r["path"], {"path": r["path"], "sha256": r["sha256"], "check_version": CHECK_VERSION,
+                                             "measure": r["measure"], "clips": {}})
+            f["clips"][r["asset_id"]] = {"flags": r["flags"], "transcript_check": r["transcript_check"]}
+        args.cache.parent.mkdir(parents=True, exist_ok=True)
+        args.cache.write_text(json.dumps({"schema_version": 1, "summary": summary,
+                                          "files": [files[k] for k in sorted(files)]}, indent=1) + "\n")
+    print(f"clips {summary['clips']}  files {summary['files']}  clean {summary['clean']}  "
+          f"needs listening {summary['needs_listening']}  audio {summary['unique_audio_seconds'] / 60:.1f} min  "
+          f"(cache entries reused from {reused}, {summary['seconds']} s)")
     for flag, n in summary["flag_counts"].items():
         print(f"  {flag:<30}{n:>6}")
     print(f"hard failures: {len(summary['hard_failures'])}  (details in {args.out.relative_to(REPO_ROOT)})")

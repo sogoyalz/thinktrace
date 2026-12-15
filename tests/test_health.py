@@ -64,3 +64,43 @@ def test_check_decodes_real_files_and_catches_missing_and_tampered(tmp_path: Pat
     assert all("shared-file-different-text" in r["flags"] for r in check(shared, root=tmp_path))
     summary = summarize(list(rows.values()))
     assert summary["hard_failures"] == ["gone"] and summary["clean"] == 1
+
+
+def test_format_clipping_naming_and_orphans(tmp_path: Path) -> None:
+    from tools.audio.health import name_ok, orphans
+
+    asset = {"spoken_text": "x" * 140, "duration_ms": 10000}
+    stereo = Measure(duration_s=10.0, codec="mp3", sample_rate=22050, channels=2, max_db=0.0)
+    assert {"wrong-format", "possible-clipping"} <= set(judge(asset, stereo))
+    ok = Measure(duration_s=10.0, codec="mp3", sample_rate=44100, channels=1, max_db=-3.0)
+    assert judge(asset, ok) == []
+    digests = {"a-01": "abc123def456" + "0" * 52, "b-02": "abc123def456" + "0" * 52}
+    own = {"path": "private/audio/a-01.abc123def456.mp3", "request_digest": digests["a-01"]}
+    reused = {"path": "private/audio/a-01.abc123def456.mp3", "request_digest": digests["b-02"]}
+    wrong = {"path": "private/audio/a-01.ffffffffffff.mp3", "request_digest": digests["a-01"]}
+    assert name_ok(own, digests) and name_ok(reused, digests) and not name_ok(wrong, digests)
+    audio = tmp_path / "private" / "audio"
+    audio.mkdir(parents=True)
+    (audio / "a.mp3").write_bytes(b"1")
+    (audio / "b.mp3").write_bytes(b"2")
+    assert orphans({"private/audio/a.mp3"}, audio, tmp_path) == ["private/audio/b.mp3"]
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+def test_cache_skips_decoding_unchanged_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import tools.audio.health as health
+
+    clip = tmp_path / "tone.mp3"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=300:duration=3",
+                    "-ac", "1", str(clip)], check=True)
+    asset = {"asset_id": "t", "path": "tone.mp3", "spoken_text": "y" * 40, "duration_ms": 3000,
+             "file_sha256": hashlib.sha256(clip.read_bytes()).hexdigest()}
+    cache: dict[str, object] = {}
+    first = check([asset], root=tmp_path, cache=cache)
+    calls = []
+    monkeypatch.setattr(health, "measure", lambda p: calls.append(p) or Measure())
+    second = check([asset], root=tmp_path, cache=cache)
+    assert calls == [] and second[0]["measure"] == first[0]["measure"]
+    clip.write_bytes(clip.read_bytes() + b"\0")  # a changed file is measured again
+    check([asset], root=tmp_path, cache=cache)
+    assert len(calls) == 1
