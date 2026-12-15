@@ -117,3 +117,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b9 | 16 | 609 | 4,902 | 105,567 | hint-sorted-first-match-1..2, sfm-weak-01..06, fu-balanced-delimiters-1..4, hint-balanced-delimiters-1..2, bd-weak-01..02; account reconciled exactly (25,433 used) |
 | b10 | 16 | 663 | 5,565 | 104,904 | bd-weak-03,05,06, fu-tree-inorder-1..4, hint-tree-inorder-1..2, ti-weak-01..06, fu-shortest-grid-route-1; links now carry Expires 1797310800 |
 | b11 | 16 | 572 | 6,137 | 104,332 | fu-shortest-grid-route-2..4, hint-shortest-grid-route-1..2, sgr-weak-01..06, fu-duplicate-check-1..4, hint-duplicate-check-1 |
+| b12 | 16 | 611 | 6,748 | 103,721 | hint-duplicate-check-2, fu-anagram-check-1..4, hint-anagram-check-1..2, fu-anagram-groups-1..4, hint-anagram-groups-1..2, fu-product-of-others-1..3 |
+| b13 | 16 | 590 | 7,338 | 103,131 | fu-product-of-others-4, hint-product-of-others-1..2, fu-sorted-search-1..4, hint-sorted-search-1..2, fu-rotated-search-1..4, hint-rotated-search-1..2, fu-sorted-pair-sum-1 |
