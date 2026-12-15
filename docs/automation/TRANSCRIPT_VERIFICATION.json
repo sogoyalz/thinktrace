@@ -10891,6 +10891,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Get returns the value but leaves the keys position unchanged, so a key that was just read can still be the oldest. Move the key to the most recent end on every successful get.",
    "seconds": 0.66
+  },
+  "5cd6fa8170b5d0a48420f173": {
+   "sha256": "eca3af10d6f89c9f578e37b647bea4c6eae4eb8a7ac90437aa1949ead4830170",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Explain how prefix and suffix products avoid division and why zeros cause no trouble.",
+   "seconds": 2.98
+  },
+  "e5bafdd51aa2535f191a82dd": {
+   "sha256": "dfb359bb751b6b83e5a27757ac4e240f79f2cf526a6090ed49ecdcb13b20635e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When grouping anagrams, why must the key keep repeated letters? Give an example where a weaker key fails.",
+   "seconds": 0.57
+  },
+  "75da164b1476d50bcf63a09d": {
+   "sha256": "c5bc94c83bba02f9a98f3b9e67d76a05bcceae40fb9ced4e32010df8469b95b7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Explain how a prefix sum array answers the sum of any range in constant time.",
+   "seconds": 1.05
+  },
+  "9cb80759e416e5805afd0d64": {
+   "sha256": "3af6f258f2e5cce297ea5ad5d6c865e5f037f387c24711f67e6a8bc70eff70b8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does average case constant time mean for a hash map? And when can a lookup get slow?",
+   "seconds": 0.69
+  },
+  "433d6ad7fa6f4ddfc7655b90": {
+   "sha256": "9f17003b2905bf7636b6d26e6ec6a8347bf8ee1b3b70e70522ce67c95064dbee",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In the longest substring without repeats, why does the left edge of the window never need to move backwards?",
+   "seconds": 0.68
+  },
+  "0da8cff0b7d2b3faecd67fa0": {
+   "sha256": "16ed26345ba17d6d2c83793947faa3ad6717932394b6606f1f2864f32e1413d5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In a sorted pair sum, why is it safe to move the left pointer when the sum is too small?",
+   "seconds": 0.64
+  },
+  "d168fb2e9c74f011ad49e652": {
+   "sha256": "385ffd9c70c337a6402c9adc2c3a48f5dcdf6f999d5a5d11bf10d0e9d4248ea8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Explain why a min heap of size K keeps the K most frequent values.",
+   "seconds": 0.63
+  },
+  "03660b516e4b91f2e8556947": {
+   "sha256": "91a9d2acf907d699b3ff01bb7bda78ff5f8ac5f941467d0a2c864ef4a5e0d9fe",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "State the invariant of binary search on a closed range and explain why the loop always ends.",
+   "seconds": 0.9
+  },
+  "4ee41ac3a01f2a1accdf950f": {
+   "sha256": "3fe24beecbd829cf69fafc38ebc39daad2ea18b23c5be7d33d9f8629516d8466",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "With duplicates in a sorted list, how do you find the first occurrence of a value with binary search?",
+   "seconds": 0.7
+  },
+  "0bc92406c4d04d830399726e": {
+   "sha256": "711805a3d60b83a1b6646fdc3b787e64cb1d977041edc75eafc3dc4d43c375ef",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In a rotated sorted list, how do you tell which half around the middle is sorted?",
+   "seconds": 0.61
+  },
+  "272a748f49198b73e3e4e347": {
+   "sha256": "892a6bef51103c7d7883cdcbee4fb5c6b218a0770b29feca4362d7c1d58943c6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why does a stack fit bracket matching better than a counter for each bracket type?",
+   "seconds": 0.64
+  },
+  "f0652c12f0134f49b6775b66": {
+   "sha256": "4a05f0a717754893dc10fedbbc03c129c6c197efde596937c5a3b46a91d032df",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Explain how a stack can still report its minimum in constant time after pops.",
+   "seconds": 0.61
+  },
+  "60567d1f98f6bf0202b478d6": {
+   "sha256": "99cd7d069de26b243ac0b64b265dae54bbe99ba6281c6e09fc985fdb35cc5a8d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When counting requests in a time window, why can old requests be removed from the queue for good?",
+   "seconds": 0.94
+  },
+  "84196e0ef163f21107616682": {
+   "sha256": "8d07b7f2902fac5e940c548891f50b3fe5916b15448b1b1d7a6ec9e00db49882",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What changes when a graph traversal uses a stack instead of a queue?",
+   "seconds": 0.71
+  },
+  "7262cc38f11453694a63dfe1": {
+   "sha256": "030589d816860d0f374adfeecef242b3c3d8bafe0605924e18516384157385d1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Explain how a stack finds the next greater element for every position in a single pass.",
+   "seconds": 0.63
+  },
+  "e383b754fc10c8663a58787d": {
+   "sha256": "cc772ba071713df02c04fb646e1083dee71b46e6e7390c98082f0965d7c87cd4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A loop sometimes pops many items at once. Explain why the total can still be linear.",
+   "seconds": 0.65
   }
  },
  "summary": {
