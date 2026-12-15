@@ -11115,6 +11115,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Why are adjacency lists usually preferred for sparse graphs?",
    "seconds": 0.64
+  },
+  "8196966d95359a14fbfbd3de": {
+   "sha256": "a6e7f68803a9c9c6951c7f14e3361764dd702d0f560ba4759a985a1ca2053d50",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why can Dijkstra's algorithm give a wrong answer when an edge has a negative weight?",
+   "seconds": 2.29
+  },
+  "b4a565db32386298fdb37700": {
+   "sha256": "ccfa0cd82cf5cf31edb673d887c3748ee0fc66c0cf271bec4399a406a67239e2",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How does Union Find tell whether two nodes are already connected?",
+   "seconds": 0.59
+  },
+  "4842b731670b4696039b0411": {
+   "sha256": "dc9a1c320f2f6e1ac967d2f18539e0c0472b552e8f2a0da4b490ae9aa67383e2",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How would you check whether a graph's nodes can be split into two groups with every edge between the groups?",
+   "seconds": 0.59
+  },
+  "64e70c97a5ed7da40cc88335": {
+   "sha256": "863451bf7c159707d58655bb7181ec49fd394307a7b3cbc275a3c58167aefb4e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you count the connected components of an undirected graph and what does it cost?",
+   "seconds": 0.6
+  },
+  "bbfd98efdb95b455b520c6f0": {
+   "sha256": "d5c212e6edde03413364a8ec87e423c2365a7672849c214ac8f77579b46c7fec",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What changes when you traverse a general graph instead of a tree?",
+   "seconds": 0.6
+  },
+  "6440d51fd10dafd815fc3abd": {
+   "sha256": "3de4adc91061e55183a0200af02380e44c1c1d7553df1f02f5020739ebb4aa68",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why is the number of ways to climb n steps the sum of the ways for n-1 and n-2?",
+   "seconds": 0.7
+  },
+  "465af82befe358fe7ca450bb": {
+   "sha256": "0f7ac7f05a20cd492b9092469b1d23acdc088f94bb23caebd89d0830843077b8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why can a greedy choice of the largest coin fail to give the fewest coins? Give an example.",
+   "seconds": 0.71
+  },
+  "c0454ecd67e8d4bd75f60757": {
+   "sha256": "90c2dbab3f00c8c1b672d6d53bd89c577296dbc3e11b39a9edeed0fbb5b425a9",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Explain the take or skip recurrence for collecting the largest total from non-adjacent lockers.",
+   "seconds": 0.66
+  },
+  "1c7308a4f0d6de5fda93a2cc": {
+   "sha256": "ca7a6b3ba20b216a335f5e65079c0c9d2e7173f89fd928afccd950e700b3aedf",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What's the difference between memoization and tabulation? And when would you pick each?",
+   "seconds": 0.73
+  },
+  "b9334f2e1f2dd8de8af9eb10": {
+   "sha256": "e7f40eb970547f2d2ff67f02a84227a74c60db58cb9d516b2624e01c795b1d11",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you choose the state for a dynamic programming solution?",
+   "seconds": 0.62
+  },
+  "ecc3ff1ffb593c747461188e": {
+   "sha256": "1c616d73fcee8b05e33d6fe8a1d02346ea9bc12f0e8bc2a1bb561f021daabe96",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why does backtracking over include or exclude choices produce every subset exactly once?",
+   "seconds": 0.55
+  },
+  "104ff8f900efeae704c1f9d7": {
+   "sha256": "c1191a08decf5033b13cc3171d209ce99e143a1f6fff1825e1aee10546ca932a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does pruning mean in backtracking? Give an example.",
+   "seconds": 0.54
+  },
+  "0f267404e09cb732644344b3": {
+   "sha256": "50291146b48b6571d743d7d2f169a70912ce1e34bd3b8df562fd0f99397b735a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How would you argue that always choosing the meeting that ends earliest fits the most meetings?",
+   "seconds": 0.61
+  },
+  "0b08a3298b195c4bee82bfa2": {
+   "sha256": "1f438fc6efb82e78159919a0ef403edadeae6fd202ec5282325d629278469847",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why does sorting by start turn merging intervals into a single pass?",
+   "seconds": 0.59
+  },
+  "f34f330f1c908d07809875b4": {
+   "sha256": "8fe9c600ce8e0c15225760d02062250bf16f7c74ce75a6b53dbd3fd2c193c37e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why does an LRU cache need both a hash map and a doubly linked list?",
+   "seconds": 0.61
+  },
+  "c7f22701dbe137e051976ac0": {
+   "sha256": "bf5cdb13f20c142681e81fc5eedc85d419c297e197bbef7d18c7edc1757c3026",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "An outer loop runs I from 1 to N and an inner loop runs J from I to N. What's the time complexity and why?",
+   "seconds": 0.55
   }
  },
  "summary": {
