@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "tree-inorder",
+  "version": 1,
+  "title": "Tree Inorder",
+  "topic": "recursion / stack",
+  "difficulty": "easy",
+  "language": "python",
+  "function": "tree_inorder",
+  "signature": "def tree_inorder(root: dict | None) -> list[int]:",
+  "statement": "A binary tree is either None or an object {\"value\": int, \"left\": tree, \"right\": tree}. Return the values in inorder: the left subtree, then the node, then the right subtree. The tree is not necessarily a search tree.",
+  "input": {
+    "root": "None or {value, left, right}; left/right may be None"
+  },
+  "output": "list of values in inorder",
+  "constraints": [
+    "0 <= nodes <= 10^4",
+    "height may equal the number of nodes (skewed trees)"
+  ],
+  "starter_code": "def tree_inorder(root: dict | None) -> list[int]:\n    pass\n",
+  "lessons": [
+    "tree-inorder-good",
+    "tree-inorder-recover"
+  ],
+  "review_status": "draft",
+  "source": "original; drafted, needs owner review"
+}

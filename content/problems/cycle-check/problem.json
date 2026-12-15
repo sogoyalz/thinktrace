@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "id": "cycle-check",
+  "version": 1,
+  "title": "Cycle Check",
+  "topic": "fast and slow pointers",
+  "topics": [
+    "linked lists",
+    "two pointers"
+  ],
+  "difficulty": "easy",
+  "language": "python",
+  "function": "has_cycle",
+  "signature": "def has_cycle(values: list[int], pos: int) -> bool:",
+  "statement": "A singly linked list is built from values, and its tail's next pointer is linked to the node at index pos, or to nothing when pos is -1. Return true if following next pointers from the head ever revisits a node. Use constant extra memory. The harness builds the nodes; your algorithm only follows next pointers.",
+  "input": {
+    "values": "node values from head, may be empty",
+    "pos": "index the tail links to, or -1"
+  },
+  "output": "bool",
+  "constraints": [
+    "0 <= len(values) <= 10^4",
+    "pos is -1 or a valid index"
+  ],
+  "assumptions": [
+    "values may repeat, so values cannot identify nodes",
+    "only next pointers may be followed"
+  ],
+  "starter_code": "def has_cycle(values: list[int], pos: int) -> bool:\n    pass\n",
+  "learning_objectives": [
+    "explain why repeated values do not prove a cycle",
+    "justify the visited-set solution and its memory",
+    "explain why a fast pointer must meet a slow one inside a cycle"
+  ],
+  "approaches": [
+    {
+      "id": "visited",
+      "name": "Remember visited nodes",
+      "function": "has_cycle_visited",
+      "idea": "a node seen twice means a cycle",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    {
+      "id": "floyd",
+      "name": "Slow and fast pointers",
+      "function": "has_cycle",
+      "idea": "fast moves two steps, slow one; they meet only if there is a cycle",
+      "time": "O(n)",
+      "space": "O(1)"
+    }
+  ],
+  "correctness": "Without a cycle the fast pointer reaches the end. With a cycle both pointers eventually enter it, and the gap between them shrinks by one each step, so they meet within one lap.",
+  "edge_cases": [
+    "empty list",
+    "single node without cycle",
+    "single node pointing to itself",
+    "cycle back to head",
+    "repeated values without a cycle"
+  ],
+  "common_mistakes": [
+    "detecting a cycle by repeated values",
+    "advancing fast two steps without checking the first step for the end"
+  ],
+  "communication_mistakes": [
+    "asserting the pointers 'will meet' without explaining why the gap closes"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-cycle-check-1",
+      "stage": "assumption",
+      "difficulty": "core",
+      "trigger": "candidate tracks values",
+      "text": "Could two different nodes hold the same value? What does that mean for tracking values?",
+      "expected": [
+        "yes",
+        "track node identity, not values"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "Could two different nodes hold the same value? What does that mean for tracking values?"
+    },
+    {
+      "id": "fu-cycle-check-2",
+      "stage": "optimization",
+      "difficulty": "core",
+      "trigger": "candidate uses a visited set",
+      "text": "Your set works. Can you do it with constant extra memory?",
+      "expected": [
+        "slow and fast pointers"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Your set works. Can you do it with constant extra memory?"
+    },
+    {
+      "id": "fu-cycle-check-3",
+      "stage": "correctness",
+      "difficulty": "core",
+      "trigger": "candidate uses two pointers",
+      "text": "Why are the two pointers guaranteed to meet if there is a cycle, instead of jumping past each other forever?",
+      "expected": [
+        "inside the cycle the gap shrinks by one each step",
+        "it reaches zero"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "Why are the two pointers guaranteed to meet if there is a cycle, instead of jumping past each other forever?"
+    },
+    {
+      "id": "fu-cycle-check-4",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate moves fast",
+      "text": "What must you check before moving the fast pointer two steps?",
+      "expected": [
+        "fast and fast dot next are not empty"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What must you check before moving the fast pointer two steps?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-cycle-check-1",
+      "level": 1,
+      "text": "If you could remember every node you have visited, how would you detect a cycle?"
+    },
+    {
+      "id": "hint-cycle-check-2",
+      "level": 2,
+      "text": "Imagine two runners on a track, one twice as fast. What happens if the track loops?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

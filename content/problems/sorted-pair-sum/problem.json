@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "id": "sorted-pair-sum",
+  "version": 1,
+  "title": "Sorted Pair Sum",
+  "topic": "two pointers",
+  "topics": [
+    "arrays",
+    "two pointers"
+  ],
+  "difficulty": "easy",
+  "language": "python",
+  "function": "sorted_pair_sum",
+  "signature": "def sorted_pair_sum(nums: list[int], target: int) -> list[int]:",
+  "statement": "Given a list of integers sorted in non-decreasing order and a target, return two positions i < j whose values add to the target, or an empty list if none exist. Use constant extra space.",
+  "input": {
+    "nums": "sorted non-decreasing list of integers, may be empty, may repeat",
+    "target": "integer"
+  },
+  "output": "[i, j] with i < j, or []",
+  "constraints": [
+    "0 <= len(nums) <= 10^5",
+    "constant extra space"
+  ],
+  "assumptions": [
+    "any valid pair may be returned",
+    "an index cannot be used twice"
+  ],
+  "starter_code": "def sorted_pair_sum(nums: list[int], target: int) -> list[int]:\n    pass\n",
+  "learning_objectives": [
+    "contrast the hash-map idea with the sorted-input two-pointer idea",
+    "justify why moving one pointer never skips a valid pair",
+    "explain the memory difference"
+  ],
+  "approaches": [
+    {
+      "id": "brute",
+      "name": "Check every pair",
+      "function": "sorted_pair_sum_brute",
+      "idea": "nested loops",
+      "time": "O(n^2)",
+      "space": "O(1)"
+    },
+    {
+      "id": "two-pointers",
+      "name": "Pointers from both ends",
+      "function": "sorted_pair_sum",
+      "idea": "too small: move left up; too large: move right down",
+      "time": "O(n)",
+      "space": "O(1)"
+    }
+  ],
+  "correctness": "If the sum is too small, the left value cannot pair with anything at or left of the right pointer, so discarding it loses no answer; symmetrically for too large. Each step discards one element, so a valid pair is never skipped.",
+  "edge_cases": [
+    "empty",
+    "single element",
+    "no valid pair",
+    "pair uses equal values",
+    "negative numbers"
+  ],
+  "common_mistakes": [
+    "moving both pointers at once",
+    "allowing left to equal right and reusing an element"
+  ],
+  "communication_mistakes": [
+    "saying 'two pointers' without explaining why a move is safe"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-sorted-pair-sum-1",
+      "stage": "correctness",
+      "difficulty": "core",
+      "trigger": "candidate moves a pointer",
+      "text": "When the sum is too small, why is it safe to discard the left element completely?",
+      "expected": [
+        "every remaining partner is at most the right value",
+        "so its best sum is already too small"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "When the sum is too small, why is it safe to discard the left element completely?"
+    },
+    {
+      "id": "fu-sorted-pair-sum-2",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate mentions a hash map",
+      "text": "A hash map would also work. What does the sorted order let you do differently?",
+      "expected": [
+        "use two pointers",
+        "constant extra space instead of linear"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "A hash map would also work. What does the sorted order let you do differently?"
+    },
+    {
+      "id": "fu-sorted-pair-sum-3",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate writes the loop",
+      "text": "What condition ends your loop, and why can't the pointers cross without you noticing?",
+      "expected": [
+        "loop while left is less than right",
+        "each step moves exactly one pointer by one"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What condition ends your loop, and why can't the pointers cross without you noticing?"
+    },
+    {
+      "id": "fu-sorted-pair-sum-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "Which test checks that you never pair an element with itself?",
+      "expected": [
+        "a single element equal to half the target",
+        "should return an empty list"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which test checks that you never pair an element with itself?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-sorted-pair-sum-1",
+      "level": 1,
+      "text": "The list is sorted. What do the smallest and largest values tell you about the sum?"
+    },
+    {
+      "id": "hint-sorted-pair-sum-2",
+      "level": 2,
+      "text": "If the current sum is too small, which pointer could make it larger?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

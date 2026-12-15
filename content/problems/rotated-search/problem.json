@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "id": "rotated-search",
+  "version": 1,
+  "title": "Rotated Search",
+  "topic": "modified binary search",
+  "topics": [
+    "arrays",
+    "binary search"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "rotated_search",
+  "signature": "def rotated_search(nums: list[int], target: int) -> int:",
+  "statement": "A list of distinct integers was sorted ascending and then rotated: some prefix was moved to the end, possibly none. Given the rotated list and a target, return the target's index or -1, in logarithmic time.",
+  "input": {
+    "nums": "rotated strictly increasing list of distinct integers, may be empty",
+    "target": "integer"
+  },
+  "output": "index of target, or -1",
+  "constraints": [
+    "0 <= len(nums) <= 10^5",
+    "values are distinct"
+  ],
+  "assumptions": [
+    "values are distinct",
+    "a rotation by zero is allowed, so the list may be fully sorted"
+  ],
+  "starter_code": "def rotated_search(nums: list[int], target: int) -> int:\n    pass\n",
+  "learning_objectives": [
+    "observe that one half around mid is always sorted",
+    "decide which half can contain the target using that sorted half",
+    "keep the same range invariant as ordinary binary search"
+  ],
+  "approaches": [
+    {
+      "id": "linear",
+      "name": "Scan",
+      "function": "rotated_search_linear",
+      "idea": "check every element",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    {
+      "id": "binary",
+      "name": "Binary search using the sorted half",
+      "function": "rotated_search",
+      "idea": "compare with the sorted half's endpoints to pick a side",
+      "time": "O(log n)",
+      "space": "O(1)"
+    }
+  ],
+  "correctness": "With distinct values, at least one of nums[lo..mid] and nums[mid..hi] is sorted. If the target lies within the sorted half's endpoints it can only be there; otherwise it can only be in the other half. The range keeps the target if present and strictly shrinks.",
+  "edge_cases": [
+    "empty",
+    "single element",
+    "no rotation",
+    "rotation by one",
+    "target at the rotation point",
+    "target missing"
+  ],
+  "common_mistakes": [
+    "comparing only with mid and choosing the wrong half",
+    "using strict inequality on the left half when lo equals mid"
+  ],
+  "communication_mistakes": [
+    "saying 'it's binary search but modified' without explaining how the half is chosen"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-rotated-search-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate sees the rotation",
+      "text": "Around the middle element, what can you always say about one of the two halves?",
+      "expected": [
+        "one half is sorted",
+        "because the rotation point is in at most one half"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "Around the middle element, what can you always say about one of the two halves?"
+    },
+    {
+      "id": "fu-rotated-search-2",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate picks a half",
+      "text": "How do you decide the target can only be in the sorted half?",
+      "expected": [
+        "the target lies between that half's first and last values"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "How do you decide the target can only be in the sorted half?"
+    },
+    {
+      "id": "fu-rotated-search-3",
+      "stage": "assumption",
+      "difficulty": "stretch",
+      "trigger": "candidate finishes",
+      "text": "What breaks if values can repeat?",
+      "expected": [
+        "you may not tell which half is sorted when ends equal mid",
+        "worst case becomes linear"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "What breaks if values can repeat?"
+    },
+    {
+      "id": "fu-rotated-search-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate tests",
+      "text": "Which rotations would you test to be confident?",
+      "expected": [
+        "no rotation",
+        "rotation by one",
+        "target at the rotation point",
+        "length one"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which rotations would you test to be confident?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-rotated-search-1",
+      "level": 1,
+      "text": "Look at the first, middle and last elements. Is one side in plain sorted order?"
+    },
+    {
+      "id": "hint-rotated-search-2",
+      "level": 2,
+      "text": "Once you know which half is sorted, you can check in constant time whether the target falls inside it."
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

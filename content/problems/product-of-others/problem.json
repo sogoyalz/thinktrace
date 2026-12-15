@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "id": "product-of-others",
+  "version": 1,
+  "title": "Product of Others",
+  "topic": "prefix and suffix products",
+  "topics": [
+    "arrays",
+    "prefix sums"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "product_of_others",
+  "signature": "def product_of_others(nums: list[int]) -> list[int]:",
+  "statement": "Given a list of integers, return a list where position i holds the product of every element except the one at position i. Do not use division.",
+  "input": {
+    "nums": "list of integers, length at least 2; may contain zeros and negatives"
+  },
+  "output": "list of integers, same length as nums",
+  "constraints": [
+    "2 <= len(nums) <= 10^5",
+    "-30 <= nums[i] <= 30",
+    "every prefix and suffix product fits in a 64-bit integer"
+  ],
+  "assumptions": [
+    "division is not allowed",
+    "zeros may appear, possibly more than once",
+    "the output list does not count as extra space"
+  ],
+  "starter_code": "def product_of_others(nums: list[int]) -> list[int]:\n    pass\n",
+  "learning_objectives": [
+    "state the quadratic baseline",
+    "explain the product as everything to the left times everything to the right",
+    "explain why division fails with zeros even if it were allowed",
+    "reach constant extra space by reusing the output list"
+  ],
+  "approaches": [
+    {
+      "id": "brute",
+      "name": "Multiply all others for each position",
+      "function": "product_of_others_brute",
+      "idea": "nested loop skipping i",
+      "time": "O(n^2)",
+      "space": "O(1) besides output"
+    },
+    {
+      "id": "prefix-suffix",
+      "name": "Left products then right products",
+      "function": "product_of_others",
+      "idea": "output[i] = product left of i times product right of i",
+      "time": "O(n)",
+      "space": "O(1) besides output"
+    }
+  ],
+  "correctness": "After the left pass, output[i] holds the product of nums[0..i-1]; the right pass multiplies in the product of nums[i+1..n-1], so output[i] is the product of every element except nums[i].",
+  "edge_cases": [
+    "one zero",
+    "two zeros",
+    "negative values",
+    "length two",
+    "all ones"
+  ],
+  "common_mistakes": [
+    "dividing the total product, which breaks on zeros",
+    "including nums[i] in its own prefix",
+    "off-by-one when starting the right pass"
+  ],
+  "communication_mistakes": [
+    "describing the two passes without saying what each running product means"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-product-of-others-1",
+      "stage": "optimization",
+      "difficulty": "core",
+      "trigger": "candidate has the nested loop",
+      "text": "Each position repeats most of the same multiplications. What could you compute once and reuse?",
+      "expected": [
+        "products of everything to the left and to the right",
+        "each is a running product"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Each position repeats most of the same multiplications. What could you compute once and reuse?"
+    },
+    {
+      "id": "fu-product-of-others-2",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate suggests dividing",
+      "text": "If division were allowed, what would go wrong with dividing the total by each element?",
+      "expected": [
+        "a zero makes the total zero",
+        "dividing by zero is undefined",
+        "two zeros make every answer zero"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "If division were allowed, what would go wrong with dividing the total by each element?"
+    },
+    {
+      "id": "fu-product-of-others-3",
+      "stage": "correctness",
+      "difficulty": "core",
+      "trigger": "candidate writes two passes",
+      "text": "Right after the first pass, what does each entry of the output hold?",
+      "expected": [
+        "the product of all elements strictly to its left",
+        "the first entry is one"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "Right after the first pass, what does each entry of the output hold?"
+    },
+    {
+      "id": "fu-product-of-others-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "Which inputs with zeros would you test, and what should they return?",
+      "expected": [
+        "one zero gives a single non-zero entry",
+        "two zeros give all zeros"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which inputs with zeros would you test, and what should they return?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-product-of-others-1",
+      "level": 1,
+      "text": "Split the answer for one position into two parts: what is to its left and what is to its right."
+    },
+    {
+      "id": "hint-product-of-others-2",
+      "level": 2,
+      "text": "Can you build all the left products in one pass from the start, and all the right products in one pass from the end?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

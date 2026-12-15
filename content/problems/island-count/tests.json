@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "problem_id": "island-count",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example",
+      "kind": "example",
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "id": "empty",
+      "kind": "edge",
+      "input": {
+        "grid": []
+      },
+      "expected": 0
+    },
+    {
+      "id": "all-water",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "id": "all-land",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "id": "diagonal",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "id": "one-row",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "id": "ring",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

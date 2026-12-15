@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "problem_id": "recent-requests",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example",
+      "kind": "example",
+      "input": {
+        "times": [
+          1,
+          100,
+          3001,
+          3002
+        ],
+        "window": 3000
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "empty",
+      "kind": "edge",
+      "input": {
+        "times": [],
+        "window": 5
+      },
+      "expected": []
+    },
+    {
+      "id": "window-zero",
+      "kind": "edge",
+      "input": {
+        "times": [
+          4,
+          4,
+          4,
+          5
+        ],
+        "window": 0
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "id": "exact-boundary",
+      "kind": "edge",
+      "input": {
+        "times": [
+          0,
+          5,
+          10
+        ],
+        "window": 10
+      },
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "big-gap",
+      "kind": "edge",
+      "input": {
+        "times": [
+          1,
+          2,
+          50
+        ],
+        "window": 10
+      },
+      "expected": [
+        1,
+        2,
+        1
+      ]
+    },
+    {
+      "id": "one",
+      "kind": "edge",
+      "input": {
+        "times": [
+          7
+        ],
+        "window": 3
+      },
+      "expected": [
+        1
+      ]
+    }
+  ]
+}

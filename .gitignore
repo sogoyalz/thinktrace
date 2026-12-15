@@ -1,0 +1,55 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Private audio, ledgers, account evidence and backups (never commit)
+private/
+*.mp3
+*.wav
+*.zip
+
+# Local data
+.local/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+
+# OS
+.DS_Store
+
+# Build and test output
+coverage/
+*.tsbuildinfo
+*.log
+*.tmp
+
+# Credentials and key material (defence in depth; secrets come from the environment only)
+*.pem
+*.key
+*.p12
+credentials*.json
+*secret*
+!**/*secret*.md
+
+# Other audio formats and archives (generated audio stays in private/)
+*.m4a
+*.ogg
+*.flac
+*.aac
+*.tar
+*.tar.gz
+*.7z
+
+# Editors
+.idea/
+.vscode/

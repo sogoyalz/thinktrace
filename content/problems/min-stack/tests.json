@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "problem_id": "min-stack",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example",
+      "kind": "example",
+      "input": {
+        "ops": [
+          [
+            "push",
+            -2
+          ],
+          [
+            "push",
+            0
+          ],
+          [
+            "push",
+            -3
+          ],
+          [
+            "get_min"
+          ],
+          [
+            "pop"
+          ],
+          [
+            "top"
+          ],
+          [
+            "get_min"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        -3,
+        null,
+        0,
+        -2
+      ]
+    },
+    {
+      "id": "single",
+      "kind": "example",
+      "input": {
+        "ops": [
+          [
+            "push",
+            7
+          ],
+          [
+            "top"
+          ],
+          [
+            "get_min"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        7,
+        7
+      ]
+    },
+    {
+      "id": "repeated-min",
+      "kind": "edge",
+      "input": {
+        "ops": [
+          [
+            "push",
+            2
+          ],
+          [
+            "push",
+            2
+          ],
+          [
+            "pop"
+          ],
+          [
+            "get_min"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        2
+      ]
+    },
+    {
+      "id": "pop-min",
+      "kind": "edge",
+      "input": {
+        "ops": [
+          [
+            "push",
+            5
+          ],
+          [
+            "push",
+            1
+          ],
+          [
+            "pop"
+          ],
+          [
+            "get_min"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        5
+      ]
+    },
+    {
+      "id": "descending",
+      "kind": "edge",
+      "input": {
+        "ops": [
+          [
+            "push",
+            3
+          ],
+          [
+            "push",
+            2
+          ],
+          [
+            "push",
+            1
+          ],
+          [
+            "get_min"
+          ],
+          [
+            "pop"
+          ],
+          [
+            "get_min"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        1,
+        null,
+        2
+      ]
+    },
+    {
+      "id": "ascending",
+      "kind": "edge",
+      "input": {
+        "ops": [
+          [
+            "push",
+            1
+          ],
+          [
+            "push",
+            4
+          ],
+          [
+            "get_min"
+          ],
+          [
+            "top"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        1,
+        4
+      ]
+    }
+  ]
+}

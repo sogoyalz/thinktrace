@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "id": "level-order",
+  "version": 1,
+  "title": "Level Order",
+  "topic": "breadth-first search",
+  "topics": [
+    "trees",
+    "BFS",
+    "queues"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "level_order",
+  "signature": "def level_order(root: dict | None) -> list[list[int]]:",
+  "statement": "Given a binary tree, return its values level by level, from top to bottom and left to right within each level.",
+  "input": {
+    "root": "A tree is None or {\"value\": int, \"left\": tree, \"right\": tree}, the same format as tree-inorder."
+  },
+  "output": "list of levels, each a list of values",
+  "constraints": [
+    "0 <= nodes <= 2000"
+  ],
+  "assumptions": [
+    "an empty tree returns an empty list",
+    "left children come before right children"
+  ],
+  "starter_code": "def level_order(root: dict | None) -> list[list[int]]:\n    pass\n",
+  "learning_objectives": [
+    "explain why a queue gives level order",
+    "separate levels by the queue size at the start of each level",
+    "compare with a depth-tagged DFS"
+  ],
+  "approaches": [
+    {
+      "id": "dfs",
+      "name": "DFS with depth",
+      "function": "level_order_dfs",
+      "idea": "visit left before right, appending to the list for each depth",
+      "time": "O(n)",
+      "space": "O(h) stack"
+    },
+    {
+      "id": "bfs",
+      "name": "Queue, one level at a time",
+      "function": "level_order",
+      "idea": "process exactly the nodes present when the level starts",
+      "time": "O(n)",
+      "space": "O(w)"
+    }
+  ],
+  "correctness": "The queue holds nodes in order of depth, and within a depth from left to right. Taking exactly the number of nodes present when a level starts removes that level and nothing else.",
+  "edge_cases": [
+    "empty tree",
+    "single node",
+    "skewed tree",
+    "complete tree",
+    "missing left children"
+  ],
+  "common_mistakes": [
+    "mixing levels by not fixing the level size before the inner loop",
+    "pushing right before left"
+  ],
+  "communication_mistakes": [
+    "not explaining how levels are separated"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-level-order-1",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate uses a queue",
+      "text": "How do you know where one level ends and the next begins?",
+      "expected": [
+        "record the queue size at the start of the level",
+        "process exactly that many"
+      ],
+      "alternatives": [
+        "store depth with each node"
+      ],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "How do you know where one level ends and the next begins?"
+    },
+    {
+      "id": "fu-level-order-2",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate picks BFS",
+      "text": "Why does a queue produce level order and a stack does not?",
+      "expected": [
+        "first in first out keeps shallower nodes ahead",
+        "a stack goes deep first"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Why does a queue produce level order and a stack does not?"
+    },
+    {
+      "id": "fu-level-order-3",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "How large can the queue get?",
+      "expected": [
+        "the widest level",
+        "about half the nodes in a complete tree"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "How large can the queue get?"
+    },
+    {
+      "id": "fu-level-order-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate tests",
+      "text": "Which tree shapes would you test?",
+      "expected": [
+        "empty",
+        "single",
+        "skewed",
+        "missing left child"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which tree shapes would you test?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-level-order-1",
+      "level": 1,
+      "text": "Which data structure hands nodes back in the order they were discovered?"
+    },
+    {
+      "id": "hint-level-order-2",
+      "level": 2,
+      "text": "At the start of a level, the queue holds exactly that level. How could you use its size?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

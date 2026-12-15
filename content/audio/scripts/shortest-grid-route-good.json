@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "group_id": "shortest-grid-route-good",
+  "title": "Shortest Grid Route: worked interview",
+  "priority": "P0",
+  "sequence": 50,
+  "category": "worked-interview",
+  "problem_id": "shortest-grid-route",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "turns": [
+    {"id": "sgr-good-01", "speaker": "interviewer", "text": "You have a grid where each cell is open or blocked, a start cell, and an end cell. Moving up, down, left, or right into an open cell costs one step. Return the fewest steps from start to end, or -1 if the end is unreachable.", "spoken": "You have a grid where each cell is open or blocked, a start cell, and an end cell. Moving up, down, left, or right into an open cell costs one step. Return the fewest steps from start to end, or minus one if the end is unreachable.", "note": "Starter code"},
+    {"id": "sgr-good-02", "speaker": "candidate", "text": "Can I assume the start and end are inside the grid? And what if either one is blocked, or they're the same cell?", "note": "Clarification"},
+    {"id": "sgr-good-03", "speaker": "interviewer", "text": "They're inside the grid. If either one is blocked, return -1. If they're the same open cell, the answer is zero.", "spoken": "They're inside the grid. If either one is blocked, return minus one. If they're the same open cell, the answer is zero.", "note": "Contract"},
+    {"id": "sgr-good-04", "speaker": "candidate", "text": "Every move costs the same, so this is a shortest path in an unweighted graph. Each open cell is a node, with edges to its open neighbors. Breadth-first search fits that.", "note": "Model as unweighted graph"},
+    {"id": "sgr-good-05", "speaker": "candidate", "text": "I'll start a queue with the start cell at distance zero. Then I repeatedly take the front cell and add each open, unvisited neighbor, with a distance one greater.", "note": "BFS setup"},
+    {"id": "sgr-good-06", "speaker": "interviewer", "text": "Why does breadth-first search give the shortest route here?", "note": "Correctness probe"},
+    {"id": "sgr-good-07", "speaker": "candidate", "text": "The queue processes cells in order of distance: every cell at distance d before any cell at distance d plus one. So the first time I reach a cell, I've reached it by a shortest route, and I can stop as soon as I reach the end.", "note": "Layer invariant"},
+    {"id": "sgr-good-08", "speaker": "candidate", "text": "I'll mark a cell visited when I add it to the queue, not when I take it out. Otherwise the same cell can be added many times from different neighbors.", "note": "Visited on enqueue"},
+    {"id": "sgr-good-09", "speaker": "interviewer", "text": "Would depth-first search work as well?", "note": "Alternative probe"},
+    {"id": "sgr-good-10", "speaker": "candidate", "text": "Depth-first search can tell me whether the end is reachable, but the first path it finds isn't necessarily the shortest. To get shortest distances that way, I'd have to explore many more paths. Breadth-first search gives the answer directly.", "note": "BFS vs DFS"},
+    {"id": "sgr-good-11", "speaker": "candidate", "text": "For tests, I'd use a start equal to the end, a blocked start, an end that's walled off, a straight corridor, and a grid with two routes of different lengths.", "note": "Test cases"},
+    {"id": "sgr-good-12", "speaker": "candidate", "text": "Each open cell enters the queue at most once and checks four neighbors, so time is O(rows × cols). The visited set and the queue can each hold every cell, so space is O(rows × cols) too.", "spoken": "Each open cell enters the queue at most once and checks four neighbors, so time is order rows times columns. The visited set and the queue can each hold every cell, so space is order rows times columns too.", "note": "Complexity"}
+  ]
+}

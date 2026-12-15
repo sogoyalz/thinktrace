@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "problem_id": "sorted-pair-sum",
+  "version": 1,
+  "check": "valid-pair",
+  "cases": [
+    {
+      "id": "example",
+      "kind": "example",
+      "input": {
+        "nums": [
+          1,
+          3,
+          4,
+          6,
+          9
+        ],
+        "target": 5
+      },
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "example-none",
+      "kind": "example",
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "target": 10
+      },
+      "expected": []
+    },
+    {
+      "id": "empty",
+      "kind": "edge",
+      "input": {
+        "nums": [],
+        "target": 0
+      },
+      "expected": []
+    },
+    {
+      "id": "single",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          4
+        ],
+        "target": 8
+      },
+      "expected": []
+    },
+    {
+      "id": "equal-values",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          1,
+          4,
+          4
+        ],
+        "target": 8
+      },
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "negatives",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          -5,
+          -1,
+          2,
+          3
+        ],
+        "target": -2
+      },
+      "expected": [
+        0,
+        3
+      ]
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "id": "tree-depth",
+  "version": 1,
+  "title": "Tree Depth",
+  "topic": "tree recursion",
+  "topics": [
+    "trees",
+    "recursion",
+    "BFS"
+  ],
+  "difficulty": "easy",
+  "language": "python",
+  "function": "tree_depth",
+  "signature": "def tree_depth(root: dict | None) -> int:",
+  "statement": "Given a binary tree, return its depth: the number of nodes on the longest path from the root down to a leaf. An empty tree has depth zero.",
+  "input": {
+    "root": "A tree is None or {\"value\": int, \"left\": tree, \"right\": tree}, the same format as tree-inorder."
+  },
+  "output": "int",
+  "constraints": [
+    "0 <= nodes <= 10^4"
+  ],
+  "assumptions": [
+    "depth counts nodes, not edges",
+    "an empty tree has depth zero"
+  ],
+  "starter_code": "def tree_depth(root: dict | None) -> int:\n    pass\n",
+  "learning_objectives": [
+    "state the recursive definition and its base case",
+    "trust the recursive call on subtrees",
+    "compare recursion with level-by-level BFS and their memory"
+  ],
+  "approaches": [
+    {
+      "id": "recursive",
+      "name": "Depth from subtrees",
+      "function": "tree_depth",
+      "idea": "one plus the larger subtree depth",
+      "time": "O(n)",
+      "space": "O(h) call stack"
+    },
+    {
+      "id": "bfs",
+      "name": "Count levels",
+      "function": "tree_depth_bfs",
+      "idea": "process the tree one level at a time",
+      "time": "O(n)",
+      "space": "O(w) queue width"
+    }
+  ],
+  "correctness": "By induction on height: the empty tree has depth zero, and any longest root-to-leaf path goes through the root and then a longest path in one subtree.",
+  "edge_cases": [
+    "empty tree",
+    "single node",
+    "left-skewed chain",
+    "balanced tree",
+    "uneven subtrees"
+  ],
+  "common_mistakes": [
+    "counting edges instead of nodes",
+    "returning one for an empty tree"
+  ],
+  "communication_mistakes": [
+    "describing recursion as 'it just works' without the base case and combination step"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-tree-depth-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate writes recursion",
+      "text": "What is your base case, and what does one recursive call promise you?",
+      "expected": [
+        "an empty tree has depth zero",
+        "each call returns the correct depth of its subtree"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What is your base case, and what does one recursive call promise you?"
+    },
+    {
+      "id": "fu-tree-depth-2",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate states linear time",
+      "text": "How much memory does the recursion use, and when is that a problem?",
+      "expected": [
+        "proportional to the height",
+        "a skewed tree can be linear depth"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "How much memory does the recursion use, and when is that a problem?"
+    },
+    {
+      "id": "fu-tree-depth-3",
+      "stage": "reasoning",
+      "difficulty": "stretch",
+      "trigger": "candidate finishes recursively",
+      "text": "How would you compute the same answer without recursion?",
+      "expected": [
+        "breadth-first search counting levels",
+        "or an explicit stack with depths"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "How would you compute the same answer without recursion?"
+    },
+    {
+      "id": "fu-tree-depth-4",
+      "stage": "assumption",
+      "difficulty": "core",
+      "trigger": "candidate starts",
+      "text": "Are we counting nodes or edges on the path?",
+      "expected": [
+        "nodes, so a single node has depth one"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "Are we counting nodes or edges on the path?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-tree-depth-1",
+      "level": 1,
+      "text": "If you already knew the depth of the left and right subtrees, how would you get the depth of the whole tree?"
+    },
+    {
+      "id": "hint-tree-depth-2",
+      "level": 2,
+      "text": "What should the depth of an empty tree be so that a single leaf comes out as one?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

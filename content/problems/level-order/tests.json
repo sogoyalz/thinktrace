@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "problem_id": "level-order",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example",
+      "kind": "example",
+      "input": {
+        "root": {
+          "value": 3,
+          "left": {
+            "value": 9,
+            "left": null,
+            "right": null
+          },
+          "right": {
+            "value": 20,
+            "left": {
+              "value": 15,
+              "left": null,
+              "right": null
+            },
+            "right": {
+              "value": 7,
+              "left": null,
+              "right": null
+            }
+          }
+        }
+      },
+      "expected": [
+        [
+          3
+        ],
+        [
+          9,
+          20
+        ],
+        [
+          15,
+          7
+        ]
+      ]
+    },
+    {
+      "id": "empty",
+      "kind": "edge",
+      "input": {
+        "root": null
+      },
+      "expected": []
+    },
+    {
+      "id": "single",
+      "kind": "edge",
+      "input": {
+        "root": {
+          "value": 1,
+          "left": null,
+          "right": null
+        }
+      },
+      "expected": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "id": "skewed",
+      "kind": "edge",
+      "input": {
+        "root": {
+          "value": 1,
+          "left": null,
+          "right": {
+            "value": 2,
+            "left": null,
+            "right": {
+              "value": 3,
+              "left": null,
+              "right": null
+            }
+          }
+        }
+      },
+      "expected": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "id": "missing-left",
+      "kind": "edge",
+      "input": {
+        "root": {
+          "value": 1,
+          "left": {
+            "value": 2,
+            "left": null,
+            "right": {
+              "value": 4,
+              "left": null,
+              "right": null
+            }
+          },
+          "right": {
+            "value": 3,
+            "left": null,
+            "right": null
+          }
+        }
+      },
+      "expected": [
+        [
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4
+        ]
+      ]
+    },
+    {
+      "id": "complete",
+      "kind": "edge",
+      "input": {
+        "root": {
+          "value": 1,
+          "left": {
+            "value": 2,
+            "left": {
+              "value": 4,
+              "left": null,
+              "right": null
+            },
+            "right": {
+              "value": 5,
+              "left": null,
+              "right": null
+            }
+          },
+          "right": {
+            "value": 3,
+            "left": {
+              "value": 6,
+              "left": null,
+              "right": null
+            },
+            "right": {
+              "value": 7,
+              "left": null,
+              "right": null
+            }
+          }
+        }
+      },
+      "expected": [
+        [
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    }
+  ]
+}

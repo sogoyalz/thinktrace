@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "problem_id": "sorted-first-match",
+  "version": 1,
+  "levels": {
+    "0": "observed materially wrong claim or behaviour",
+    "1": "partial",
+    "2": "sufficient",
+    "3": "strong, evidence-backed",
+    "null": "not observed / not applicable"
+  },
+  "criteria": [
+    {
+      "id": "assumptions",
+      "name": "Problem understanding & assumptions",
+      "weight": 15,
+      "expected_facts": [
+        "input is sorted",
+        "duplicates allowed",
+        "empty list returns -1"
+      ]
+    },
+    {
+      "id": "approach",
+      "name": "Approach & alternatives",
+      "weight": 20,
+      "expected_facts": [
+        "linear scan is O(n)",
+        "lower-bound binary search finds the first position >= target"
+      ]
+    },
+    {
+      "id": "correctness",
+      "name": "Correctness reasoning",
+      "weight": 20,
+      "expected_facts": [
+        "half-open [lo, hi) invariant: before lo < target, from hi >= target",
+        "range shrinks every step, so the loop terminates"
+      ]
+    },
+    {
+      "id": "complexity",
+      "name": "Complexity & trade-offs",
+      "weight": 15,
+      "expected_facts": [
+        "O(log n) time, O(1) extra space",
+        "requires sorted input"
+      ]
+    },
+    {
+      "id": "testing",
+      "name": "Testing & edge cases",
+      "weight": 20,
+      "expected_facts": [
+        "empty list",
+        "run of duplicates",
+        "target below all",
+        "target above all",
+        "target absent between values"
+      ]
+    },
+    {
+      "id": "communication",
+      "name": "Communication structure & revisions",
+      "weight": 10,
+      "expected_facts": [
+        "states decisions clearly and explains revisions; never judged on accent, fluency or silence"
+      ]
+    }
+  ],
+  "common_mistakes": [
+    "returning the first match binary search hits rather than the first index",
+    "applying binary search to unsorted input"
+  ],
+  "review_status": "draft",
+  "source": "original; drafted, needs owner review"
+}

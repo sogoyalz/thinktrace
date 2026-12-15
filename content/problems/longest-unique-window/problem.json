@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "id": "longest-unique-window",
+  "version": 1,
+  "title": "Longest Unique Window",
+  "topic": "sliding window",
+  "topics": [
+    "strings",
+    "sliding window",
+    "hashing"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "longest_unique_window",
+  "signature": "def longest_unique_window(s: str) -> int:",
+  "statement": "Given a string, return the length of the longest contiguous substring in which no character repeats.",
+  "input": {
+    "s": "string of printable ASCII characters, may be empty"
+  },
+  "output": "int",
+  "constraints": [
+    "0 <= len(s) <= 5 * 10^4"
+  ],
+  "assumptions": [
+    "substring means contiguous",
+    "the empty string has answer zero",
+    "characters are case-sensitive"
+  ],
+  "starter_code": "def longest_unique_window(s: str) -> int:\n    pass\n",
+  "learning_objectives": [
+    "state the brute force over all substrings",
+    "explain the window invariant: no repeats inside",
+    "explain why the left edge only moves forward"
+  ],
+  "approaches": [
+    {
+      "id": "brute",
+      "name": "Grow from every start",
+      "function": "longest_unique_window_brute",
+      "idea": "extend each start until a repeat",
+      "time": "O(n^2)",
+      "space": "O(k)"
+    },
+    {
+      "id": "window",
+      "name": "Sliding window with last positions",
+      "function": "longest_unique_window",
+      "idea": "jump the left edge past the previous copy of a repeat",
+      "time": "O(n)",
+      "space": "O(k) for k distinct characters"
+    }
+  ],
+  "correctness": "Invariant: the window from left to right has no repeated character. When s[right] was last seen inside the window, every window starting at or before that copy contains a repeat, so moving left just past it loses no valid answer.",
+  "edge_cases": [
+    "empty string",
+    "all same character",
+    "all distinct",
+    "repeat far back outside the window",
+    "spaces and symbols"
+  ],
+  "common_mistakes": [
+    "moving left backwards to a stale position outside the window",
+    "counting the window length off by one"
+  ],
+  "communication_mistakes": [
+    "describing the window without stating what it guarantees"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-longest-unique-window-1",
+      "stage": "correctness",
+      "difficulty": "core",
+      "trigger": "candidate builds the window",
+      "text": "What does your window guarantee after every step?",
+      "expected": [
+        "no character repeats inside it"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What does your window guarantee after every step?"
+    },
+    {
+      "id": "fu-longest-unique-window-2",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate stores last positions",
+      "text": "When you see a character whose last position is before the window, what should happen?",
+      "expected": [
+        "nothing, it is not in the window",
+        "the left edge must never move backwards"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "When you see a character whose last position is before the window, what should happen?"
+    },
+    {
+      "id": "fu-longest-unique-window-3",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate claims linear time",
+      "text": "Why is this linear even though the left edge sometimes jumps?",
+      "expected": [
+        "each edge only moves forward",
+        "at most n moves each"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "Why is this linear even though the left edge sometimes jumps?"
+    },
+    {
+      "id": "fu-longest-unique-window-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "Give me a string that breaks a version that lets the left edge move backwards.",
+      "expected": [
+        "a b b a: the final a was last seen before the window"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Give me a string that breaks a version that lets the left edge move backwards."
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-longest-unique-window-1",
+      "level": 1,
+      "text": "Keep a window with no repeats and try to grow it to the right."
+    },
+    {
+      "id": "hint-longest-unique-window-2",
+      "level": 2,
+      "text": "When the new character already appears inside the window, where must the left edge move so the window is valid again?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

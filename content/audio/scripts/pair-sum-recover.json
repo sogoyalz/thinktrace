@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "group_id": "pair-sum-recover",
+  "title": "Pair Sum: flawed start and recovery",
+  "priority": "P0",
+  "sequence": 21,
+  "category": "contrast-interview",
+  "problem_id": "pair-sum",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "AUDIO_GENERATION_PLAN.md section 4.1 (owner-authored)",
+  "turns": [
+    {"id": "pair-recover-01", "speaker": "interviewer", "text": "Tell me how you would find two positions that add to the target.", "note": "Introduction"},
+    {"id": "pair-recover-02", "speaker": "candidate", "text": "I think I will put each value in a hash map, then check if its complement exists. That should be linear.", "note": "Flawed ordering (intentional)"},
+    {"id": "pair-recover-03", "speaker": "interviewer", "text": "What would happen with a list containing only three and a target of six?", "note": "Counterexample"},
+    {"id": "pair-recover-04", "speaker": "candidate", "text": "Ah, if I insert the three first, the lookup finds the same index. That violates the distinct positions requirement.", "note": "Identify failure"},
+    {"id": "pair-recover-05", "speaker": "candidate", "text": "I will reverse those two operations. I will check the map first, then insert the value only if there is no match.", "note": "Correction"},
+    {"id": "pair-recover-06", "speaker": "interviewer", "text": "Can you justify why the corrected order works with two separate threes?", "note": "Probe"},
+    {"id": "pair-recover-07", "speaker": "candidate", "text": "The first three is recorded after its failed lookup. At the second three, the first index is already in the map, so the two returned indices are distinct.", "note": "Reasoning"},
+    {"id": "pair-recover-08", "speaker": "candidate", "text": "I will test the single three, the two threes, and a no-match case before submitting.", "note": "Recovery behavior"}
+  ]
+}

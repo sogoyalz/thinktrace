@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "problem_id": "pair-sum",
+  "version": 1,
+  "check": "valid-pair",
+  "cases": [
+    {
+      "id": "example-basic",
+      "kind": "example",
+      "input": {
+        "nums": [
+          2,
+          7,
+          11,
+          15
+        ],
+        "target": 9
+      },
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "example-none",
+      "kind": "example",
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "target": 100
+      },
+      "expected": []
+    },
+    {
+      "id": "duplicates",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          3,
+          3
+        ],
+        "target": 6
+      },
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "single-no-reuse",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          3
+        ],
+        "target": 6
+      },
+      "expected": []
+    },
+    {
+      "id": "empty",
+      "kind": "edge",
+      "input": {
+        "nums": [],
+        "target": 0
+      },
+      "expected": []
+    },
+    {
+      "id": "negatives",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          -4,
+          1,
+          9,
+          -1
+        ],
+        "target": -5
+      },
+      "expected": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": "zeros",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          0,
+          5,
+          0
+        ],
+        "target": 0
+      },
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "late-pair",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "target": 11
+      },
+      "expected": [
+        4,
+        5
+      ]
+    }
+  ],
+  "review_status": "draft",
+  "source": "original; drafted, needs owner review"
+}

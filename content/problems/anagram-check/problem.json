@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "id": "anagram-check",
+  "version": 1,
+  "title": "Anagram Check",
+  "topic": "frequency counting",
+  "topics": [
+    "strings",
+    "hashing",
+    "counting"
+  ],
+  "difficulty": "easy",
+  "language": "python",
+  "function": "is_anagram",
+  "signature": "def is_anagram(a: str, b: str) -> bool:",
+  "statement": "Given two strings, return true if one can be rearranged to form the other, using every character exactly as many times as it appears.",
+  "input": {
+    "a": "string of lowercase letters a to z, may be empty",
+    "b": "string of lowercase letters a to z, may be empty"
+  },
+  "output": "bool",
+  "constraints": [
+    "0 <= len(a), len(b) <= 5 * 10^4",
+    "only lowercase English letters"
+  ],
+  "assumptions": [
+    "characters are lowercase a to z",
+    "two empty strings are anagrams",
+    "comparison is case-sensitive by definition of the input"
+  ],
+  "starter_code": "def is_anagram(a: str, b: str) -> bool:\n    pass\n",
+  "learning_objectives": [
+    "recognise that equal character counts is the exact condition",
+    "choose between sorting and counting",
+    "use the length check as a fast exit"
+  ],
+  "approaches": [
+    {
+      "id": "sort",
+      "name": "Sort both strings",
+      "function": "is_anagram_sorted",
+      "idea": "anagrams have identical sorted forms",
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    {
+      "id": "count",
+      "name": "Count characters",
+      "function": "is_anagram",
+      "idea": "increment for one string, decrement for the other, all counts must end at zero",
+      "time": "O(n)",
+      "space": "O(1) for a fixed alphabet"
+    }
+  ],
+  "correctness": "Two strings are rearrangements of each other exactly when every character occurs the same number of times in both; the counter tracks the difference of those numbers.",
+  "edge_cases": [
+    "both empty",
+    "different lengths",
+    "same letters different counts",
+    "identical strings",
+    "single character"
+  ],
+  "common_mistakes": [
+    "checking only that the same set of letters appears",
+    "forgetting the length check and then reading past one string"
+  ],
+  "communication_mistakes": [
+    "saying 'use a hash map' without saying what is counted",
+    "calling the counter constant space without naming the fixed alphabet"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-anagram-check-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate proposes sorting",
+      "text": "Sorting works. What exactly makes two strings anagrams, and can you check that more directly?",
+      "expected": [
+        "equal counts of every character",
+        "counting avoids the sort"
+      ],
+      "alternatives": [
+        "sorting is fine when simplicity matters more than speed"
+      ],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Sorting works. What exactly makes two strings anagrams, and can you check that more directly?"
+    },
+    {
+      "id": "fu-anagram-check-2",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate claims constant space",
+      "text": "You said the counter uses constant space. What assumption makes that true?",
+      "expected": [
+        "the alphabet is fixed at twenty-six letters",
+        "for general Unicode it grows with distinct characters"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "You said the counter uses constant space. What assumption makes that true?"
+    },
+    {
+      "id": "fu-anagram-check-3",
+      "stage": "assumption",
+      "difficulty": "core",
+      "trigger": "candidate starts coding",
+      "text": "What should happen when the two strings have different lengths?",
+      "expected": [
+        "return false immediately",
+        "counts cannot match"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "What should happen when the two strings have different lengths?"
+    },
+    {
+      "id": "fu-anagram-check-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate tests one example",
+      "text": "Give me a pair of strings with the same letters that should still return false.",
+      "expected": [
+        "same set of letters but different counts",
+        "for example a a b versus a b b"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Give me a pair of strings with the same letters that should still return false."
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-anagram-check-1",
+      "level": 1,
+      "text": "Think about what stays the same when you rearrange letters."
+    },
+    {
+      "id": "hint-anagram-check-2",
+      "level": 2,
+      "text": "Could you track, for each letter, how many more times it appears in one string than in the other?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

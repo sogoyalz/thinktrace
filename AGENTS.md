@@ -1,0 +1,16 @@
+# Agent instructions
+
+Source of truth: `PROJECT_PLAN.md` (§15 holds the full rules) and `AUDIO_GENERATION_PLAN.md`.
+Progress: `docs/STATUS.md`.
+
+- Work one phase at a time. Write the phase plan in STATUS.md before coding. A phase is `done` only when its gate passes with real command output.
+- Never push, merge, deploy, publish, spend credits, or change billing without the owner's explicit approval.
+  Never run `tools.audio.generate --execute` unless the owner approved that exact cap in this session.
+- Never print, log or commit secrets. `ELEVENLABS_API_KEY` comes from the environment only.
+- Do not use ElevenLabs output to train or evaluate AI models.
+- Keep it local-first, typed and accessible, with no paid runtime dependency. Learner code never runs on the host.
+
+Checks (run all of them before reporting):
+
+    uv run ruff check tools tests && uv run mypy && uv run pytest
+    uv run python -m tools.audio.validate --scripts-only

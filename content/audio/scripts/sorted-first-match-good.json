@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "group_id": "sorted-first-match-good",
+  "title": "Sorted First Match: worked interview",
+  "priority": "P0",
+  "sequence": 30,
+  "category": "worked-interview",
+  "problem_id": "sorted-first-match",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "turns": [
+    {"id": "sfm-good-01", "speaker": "interviewer", "text": "You're given a list of integers sorted in ascending order, and a target. Return the index of the first position that holds the target, or -1 if it doesn't appear.", "spoken": "You're given a list of integers sorted in ascending order, and a target. Return the index of the first position that holds the target, or minus one if it doesn't appear.", "note": "Starter code"},
+    {"id": "sfm-good-02", "speaker": "candidate", "text": "Just to confirm: the list is sorted in non-decreasing order, so duplicates are allowed? And the list can be empty?", "note": "Clarification"},
+    {"id": "sfm-good-03", "speaker": "interviewer", "text": "Yes to both. Duplicates can appear, and an empty list should return -1.", "spoken": "Yes to both. Duplicates can appear, and an empty list should return minus one.", "note": "Contract"},
+    {"id": "sfm-good-04", "speaker": "candidate", "text": "The simplest approach is a left-to-right scan that returns the first matching index. That's linear time and constant space, and it's correct even with duplicates.", "note": "Linear-scan baseline"},
+    {"id": "sfm-good-05", "speaker": "candidate", "text": "Since the list is sorted, binary search can do better. But a plain binary search stops at any match, and with duplicates that might not be the first one. So I'll search for the lower bound: the first position whose value is at least the target.", "note": "Lower-bound idea"},
+    {"id": "sfm-good-06", "speaker": "interviewer", "text": "How will you define your search range?", "note": "Probe"},
+    {"id": "sfm-good-07", "speaker": "candidate", "text": "I'll use a half-open range: low is inclusive, high is exclusive, starting at zero and the length of the list. The invariant is that everything before low is less than the target, and everything from high onward is at least the target.", "note": "Invariant [lo, hi)"},
+    {"id": "sfm-good-08", "speaker": "candidate", "text": "At each step I look at the middle. If the middle value is less than the target, the answer must be to its right, so low becomes middle plus one. Otherwise the middle could be the answer, so high becomes middle.", "note": "Update rule"},
+    {"id": "sfm-good-09", "speaker": "interviewer", "text": "How do you know the loop terminates?", "note": "Termination probe"},
+    {"id": "sfm-good-10", "speaker": "candidate", "text": "The middle is always at least low and strictly less than high, so each step either raises low or lowers high. The range shrinks every iteration, and the loop stops when low equals high.", "note": "Termination"},
+    {"id": "sfm-good-11", "speaker": "candidate", "text": "When it stops, low is the lower bound. If low is inside the list and the value there equals the target, I return low. Otherwise the target is absent, and I return -1.", "spoken": "When it stops, low is the lower bound. If low is inside the list and the value there equals the target, I return low. Otherwise the target is absent, and I return minus one.", "note": "Final implementation"},
+    {"id": "sfm-good-12", "speaker": "candidate", "text": "I'd test an empty list, a single element that matches and one that doesn't, a run of duplicates like two, two, two, a target smaller than everything, and a target larger than everything.", "note": "Test cases"},
+    {"id": "sfm-good-13", "speaker": "candidate", "text": "Time is O(log n) because the range halves each step, and extra space is constant. That relies on the list being sorted. On an unsorted list, binary search gives no guarantee.", "spoken": "Time is order log n, because the range halves each step, and extra space is constant. That relies on the list being sorted. On an unsorted list, binary search gives no guarantee.", "note": "Complexity"}
+  ]
+}

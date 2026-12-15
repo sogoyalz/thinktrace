@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "group_id": "shortest-grid-route-recover",
+  "title": "Shortest Grid Route: flawed start and recovery",
+  "priority": "P0",
+  "sequence": 51,
+  "category": "contrast-interview",
+  "problem_id": "shortest-grid-route",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "turns": [
+    {"id": "sgr-recover-01", "speaker": "interviewer", "text": "Find the fewest steps between two cells in this grid, or -1 if there's no route.", "spoken": "Find the fewest steps between two cells in this grid, or minus one if there's no route.", "note": "Introduction"},
+    {"id": "sgr-recover-02", "speaker": "candidate", "text": "I'll use breadth-first search. I'll take a cell off the queue, mark it visited, and add all of its open, unvisited neighbors.", "note": "Flawed: visited on dequeue (intentional)"},
+    {"id": "sgr-recover-03", "speaker": "interviewer", "text": "In a large open grid, how many times could one cell end up in the queue?", "note": "Probe"},
+    {"id": "sgr-recover-04", "speaker": "candidate", "text": "Several times. A cell can be added once by each of its neighbors before it's taken out and marked. The distances still come out right, but the queue holds duplicate copies of the same cell, and I do repeated work.", "note": "Identify failure (inefficiency, not wrong answer)"},
+    {"id": "sgr-recover-05", "speaker": "candidate", "text": "I'll mark a cell visited at the moment I add it to the queue. Then each cell is added at most once.", "note": "Correction"},
+    {"id": "sgr-recover-06", "speaker": "interviewer", "text": "With that change, is the first time you reach the end still the shortest route?", "note": "Probe"},
+    {"id": "sgr-recover-07", "speaker": "candidate", "text": "Yes. The queue still processes cells in order of distance, so a cell's first discovery is at its shortest distance. Marking earlier only skips duplicates that could never be shorter.", "note": "Reasoning"},
+    {"id": "sgr-recover-08", "speaker": "candidate", "text": "I'll test an open three by three grid and check that no cell is queued twice, plus a case where the end is unreachable.", "note": "Recovery behavior"}
+  ]
+}

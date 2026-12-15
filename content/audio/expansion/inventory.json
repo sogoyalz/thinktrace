@@ -1,0 +1,2817 @@
+{
+ "schema_version": 1,
+ "verified": {
+  "date": "2026-12-14",
+  "balance_credits": 110469,
+  "credits_reset_utc": "2026-12-20T05:24:17Z",
+  "rate_per_char_per_take": 0.5,
+  "model_id": "eleven_v4",
+  "source": "account_get_usage; creative_generate_speech estimate_only: 0.495 credits/char/take for eleven_v4, flash_v2_5, turbo_v2_5 and multilingual_v2 (MCP 50% discount)"
+ },
+ "takes_per_clip": 1,
+ "approval": {
+  "approved": false,
+  "max_credits": null,
+  "approved_by": null,
+  "date": null
+ },
+ "ceilings": {
+  "full-interview": 22100,
+  "weak-variant": 16700,
+  "recovery-interview": 7200,
+  "comparison": 4800,
+  "interviewer-bank": 14100,
+  "course": 11600,
+  "algohear": 9750,
+  "exercise": 6600,
+  "debugging": 6200,
+  "coaching": 2500
+ },
+ "reserve_credits": 8700,
+ "existing_problems": [
+  "pair-sum",
+  "sorted-first-match",
+  "balanced-delimiters",
+  "tree-inorder",
+  "shortest-grid-route"
+ ],
+ "new_problems": [
+  {
+   "id": "duplicate-check",
+   "title": "Duplicate Check",
+   "concept": "sets",
+   "anchor_interview": true,
+   "curriculum_slot": 2
+  },
+  {
+   "id": "anagram-check",
+   "title": "Anagram Check",
+   "concept": "frequency counting",
+   "anchor_interview": true,
+   "curriculum_slot": 3
+  },
+  {
+   "id": "anagram-groups",
+   "title": "Anagram Groups",
+   "concept": "hashing by signature",
+   "anchor_interview": false,
+   "curriculum_slot": 4
+  },
+  {
+   "id": "product-of-others",
+   "title": "Product of Others",
+   "concept": "prefix and suffix products",
+   "anchor_interview": true,
+   "curriculum_slot": 5
+  },
+  {
+   "id": "sorted-search",
+   "title": "Sorted Search",
+   "concept": "binary search",
+   "anchor_interview": false,
+   "curriculum_slot": 6
+  },
+  {
+   "id": "rotated-search",
+   "title": "Rotated Search",
+   "concept": "modified binary search",
+   "anchor_interview": true,
+   "curriculum_slot": 8
+  },
+  {
+   "id": "sorted-pair-sum",
+   "title": "Sorted Pair Sum",
+   "concept": "two pointers",
+   "anchor_interview": false,
+   "curriculum_slot": 9
+  },
+  {
+   "id": "longest-unique-window",
+   "title": "Longest Unique Window",
+   "concept": "sliding window",
+   "anchor_interview": true,
+   "curriculum_slot": 10
+  },
+  {
+   "id": "min-stack",
+   "title": "Min-Tracking Stack",
+   "concept": "stack design",
+   "anchor_interview": true,
+   "curriculum_slot": 12
+  },
+  {
+   "id": "recent-requests",
+   "title": "Recent Requests",
+   "concept": "queue-based processing",
+   "anchor_interview": false,
+   "curriculum_slot": 13
+  },
+  {
+   "id": "reverse-list",
+   "title": "Reverse a Linked List",
+   "concept": "pointer updates",
+   "anchor_interview": true,
+   "curriculum_slot": 14
+  },
+  {
+   "id": "cycle-check",
+   "title": "Cycle Check",
+   "concept": "fast and slow pointers",
+   "anchor_interview": true,
+   "curriculum_slot": 15
+  },
+  {
+   "id": "merge-sorted-lists",
+   "title": "Merge Sorted Lists",
+   "concept": "linked list merging",
+   "anchor_interview": true,
+   "curriculum_slot": 16
+  },
+  {
+   "id": "tree-depth",
+   "title": "Tree Depth",
+   "concept": "tree recursion",
+   "anchor_interview": true,
+   "curriculum_slot": 17
+  },
+  {
+   "id": "valid-search-tree",
+   "title": "Valid Search Tree",
+   "concept": "tree invariants",
+   "anchor_interview": true,
+   "curriculum_slot": 18
+  },
+  {
+   "id": "level-order",
+   "title": "Level Order",
+   "concept": "breadth-first search",
+   "anchor_interview": true,
+   "curriculum_slot": 20
+  },
+  {
+   "id": "island-count",
+   "title": "Island Count",
+   "concept": "graph traversal",
+   "anchor_interview": true,
+   "curriculum_slot": 22
+  },
+  {
+   "id": "course-order",
+   "title": "Course Order",
+   "concept": "topological sort",
+   "anchor_interview": true,
+   "curriculum_slot": 23
+  },
+  {
+   "id": "stair-ways",
+   "title": "Stair Ways",
+   "concept": "dynamic programming",
+   "anchor_interview": true,
+   "curriculum_slot": 24
+  },
+  {
+   "id": "non-adjacent-sum",
+   "title": "Non-adjacent Sum",
+   "concept": "dynamic programming",
+   "anchor_interview": false,
+   "curriculum_slot": 25
+  },
+  {
+   "id": "fewest-coins",
+   "title": "Fewest Coins",
+   "concept": "unbounded knapsack DP",
+   "anchor_interview": true,
+   "curriculum_slot": 26
+  },
+  {
+   "id": "merge-intervals",
+   "title": "Merge Intervals",
+   "concept": "sorting",
+   "anchor_interview": true,
+   "curriculum_slot": 27
+  },
+  {
+   "id": "top-k-frequent",
+   "title": "Top K Frequent",
+   "concept": "heaps",
+   "anchor_interview": true,
+   "curriculum_slot": 28
+  },
+  {
+   "id": "all-subsets",
+   "title": "All Subsets",
+   "concept": "backtracking",
+   "anchor_interview": true,
+   "curriculum_slot": 29
+  },
+  {
+   "id": "lru-cache",
+   "title": "LRU Cache",
+   "concept": "data structure design",
+   "anchor_interview": true,
+   "curriculum_slot": 30
+  }
+ ],
+ "groups": [
+  {
+   "group_id": "ivb-opening",
+   "title": "Interviewer bank: opening",
+   "category": "interviewer-bank",
+   "priority": "P0",
+   "problem_id": null,
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 14,
+   "target_chars": 1190,
+   "purpose": "greetings, problem presentation, how to think aloud, time expectations",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "ivb-understanding",
+   "title": "Interviewer bank: understanding",
+   "category": "interviewer-bank",
+   "priority": "P0",
+   "problem_id": null,
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 14,
+   "target_chars": 1190,
+   "purpose": "restatement, constraints, assumptions, input and output types, ambiguity",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "ivb-reasoning",
+   "title": "Interviewer bank: reasoning",
+   "category": "interviewer-bank",
+   "priority": "P0",
+   "problem_id": null,
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 14,
+   "target_chars": 1190,
+   "purpose": "simple solution first, why this algorithm, alternatives, justification",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "ivb-optimization",
+   "title": "Interviewer bank: optimization",
+   "category": "interviewer-bank",
+   "priority": "P0",
+   "problem_id": null,
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 14,
+   "target_chars": 1190,
+   "purpose": "can it be faster, wasted work, structure alternatives, memory trade-offs, worst case",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "ivb-implementation",
+   "title": "Interviewer bank: implementation",
+   "category": "interviewer-bank",
+   "priority": "P0",
+   "problem_id": null,
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 14,
+   "target_chars": 1190,
+   "purpose": "decisions, state, loop conditions, recursion, updates",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "ivb-testing",
+   "title": "Interviewer bank: testing",
+   "category": "interviewer-bank",
+   "priority": "P0",
+   "problem_id": null,
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 14,
+   "target_chars": 1190,
+   "purpose": "ordinary cases, empty input, duplicates, boundaries, verifying correctness",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "ivb-support",
+   "title": "Interviewer bank: support",
+   "category": "interviewer-bank",
+   "priority": "P0",
+   "problem_id": null,
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 14,
+   "target_chars": 1190,
+   "purpose": "reconsider, graded generic hints, thinking time, acknowledging a correction",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "ivb-conclusion",
+   "title": "Interviewer bank: conclusion",
+   "category": "interviewer-bank",
+   "priority": "P0",
+   "problem_id": null,
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 14,
+   "target_chars": 1190,
+   "purpose": "final complexity, summary, improvements, trade-offs, closing",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-pair-sum",
+   "title": "Pair Sum: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P0",
+   "problem_id": "pair-sum",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "pair-sum-weak",
+   "title": "Pair Sum: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P0",
+   "problem_id": "pair-sum",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1098,
+   "purpose": "variant B; strong side reuses the P0 good interview; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "fu-sorted-first-match",
+   "title": "Sorted First Match: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P0",
+   "problem_id": "sorted-first-match",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "sorted-first-match-weak",
+   "title": "Sorted First Match: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P0",
+   "problem_id": "sorted-first-match",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1098,
+   "purpose": "variant B; strong side reuses the P0 good interview; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "fu-balanced-delimiters",
+   "title": "Balanced Delimiters: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P0",
+   "problem_id": "balanced-delimiters",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "balanced-delimiters-weak",
+   "title": "Balanced Delimiters: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P0",
+   "problem_id": "balanced-delimiters",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1098,
+   "purpose": "variant B; strong side reuses the P0 good interview; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "fu-tree-inorder",
+   "title": "Tree Inorder: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P0",
+   "problem_id": "tree-inorder",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "tree-inorder-weak",
+   "title": "Tree Inorder: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P0",
+   "problem_id": "tree-inorder",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1098,
+   "purpose": "variant B; strong side reuses the P0 good interview; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "fu-shortest-grid-route",
+   "title": "Shortest Grid Route: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P0",
+   "problem_id": "shortest-grid-route",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "shortest-grid-route-weak",
+   "title": "Shortest Grid Route: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P0",
+   "problem_id": "shortest-grid-route",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1098,
+   "purpose": "variant B; strong side reuses the P0 good interview; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "duplicate-check-strong",
+   "title": "Duplicate Check: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "duplicate-check",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (sets), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "anagram-check-strong",
+   "title": "Anagram Check: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "anagram-check",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (frequency counting), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "product-of-others-strong",
+   "title": "Product of Others: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "product-of-others",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (prefix and suffix products), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "rotated-search-strong",
+   "title": "Rotated Search: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "rotated-search",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (modified binary search), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "longest-unique-window-strong",
+   "title": "Longest Unique Window: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "longest-unique-window",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (sliding window), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "min-stack-strong",
+   "title": "Min-Tracking Stack: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "min-stack",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (stack design), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "reverse-list-strong",
+   "title": "Reverse a Linked List: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "reverse-list",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (pointer updates), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "cycle-check-strong",
+   "title": "Cycle Check: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "cycle-check",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (fast and slow pointers), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "merge-sorted-lists-strong",
+   "title": "Merge Sorted Lists: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "merge-sorted-lists",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (linked list merging), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "tree-depth-strong",
+   "title": "Tree Depth: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "tree-depth",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (tree recursion), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "valid-search-tree-strong",
+   "title": "Valid Search Tree: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "valid-search-tree",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (tree invariants), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "level-order-strong",
+   "title": "Level Order: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "level-order",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (breadth-first search), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "island-count-strong",
+   "title": "Island Count: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "island-count",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (graph traversal), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "course-order-strong",
+   "title": "Course Order: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "course-order",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (topological sort), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "stair-ways-strong",
+   "title": "Stair Ways: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "stair-ways",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (dynamic programming), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "fewest-coins-strong",
+   "title": "Fewest Coins: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "fewest-coins",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (unbounded knapsack DP), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "merge-intervals-strong",
+   "title": "Merge Intervals: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "merge-intervals",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (sorting), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "top-k-frequent-strong",
+   "title": "Top K Frequent: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "top-k-frequent",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (heaps), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "all-subsets-strong",
+   "title": "All Subsets: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "all-subsets",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (backtracking), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "lru-cache-strong",
+   "title": "LRU Cache: complete interview",
+   "category": "full-interview",
+   "priority": "P1",
+   "problem_id": "lru-cache",
+   "roles": [
+    "interviewer",
+    "candidate"
+   ],
+   "target_clips": 16,
+   "target_chars": 2208,
+   "purpose": "variant A anchor: clarify, brute force, optimize (data structure design), implement, test, complexity, summary",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "fu-duplicate-check",
+   "title": "Duplicate Check: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "duplicate-check",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-anagram-check",
+   "title": "Anagram Check: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "anagram-check",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-anagram-groups",
+   "title": "Anagram Groups: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "anagram-groups",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-product-of-others",
+   "title": "Product of Others: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "product-of-others",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-sorted-search",
+   "title": "Sorted Search: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "sorted-search",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-rotated-search",
+   "title": "Rotated Search: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "rotated-search",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-sorted-pair-sum",
+   "title": "Sorted Pair Sum: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "sorted-pair-sum",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-longest-unique-window",
+   "title": "Longest Unique Window: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "longest-unique-window",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-min-stack",
+   "title": "Min-Tracking Stack: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "min-stack",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-recent-requests",
+   "title": "Recent Requests: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "recent-requests",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-reverse-list",
+   "title": "Reverse a Linked List: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "reverse-list",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-cycle-check",
+   "title": "Cycle Check: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "cycle-check",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-merge-sorted-lists",
+   "title": "Merge Sorted Lists: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "merge-sorted-lists",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-tree-depth",
+   "title": "Tree Depth: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "tree-depth",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-valid-search-tree",
+   "title": "Valid Search Tree: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "valid-search-tree",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-level-order",
+   "title": "Level Order: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "level-order",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-island-count",
+   "title": "Island Count: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "island-count",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-course-order",
+   "title": "Course Order: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "course-order",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-stair-ways",
+   "title": "Stair Ways: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "stair-ways",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-non-adjacent-sum",
+   "title": "Non-adjacent Sum: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "non-adjacent-sum",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-fewest-coins",
+   "title": "Fewest Coins: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "fewest-coins",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-merge-intervals",
+   "title": "Merge Intervals: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "merge-intervals",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-top-k-frequent",
+   "title": "Top K Frequent: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "top-k-frequent",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-all-subsets",
+   "title": "All Subsets: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "all-subsets",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "fu-lru-cache",
+   "title": "LRU Cache: follow-ups and hints",
+   "category": "interviewer-bank",
+   "priority": "P1",
+   "problem_id": "lru-cache",
+   "roles": [
+    "interviewer"
+   ],
+   "target_clips": 6,
+   "target_chars": 618,
+   "purpose": "4 problem-specific follow-ups + 2 graded hints",
+   "module": "offline adaptive interviewer"
+  },
+  {
+   "group_id": "duplicate-check-weak",
+   "title": "Duplicate Check: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "duplicate-check",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "anagram-check-weak",
+   "title": "Anagram Check: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "anagram-check",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "anagram-groups-weak",
+   "title": "Anagram Groups: weak vs strong explanation",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "anagram-groups",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 8,
+   "target_chars": 1560,
+   "purpose": "variant B with its own short strong excerpt (no anchor interview)",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "product-of-others-weak",
+   "title": "Product of Others: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "product-of-others",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "sorted-search-weak",
+   "title": "Sorted Search: weak vs strong explanation",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "sorted-search",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 8,
+   "target_chars": 1560,
+   "purpose": "variant B with its own short strong excerpt (no anchor interview)",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "rotated-search-weak",
+   "title": "Rotated Search: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "rotated-search",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "sorted-pair-sum-weak",
+   "title": "Sorted Pair Sum: weak vs strong explanation",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "sorted-pair-sum",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 8,
+   "target_chars": 1560,
+   "purpose": "variant B with its own short strong excerpt (no anchor interview)",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "longest-unique-window-weak",
+   "title": "Longest Unique Window: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "longest-unique-window",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "min-stack-weak",
+   "title": "Min-Tracking Stack: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "min-stack",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "recent-requests-weak",
+   "title": "Recent Requests: weak vs strong explanation",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "recent-requests",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 8,
+   "target_chars": 1560,
+   "purpose": "variant B with its own short strong excerpt (no anchor interview)",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "reverse-list-weak",
+   "title": "Reverse a Linked List: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "reverse-list",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "cycle-check-weak",
+   "title": "Cycle Check: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "cycle-check",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "merge-sorted-lists-weak",
+   "title": "Merge Sorted Lists: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "merge-sorted-lists",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "tree-depth-weak",
+   "title": "Tree Depth: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "tree-depth",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "valid-search-tree-weak",
+   "title": "Valid Search Tree: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "valid-search-tree",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "level-order-weak",
+   "title": "Level Order: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "level-order",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "island-count-weak",
+   "title": "Island Count: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "island-count",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "course-order-weak",
+   "title": "Course Order: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "course-order",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "stair-ways-weak",
+   "title": "Stair Ways: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "stair-ways",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "non-adjacent-sum-weak",
+   "title": "Non-adjacent Sum: weak vs strong explanation",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "non-adjacent-sum",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 8,
+   "target_chars": 1560,
+   "purpose": "variant B with its own short strong excerpt (no anchor interview)",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "fewest-coins-weak",
+   "title": "Fewest Coins: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "fewest-coins",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "merge-intervals-weak",
+   "title": "Merge Intervals: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "merge-intervals",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "top-k-frequent-weak",
+   "title": "Top K Frequent: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "top-k-frequent",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "all-subsets-weak",
+   "title": "All Subsets: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "all-subsets",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "lru-cache-weak",
+   "title": "LRU Cache: correct code, weak communication",
+   "category": "weak-variant",
+   "priority": "P1",
+   "problem_id": "lru-cache",
+   "roles": [
+    "candidate",
+    "interviewer",
+    "instructor"
+   ],
+   "target_clips": 6,
+   "target_chars": 1002,
+   "purpose": "variant B; strong side reuses the anchor clips; instructor commentary",
+   "module": "interview library / compare"
+  },
+  {
+   "group_id": "cmp-clarification",
+   "title": "Compare: clarification",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-algorithm-selection",
+   "title": "Compare: algorithm selection",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-structure-justification",
+   "title": "Compare: structure justification",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-brute-force",
+   "title": "Compare: brute force",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-optimization",
+   "title": "Compare: optimization",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-complexity",
+   "title": "Compare: complexity",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-correctness",
+   "title": "Compare: correctness",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-loop-invariants",
+   "title": "Compare: loop invariants",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-recursion",
+   "title": "Compare: recursion",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-dynamic-programming",
+   "title": "Compare: dynamic programming",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-testing",
+   "title": "Compare: testing",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-edge-cases",
+   "title": "Compare: edge cases",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-debugging",
+   "title": "Compare: debugging",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-trade-offs",
+   "title": "Compare: trade offs",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-uncertainty",
+   "title": "Compare: uncertainty",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "cmp-recovery",
+   "title": "Compare: recovery",
+   "category": "comparison",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "candidate",
+    "instructor"
+   ],
+   "target_clips": 3,
+   "target_chars": 600,
+   "purpose": "weak line, strong line (same voice), instructor commentary",
+   "module": "compare"
+  },
+  {
+   "group_id": "course-01-technical-interviews",
+   "title": "Course 1: technical interviews",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-02-understanding-the-problem",
+   "title": "Course 2: understanding the problem",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-03-initial-approach",
+   "title": "Course 3: initial approach",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-04-thinking-aloud",
+   "title": "Course 4: thinking aloud",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-05-brute-force",
+   "title": "Course 5: brute force",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-06-optimization",
+   "title": "Course 6: optimization",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-07-data-structures",
+   "title": "Course 7: data structures",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-08-recursion",
+   "title": "Course 8: recursion",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-09-dynamic-programming",
+   "title": "Course 9: dynamic programming",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-10-correctness",
+   "title": "Course 10: correctness",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-11-complexity",
+   "title": "Course 11: complexity",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-12-testing",
+   "title": "Course 12: testing",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-13-recovering",
+   "title": "Course 13: recovering",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-14-uncertainty",
+   "title": "Course 14: uncertainty",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-15-defending",
+   "title": "Course 15: defending",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "course-16-completing",
+   "title": "Course 16: completing",
+   "category": "course",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor",
+    "candidate",
+    "candidate-b"
+   ],
+   "target_clips": 5,
+   "target_chars": 1450,
+   "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
+   "module": "course"
+  },
+  {
+   "group_id": "ah-hash-maps",
+   "title": "AlgoHear: hash maps",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-binary-search",
+   "title": "AlgoHear: binary search",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-recursion",
+   "title": "AlgoHear: recursion",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-tree-traversal",
+   "title": "AlgoHear: tree traversal",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-bfs",
+   "title": "AlgoHear: bfs",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-dfs",
+   "title": "AlgoHear: dfs",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-dynamic-programming",
+   "title": "AlgoHear: dynamic programming",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-heaps",
+   "title": "AlgoHear: heaps",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-stacks",
+   "title": "AlgoHear: stacks",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-queues",
+   "title": "AlgoHear: queues",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-linked-lists",
+   "title": "AlgoHear: linked lists",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-two-pointers",
+   "title": "AlgoHear: two pointers",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-sliding-window",
+   "title": "AlgoHear: sliding window",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-complexity",
+   "title": "AlgoHear: complexity",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-loop-invariants",
+   "title": "AlgoHear: loop invariants",
+   "category": "algohear",
+   "priority": "P1",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "rotated-search-recover",
+   "title": "Rotated Search: mistake and recovery",
+   "category": "recovery-interview",
+   "priority": "P2",
+   "problem_id": "rotated-search",
+   "roles": [
+    "interviewer-b",
+    "candidate-b"
+   ],
+   "target_clips": 10,
+   "target_chars": 1800,
+   "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "island-count-recover",
+   "title": "Island Count: mistake and recovery",
+   "category": "recovery-interview",
+   "priority": "P2",
+   "problem_id": "island-count",
+   "roles": [
+    "interviewer-b",
+    "candidate-b"
+   ],
+   "target_clips": 10,
+   "target_chars": 1800,
+   "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "fewest-coins-recover",
+   "title": "Fewest Coins: mistake and recovery",
+   "category": "recovery-interview",
+   "priority": "P2",
+   "problem_id": "fewest-coins",
+   "roles": [
+    "interviewer-b",
+    "candidate-b"
+   ],
+   "target_clips": 10,
+   "target_chars": 1800,
+   "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "lru-cache-recover",
+   "title": "LRU Cache: mistake and recovery",
+   "category": "recovery-interview",
+   "priority": "P2",
+   "problem_id": "lru-cache",
+   "roles": [
+    "interviewer-b",
+    "candidate-b"
+   ],
+   "target_clips": 10,
+   "target_chars": 1800,
+   "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "valid-search-tree-recover",
+   "title": "Valid Search Tree: mistake and recovery",
+   "category": "recovery-interview",
+   "priority": "P2",
+   "problem_id": "valid-search-tree",
+   "roles": [
+    "interviewer-b",
+    "candidate-b"
+   ],
+   "target_clips": 10,
+   "target_chars": 1800,
+   "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "course-order-recover",
+   "title": "Course Order: mistake and recovery",
+   "category": "recovery-interview",
+   "priority": "P2",
+   "problem_id": "course-order",
+   "roles": [
+    "interviewer-b",
+    "candidate-b"
+   ],
+   "target_clips": 10,
+   "target_chars": 1800,
+   "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "longest-unique-window-recover",
+   "title": "Longest Unique Window: mistake and recovery",
+   "category": "recovery-interview",
+   "priority": "P2",
+   "problem_id": "longest-unique-window",
+   "roles": [
+    "interviewer-b",
+    "candidate-b"
+   ],
+   "target_clips": 10,
+   "target_chars": 1800,
+   "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "reverse-list-recover",
+   "title": "Reverse a Linked List: mistake and recovery",
+   "category": "recovery-interview",
+   "priority": "P2",
+   "problem_id": "reverse-list",
+   "roles": [
+    "interviewer-b",
+    "candidate-b"
+   ],
+   "target_clips": 10,
+   "target_chars": 1800,
+   "purpose": "variant C: wrong start, a test or question exposes it, candidate explains and fixes",
+   "module": "interview library / replay"
+  },
+  {
+   "group_id": "ah-arrays",
+   "title": "AlgoHear: arrays",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-sets",
+   "title": "AlgoHear: sets",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-deques",
+   "title": "AlgoHear: deques",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-prefix-sums",
+   "title": "AlgoHear: prefix sums",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-sorting",
+   "title": "AlgoHear: sorting",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-backtracking",
+   "title": "AlgoHear: backtracking",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-binary-search-trees",
+   "title": "AlgoHear: binary search trees",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-balanced-trees",
+   "title": "AlgoHear: balanced trees",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-graph-representation",
+   "title": "AlgoHear: graph representation",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-topological-sort",
+   "title": "AlgoHear: topological sort",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-shortest-paths",
+   "title": "AlgoHear: shortest paths",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-greedy",
+   "title": "AlgoHear: greedy",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-memoization",
+   "title": "AlgoHear: memoization",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-priority-queues",
+   "title": "AlgoHear: priority queues",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "ah-tries",
+   "title": "AlgoHear: tries",
+   "category": "algohear",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 2,
+   "target_chars": 650,
+   "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
+   "module": "algohear"
+  },
+  {
+   "group_id": "dbg-1",
+   "title": "Debugging challenges set 1",
+   "category": "debugging",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 30,
+   "target_chars": 4110,
+   "purpose": "10 challenges x (question, hint, explanation); buggy and fixed code are executed in tests",
+   "module": "exercises"
+  },
+  {
+   "group_id": "dbg-2",
+   "title": "Debugging challenges set 2",
+   "category": "debugging",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 30,
+   "target_chars": 4110,
+   "purpose": "10 challenges x (question, hint, explanation); buggy and fixed code are executed in tests",
+   "module": "exercises"
+  },
+  {
+   "group_id": "dbg-3",
+   "title": "Debugging challenges set 3",
+   "category": "debugging",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 30,
+   "target_chars": 4110,
+   "purpose": "10 challenges x (question, hint, explanation); buggy and fixed code are executed in tests",
+   "module": "exercises"
+  },
+  {
+   "group_id": "ex-verbal-1",
+   "title": "Verbal exercises set 1",
+   "category": "exercise",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 10,
+   "target_chars": 1100,
+   "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
+   "module": "exercises"
+  },
+  {
+   "group_id": "ex-verbal-2",
+   "title": "Verbal exercises set 2",
+   "category": "exercise",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 10,
+   "target_chars": 1100,
+   "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
+   "module": "exercises"
+  },
+  {
+   "group_id": "ex-verbal-3",
+   "title": "Verbal exercises set 3",
+   "category": "exercise",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 10,
+   "target_chars": 1100,
+   "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
+   "module": "exercises"
+  },
+  {
+   "group_id": "ex-verbal-4",
+   "title": "Verbal exercises set 4",
+   "category": "exercise",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 10,
+   "target_chars": 1100,
+   "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
+   "module": "exercises"
+  },
+  {
+   "group_id": "ex-verbal-5",
+   "title": "Verbal exercises set 5",
+   "category": "exercise",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 10,
+   "target_chars": 1100,
+   "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
+   "module": "exercises"
+  },
+  {
+   "group_id": "ex-complexity-1",
+   "title": "Complexity exercises set 1",
+   "category": "exercise",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 10,
+   "target_chars": 1100,
+   "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
+   "module": "exercises"
+  },
+  {
+   "group_id": "ex-complexity-2",
+   "title": "Complexity exercises set 2",
+   "category": "exercise",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 10,
+   "target_chars": 1100,
+   "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
+   "module": "exercises"
+  },
+  {
+   "group_id": "ex-complexity-3",
+   "title": "Complexity exercises set 3",
+   "category": "exercise",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 10,
+   "target_chars": 1100,
+   "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
+   "module": "exercises"
+  },
+  {
+   "group_id": "ex-compare-1",
+   "title": "Compare exercises set 1",
+   "category": "exercise",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 10,
+   "target_chars": 1100,
+   "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
+   "module": "exercises"
+  },
+  {
+   "group_id": "ex-compare-2",
+   "title": "Compare exercises set 2",
+   "category": "exercise",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 10,
+   "target_chars": 1100,
+   "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
+   "module": "exercises"
+  },
+  {
+   "group_id": "ex-edge-1",
+   "title": "Edge exercises set 1",
+   "category": "exercise",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 10,
+   "target_chars": 1100,
+   "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
+   "module": "exercises"
+  },
+  {
+   "group_id": "ex-edge-2",
+   "title": "Edge exercises set 2",
+   "category": "exercise",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 10,
+   "target_chars": 1100,
+   "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
+   "module": "exercises"
+  },
+  {
+   "group_id": "coach-1",
+   "title": "Coaching feedback set 1",
+   "category": "coaching",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 8,
+   "target_chars": 1600,
+   "purpose": "evidence-linked feedback lines tied to fictional transcript segments",
+   "module": "review / feedback"
+  },
+  {
+   "group_id": "coach-2",
+   "title": "Coaching feedback set 2",
+   "category": "coaching",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 8,
+   "target_chars": 1600,
+   "purpose": "evidence-linked feedback lines tied to fictional transcript segments",
+   "module": "review / feedback"
+  },
+  {
+   "group_id": "coach-3",
+   "title": "Coaching feedback set 3",
+   "category": "coaching",
+   "priority": "P2",
+   "problem_id": null,
+   "roles": [
+    "instructor"
+   ],
+   "target_clips": 9,
+   "target_chars": 1800,
+   "purpose": "evidence-linked feedback lines tied to fictional transcript segments",
+   "module": "review / feedback"
+  }
+ ]
+}

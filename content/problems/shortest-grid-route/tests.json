@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "problem_id": "shortest-grid-route",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example-open",
+      "kind": "example",
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          2,
+          2
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "id": "example-wall",
+      "kind": "example",
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          0,
+          2
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "id": "same-cell",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            0
+          ]
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          0,
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "id": "blocked-start",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            1,
+            0
+          ]
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          0,
+          1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "id": "blocked-end",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            0,
+            1
+          ]
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          0,
+          1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "id": "walled-off",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          2,
+          2
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "id": "corridor",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          0,
+          4
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "id": "two-routes",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "start": [
+          1,
+          0
+        ],
+        "end": [
+          1,
+          3
+        ]
+      },
+      "expected": 5
+    }
+  ],
+  "review_status": "draft",
+  "source": "original; drafted, needs owner review"
+}

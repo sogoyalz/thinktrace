@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "id": "reverse-list",
+  "version": 1,
+  "title": "Reverse a Linked List",
+  "topic": "pointer updates",
+  "topics": [
+    "linked lists",
+    "pointers",
+    "recursion"
+  ],
+  "difficulty": "easy",
+  "language": "python",
+  "function": "reverse_list",
+  "signature": "def reverse_list(values: list[int]) -> list[int]:",
+  "statement": "A singly linked list is given by its values from head to tail. Reverse the list by changing the next pointers of its nodes, not by copying values, and return the values of the reversed list from its new head. The harness builds the nodes from the input list and reads the result back.",
+  "input": {
+    "values": "list of integers from head to tail, may be empty"
+  },
+  "output": "values from the new head to the new tail",
+  "constraints": [
+    "0 <= length <= 5000"
+  ],
+  "assumptions": [
+    "the list has no cycle",
+    "reversal must relink nodes, not create new ones"
+  ],
+  "starter_code": "def reverse_list(values: list[int]) -> list[int]:\n    pass\n",
+  "learning_objectives": [
+    "name the three pointers and what each means",
+    "explain why the next node must be saved before relinking",
+    "compare the iterative and recursive versions, including stack depth"
+  ],
+  "approaches": [
+    {
+      "id": "iterative",
+      "name": "Three pointers",
+      "function": "reverse_list",
+      "idea": "walk once, pointing each node back at its predecessor",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    {
+      "id": "recursive",
+      "name": "Reverse the rest, then attach",
+      "function": "reverse_list_recursive",
+      "idea": "recursively reverse the tail, then make the next node point back",
+      "time": "O(n)",
+      "space": "O(n) call stack"
+    }
+  ],
+  "correctness": "Invariant: prev is the head of the already reversed part and current is the head of the untouched part. Each step moves one node from the untouched part to the front of the reversed part, so at the end prev is the new head.",
+  "edge_cases": [
+    "empty list",
+    "single node",
+    "two nodes",
+    "long list for recursion depth"
+  ],
+  "common_mistakes": [
+    "losing the rest of the list by relinking before saving next",
+    "returning the old head",
+    "forgetting to clear the old head's next pointer in the recursive version"
+  ],
+  "communication_mistakes": [
+    "listing pointer moves without saying what prev and current mean"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-reverse-list-1",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate relinks a node",
+      "text": "Before you change a node's next pointer, what do you have to save, and why?",
+      "expected": [
+        "the next node",
+        "otherwise the rest of the list is unreachable"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "Before you change a node's next pointer, what do you have to save, and why?"
+    },
+    {
+      "id": "fu-reverse-list-2",
+      "stage": "correctness",
+      "difficulty": "core",
+      "trigger": "candidate writes the loop",
+      "text": "At the start of each iteration, what do your two main pointers represent?",
+      "expected": [
+        "prev is the head of the reversed part",
+        "current is the head of the unreversed part"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "At the start of each iteration, what do your two main pointers represent?"
+    },
+    {
+      "id": "fu-reverse-list-3",
+      "stage": "reasoning",
+      "difficulty": "stretch",
+      "trigger": "candidate finishes iteratively",
+      "text": "How would a recursive version work, and what does it cost in memory?",
+      "expected": [
+        "reverse the rest then point the next node back",
+        "linear call stack depth"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "How would a recursive version work, and what does it cost in memory?"
+    },
+    {
+      "id": "fu-reverse-list-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate tests",
+      "text": "What are the smallest lists you would test, and what should each return?",
+      "expected": [
+        "empty returns empty",
+        "one node returns itself",
+        "two nodes swap"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "What are the smallest lists you would test, and what should each return?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-reverse-list-1",
+      "level": 1,
+      "text": "Walk the list once. For each node, which node should it point to after reversal?"
+    },
+    {
+      "id": "hint-reverse-list-2",
+      "level": 2,
+      "text": "Keep track of the node you just processed, the current node, and the node after it."
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

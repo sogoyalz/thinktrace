@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "id": "valid-search-tree",
+  "version": 1,
+  "title": "Valid Search Tree",
+  "topic": "tree invariants",
+  "topics": [
+    "trees",
+    "binary search trees",
+    "recursion"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "is_search_tree",
+  "signature": "def is_search_tree(root: dict | None) -> bool:",
+  "statement": "Given a binary tree, return true if it is a valid binary search tree: every value in a node's left subtree is strictly smaller than the node's value, and every value in its right subtree is strictly larger.",
+  "input": {
+    "root": "A tree is None or {\"value\": int, \"left\": tree, \"right\": tree}, the same format as tree-inorder."
+  },
+  "output": "bool",
+  "constraints": [
+    "0 <= nodes <= 10^4"
+  ],
+  "assumptions": [
+    "duplicates make the tree invalid",
+    "an empty tree is valid"
+  ],
+  "starter_code": "def is_search_tree(root: dict | None) -> bool:\n    pass\n",
+  "learning_objectives": [
+    "explain why checking only parent and children is not enough",
+    "carry a valid range down the tree",
+    "connect the property to a strictly increasing inorder sequence"
+  ],
+  "approaches": [
+    {
+      "id": "inorder",
+      "name": "Inorder must strictly increase",
+      "function": "is_search_tree_inorder",
+      "idea": "collect inorder values and check order",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    {
+      "id": "bounds",
+      "name": "Pass down allowed ranges",
+      "function": "is_search_tree",
+      "idea": "each node must lie strictly inside bounds from its ancestors",
+      "time": "O(n)",
+      "space": "O(h)"
+    }
+  ],
+  "correctness": "Each node's value must exceed every ancestor it is in the right subtree of and be below every ancestor it is in the left subtree of; the bounds passed down are exactly the tightest of those constraints.",
+  "edge_cases": [
+    "empty tree",
+    "single node",
+    "violation deep in a subtree",
+    "duplicate values",
+    "skewed valid tree"
+  ],
+  "common_mistakes": [
+    "checking only immediate children",
+    "allowing equal values",
+    "using fixed numeric sentinels that collide with real values"
+  ],
+  "communication_mistakes": [
+    "saying 'left smaller, right bigger' without saying relative to which ancestors"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-valid-search-tree-1",
+      "stage": "correctness",
+      "difficulty": "core",
+      "trigger": "candidate checks children only",
+      "text": "Your check compares each node with its children. Can you build a tree that passes that check but is not a search tree?",
+      "expected": [
+        "a grandchild on the left that is larger than the root",
+        "the property involves all ancestors"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "Your check compares each node with its children. Can you build a tree that passes that check but is not a search tree?"
+    },
+    {
+      "id": "fu-valid-search-tree-2",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate passes bounds",
+      "text": "What range of values is allowed for a node, and where do those limits come from?",
+      "expected": [
+        "a lower and upper bound from ancestors",
+        "updated when going left or right"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What range of values is allowed for a node, and where do those limits come from?"
+    },
+    {
+      "id": "fu-valid-search-tree-3",
+      "stage": "reasoning",
+      "difficulty": "stretch",
+      "trigger": "candidate finishes",
+      "text": "How does an inorder traversal give another way to check this?",
+      "expected": [
+        "a search tree's inorder sequence is strictly increasing"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "How does an inorder traversal give another way to check this?"
+    },
+    {
+      "id": "fu-valid-search-tree-4",
+      "stage": "assumption",
+      "difficulty": "core",
+      "trigger": "candidate starts",
+      "text": "What should happen with duplicate values?",
+      "expected": [
+        "clarify",
+        "here duplicates are invalid because the order is strict"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "What should happen with duplicate values?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-valid-search-tree-1",
+      "level": 1,
+      "text": "A node deep in the left subtree of the root must still be smaller than the root."
+    },
+    {
+      "id": "hint-valid-search-tree-2",
+      "level": 2,
+      "text": "What if every recursive call knew the smallest and largest value it is allowed to hold?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

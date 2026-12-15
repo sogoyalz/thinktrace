@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "id": "min-stack",
+  "version": 1,
+  "title": "Min-Tracking Stack",
+  "topic": "stack design",
+  "topics": [
+    "stacks",
+    "design"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "min_stack",
+  "signature": "def min_stack(ops: list[list]) -> list:",
+  "statement": "Design a stack that supports push, pop, top and get_min, each in constant time. The function receives a list of operations such as ['push', 5], ['pop'], ['top'], ['get_min'] and returns one output per operation: None for push and pop, the value for top and get_min.",
+  "input": {
+    "ops": "list of operations; pop, top and get_min are only called on a non-empty stack"
+  },
+  "output": "list with one entry per operation",
+  "constraints": [
+    "1 <= len(ops) <= 3 * 10^4",
+    "values fit in a 32-bit integer"
+  ],
+  "assumptions": [
+    "pop, top and get_min are never called on an empty stack",
+    "values may repeat"
+  ],
+  "starter_code": "def min_stack(ops: list[list]) -> list:\n    pass\n",
+  "learning_objectives": [
+    "explain why a single variable cannot track the minimum after pops",
+    "store the minimum alongside each element",
+    "justify constant time for every operation"
+  ],
+  "approaches": [
+    {
+      "id": "scan",
+      "name": "Scan for the minimum",
+      "function": "min_stack_scan",
+      "idea": "get_min scans the whole stack",
+      "time": "O(n) for get_min",
+      "space": "O(n)"
+    },
+    {
+      "id": "pairs",
+      "name": "Store the running minimum with each element",
+      "function": "min_stack",
+      "idea": "each entry remembers the minimum at or below it",
+      "time": "O(1) per operation",
+      "space": "O(n)"
+    }
+  ],
+  "correctness": "Each entry stores the minimum of itself and every entry below it. Popping removes the top entry, and the new top already stores the minimum of what remains.",
+  "edge_cases": [
+    "repeated minimum values",
+    "pop the current minimum",
+    "descending pushes",
+    "single element"
+  ],
+  "common_mistakes": [
+    "one global minimum that is wrong after the minimum is popped",
+    "a secondary stack that drops duplicates of the minimum"
+  ],
+  "communication_mistakes": [
+    "claiming constant time without explaining what happens on pop"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-min-stack-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate keeps one min variable",
+      "text": "What happens to your minimum variable when the minimum element is popped?",
+      "expected": [
+        "it becomes stale",
+        "you would need the previous minimum",
+        "store minimums per level"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "What happens to your minimum variable when the minimum element is popped?"
+    },
+    {
+      "id": "fu-min-stack-2",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate stores pairs",
+      "text": "What exactly does each stored entry remember, and why is that enough after a pop?",
+      "expected": [
+        "the minimum of itself and everything below",
+        "the new top already knows the remaining minimum"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What exactly does each stored entry remember, and why is that enough after a pop?"
+    },
+    {
+      "id": "fu-min-stack-3",
+      "stage": "optimization",
+      "difficulty": "stretch",
+      "trigger": "candidate finishes",
+      "text": "Could you use less memory when most pushes are not new minimums?",
+      "expected": [
+        "a second stack that only grows on new minimums",
+        "it must keep equal values too"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "Could you use less memory when most pushes are not new minimums?"
+    },
+    {
+      "id": "fu-min-stack-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate tests",
+      "text": "Which sequence would catch a solution that mishandles repeated minimums?",
+      "expected": [
+        "push two, push two, pop, get min should still be two"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which sequence would catch a solution that mishandles repeated minimums?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-min-stack-1",
+      "level": 1,
+      "text": "After a pop, you need to know the minimum of what is left. Where could that information already be stored?"
+    },
+    {
+      "id": "hint-min-stack-2",
+      "level": 2,
+      "text": "What if every element carried the minimum of the stack at the moment it was pushed?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

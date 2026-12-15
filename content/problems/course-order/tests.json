@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "problem_id": "course-order",
+  "version": 1,
+  "check": "valid-topo",
+  "cases": [
+    {
+      "id": "example",
+      "kind": "example",
+      "input": {
+        "n": 4,
+        "prereqs": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "cycle",
+      "kind": "example",
+      "input": {
+        "n": 2,
+        "prereqs": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": []
+    },
+    {
+      "id": "no-prereqs",
+      "kind": "edge",
+      "input": {
+        "n": 3,
+        "prereqs": []
+      },
+      "expected": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "chain",
+      "kind": "edge",
+      "input": {
+        "n": 3,
+        "prereqs": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "duplicates",
+      "kind": "edge",
+      "input": {
+        "n": 2,
+        "prereqs": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "longer-cycle",
+      "kind": "edge",
+      "input": {
+        "n": 4,
+        "prereqs": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "expected": []
+    },
+    {
+      "id": "single",
+      "kind": "edge",
+      "input": {
+        "n": 1,
+        "prereqs": []
+      },
+      "expected": [
+        0
+      ]
+    }
+  ]
+}

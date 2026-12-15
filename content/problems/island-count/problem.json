@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "id": "island-count",
+  "version": 1,
+  "title": "Island Count",
+  "topic": "graph traversal",
+  "topics": [
+    "graphs",
+    "grids",
+    "DFS",
+    "BFS",
+    "union-find"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "island_count",
+  "signature": "def island_count(grid: list[list[int]]) -> int:",
+  "statement": "A grid holds 1 for land and 0 for water. Land cells connected up, down, left or right form one island. Return the number of islands. Do not modify the input grid.",
+  "input": {
+    "grid": "rectangular list of rows of 0 and 1, may have zero rows"
+  },
+  "output": "int",
+  "constraints": [
+    "0 <= rows, cols <= 300"
+  ],
+  "assumptions": [
+    "diagonal cells are not connected",
+    "the grid must not be modified"
+  ],
+  "starter_code": "def island_count(grid: list[list[int]]) -> int:\n    pass\n",
+  "learning_objectives": [
+    "model the grid as a graph of land cells",
+    "explain why each flood fill counts exactly one island",
+    "explain why visited tracking is required"
+  ],
+  "approaches": [
+    {
+      "id": "flood",
+      "name": "Flood fill with an explicit stack",
+      "function": "island_count",
+      "idea": "start a fill from each unvisited land cell and count the starts",
+      "time": "O(rows times cols)",
+      "space": "O(rows times cols)"
+    },
+    {
+      "id": "union-find",
+      "name": "Union-find over land cells",
+      "function": "island_count_union_find",
+      "idea": "union neighbouring land cells, count distinct roots",
+      "time": "O(rows times cols) amortized",
+      "space": "O(rows times cols)"
+    }
+  ],
+  "correctness": "Each fill visits exactly the land cells reachable from its start, which is one whole island; marking them visited guarantees no island is counted twice, and every land cell eventually starts or joins a fill.",
+  "edge_cases": [
+    "empty grid",
+    "all water",
+    "all land",
+    "diagonal neighbours only",
+    "single row or column"
+  ],
+  "common_mistakes": [
+    "forgetting to mark cells visited, causing infinite loops",
+    "marking visited when popping instead of pushing, adding cells many times",
+    "counting diagonal neighbours"
+  ],
+  "communication_mistakes": [
+    "saying 'run DFS' without explaining what one traversal corresponds to"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-island-count-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate proposes DFS",
+      "text": "What does one complete traversal from a land cell correspond to, and why does that give the count?",
+      "expected": [
+        "one island",
+        "count how many traversals start"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What does one complete traversal from a land cell correspond to, and why does that give the count?"
+    },
+    {
+      "id": "fu-island-count-2",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate writes the fill",
+      "text": "What stops your traversal from visiting the same cell again and again?",
+      "expected": [
+        "a visited set or marking",
+        "mark when the cell is first added"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What stops your traversal from visiting the same cell again and again?"
+    },
+    {
+      "id": "fu-island-count-3",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate uses recursion",
+      "text": "What could go wrong with recursion on a large all-land grid, and how would you avoid it?",
+      "expected": [
+        "recursion depth can reach the number of cells",
+        "use an explicit stack or a queue"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "What could go wrong with recursion on a large all-land grid, and how would you avoid it?"
+    },
+    {
+      "id": "fu-island-count-4",
+      "stage": "assumption",
+      "difficulty": "core",
+      "trigger": "candidate starts",
+      "text": "Are diagonal cells part of the same island?",
+      "expected": [
+        "no, only up, down, left and right"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "Are diagonal cells part of the same island?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-island-count-1",
+      "level": 1,
+      "text": "Think of each land cell as a node connected to its land neighbours. What is an island in that graph?"
+    },
+    {
+      "id": "hint-island-count-2",
+      "level": 2,
+      "text": "Each time you find land you have not visited yet, how could you mark its whole island at once?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

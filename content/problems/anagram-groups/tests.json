@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "problem_id": "anagram-groups",
+  "version": 1,
+  "check": "sorted-groups",
+  "cases": [
+    {
+      "id": "example",
+      "kind": "example",
+      "input": {
+        "words": [
+          "eat",
+          "tea",
+          "tan",
+          "ate",
+          "nat",
+          "bat"
+        ]
+      },
+      "expected": [
+        [
+          "eat",
+          "tea",
+          "ate"
+        ],
+        [
+          "tan",
+          "nat"
+        ],
+        [
+          "bat"
+        ]
+      ]
+    },
+    {
+      "id": "empty-list",
+      "kind": "edge",
+      "input": {
+        "words": []
+      },
+      "expected": []
+    },
+    {
+      "id": "empty-string",
+      "kind": "edge",
+      "input": {
+        "words": [
+          ""
+        ]
+      },
+      "expected": [
+        [
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "no-anagrams",
+      "kind": "edge",
+      "input": {
+        "words": [
+          "ab",
+          "cd",
+          "e"
+        ]
+      },
+      "expected": [
+        [
+          "ab"
+        ],
+        [
+          "cd"
+        ],
+        [
+          "e"
+        ]
+      ]
+    },
+    {
+      "id": "counts-matter",
+      "kind": "edge",
+      "input": {
+        "words": [
+          "aab",
+          "abb"
+        ]
+      },
+      "expected": [
+        [
+          "aab"
+        ],
+        [
+          "abb"
+        ]
+      ]
+    },
+    {
+      "id": "repeats",
+      "kind": "edge",
+      "input": {
+        "words": [
+          "ab",
+          "ba",
+          "ab"
+        ]
+      },
+      "expected": [
+        [
+          "ab",
+          "ba",
+          "ab"
+        ]
+      ]
+    }
+  ]
+}

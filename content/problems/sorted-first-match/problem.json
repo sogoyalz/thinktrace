@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "sorted-first-match",
+  "version": 1,
+  "title": "Sorted First Match",
+  "topic": "binary search",
+  "difficulty": "easy",
+  "language": "python",
+  "function": "sorted_first_match",
+  "signature": "def sorted_first_match(nums: list[int], target: int) -> int:",
+  "statement": "Given a list of integers sorted in non-decreasing order and a target, return the smallest index i with nums[i] == target, or -1 if the target does not appear.",
+  "input": {
+    "nums": "list of integers sorted in non-decreasing order; may be empty; may contain duplicates",
+    "target": "integer"
+  },
+  "output": "the first matching index, or -1",
+  "constraints": [
+    "0 <= len(nums) <= 10^5",
+    "nums is sorted in non-decreasing order"
+  ],
+  "starter_code": "def sorted_first_match(nums: list[int], target: int) -> int:\n    pass\n",
+  "lessons": [
+    "sorted-first-match-good",
+    "sorted-first-match-recover"
+  ],
+  "review_status": "draft",
+  "source": "original; drafted, needs owner review"
+}

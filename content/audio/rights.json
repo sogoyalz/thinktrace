@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "status": "partially verified",
+  "_comment": "Owner fills this in from the ElevenLabs account and current terms. No account secrets, invoices or API keys here.",
+  "provider": "ElevenLabs",
+  "plan_name": "Creator (monthly)",
+  "plan_verified_on": "2026-12-14",
+  "subscription_end_utc": null,
+  "commercial_use_on_plan": "Creator is a paid plan; confirm commercial-use terms in the account",
+  "voices": {
+    "interviewer": {
+      "voice_id": "XrExE9yKIg1WjnnlVkGX",
+      "name": "Matilda - Knowledgable, Professional",
+      "type": "premade",
+      "rights_note": null
+    },
+    "candidate": {
+      "voice_id": "bIHbv24MWmeRgasZH58o",
+      "name": "Will - Relaxed Optimist",
+      "type": "premade",
+      "rights_note": null
+    },
+    "interviewer-b": {
+      "voice_id": "cjVigY5qzO86Huf0OWal",
+      "name": "Eric - Smooth, Trustworthy",
+      "type": "premade",
+      "rights_note": "added 2026-12-14 for the audio expansion"
+    },
+    "candidate-b": {
+      "voice_id": "SAz9YHcvj6GT2YYXdXww",
+      "name": "River - Relaxed, Neutral, Informative",
+      "type": "premade",
+      "rights_note": "added 2026-12-14 for the audio expansion"
+    },
+    "instructor": {
+      "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+      "name": "Alice - Clear, Engaging Educator",
+      "type": "premade",
+      "rights_note": "added 2026-12-14 for the audio expansion"
+    }
+  },
+  "permitted_uses": {
+    "private_playback_in_thinktrace": "assumed ok on a paid plan; confirm",
+    "bundled_in_public_demo": "unknown - verify before publishing",
+    "standalone_audio_redistribution": "unknown - do not publish",
+    "ai_training_or_evaluation_dataset": "not permitted by default (use policy)"
+  },
+  "disclosure": "All dialogue is original, fictional and AI-generated for interview-practice education.",
+  "sources_checked": [
+    "https://elevenlabs.io/docs/overview/administration/billing",
+    "https://elevenlabs.io/pricing/api",
+    "https://elevenlabs.io/use-policy"
+  ],
+  "public_packaging_decision": "not decided",
+  "account_status_on_check": "active",
+  "credits_on_check": {
+    "used": 1631,
+    "limit": 131000,
+    "next_reset_utc": "2026-12-20T05:24:17Z"
+  }
+}

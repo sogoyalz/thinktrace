@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "problem_id": "non-adjacent-sum",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example",
+      "kind": "example",
+      "input": {
+        "values": [
+          1,
+          2,
+          3,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "id": "example-long",
+      "kind": "example",
+      "input": {
+        "values": [
+          2,
+          7,
+          9,
+          3,
+          1
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "id": "empty",
+      "kind": "edge",
+      "input": {
+        "values": []
+      },
+      "expected": 0
+    },
+    {
+      "id": "one",
+      "kind": "edge",
+      "input": {
+        "values": [
+          5
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "id": "two",
+      "kind": "edge",
+      "input": {
+        "values": [
+          3,
+          6
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "id": "skip-two",
+      "kind": "edge",
+      "input": {
+        "values": [
+          2,
+          1,
+          1,
+          2
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "id": "zeros",
+      "kind": "edge",
+      "input": {
+        "values": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

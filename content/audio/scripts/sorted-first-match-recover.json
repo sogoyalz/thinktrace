@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "group_id": "sorted-first-match-recover",
+  "title": "Sorted First Match: flawed start and recovery",
+  "priority": "P0",
+  "sequence": 31,
+  "category": "contrast-interview",
+  "problem_id": "sorted-first-match",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "turns": [
+    {"id": "sfm-recover-01", "speaker": "interviewer", "text": "Find the first index of the target in this sorted list, or return -1.", "spoken": "Find the first index of the target in this sorted list, or return minus one.", "note": "Introduction"},
+    {"id": "sfm-recover-02", "speaker": "candidate", "text": "I'll binary search. If the middle value equals the target, I return the middle right away.", "note": "Flawed: returns arbitrary duplicate (intentional)"},
+    {"id": "sfm-recover-03", "speaker": "interviewer", "text": "Suppose the list is one, two, two, two, three, and the target is two. Which index does that return?", "note": "Counterexample [1,2,2,2,3]"},
+    {"id": "sfm-recover-04", "speaker": "candidate", "text": "The first middle is index two, which holds a two, so I'd return two. But the first two is at index one, so that's wrong.", "note": "Identify failure"},
+    {"id": "sfm-recover-05", "speaker": "candidate", "text": "Finding a match isn't enough. When the middle equals the target, there could still be an earlier copy, so I need to keep searching to the left instead of returning.", "note": "Diagnosis"},
+    {"id": "sfm-recover-06", "speaker": "candidate", "text": "I'll change the update so that any middle value at least the target moves high down to the middle. Then the loop converges on the first position that is at least the target, and I check whether it holds the target.", "note": "Correction: lower bound"},
+    {"id": "sfm-recover-07", "speaker": "interviewer", "text": "Does that change the complexity?", "note": "Probe"},
+    {"id": "sfm-recover-08", "speaker": "candidate", "text": "No. It still halves the range each step, so it's O(log n). I'll rerun the duplicates example and confirm it returns index one.", "spoken": "No. It still halves the range each step, so it's order log n. I'll rerun the duplicates example and confirm it returns index one.", "note": "Recovery behavior"}
+  ]
+}

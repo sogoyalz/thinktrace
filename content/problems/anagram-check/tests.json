@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "problem_id": "anagram-check",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example-yes",
+      "kind": "example",
+      "input": {
+        "a": "listen",
+        "b": "silent"
+      },
+      "expected": true
+    },
+    {
+      "id": "example-no",
+      "kind": "example",
+      "input": {
+        "a": "rat",
+        "b": "car"
+      },
+      "expected": false
+    },
+    {
+      "id": "both-empty",
+      "kind": "edge",
+      "input": {
+        "a": "",
+        "b": ""
+      },
+      "expected": true
+    },
+    {
+      "id": "different-length",
+      "kind": "edge",
+      "input": {
+        "a": "ab",
+        "b": "abc"
+      },
+      "expected": false
+    },
+    {
+      "id": "same-letters-different-counts",
+      "kind": "edge",
+      "input": {
+        "a": "aab",
+        "b": "abb"
+      },
+      "expected": false
+    },
+    {
+      "id": "identical",
+      "kind": "edge",
+      "input": {
+        "a": "zz",
+        "b": "zz"
+      },
+      "expected": true
+    },
+    {
+      "id": "single",
+      "kind": "edge",
+      "input": {
+        "a": "a",
+        "b": "b"
+      },
+      "expected": false
+    }
+  ]
+}

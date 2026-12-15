@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "shortest-grid-route",
+  "version": 1,
+  "title": "Shortest Grid Route",
+  "topic": "breadth-first search",
+  "difficulty": "medium",
+  "language": "python",
+  "function": "shortest_grid_route",
+  "signature": "def shortest_grid_route(grid: list[list[int]], start: list[int], end: list[int]) -> int:",
+  "statement": "You are given a rectangular grid where 0 is an open cell and 1 is a blocked cell, plus start and end cells as [row, col]. A step moves up, down, left or right into an open cell. Return the fewest steps from start to end, or -1 if the end cannot be reached. If start or end is blocked return -1; if they are the same open cell return 0.",
+  "input": {
+    "grid": "non-empty rectangular list of rows of 0/1",
+    "start": "[row, col] inside the grid",
+    "end": "[row, col] inside the grid"
+  },
+  "output": "minimum number of steps, or -1",
+  "constraints": [
+    "1 <= rows, cols <= 200",
+    "start and end are inside the grid"
+  ],
+  "starter_code": "def shortest_grid_route(grid: list[list[int]], start: list[int], end: list[int]) -> int:\n    pass\n",
+  "lessons": [
+    "shortest-grid-route-good",
+    "shortest-grid-route-recover"
+  ],
+  "review_status": "draft",
+  "source": "original; drafted, needs owner review"
+}

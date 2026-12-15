@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "id": "non-adjacent-sum",
+  "version": 1,
+  "title": "Non-adjacent Sum",
+  "topic": "dynamic programming",
+  "topics": [
+    "dynamic programming",
+    "arrays"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "non_adjacent_sum",
+  "signature": "def non_adjacent_sum(values: list[int]) -> int:",
+  "statement": "A row of lockers holds non-negative amounts. You may open any lockers as long as no two opened lockers are next to each other. Return the largest total you can collect.",
+  "input": {
+    "values": "list of non-negative integers, may be empty"
+  },
+  "output": "int",
+  "constraints": [
+    "0 <= len(values) <= 100",
+    "0 <= values[i] <= 400"
+  ],
+  "assumptions": [
+    "amounts are non-negative",
+    "opening no lockers gives zero"
+  ],
+  "starter_code": "def non_adjacent_sum(values: list[int]) -> int:\n    pass\n",
+  "learning_objectives": [
+    "define the state as the best total using the first i lockers",
+    "derive the take-or-skip transition",
+    "reduce to two variables"
+  ],
+  "approaches": [
+    {
+      "id": "brute",
+      "name": "Try every valid subset",
+      "function": "non_adjacent_sum_brute",
+      "idea": "enumerate subsets with no two adjacent",
+      "time": "O(2^n)",
+      "space": "O(n)"
+    },
+    {
+      "id": "dp",
+      "name": "Take or skip, two variables",
+      "function": "non_adjacent_sum",
+      "idea": "best(i) = max(best(i-1), best(i-2) + value i)",
+      "time": "O(n)",
+      "space": "O(1)"
+    }
+  ],
+  "correctness": "For the first i lockers, the best plan either skips locker i, giving best(i-1), or opens it, which forbids locker i-1 and gives best(i-2) plus its amount; the larger is optimal.",
+  "edge_cases": [
+    "empty",
+    "one locker",
+    "two lockers",
+    "zeros",
+    "best skips two in a row"
+  ],
+  "common_mistakes": [
+    "greedily taking every other locker",
+    "taking the larger of odd and even positions only",
+    "wrong base cases for the first two lockers"
+  ],
+  "communication_mistakes": [
+    "giving the formula without defining what the state means"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-non-adjacent-sum-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate tries greedy",
+      "text": "Would taking every other locker always be best? Can you find a counterexample?",
+      "expected": [
+        "no",
+        "two zero two... or two one one two style rows where skipping two in a row wins"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Would taking every other locker always be best? Can you find a counterexample?"
+    },
+    {
+      "id": "fu-non-adjacent-sum-2",
+      "stage": "correctness",
+      "difficulty": "core",
+      "trigger": "candidate defines state",
+      "text": "What exactly does your state represent, in one sentence?",
+      "expected": [
+        "the best total using only the first i lockers"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What exactly does your state represent, in one sentence?"
+    },
+    {
+      "id": "fu-non-adjacent-sum-3",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate writes the transition",
+      "text": "What are your two choices at each locker, and what does each one cost you?",
+      "expected": [
+        "skip it and keep the previous best",
+        "open it and lose the neighbour"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What are your two choices at each locker, and what does each one cost you?"
+    },
+    {
+      "id": "fu-non-adjacent-sum-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "Which short rows would you test?",
+      "expected": [
+        "empty",
+        "one",
+        "two",
+        "a row where skipping two lockers in a row is best"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which short rows would you test?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-non-adjacent-sum-1",
+      "level": 1,
+      "text": "Look at the last locker. You either open it or you do not."
+    },
+    {
+      "id": "hint-non-adjacent-sum-2",
+      "level": 2,
+      "text": "If you open the last locker, which earlier answer can you add it to?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

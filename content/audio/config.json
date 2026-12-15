@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "_comment": "Generation channel: ElevenLabs MCP (creative_generate_speech). P0 (2026-12-14) used 2 takes/clip at 1.0 credits/char. Expansion uses 1 take (generations_count=1): 0.495 credits/char/take verified by estimate_only 2026-12-14, same for all speech models. credits_per_char is per clip.",
+  "api_base": "https://api.elevenlabs.io",
+  "model_id": "eleven_v4",
+  "credits_per_char": 0.5,
+  "planning_rates": [
+    0.5,
+    1.0
+  ],
+  "output_format": "mcp-default-mp3-44100-mono",
+  "voice_settings": {},
+  "max_chars_per_request": 2500,
+  "request_timeout_s": 90,
+  "max_response_bytes": 20000000,
+  "voices": {
+    "interviewer": {
+      "voice_id": "XrExE9yKIg1WjnnlVkGX",
+      "proposed": {
+        "voice_id": "XrExE9yKIg1WjnnlVkGX",
+        "name": "Matilda (premade, American, educational)"
+      }
+    },
+    "candidate": {
+      "voice_id": "bIHbv24MWmeRgasZH58o",
+      "proposed": {
+        "voice_id": "bIHbv24MWmeRgasZH58o",
+        "name": "Will (premade, American, conversational)"
+      }
+    },
+    "coach": {
+      "same_as": "interviewer"
+    },
+    "narrator": {
+      "same_as": "interviewer"
+    },
+    "interviewer-b": {
+      "voice_id": "cjVigY5qzO86Huf0OWal",
+      "proposed": {
+        "voice_id": "cjVigY5qzO86Huf0OWal",
+        "name": "Eric (premade, American, conversational)"
+      }
+    },
+    "candidate-b": {
+      "voice_id": "SAz9YHcvj6GT2YYXdXww",
+      "proposed": {
+        "voice_id": "SAz9YHcvj6GT2YYXdXww",
+        "name": "River (premade, American, neutral, informative)"
+      }
+    },
+    "instructor": {
+      "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+      "proposed": {
+        "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+        "name": "Alice (premade, British, educator)"
+      }
+    }
+  },
+  "channel": "mcp",
+  "takes_per_clip": 1
+}

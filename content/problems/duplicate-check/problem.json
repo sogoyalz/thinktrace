@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "id": "duplicate-check",
+  "version": 1,
+  "title": "Duplicate Check",
+  "topic": "sets",
+  "topics": [
+    "arrays",
+    "hashing",
+    "sets"
+  ],
+  "difficulty": "easy",
+  "language": "python",
+  "function": "has_duplicate",
+  "signature": "def has_duplicate(nums: list[int]) -> bool:",
+  "statement": "Given a list of integers, return true if any value appears at least twice, and false if every value is distinct.",
+  "input": {
+    "nums": "list of integers; may be empty, may contain negatives"
+  },
+  "output": "bool",
+  "constraints": [
+    "0 <= len(nums) <= 10^5",
+    "-10^9 <= nums[i] <= 10^9"
+  ],
+  "assumptions": [
+    "an empty list has no duplicates",
+    "the input list must not be modified"
+  ],
+  "starter_code": "def has_duplicate(nums: list[int]) -> bool:\n    pass\n",
+  "learning_objectives": [
+    "state the pairwise brute force and its cost",
+    "justify a set as remembering values already seen",
+    "compare the set approach with sorting when memory is tight"
+  ],
+  "approaches": [
+    {
+      "id": "brute",
+      "name": "Compare every pair",
+      "function": "has_duplicate_brute",
+      "idea": "check each pair i < j",
+      "time": "O(n^2)",
+      "space": "O(1)"
+    },
+    {
+      "id": "sort",
+      "name": "Sort a copy, compare neighbours",
+      "function": "has_duplicate_sorted",
+      "idea": "equal values become adjacent after sorting",
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    {
+      "id": "set",
+      "name": "Remember seen values in a set",
+      "function": "has_duplicate",
+      "idea": "stop at the first value already in the set",
+      "time": "O(n) average",
+      "space": "O(n)"
+    }
+  ],
+  "correctness": "When the scan reaches the second copy of any repeated value, the first copy is already in the set, so the function returns true; if it never returns early, every value was new.",
+  "edge_cases": [
+    "empty list",
+    "single element",
+    "duplicate at the very end",
+    "negative values",
+    "all values equal"
+  ],
+  "common_mistakes": [
+    "sorting the caller's list in place",
+    "adding to the set before checking membership",
+    "claiming hashing is worst-case constant time"
+  ],
+  "communication_mistakes": [
+    "naming a set without saying what it remembers",
+    "giving O(n) without mentioning the average-case hashing assumption"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-duplicate-check-1",
+      "stage": "optimization",
+      "difficulty": "core",
+      "trigger": "candidate proposes the set",
+      "text": "What does the set remember at each step, and why is that enough?",
+      "expected": [
+        "the values seen so far",
+        "a repeat is detected when its second copy arrives"
+      ],
+      "alternatives": [
+        "a dictionary of counts works but stores more than needed"
+      ],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What does the set remember at each step, and why is that enough?"
+    },
+    {
+      "id": "fu-duplicate-check-2",
+      "stage": "optimization",
+      "difficulty": "core",
+      "trigger": "candidate states linear time",
+      "text": "Is the linear bound guaranteed, or does it depend on an assumption?",
+      "expected": [
+        "average-case constant-time hashing",
+        "worst case degrades with many collisions"
+      ],
+      "alternatives": [
+        "sorting gives a guaranteed n log n"
+      ],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "Is the linear bound guaranteed, or does it depend on an assumption?"
+    },
+    {
+      "id": "fu-duplicate-check-3",
+      "stage": "reasoning",
+      "difficulty": "stretch",
+      "trigger": "memory is raised",
+      "text": "Suppose you cannot use extra memory proportional to the input. What would you do instead?",
+      "expected": [
+        "sort a copy or sort in place if allowed",
+        "then compare neighbours",
+        "time becomes n log n"
+      ],
+      "alternatives": [
+        "pairwise comparison with constant memory"
+      ],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Suppose you cannot use extra memory proportional to the input. What would you do instead?"
+    },
+    {
+      "id": "fu-duplicate-check-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate finishes coding",
+      "text": "Which small inputs would convince you that the early return is correct?",
+      "expected": [
+        "empty and single element return false",
+        "a repeat at the end returns true",
+        "all equal returns true"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which small inputs would convince you that the early return is correct?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-duplicate-check-1",
+      "level": 1,
+      "text": "What would you need to remember about the values you have already passed?"
+    },
+    {
+      "id": "hint-duplicate-check-2",
+      "level": 2,
+      "text": "If you could ask in constant time whether you have seen a value before, how would one pass over the list work?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

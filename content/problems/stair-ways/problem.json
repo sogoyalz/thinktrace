@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "id": "stair-ways",
+  "version": 1,
+  "title": "Stair Ways",
+  "topic": "dynamic programming",
+  "topics": [
+    "dynamic programming",
+    "recursion",
+    "memoization"
+  ],
+  "difficulty": "easy",
+  "language": "python",
+  "function": "stair_ways",
+  "signature": "def stair_ways(n: int) -> int:",
+  "statement": "You climb a staircase of n steps, taking either one or two steps at a time. Return the number of distinct sequences of moves that reach exactly the top.",
+  "input": {
+    "n": "integer, 0 <= n <= 90"
+  },
+  "output": "int",
+  "constraints": [
+    "0 <= n <= 90"
+  ],
+  "assumptions": [
+    "n equal to zero has exactly one way: take no moves",
+    "order of moves matters"
+  ],
+  "starter_code": "def stair_ways(n: int) -> int:\n    pass\n",
+  "learning_objectives": [
+    "derive the recurrence from the last move",
+    "explain overlapping subproblems in the plain recursion",
+    "reduce memory to two variables"
+  ],
+  "approaches": [
+    {
+      "id": "recursion",
+      "name": "Plain recursion",
+      "function": "stair_ways_recursive",
+      "idea": "ways(n) = ways(n-1) + ways(n-2), recomputed",
+      "time": "O(2^n)",
+      "space": "O(n)"
+    },
+    {
+      "id": "memo",
+      "name": "Memoized recursion",
+      "function": "stair_ways_memo",
+      "idea": "cache each n",
+      "time": "O(n)",
+      "space": "O(n)"
+    },
+    {
+      "id": "iterative",
+      "name": "Two running values",
+      "function": "stair_ways",
+      "idea": "keep only the last two answers",
+      "time": "O(n)",
+      "space": "O(1)"
+    }
+  ],
+  "correctness": "Every way to reach step n ends with a one-step move from n minus 1 or a two-step move from n minus 2, and these sets do not overlap, so the counts add.",
+  "edge_cases": [
+    "n is zero",
+    "n is one",
+    "n is two",
+    "large n near ninety"
+  ],
+  "common_mistakes": [
+    "base case ways of zero equal to zero",
+    "exponential recursion without caching",
+    "off-by-one in the loop"
+  ],
+  "communication_mistakes": [
+    "stating the recurrence without justifying it from the last move"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-stair-ways-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate writes the recurrence",
+      "text": "Why does the number of ways to reach step n equal the sum of the two previous counts?",
+      "expected": [
+        "the last move is one or two steps",
+        "the two cases do not overlap"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "Why does the number of ways to reach step n equal the sum of the two previous counts?"
+    },
+    {
+      "id": "fu-stair-ways-2",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate writes plain recursion",
+      "text": "How many times does your recursion compute the answer for a small step like two?",
+      "expected": [
+        "many times, exponentially",
+        "the subproblems overlap"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "How many times does your recursion compute the answer for a small step like two?"
+    },
+    {
+      "id": "fu-stair-ways-3",
+      "stage": "optimization",
+      "difficulty": "core",
+      "trigger": "candidate memoizes",
+      "text": "Do you need to keep every earlier answer?",
+      "expected": [
+        "only the last two",
+        "constant space"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Do you need to keep every earlier answer?"
+    },
+    {
+      "id": "fu-stair-ways-4",
+      "stage": "assumption",
+      "difficulty": "core",
+      "trigger": "candidate starts",
+      "text": "What should the answer be for zero steps, and why does that choice matter?",
+      "expected": [
+        "one way, doing nothing",
+        "it makes the recurrence give the right value for two"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "What should the answer be for zero steps, and why does that choice matter?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-stair-ways-1",
+      "level": 1,
+      "text": "Think about the very last move you make to reach the top."
+    },
+    {
+      "id": "hint-stair-ways-2",
+      "level": 2,
+      "text": "If you know the answers for the two steps just below, what is the answer here?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

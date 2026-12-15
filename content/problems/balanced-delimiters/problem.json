@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "balanced-delimiters",
+  "version": 1,
+  "title": "Balanced Delimiters",
+  "topic": "stack",
+  "difficulty": "easy",
+  "language": "python",
+  "function": "balanced_delimiters",
+  "signature": "def balanced_delimiters(s: str) -> bool:",
+  "statement": "Given a string made only of the characters ( ) [ ] { }, return True if every opening bracket is closed by the same type of bracket in the correct nesting order, and False otherwise. The empty string is balanced.",
+  "input": {
+    "s": "string containing only ()[]{}"
+  },
+  "output": "True or False",
+  "constraints": [
+    "0 <= len(s) <= 10^4",
+    "s contains only the six bracket characters"
+  ],
+  "starter_code": "def balanced_delimiters(s: str) -> bool:\n    pass\n",
+  "lessons": [
+    "balanced-delimiters-good",
+    "balanced-delimiters-recover"
+  ],
+  "review_status": "draft",
+  "source": "original; drafted, needs owner review"
+}

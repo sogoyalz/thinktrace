@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "group_id": "balanced-delimiters-recover",
+  "title": "Balanced Delimiters: flawed start and recovery",
+  "priority": "P0",
+  "sequence": 41,
+  "category": "contrast-interview",
+  "problem_id": "balanced-delimiters",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "turns": [
+    {"id": "bd-recover-01", "speaker": "interviewer", "text": "How would you check whether the brackets in a string are balanced?", "note": "Introduction"},
+    {"id": "bd-recover-02", "speaker": "candidate", "text": "I'll keep a counter for each bracket type: add one for an opener and subtract one for a closer. If every counter ends at zero, it's balanced.", "note": "Flawed: count-only (intentional)"},
+    {"id": "bd-recover-03", "speaker": "interviewer", "text": "What does your approach return for open round, open square, close round, close square?", "note": "Counterexample ([)]"},
+    {"id": "bd-recover-04", "speaker": "candidate", "text": "Every counter ends at zero, so it returns true. But the round bracket closes while the square one is still open, so the groups cross. That should be false.", "note": "Identify failure"},
+    {"id": "bd-recover-05", "speaker": "candidate", "text": "Counters lose the order of the openers. I need to know which opener is most recent, so I'll switch to a stack.", "note": "Diagnosis"},
+    {"id": "bd-recover-06", "speaker": "candidate", "text": "I'll push openers, and on each closer, check that the top of the stack is the matching opener before popping. At the end, the stack must be empty.", "note": "Correction"},
+    {"id": "bd-recover-07", "speaker": "interviewer", "text": "Would your counter version catch a string that starts with a closing bracket?", "note": "Second counterexample )("},
+    {"id": "bd-recover-08", "speaker": "candidate", "text": "Not as I wrote it. A close round followed by an open round also ends at zero. With the stack, the first closer finds the stack empty, so I return false right away. I'll test both of these cases, plus a properly nested string, before submitting.", "note": "Recovery behavior"}
+  ]
+}

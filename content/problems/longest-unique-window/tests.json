@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "problem_id": "longest-unique-window",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example",
+      "kind": "example",
+      "input": {
+        "s": "abcabcbb"
+      },
+      "expected": 3
+    },
+    {
+      "id": "example-repeats",
+      "kind": "example",
+      "input": {
+        "s": "bbbb"
+      },
+      "expected": 1
+    },
+    {
+      "id": "empty",
+      "kind": "edge",
+      "input": {
+        "s": ""
+      },
+      "expected": 0
+    },
+    {
+      "id": "all-distinct",
+      "kind": "edge",
+      "input": {
+        "s": "vwxyz"
+      },
+      "expected": 5
+    },
+    {
+      "id": "stale-position",
+      "kind": "edge",
+      "input": {
+        "s": "abba"
+      },
+      "expected": 2
+    },
+    {
+      "id": "middle",
+      "kind": "edge",
+      "input": {
+        "s": "pwwkew"
+      },
+      "expected": 3
+    },
+    {
+      "id": "spaces",
+      "kind": "edge",
+      "input": {
+        "s": "a b c"
+      },
+      "expected": 3
+    }
+  ]
+}

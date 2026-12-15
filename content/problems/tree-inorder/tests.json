@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "problem_id": "tree-inorder",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example-small",
+      "kind": "example",
+      "input": {
+        "root": {
+          "value": 2,
+          "left": {
+            "value": 1,
+            "left": null,
+            "right": null
+          },
+          "right": {
+            "value": 3,
+            "left": null,
+            "right": null
+          }
+        }
+      },
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "example-unordered",
+      "kind": "example",
+      "input": {
+        "root": {
+          "value": 5,
+          "left": {
+            "value": 9,
+            "left": null,
+            "right": null
+          },
+          "right": {
+            "value": 1,
+            "left": null,
+            "right": null
+          }
+        }
+      },
+      "expected": [
+        9,
+        5,
+        1
+      ]
+    },
+    {
+      "id": "empty",
+      "kind": "edge",
+      "input": {
+        "root": null
+      },
+      "expected": []
+    },
+    {
+      "id": "single",
+      "kind": "edge",
+      "input": {
+        "root": {
+          "value": 7,
+          "left": null,
+          "right": null
+        }
+      },
+      "expected": [
+        7
+      ]
+    },
+    {
+      "id": "left-skewed",
+      "kind": "edge",
+      "input": {
+        "root": {
+          "value": 5,
+          "left": {
+            "value": 4,
+            "left": {
+              "value": 3,
+              "left": {
+                "value": 2,
+                "left": {
+                  "value": 1,
+                  "left": null,
+                  "right": null
+                },
+                "right": null
+              },
+              "right": null
+            },
+            "right": null
+          },
+          "right": null
+        }
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "right-skewed",
+      "kind": "edge",
+      "input": {
+        "root": {
+          "value": 1,
+          "left": null,
+          "right": {
+            "value": 2,
+            "left": null,
+            "right": {
+              "value": 3,
+              "left": null,
+              "right": {
+                "value": 4,
+                "left": null,
+                "right": {
+                  "value": 5,
+                  "left": null,
+                  "right": null
+                }
+              }
+            }
+          }
+        }
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "full-seven",
+      "kind": "edge",
+      "input": {
+        "root": {
+          "value": 4,
+          "left": {
+            "value": 2,
+            "left": {
+              "value": 1,
+              "left": null,
+              "right": null
+            },
+            "right": {
+              "value": 3,
+              "left": null,
+              "right": null
+            }
+          },
+          "right": {
+            "value": 6,
+            "left": {
+              "value": 5,
+              "left": null,
+              "right": null
+            },
+            "right": {
+              "value": 7,
+              "left": null,
+              "right": null
+            }
+          }
+        }
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ],
+  "review_status": "draft",
+  "source": "original; drafted, needs owner review"
+}

@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "id": "recent-requests",
+  "version": 1,
+  "title": "Recent Requests",
+  "topic": "queue-based processing",
+  "topics": [
+    "queues",
+    "sliding window"
+  ],
+  "difficulty": "easy",
+  "language": "python",
+  "function": "recent_requests",
+  "signature": "def recent_requests(times: list[int], window: int) -> list[int]:",
+  "statement": "Requests arrive at the given times, in non-decreasing order. For each request arriving at time t, report how many requests (including itself) arrived in the inclusive time range from t minus window to t.",
+  "input": {
+    "times": "non-decreasing list of integer times, may be empty",
+    "window": "non-negative integer"
+  },
+  "output": "list of counts, one per request",
+  "constraints": [
+    "0 <= len(times) <= 10^5",
+    "0 <= window <= 10^9"
+  ],
+  "assumptions": [
+    "times never decrease",
+    "requests at the same time all count"
+  ],
+  "starter_code": "def recent_requests(times: list[int], window: int) -> list[int]:\n    pass\n",
+  "learning_objectives": [
+    "recognise that old requests never become relevant again",
+    "use a queue to drop expired requests from the front",
+    "argue amortized constant time per request"
+  ],
+  "approaches": [
+    {
+      "id": "scan",
+      "name": "Count backwards for each request",
+      "function": "recent_requests_scan",
+      "idea": "scan earlier requests for each one",
+      "time": "O(n^2)",
+      "space": "O(1) besides output"
+    },
+    {
+      "id": "queue",
+      "name": "Queue of active requests",
+      "function": "recent_requests",
+      "idea": "append the new time, pop from the front while too old",
+      "time": "O(n) amortized",
+      "space": "O(w) active requests"
+    }
+  ],
+  "correctness": "Because times never decrease, a request older than t minus window is also too old for every later request, so removing it from the front is permanent and safe; the queue then holds exactly the requests in range.",
+  "edge_cases": [
+    "empty",
+    "window zero",
+    "many requests at the same time",
+    "large gaps",
+    "one request"
+  ],
+  "common_mistakes": [
+    "using an exclusive bound instead of inclusive",
+    "removing requests that are exactly window old"
+  ],
+  "communication_mistakes": [
+    "not explaining why removing from the front is permanent"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-recent-requests-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate scans backwards",
+      "text": "Once a request is too old for the current time, can it ever count again?",
+      "expected": [
+        "no, later times are at least as large",
+        "so it can be discarded"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Once a request is too old for the current time, can it ever count again?"
+    },
+    {
+      "id": "fu-recent-requests-2",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate uses a queue",
+      "text": "The inner loop pops several items sometimes. Why is the total work still linear?",
+      "expected": [
+        "each request is added once and removed at most once"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "The inner loop pops several items sometimes. Why is the total work still linear?"
+    },
+    {
+      "id": "fu-recent-requests-3",
+      "stage": "assumption",
+      "difficulty": "core",
+      "trigger": "candidate starts",
+      "text": "Is the boundary inclusive? What about a request exactly window units old?",
+      "expected": [
+        "inclusive, it still counts"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "Is the boundary inclusive? What about a request exactly window units old?"
+    },
+    {
+      "id": "fu-recent-requests-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "Which test would catch an off-by-one at the window boundary?",
+      "expected": [
+        "requests exactly window apart",
+        "window zero with repeated times"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which test would catch an off-by-one at the window boundary?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-recent-requests-1",
+      "level": 1,
+      "text": "Requests that are too old now will also be too old for every later request."
+    },
+    {
+      "id": "hint-recent-requests-2",
+      "level": 2,
+      "text": "Which data structure lets you add at the back and remove the oldest from the front?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

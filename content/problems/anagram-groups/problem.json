@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "id": "anagram-groups",
+  "version": 1,
+  "title": "Anagram Groups",
+  "topic": "hashing by signature",
+  "topics": [
+    "strings",
+    "hashing",
+    "grouping"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "group_anagrams",
+  "signature": "def group_anagrams(words: list[str]) -> list[list[str]]:",
+  "statement": "Given a list of lowercase words, group together the words that are rearrangements of each other. Return the groups in any order, with words inside a group in any order. Repeated words stay in the output as separate entries.",
+  "input": {
+    "words": "list of strings of lowercase letters; strings may be empty; may repeat"
+  },
+  "output": "list of groups; every input word appears in exactly one group",
+  "constraints": [
+    "0 <= len(words) <= 10^4",
+    "0 <= len(word) <= 100"
+  ],
+  "assumptions": [
+    "output order does not matter",
+    "the empty string forms its own group",
+    "duplicates are kept"
+  ],
+  "starter_code": "def group_anagrams(words: list[str]) -> list[list[str]]:\n    pass\n",
+  "learning_objectives": [
+    "identify a canonical key shared by all anagrams",
+    "explain why a dictionary from key to group gives one pass",
+    "compare sorted keys with count keys"
+  ],
+  "approaches": [
+    {
+      "id": "pairwise",
+      "name": "Compare each word with each group",
+      "function": "group_anagrams_pairwise",
+      "idea": "test the word against one member of each existing group",
+      "time": "O(n^2 k)",
+      "space": "O(nk)"
+    },
+    {
+      "id": "sorted-key",
+      "name": "Dictionary keyed by sorted letters",
+      "function": "group_anagrams",
+      "idea": "anagrams share the same sorted string",
+      "time": "O(n k log k)",
+      "space": "O(nk)"
+    }
+  ],
+  "correctness": "Two words are anagrams exactly when their sorted letters are equal, so the key puts every word in the group of its anagrams and in no other group.",
+  "edge_cases": [
+    "empty list",
+    "empty string",
+    "all words unrelated",
+    "all words anagrams",
+    "repeated identical words"
+  ],
+  "common_mistakes": [
+    "using a set of letters as the key, which merges a a b with a b b",
+    "dropping repeated words"
+  ],
+  "communication_mistakes": [
+    "jumping to the dictionary without explaining why the key identifies a group"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-anagram-groups-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate proposes a dictionary",
+      "text": "What key do you store each word under, and why do all anagrams land on the same key?",
+      "expected": [
+        "sorted letters or a count signature",
+        "rearranging letters does not change either"
+      ],
+      "alternatives": [
+        "a tuple of twenty-six counts"
+      ],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What key do you store each word under, and why do all anagrams land on the same key?"
+    },
+    {
+      "id": "fu-anagram-groups-2",
+      "stage": "optimization",
+      "difficulty": "stretch",
+      "trigger": "candidate uses sorted keys",
+      "text": "Could you build the key without sorting each word?",
+      "expected": [
+        "count the letters into a fixed-size tuple",
+        "key building becomes linear in word length"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "Could you build the key without sorting each word?"
+    },
+    {
+      "id": "fu-anagram-groups-3",
+      "stage": "assumption",
+      "difficulty": "core",
+      "trigger": "candidate uses a set of letters",
+      "text": "Would the set of distinct letters work as the key?",
+      "expected": [
+        "no, it ignores counts",
+        "a a b and a b b would merge"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "Would the set of distinct letters work as the key?"
+    },
+    {
+      "id": "fu-anagram-groups-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "What test checks that repeated words are handled the way you intend?",
+      "expected": [
+        "the same word twice should appear twice in one group"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "What test checks that repeated words are handled the way you intend?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-anagram-groups-1",
+      "level": 1,
+      "text": "What do all anagrams of a word have in common that you could compute?"
+    },
+    {
+      "id": "hint-anagram-groups-2",
+      "level": 2,
+      "text": "If every word had a label that only its anagrams share, how would a dictionary help?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "problem_id": "cycle-check",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example-cycle",
+      "kind": "example",
+      "input": {
+        "values": [
+          3,
+          2,
+          0,
+          -4
+        ],
+        "pos": 1
+      },
+      "expected": true
+    },
+    {
+      "id": "example-none",
+      "kind": "example",
+      "input": {
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "pos": -1
+      },
+      "expected": false
+    },
+    {
+      "id": "empty",
+      "kind": "edge",
+      "input": {
+        "values": [],
+        "pos": -1
+      },
+      "expected": false
+    },
+    {
+      "id": "single-no",
+      "kind": "edge",
+      "input": {
+        "values": [
+          1
+        ],
+        "pos": -1
+      },
+      "expected": false
+    },
+    {
+      "id": "self-loop",
+      "kind": "edge",
+      "input": {
+        "values": [
+          1
+        ],
+        "pos": 0
+      },
+      "expected": true
+    },
+    {
+      "id": "to-head",
+      "kind": "edge",
+      "input": {
+        "values": [
+          1,
+          2
+        ],
+        "pos": 0
+      },
+      "expected": true
+    },
+    {
+      "id": "repeats-no-cycle",
+      "kind": "edge",
+      "input": {
+        "values": [
+          5,
+          5,
+          5
+        ],
+        "pos": -1
+      },
+      "expected": false
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "id": "course-order",
+  "version": 1,
+  "title": "Course Order",
+  "topic": "topological sort",
+  "topics": [
+    "graphs",
+    "topological sort",
+    "BFS",
+    "DFS"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "course_order",
+  "signature": "def course_order(n: int, prereqs: list[list[int]]) -> list[int]:",
+  "statement": "There are n courses numbered 0 to n minus 1. Each pair [a, b] in prereqs means course b must be taken before course a. Return any order that takes every course exactly once and respects all prerequisites, or an empty list if no such order exists.",
+  "input": {
+    "n": "number of courses, at least 1",
+    "prereqs": "list of [a, b] pairs, a != b, may repeat"
+  },
+  "output": "a valid order of all n courses, or []",
+  "constraints": [
+    "1 <= n <= 2000",
+    "0 <= len(prereqs) <= 5000"
+  ],
+  "assumptions": [
+    "any valid order is accepted",
+    "duplicate prerequisite pairs may appear"
+  ],
+  "starter_code": "def course_order(n: int, prereqs: list[list[int]]) -> list[int]:\n    pass\n",
+  "learning_objectives": [
+    "model prerequisites as a directed graph",
+    "explain in-degree and why zero in-degree courses can go next",
+    "explain how a cycle shows up as unfinished courses"
+  ],
+  "approaches": [
+    {
+      "id": "kahn",
+      "name": "Repeatedly take courses with no remaining prerequisites",
+      "function": "course_order",
+      "idea": "queue of zero in-degree nodes",
+      "time": "O(V + E)",
+      "space": "O(V + E)"
+    },
+    {
+      "id": "dfs",
+      "name": "Depth-first search with three colours",
+      "function": "course_order_dfs",
+      "idea": "post-order reversed; a grey node seen again is a cycle",
+      "time": "O(V + E)",
+      "space": "O(V + E)"
+    }
+  ],
+  "correctness": "A course with zero remaining in-degree has every prerequisite already placed, so placing it next is safe. If a cycle exists, no course in it ever reaches zero, so fewer than n courses are placed and the answer is empty.",
+  "edge_cases": [
+    "no prerequisites",
+    "simple cycle",
+    "self-contained chain",
+    "duplicate pairs",
+    "disconnected groups"
+  ],
+  "common_mistakes": [
+    "reversing the edge direction",
+    "counting duplicate pairs inconsistently between in-degree and adjacency",
+    "returning a partial order when a cycle exists"
+  ],
+  "communication_mistakes": [
+    "saying 'topological sort' without explaining why it detects impossibility"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-course-order-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate builds a graph",
+      "text": "Which direction do your edges point, and what does an edge mean?",
+      "expected": [
+        "from prerequisite to the course that needs it"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "Which direction do your edges point, and what does an edge mean?"
+    },
+    {
+      "id": "fu-course-order-2",
+      "stage": "correctness",
+      "difficulty": "core",
+      "trigger": "candidate uses in-degree",
+      "text": "Why is it always safe to take a course whose in-degree has dropped to zero?",
+      "expected": [
+        "all its prerequisites are already in the order"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "Why is it always safe to take a course whose in-degree has dropped to zero?"
+    },
+    {
+      "id": "fu-course-order-3",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate finishes the loop",
+      "text": "How does your algorithm notice that the courses can't all be completed?",
+      "expected": [
+        "fewer than n courses are output",
+        "courses on a cycle never reach zero"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "How does your algorithm notice that the courses can't all be completed?"
+    },
+    {
+      "id": "fu-course-order-4",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate states complexity",
+      "text": "What is the cost in terms of courses and prerequisites, and why?",
+      "expected": [
+        "linear in courses plus prerequisites",
+        "each edge is processed once"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "What is the cost in terms of courses and prerequisites, and why?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-course-order-1",
+      "level": 1,
+      "text": "Which courses could you take on day one?"
+    },
+    {
+      "id": "hint-course-order-2",
+      "level": 2,
+      "text": "After taking a course, which other courses lose a prerequisite?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

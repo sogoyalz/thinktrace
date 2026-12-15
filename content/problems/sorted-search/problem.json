@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "id": "sorted-search",
+  "version": 1,
+  "title": "Sorted Search",
+  "topic": "binary search",
+  "topics": [
+    "arrays",
+    "binary search"
+  ],
+  "difficulty": "easy",
+  "language": "python",
+  "function": "sorted_search",
+  "signature": "def sorted_search(nums: list[int], target: int) -> int:",
+  "statement": "Given a list of distinct integers sorted in ascending order and a target, return the index of the target, or -1 if it is not present. Aim for logarithmic time.",
+  "input": {
+    "nums": "strictly increasing list of integers, may be empty",
+    "target": "integer"
+  },
+  "output": "index of target, or -1",
+  "constraints": [
+    "0 <= len(nums) <= 10^5",
+    "values are distinct and sorted ascending"
+  ],
+  "assumptions": [
+    "values are distinct, so the index is unique",
+    "the list is sorted ascending"
+  ],
+  "starter_code": "def sorted_search(nums: list[int], target: int) -> int:\n    pass\n",
+  "learning_objectives": [
+    "state the search range invariant",
+    "explain why each step makes progress",
+    "connect sorted order to discarding half the range"
+  ],
+  "approaches": [
+    {
+      "id": "linear",
+      "name": "Scan left to right",
+      "function": "sorted_search_linear",
+      "idea": "check every element",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    {
+      "id": "binary",
+      "name": "Binary search on a closed range",
+      "function": "sorted_search",
+      "idea": "if the target exists it stays inside lo..hi",
+      "time": "O(log n)",
+      "space": "O(1)"
+    }
+  ],
+  "correctness": "Invariant: if the target is in the list, its index is between lo and hi inclusive. Each comparison with the middle keeps the half that can still contain it and strictly shrinks the range, so the loop ends.",
+  "edge_cases": [
+    "empty list",
+    "single element found",
+    "single element missing",
+    "target smaller than all",
+    "target larger than all",
+    "target at either end"
+  ],
+  "common_mistakes": [
+    "updating lo to mid instead of mid plus one, which can loop forever",
+    "using lo < hi with a closed range and missing the last element"
+  ],
+  "communication_mistakes": [
+    "saying 'cut it in half' without stating what the range guarantees"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-sorted-search-1",
+      "stage": "correctness",
+      "difficulty": "core",
+      "trigger": "candidate writes the loop",
+      "text": "What does your search range guarantee at the start of every iteration?",
+      "expected": [
+        "if the target exists it is between lo and hi inclusive"
+      ],
+      "alternatives": [
+        "a half-open range with its own invariant"
+      ],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What does your search range guarantee at the start of every iteration?"
+    },
+    {
+      "id": "fu-sorted-search-2",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate updates bounds",
+      "text": "How do you know the loop always makes progress and ends?",
+      "expected": [
+        "mid is inside the range",
+        "lo becomes mid plus one or hi becomes mid minus one",
+        "the range strictly shrinks"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "How do you know the loop always makes progress and ends?"
+    },
+    {
+      "id": "fu-sorted-search-3",
+      "stage": "assumption",
+      "difficulty": "core",
+      "trigger": "candidate starts",
+      "text": "What property of the input makes it safe to throw away half of the range?",
+      "expected": [
+        "the list is sorted",
+        "everything on one side of mid is too small or too large"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "assumptions",
+      "fallback_text": "What property of the input makes it safe to throw away half of the range?"
+    },
+    {
+      "id": "fu-sorted-search-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "Which tiny inputs would catch an off-by-one error in your bounds?",
+      "expected": [
+        "empty",
+        "one element present and absent",
+        "target at the first and last index"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which tiny inputs would catch an off-by-one error in your bounds?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-sorted-search-1",
+      "level": 1,
+      "text": "Compare the target with the middle element. What does that tell you about each half?"
+    },
+    {
+      "id": "hint-sorted-search-2",
+      "level": 2,
+      "text": "Keep a range that must contain the target if it exists, and shrink it every step."
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

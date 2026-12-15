@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "problem_id": "sorted-search",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example-found",
+      "kind": "example",
+      "input": {
+        "nums": [
+          -4,
+          0,
+          3,
+          7,
+          12
+        ],
+        "target": 7
+      },
+      "expected": 3
+    },
+    {
+      "id": "example-missing",
+      "kind": "example",
+      "input": {
+        "nums": [
+          -4,
+          0,
+          3,
+          7,
+          12
+        ],
+        "target": 5
+      },
+      "expected": -1
+    },
+    {
+      "id": "empty",
+      "kind": "edge",
+      "input": {
+        "nums": [],
+        "target": 1
+      },
+      "expected": -1
+    },
+    {
+      "id": "single-found",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          5
+        ],
+        "target": 5
+      },
+      "expected": 0
+    },
+    {
+      "id": "single-missing",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          5
+        ],
+        "target": 6
+      },
+      "expected": -1
+    },
+    {
+      "id": "first",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "target": 1
+      },
+      "expected": 0
+    },
+    {
+      "id": "last",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "target": 3
+      },
+      "expected": 2
+    },
+    {
+      "id": "below-all",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "target": 0
+      },
+      "expected": -1
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "group_id": "tree-inorder-good",
+  "title": "Tree Inorder: worked interview",
+  "priority": "P0",
+  "sequence": 60,
+  "category": "worked-interview",
+  "problem_id": "tree-inorder",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "turns": [
+    {"id": "ti-good-01", "speaker": "interviewer", "text": "Given the root of a binary tree, return its values in inorder: the left subtree, then the node itself, then the right subtree.", "note": "Starter code"},
+    {"id": "ti-good-02", "speaker": "candidate", "text": "Can the tree be empty? And is it a binary search tree, or any binary tree?", "note": "Clarification"},
+    {"id": "ti-good-03", "speaker": "interviewer", "text": "It may be empty, in which case return an empty list. It's any binary tree, so don't assume the values are ordered.", "note": "Contract"},
+    {"id": "ti-good-04", "speaker": "candidate", "text": "Recursion matches the definition directly. For each node, I visit the left subtree, record the node's value, then visit the right subtree.", "note": "Recursive approach"},
+    {"id": "ti-good-05", "speaker": "candidate", "text": "The base case is an empty subtree, which contributes nothing. Every recursive call is on a smaller subtree, so it always reaches empty children and stops.", "note": "Base case and termination"},
+    {"id": "ti-good-06", "speaker": "candidate", "text": "I'll use a helper that appends to one shared result list, rather than building and joining new lists at every level, which would add extra copying.", "note": "Final implementation"},
+    {"id": "ti-good-07", "speaker": "interviewer", "text": "What's the time and space complexity?", "note": "Complexity probe"},
+    {"id": "ti-good-08", "speaker": "candidate", "text": "Each node is visited once, so time is linear in the number of nodes. Not counting the output list, the extra space is the recursion depth, which is the height of the tree.", "note": "Complexity: O(n) time, O(h) space"},
+    {"id": "ti-good-09", "speaker": "interviewer", "text": "How large can that height be?", "note": "Probe"},
+    {"id": "ti-good-10", "speaker": "candidate", "text": "For a balanced tree, it's about log n. But for a skewed tree, where every node has only a left child, it's n. So the worst case is linear, and in Python, a very deep tree could hit the recursion limit.", "note": "Skewed-tree case"},
+    {"id": "ti-good-11", "speaker": "candidate", "text": "If that's a concern, I'd switch to an iterative version with an explicit stack: push left children as far as possible, pop a node, record it, then move to its right child.", "note": "Iterative alternative"},
+    {"id": "ti-good-12", "speaker": "candidate", "text": "I'd test an empty tree, a single node, a left-skewed chain, a right-skewed chain, and a full tree with seven nodes.", "note": "Test cases"}
+  ]
+}

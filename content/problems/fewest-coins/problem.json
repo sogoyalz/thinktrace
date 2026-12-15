@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "id": "fewest-coins",
+  "version": 1,
+  "title": "Fewest Coins",
+  "topic": "unbounded knapsack DP",
+  "topics": [
+    "dynamic programming",
+    "BFS",
+    "greedy"
+  ],
+  "difficulty": "medium",
+  "language": "python",
+  "function": "fewest_coins",
+  "signature": "def fewest_coins(coins: list[int], amount: int) -> int:",
+  "statement": "Given coin denominations with unlimited supply and a target amount, return the smallest number of coins that add up to exactly the amount, or -1 if it cannot be made.",
+  "input": {
+    "coins": "distinct positive integers, at least one",
+    "amount": "non-negative integer"
+  },
+  "output": "int, or -1",
+  "constraints": [
+    "1 <= len(coins) <= 12",
+    "1 <= coins[i] <= 2^31 - 1",
+    "0 <= amount <= 10^4"
+  ],
+  "assumptions": [
+    "unlimited coins of each kind",
+    "amount zero needs zero coins"
+  ],
+  "starter_code": "def fewest_coins(coins: list[int], amount: int) -> int:\n    pass\n",
+  "learning_objectives": [
+    "show why greedy largest-coin-first can fail",
+    "define the state as the fewest coins for each smaller amount",
+    "explain the minus one sentinel and impossible amounts"
+  ],
+  "approaches": [
+    {
+      "id": "brute",
+      "name": "Try every first coin recursively",
+      "function": "fewest_coins_brute",
+      "idea": "exhaustive recursion",
+      "time": "exponential",
+      "space": "O(amount)"
+    },
+    {
+      "id": "dp",
+      "name": "Bottom-up over amounts",
+      "function": "fewest_coins",
+      "idea": "best(a) = 1 + min over coins of best(a - coin)",
+      "time": "O(amount times coins)",
+      "space": "O(amount)"
+    }
+  ],
+  "correctness": "An optimal way to make amount a ends with some coin c; removing it leaves an optimal way to make a minus c. Taking the minimum over all coins considers that last coin.",
+  "edge_cases": [
+    "amount zero",
+    "impossible amount",
+    "single coin",
+    "greedy fails, such as coins one, three, four and amount six",
+    "coin larger than amount"
+  ],
+  "common_mistakes": [
+    "greedy choice of the largest coin",
+    "initialising unreachable amounts to zero",
+    "returning the infinity sentinel instead of -1"
+  ],
+  "communication_mistakes": [
+    "not explaining how impossible amounts are represented"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-fewest-coins-1",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate proposes greedy",
+      "text": "Does always taking the largest coin give the fewest coins? Try coins one, three and four for amount six.",
+      "expected": [
+        "greedy gives four plus one plus one, three coins",
+        "three plus three is two coins"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Does always taking the largest coin give the fewest coins? Try coins one, three and four for amount six."
+    },
+    {
+      "id": "fu-fewest-coins-2",
+      "stage": "correctness",
+      "difficulty": "core",
+      "trigger": "candidate defines state",
+      "text": "What does each entry of your table mean, and what does the last coin tell you?",
+      "expected": [
+        "fewest coins for that amount",
+        "remove the last coin to reach a smaller amount"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "What does each entry of your table mean, and what does the last coin tell you?"
+    },
+    {
+      "id": "fu-fewest-coins-3",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate initialises table",
+      "text": "How do you represent an amount that can't be made, and how does that flow into the answer?",
+      "expected": [
+        "a large sentinel",
+        "convert to minus one at the end"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "How do you represent an amount that can't be made, and how does that flow into the answer?"
+    },
+    {
+      "id": "fu-fewest-coins-4",
+      "stage": "complexity",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "What is the running time in terms of the amount and the number of coins?",
+      "expected": [
+        "amount times number of coins",
+        "pseudo-polynomial in the amount"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "complexity",
+      "fallback_text": "What is the running time in terms of the amount and the number of coins?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-fewest-coins-1",
+      "level": 1,
+      "text": "Picking the largest coin first can fail. Try the smallest amounts first instead."
+    },
+    {
+      "id": "hint-fewest-coins-2",
+      "level": 2,
+      "text": "If you knew the fewest coins for every amount below the target, how would you use one more coin?"
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "group_id": "pair-sum-good",
+  "title": "Pair Sum: worked interview",
+  "priority": "P0",
+  "sequence": 20,
+  "category": "worked-interview",
+  "problem_id": "pair-sum",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "AUDIO_GENERATION_PLAN.md section 4.1 (owner-authored)",
+  "turns": [
+    {"id": "pair-good-01", "speaker": "interviewer", "text": "Given a list of integers and a target, return two distinct positions whose values add to the target. If none exist, return an empty list. Walk me through your approach.", "note": "Starter code"},
+    {"id": "pair-good-02", "speaker": "candidate", "text": "First, can I assume that the numbers may include duplicates and negatives? And if several pairs are valid, is any one pair acceptable?", "note": "Clarification"},
+    {"id": "pair-good-03", "speaker": "interviewer", "text": "Yes. Return any valid pair in ascending index order, and never reuse the same index.", "note": "Contract"},
+    {"id": "pair-good-04", "speaker": "candidate", "text": "A simple approach is to try every pair. I would start the inner loop after the outer index, so I never reuse an element. That takes quadratic time and constant extra space.", "note": "Nested-loop alternative"},
+    {"id": "pair-good-05", "speaker": "candidate", "text": "I can avoid searching the remaining list repeatedly. For each value, I need its complement, which is the target minus the current value. A hash map can remember values I have already passed.", "note": "Optimization"},
+    {"id": "pair-good-06", "speaker": "interviewer", "text": "Why does looking only at earlier elements still find a valid pair?", "note": "Correctness probe"},
+    {"id": "pair-good-07", "speaker": "candidate", "text": "Any valid pair has an earlier and a later position. By the time I reach the later one, the earlier value is already in the map. So if a pair exists, I will find one when I reach its later position.", "note": "Invariant"},
+    {"id": "pair-good-08", "speaker": "candidate", "text": "I will check whether the complement is present before storing the current number. This order matters because a single three must not be paired with itself when the target is six.", "note": "Check before insert"},
+    {"id": "pair-good-09", "speaker": "candidate", "text": "Now I will implement the scan. For each index and value, I compute the complement, return the saved index and current index if it exists, otherwise remember the value.", "note": "Final implementation"},
+    {"id": "pair-good-10", "speaker": "interviewer", "text": "What examples would you test?", "note": "Testing probe"},
+    {"id": "pair-good-11", "speaker": "candidate", "text": "I would test a normal pair, two equal values such as three and three, one value alone, negative numbers, and an empty list. I will also test a list where no pair sums to the target.", "note": "Test cases"},
+    {"id": "pair-good-12", "speaker": "candidate", "text": "The expected time is linear because each element is visited once and hash map lookups are expected constant time. In the worst case for storage, the map contains a linear number of distinct values, so extra space is linear.", "note": "Complexity"}
+  ]
+}

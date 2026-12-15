@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "group_id": "balanced-delimiters-good",
+  "title": "Balanced Delimiters: worked interview",
+  "priority": "P0",
+  "sequence": 40,
+  "category": "worked-interview",
+  "problem_id": "balanced-delimiters",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "turns": [
+    {"id": "bd-good-01", "speaker": "interviewer", "text": "Given a string containing only round, square, and curly brackets, return true if every bracket is closed by the matching type, in the correct order.", "note": "Starter code"},
+    {"id": "bd-good-02", "speaker": "candidate", "text": "Is an empty string considered balanced? And can I assume there are no other characters?", "note": "Clarification"},
+    {"id": "bd-good-03", "speaker": "interviewer", "text": "An empty string is balanced, and the input contains only those six bracket characters.", "note": "Contract"},
+    {"id": "bd-good-04", "speaker": "candidate", "text": "Counting isn't enough. A string like open round, open square, close round, close square has equal counts of each type, but the nesting is wrong.", "note": "Why counting fails: ([)]"},
+    {"id": "bd-good-05", "speaker": "candidate", "text": "So I'll keep a stack of openers that haven't been matched yet. When I see an opener, I push it.", "note": "Stack idea"},
+    {"id": "bd-good-06", "speaker": "candidate", "text": "When I see a closer, the stack must be non-empty, and its top must be the matching opener. If so, I pop. If not, I can return false immediately.", "note": "Closer rule"},
+    {"id": "bd-good-07", "speaker": "interviewer", "text": "Why does the closer have to match the top, and not some earlier opener?", "note": "Correctness probe"},
+    {"id": "bd-good-08", "speaker": "candidate", "text": "The most recent unmatched opener is the innermost open group. A closer has to finish that group first. Otherwise the groups would cross instead of nest. That's exactly last in, first out.", "note": "Invariant"},
+    {"id": "bd-good-09", "speaker": "candidate", "text": "After the scan, I return true only if the stack is empty. Anything left over is an opener that was never closed.", "note": "Final implementation"},
+    {"id": "bd-good-10", "speaker": "interviewer", "text": "What cases would you test?", "note": "Testing probe"},
+    {"id": "bd-good-11", "speaker": "candidate", "text": "An empty string, a single closer with nothing open, a single opener that's never closed, properly nested groups, and the crossed example with round and square brackets.", "note": "Test cases"},
+    {"id": "bd-good-12", "speaker": "candidate", "text": "Each character is pushed or popped at most once, so time is linear. In the worst case, a string of only openers, the stack holds every character, so extra space is linear too.", "note": "Complexity"}
+  ]
+}

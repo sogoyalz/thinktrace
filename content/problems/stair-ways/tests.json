@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "problem_id": "stair-ways",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example-three",
+      "kind": "example",
+      "input": {
+        "n": 3
+      },
+      "expected": 3
+    },
+    {
+      "id": "example-five",
+      "kind": "example",
+      "input": {
+        "n": 5
+      },
+      "expected": 8
+    },
+    {
+      "id": "zero",
+      "kind": "edge",
+      "input": {
+        "n": 0
+      },
+      "expected": 1
+    },
+    {
+      "id": "one",
+      "kind": "edge",
+      "input": {
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "id": "two",
+      "kind": "edge",
+      "input": {
+        "n": 2
+      },
+      "expected": 2
+    },
+    {
+      "id": "ten",
+      "kind": "edge",
+      "input": {
+        "n": 10
+      },
+      "expected": 89
+    },
+    {
+      "id": "twenty",
+      "kind": "edge",
+      "input": {
+        "n": 20
+      },
+      "expected": 10946
+    }
+  ]
+}

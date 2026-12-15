@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "id": "merge-sorted-lists",
+  "version": 1,
+  "title": "Merge Sorted Lists",
+  "topic": "linked list merging",
+  "topics": [
+    "linked lists",
+    "two pointers"
+  ],
+  "difficulty": "easy",
+  "language": "python",
+  "function": "merge_sorted_lists",
+  "signature": "def merge_sorted_lists(a: list[int], b: list[int]) -> list[int]:",
+  "statement": "Two singly linked lists are each sorted in non-decreasing order, given by their values. Merge them into one sorted list by relinking the existing nodes, and return the merged values. The harness builds the nodes and reads the result back.",
+  "input": {
+    "a": "sorted values, may be empty",
+    "b": "sorted values, may be empty"
+  },
+  "output": "sorted merged values",
+  "constraints": [
+    "0 <= len(a), len(b) <= 50"
+  ],
+  "assumptions": [
+    "both inputs are sorted non-decreasing",
+    "nodes are relinked, not copied"
+  ],
+  "starter_code": "def merge_sorted_lists(a: list[int], b: list[int]) -> list[int]:\n    pass\n",
+  "learning_objectives": [
+    "use a dummy head to avoid special cases",
+    "explain the comparison step and the tail attachment",
+    "state why the result stays sorted"
+  ],
+  "approaches": [
+    {
+      "id": "collect",
+      "name": "Collect values and sort",
+      "function": "merge_sorted_lists_collect",
+      "idea": "ignore the sortedness: gather and sort",
+      "time": "O((m+n) log(m+n))",
+      "space": "O(m+n)"
+    },
+    {
+      "id": "splice",
+      "name": "Splice with a dummy head",
+      "function": "merge_sorted_lists",
+      "idea": "repeatedly attach the smaller front node",
+      "time": "O(m+n)",
+      "space": "O(1)"
+    }
+  ],
+  "correctness": "Invariant: the merged part is sorted and contains the smallest nodes taken so far, and every remaining node is at least as large as its tail. Attaching the smaller front keeps this true; the leftover list is already sorted and can be attached whole.",
+  "edge_cases": [
+    "both empty",
+    "one empty",
+    "equal values across lists",
+    "all of one list smaller",
+    "single nodes"
+  ],
+  "common_mistakes": [
+    "forgetting to attach the remaining list",
+    "losing the head without a dummy node"
+  ],
+  "communication_mistakes": [
+    "not explaining why the leftover list can be attached without comparing"
+  ],
+  "follow_ups": [
+    {
+      "id": "fu-merge-sorted-lists-1",
+      "stage": "implementation",
+      "difficulty": "core",
+      "trigger": "candidate handles the first node specially",
+      "text": "How could a placeholder node before the head simplify your code?",
+      "expected": [
+        "a dummy head removes the empty-result special case",
+        "return dummy dot next"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "communication",
+      "fallback_text": "How could a placeholder node before the head simplify your code?"
+    },
+    {
+      "id": "fu-merge-sorted-lists-2",
+      "stage": "correctness",
+      "difficulty": "core",
+      "trigger": "candidate attaches the rest",
+      "text": "When one list runs out, why can you attach the other one without any more comparisons?",
+      "expected": [
+        "it is already sorted",
+        "all its values are at least the merged tail"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "correctness",
+      "fallback_text": "When one list runs out, why can you attach the other one without any more comparisons?"
+    },
+    {
+      "id": "fu-merge-sorted-lists-3",
+      "stage": "reasoning",
+      "difficulty": "core",
+      "trigger": "candidate sorts all values",
+      "text": "Sorting works. What does it ignore about the input?",
+      "expected": [
+        "both lists are already sorted",
+        "a linear merge is possible"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "approach",
+      "fallback_text": "Sorting works. What does it ignore about the input?"
+    },
+    {
+      "id": "fu-merge-sorted-lists-4",
+      "stage": "testing",
+      "difficulty": "core",
+      "trigger": "candidate finishes",
+      "text": "Which inputs check the empty and unequal-length cases?",
+      "expected": [
+        "both empty",
+        "one empty",
+        "one much longer"
+      ],
+      "alternatives": [],
+      "hint_level": 0,
+      "rubric": "testing",
+      "fallback_text": "Which inputs check the empty and unequal-length cases?"
+    }
+  ],
+  "hints": [
+    {
+      "id": "hint-merge-sorted-lists-1",
+      "level": 1,
+      "text": "Look only at the first node of each list. Which one belongs first in the result?"
+    },
+    {
+      "id": "hint-merge-sorted-lists-2",
+      "level": 2,
+      "text": "A placeholder node in front of the result lets you append without special cases."
+    }
+  ],
+  "lessons": [],
+  "integration_status": "content-only",
+  "review_status": "draft",
+  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+}

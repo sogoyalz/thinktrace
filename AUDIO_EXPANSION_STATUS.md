@@ -1,0 +1,100 @@
+# Audio expansion status
+
+Plan: `AUDIO_EXPANSION_PLAN.md`. Dry run: `uv run python -m tools.audio.expansion report --balance <live balance>`.
+
+| Item | Value |
+|---|---|
+| State | **Awaiting owner approval.** No paid expansion request has been made |
+| Balance (verified 2026-12-14 via `account_get_usage`) | 110,469 remaining of 131,000; overage 0 |
+| Credits reset | 2026-12-20 05:24 UTC |
+| Verified rate | 0.495 credits/char/take, the same for all four speech models (MCP estimate, 50% discount) |
+| Expansion spent | 0 |
+| Clips generated | 0 of 1,174 planned |
+
+## 2A: audit of existing assets (2026-12-14)
+
+- 13 groups and 181 clips: 40 prompt-bank, 61 worked-interview, 40 contrast, 30 drill and 10 onboarding. 18,981 spoken characters.
+- Ledger: 181 reserved and 181 generated, 0 failed, 0 unresolved, 0 regenerated. 18,900 credits, 20.97 minutes measured.
+- Every file exists. 181 MP3s are in `private/audio` (23 MB), and `validate --assets` passed for all 181 on 2026-12-14.
+- No duplicate spoken text across clips.
+- Waste found: 2 takes were paid for every P0 clip, and only take 1 is used (12 take-2 files were downloaded). About 9,450 credits went on unused takes. The expansion uses 1 take.
+- 1,631 used credits are not in the ledger: account 20,531 against ledger 18,900. They predate the ledger or came from use outside this pipeline. Not traced further.
+- Five P0 problems already cover pair sum, binary-search bounds, bracket matching, tree traversal and grid BFS. Those are not written again.
+- Five empty flows were created on 2026-12-14 by free `estimate_only` price checks. They cost nothing.
+
+## Dry run (2026-12-14, balance 110,469, 1 take)
+
+```
+category             groups written approved  clips    chars  credits  ceiling   spent  fits
+full-interview           20       0        0    400    60000    30000    30000       0  yes
+contrast-pair            20       0        0    180    39960    19980    20000       0  yes
+recovery-interview        4       0        0     40     8000     4000     4000       0  yes
+interviewer-bank         38       0        0    382    35816    17908    18000       0  yes
+course                   16       0        0     80    28000    14000    14000       0  yes
+algohear                 16       0        0     32    16000     8000     8000       0  yes
+exercise                  6       0        0     60    12000     6000     6000       0  yes
+total                   120       0        0   1174   199776    99888   100000       0
+reserve for retakes and fixes: 10469 credits
+audio estimate: ~3.7 hours (222 min); MCP calls: 1174 generations + 294 download lookups
+balance 110469: plan 99888 + reserve 10469 = 110357 -> fits; left unspent after plan and reserve: 112
+approval: NOT approved: no paid generation
+```
+
+The same plan at 2 takes would cost 199,776 credits. It does not fit: only about half of it could be made.
+
+## Progress by phase
+
+| Phase | State | Notes |
+|---|---|---|
+| 2A audit | done | above |
+| 2B problem packs | not started | 25 new packs; Wave 1 has 10 |
+| 2C complete interviews | not started | |
+| 2D contrasts and recoveries | not started | |
+| 2E interviewer bank | not started | |
+| 2F course | not started | |
+| 2G AlgoHear | not started | |
+| 2H exercises | not started | |
+| 2I generation and preservation | tooling ready | `expansion.py` report and gate; 12 tests |
+
+## Failed assets
+
+None yet.
+
+## Open owner items
+
+- [ ] Approve the cap, the takes setting and the script-approval approach (plan §10).
+- [ ] Phase 2 carry-over: listen to the P0 clips, make two backups of the pack, confirm `rights.json`.
+
+## Resume point (2026-12-14, end of session: usage limit reached)
+
+Owner directive received in chat (Master Audio Expansion Directive). It authorizes generation from prepaid credits once the safeguards pass. 1 take per clip is used, because only take 1 is ever kept.
+
+Done:
+- **Pipeline hardening:**
+  - `expansion.py`: `gate --reserve` writes a reservation before each paid call; `release` closes reservations; `next` builds a deterministic batch queue.
+  - `record_mcp` completes the reserved attempt.
+  - New roles: `interviewer-b` (Eric), `candidate-b` (River), `instructor` (Alice), all premade. They are recorded in `config.json` and `rights.json`.
+  - `speech.py` normalizes notation for speech (`auto_spoken`).
+  - `reuse` turns play existing clips without generating anything.
+  - Config: 0.5 credits/char, 1 take.
+- The 1,631-credit gap is explained: `rights.json` shows it was used before this project started.
+- **Inventory rebuilt** to the 30-problem curriculum: 176 groups, 1,305 clips, 202,780 chars, 101,390 credits planned, 8,700 reserve. It fits 110,469.
+- **21 of 25 new problem packs** are written in `content/problems/`. Each reference solution and brute-force oracle passes its tests, including the randomized cross-checks.
+
+Next steps, in order:
+1. Write the last 4 packs: merge-intervals, top-k-frequent, all-subsets, lru-cache. The authoring helper is in the scratchpad (`packlib.py`); the repo JSON files are the source of truth.
+2. Backfill the 5 P0 packs with `learning_objectives`, `approaches`, `edge_cases`, `communication_mistakes`, `follow_ups` (4) and `hints` (2), then get `tests/test_problems.py` fully green. 8 failures remain, all from these two items.
+3. Set `inventory.approval` (owner directive 2026-12-14, `max_credits` about 109,500).
+4. Phase 2E voice sample of about 6 clips: instructor, interviewer-b and candidate-b with technical terms.
+5. Write P0 scripts: the `ivb-*` generic bank, `fu-*` for the 5 P0 problems (built from each problem's `follow_ups` and `hints`), and `*-weak` for the P0 problems.
+6. Generation loop:
+   - `account_get_usage`
+   - `python -m tools.audio.expansion next --balance B`
+   - `gate --reserve`
+   - MCP `creative_generate_speech` with `generations_count=1`
+   - `creative_get_generations`
+   - `fetch_mcp`
+   - `validate --assets`
+7. Write the remaining docs the directive asks for. Phase 3 stays paused.
+
+Paid expansion generation so far: none. Balance still 110,469 as of 2026-12-14.

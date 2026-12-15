@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "group_id": "tree-inorder-recover",
+  "title": "Tree Inorder: flawed start and recovery",
+  "priority": "P0",
+  "sequence": 61,
+  "category": "contrast-interview",
+  "problem_id": "tree-inorder",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "turns": [
+    {"id": "ti-recover-01", "speaker": "interviewer", "text": "Return the inorder traversal of a binary tree, and tell me how much space your solution needs.", "note": "Introduction"},
+    {"id": "ti-recover-02", "speaker": "candidate", "text": "I'll recurse left, record the node, then recurse right. The space is O(log n) for the call stack.", "spoken": "I'll recurse left, record the node, then recurse right. The space is order log n for the call stack.", "note": "Flawed: assumes balanced (intentional)"},
+    {"id": "ti-recover-03", "speaker": "interviewer", "text": "Does that hold for every tree?", "note": "Probe"},
+    {"id": "ti-recover-04", "speaker": "candidate", "text": "Not necessarily. Log n assumes the tree is balanced. If each node only has a left child, the recursion goes n levels deep.", "note": "Identify failure"},
+    {"id": "ti-recover-05", "speaker": "candidate", "text": "So I should state it as O(h), where h is the height. That's log n for a balanced tree, and n in the worst case.", "spoken": "So I should state it as order h, where h is the height. That's log n for a balanced tree, and n in the worst case.", "note": "Correction"},
+    {"id": "ti-recover-06", "speaker": "interviewer", "text": "Would anything break on a very deep tree?", "note": "Probe"},
+    {"id": "ti-recover-07", "speaker": "candidate", "text": "In Python, a recursion depth in the thousands can exceed the default limit. An iterative version with an explicit stack avoids that, although it still uses memory proportional to the height.", "note": "Reasoning"},
+    {"id": "ti-recover-08", "speaker": "candidate", "text": "I'll test a long left-skewed chain to confirm that the iterative version handles it.", "note": "Recovery behavior"}
+  ]
+}

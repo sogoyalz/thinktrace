@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "group_id": "onboarding",
+  "title": "Onboarding and navigation",
+  "priority": "P0",
+  "sequence": 80,
+  "category": "onboarding",
+  "allow_partial": true,
+  "review_status": "approved",
+  "source": "Draft; statements about privacy/behaviour must match the shipped app before use",
+  "turns": [
+    {"id": "onb-01", "speaker": "narrator", "text": "Welcome to ThinkTrace. Here you practice solving problems out loud, then replay what you said alongside the code you wrote.", "note": "welcome"},
+    {"id": "onb-02", "speaker": "narrator", "text": "The example interviews you'll hear are fictional and AI-generated. They show one way to explain an approach, not the only way.", "note": "AI disclosure"},
+    {"id": "onb-03", "speaker": "narrator", "text": "Recording is optional. You can type your explanation instead, and you can stop recording at any time.", "note": "consent"},
+    {"id": "onb-04", "speaker": "narrator", "text": "Your recordings stay on this device unless you choose to export them.", "note": "privacy (verify against app)"},
+    {"id": "onb-05", "speaker": "narrator", "text": "Before you start, check your microphone. Headphones help keep interviewer prompts out of your recording.", "note": "mic check"},
+    {"id": "onb-06", "speaker": "narrator", "text": "Take your time. The interviewer won't interrupt you during a session unless you ask for a follow-up question.", "note": "no interruptions"},
+    {"id": "onb-07", "speaker": "narrator", "text": "Run your code as often as you like. Test results are kept separate from feedback on your explanation.", "note": "runner"},
+    {"id": "onb-08", "speaker": "narrator", "text": "When you finish, you'll get a replay of your session, with feedback that links to the moments it refers to.", "note": "review"},
+    {"id": "onb-09", "speaker": "narrator", "text": "Feedback is a coaching suggestion, not a grade. If something looks wrong, you can dispute it.", "note": "feedback framing"},
+    {"id": "onb-10", "speaker": "narrator", "text": "Ready when you are. Choose a problem to begin.", "note": "start"}
+  ]
+}

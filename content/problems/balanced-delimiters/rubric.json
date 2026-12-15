@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "problem_id": "balanced-delimiters",
+  "version": 1,
+  "levels": {
+    "0": "observed materially wrong claim or behaviour",
+    "1": "partial",
+    "2": "sufficient",
+    "3": "strong, evidence-backed",
+    "null": "not observed / not applicable"
+  },
+  "criteria": [
+    {
+      "id": "assumptions",
+      "name": "Problem understanding & assumptions",
+      "weight": 15,
+      "expected_facts": [
+        "empty string is balanced",
+        "only bracket characters appear"
+      ]
+    },
+    {
+      "id": "approach",
+      "name": "Approach & alternatives",
+      "weight": 20,
+      "expected_facts": [
+        "counting per type is insufficient: ([)] has equal counts",
+        "stack of unmatched openers"
+      ]
+    },
+    {
+      "id": "correctness",
+      "name": "Correctness reasoning",
+      "weight": 20,
+      "expected_facts": [
+        "a closer must match the most recent unmatched opener (LIFO)",
+        "stack must be empty at the end"
+      ]
+    },
+    {
+      "id": "complexity",
+      "name": "Complexity & trade-offs",
+      "weight": 15,
+      "expected_facts": [
+        "O(n) time",
+        "O(n) extra space in the worst case (all openers)"
+      ]
+    },
+    {
+      "id": "testing",
+      "name": "Testing & edge cases",
+      "weight": 20,
+      "expected_facts": [
+        "empty string",
+        "single closer",
+        "single opener",
+        "crossed brackets",
+        "closer before opener"
+      ]
+    },
+    {
+      "id": "communication",
+      "name": "Communication structure & revisions",
+      "weight": 10,
+      "expected_facts": [
+        "states decisions clearly and explains revisions; never judged on accent, fluency or silence"
+      ]
+    }
+  ],
+  "common_mistakes": [
+    "count-only logic",
+    "popping from an empty stack",
+    "forgetting the final empty-stack check"
+  ],
+  "review_status": "draft",
+  "source": "original; drafted, needs owner review"
+}

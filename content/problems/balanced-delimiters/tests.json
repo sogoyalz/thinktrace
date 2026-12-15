@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "problem_id": "balanced-delimiters",
+  "version": 1,
+  "check": "exact",
+  "cases": [
+    {
+      "id": "example-nested",
+      "kind": "example",
+      "input": {
+        "s": "([]{})"
+      },
+      "expected": true
+    },
+    {
+      "id": "example-crossed",
+      "kind": "example",
+      "input": {
+        "s": "([)]"
+      },
+      "expected": false
+    },
+    {
+      "id": "empty",
+      "kind": "edge",
+      "input": {
+        "s": ""
+      },
+      "expected": true
+    },
+    {
+      "id": "lone-closer",
+      "kind": "edge",
+      "input": {
+        "s": ")"
+      },
+      "expected": false
+    },
+    {
+      "id": "lone-opener",
+      "kind": "edge",
+      "input": {
+        "s": "("
+      },
+      "expected": false
+    },
+    {
+      "id": "closer-first",
+      "kind": "edge",
+      "input": {
+        "s": ")("
+      },
+      "expected": false
+    },
+    {
+      "id": "sequence",
+      "kind": "edge",
+      "input": {
+        "s": "()[]{}"
+      },
+      "expected": true
+    },
+    {
+      "id": "deep",
+      "kind": "edge",
+      "input": {
+        "s": "{[(())]}"
+      },
+      "expected": true
+    },
+    {
+      "id": "wrong-type",
+      "kind": "edge",
+      "input": {
+        "s": "(]"
+      },
+      "expected": false
+    }
+  ],
+  "review_status": "draft",
+  "source": "original; drafted, needs owner review"
+}
