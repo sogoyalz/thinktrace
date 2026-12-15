@@ -169,3 +169,4 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b77 | 16 | 984 | 60,981 | 49,465 (expected) | merge-intervals-recover-03..08 and -10 (complete; turn 09 reuses an existing clip), top-k-frequent-recover-02..10 (complete; turn 01 reuses an existing clip) |
 | b78 | 16 | 950 | 61,931 | 48,515 (expected) | all-subsets-recover-01..10 (complete), anagram-groups-strong-01..06 |
 | reconcile | – | – | 61,931 | 48,515 (live) | live account after b78: 82,485 used of 131,000; matches the expected balance exactly; overage 0 |
+| b79 | 16 | 924 | 62,855 | 47,591 (expected) | anagram-groups-strong-07..12, -14, -16 (complete; turns 13 and 15 reuse existing clips), sorted-search-strong-01..08 |
