@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-15T08:29:38Z",
+ "updated_utc": "2026-12-15T15:20:00Z",
  "hard_failures": [],
  "needs_listening": [
   {
@@ -12,5 +12,19 @@
    "duration_s": 3.2
   }
  ],
- "transcript_check": "not-run for every clip (no local speech-to-text engine installed)"
+ "transcript_check": "not-run for every clip (no local speech-to-text engine installed)",
+ "charged_but_not_fetched": [
+  {
+   "asset_id": "course-08-recursion-01",
+   "batch": "b58",
+   "credits": 160,
+   "reason": "generation call timed out waiting for the server; the account shows it was charged; generation id unknown, audio not fetched"
+  },
+  {
+   "asset_id": "course-09-dynamic-programming-03",
+   "batch": "b58",
+   "credits": 92,
+   "reason": "generation call timed out waiting for the server; the account shows it was charged; generation id unknown, audio not fetched"
+  }
+ ]
 }

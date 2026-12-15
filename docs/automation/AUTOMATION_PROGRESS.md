@@ -40,3 +40,48 @@ A new run resumes from the last "Stopped at" line and from `NEXT_STEPS.md`.
 Remaining plan: 44,642 credits of written scripts not yet generated (course 07-16, 30 AlgoHear
 lessons, 25 recovery and 5 strong interviews, 12 exercise sets), plus 7,350 reserve. That leaves
 about 19,400 for debugging, coaching and the advanced modules, which are not written yet.
+
+## run-20261215T131106Z (started 2026-12-15 13:11 UTC)
+
+- No lock held by another run; lock written. No open ledger reservations at start.
+- Audit: 0 hard failures; 1 clip for listening (`sgr-weak-02`, unchanged). No speech-to-text engine.
+- Repair: nothing to repair.
+- Integration: audio pack built and self-verified (1,044 clips at the time, all checksums match).
+  `apps/web` tests still cannot run (no lockfile or dependencies); no audio consumer yet, as expected.
+- Improvement: `validate --assets` 45 s -> 0.7 s (ledger digest index; ffprobe durations reused by
+  sha256; `--full` to re-probe). Tests added.
+- Credits at start: 59,570 used of 131,000 (71,430 left), overage 0, equal to the ledger.
+- b58: 14 of 16 clips generated and fetched (988 credits), course 07-10. Two calls timed out
+  (`course-08-recursion-01`, `course-09-dynamic-programming-03`). They were released as failed,
+  counted at estimate and not retried. Paid generation stopped for the run.
+- Reconciled at 15:20 UTC: account 60,810 used = 59,570 + 1,240 = 988 + 160 + 92, so both
+  timed-out calls were charged. Their audio was not fetched (generation ids unknown).
+- Debugging challenges: 30 in `content/debugging/` with buggy/fixed code and cases; scripts
+  dbg-1..3 (90 clips). The new tests found 5 defects in the draft, all fixed:
+  - `leftover-tail`: wrong expected value;
+  - `every-other`: the buggy code crashed on every input;
+  - `popped-from-end`: the "buggy" code was a correct queue;
+  - `range-off-by-one`, `depth-base`: the bug broke every case.
+- Coaching: 25 evidence-linked lines in `content/coaching/feedback.json`; scripts coach-1..3.
+- Advanced modules not started: they need owner-approved ceilings (NEXT_STEPS item 3).
+
+### End-of-run report (run-20261215T131106Z)
+
+| Item | Value |
+|---|---|
+| Audio files discovered | 1,103 clips with audio in the manifest; 1,058 unique files on disk; 0 orphan files |
+| Validated / passed / failed | 1,103 / 1,103 / 0 (`validate --assets` and `tools.audio.health`: 0 hard failures) |
+| Needs manual review | 1 (`sgr-weak-02`, slow-for-text). Spoken content is not verified for any clip (no speech-to-text engine) |
+| Repaired / regenerated | 0 / 0 (no broken audio) |
+| Newly generated | 14 clips in b58 (course 07-10); 2 more were charged but not fetched (timeouts) |
+| Total unique audio | 112.6 min |
+| Credits used this run | 1,240 (API), of which 252 bought audio that was not fetched |
+| Remaining balance (API) | 70,190 of 131,000 (60,810 used), overage 0, reset 2026-12-20 05:24 UTC |
+| Bugs found and fixed | `validate --assets` quadratic ledger scan and repeated ffprobe calls; 5 defects in the debugging draft (above); a wrong phase reference in the new script notes |
+| Tests | ruff clean, mypy clean, pytest 393 passed, 0 failed; `validate --scripts-only` 212 groups / 1,739 clips |
+| Not tested | `apps/web` (no lockfile, no dependencies; no audio consumer yet) |
+| Written, not voiced | dbg-1..3 (90 clips), coach-1..3 (25 clips) |
+
+Remaining: the owner decides about the two b58 timeouts, then b59 onward continues the course. The
+written plan still to generate is 42,916 credits, plus a 7,350 reserve. The advanced modules wait on
+owner-approved ceilings.

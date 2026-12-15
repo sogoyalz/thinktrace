@@ -86,6 +86,15 @@
    "remaining": 70695,
    "overage_usd": "0",
    "note": "not reconciled: account rose 735 since 13:30 while the 14 confirmed clips report 988, so the account lags; the two timeouts cannot be settled from it yet"
+  },
+  {
+   "time_utc": "2026-12-15T15:20Z",
+   "source": "account_get_usage",
+   "used": 60810,
+   "limit": 131000,
+   "remaining": 70190,
+   "overage_usd": "0",
+   "note": "reconciled: +1,240 this run = 988 confirmed (b58) + 160 + 92 for the two timed-out calls, so both were charged; ledger conservative balance 70,189 (estimates 160.5 + 92.5)"
   }
  ]
 }
