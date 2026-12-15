@@ -33,6 +33,8 @@ class Ledger:
     def __init__(self, path: Path):
         self.path = path
         self.entries: list[dict[str, Any]] = []
+        self._generated_index: dict[str, dict[str, Any]] | None = None
+        self._indexed_len = -1
         if path.exists():
             for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 if line.strip():
@@ -105,9 +107,17 @@ class Ledger:
         return n
 
     def generated_for(self, digest: str) -> dict[str, Any] | None:
-        """Latest successful generation entry for a request digest."""
-        found = None
-        for rec in self.attempts():
-            if rec[0].get("digest") == digest and rec[-1].get("event") == "generated":
-                found = rec[-1]
-        return found
+        """Latest successful generation entry for a request digest.
+
+        The digest index is rebuilt only when the ledger has grown, so a loop over every clip
+        stays linear in the ledger size instead of rescanning it per clip.
+        """
+        if self._generated_index is None or self._indexed_len != len(self.entries):
+            index: dict[str, dict[str, Any]] = {}
+            for rec in self.attempts():
+                d = rec[0].get("digest")
+                if d is not None and rec[-1].get("event") == "generated":
+                    index[str(d)] = rec[-1]
+            self._generated_index = index
+            self._indexed_len = len(self.entries)
+        return self._generated_index.get(digest)

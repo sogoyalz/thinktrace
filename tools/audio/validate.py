@@ -2,6 +2,7 @@
 
     uv run python -m tools.audio.validate --scripts-only
     uv run python -m tools.audio.validate --assets            # checks files in the ledger
+    uv run python -m tools.audio.validate --assets --full     # probe every file again
 
 --assets writes private/asset_checks.json (durations, checksums) for the manifest.
 Automated checks cannot confirm pronunciation or meaning: listen to every P0 clip.
@@ -48,8 +49,18 @@ def check_scripts(groups: list[Group], problems_dir: Path = PROBLEMS_DIR) -> lis
     return errors
 
 
-def check_assets(groups: list[Group], config: dict[str, Any], ledger: Ledger) -> tuple[dict[str, Any], list[str]]:
-    """Verify every generated file for the current request digests."""
+def check_assets(groups: list[Group], config: dict[str, Any], ledger: Ledger,
+                 previous: dict[str, Any] | None = None) -> tuple[dict[str, Any], list[str]]:
+    """Verify every generated file for the current request digests.
+
+    previous: an earlier asset_checks.json. Its ffprobe duration is reused when the file's
+    sha256 is unchanged, so only new or changed files are probed again. Existence, checksum
+    and header checks always run.
+    """
+    known: dict[str, int] = {}
+    for prev in (previous or {}).values():
+        if isinstance(prev, dict) and prev.get("sha256") and isinstance(prev.get("duration_ms"), int):
+            known[prev["sha256"]] = prev["duration_ms"]
     checks: dict[str, Any] = {}
     problems: list[str] = []
     have_ffprobe = True
@@ -76,11 +87,15 @@ def check_assets(groups: list[Group], config: dict[str, Any], ledger: Ledger) ->
             if not looks_like_mp3(path.read_bytes()[:4]):
                 problems.append(f"{a.asset_id}: not an MP3 header")
                 continue
-            try:
-                duration = ffprobe_duration_ms(path)
-            except (ValueError, OSError) as exc:
-                problems.append(f"{a.asset_id}: {exc}")
-                continue
+            duration: int | None
+            if sha in known:
+                duration = known[sha]
+            else:
+                try:
+                    duration = ffprobe_duration_ms(path)
+                except (ValueError, OSError) as exc:
+                    problems.append(f"{a.asset_id}: {exc}")
+                    continue
             if duration is None:
                 have_ffprobe = False
             else:
@@ -103,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--scripts-only", action="store_true")
     mode.add_argument("--assets", action="store_true")
     ap.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
+    ap.add_argument("--full", action="store_true",
+                    help="with --assets: probe every file again instead of reusing durations by sha256")
     args = ap.parse_args(argv)
     config = load_config()
     try:
@@ -119,7 +136,13 @@ def main(argv: list[str] | None = None) -> int:
     if errors:
         return 1
     if args.assets:
-        checks, problems = check_assets(groups, config, Ledger(args.ledger))
+        previous: dict[str, Any] = {}
+        if CHECKS_PATH.is_file() and not args.full:
+            try:
+                previous = json.loads(CHECKS_PATH.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                previous = {}
+        checks, problems = check_assets(groups, config, Ledger(args.ledger), previous)
         CHECKS_PATH.parent.mkdir(parents=True, exist_ok=True)
         CHECKS_PATH.write_text(json.dumps(checks, indent=2) + "\n", encoding="utf-8")
         ok = sum(1 for c in checks.values() if c["ok"])
