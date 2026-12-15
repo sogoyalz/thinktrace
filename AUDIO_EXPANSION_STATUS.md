@@ -150,3 +150,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b42 | 16 | 727 | 27,808 | 82,661 | sorted-search-weak-05..08, rotated-search-weak-01..06, sorted-pair-sum-weak-01..06 |
 | b43 | 16 | 823 | 28,631 | 81,838 | sorted-pair-sum-weak-07..08, longest-unique-window-weak-01..06, min-stack-weak-01..06, recent-requests-weak-01..02 |
 | b44 | 16 | 629 | 29,260 | 81,209 | recent-requests-weak-03..08, reverse-list-weak-01, 03..06, cycle-check-weak-01..05 |
+| b45 | 16 | 770 | 30,030 | 80,439 | cycle-check-weak-06, merge-sorted-lists-weak-01..06, tree-depth-weak-01..06, valid-search-tree-weak-01..03; reconciled: 50,561 used = ledger 48,930 + 1,631, no overage |
+| b46 | 16 | 763 | 30,793 | 79,676 | valid-search-tree-weak-04..06, level-order-weak-01..06, island-count-weak-01..06, course-order-weak-01 |
