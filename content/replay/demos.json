@@ -865,6 +865,435 @@
    ]
   },
   {
+   "id": "replay-anagram-groups-strong",
+   "group_id": "anagram-groups-strong",
+   "problem_id": "anagram-groups",
+   "category": "full-interview",
+   "title": "Anagram Groups: strong model interview",
+   "duration_ms": 129880,
+   "gap_ms": 600,
+   "final_approach": "sorted-key",
+   "events": [
+    {
+     "t_ms": 0,
+     "type": "speech",
+     "turn": "anagram-groups-strong-01",
+     "clip": "anagram-groups-strong-01",
+     "speaker": "interviewer-b",
+     "start_ms": 0,
+     "end_ms": 9440,
+     "duration_ms": 9440,
+     "transcript": "Given a list of lowercase words, group together the words that are rearrangements of each other. Return the groups in any order. Talk me through your approach.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 0,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-01",
+     "text": "problem statement",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 10040,
+     "type": "speech",
+     "turn": "anagram-groups-strong-02",
+     "clip": "anagram-groups-strong-02",
+     "speaker": "candidate-b",
+     "start_ms": 10040,
+     "end_ms": 15320,
+     "duration_ms": 5280,
+     "transcript": "Should repeated words stay as separate entries? And how should I treat the empty string?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 10040,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-02",
+     "text": "clarification",
+     "phase": "clarify"
+    },
+    {
+     "t_ms": 15920,
+     "type": "speech",
+     "turn": "anagram-groups-strong-03",
+     "clip": "anagram-groups-strong-03",
+     "speaker": "interviewer-b",
+     "start_ms": 15920,
+     "end_ms": 22400,
+     "duration_ms": 6480,
+     "transcript": "Repeated words stay. The empty string forms its own group, and order inside a group doesn't matter.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 15920,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-03",
+     "text": "contract",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 23000,
+     "type": "speech",
+     "turn": "anagram-groups-strong-04",
+     "clip": "anagram-groups-strong-04",
+     "speaker": "candidate-b",
+     "start_ms": 23000,
+     "end_ms": 34600,
+     "duration_ms": 11600,
+     "transcript": "So for eat, tea, tan, ate, nat, bat, the groups are eat, tea and ate, then tan and nat, then bat on its own.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 23000,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-04",
+     "text": "example",
+     "phase": "clarify"
+    },
+    {
+     "t_ms": 35200,
+     "type": "speech",
+     "turn": "anagram-groups-strong-05",
+     "clip": "anagram-groups-strong-05",
+     "speaker": "candidate-b",
+     "start_ms": 35200,
+     "end_ms": 44640,
+     "duration_ms": 9440,
+     "transcript": "A simple approach compares each word with one member of every existing group. With n words of length up to k, that's about n squared times k.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 35200,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-05",
+     "text": "brute force",
+     "phase": "baseline"
+    },
+    {
+     "t_ms": 45240,
+     "type": "speech",
+     "turn": "anagram-groups-strong-06",
+     "clip": "anagram-groups-strong-06",
+     "speaker": "interviewer-b",
+     "start_ms": 45240,
+     "end_ms": 48040,
+     "duration_ms": 2800,
+     "transcript": "Can you avoid comparing against every group?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 45240,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-06",
+     "text": "optimization probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 48640,
+     "type": "speech",
+     "turn": "anagram-groups-strong-07",
+     "clip": "anagram-groups-strong-07",
+     "speaker": "candidate-b",
+     "start_ms": 48640,
+     "end_ms": 63440,
+     "duration_ms": 14800,
+     "transcript": "Yes, if each word can produce a key that's the same for all its anagrams. Sorting the letters does that: eat, tea and ate all become a e t. Then a dictionary from key to list groups everything in one pass.",
+     "stt_check": "PASS_WITH_MINOR_VARIATION"
+    },
+    {
+     "t_ms": 48640,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-07",
+     "text": "key idea",
+     "phase": "approach"
+    },
+    {
+     "t_ms": 48640,
+     "type": "approach_change",
+     "turn": "anagram-groups-strong-07",
+     "from_turn": "anagram-groups-strong-05",
+     "kind": "refine"
+    },
+    {
+     "t_ms": 64040,
+     "type": "speech",
+     "turn": "anagram-groups-strong-08",
+     "clip": "anagram-groups-strong-08",
+     "speaker": "interviewer-b",
+     "start_ms": 64040,
+     "end_ms": 66520,
+     "duration_ms": 2480,
+     "transcript": "Why is the sorted word a safe key?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 64040,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-08",
+     "text": "correctness probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 67120,
+     "type": "speech",
+     "turn": "anagram-groups-strong-09",
+     "clip": "anagram-groups-strong-09",
+     "speaker": "candidate-b",
+     "start_ms": 67120,
+     "end_ms": 78720,
+     "duration_ms": 11600,
+     "transcript": "Two words are anagrams exactly when they have the same letters with the same counts, and that's exactly when their sorted forms are equal. So each word joins its anagrams' group and no other.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 67120,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-09",
+     "text": "invariant",
+     "phase": "correctness"
+    },
+    {
+     "t_ms": 79320,
+     "type": "speech",
+     "turn": "anagram-groups-strong-10",
+     "clip": "anagram-groups-strong-10",
+     "speaker": "candidate-b",
+     "start_ms": 79320,
+     "end_ms": 87880,
+     "duration_ms": 8560,
+     "transcript": "In code, for each word I compute the sorted key and append the word to that key's list. At the end I return the dictionary's lists.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 79320,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-10",
+     "text": "implementation",
+     "phase": "implement"
+    },
+    {
+     "t_ms": 87880,
+     "type": "code_snapshot",
+     "snapshot": "anagram-groups-strong-final",
+     "turn": "anagram-groups-strong-10",
+     "approach": "sorted-key",
+     "function": "group_anagrams",
+     "code": "def group_anagrams(words: list[str]) -> list[list[str]]:\n    groups: dict[str, list[str]] = {}\n    for word in words:\n        groups.setdefault(\"\".join(sorted(word)), []).append(word)\n    return list(groups.values())",
+     "basis": "reference implementation of the Dictionary keyed by sorted letters approach described in the interview"
+    },
+    {
+     "t_ms": 88480,
+     "type": "speech",
+     "turn": "anagram-groups-strong-11",
+     "clip": "anagram-groups-strong-11",
+     "speaker": "interviewer-b",
+     "start_ms": 88480,
+     "end_ms": 90960,
+     "duration_ms": 2480,
+     "transcript": "Why not use the set of letters as the key?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 88480,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-11",
+     "text": "detail probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 91560,
+     "type": "speech",
+     "turn": "anagram-groups-strong-12",
+     "clip": "anagram-groups-strong-12",
+     "speaker": "candidate-b",
+     "start_ms": 91560,
+     "end_ms": 102120,
+     "duration_ms": 10560,
+     "transcript": "A set drops the counts. a a b and a b b have the same set of letters, but they aren't anagrams. The key has to keep repeated letters.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 91560,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-12",
+     "text": "key keeps counts",
+     "phase": "detail"
+    },
+    {
+     "t_ms": 102720,
+     "type": "speech",
+     "turn": "anagram-groups-strong-13",
+     "clip": "anagram-groups-strong-13",
+     "speaker": "interviewer-b",
+     "start_ms": 102720,
+     "end_ms": 104160,
+     "duration_ms": 1440,
+     "transcript": "What would you test?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 102720,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-13",
+     "text": "testing probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 104760,
+     "type": "speech",
+     "turn": "anagram-groups-strong-14",
+     "clip": "anagram-groups-strong-14",
+     "speaker": "candidate-b",
+     "start_ms": 104760,
+     "end_ms": 113240,
+     "duration_ms": 8480,
+     "transcript": "An empty list, a single empty string, repeated identical words, all words in one group, and no two words related.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 104760,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-14",
+     "text": "test cases",
+     "phase": "test"
+    },
+    {
+     "t_ms": 113240,
+     "type": "test_run",
+     "snapshot": "anagram-groups-strong-final",
+     "turn": "anagram-groups-strong-14",
+     "passed": 6,
+     "total": 6,
+     "results": [
+      {
+       "case": "example",
+       "kind": "example",
+       "passed": true
+      },
+      {
+       "case": "empty-list",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "empty-string",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "no-anagrams",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "counts-matter",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "repeats",
+       "kind": "edge",
+       "passed": true
+      }
+     ]
+    },
+    {
+     "t_ms": 113840,
+     "type": "speech",
+     "turn": "anagram-groups-strong-15",
+     "clip": "anagram-groups-strong-15",
+     "speaker": "interviewer-b",
+     "start_ms": 113840,
+     "end_ms": 114960,
+     "duration_ms": 1120,
+     "transcript": "And the cost?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 113840,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-15",
+     "text": "complexity probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 115560,
+     "type": "speech",
+     "turn": "anagram-groups-strong-16",
+     "clip": "anagram-groups-strong-16",
+     "speaker": "candidate-b",
+     "start_ms": 115560,
+     "end_ms": 129880,
+     "duration_ms": 14320,
+     "transcript": "Sorting each word costs k log k, so n times k log k in total, with linear space for the groups. With only twenty-six letters, a tuple of letter counts could be the key instead, which brings it down to n times k.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 115560,
+     "type": "annotation",
+     "turn": "anagram-groups-strong-16",
+     "text": "complexity and trade-off",
+     "phase": "complexity"
+    }
+   ],
+   "feedback": [
+    {
+     "criterion": "assumptions",
+     "weight": 15,
+     "observed": "evidence in replay",
+     "evidence": [
+      "anagram-groups-strong-02",
+      "anagram-groups-strong-04"
+     ]
+    },
+    {
+     "criterion": "approach",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "anagram-groups-strong-05",
+      "anagram-groups-strong-07"
+     ]
+    },
+    {
+     "criterion": "correctness",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "anagram-groups-strong-09"
+     ]
+    },
+    {
+     "criterion": "complexity",
+     "weight": 15,
+     "observed": "evidence in replay",
+     "evidence": [
+      "anagram-groups-strong-16"
+     ]
+    },
+    {
+     "criterion": "testing",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "anagram-groups-strong-14",
+      "test_run:anagram-groups-strong-final"
+     ]
+    },
+    {
+     "criterion": "communication",
+     "weight": 10,
+     "observed": "evidence in replay",
+     "evidence": [
+      "anagram-groups-strong-02",
+      "anagram-groups-strong-04",
+      "anagram-groups-strong-09",
+      "anagram-groups-strong-12"
+     ]
+    }
+   ]
+  },
+  {
    "id": "replay-balanced-delimiters-good",
    "group_id": "balanced-delimiters-good",
    "problem_id": "balanced-delimiters",
@@ -6188,6 +6617,423 @@
    ]
   },
   {
+   "id": "replay-non-adjacent-sum-strong",
+   "group_id": "non-adjacent-sum-strong",
+   "problem_id": "non-adjacent-sum",
+   "category": "full-interview",
+   "title": "Non-adjacent Sum: strong model interview",
+   "duration_ms": 126800,
+   "gap_ms": 600,
+   "final_approach": "dp",
+   "events": [
+    {
+     "t_ms": 0,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-01",
+     "clip": "non-adjacent-sum-strong-01",
+     "speaker": "interviewer-b",
+     "start_ms": 0,
+     "end_ms": 10400,
+     "duration_ms": 10400,
+     "transcript": "A row of lockers holds non-negative amounts. You can open any lockers as long as no two opened ones are next to each other. Return the largest total you can collect.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 0,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-01",
+     "text": "problem statement",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 11000,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-02",
+     "clip": "non-adjacent-sum-strong-02",
+     "speaker": "candidate-b",
+     "start_ms": 11000,
+     "end_ms": 15560,
+     "duration_ms": 4560,
+     "transcript": "Can I open no lockers at all? And can an amount be zero?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 11000,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-02",
+     "text": "clarification",
+     "phase": "clarify"
+    },
+    {
+     "t_ms": 16160,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-03",
+     "clip": "non-adjacent-sum-strong-03",
+     "speaker": "interviewer-b",
+     "start_ms": 16160,
+     "end_ms": 20640,
+     "duration_ms": 4480,
+     "transcript": "Opening none gives zero, and amounts are zero or more.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 16160,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-03",
+     "text": "contract",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 21240,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-04",
+     "clip": "non-adjacent-sum-strong-04",
+     "speaker": "candidate-b",
+     "start_ms": 21240,
+     "end_ms": 33160,
+     "duration_ms": 11920,
+     "transcript": "So for two, seven, nine, three, one, the best is two plus nine plus one, which is twelve. For five, one, one, five, it's ten, from the first and last.",
+     "stt_check": "POSSIBLE_TECHNICAL_ERROR"
+    },
+    {
+     "t_ms": 21240,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-04",
+     "text": "example",
+     "phase": "clarify"
+    },
+    {
+     "t_ms": 33760,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-05",
+     "clip": "non-adjacent-sum-strong-05",
+     "speaker": "candidate-b",
+     "start_ms": 33760,
+     "end_ms": 38320,
+     "duration_ms": 4560,
+     "transcript": "Trying every valid set of lockers works, but that's exponential.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 33760,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-05",
+     "text": "brute force",
+     "phase": "baseline"
+    },
+    {
+     "t_ms": 38920,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-06",
+     "clip": "non-adjacent-sum-strong-06",
+     "speaker": "interviewer-b",
+     "start_ms": 38920,
+     "end_ms": 41080,
+     "duration_ms": 2160,
+     "transcript": "Why not just take every other locker?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 38920,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-06",
+     "text": "alternative probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 41680,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-07",
+     "clip": "non-adjacent-sum-strong-07",
+     "speaker": "candidate-b",
+     "start_ms": 41680,
+     "end_ms": 50800,
+     "duration_ms": 9120,
+     "transcript": "Because skipping two in a row can be better. In five, one, one, five, both alternating patterns give six, but the best is ten.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 41680,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-07",
+     "text": "why not greedy",
+     "phase": "detail"
+    },
+    {
+     "t_ms": 51400,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-08",
+     "clip": "non-adjacent-sum-strong-08",
+     "speaker": "candidate-b",
+     "start_ms": 51400,
+     "end_ms": 63160,
+     "duration_ms": 11760,
+     "transcript": "Instead, I decide one locker at a time. The best total for the first i lockers either skips locker i, or opens it and adds its amount to the best total for the first i minus two.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 51400,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-08",
+     "text": "key idea",
+     "phase": "approach"
+    },
+    {
+     "t_ms": 51400,
+     "type": "approach_change",
+     "turn": "non-adjacent-sum-strong-08",
+     "from_turn": "non-adjacent-sum-strong-05",
+     "kind": "refine"
+    },
+    {
+     "t_ms": 63760,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-09",
+     "clip": "non-adjacent-sum-strong-09",
+     "speaker": "interviewer-b",
+     "start_ms": 63760,
+     "end_ms": 65280,
+     "duration_ms": 1520,
+     "transcript": "Why is that enough?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 63760,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-09",
+     "text": "correctness probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 65880,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-10",
+     "clip": "non-adjacent-sum-strong-10",
+     "speaker": "candidate-b",
+     "start_ms": 65880,
+     "end_ms": 81960,
+     "duration_ms": 16080,
+     "transcript": "Any plan either opens locker i or doesn't. If it does, it can't open locker i minus one, so the rest is a plan for the first i minus two. If it doesn't, the rest is a plan for the first i minus one. Taking the larger covers both.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 65880,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-10",
+     "text": "recurrence",
+     "phase": "correctness"
+    },
+    {
+     "t_ms": 82560,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-11",
+     "clip": "non-adjacent-sum-strong-11",
+     "speaker": "candidate-b",
+     "start_ms": 82560,
+     "end_ms": 96960,
+     "duration_ms": 14400,
+     "transcript": "So I keep two numbers: the best total up to the previous locker, and the best up to the one before that. Both start at zero. For each amount, the new best is the larger of the previous best, and the earlier best plus the amount.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 82560,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-11",
+     "text": "implementation",
+     "phase": "implement"
+    },
+    {
+     "t_ms": 96960,
+     "type": "code_snapshot",
+     "snapshot": "non-adjacent-sum-strong-final",
+     "turn": "non-adjacent-sum-strong-11",
+     "approach": "dp",
+     "function": "non_adjacent_sum",
+     "code": "def non_adjacent_sum(values: list[int]) -> int:\n    before_prev, prev = 0, 0  # best for the first i-2 and first i-1 lockers\n    for v in values:\n        before_prev, prev = prev, max(prev, before_prev + v)\n    return prev",
+     "basis": "reference implementation of the Take or skip, two variables approach described in the interview"
+    },
+    {
+     "t_ms": 97560,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-12",
+     "clip": "non-adjacent-sum-strong-12",
+     "speaker": "interviewer-b",
+     "start_ms": 97560,
+     "end_ms": 100280,
+     "duration_ms": 2720,
+     "transcript": "Do the first two lockers need special cases?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 97560,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-12",
+     "text": "detail probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 100880,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-13",
+     "clip": "non-adjacent-sum-strong-13",
+     "speaker": "candidate-b",
+     "start_ms": 100880,
+     "end_ms": 110320,
+     "duration_ms": 9440,
+     "transcript": "Not when both values start at zero. The first locker gives the larger of zero and its amount, and the second gives the larger of that and its own amount.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 100880,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-13",
+     "text": "base cases",
+     "phase": "correctness"
+    },
+    {
+     "t_ms": 110920,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-14",
+     "clip": "non-adjacent-sum-strong-14",
+     "speaker": "interviewer-b",
+     "start_ms": 110920,
+     "end_ms": 113880,
+     "duration_ms": 2960,
+     "transcript": "What would you test, and what does it cost?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 110920,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-14",
+     "text": "testing and complexity probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 114480,
+     "type": "speech",
+     "turn": "non-adjacent-sum-strong-15",
+     "clip": "non-adjacent-sum-strong-15",
+     "speaker": "candidate-b",
+     "start_ms": 114480,
+     "end_ms": 126800,
+     "duration_ms": 12320,
+     "transcript": "An empty row, one locker, two lockers, zeros, and a case where the best plan skips two in a row. It's linear time and constant space, since I only keep two running values.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 114480,
+     "type": "annotation",
+     "turn": "non-adjacent-sum-strong-15",
+     "text": "tests and complexity",
+     "phase": "test"
+    },
+    {
+     "t_ms": 126800,
+     "type": "test_run",
+     "snapshot": "non-adjacent-sum-strong-final",
+     "turn": "non-adjacent-sum-strong-15",
+     "passed": 7,
+     "total": 7,
+     "results": [
+      {
+       "case": "example",
+       "kind": "example",
+       "passed": true
+      },
+      {
+       "case": "example-long",
+       "kind": "example",
+       "passed": true
+      },
+      {
+       "case": "empty",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "one",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "two",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "skip-two",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "zeros",
+       "kind": "edge",
+       "passed": true
+      }
+     ]
+    }
+   ],
+   "feedback": [
+    {
+     "criterion": "assumptions",
+     "weight": 15,
+     "observed": "evidence in replay",
+     "evidence": [
+      "non-adjacent-sum-strong-02",
+      "non-adjacent-sum-strong-04"
+     ]
+    },
+    {
+     "criterion": "approach",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "non-adjacent-sum-strong-05",
+      "non-adjacent-sum-strong-08"
+     ]
+    },
+    {
+     "criterion": "correctness",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "non-adjacent-sum-strong-10",
+      "non-adjacent-sum-strong-13"
+     ]
+    },
+    {
+     "criterion": "complexity",
+     "weight": 15,
+     "observed": "evidence in replay",
+     "evidence": [
+      "non-adjacent-sum-strong-15"
+     ]
+    },
+    {
+     "criterion": "testing",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "non-adjacent-sum-strong-15",
+      "test_run:non-adjacent-sum-strong-final"
+     ]
+    },
+    {
+     "criterion": "communication",
+     "weight": 10,
+     "observed": "evidence in replay",
+     "evidence": [
+      "non-adjacent-sum-strong-02",
+      "non-adjacent-sum-strong-04",
+      "non-adjacent-sum-strong-07",
+      "non-adjacent-sum-strong-10",
+      "non-adjacent-sum-strong-13"
+     ]
+    }
+   ]
+  },
+  {
    "id": "replay-pair-sum-good",
    "group_id": "pair-sum-good",
    "problem_id": "pair-sum",
@@ -7260,6 +8106,435 @@
       "product-of-others-strong-07",
       "product-of-others-strong-10",
       "product-of-others-strong-12"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "replay-recent-requests-strong",
+   "group_id": "recent-requests-strong",
+   "problem_id": "recent-requests",
+   "category": "full-interview",
+   "title": "Recent Requests: strong model interview",
+   "duration_ms": 123000,
+   "gap_ms": 600,
+   "final_approach": "queue",
+   "events": [
+    {
+     "t_ms": 0,
+     "type": "speech",
+     "turn": "recent-requests-strong-01",
+     "clip": "recent-requests-strong-01",
+     "speaker": "interviewer",
+     "start_ms": 0,
+     "end_ms": 13680,
+     "duration_ms": 13680,
+     "transcript": "Requests arrive at the given times, which never decrease. For each request at time t, report how many requests, including itself, arrived in the inclusive range from t minus window to t.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 0,
+     "type": "annotation",
+     "turn": "recent-requests-strong-01",
+     "text": "problem statement",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 14280,
+     "type": "speech",
+     "turn": "recent-requests-strong-02",
+     "clip": "recent-requests-strong-02",
+     "speaker": "candidate",
+     "start_ms": 14280,
+     "end_ms": 22600,
+     "duration_ms": 8320,
+     "transcript": "Inclusive on both ends, so a request exactly window ago still counts? And do requests at the same time all count?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 14280,
+     "type": "annotation",
+     "turn": "recent-requests-strong-02",
+     "text": "clarification",
+     "phase": "clarify"
+    },
+    {
+     "t_ms": 23200,
+     "type": "speech",
+     "turn": "recent-requests-strong-03",
+     "clip": "recent-requests-strong-03",
+     "speaker": "interviewer",
+     "start_ms": 23200,
+     "end_ms": 26800,
+     "duration_ms": 3600,
+     "transcript": "Yes to both. The window can also be zero.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 23200,
+     "type": "annotation",
+     "turn": "recent-requests-strong-03",
+     "text": "contract",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 27400,
+     "type": "speech",
+     "turn": "recent-requests-strong-04",
+     "clip": "recent-requests-strong-04",
+     "speaker": "candidate",
+     "start_ms": 27400,
+     "end_ms": 41080,
+     "duration_ms": 13680,
+     "transcript": "With a window of ten and times one, five, eleven and twelve, the answers are one, two, three and three. At twelve, the range starts at two, so the request at one drops out.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 27400,
+     "type": "annotation",
+     "turn": "recent-requests-strong-04",
+     "text": "example",
+     "phase": "clarify"
+    },
+    {
+     "t_ms": 41680,
+     "type": "speech",
+     "turn": "recent-requests-strong-05",
+     "clip": "recent-requests-strong-05",
+     "speaker": "candidate",
+     "start_ms": 41680,
+     "end_ms": 47840,
+     "duration_ms": 6160,
+     "transcript": "For each request I could count backwards over the earlier ones. That's quadratic in the worst case.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 41680,
+     "type": "annotation",
+     "turn": "recent-requests-strong-05",
+     "text": "brute force",
+     "phase": "baseline"
+    },
+    {
+     "t_ms": 48440,
+     "type": "speech",
+     "turn": "recent-requests-strong-06",
+     "clip": "recent-requests-strong-06",
+     "speaker": "interviewer",
+     "start_ms": 48440,
+     "end_ms": 50680,
+     "duration_ms": 2240,
+     "transcript": "What repeated work does that do?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 48440,
+     "type": "annotation",
+     "turn": "recent-requests-strong-06",
+     "text": "optimization probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 51280,
+     "type": "speech",
+     "turn": "recent-requests-strong-07",
+     "clip": "recent-requests-strong-07",
+     "speaker": "candidate",
+     "start_ms": 51280,
+     "end_ms": 62960,
+     "duration_ms": 11680,
+     "transcript": "It looks at old requests again and again. But since times never decrease, once a request is too old for one time, it's too old for every later one, so I can drop it for good.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 51280,
+     "type": "annotation",
+     "turn": "recent-requests-strong-07",
+     "text": "key idea",
+     "phase": "approach"
+    },
+    {
+     "t_ms": 51280,
+     "type": "approach_change",
+     "turn": "recent-requests-strong-07",
+     "from_turn": "recent-requests-strong-05",
+     "kind": "refine"
+    },
+    {
+     "t_ms": 63560,
+     "type": "speech",
+     "turn": "recent-requests-strong-08",
+     "clip": "recent-requests-strong-08",
+     "speaker": "candidate",
+     "start_ms": 63560,
+     "end_ms": 73640,
+     "duration_ms": 10080,
+     "transcript": "That suggests a queue. For each time, I append it, then pop from the front while the front is earlier than t minus window. The queue's length is the answer.",
+     "stt_check": "PASS_WITH_MINOR_VARIATION"
+    },
+    {
+     "t_ms": 63560,
+     "type": "annotation",
+     "turn": "recent-requests-strong-08",
+     "text": "implementation",
+     "phase": "implement"
+    },
+    {
+     "t_ms": 73640,
+     "type": "code_snapshot",
+     "snapshot": "recent-requests-strong-final",
+     "turn": "recent-requests-strong-08",
+     "approach": "queue",
+     "function": "recent_requests",
+     "code": "def recent_requests(times: list[int], window: int) -> list[int]:\n    active: deque[int] = deque()\n    out = []\n    for t in times:\n        active.append(t)\n        while active[0] < t - window:\n            active.popleft()\n        out.append(len(active))\n    return out",
+     "basis": "reference implementation of the Queue of active requests approach described in the interview"
+    },
+    {
+     "t_ms": 74240,
+     "type": "speech",
+     "turn": "recent-requests-strong-09",
+     "clip": "recent-requests-strong-09",
+     "speaker": "interviewer",
+     "start_ms": 74240,
+     "end_ms": 76960,
+     "duration_ms": 2720,
+     "transcript": "Why is checking only the front enough?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 74240,
+     "type": "annotation",
+     "turn": "recent-requests-strong-09",
+     "text": "correctness probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 77560,
+     "type": "speech",
+     "turn": "recent-requests-strong-10",
+     "clip": "recent-requests-strong-10",
+     "speaker": "candidate",
+     "start_ms": 77560,
+     "end_ms": 86600,
+     "duration_ms": 9040,
+     "transcript": "The queue is in arrival order, so the oldest request is at the front. If the front is in range, everything behind it is too, so I can stop there.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 77560,
+     "type": "annotation",
+     "turn": "recent-requests-strong-10",
+     "text": "invariant",
+     "phase": "correctness"
+    },
+    {
+     "t_ms": 87200,
+     "type": "speech",
+     "turn": "recent-requests-strong-11",
+     "clip": "recent-requests-strong-11",
+     "speaker": "interviewer",
+     "start_ms": 87200,
+     "end_ms": 90240,
+     "duration_ms": 3040,
+     "transcript": "Strictly earlier, or at most?",
+     "stt_check": "REVIEW_REQUIRED"
+    },
+    {
+     "t_ms": 87200,
+     "type": "annotation",
+     "turn": "recent-requests-strong-11",
+     "text": "detail probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 90840,
+     "type": "speech",
+     "turn": "recent-requests-strong-12",
+     "clip": "recent-requests-strong-12",
+     "speaker": "candidate",
+     "start_ms": 90840,
+     "end_ms": 99160,
+     "duration_ms": 8320,
+     "transcript": "Strictly earlier. A request at exactly t minus window is inside the inclusive range, so popping it would undercount.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 90840,
+     "type": "annotation",
+     "turn": "recent-requests-strong-12",
+     "text": "boundary",
+     "phase": "detail"
+    },
+    {
+     "t_ms": 99760,
+     "type": "speech",
+     "turn": "recent-requests-strong-13",
+     "clip": "recent-requests-strong-13",
+     "speaker": "interviewer",
+     "start_ms": 99760,
+     "end_ms": 101120,
+     "duration_ms": 1360,
+     "transcript": "What would you test?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 99760,
+     "type": "annotation",
+     "turn": "recent-requests-strong-13",
+     "text": "testing probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 101720,
+     "type": "speech",
+     "turn": "recent-requests-strong-14",
+     "clip": "recent-requests-strong-14",
+     "speaker": "candidate",
+     "start_ms": 101720,
+     "end_ms": 112120,
+     "duration_ms": 10400,
+     "transcript": "No requests, a window of zero, many requests at the same time, a request exactly window old, and large gaps that empty the queue.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 101720,
+     "type": "annotation",
+     "turn": "recent-requests-strong-14",
+     "text": "test cases",
+     "phase": "test"
+    },
+    {
+     "t_ms": 112120,
+     "type": "test_run",
+     "snapshot": "recent-requests-strong-final",
+     "turn": "recent-requests-strong-14",
+     "passed": 6,
+     "total": 6,
+     "results": [
+      {
+       "case": "example",
+       "kind": "example",
+       "passed": true
+      },
+      {
+       "case": "empty",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "window-zero",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "exact-boundary",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "big-gap",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "one",
+       "kind": "edge",
+       "passed": true
+      }
+     ]
+    },
+    {
+     "t_ms": 112720,
+     "type": "speech",
+     "turn": "recent-requests-strong-15",
+     "clip": "recent-requests-strong-15",
+     "speaker": "interviewer",
+     "start_ms": 112720,
+     "end_ms": 113760,
+     "duration_ms": 1040,
+     "transcript": "And the cost?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 112720,
+     "type": "annotation",
+     "turn": "recent-requests-strong-15",
+     "text": "complexity probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 114360,
+     "type": "speech",
+     "turn": "recent-requests-strong-16",
+     "clip": "recent-requests-strong-16",
+     "speaker": "candidate",
+     "start_ms": 114360,
+     "end_ms": 123000,
+     "duration_ms": 8640,
+     "transcript": "Each time enters and leaves the queue at most once, so the total is linear. The space is the most requests active at once.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 114360,
+     "type": "annotation",
+     "turn": "recent-requests-strong-16",
+     "text": "complexity",
+     "phase": "complexity"
+    }
+   ],
+   "feedback": [
+    {
+     "criterion": "assumptions",
+     "weight": 15,
+     "observed": "evidence in replay",
+     "evidence": [
+      "recent-requests-strong-02",
+      "recent-requests-strong-04"
+     ]
+    },
+    {
+     "criterion": "approach",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "recent-requests-strong-05",
+      "recent-requests-strong-07"
+     ]
+    },
+    {
+     "criterion": "correctness",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "recent-requests-strong-10"
+     ]
+    },
+    {
+     "criterion": "complexity",
+     "weight": 15,
+     "observed": "evidence in replay",
+     "evidence": [
+      "recent-requests-strong-16"
+     ]
+    },
+    {
+     "criterion": "testing",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "recent-requests-strong-14",
+      "test_run:recent-requests-strong-final"
+     ]
+    },
+    {
+     "criterion": "communication",
+     "weight": 10,
+     "observed": "evidence in replay",
+     "evidence": [
+      "recent-requests-strong-02",
+      "recent-requests-strong-04",
+      "recent-requests-strong-10",
+      "recent-requests-strong-12"
      ]
     }
    ]
@@ -9415,6 +10690,874 @@
      "evidence": [
       "sfm-recover-04",
       "sfm-recover-05"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "replay-sorted-pair-sum-strong",
+   "group_id": "sorted-pair-sum-strong",
+   "problem_id": "sorted-pair-sum",
+   "category": "full-interview",
+   "title": "Sorted Pair Sum: strong model interview",
+   "duration_ms": 124200,
+   "gap_ms": 600,
+   "final_approach": "two-pointers",
+   "events": [
+    {
+     "t_ms": 0,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-01",
+     "clip": "sorted-pair-sum-strong-01",
+     "speaker": "interviewer-b",
+     "start_ms": 0,
+     "end_ms": 13280,
+     "duration_ms": 13280,
+     "transcript": "Given a list of integers sorted in non-decreasing order and a target, return two positions i less than j whose values add to the target, or an empty list if there aren't any. Use constant extra space.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 0,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-01",
+     "text": "problem statement",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 13880,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-02",
+     "clip": "sorted-pair-sum-strong-02",
+     "speaker": "candidate-b",
+     "start_ms": 13880,
+     "end_ms": 19880,
+     "duration_ms": 6000,
+     "transcript": "Can I use the same position twice? And if several pairs work, does it matter which one I return?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 13880,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-02",
+     "text": "clarification",
+     "phase": "clarify"
+    },
+    {
+     "t_ms": 20480,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-03",
+     "clip": "sorted-pair-sum-strong-03",
+     "speaker": "interviewer-b",
+     "start_ms": 20480,
+     "end_ms": 26960,
+     "duration_ms": 6480,
+     "transcript": "Not the same position, but equal values at different positions are fine. Any valid pair is accepted.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 20480,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-03",
+     "text": "contract",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 27560,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-04",
+     "clip": "sorted-pair-sum-strong-04",
+     "speaker": "candidate-b",
+     "start_ms": 27560,
+     "end_ms": 37880,
+     "duration_ms": 10320,
+     "transcript": "So for one, three, four, six with a target of seven, I could return zero and three, for one plus six. With a target of two, there's no pair.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 27560,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-04",
+     "text": "example",
+     "phase": "clarify"
+    },
+    {
+     "t_ms": 38480,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-05",
+     "clip": "sorted-pair-sum-strong-05",
+     "speaker": "candidate-b",
+     "start_ms": 38480,
+     "end_ms": 47920,
+     "duration_ms": 9440,
+     "transcript": "Checking every pair works, at quadratic time and constant space. A hash map would be linear, but it breaks the space rule and ignores the sorting.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 38480,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-05",
+     "text": "brute force",
+     "phase": "baseline"
+    },
+    {
+     "t_ms": 48520,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-06",
+     "clip": "sorted-pair-sum-strong-06",
+     "speaker": "interviewer-b",
+     "start_ms": 48520,
+     "end_ms": 50760,
+     "duration_ms": 2240,
+     "transcript": "So how would you use the sorting?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 48520,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-06",
+     "text": "optimization probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 51360,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-07",
+     "clip": "sorted-pair-sum-strong-07",
+     "speaker": "candidate-b",
+     "start_ms": 51360,
+     "end_ms": 62800,
+     "duration_ms": 11440,
+     "transcript": "I'll start one pointer at each end. If the sum is too small, the left pointer moves up. If it's too large, the right pointer moves down. If it matches, I return both positions.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 51360,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-07",
+     "text": "key idea",
+     "phase": "approach"
+    },
+    {
+     "t_ms": 51360,
+     "type": "approach_change",
+     "turn": "sorted-pair-sum-strong-07",
+     "from_turn": "sorted-pair-sum-strong-05",
+     "kind": "refine"
+    },
+    {
+     "t_ms": 63400,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-08",
+     "clip": "sorted-pair-sum-strong-08",
+     "speaker": "interviewer-b",
+     "start_ms": 63400,
+     "end_ms": 65320,
+     "duration_ms": 1920,
+     "transcript": "Why can't that skip the answer?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 63400,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-08",
+     "text": "correctness probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 65920,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-09",
+     "clip": "sorted-pair-sum-strong-09",
+     "speaker": "candidate-b",
+     "start_ms": 65920,
+     "end_ms": 79920,
+     "duration_ms": 14000,
+     "transcript": "If the sum is too small, the left value is too small even with the largest value still in range, so it can't be in any remaining pair. Discarding it loses nothing. The same goes for the right value when the sum is too large.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 65920,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-09",
+     "text": "invariant",
+     "phase": "correctness"
+    },
+    {
+     "t_ms": 80520,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-10",
+     "clip": "sorted-pair-sum-strong-10",
+     "speaker": "candidate-b",
+     "start_ms": 80520,
+     "end_ms": 91320,
+     "duration_ms": 10800,
+     "transcript": "In code, left starts at zero and right at the last index, and the loop runs while left is less than right. That condition also stops me using one position twice.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 80520,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-10",
+     "text": "implementation",
+     "phase": "implement"
+    },
+    {
+     "t_ms": 91320,
+     "type": "code_snapshot",
+     "snapshot": "sorted-pair-sum-strong-final",
+     "turn": "sorted-pair-sum-strong-10",
+     "approach": "two-pointers",
+     "function": "sorted_pair_sum",
+     "code": "def sorted_pair_sum(nums: list[int], target: int) -> list[int]:\n    left, right = 0, len(nums) - 1\n    while left < right:\n        total = nums[left] + nums[right]\n        if total == target:\n            return [left, right]\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return []",
+     "basis": "reference implementation of the Pointers from both ends approach described in the interview"
+    },
+    {
+     "t_ms": 91920,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-11",
+     "clip": "sorted-pair-sum-strong-11",
+     "speaker": "interviewer-b",
+     "start_ms": 91920,
+     "end_ms": 94480,
+     "duration_ms": 2560,
+     "transcript": "Why move only one pointer at a time?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 91920,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-11",
+     "text": "detail probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 95080,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-12",
+     "clip": "sorted-pair-sum-strong-12",
+     "speaker": "candidate-b",
+     "start_ms": 95080,
+     "end_ms": 102600,
+     "duration_ms": 7520,
+     "transcript": "Each comparison proves something about one value only. If I moved both, I could discard a value that's still part of an answer.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 95080,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-12",
+     "text": "one pointer per step",
+     "phase": "detail"
+    },
+    {
+     "t_ms": 103200,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-13",
+     "clip": "sorted-pair-sum-strong-13",
+     "speaker": "interviewer-b",
+     "start_ms": 103200,
+     "end_ms": 104640,
+     "duration_ms": 1440,
+     "transcript": "What would you test?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 103200,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-13",
+     "text": "testing probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 105240,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-14",
+     "clip": "sorted-pair-sum-strong-14",
+     "speaker": "candidate-b",
+     "start_ms": 105240,
+     "end_ms": 114280,
+     "duration_ms": 9040,
+     "transcript": "An empty list, a single element, no valid pair, a pair of equal values like three and three, and negative numbers.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 105240,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-14",
+     "text": "test cases",
+     "phase": "test"
+    },
+    {
+     "t_ms": 114280,
+     "type": "test_run",
+     "snapshot": "sorted-pair-sum-strong-final",
+     "turn": "sorted-pair-sum-strong-14",
+     "passed": 6,
+     "total": 6,
+     "results": [
+      {
+       "case": "example",
+       "kind": "example",
+       "passed": true
+      },
+      {
+       "case": "example-none",
+       "kind": "example",
+       "passed": true
+      },
+      {
+       "case": "empty",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "single",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "equal-values",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "negatives",
+       "kind": "edge",
+       "passed": true
+      }
+     ]
+    },
+    {
+     "t_ms": 114880,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-15",
+     "clip": "sorted-pair-sum-strong-15",
+     "speaker": "interviewer-b",
+     "start_ms": 114880,
+     "end_ms": 116000,
+     "duration_ms": 1120,
+     "transcript": "And the cost?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 114880,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-15",
+     "text": "complexity probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 116600,
+     "type": "speech",
+     "turn": "sorted-pair-sum-strong-16",
+     "clip": "sorted-pair-sum-strong-16",
+     "speaker": "candidate-b",
+     "start_ms": 116600,
+     "end_ms": 124200,
+     "duration_ms": 7600,
+     "transcript": "Each step discards one element, so linear time, and constant extra space, because I only keep two indices.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 116600,
+     "type": "annotation",
+     "turn": "sorted-pair-sum-strong-16",
+     "text": "complexity",
+     "phase": "complexity"
+    }
+   ],
+   "feedback": [
+    {
+     "criterion": "assumptions",
+     "weight": 15,
+     "observed": "evidence in replay",
+     "evidence": [
+      "sorted-pair-sum-strong-02",
+      "sorted-pair-sum-strong-04"
+     ]
+    },
+    {
+     "criterion": "approach",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "sorted-pair-sum-strong-05",
+      "sorted-pair-sum-strong-07"
+     ]
+    },
+    {
+     "criterion": "correctness",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "sorted-pair-sum-strong-09"
+     ]
+    },
+    {
+     "criterion": "complexity",
+     "weight": 15,
+     "observed": "evidence in replay",
+     "evidence": [
+      "sorted-pair-sum-strong-16"
+     ]
+    },
+    {
+     "criterion": "testing",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "sorted-pair-sum-strong-14",
+      "test_run:sorted-pair-sum-strong-final"
+     ]
+    },
+    {
+     "criterion": "communication",
+     "weight": 10,
+     "observed": "evidence in replay",
+     "evidence": [
+      "sorted-pair-sum-strong-02",
+      "sorted-pair-sum-strong-04",
+      "sorted-pair-sum-strong-09",
+      "sorted-pair-sum-strong-12"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "replay-sorted-search-strong",
+   "group_id": "sorted-search-strong",
+   "problem_id": "sorted-search",
+   "category": "full-interview",
+   "title": "Sorted Search: strong model interview",
+   "duration_ms": 120680,
+   "gap_ms": 600,
+   "final_approach": "binary",
+   "events": [
+    {
+     "t_ms": 0,
+     "type": "speech",
+     "turn": "sorted-search-strong-01",
+     "clip": "sorted-search-strong-01",
+     "speaker": "interviewer",
+     "start_ms": 0,
+     "end_ms": 11760,
+     "duration_ms": 11760,
+     "transcript": "Given a list of distinct integers sorted in ascending order, and a target, return the target's index, or minus one if it isn't there. Aim for logarithmic time.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 0,
+     "type": "annotation",
+     "turn": "sorted-search-strong-01",
+     "text": "problem statement",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 12360,
+     "type": "speech",
+     "turn": "sorted-search-strong-02",
+     "clip": "sorted-search-strong-02",
+     "speaker": "candidate",
+     "start_ms": 12360,
+     "end_ms": 18520,
+     "duration_ms": 6160,
+     "transcript": "Can the list be empty? And since the values are distinct, there's only one index I could return?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 12360,
+     "type": "annotation",
+     "turn": "sorted-search-strong-02",
+     "text": "clarification",
+     "phase": "clarify"
+    },
+    {
+     "t_ms": 19120,
+     "type": "speech",
+     "turn": "sorted-search-strong-03",
+     "clip": "sorted-search-strong-03",
+     "speaker": "interviewer",
+     "start_ms": 19120,
+     "end_ms": 23200,
+     "duration_ms": 4080,
+     "transcript": "It can be empty, and yes, the index is unique.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 19120,
+     "type": "annotation",
+     "turn": "sorted-search-strong-03",
+     "text": "contract",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 23800,
+     "type": "speech",
+     "turn": "sorted-search-strong-04",
+     "clip": "sorted-search-strong-04",
+     "speaker": "candidate",
+     "start_ms": 23800,
+     "end_ms": 31960,
+     "duration_ms": 8160,
+     "transcript": "So in one, three, five, seven, searching for five gives two, and searching for four gives minus one.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 23800,
+     "type": "annotation",
+     "turn": "sorted-search-strong-04",
+     "text": "example",
+     "phase": "clarify"
+    },
+    {
+     "t_ms": 32560,
+     "type": "speech",
+     "turn": "sorted-search-strong-05",
+     "clip": "sorted-search-strong-05",
+     "speaker": "candidate",
+     "start_ms": 32560,
+     "end_ms": 40560,
+     "duration_ms": 8000,
+     "transcript": "A scan checks every element, which is linear. Logarithmic time means discarding half of the remaining range at each step.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 32560,
+     "type": "annotation",
+     "turn": "sorted-search-strong-05",
+     "text": "brute force",
+     "phase": "baseline"
+    },
+    {
+     "t_ms": 41160,
+     "type": "speech",
+     "turn": "sorted-search-strong-06",
+     "clip": "sorted-search-strong-06",
+     "speaker": "interviewer",
+     "start_ms": 41160,
+     "end_ms": 43800,
+     "duration_ms": 2640,
+     "transcript": "How do you decide which half to discard?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 41160,
+     "type": "annotation",
+     "turn": "sorted-search-strong-06",
+     "text": "optimization probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 44400,
+     "type": "speech",
+     "turn": "sorted-search-strong-07",
+     "clip": "sorted-search-strong-07",
+     "speaker": "candidate",
+     "start_ms": 44400,
+     "end_ms": 56480,
+     "duration_ms": 12080,
+     "transcript": "I compare the target with the middle value. If the middle is smaller, everything to its left is smaller too, because the list is sorted, so the target can only be on the right. And the other way round.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 44400,
+     "type": "annotation",
+     "turn": "sorted-search-strong-07",
+     "text": "key idea",
+     "phase": "approach"
+    },
+    {
+     "t_ms": 44400,
+     "type": "approach_change",
+     "turn": "sorted-search-strong-07",
+     "from_turn": "sorted-search-strong-05",
+     "kind": "refine"
+    },
+    {
+     "t_ms": 57080,
+     "type": "speech",
+     "turn": "sorted-search-strong-08",
+     "clip": "sorted-search-strong-08",
+     "speaker": "interviewer",
+     "start_ms": 57080,
+     "end_ms": 59800,
+     "duration_ms": 2720,
+     "transcript": "What does your range mean, exactly?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 57080,
+     "type": "annotation",
+     "turn": "sorted-search-strong-08",
+     "text": "correctness probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 60400,
+     "type": "speech",
+     "turn": "sorted-search-strong-09",
+     "clip": "sorted-search-strong-09",
+     "speaker": "candidate",
+     "start_ms": 60400,
+     "end_ms": 69920,
+     "duration_ms": 9520,
+     "transcript": "I use a closed range from low to high. The invariant is: if the target is in the list, its index is between low and high, inclusive.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 60400,
+     "type": "annotation",
+     "turn": "sorted-search-strong-09",
+     "text": "invariant",
+     "phase": "correctness"
+    },
+    {
+     "t_ms": 70520,
+     "type": "speech",
+     "turn": "sorted-search-strong-10",
+     "clip": "sorted-search-strong-10",
+     "speaker": "candidate",
+     "start_ms": 70520,
+     "end_ms": 85000,
+     "duration_ms": 14480,
+     "transcript": "So I loop while low is at most high. I take the middle and return it on a match. Otherwise low moves to the middle plus one, or high to the middle minus one. If the loop ends, I return minus one.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 70520,
+     "type": "annotation",
+     "turn": "sorted-search-strong-10",
+     "text": "implementation",
+     "phase": "implement"
+    },
+    {
+     "t_ms": 85000,
+     "type": "code_snapshot",
+     "snapshot": "sorted-search-strong-final",
+     "turn": "sorted-search-strong-10",
+     "approach": "binary",
+     "function": "sorted_search",
+     "code": "def sorted_search(nums: list[int], target: int) -> int:\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1",
+     "basis": "reference implementation of the Binary search on a closed range approach described in the interview"
+    },
+    {
+     "t_ms": 85600,
+     "type": "speech",
+     "turn": "sorted-search-strong-11",
+     "clip": "sorted-search-strong-11",
+     "speaker": "interviewer",
+     "start_ms": 85600,
+     "end_ms": 90000,
+     "duration_ms": 4400,
+     "transcript": "Why plus one and minus one, and not just the middle?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 85600,
+     "type": "annotation",
+     "turn": "sorted-search-strong-11",
+     "text": "detail probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 90600,
+     "type": "speech",
+     "turn": "sorted-search-strong-12",
+     "clip": "sorted-search-strong-12",
+     "speaker": "candidate",
+     "start_ms": 90600,
+     "end_ms": 100920,
+     "duration_ms": 10320,
+     "transcript": "I've already ruled out the middle. If I kept it in the range, a range of two elements could stay the same forever. With plus or minus one, the range shrinks every step.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 90600,
+     "type": "annotation",
+     "turn": "sorted-search-strong-12",
+     "text": "boundary updates",
+     "phase": "detail"
+    },
+    {
+     "t_ms": 101520,
+     "type": "speech",
+     "turn": "sorted-search-strong-13",
+     "clip": "sorted-search-strong-13",
+     "speaker": "interviewer",
+     "start_ms": 101520,
+     "end_ms": 102880,
+     "duration_ms": 1360,
+     "transcript": "What would you test?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 101520,
+     "type": "annotation",
+     "turn": "sorted-search-strong-13",
+     "text": "testing probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 103480,
+     "type": "speech",
+     "turn": "sorted-search-strong-14",
+     "clip": "sorted-search-strong-14",
+     "speaker": "candidate",
+     "start_ms": 103480,
+     "end_ms": 112920,
+     "duration_ms": 9440,
+     "transcript": "An empty list, a single element that matches and one that doesn't, targets smaller and larger than everything, and targets at either end.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 103480,
+     "type": "annotation",
+     "turn": "sorted-search-strong-14",
+     "text": "test cases",
+     "phase": "test"
+    },
+    {
+     "t_ms": 112920,
+     "type": "test_run",
+     "snapshot": "sorted-search-strong-final",
+     "turn": "sorted-search-strong-14",
+     "passed": 8,
+     "total": 8,
+     "results": [
+      {
+       "case": "example-found",
+       "kind": "example",
+       "passed": true
+      },
+      {
+       "case": "example-missing",
+       "kind": "example",
+       "passed": true
+      },
+      {
+       "case": "empty",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "single-found",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "single-missing",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "first",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "last",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "below-all",
+       "kind": "edge",
+       "passed": true
+      }
+     ]
+    },
+    {
+     "t_ms": 113520,
+     "type": "speech",
+     "turn": "sorted-search-strong-15",
+     "clip": "sorted-search-strong-15",
+     "speaker": "interviewer",
+     "start_ms": 113520,
+     "end_ms": 114560,
+     "duration_ms": 1040,
+     "transcript": "And the cost?",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 113520,
+     "type": "annotation",
+     "turn": "sorted-search-strong-15",
+     "text": "complexity probe",
+     "phase": "probe"
+    },
+    {
+     "t_ms": 115160,
+     "type": "speech",
+     "turn": "sorted-search-strong-16",
+     "clip": "sorted-search-strong-16",
+     "speaker": "candidate",
+     "start_ms": 115160,
+     "end_ms": 120680,
+     "duration_ms": 5520,
+     "transcript": "Each step halves the range, so logarithmic time and constant extra space.",
+     "stt_check": "PASS"
+    },
+    {
+     "t_ms": 115160,
+     "type": "annotation",
+     "turn": "sorted-search-strong-16",
+     "text": "complexity",
+     "phase": "complexity"
+    }
+   ],
+   "feedback": [
+    {
+     "criterion": "assumptions",
+     "weight": 15,
+     "observed": "evidence in replay",
+     "evidence": [
+      "sorted-search-strong-02",
+      "sorted-search-strong-04"
+     ]
+    },
+    {
+     "criterion": "approach",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "sorted-search-strong-05",
+      "sorted-search-strong-07"
+     ]
+    },
+    {
+     "criterion": "correctness",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "sorted-search-strong-09"
+     ]
+    },
+    {
+     "criterion": "complexity",
+     "weight": 15,
+     "observed": "evidence in replay",
+     "evidence": [
+      "sorted-search-strong-16"
+     ]
+    },
+    {
+     "criterion": "testing",
+     "weight": 20,
+     "observed": "evidence in replay",
+     "evidence": [
+      "sorted-search-strong-14",
+      "test_run:sorted-search-strong-final"
+     ]
+    },
+    {
+     "criterion": "communication",
+     "weight": 10,
+     "observed": "evidence in replay",
+     "evidence": [
+      "sorted-search-strong-02",
+      "sorted-search-strong-04",
+      "sorted-search-strong-09",
+      "sorted-search-strong-12"
      ]
     }
    ]

@@ -81,3 +81,16 @@ def test_page_shows_transcript_checks_and_samples_every_disagreement() -> None:
     assert rows["c-15"]["stt"] == "POSSIBLE_TECHNICAL_ERROR" and rows["c-15"]["sample"]
     assert ["sub", "fifteen", "fifty"] in rows["c-15"]["diff"]
     assert "recognizer disagrees" in build(manifest, store)
+
+
+def test_apply_accepts_rejections_with_reason_and_action() -> None:
+    manifest = {"assets": [{"asset_id": "c-1", "status": "validated", "file_sha256": "s1"},
+                           {"asset_id": "c-2", "status": "validated", "file_sha256": "s2"}]}
+    exported = {"decisions": [
+        {"asset_id": "c-1", "decision": "rejected", "sha": "s1", "reason": "says dequeue", "action": "regenerate"},
+        {"asset_id": "c-2", "decision": "rejected", "sha": "s2", "reason": ""},
+    ]}
+    record, problems = review.apply(manifest, exported, None)
+    assert record["decisions"]["c-1"]["decision"] == "rejected"
+    assert record["decisions"]["c-1"]["action"] == "regenerate"
+    assert "c-2" not in record["decisions"] and problems == ["c-2: rejected without a reason"]
