@@ -172,3 +172,4 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b79 | 16 | 924 | 62,855 | 47,591 (expected) | anagram-groups-strong-07..12, -14, -16 (complete; turns 13 and 15 reuse existing clips), sorted-search-strong-01..08 |
 | b80 | 16 | 1,029 | 63,884 | 46,562 (expected) | sorted-search-strong-09..12, -14, -16 (complete; turns 13 and 15 reuse existing clips), sorted-pair-sum-strong-01..10 |
 | b81 | 16 | 839 | 64,723 | 45,723 (expected) | sorted-pair-sum-strong-11..12, -14, -16 (complete; turns 13 and 15 reuse existing clips), recent-requests-strong-01..12 |
+| b82 | 16 | 895 | 65,618 | 44,828 (expected) | recent-requests-strong-14, -16 (complete; turns 13 and 15 reuse existing clips), non-adjacent-sum-strong-01..14 |
