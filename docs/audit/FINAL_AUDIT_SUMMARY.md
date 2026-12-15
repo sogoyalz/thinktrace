@@ -74,7 +74,7 @@ Audit of 2026-12-15. Every figure comes from a check run today. Details are in [
     - Two identical, verified copies exist, with 2,049 files including all 1,476 audio files.
     - The earlier backup was missing 224 files from b72–b85.
 27. **Are all tests passing?**
-    - Python: yes, 844 passed. One stale data file was rebuilt; no test was changed.
+    - Python: yes, 845 passed. One stale data file was rebuilt; no test was changed.
     - Web: no. Nothing is installed, so its checks cannot run.
     - Backend, integration and end-to-end tests: none exist.
 28. **Does audio playback actually work?** Partly.

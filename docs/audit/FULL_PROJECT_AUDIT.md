@@ -74,7 +74,7 @@ See the three audio reports. In short, all 1,476 generated files decode cleanly 
 |---|---|
 | `uv run ruff check tools tests` | All checks passed |
 | `uv run mypy` | Success: no issues found in 20 source files |
-| `uv run pytest` | **844 passed**, 0 failed, 0 skipped. Before the fix: 833 passed, 1 failed. |
+| `uv run pytest` | **845 passed**, 0 failed, 0 skipped. Before the fix: 833 passed, 1 failed. |
 | `uv run python -m tools.audio.validate --scripts-only` | 225 groups, 1,892 clips, 197,232 spoken chars, 225 approved |
 | `tools.audio.health --full` | 1,521 clips, 0 hard failures |
 | `tools.audio.transcript` | 1,521 clips, mean WER 0.0019 |

@@ -5,7 +5,7 @@ Audit of 2026-12-15. Each status was judged from code, content and test runs. Do
 ## What exists today
 
 - **Built and tested:**
-  - Python content and tooling: the audio pipeline, problem packs, content files and simulator policy, with 844 passing tests;
+  - Python content and tooling: the audio pipeline, problem packs, content files and simulator policy, with 845 passing tests;
   - a private audio library of 1,521 clips.
 - **Not built:**
   - The **application** does not exist yet. `apps/web` is a scaffold whose only page is a health check.
