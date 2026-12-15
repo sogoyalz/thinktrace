@@ -24,7 +24,7 @@ Updated 2026-12-15 16:25 UTC (owner's interactive session). Items marked **owner
   - Also `sgr-weak-02` and `drill` clips flagged slow-for-text.
   - Flag any real defect in the page. Only then can a regeneration be paid from the quality reserve.
 - [ ] **owner** Spot-listen across every category and voice: `uv run python -m tools.audio.review build`, then open `private/review/index.html`. Export the decisions and run `uv run python -m tools.audio.review apply <file>`.
-- [ ] **owner** ElevenLabs Prohibited Use Policy §1 (version of 09 Oct 2026) bars apps or experiences directed at under-18s without ElevenLabs' written approval. If ThinkTrace may target school students, this needs a decision before any release.
+- [x] **owner** Audience: decided 2026-12-15. The initial release is for adults of 18 and over (`docs/AUDIENCE.md`). Check the provider terms again before ever considering younger users.
 - [ ] **owner** Distribution rights are still unconfirmed, so all audio stays private (`content/audio/rights.json`).
 - [ ] **owner** Review the new written content before it is voiced:
   - `content/debugging/` (contracts and the rubric are now complete);

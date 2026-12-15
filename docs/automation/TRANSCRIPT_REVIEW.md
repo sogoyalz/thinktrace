@@ -53,3 +53,37 @@ recognizer or the normalizer, not the audio, and the normalizer was extended wit
 These three clips are listed in `FAILED_AUDIO_FILES.json` under `needs_listening`. They are placed first in the review
 page's sample: run `uv run python -m tools.audio.review build` and open `private/review/index.html`. No clip has been
 listened to or approved by a person yet.
+
+## Count reconciliation (2026-12-15 17:20 UTC)
+
+My earlier progress report listed only four of the five status categories. It left out `REVIEW_REQUIRED` (3 clips), so its counts summed to 1,148. The verification file itself covers all 1,151 clips:
+
+| Status | Clips | Which |
+|---|---|---|
+| PASS | 1,123 | |
+| PASS_WITH_MINOR_VARIATION | 23 | |
+| REVIEW_REQUIRED | 3 | tree-depth-strong-14, rotated-search-weak-03, merge-intervals-strong-12 |
+| POSSIBLE_TRUNCATION | 1 | ivb-open-14 |
+| POSSIBLE_TECHNICAL_ERROR | 1 | fu-sorted-first-match-1 |
+| **Total** | **1,151** | |
+
+The three clips waiting for listening come from three categories, not two:
+
+- `ivb-open-14` is the truncation flag;
+- `fu-sorted-first-match-1` is the technical-error flag;
+- `merge-intervals-strong-12` is one of the three `REVIEW_REQUIRED` clips.
+
+The other two `REVIEW_REQUIRED` clips were cleared by the second recognizer. They are not on the listening list, and their status in the verification file is unchanged.
+
+`sgr-weak-02` passes transcript verification. It is on the owner's listening list for a different reason: the file health check found it slow for its text length.
+
+### Kept separate
+
+| Measure | Count | Basis |
+|---|---|---|
+| File integrity | 1,151 of 1,151 pass (1,183 after b63) | decode, checksum, duration, format |
+| Automated transcript verification | 1,146 pass (clean or minor); 5 flagged; 2 of the 5 cleared by a second recognizer | local speech recognition only; this says nothing about pronunciation quality or naturalness |
+| Manual listening review | 0 clips reviewed | waiting for the owner |
+| Confirmed defects | 0 | none confirmed; no clip regenerated |
+
+Clips from b62 onwards have not been transcribed yet. They will be checked in the next verification run.
