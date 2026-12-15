@@ -162,3 +162,4 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b71 | 16 | 1,092 | 55,149 | 55,297 (expected) | sorted-search-recover-02..08 and -10 (complete; turn 09 reuses an existing clip), sorted-pair-sum-recover-01..08 |
 | reconcile | – | – | 55,149 | 55,297 (live) | live account after b71: 75,703 used of 131,000; matches the expected balance exactly; overage 0 |
 | b72 | 16 | 950 | 56,099 | 54,347 (expected) | sorted-pair-sum-recover-09..10 (complete), min-stack-recover-01..10 (complete), recent-requests-recover-01..04 |
+| b73 | 16 | 940 | 57,039 | 53,407 (expected) | recent-requests-recover-05..08 and -10 (complete; turn 09 reuses an existing clip), cycle-check-recover-01..10 (complete), merge-sorted-lists-recover-01 |
