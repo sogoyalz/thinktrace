@@ -140,3 +140,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b32 | 16 | 732 | 20,077 | 90,392 | valid-search-tree-strong-13, 14, 16 (15 shared), level-order-strong-01..12 and 14 |
 | b33 | 16 | 841 | 20,918 | 89,551 | level-order-strong-16, island-count-strong-01..12, 14, 16, course-order-strong-01 |
 | b34 | 16 | 774 | 21,692 | 88,777 | course-order-strong-02..12, 14, 16, stair-ways-strong-01..03; the course-order-strong-02 call returned a 409 with no result, so it was not retried: the account showed exactly 46 credits more than expected (41,651 used), the flow held one completed generation of that line, and that generation was recovered instead of paying for a second one |
+| b35 | 16 | 766 | 22,458 | 88,011 | stair-ways-strong-04..14, 16, fewest-coins-strong-01..04 |
+| b36 | 16 | 817 | 23,275 | 87,194 | fewest-coins-strong-05..12, 14, merge-intervals-strong-01..07; account reconciled after this batch (43,806 used = ledger 42,175 + the standing 1,631 offset; no overage) |
