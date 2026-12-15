@@ -504,8 +504,8 @@
       "priority": "P1",
       "problem_id": "duplicate-check",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -519,8 +519,8 @@
       "priority": "P1",
       "problem_id": "anagram-check",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -534,8 +534,8 @@
       "priority": "P1",
       "problem_id": "product-of-others",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -549,8 +549,8 @@
       "priority": "P1",
       "problem_id": "rotated-search",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -564,8 +564,8 @@
       "priority": "P1",
       "problem_id": "longest-unique-window",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -579,8 +579,8 @@
       "priority": "P1",
       "problem_id": "min-stack",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -594,8 +594,8 @@
       "priority": "P1",
       "problem_id": "reverse-list",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -609,8 +609,8 @@
       "priority": "P1",
       "problem_id": "cycle-check",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -624,8 +624,8 @@
       "priority": "P1",
       "problem_id": "merge-sorted-lists",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -639,8 +639,8 @@
       "priority": "P1",
       "problem_id": "tree-depth",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -654,8 +654,8 @@
       "priority": "P1",
       "problem_id": "valid-search-tree",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -669,8 +669,8 @@
       "priority": "P1",
       "problem_id": "level-order",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -684,8 +684,8 @@
       "priority": "P1",
       "problem_id": "island-count",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -699,8 +699,8 @@
       "priority": "P1",
       "problem_id": "course-order",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -714,8 +714,8 @@
       "priority": "P1",
       "problem_id": "stair-ways",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -729,8 +729,8 @@
       "priority": "P1",
       "problem_id": "fewest-coins",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -744,8 +744,8 @@
       "priority": "P1",
       "problem_id": "merge-intervals",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -759,8 +759,8 @@
       "priority": "P1",
       "problem_id": "top-k-frequent",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -774,8 +774,8 @@
       "priority": "P1",
       "problem_id": "all-subsets",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate",
+        "interviewer"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -789,8 +789,8 @@
       "priority": "P1",
       "problem_id": "lru-cache",
       "roles": [
-        "interviewer",
-        "candidate"
+        "candidate-b",
+        "interviewer-b"
       ],
       "target_clips": 16,
       "target_chars": 2208,
@@ -1155,8 +1155,8 @@
       "problem_id": "duplicate-check",
       "roles": [
         "candidate",
-        "interviewer",
-        "instructor"
+        "instructor",
+        "interviewer"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1170,9 +1170,9 @@
       "priority": "P1",
       "problem_id": "anagram-check",
       "roles": [
-        "candidate",
-        "interviewer",
-        "instructor"
+        "candidate-b",
+        "instructor",
+        "interviewer-b"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1186,9 +1186,9 @@
       "priority": "P1",
       "problem_id": "anagram-groups",
       "roles": [
-        "candidate",
-        "interviewer",
-        "instructor"
+        "candidate-b",
+        "instructor",
+        "interviewer-b"
       ],
       "target_clips": 8,
       "target_chars": 1560,
@@ -1203,8 +1203,8 @@
       "problem_id": "product-of-others",
       "roles": [
         "candidate",
-        "interviewer",
-        "instructor"
+        "instructor",
+        "interviewer"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1219,8 +1219,8 @@
       "problem_id": "sorted-search",
       "roles": [
         "candidate",
-        "interviewer",
-        "instructor"
+        "instructor",
+        "interviewer"
       ],
       "target_clips": 8,
       "target_chars": 1560,
@@ -1234,9 +1234,9 @@
       "priority": "P1",
       "problem_id": "rotated-search",
       "roles": [
-        "candidate",
-        "interviewer",
-        "instructor"
+        "candidate-b",
+        "instructor",
+        "interviewer-b"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1250,9 +1250,9 @@
       "priority": "P1",
       "problem_id": "sorted-pair-sum",
       "roles": [
-        "candidate",
-        "interviewer",
-        "instructor"
+        "candidate-b",
+        "instructor",
+        "interviewer-b"
       ],
       "target_clips": 8,
       "target_chars": 1560,
@@ -1267,8 +1267,8 @@
       "problem_id": "longest-unique-window",
       "roles": [
         "candidate",
-        "interviewer",
-        "instructor"
+        "instructor",
+        "interviewer"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1282,9 +1282,9 @@
       "priority": "P1",
       "problem_id": "min-stack",
       "roles": [
-        "candidate",
-        "interviewer",
-        "instructor"
+        "candidate-b",
+        "instructor",
+        "interviewer-b"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1299,8 +1299,8 @@
       "problem_id": "recent-requests",
       "roles": [
         "candidate",
-        "interviewer",
-        "instructor"
+        "instructor",
+        "interviewer"
       ],
       "target_clips": 8,
       "target_chars": 1560,
@@ -1315,8 +1315,8 @@
       "problem_id": "reverse-list",
       "roles": [
         "candidate",
-        "interviewer",
-        "instructor"
+        "instructor",
+        "interviewer"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1330,9 +1330,9 @@
       "priority": "P1",
       "problem_id": "cycle-check",
       "roles": [
-        "candidate",
-        "interviewer",
-        "instructor"
+        "candidate-b",
+        "instructor",
+        "interviewer-b"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1347,8 +1347,8 @@
       "problem_id": "merge-sorted-lists",
       "roles": [
         "candidate",
-        "interviewer",
-        "instructor"
+        "instructor",
+        "interviewer"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1362,9 +1362,9 @@
       "priority": "P1",
       "problem_id": "tree-depth",
       "roles": [
-        "candidate",
-        "interviewer",
-        "instructor"
+        "candidate-b",
+        "instructor",
+        "interviewer-b"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1379,8 +1379,8 @@
       "problem_id": "valid-search-tree",
       "roles": [
         "candidate",
-        "interviewer",
-        "instructor"
+        "instructor",
+        "interviewer"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1394,9 +1394,9 @@
       "priority": "P1",
       "problem_id": "level-order",
       "roles": [
-        "candidate",
-        "interviewer",
-        "instructor"
+        "candidate-b",
+        "instructor",
+        "interviewer-b"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1411,8 +1411,8 @@
       "problem_id": "island-count",
       "roles": [
         "candidate",
-        "interviewer",
-        "instructor"
+        "instructor",
+        "interviewer"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1426,9 +1426,9 @@
       "priority": "P1",
       "problem_id": "course-order",
       "roles": [
-        "candidate",
-        "interviewer",
-        "instructor"
+        "candidate-b",
+        "instructor",
+        "interviewer-b"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1443,8 +1443,8 @@
       "problem_id": "stair-ways",
       "roles": [
         "candidate",
-        "interviewer",
-        "instructor"
+        "instructor",
+        "interviewer"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1458,9 +1458,9 @@
       "priority": "P1",
       "problem_id": "non-adjacent-sum",
       "roles": [
-        "candidate",
-        "interviewer",
-        "instructor"
+        "candidate-b",
+        "instructor",
+        "interviewer-b"
       ],
       "target_clips": 8,
       "target_chars": 1560,
@@ -1474,9 +1474,9 @@
       "priority": "P1",
       "problem_id": "fewest-coins",
       "roles": [
-        "candidate",
-        "interviewer",
-        "instructor"
+        "candidate-b",
+        "instructor",
+        "interviewer-b"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1491,8 +1491,8 @@
       "problem_id": "merge-intervals",
       "roles": [
         "candidate",
-        "interviewer",
-        "instructor"
+        "instructor",
+        "interviewer"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1506,9 +1506,9 @@
       "priority": "P1",
       "problem_id": "top-k-frequent",
       "roles": [
-        "candidate",
-        "interviewer",
-        "instructor"
+        "candidate-b",
+        "instructor",
+        "interviewer-b"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1523,8 +1523,8 @@
       "problem_id": "all-subsets",
       "roles": [
         "candidate",
-        "interviewer",
-        "instructor"
+        "instructor",
+        "interviewer"
       ],
       "target_clips": 6,
       "target_chars": 1002,
@@ -1538,9 +1538,9 @@
       "priority": "P1",
       "problem_id": "lru-cache",
       "roles": [
-        "candidate",
-        "interviewer",
-        "instructor"
+        "candidate-b",
+        "instructor",
+        "interviewer-b"
       ],
       "target_clips": 6,
       "target_chars": 1002,

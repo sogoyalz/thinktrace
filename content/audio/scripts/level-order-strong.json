@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "level-order-strong",
+  "title": "Level Order: strong model interview",
+  "priority": "P1",
+  "sequence": 420,
+  "category": "full-interview",
+  "problem_id": "level-order",
+  "objective": "Model a strong Level Order interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-level-order.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "level-order-strong-01",
+      "speaker": "interviewer-b",
+      "text": "Given a binary tree, return its values level by level, from top to bottom, and left to right within each level.",
+      "note": "problem statement"
+    },
+    {
+      "id": "level-order-strong-02",
+      "speaker": "candidate-b",
+      "text": "What should an empty tree return? And do left children always come before right children?",
+      "note": "clarification"
+    },
+    {
+      "id": "level-order-strong-03",
+      "speaker": "interviewer-b",
+      "text": "An empty list, and yes, left before right.",
+      "note": "contract"
+    },
+    {
+      "id": "level-order-strong-04",
+      "speaker": "candidate-b",
+      "text": "With a root of one, children two and three, and four under two, the answer is one, then two and three, then four.",
+      "note": "example"
+    },
+    {
+      "id": "level-order-strong-05",
+      "speaker": "candidate-b",
+      "text": "Visiting nodes in order of distance from the root is breadth-first search, so I'll use a queue.",
+      "note": "approach"
+    },
+    {
+      "id": "level-order-strong-06",
+      "speaker": "interviewer-b",
+      "text": "Why a queue and not a stack?",
+      "note": "key probe"
+    },
+    {
+      "id": "level-order-strong-07",
+      "speaker": "candidate-b",
+      "text": "A queue hands nodes back in the order they were discovered, so a whole level comes out before the level below it. A stack would dive deep first and mix the levels.",
+      "note": "key idea"
+    },
+    {
+      "id": "level-order-strong-08",
+      "speaker": "interviewer-b",
+      "text": "How do you know where one level ends?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "level-order-strong-09",
+      "speaker": "candidate-b",
+      "text": "At the start of each level, the queue holds exactly that level. I read its size first, then remove exactly that many nodes, adding their children to the back.",
+      "note": "invariant"
+    },
+    {
+      "id": "level-order-strong-10",
+      "speaker": "candidate-b",
+      "text": "The values of those nodes form one level's list. Children added during the loop wait for the next round, because I fixed the count before starting.",
+      "note": "implementation"
+    },
+    {
+      "id": "level-order-strong-11",
+      "speaker": "interviewer-b",
+      "text": "What goes wrong if you don't fix the size first?",
+      "note": "detail probe"
+    },
+    {
+      "id": "level-order-strong-12",
+      "speaker": "candidate-b",
+      "text": "The loop would keep taking the children I just added, and the levels would run together.",
+      "note": "level size"
+    },
+    {
+      "id": "level-order-strong-13",
+      "speaker": "interviewer-b",
+      "text": "How would you test it?",
+      "note": "testing probe"
+    },
+    {
+      "id": "level-order-strong-14",
+      "speaker": "candidate-b",
+      "text": "An empty tree, a single node, a skewed tree, a complete tree, and nodes with a missing left child.",
+      "note": "test cases"
+    },
+    {
+      "id": "level-order-strong-15",
+      "speaker": "interviewer-b",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "level-order-strong-16",
+      "speaker": "candidate-b",
+      "text": "Each node is added and removed once, so linear time. The queue holds at most the widest level.",
+      "note": "complexity"
+    }
+  ]
+}

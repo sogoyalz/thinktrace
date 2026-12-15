@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "stair-ways-strong",
+  "title": "Stair Ways: strong model interview",
+  "priority": "P1",
+  "sequence": 424,
+  "category": "full-interview",
+  "problem_id": "stair-ways",
+  "objective": "Model a strong Stair Ways interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-stair-ways.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "stair-ways-strong-01",
+      "speaker": "interviewer",
+      "text": "You climb a staircase of n steps, taking one or two steps at a time. Return the number of distinct sequences of moves that reach exactly the top.",
+      "note": "problem statement"
+    },
+    {
+      "id": "stair-ways-strong-02",
+      "speaker": "candidate",
+      "text": "Does order matter, so one then two differs from two then one? And what's the answer for zero steps?",
+      "note": "clarification"
+    },
+    {
+      "id": "stair-ways-strong-03",
+      "speaker": "interviewer",
+      "text": "Order matters, and zero steps has exactly one way: take no moves.",
+      "note": "contract"
+    },
+    {
+      "id": "stair-ways-strong-04",
+      "speaker": "candidate",
+      "text": "For three steps there are three ways: one, one, one; one then two; and two then one.",
+      "note": "example"
+    },
+    {
+      "id": "stair-ways-strong-05",
+      "speaker": "candidate",
+      "text": "Think about the last move. Every way to reach step n ends with either one step from n minus one, or two steps from n minus two.",
+      "note": "key idea"
+    },
+    {
+      "id": "stair-ways-strong-06",
+      "speaker": "interviewer",
+      "text": "Why can you add those counts?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "stair-ways-strong-07",
+      "speaker": "candidate",
+      "text": "The two groups don't overlap, because their last moves differ, and together they cover every way. So the ways for n equal the ways for n minus one plus the ways for n minus two.",
+      "note": "recurrence"
+    },
+    {
+      "id": "stair-ways-strong-08",
+      "speaker": "interviewer",
+      "text": "What happens if you code that recursion directly?",
+      "note": "efficiency probe"
+    },
+    {
+      "id": "stair-ways-strong-09",
+      "speaker": "candidate",
+      "text": "It recomputes the same small cases again and again, so the time grows exponentially. The answer for two steps alone is computed many times.",
+      "note": "repeated work"
+    },
+    {
+      "id": "stair-ways-strong-10",
+      "speaker": "candidate",
+      "text": "Each answer only needs the two before it, so I build upward from the base cases and keep just two running values.",
+      "note": "implementation"
+    },
+    {
+      "id": "stair-ways-strong-11",
+      "speaker": "interviewer",
+      "text": "Why does the base case for zero matter?",
+      "note": "base case probe"
+    },
+    {
+      "id": "stair-ways-strong-12",
+      "speaker": "candidate",
+      "text": "With one way for zero steps and one way for one step, two steps comes out as two, which is right. Setting zero steps to zero ways would make every later answer wrong.",
+      "note": "base case"
+    },
+    {
+      "id": "stair-ways-strong-13",
+      "speaker": "interviewer",
+      "text": "Which inputs would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "stair-ways-strong-14",
+      "speaker": "candidate",
+      "text": "Zero, one, two, and a large value near ninety, where Python's integers keep the answer exact.",
+      "note": "test cases"
+    },
+    {
+      "id": "stair-ways-strong-15",
+      "speaker": "interviewer",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "stair-ways-strong-16",
+      "speaker": "candidate",
+      "text": "Linear time and constant extra space.",
+      "note": "complexity"
+    }
+  ]
+}

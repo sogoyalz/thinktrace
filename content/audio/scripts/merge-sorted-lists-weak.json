@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "merge-sorted-lists-weak",
+  "title": "Merge Sorted Lists: weak communication",
+  "priority": "P1",
+  "sequence": 516,
+  "category": "weak-variant",
+  "problem_id": "merge-sorted-lists",
+  "compare_with": "merge-sorted-lists-strong",
+  "objective": "Show a vague plan exactly where the bugs hide, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "merge-sorted-lists-weak-00",
+      "speaker": "interviewer",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "merge-sorted-lists-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "merge-sorted-lists-weak-01",
+      "speaker": "candidate",
+      "text": "I'd compare the heads and build the merged list. Pretty simple.",
+      "note": "vague plan"
+    },
+    {
+      "id": "merge-sorted-lists-weak-02",
+      "speaker": "interviewer",
+      "text": "How do you start the result, and what happens when one list runs out?",
+      "note": "asks for edges"
+    },
+    {
+      "id": "merge-sorted-lists-weak-03",
+      "speaker": "candidate",
+      "text": "You take the smaller one as the head, then keep going until both are done.",
+      "note": "special-cased head"
+    },
+    {
+      "id": "merge-sorted-lists-weak-04",
+      "speaker": "interviewer",
+      "text": "Do you still need comparisons once one list is empty?",
+      "note": "probes the leftover"
+    },
+    {
+      "id": "merge-sorted-lists-weak-05",
+      "speaker": "candidate",
+      "text": "Probably, to keep it sorted. It should work either way.",
+      "note": "misses the insight"
+    },
+    {
+      "id": "merge-sorted-lists-weak-06",
+      "speaker": "instructor",
+      "text": "The plan is vague exactly where bugs hide. The candidate didn't use a placeholder node, so the head becomes a special case, and didn't see that the leftover list is already sorted and can be attached whole. The strong interview states the invariant that makes that final step safe.",
+      "note": "commentary"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "merge-sorted-lists-strong",
+  "title": "Merge Sorted Lists: strong model interview",
+  "priority": "P1",
+  "sequence": 416,
+  "category": "full-interview",
+  "problem_id": "merge-sorted-lists",
+  "objective": "Model a strong Merge Sorted Lists interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-merge-sorted-lists.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "merge-sorted-lists-strong-01",
+      "speaker": "interviewer",
+      "text": "Two singly linked lists are each sorted in non-decreasing order. Merge them into one sorted list by relinking the existing nodes. How would you do it?",
+      "note": "problem statement"
+    },
+    {
+      "id": "merge-sorted-lists-strong-02",
+      "speaker": "candidate",
+      "text": "Can either list be empty? And I should relink the nodes rather than create new ones?",
+      "note": "clarification"
+    },
+    {
+      "id": "merge-sorted-lists-strong-03",
+      "speaker": "interviewer",
+      "text": "Either can be empty, and yes, relink the existing nodes.",
+      "note": "contract"
+    },
+    {
+      "id": "merge-sorted-lists-strong-04",
+      "speaker": "candidate",
+      "text": "For one, three, five and two, three, four, the result is one, two, three, three, four, five.",
+      "note": "example"
+    },
+    {
+      "id": "merge-sorted-lists-strong-05",
+      "speaker": "candidate",
+      "text": "I could collect every value and sort, but that ignores the fact that both inputs are already sorted.",
+      "note": "brute force"
+    },
+    {
+      "id": "merge-sorted-lists-strong-06",
+      "speaker": "candidate",
+      "text": "Instead I splice. I compare the two front nodes, attach the smaller one to the result, and advance in that list.",
+      "note": "key idea"
+    },
+    {
+      "id": "merge-sorted-lists-strong-07",
+      "speaker": "interviewer",
+      "text": "How do you handle the head of the result?",
+      "note": "detail probe"
+    },
+    {
+      "id": "merge-sorted-lists-strong-08",
+      "speaker": "candidate",
+      "text": "I start with a placeholder node in front of the result. Then attaching the first node is like attaching any other, and at the end I return the placeholder's next.",
+      "note": "placeholder node"
+    },
+    {
+      "id": "merge-sorted-lists-strong-09",
+      "speaker": "interviewer",
+      "text": "Why is the merged part always correct?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "merge-sorted-lists-strong-10",
+      "speaker": "candidate",
+      "text": "The merged part is sorted and holds the smallest nodes taken so far. Every remaining node is at least as large as its tail, because I always took the smaller front.",
+      "note": "invariant"
+    },
+    {
+      "id": "merge-sorted-lists-strong-11",
+      "speaker": "interviewer",
+      "text": "What happens when one list runs out?",
+      "note": "edge probe"
+    },
+    {
+      "id": "merge-sorted-lists-strong-12",
+      "speaker": "candidate",
+      "text": "The other list is already sorted, and all of its nodes are at least as large as the merged tail. So I attach it whole, with no more comparisons.",
+      "note": "leftover list"
+    },
+    {
+      "id": "merge-sorted-lists-strong-13",
+      "speaker": "interviewer",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "merge-sorted-lists-strong-14",
+      "speaker": "candidate",
+      "text": "Both lists empty, one empty, equal values across the lists, one list entirely smaller, and single nodes.",
+      "note": "test cases"
+    },
+    {
+      "id": "merge-sorted-lists-strong-15",
+      "speaker": "interviewer",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "merge-sorted-lists-strong-16",
+      "speaker": "candidate",
+      "text": "Each node is attached once, so linear time in the total length, and constant extra space.",
+      "note": "complexity"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "course-order-strong",
+  "title": "Course Order: strong model interview",
+  "priority": "P1",
+  "sequence": 423,
+  "category": "full-interview",
+  "problem_id": "course-order",
+  "objective": "Model a strong Course Order interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-course-order.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "course-order-strong-01",
+      "speaker": "interviewer-b",
+      "text": "There are n courses. Each pair a, b means course b must be taken before course a. Return any order that takes every course once and respects every prerequisite, or an empty list if that's impossible.",
+      "note": "problem statement"
+    },
+    {
+      "id": "course-order-strong-02",
+      "speaker": "candidate-b",
+      "text": "So the edge goes from b to a: b unlocks a. Can pairs repeat, and is any valid order accepted?",
+      "note": "clarification"
+    },
+    {
+      "id": "course-order-strong-03",
+      "speaker": "interviewer-b",
+      "text": "Pairs can repeat, and any valid order is fine.",
+      "note": "contract"
+    },
+    {
+      "id": "course-order-strong-04",
+      "speaker": "candidate-b",
+      "text": "With three courses, where zero comes before one and one before two, the order is zero, one, two. If one also required two, it would be impossible.",
+      "note": "example"
+    },
+    {
+      "id": "course-order-strong-05",
+      "speaker": "candidate-b",
+      "text": "I count each course's in-degree, the number of prerequisites it still needs, and put every course with zero into a queue.",
+      "note": "key idea"
+    },
+    {
+      "id": "course-order-strong-06",
+      "speaker": "interviewer-b",
+      "text": "Why is it safe to take a course whose in-degree is zero?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "course-order-strong-07",
+      "speaker": "candidate-b",
+      "text": "Zero means every prerequisite is already in my order, so placing it next can't break any rule.",
+      "note": "invariant"
+    },
+    {
+      "id": "course-order-strong-08",
+      "speaker": "candidate-b",
+      "text": "When I take a course, I add it to the order and subtract one from each course it unlocks. Any that reach zero join the queue.",
+      "note": "implementation"
+    },
+    {
+      "id": "course-order-strong-09",
+      "speaker": "interviewer-b",
+      "text": "How do you notice that it's impossible?",
+      "note": "cycle probe"
+    },
+    {
+      "id": "course-order-strong-10",
+      "speaker": "candidate-b",
+      "text": "Courses in a cycle each wait on another course in the cycle, so none of them ever reaches zero. If my order ends with fewer than n courses, I return an empty list, never a partial order.",
+      "note": "cycle detection"
+    },
+    {
+      "id": "course-order-strong-11",
+      "speaker": "interviewer-b",
+      "text": "What about duplicate pairs?",
+      "note": "detail probe"
+    },
+    {
+      "id": "course-order-strong-12",
+      "speaker": "candidate-b",
+      "text": "I add an edge and an in-degree for every pair, duplicates included, so they're removed consistently when the course is taken.",
+      "note": "duplicates"
+    },
+    {
+      "id": "course-order-strong-13",
+      "speaker": "interviewer-b",
+      "text": "Which cases would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "course-order-strong-14",
+      "speaker": "candidate-b",
+      "text": "No prerequisites, a simple cycle, a chain, duplicate pairs, and two disconnected groups.",
+      "note": "test cases"
+    },
+    {
+      "id": "course-order-strong-15",
+      "speaker": "interviewer-b",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "course-order-strong-16",
+      "speaker": "candidate-b",
+      "text": "Each course and each pair is handled once, so time and space are linear in courses plus prerequisites.",
+      "note": "complexity"
+    }
+  ]
+}

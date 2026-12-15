@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "group_id": "non-adjacent-sum-weak",
+  "title": "Non-adjacent Sum: weak communication",
+  "priority": "P1",
+  "sequence": 525,
+  "category": "weak-variant",
+  "problem_id": "non-adjacent-sum",
+  "objective": "Show a guess broken by one example, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "non-adjacent-sum-weak-01",
+      "speaker": "interviewer-b",
+      "text": "A row of lockers holds non-negative amounts. You may open any lockers, but never two next to each other. Return the largest total you can collect.",
+      "note": "problem statement"
+    },
+    {
+      "id": "non-adjacent-sum-weak-02",
+      "speaker": "candidate-b",
+      "text": "Take every other locker. Compare the odd and even positions.",
+      "note": "greedy guess"
+    },
+    {
+      "id": "non-adjacent-sum-weak-03",
+      "speaker": "interviewer-b",
+      "text": "Try ten, one, one, ten.",
+      "note": "counterexample"
+    },
+    {
+      "id": "non-adjacent-sum-weak-04",
+      "speaker": "candidate-b",
+      "text": "Even positions give eleven, odd positions give eleven. So eleven.",
+      "note": "follows the guess"
+    },
+    {
+      "id": "non-adjacent-sum-weak-05",
+      "speaker": "interviewer-b",
+      "text": "What about opening the first and the last?",
+      "note": "prompts a check"
+    },
+    {
+      "id": "non-adjacent-sum-weak-06",
+      "speaker": "candidate-b",
+      "text": "That's twenty. Okay, so dynamic programming. Max of the previous two.",
+      "note": "formula without state"
+    },
+    {
+      "id": "non-adjacent-sum-weak-07",
+      "speaker": "interviewer-b",
+      "text": "What does each value in your table mean?",
+      "note": "asks for the state"
+    },
+    {
+      "id": "non-adjacent-sum-weak-08",
+      "speaker": "instructor",
+      "text": "Every other locker is a guess, and one example breaks it. The strong reasoning defines best of i as the most you can collect from the first i lockers, then chooses: skip locker i, or open it and add best of i minus two. Defining the state first makes the recurrence obvious.",
+      "note": "commentary"
+    }
+  ]
+}

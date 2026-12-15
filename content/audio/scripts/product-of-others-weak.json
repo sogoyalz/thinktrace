@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "product-of-others-weak",
+  "title": "Product of Others: weak communication",
+  "priority": "P1",
+  "sequence": 505,
+  "category": "weak-variant",
+  "problem_id": "product-of-others",
+  "compare_with": "product-of-others-strong",
+  "objective": "Show the right idea reached only after correction, and never explained, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "product-of-others-weak-00",
+      "speaker": "interviewer",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "product-of-others-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "product-of-others-weak-01",
+      "speaker": "candidate",
+      "text": "Easy. Multiply everything, then divide by each number.",
+      "note": "ignores the rules"
+    },
+    {
+      "id": "product-of-others-weak-02",
+      "speaker": "interviewer",
+      "text": "Division isn't allowed. And what would happen with a zero in the list?",
+      "note": "points to the contract"
+    },
+    {
+      "id": "product-of-others-weak-03",
+      "speaker": "candidate",
+      "text": "Oh. Then prefix and suffix products. Left times right.",
+      "note": "jumps to a pattern"
+    },
+    {
+      "id": "product-of-others-weak-04",
+      "speaker": "interviewer",
+      "text": "What does each running product hold at position i?",
+      "note": "asks for the meaning"
+    },
+    {
+      "id": "product-of-others-weak-05",
+      "speaker": "candidate",
+      "text": "The products from each side. It just works out.",
+      "note": "no invariant"
+    },
+    {
+      "id": "product-of-others-weak-06",
+      "speaker": "instructor",
+      "text": "The final idea is right, but it was reached by being corrected, and never explained. The candidate didn't ask about zeros or division, and couldn't say that the left product covers everything before i and the right product everything after. The strong interview states what each pass holds, and why position i never includes itself.",
+      "note": "commentary"
+    }
+  ]
+}

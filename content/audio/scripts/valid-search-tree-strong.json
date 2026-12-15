@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "valid-search-tree-strong",
+  "title": "Valid Search Tree: strong model interview",
+  "priority": "P1",
+  "sequence": 418,
+  "category": "full-interview",
+  "problem_id": "valid-search-tree",
+  "objective": "Model a strong Valid Search Tree interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-valid-search-tree.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "valid-search-tree-strong-01",
+      "speaker": "interviewer",
+      "text": "Given a binary tree, return true if it's a valid binary search tree: every value in a node's left subtree is strictly smaller than the node, and every value in its right subtree is strictly larger.",
+      "note": "problem statement"
+    },
+    {
+      "id": "valid-search-tree-strong-02",
+      "speaker": "candidate",
+      "text": "Strictly, so duplicates make it invalid? And is an empty tree valid?",
+      "note": "clarification"
+    },
+    {
+      "id": "valid-search-tree-strong-03",
+      "speaker": "interviewer",
+      "text": "Duplicates are invalid, and an empty tree is valid.",
+      "note": "contract"
+    },
+    {
+      "id": "valid-search-tree-strong-04",
+      "speaker": "candidate",
+      "text": "A first idea is to check that each node's left child is smaller and its right child is larger. But that's not enough.",
+      "note": "naive check"
+    },
+    {
+      "id": "valid-search-tree-strong-05",
+      "speaker": "interviewer",
+      "text": "Can you show why?",
+      "note": "counterexample probe"
+    },
+    {
+      "id": "valid-search-tree-strong-06",
+      "speaker": "candidate",
+      "text": "Take a root of ten, a left child of five, and twelve as five's right child. Every parent and child pair looks fine, but twelve is in ten's left subtree and larger than ten.",
+      "note": "counterexample"
+    },
+    {
+      "id": "valid-search-tree-strong-07",
+      "speaker": "candidate",
+      "text": "So each node must respect all of its ancestors. I pass down a range: a lower and an upper bound that the value must lie strictly between.",
+      "note": "key idea"
+    },
+    {
+      "id": "valid-search-tree-strong-08",
+      "speaker": "interviewer",
+      "text": "How do the bounds change as you go down?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "valid-search-tree-strong-09",
+      "speaker": "candidate",
+      "text": "Going left, the current value becomes the new upper bound. Going right, it becomes the new lower bound. The other bound is inherited unchanged.",
+      "note": "invariant"
+    },
+    {
+      "id": "valid-search-tree-strong-10",
+      "speaker": "candidate",
+      "text": "At the root there are no bounds. I use none for a missing bound, rather than a fixed sentinel number that could collide with a real value.",
+      "note": "no sentinels"
+    },
+    {
+      "id": "valid-search-tree-strong-11",
+      "speaker": "interviewer",
+      "text": "Is there another way to check it?",
+      "note": "alternative probe"
+    },
+    {
+      "id": "valid-search-tree-strong-12",
+      "speaker": "candidate",
+      "text": "An inorder traversal of a valid tree is strictly increasing, so I could check that each value is larger than the one before it.",
+      "note": "inorder alternative"
+    },
+    {
+      "id": "valid-search-tree-strong-13",
+      "speaker": "interviewer",
+      "text": "Which cases would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "valid-search-tree-strong-14",
+      "speaker": "candidate",
+      "text": "An empty tree, a single node, a deep violation like the ten, five, twelve example, duplicate values, and a skewed valid tree.",
+      "note": "test cases"
+    },
+    {
+      "id": "valid-search-tree-strong-15",
+      "speaker": "interviewer",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "valid-search-tree-strong-16",
+      "speaker": "candidate",
+      "text": "Each node is checked once, so linear time. Extra space is the recursion depth, which follows the height.",
+      "note": "complexity"
+    }
+  ]
+}

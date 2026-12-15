@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "duplicate-check-strong",
+  "title": "Duplicate Check: strong model interview",
+  "priority": "P1",
+  "sequence": 402,
+  "category": "full-interview",
+  "problem_id": "duplicate-check",
+  "objective": "Model a strong Duplicate Check interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-duplicate-check.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "duplicate-check-strong-01",
+      "speaker": "interviewer",
+      "text": "Given a list of integers, return true if any value appears at least twice, and false if every value is distinct. Talk me through how you would approach it.",
+      "note": "problem statement"
+    },
+    {
+      "id": "duplicate-check-strong-02",
+      "speaker": "candidate",
+      "text": "Before I start, can the list be empty, and am I allowed to change it? Sorting in place would change the caller's data.",
+      "note": "clarification"
+    },
+    {
+      "id": "duplicate-check-strong-03",
+      "speaker": "interviewer",
+      "text": "It can be empty, and an empty list has no duplicates. Please leave the input unchanged.",
+      "note": "contract"
+    },
+    {
+      "id": "duplicate-check-strong-04",
+      "speaker": "candidate",
+      "text": "So for one, four, two, four, the answer is true because four appears twice. For one, two, three, it is false.",
+      "note": "example"
+    },
+    {
+      "id": "duplicate-check-strong-05",
+      "speaker": "candidate",
+      "text": "The simplest approach compares every pair, with the second index after the first. That is quadratic time and constant extra space.",
+      "note": "brute force"
+    },
+    {
+      "id": "duplicate-check-strong-06",
+      "speaker": "interviewer",
+      "text": "That works. Can you do better?",
+      "note": "optimization probe"
+    },
+    {
+      "id": "duplicate-check-strong-07",
+      "speaker": "candidate",
+      "text": "Sorting a copy would put equal values next to each other, at n log n time. But a set is simpler: it remembers every value I have already passed.",
+      "note": "key idea"
+    },
+    {
+      "id": "duplicate-check-strong-08",
+      "speaker": "interviewer",
+      "text": "Why is it enough to look only at values you have already passed?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "duplicate-check-strong-09",
+      "speaker": "candidate",
+      "text": "Any repeated value has a first copy and a second copy. When I reach the second copy, the first is already in the set, so I return true right there. If I finish the scan, every value was new.",
+      "note": "invariant"
+    },
+    {
+      "id": "duplicate-check-strong-10",
+      "speaker": "candidate",
+      "text": "In code, I loop over the numbers. If a number is already in the set, I return true. Otherwise I add it. After the loop, I return false.",
+      "note": "implementation"
+    },
+    {
+      "id": "duplicate-check-strong-11",
+      "speaker": "interviewer",
+      "text": "Does the order of checking and adding matter?",
+      "note": "detail probe"
+    },
+    {
+      "id": "duplicate-check-strong-12",
+      "speaker": "candidate",
+      "text": "Yes. If I added first and then checked, every value would find itself, and I would always return true.",
+      "note": "check before insert"
+    },
+    {
+      "id": "duplicate-check-strong-13",
+      "speaker": "interviewer",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "duplicate-check-strong-14",
+      "speaker": "candidate",
+      "text": "An empty list, a single value, a duplicate at the very end, negative numbers, and a list where every value is the same.",
+      "note": "test cases"
+    },
+    {
+      "id": "duplicate-check-strong-15",
+      "speaker": "interviewer",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "duplicate-check-strong-16",
+      "speaker": "candidate",
+      "text": "Linear time on average, because set lookups are expected constant time, not guaranteed. Extra space is linear when all values are distinct. If memory were tight, I would sort a copy instead.",
+      "note": "complexity and trade-off"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "cycle-check-weak",
+  "title": "Cycle Check: weak communication",
+  "priority": "P1",
+  "sequence": 515,
+  "category": "weak-variant",
+  "problem_id": "cycle-check",
+  "compare_with": "cycle-check-strong",
+  "objective": "Show a well-known algorithm cited instead of explained, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "cycle-check-weak-00",
+      "speaker": "interviewer-b",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "cycle-check-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "cycle-check-weak-01",
+      "speaker": "candidate-b",
+      "text": "Fast and slow pointers. If they meet, there's a cycle.",
+      "note": "names a technique"
+    },
+    {
+      "id": "cycle-check-weak-02",
+      "speaker": "interviewer-b",
+      "text": "Why are they guaranteed to meet if there is one?",
+      "note": "asks why"
+    },
+    {
+      "id": "cycle-check-weak-03",
+      "speaker": "candidate-b",
+      "text": "Because fast is faster, so it catches up eventually.",
+      "note": "circular reason"
+    },
+    {
+      "id": "cycle-check-weak-04",
+      "speaker": "interviewer-b",
+      "text": "Couldn't fast jump right over slow?",
+      "note": "probes the gap"
+    },
+    {
+      "id": "cycle-check-weak-05",
+      "speaker": "candidate-b",
+      "text": "I don't think so. It's a well-known algorithm.",
+      "note": "appeals to authority"
+    },
+    {
+      "id": "cycle-check-weak-06",
+      "speaker": "instructor",
+      "text": "Pointing to a well-known algorithm doesn't show understanding. The key fact is that inside the cycle the gap shrinks by exactly one each step, so it can't skip past zero. The candidate also never mentioned checking both of fast's steps for the end. The strong interview covers both.",
+      "note": "commentary"
+    }
+  ]
+}

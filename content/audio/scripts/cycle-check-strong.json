@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "cycle-check-strong",
+  "title": "Cycle Check: strong model interview",
+  "priority": "P1",
+  "sequence": 415,
+  "category": "full-interview",
+  "problem_id": "cycle-check",
+  "objective": "Model a strong Cycle Check interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-cycle-check.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "cycle-check-strong-01",
+      "speaker": "interviewer-b",
+      "text": "A singly linked list may have its tail linked back to an earlier node. Return true if following next pointers ever revisits a node. Use constant extra memory.",
+      "note": "problem statement"
+    },
+    {
+      "id": "cycle-check-strong-02",
+      "speaker": "candidate-b",
+      "text": "Can values repeat? If so, I can't use values to recognise a node, only the nodes themselves.",
+      "note": "clarification"
+    },
+    {
+      "id": "cycle-check-strong-03",
+      "speaker": "interviewer-b",
+      "text": "Values can repeat, so yes, node identity is what matters.",
+      "note": "contract"
+    },
+    {
+      "id": "cycle-check-strong-04",
+      "speaker": "candidate-b",
+      "text": "Without the memory limit, I'd store every visited node in a set and stop when one appears twice. That's linear time, but linear memory.",
+      "note": "first approach"
+    },
+    {
+      "id": "cycle-check-strong-05",
+      "speaker": "interviewer-b",
+      "text": "So how do you get to constant memory?",
+      "note": "optimization probe"
+    },
+    {
+      "id": "cycle-check-strong-06",
+      "speaker": "candidate-b",
+      "text": "Two pointers from the head: slow moves one step at a time, fast moves two. If fast reaches the end, there's no cycle. If they ever point to the same node, there is.",
+      "note": "key idea"
+    },
+    {
+      "id": "cycle-check-strong-07",
+      "speaker": "interviewer-b",
+      "text": "Why must they meet if there is a cycle?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "cycle-check-strong-08",
+      "speaker": "candidate-b",
+      "text": "Once both are inside the cycle, fast gains exactly one node on slow each step. The gap shrinks by one, so it can't jump over zero, and they meet within one lap.",
+      "note": "invariant"
+    },
+    {
+      "id": "cycle-check-strong-09",
+      "speaker": "candidate-b",
+      "text": "In the loop, I check that fast and fast's next both exist before moving fast two steps. Otherwise I return false.",
+      "note": "implementation"
+    },
+    {
+      "id": "cycle-check-strong-10",
+      "speaker": "interviewer-b",
+      "text": "Why check both?",
+      "note": "detail probe"
+    },
+    {
+      "id": "cycle-check-strong-11",
+      "speaker": "candidate-b",
+      "text": "Fast takes two steps. If I only checked fast itself, the second step could follow a missing pointer.",
+      "note": "end check"
+    },
+    {
+      "id": "cycle-check-strong-12",
+      "speaker": "interviewer-b",
+      "text": "Could repeated values fool your solution?",
+      "note": "edge probe"
+    },
+    {
+      "id": "cycle-check-strong-13",
+      "speaker": "candidate-b",
+      "text": "No, because I compare nodes, not values. One, one, one without a cycle must return false.",
+      "note": "identity"
+    },
+    {
+      "id": "cycle-check-strong-14",
+      "speaker": "interviewer-b",
+      "text": "Which cases would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "cycle-check-strong-15",
+      "speaker": "candidate-b",
+      "text": "An empty list, one node without a cycle, one node pointing to itself, a cycle back to the head, and repeated values without a cycle.",
+      "note": "test cases"
+    },
+    {
+      "id": "cycle-check-strong-16",
+      "speaker": "candidate-b",
+      "text": "It runs in linear time, because slow covers at most the list plus one lap, with constant extra memory.",
+      "note": "complexity"
+    }
+  ]
+}

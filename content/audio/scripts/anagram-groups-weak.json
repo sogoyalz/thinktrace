@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "group_id": "anagram-groups-weak",
+  "title": "Anagram Groups: weak communication",
+  "priority": "P1",
+  "sequence": 504,
+  "category": "weak-variant",
+  "problem_id": "anagram-groups",
+  "objective": "Show a dictionary keyed the wrong way, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "anagram-groups-weak-01",
+      "speaker": "interviewer-b",
+      "text": "Given a list of lowercase words, group together the words that are rearrangements of each other. Return the groups in any order, and keep repeated words.",
+      "note": "problem statement"
+    },
+    {
+      "id": "anagram-groups-weak-02",
+      "speaker": "candidate-b",
+      "text": "I'll use a dictionary of lists.",
+      "note": "names a tool"
+    },
+    {
+      "id": "anagram-groups-weak-03",
+      "speaker": "interviewer-b",
+      "text": "What's the key?",
+      "note": "asks for the key"
+    },
+    {
+      "id": "anagram-groups-weak-04",
+      "speaker": "candidate-b",
+      "text": "The set of letters in the word. Then anagrams land together.",
+      "note": "wrong key"
+    },
+    {
+      "id": "anagram-groups-weak-05",
+      "speaker": "interviewer-b",
+      "text": "Where would a a b and a b b go?",
+      "note": "counterexample"
+    },
+    {
+      "id": "anagram-groups-weak-06",
+      "speaker": "candidate-b",
+      "text": "Same letters, so the same group. That seems right.",
+      "note": "misses counts"
+    },
+    {
+      "id": "anagram-groups-weak-07",
+      "speaker": "interviewer-b",
+      "text": "Are those two words anagrams of each other?",
+      "note": "prompts a check"
+    },
+    {
+      "id": "anagram-groups-weak-08",
+      "speaker": "instructor",
+      "text": "A dictionary is the right tool, but the key decides correctness. A set of letters ignores counts, so a a b and a b b collide, though they aren't anagrams. The sorted letters, or a count of each letter, identify a group exactly. A strong answer explains why the key works before writing any code.",
+      "note": "commentary"
+    }
+  ]
+}

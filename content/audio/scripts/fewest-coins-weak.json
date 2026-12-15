@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "fewest-coins-weak",
+  "title": "Fewest Coins: weak communication",
+  "priority": "P1",
+  "sequence": 526,
+  "category": "weak-variant",
+  "problem_id": "fewest-coins",
+  "compare_with": "fewest-coins-strong",
+  "objective": "Show greedy first, then a broken table, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "fewest-coins-weak-00",
+      "speaker": "interviewer-b",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "fewest-coins-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "fewest-coins-weak-01",
+      "speaker": "candidate-b",
+      "text": "Take the biggest coin that fits, and repeat.",
+      "note": "greedy"
+    },
+    {
+      "id": "fewest-coins-weak-02",
+      "speaker": "interviewer-b",
+      "text": "Try coins one, three and four for amount six.",
+      "note": "counterexample"
+    },
+    {
+      "id": "fewest-coins-weak-03",
+      "speaker": "candidate-b",
+      "text": "Four, then one, then one. Three coins.",
+      "note": "follows greedy"
+    },
+    {
+      "id": "fewest-coins-weak-04",
+      "speaker": "interviewer-b",
+      "text": "Is that the fewest?",
+      "note": "prompts a check"
+    },
+    {
+      "id": "fewest-coins-weak-05",
+      "speaker": "candidate-b",
+      "text": "Oh, three plus three. Then a table instead, and unreachable amounts are just zero.",
+      "note": "wrong sentinel"
+    },
+    {
+      "id": "fewest-coins-weak-06",
+      "speaker": "instructor",
+      "text": "Greedy fails here, and the candidate only found out from the interviewer's example. Then the table set unreachable amounts to zero, which makes them look free. The strong interview uses a sentinel larger than any real answer, and returns minus one when the target is never reached.",
+      "note": "commentary"
+    }
+  ]
+}

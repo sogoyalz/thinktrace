@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "group_id": "fewest-coins-strong",
+  "title": "Fewest Coins: strong model interview",
+  "priority": "P1",
+  "sequence": 426,
+  "category": "full-interview",
+  "problem_id": "fewest-coins",
+  "objective": "Model a strong Fewest Coins interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-fewest-coins.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "fewest-coins-strong-01",
+      "speaker": "interviewer-b",
+      "text": "Given coin denominations with unlimited supply and a target amount, return the smallest number of coins that make exactly the amount, or minus one if it can't be made.",
+      "note": "problem statement"
+    },
+    {
+      "id": "fewest-coins-strong-02",
+      "speaker": "candidate-b",
+      "text": "Can the amount be zero? And is every coin worth at least one?",
+      "note": "clarification"
+    },
+    {
+      "id": "fewest-coins-strong-03",
+      "speaker": "interviewer-b",
+      "text": "An amount of zero needs zero coins, and every coin is positive.",
+      "note": "contract"
+    },
+    {
+      "id": "fewest-coins-strong-04",
+      "speaker": "candidate-b",
+      "text": "Taking the largest coin each time fails. With coins one, three and four for amount six, that gives four, one, one, which is three coins, but three plus three needs only two.",
+      "note": "greedy counterexample"
+    },
+    {
+      "id": "fewest-coins-strong-05",
+      "speaker": "candidate-b",
+      "text": "So I'll build answers for every amount from zero up to the target. The best for an amount is one plus the smallest best among that amount minus each coin.",
+      "note": "key idea"
+    },
+    {
+      "id": "fewest-coins-strong-06",
+      "speaker": "interviewer-b",
+      "text": "Why is that recurrence right?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "fewest-coins-strong-07",
+      "speaker": "candidate-b",
+      "text": "An optimal way to make an amount ends with some coin. Removing it leaves an optimal way to make the rest. Trying every coin as the last one must include that choice.",
+      "note": "optimal substructure"
+    },
+    {
+      "id": "fewest-coins-strong-08",
+      "speaker": "interviewer-b",
+      "text": "How do you represent amounts that can't be made?",
+      "note": "detail probe"
+    },
+    {
+      "id": "fewest-coins-strong-09",
+      "speaker": "candidate-b",
+      "text": "I start every entry at a value larger than any real answer, such as the amount plus one. If the target's entry is still that large at the end, I return minus one, never the sentinel.",
+      "note": "sentinel"
+    },
+    {
+      "id": "fewest-coins-strong-10",
+      "speaker": "candidate-b",
+      "text": "The best for zero is zero. Then, for each amount, I try each coin that fits and keep the minimum.",
+      "note": "implementation"
+    },
+    {
+      "id": "fewest-coins-strong-11",
+      "speaker": "interviewer-b",
+      "text": "What cases would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "fewest-coins-strong-12",
+      "speaker": "candidate-b",
+      "text": "Amount zero, an impossible amount, a single coin, the greedy-failing case, and a coin larger than the amount.",
+      "note": "test cases"
+    },
+    {
+      "id": "fewest-coins-strong-13",
+      "speaker": "interviewer-b",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "fewest-coins-strong-14",
+      "speaker": "candidate-b",
+      "text": "Time is the amount times the number of coins, and space is linear in the amount.",
+      "note": "complexity"
+    }
+  ]
+}

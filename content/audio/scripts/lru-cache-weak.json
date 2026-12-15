@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "lru-cache-weak",
+  "title": "LRU Cache: weak communication",
+  "priority": "P1",
+  "sequence": 530,
+  "category": "weak-variant",
+  "problem_id": "lru-cache",
+  "compare_with": "lru-cache-strong",
+  "objective": "Show two structures named but not justified, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "lru-cache-weak-00",
+      "speaker": "interviewer-b",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "lru-cache-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "lru-cache-weak-01",
+      "speaker": "candidate-b",
+      "text": "A hash map and a linked list.",
+      "note": "names tools"
+    },
+    {
+      "id": "lru-cache-weak-02",
+      "speaker": "interviewer-b",
+      "text": "Which question does each structure answer?",
+      "note": "asks for roles"
+    },
+    {
+      "id": "lru-cache-weak-03",
+      "speaker": "candidate-b",
+      "text": "The map stores the values, and the list keeps the order.",
+      "note": "vague roles"
+    },
+    {
+      "id": "lru-cache-weak-04",
+      "speaker": "interviewer-b",
+      "text": "Does a get change anything? And why would the list need to be doubly linked?",
+      "note": "probes recency"
+    },
+    {
+      "id": "lru-cache-weak-05",
+      "speaker": "candidate-b",
+      "text": "Get just returns the value. Singly linked should be enough.",
+      "note": "two errors"
+    },
+    {
+      "id": "lru-cache-weak-06",
+      "speaker": "instructor",
+      "text": "Naming two structures isn't a design. The map finds a key's node, and the list orders keys by recency. A get is a use, so it must move the key, and unlinking a node in constant time needs its previous pointer. The strong interview says each of these out loud.",
+      "note": "commentary"
+    }
+  ]
+}

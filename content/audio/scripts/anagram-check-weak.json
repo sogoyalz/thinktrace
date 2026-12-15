@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "anagram-check-weak",
+  "title": "Anagram Check: weak communication",
+  "priority": "P1",
+  "sequence": 503,
+  "category": "weak-variant",
+  "problem_id": "anagram-check",
+  "compare_with": "anagram-check-strong",
+  "objective": "Show a counting idea with the key details missing, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "anagram-check-weak-00",
+      "speaker": "interviewer-b",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "anagram-check-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "anagram-check-weak-01",
+      "speaker": "candidate-b",
+      "text": "I'd use a hash map. That's how you do anagrams.",
+      "note": "names a tool"
+    },
+    {
+      "id": "anagram-check-weak-02",
+      "speaker": "interviewer-b",
+      "text": "What exactly would the map count, and how do you decide the answer from it?",
+      "note": "asks what is stored"
+    },
+    {
+      "id": "anagram-check-weak-03",
+      "speaker": "candidate-b",
+      "text": "It counts the letters. Then you check the maps match. It's linear time and constant space.",
+      "note": "vague"
+    },
+    {
+      "id": "anagram-check-weak-04",
+      "speaker": "interviewer-b",
+      "text": "Why constant space?",
+      "note": "probes the claim"
+    },
+    {
+      "id": "anagram-check-weak-05",
+      "speaker": "candidate-b",
+      "text": "Because it's just one map. I'm pretty sure that's right.",
+      "note": "no justification"
+    },
+    {
+      "id": "anagram-check-weak-06",
+      "speaker": "instructor",
+      "text": "The approach is fine, but the reasoning never arrives. The candidate didn't say the map counts each character, didn't check the lengths first, and called the space constant without naming the fixed alphabet of twenty-six letters that makes it so. In the strong interview, each count is the difference between the two strings.",
+      "note": "commentary"
+    }
+  ]
+}

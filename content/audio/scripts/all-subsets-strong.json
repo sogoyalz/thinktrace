@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "all-subsets-strong",
+  "title": "All Subsets: strong model interview",
+  "priority": "P1",
+  "sequence": 429,
+  "category": "full-interview",
+  "problem_id": "all-subsets",
+  "objective": "Model a strong All Subsets interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-all-subsets.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "all-subsets-strong-01",
+      "speaker": "interviewer",
+      "text": "Given a list of distinct integers, return every subset, including the empty subset and the full list, in any order.",
+      "note": "problem statement"
+    },
+    {
+      "id": "all-subsets-strong-02",
+      "speaker": "candidate",
+      "text": "So for three values there are eight subsets? And since the values are distinct, I don't need to remove duplicates?",
+      "note": "clarification"
+    },
+    {
+      "id": "all-subsets-strong-03",
+      "speaker": "interviewer",
+      "text": "Correct on both.",
+      "note": "contract"
+    },
+    {
+      "id": "all-subsets-strong-04",
+      "speaker": "candidate",
+      "text": "Each element is either in a subset or not. Two choices for each of n elements gives two to the power n subsets.",
+      "note": "counting"
+    },
+    {
+      "id": "all-subsets-strong-05",
+      "speaker": "candidate",
+      "text": "I'll recurse over the elements in order. At each level I decide whether to include the current element, then move to the next.",
+      "note": "key idea"
+    },
+    {
+      "id": "all-subsets-strong-06",
+      "speaker": "interviewer",
+      "text": "What does one level of the recursion represent?",
+      "note": "structure probe"
+    },
+    {
+      "id": "all-subsets-strong-07",
+      "speaker": "candidate",
+      "text": "One element's decision. A path from the top to the bottom is a full sequence of include or exclude choices, which is exactly one subset.",
+      "note": "decision tree"
+    },
+    {
+      "id": "all-subsets-strong-08",
+      "speaker": "interviewer",
+      "text": "Why does that produce every subset exactly once?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "all-subsets-strong-09",
+      "speaker": "candidate",
+      "text": "Each subset matches exactly one sequence of choices, one per element. The tree has one leaf per sequence, so nothing is missing or repeated.",
+      "note": "invariant"
+    },
+    {
+      "id": "all-subsets-strong-10",
+      "speaker": "candidate",
+      "text": "I keep a current path. When I reach the end, I record a copy of it.",
+      "note": "implementation"
+    },
+    {
+      "id": "all-subsets-strong-11",
+      "speaker": "interviewer",
+      "text": "Why a copy?",
+      "note": "detail probe"
+    },
+    {
+      "id": "all-subsets-strong-12",
+      "speaker": "candidate",
+      "text": "The path keeps changing as I backtrack. If I stored the list itself, every recorded subset would end up as the same final list.",
+      "note": "copy the path"
+    },
+    {
+      "id": "all-subsets-strong-13",
+      "speaker": "interviewer",
+      "text": "Can any algorithm beat exponential time here?",
+      "note": "lower bound probe"
+    },
+    {
+      "id": "all-subsets-strong-14",
+      "speaker": "candidate",
+      "text": "No. The output alone has two to the n subsets, so writing it down takes exponential time.",
+      "note": "lower bound"
+    },
+    {
+      "id": "all-subsets-strong-15",
+      "speaker": "interviewer",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "all-subsets-strong-16",
+      "speaker": "candidate",
+      "text": "An empty list, which gives one empty subset, a single element, negative values, and ten elements, which should give one thousand and twenty-four subsets. The cost is about n times two to the n.",
+      "note": "tests and complexity"
+    }
+  ]
+}

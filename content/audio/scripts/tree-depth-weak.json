@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "tree-depth-weak",
+  "title": "Tree Depth: weak communication",
+  "priority": "P1",
+  "sequence": 517,
+  "category": "weak-variant",
+  "problem_id": "tree-depth",
+  "compare_with": "tree-depth-strong",
+  "objective": "Show recursion trusted without its base case, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "tree-depth-weak-00",
+      "speaker": "interviewer-b",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "tree-depth-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "tree-depth-weak-01",
+      "speaker": "candidate-b",
+      "text": "Recursion. Max of left and right, plus one.",
+      "note": "formula only"
+    },
+    {
+      "id": "tree-depth-weak-02",
+      "speaker": "interviewer-b",
+      "text": "What's your base case, and why is the formula right?",
+      "note": "asks for justification"
+    },
+    {
+      "id": "tree-depth-weak-03",
+      "speaker": "candidate-b",
+      "text": "If the node is empty, return one. The formula is just how depth works.",
+      "note": "wrong base case"
+    },
+    {
+      "id": "tree-depth-weak-04",
+      "speaker": "interviewer-b",
+      "text": "With that base case, what does a single leaf return?",
+      "note": "probes the base case"
+    },
+    {
+      "id": "tree-depth-weak-05",
+      "speaker": "candidate-b",
+      "text": "Two? Hmm. Recursion mostly handles it.",
+      "note": "does not fix it"
+    },
+    {
+      "id": "tree-depth-weak-06",
+      "speaker": "instructor",
+      "text": "Recursion doesn't just work; its base case decides the answer. Returning one for an empty tree makes every depth one too large. The strong interview picks zero by checking that a single leaf comes out as one, and justifies the formula by the longest path running through one subtree.",
+      "note": "commentary"
+    }
+  ]
+}

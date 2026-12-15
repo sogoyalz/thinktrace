@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "all-subsets-weak",
+  "title": "All Subsets: weak communication",
+  "priority": "P1",
+  "sequence": 529,
+  "category": "weak-variant",
+  "problem_id": "all-subsets",
+  "compare_with": "all-subsets-strong",
+  "objective": "Show recursion with the decision unnamed and the path not copied, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "all-subsets-weak-00",
+      "speaker": "interviewer",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "all-subsets-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "all-subsets-weak-01",
+      "speaker": "candidate",
+      "text": "Backtracking. It's just recursion.",
+      "note": "names a tool"
+    },
+    {
+      "id": "all-subsets-weak-02",
+      "speaker": "interviewer",
+      "text": "What decision does each level make?",
+      "note": "asks for structure"
+    },
+    {
+      "id": "all-subsets-weak-03",
+      "speaker": "candidate",
+      "text": "It adds elements. Then you append the path to the result.",
+      "note": "no decision"
+    },
+    {
+      "id": "all-subsets-weak-04",
+      "speaker": "interviewer",
+      "text": "When you append the path, what happens as it changes later?",
+      "note": "probes aliasing"
+    },
+    {
+      "id": "all-subsets-weak-05",
+      "speaker": "candidate",
+      "text": "It should be fine. Python handles it.",
+      "note": "misses the copy"
+    },
+    {
+      "id": "all-subsets-weak-06",
+      "speaker": "instructor",
+      "text": "Calling it just recursion skips the decision that drives it: include or exclude one element per level. And appending the path itself, not a copy, means every recorded subset changes as the path changes. The strong interview names the decision, explains why each subset appears once, and copies the path.",
+      "note": "commentary"
+    }
+  ]
+}

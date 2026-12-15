@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "group_id": "reverse-list-strong",
+  "title": "Reverse List: strong model interview",
+  "priority": "P1",
+  "sequence": 414,
+  "category": "full-interview",
+  "problem_id": "reverse-list",
+  "objective": "Model a strong Reverse List interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-reverse-list.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "reverse-list-strong-01",
+      "speaker": "interviewer",
+      "text": "Given a singly linked list, reverse it by changing the next pointers, not by copying values, and return the new head. Walk me through it.",
+      "note": "problem statement"
+    },
+    {
+      "id": "reverse-list-strong-02",
+      "speaker": "candidate",
+      "text": "Can the list be empty, and is it guaranteed to have no cycle?",
+      "note": "clarification"
+    },
+    {
+      "id": "reverse-list-strong-03",
+      "speaker": "interviewer",
+      "text": "It can be empty, and there's no cycle.",
+      "note": "contract"
+    },
+    {
+      "id": "reverse-list-strong-04",
+      "speaker": "candidate",
+      "text": "So one, two, three becomes three, two, one, with three as the new head, and one pointing to nothing.",
+      "note": "example"
+    },
+    {
+      "id": "reverse-list-strong-05",
+      "speaker": "candidate",
+      "text": "I'll walk the list once with three pointers: previous, current, and the next node I'm about to lose.",
+      "note": "approach"
+    },
+    {
+      "id": "reverse-list-strong-06",
+      "speaker": "interviewer",
+      "text": "What do previous and current mean at each step?",
+      "note": "invariant probe"
+    },
+    {
+      "id": "reverse-list-strong-07",
+      "speaker": "candidate",
+      "text": "Previous is the head of the part I've already reversed. Current is the head of the part I haven't touched. At the start, previous is nothing and current is the head.",
+      "note": "invariant"
+    },
+    {
+      "id": "reverse-list-strong-08",
+      "speaker": "candidate",
+      "text": "Each step, I save current's next, point current back at previous, then move previous to current and current to the saved node.",
+      "note": "implementation"
+    },
+    {
+      "id": "reverse-list-strong-09",
+      "speaker": "interviewer",
+      "text": "Why save the next node first?",
+      "note": "detail probe"
+    },
+    {
+      "id": "reverse-list-strong-10",
+      "speaker": "candidate",
+      "text": "Once I change current's next pointer, the rest of the list is unreachable unless I saved it. Relinking before saving is the classic way to lose the list.",
+      "note": "save before relink"
+    },
+    {
+      "id": "reverse-list-strong-11",
+      "speaker": "candidate",
+      "text": "When current becomes nothing, every node has moved into the reversed part, so previous is the new head, and I return it.",
+      "note": "termination"
+    },
+    {
+      "id": "reverse-list-strong-12",
+      "speaker": "interviewer",
+      "text": "Could you do it recursively?",
+      "note": "alternative probe"
+    },
+    {
+      "id": "reverse-list-strong-13",
+      "speaker": "candidate",
+      "text": "Yes. Reverse the rest, make the next node point back at this one, and clear this node's next. It's neat, but the call stack is as deep as the list.",
+      "note": "recursive version"
+    },
+    {
+      "id": "reverse-list-strong-14",
+      "speaker": "interviewer",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "reverse-list-strong-15",
+      "speaker": "candidate",
+      "text": "An empty list, a single node, two nodes, and a long list, which matters for the recursive version. The iterative one runs in linear time with constant extra space.",
+      "note": "tests and complexity"
+    }
+  ]
+}

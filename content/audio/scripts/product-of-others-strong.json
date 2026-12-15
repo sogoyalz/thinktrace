@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "product-of-others-strong",
+  "title": "Product of Others: strong model interview",
+  "priority": "P1",
+  "sequence": 405,
+  "category": "full-interview",
+  "problem_id": "product-of-others",
+  "objective": "Model a strong Product of Others interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-product-of-others.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "product-of-others-strong-01",
+      "speaker": "interviewer",
+      "text": "Given a list of integers, return a list where position i holds the product of every element except the one at position i. You may not use division. Walk me through it.",
+      "note": "problem statement"
+    },
+    {
+      "id": "product-of-others-strong-02",
+      "speaker": "candidate",
+      "text": "Can there be zeros, maybe more than one? And does the output list count as extra space?",
+      "note": "clarification"
+    },
+    {
+      "id": "product-of-others-strong-03",
+      "speaker": "interviewer",
+      "text": "Zeros can appear, even several. The output does not count as extra space.",
+      "note": "contract"
+    },
+    {
+      "id": "product-of-others-strong-04",
+      "speaker": "candidate",
+      "text": "For one, two, three, four, the answer is twenty-four, twelve, eight, six. Position zero is two times three times four.",
+      "note": "example"
+    },
+    {
+      "id": "product-of-others-strong-05",
+      "speaker": "candidate",
+      "text": "The direct way multiplies all the other elements for each position. That is quadratic time.",
+      "note": "brute force"
+    },
+    {
+      "id": "product-of-others-strong-06",
+      "speaker": "interviewer",
+      "text": "Why not multiply everything once and divide?",
+      "note": "alternative probe"
+    },
+    {
+      "id": "product-of-others-strong-07",
+      "speaker": "candidate",
+      "text": "Division is not allowed, and it breaks on zeros anyway. With one zero you would divide by zero, and with two zeros every answer is zero.",
+      "note": "why not division"
+    },
+    {
+      "id": "product-of-others-strong-08",
+      "speaker": "candidate",
+      "text": "Instead, each answer is the product of everything to its left times the product of everything to its right. Two passes can build both.",
+      "note": "key idea"
+    },
+    {
+      "id": "product-of-others-strong-09",
+      "speaker": "interviewer",
+      "text": "What does each pass hold?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "product-of-others-strong-10",
+      "speaker": "candidate",
+      "text": "In the left pass, a running product holds everything before position i, and I store it in the output. In the right pass, a second running product holds everything after i, and I multiply it in.",
+      "note": "invariant"
+    },
+    {
+      "id": "product-of-others-strong-11",
+      "speaker": "interviewer",
+      "text": "Where could an off-by-one creep in?",
+      "note": "detail probe"
+    },
+    {
+      "id": "product-of-others-strong-12",
+      "speaker": "candidate",
+      "text": "If I updated a running product before using it, position i would include its own value. So I use it first, then multiply in the current element. The right pass starts at the last index with a product of one.",
+      "note": "update order"
+    },
+    {
+      "id": "product-of-others-strong-13",
+      "speaker": "interviewer",
+      "text": "How would you test it?",
+      "note": "testing probe"
+    },
+    {
+      "id": "product-of-others-strong-14",
+      "speaker": "candidate",
+      "text": "One zero, two zeros, negative values, a list of length two, and all ones.",
+      "note": "test cases"
+    },
+    {
+      "id": "product-of-others-strong-15",
+      "speaker": "interviewer",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "product-of-others-strong-16",
+      "speaker": "candidate",
+      "text": "Two linear passes, so linear time, and constant extra space apart from the output list.",
+      "note": "complexity"
+    }
+  ]
+}

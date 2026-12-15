@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "rotated-search-strong",
+  "title": "Rotated Search: strong model interview",
+  "priority": "P1",
+  "sequence": 408,
+  "category": "full-interview",
+  "problem_id": "rotated-search",
+  "objective": "Model a strong Rotated Search interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-rotated-search.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "rotated-search-strong-01",
+      "speaker": "interviewer-b",
+      "text": "A list of distinct integers was sorted and then rotated, so some prefix moved to the end, possibly none. Given the list and a target, return the target's index, or minus one, in logarithmic time.",
+      "note": "problem statement"
+    },
+    {
+      "id": "rotated-search-strong-02",
+      "speaker": "candidate-b",
+      "text": "Can the rotation be zero, so the list is simply sorted? And can the list be empty?",
+      "note": "clarification"
+    },
+    {
+      "id": "rotated-search-strong-03",
+      "speaker": "interviewer-b",
+      "text": "Both can happen. The values are distinct.",
+      "note": "contract"
+    },
+    {
+      "id": "rotated-search-strong-04",
+      "speaker": "candidate-b",
+      "text": "For example, four, five, six, seven, zero, one, two. Searching for zero gives index four, and searching for three gives minus one.",
+      "note": "example"
+    },
+    {
+      "id": "rotated-search-strong-05",
+      "speaker": "candidate-b",
+      "text": "Scanning works in linear time, but logarithmic time means a form of binary search.",
+      "note": "approach"
+    },
+    {
+      "id": "rotated-search-strong-06",
+      "speaker": "interviewer-b",
+      "text": "The list isn't sorted, though. How do you decide which half to keep?",
+      "note": "key probe"
+    },
+    {
+      "id": "rotated-search-strong-07",
+      "speaker": "candidate-b",
+      "text": "Even after a rotation, at least one of the two halves around the middle is sorted. I can tell which by comparing the value at low with the value at the middle.",
+      "note": "key idea"
+    },
+    {
+      "id": "rotated-search-strong-08",
+      "speaker": "candidate-b",
+      "text": "If the left half is sorted and the target lies between its endpoints, I search left. Otherwise, the target can only be on the right. The same reasoning applies when the right half is the sorted one.",
+      "note": "choosing a side"
+    },
+    {
+      "id": "rotated-search-strong-09",
+      "speaker": "interviewer-b",
+      "text": "Why is discarding the other half safe?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "rotated-search-strong-10",
+      "speaker": "candidate-b",
+      "text": "In a sorted half, the two endpoints tell me for certain whether the target could be inside. If it can't, it can't be anywhere in that half, so I lose nothing. And the range shrinks every step.",
+      "note": "invariant"
+    },
+    {
+      "id": "rotated-search-strong-11",
+      "speaker": "interviewer-b",
+      "text": "What happens when low equals the middle?",
+      "note": "detail probe"
+    },
+    {
+      "id": "rotated-search-strong-12",
+      "speaker": "candidate-b",
+      "text": "Then the left half is one element. I compare low and middle with less than or equal, so that half still counts as sorted. A strict comparison there picks the wrong side.",
+      "note": "boundary"
+    },
+    {
+      "id": "rotated-search-strong-13",
+      "speaker": "interviewer-b",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "rotated-search-strong-14",
+      "speaker": "candidate-b",
+      "text": "An empty list, a single element, no rotation, rotation by one, the target at the rotation point, and a missing target.",
+      "note": "test cases"
+    },
+    {
+      "id": "rotated-search-strong-15",
+      "speaker": "interviewer-b",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "rotated-search-strong-16",
+      "speaker": "candidate-b",
+      "text": "Each step halves the range, so logarithmic time and constant extra space.",
+      "note": "complexity"
+    }
+  ]
+}

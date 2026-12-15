@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "island-count-strong",
+  "title": "Island Count: strong model interview",
+  "priority": "P1",
+  "sequence": 422,
+  "category": "full-interview",
+  "problem_id": "island-count",
+  "objective": "Model a strong Island Count interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-island-count.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "island-count-strong-01",
+      "speaker": "interviewer",
+      "text": "A grid holds one for land and zero for water. Land cells connected up, down, left or right form one island. Return the number of islands without modifying the grid.",
+      "note": "problem statement"
+    },
+    {
+      "id": "island-count-strong-02",
+      "speaker": "candidate",
+      "text": "So diagonal cells are not connected? And can the grid be empty?",
+      "note": "clarification"
+    },
+    {
+      "id": "island-count-strong-03",
+      "speaker": "interviewer",
+      "text": "Diagonals don't connect, and the grid can be empty.",
+      "note": "contract"
+    },
+    {
+      "id": "island-count-strong-04",
+      "speaker": "candidate",
+      "text": "I'll treat each land cell as a node connected to its land neighbours. An island is then one connected group, and I need to count the groups.",
+      "note": "model"
+    },
+    {
+      "id": "island-count-strong-05",
+      "speaker": "candidate",
+      "text": "I scan every cell. When I find land I haven't visited, I count a new island and run a flood fill from it that marks its whole island as visited.",
+      "note": "key idea"
+    },
+    {
+      "id": "island-count-strong-06",
+      "speaker": "interviewer",
+      "text": "Why does that give the right count?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "island-count-strong-07",
+      "speaker": "candidate",
+      "text": "One fill visits exactly the land reachable from its start, which is one whole island. Because those cells are marked, the scan never starts a second fill in the same island.",
+      "note": "invariant"
+    },
+    {
+      "id": "island-count-strong-08",
+      "speaker": "interviewer",
+      "text": "You can't modify the grid. Where do you keep visited?",
+      "note": "constraint probe"
+    },
+    {
+      "id": "island-count-strong-09",
+      "speaker": "candidate",
+      "text": "In a separate set of row and column pairs, or a grid of true and false values of the same size.",
+      "note": "visited set"
+    },
+    {
+      "id": "island-count-strong-10",
+      "speaker": "candidate",
+      "text": "For the fill, I use an explicit stack rather than recursion, because a large all-land grid could recurse past the recursion limit.",
+      "note": "explicit stack"
+    },
+    {
+      "id": "island-count-strong-11",
+      "speaker": "interviewer",
+      "text": "When do you mark a cell visited?",
+      "note": "detail probe"
+    },
+    {
+      "id": "island-count-strong-12",
+      "speaker": "candidate",
+      "text": "When I push it, not when I pop it. Marking on pop lets the same cell be pushed many times by different neighbours.",
+      "note": "mark on push"
+    },
+    {
+      "id": "island-count-strong-13",
+      "speaker": "interviewer",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "island-count-strong-14",
+      "speaker": "candidate",
+      "text": "An empty grid, all water, all land, land touching only diagonally, and a single row or column.",
+      "note": "test cases"
+    },
+    {
+      "id": "island-count-strong-15",
+      "speaker": "interviewer",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "island-count-strong-16",
+      "speaker": "candidate",
+      "text": "Each cell is pushed at most once, so time is linear in rows times columns, and so is space in the worst case.",
+      "note": "complexity"
+    }
+  ]
+}

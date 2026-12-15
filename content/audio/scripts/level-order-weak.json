@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "level-order-weak",
+  "title": "Level Order: weak communication",
+  "priority": "P1",
+  "sequence": 520,
+  "category": "weak-variant",
+  "problem_id": "level-order",
+  "compare_with": "level-order-strong",
+  "objective": "Show a queue without level boundaries, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "level-order-weak-00",
+      "speaker": "interviewer-b",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "level-order-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "level-order-weak-01",
+      "speaker": "candidate-b",
+      "text": "Breadth-first search with a queue.",
+      "note": "names a tool"
+    },
+    {
+      "id": "level-order-weak-02",
+      "speaker": "interviewer-b",
+      "text": "How do you separate one level from the next?",
+      "note": "asks for the mechanism"
+    },
+    {
+      "id": "level-order-weak-03",
+      "speaker": "candidate-b",
+      "text": "You pop nodes and push their children. The levels come out in order.",
+      "note": "no separation"
+    },
+    {
+      "id": "level-order-weak-04",
+      "speaker": "interviewer-b",
+      "text": "How does your output know where a level ends?",
+      "note": "probes again"
+    },
+    {
+      "id": "level-order-weak-05",
+      "speaker": "candidate-b",
+      "text": "You check the depth, or something. The queue keeps them in order anyway.",
+      "note": "guesses"
+    },
+    {
+      "id": "level-order-weak-06",
+      "speaker": "instructor",
+      "text": "The queue keeps the order, but the answer needs a separate list for each level, and the candidate never said how levels are split. The strong interview reads the queue's size at the start of each level, and removes exactly that many nodes, so children wait for the next round.",
+      "note": "commentary"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "group_id": "recent-requests-weak",
+  "title": "Recent Requests: weak communication",
+  "priority": "P1",
+  "sequence": 513,
+  "category": "weak-variant",
+  "problem_id": "recent-requests",
+  "objective": "Show the right queue with the wrong boundary, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "recent-requests-weak-01",
+      "speaker": "interviewer",
+      "text": "Requests arrive at times in non-decreasing order. For each request at time t, report how many requests arrived from t minus the window up to t, inclusive.",
+      "note": "problem statement"
+    },
+    {
+      "id": "recent-requests-weak-02",
+      "speaker": "candidate",
+      "text": "Use a queue, and remove the old ones.",
+      "note": "names a tool"
+    },
+    {
+      "id": "recent-requests-weak-03",
+      "speaker": "interviewer",
+      "text": "Which requests count as old?",
+      "note": "asks for the rule"
+    },
+    {
+      "id": "recent-requests-weak-04",
+      "speaker": "candidate",
+      "text": "Anything at or before t minus the window.",
+      "note": "wrong boundary"
+    },
+    {
+      "id": "recent-requests-weak-05",
+      "speaker": "interviewer",
+      "text": "Is a request exactly at t minus the window still in range?",
+      "note": "probes the boundary"
+    },
+    {
+      "id": "recent-requests-weak-06",
+      "speaker": "candidate",
+      "text": "Hmm, maybe. Either way it's close.",
+      "note": "dismisses it"
+    },
+    {
+      "id": "recent-requests-weak-07",
+      "speaker": "interviewer",
+      "text": "And why is it safe to remove from the front for good?",
+      "note": "probes permanence"
+    },
+    {
+      "id": "recent-requests-weak-08",
+      "speaker": "instructor",
+      "text": "The queue idea is right, but the boundary is wrong. The range is inclusive, so a request exactly at t minus the window still counts. And removal is permanent because times never decrease: a request too old now is too old for every later one. A strong answer states both.",
+      "note": "commentary"
+    }
+  ]
+}

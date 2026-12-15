@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "merge-intervals-weak",
+  "title": "Merge Intervals: weak communication",
+  "priority": "P1",
+  "sequence": 527,
+  "category": "weak-variant",
+  "problem_id": "merge-intervals",
+  "compare_with": "merge-intervals-strong",
+  "objective": "Show sort and merge without the reason or the right end, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "merge-intervals-weak-00",
+      "speaker": "interviewer",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "merge-intervals-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "merge-intervals-weak-01",
+      "speaker": "candidate",
+      "text": "Sort and merge.",
+      "note": "names a plan"
+    },
+    {
+      "id": "merge-intervals-weak-02",
+      "speaker": "interviewer",
+      "text": "Why does sorting help? And when you merge, what's the new end?",
+      "note": "asks for reasons"
+    },
+    {
+      "id": "merge-intervals-weak-03",
+      "speaker": "candidate",
+      "text": "Sorting puts them in order. The new end is the end of the next interval.",
+      "note": "wrong end"
+    },
+    {
+      "id": "merge-intervals-weak-04",
+      "speaker": "interviewer",
+      "text": "What if the next interval is inside the current one?",
+      "note": "probes containment"
+    },
+    {
+      "id": "merge-intervals-weak-05",
+      "speaker": "candidate",
+      "text": "That doesn't come up much. I'd handle it if it failed.",
+      "note": "dismisses an edge case"
+    },
+    {
+      "id": "merge-intervals-weak-06",
+      "speaker": "instructor",
+      "text": "Sort and merge is the right plan, but the reason matters: after sorting by start, a block is final as soon as the next start passes its end. Taking the next interval's end shrinks the block when one interval contains another. The strong interview takes the larger end, and tests that case.",
+      "note": "commentary"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "min-stack-weak",
+  "title": "Min Stack: weak communication",
+  "priority": "P1",
+  "sequence": 512,
+  "category": "weak-variant",
+  "problem_id": "min-stack",
+  "compare_with": "min-stack-strong",
+  "objective": "Show constant time claimed but not shown, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "min-stack-weak-00",
+      "speaker": "interviewer-b",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "min-stack-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "min-stack-weak-01",
+      "speaker": "candidate-b",
+      "text": "I'll keep a min variable and update it on push.",
+      "note": "single variable"
+    },
+    {
+      "id": "min-stack-weak-02",
+      "speaker": "interviewer-b",
+      "text": "What happens to get min after you pop the minimum?",
+      "note": "probes the pop case"
+    },
+    {
+      "id": "min-stack-weak-03",
+      "speaker": "candidate-b",
+      "text": "I'd recompute it, or keep a second stack of mins.",
+      "note": "two vague options"
+    },
+    {
+      "id": "min-stack-weak-04",
+      "speaker": "interviewer-b",
+      "text": "Is recomputing constant time? And when does the second stack get a new entry?",
+      "note": "asks for detail"
+    },
+    {
+      "id": "min-stack-weak-05",
+      "speaker": "candidate-b",
+      "text": "When there's a new min. It's fine, all the operations are constant.",
+      "note": "unsupported claim"
+    },
+    {
+      "id": "min-stack-weak-06",
+      "speaker": "instructor",
+      "text": "Claiming constant time isn't the same as showing it. Recomputing after a pop is linear, and a second stack that only records strictly smaller values loses a repeated minimum. The strong interview stores the minimum with each entry, and explains why the new top already knows the minimum of what remains.",
+      "note": "commentary"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "group_id": "top-k-frequent-strong",
+  "title": "Top K Frequent: strong model interview",
+  "priority": "P1",
+  "sequence": 428,
+  "category": "full-interview",
+  "problem_id": "top-k-frequent",
+  "objective": "Model a strong Top K Frequent interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-top-k-frequent.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "top-k-frequent-strong-01",
+      "speaker": "interviewer-b",
+      "text": "Given a list of integers and k, return the k values that appear most often, in any order. The answer is guaranteed to be unique.",
+      "note": "problem statement"
+    },
+    {
+      "id": "top-k-frequent-strong-02",
+      "speaker": "candidate-b",
+      "text": "So I return the values, not their counts? And k is at most the number of distinct values?",
+      "note": "clarification"
+    },
+    {
+      "id": "top-k-frequent-strong-03",
+      "speaker": "interviewer-b",
+      "text": "The values, and yes.",
+      "note": "contract"
+    },
+    {
+      "id": "top-k-frequent-strong-04",
+      "speaker": "candidate-b",
+      "text": "For one, one, one, two, two, three, with k of two, the answer is one and two.",
+      "note": "example"
+    },
+    {
+      "id": "top-k-frequent-strong-05",
+      "speaker": "candidate-b",
+      "text": "I'll split the work. First I count each value with a dictionary. Then the real question is which k entries have the highest counts.",
+      "note": "decomposition"
+    },
+    {
+      "id": "top-k-frequent-strong-06",
+      "speaker": "candidate-b",
+      "text": "Sorting the distinct values by count works, at d log d, where d is the number of distinct values.",
+      "note": "first approach"
+    },
+    {
+      "id": "top-k-frequent-strong-07",
+      "speaker": "interviewer-b",
+      "text": "Can you avoid sorting everything?",
+      "note": "optimization probe"
+    },
+    {
+      "id": "top-k-frequent-strong-08",
+      "speaker": "candidate-b",
+      "text": "I keep a min-heap of size k, ordered by count. Its root is the weakest of my current top k. A new value enters only if it beats that root, which is then removed.",
+      "note": "key idea"
+    },
+    {
+      "id": "top-k-frequent-strong-09",
+      "speaker": "interviewer-b",
+      "text": "Why a min-heap rather than a max-heap?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "top-k-frequent-strong-10",
+      "speaker": "candidate-b",
+      "text": "Because the one I must compare against and throw away is the weakest, and a min-heap keeps it at the root. A max-heap would need every value inside it.",
+      "note": "why min-heap"
+    },
+    {
+      "id": "top-k-frequent-strong-11",
+      "speaker": "interviewer-b",
+      "text": "Can you avoid the logarithm entirely?",
+      "note": "follow-up"
+    },
+    {
+      "id": "top-k-frequent-strong-12",
+      "speaker": "candidate-b",
+      "text": "Yes, with buckets indexed by count. No count exceeds n, so I place each value in its count's bucket and read from the highest bucket down until I have k values.",
+      "note": "buckets"
+    },
+    {
+      "id": "top-k-frequent-strong-13",
+      "speaker": "interviewer-b",
+      "text": "Which cases would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "top-k-frequent-strong-14",
+      "speaker": "candidate-b",
+      "text": "When k equals the number of distinct values, a single distinct value, negative values, and k of one.",
+      "note": "test cases"
+    },
+    {
+      "id": "top-k-frequent-strong-15",
+      "speaker": "candidate-b",
+      "text": "Counting is linear. The heap adds d log k, while buckets keep the whole thing linear, with linear space either way.",
+      "note": "complexity"
+    }
+  ]
+}

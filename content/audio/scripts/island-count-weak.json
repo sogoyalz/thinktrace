@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "island-count-weak",
+  "title": "Island Count: weak communication",
+  "priority": "P1",
+  "sequence": 522,
+  "category": "weak-variant",
+  "problem_id": "island-count",
+  "compare_with": "island-count-strong",
+  "objective": "Show a traversal run without saying what it counts, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "island-count-weak-00",
+      "speaker": "interviewer",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "island-count-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "island-count-weak-01",
+      "speaker": "candidate",
+      "text": "Run a depth-first search on every one and count.",
+      "note": "names a tool"
+    },
+    {
+      "id": "island-count-weak-02",
+      "speaker": "interviewer",
+      "text": "What does one traversal correspond to, and what stops you counting a cell twice?",
+      "note": "asks for meaning"
+    },
+    {
+      "id": "island-count-weak-03",
+      "speaker": "candidate",
+      "text": "It finds the land. You set cells to zero when you visit them.",
+      "note": "modifies input"
+    },
+    {
+      "id": "island-count-weak-04",
+      "speaker": "interviewer",
+      "text": "You're not allowed to modify the grid.",
+      "note": "points to the contract"
+    },
+    {
+      "id": "island-count-weak-05",
+      "speaker": "candidate",
+      "text": "Then a visited set. And recursion is fine.",
+      "note": "ignores depth"
+    },
+    {
+      "id": "island-count-weak-06",
+      "speaker": "instructor",
+      "text": "Running a traversal is the tool. The reason it works is that one traversal covers exactly one island, so counting the starts counts the islands. The candidate also changed the input against the rules, and didn't consider recursion depth on a large all-land grid. The strong interview addresses all three.",
+      "note": "commentary"
+    }
+  ]
+}

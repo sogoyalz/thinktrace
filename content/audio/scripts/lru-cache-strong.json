@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "lru-cache-strong",
+  "title": "LRU Cache: strong model interview",
+  "priority": "P1",
+  "sequence": 430,
+  "category": "full-interview",
+  "problem_id": "lru-cache",
+  "objective": "Model a strong LRU Cache interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-lru-cache.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "lru-cache-strong-01",
+      "speaker": "interviewer-b",
+      "text": "Design a cache with a fixed capacity that evicts the least recently used key when it's full. Get and put should both take constant average time.",
+      "note": "problem statement"
+    },
+    {
+      "id": "lru-cache-strong-02",
+      "speaker": "candidate-b",
+      "text": "Does a get count as a use? And if I put a key that already exists, does that update it without evicting anything?",
+      "note": "clarification"
+    },
+    {
+      "id": "lru-cache-strong-03",
+      "speaker": "interviewer-b",
+      "text": "Yes to both. A get on a missing key returns minus one and changes nothing.",
+      "note": "contract"
+    },
+    {
+      "id": "lru-cache-strong-04",
+      "speaker": "candidate-b",
+      "text": "So I need two things fast: finding a key, and finding the least recently used key. A hash map gives the first, and a list ordered by recency gives the second.",
+      "note": "decomposition"
+    },
+    {
+      "id": "lru-cache-strong-05",
+      "speaker": "candidate-b",
+      "text": "A plain list would need a search to move a key to the recent end. So I use a doubly linked list, and the map points at each key's node.",
+      "note": "key idea"
+    },
+    {
+      "id": "lru-cache-strong-06",
+      "speaker": "interviewer-b",
+      "text": "Why doubly linked?",
+      "note": "structure probe"
+    },
+    {
+      "id": "lru-cache-strong-07",
+      "speaker": "candidate-b",
+      "text": "To unlink a node in constant time, I need its previous node. A singly linked list would have to search for it.",
+      "note": "doubly linked"
+    },
+    {
+      "id": "lru-cache-strong-08",
+      "speaker": "candidate-b",
+      "text": "I add a sentinel node at each end, so inserting and removing never need special cases for an empty list.",
+      "note": "sentinels"
+    },
+    {
+      "id": "lru-cache-strong-09",
+      "speaker": "interviewer-b",
+      "text": "Walk me through a get and a put.",
+      "note": "implementation probe"
+    },
+    {
+      "id": "lru-cache-strong-10",
+      "speaker": "candidate-b",
+      "text": "Get finds the node, moves it to the recent end, and returns its value. Put updates and moves an existing node, or adds a new one. If that exceeds the capacity, I remove the node after the head sentinel and delete its key.",
+      "note": "implementation"
+    },
+    {
+      "id": "lru-cache-strong-11",
+      "speaker": "interviewer-b",
+      "text": "Why is the node after the head the right one to evict?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "lru-cache-strong-12",
+      "speaker": "candidate-b",
+      "text": "Every get or put moves its key to the recent end, so the list always runs from least to most recently used. The front is the least recently used.",
+      "note": "invariant"
+    },
+    {
+      "id": "lru-cache-strong-13",
+      "speaker": "interviewer-b",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "lru-cache-strong-14",
+      "speaker": "candidate-b",
+      "text": "Capacity one, updating an existing key while full, getting a missing key, and a get that changes which key is evicted next.",
+      "note": "test cases"
+    },
+    {
+      "id": "lru-cache-strong-15",
+      "speaker": "interviewer-b",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "lru-cache-strong-16",
+      "speaker": "candidate-b",
+      "text": "Every operation is constant time on average, with space proportional to the capacity.",
+      "note": "complexity"
+    }
+  ]
+}

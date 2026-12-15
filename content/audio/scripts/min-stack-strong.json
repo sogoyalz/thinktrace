@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "min-stack-strong",
+  "title": "Min Stack: strong model interview",
+  "priority": "P1",
+  "sequence": 412,
+  "category": "full-interview",
+  "problem_id": "min-stack",
+  "objective": "Model a strong Min Stack interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-min-stack.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "min-stack-strong-01",
+      "speaker": "interviewer-b",
+      "text": "Design a stack that supports push, pop, top and get min, each in constant time. How would you approach it?",
+      "note": "problem statement"
+    },
+    {
+      "id": "min-stack-strong-02",
+      "speaker": "candidate-b",
+      "text": "Can pop, top or get min be called on an empty stack? And can values repeat?",
+      "note": "clarification"
+    },
+    {
+      "id": "min-stack-strong-03",
+      "speaker": "interviewer-b",
+      "text": "They're never called on an empty stack, and values can repeat.",
+      "note": "contract"
+    },
+    {
+      "id": "min-stack-strong-04",
+      "speaker": "candidate-b",
+      "text": "Push, pop and top are an ordinary stack. The hard part is get min, especially after a pop.",
+      "note": "framing"
+    },
+    {
+      "id": "min-stack-strong-05",
+      "speaker": "candidate-b",
+      "text": "Scanning the stack for the minimum would be linear per call, which is too slow.",
+      "note": "brute force"
+    },
+    {
+      "id": "min-stack-strong-06",
+      "speaker": "interviewer-b",
+      "text": "What about one variable that tracks the minimum?",
+      "note": "alternative probe"
+    },
+    {
+      "id": "min-stack-strong-07",
+      "speaker": "candidate-b",
+      "text": "That breaks when the minimum is popped. I'd need the minimum of what's left, and a single variable has forgotten it.",
+      "note": "why not one variable"
+    },
+    {
+      "id": "min-stack-strong-08",
+      "speaker": "candidate-b",
+      "text": "So each entry stores its value together with the minimum of itself and everything below it. On push, that is the smaller of the value and the minimum stored at the current top.",
+      "note": "key idea"
+    },
+    {
+      "id": "min-stack-strong-09",
+      "speaker": "interviewer-b",
+      "text": "Why is get min still right after a pop?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "min-stack-strong-10",
+      "speaker": "candidate-b",
+      "text": "The entry now on top was pushed when exactly the remaining elements were below it, so its stored minimum is the minimum of what remains. Popping never changes the entries below.",
+      "note": "invariant"
+    },
+    {
+      "id": "min-stack-strong-11",
+      "speaker": "interviewer-b",
+      "text": "Some solutions keep a second stack of minimums. What's the risk?",
+      "note": "detail probe"
+    },
+    {
+      "id": "min-stack-strong-12",
+      "speaker": "candidate-b",
+      "text": "If it only records strictly smaller values, a repeated minimum gets lost. Push two, push two, pop, and get min must still be two. Storing a minimum per entry avoids that.",
+      "note": "repeated minimum"
+    },
+    {
+      "id": "min-stack-strong-13",
+      "speaker": "interviewer-b",
+      "text": "How would you test it?",
+      "note": "testing probe"
+    },
+    {
+      "id": "min-stack-strong-14",
+      "speaker": "candidate-b",
+      "text": "Repeated minimum values, popping the current minimum, descending pushes, and a single element.",
+      "note": "test cases"
+    },
+    {
+      "id": "min-stack-strong-15",
+      "speaker": "interviewer-b",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "min-stack-strong-16",
+      "speaker": "candidate-b",
+      "text": "Every operation is constant time. Space is linear, with two numbers stored per element.",
+      "note": "complexity"
+    }
+  ]
+}

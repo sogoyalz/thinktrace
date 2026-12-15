@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "longest-unique-window-strong",
+  "title": "Longest Unique Window: strong model interview",
+  "priority": "P1",
+  "sequence": 410,
+  "category": "full-interview",
+  "problem_id": "longest-unique-window",
+  "objective": "Model a strong Longest Unique Window interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-longest-unique-window.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "longest-unique-window-strong-01",
+      "speaker": "interviewer",
+      "text": "Given a string, return the length of the longest contiguous substring in which no character repeats. How would you start?",
+      "note": "problem statement"
+    },
+    {
+      "id": "longest-unique-window-strong-02",
+      "speaker": "candidate",
+      "text": "Is the substring contiguous, and what should an empty string return? Are upper and lower case different?",
+      "note": "clarification"
+    },
+    {
+      "id": "longest-unique-window-strong-03",
+      "speaker": "interviewer",
+      "text": "Contiguous, yes. An empty string returns zero, and case matters.",
+      "note": "contract"
+    },
+    {
+      "id": "longest-unique-window-strong-04",
+      "speaker": "candidate",
+      "text": "For a b c a b c b b, the answer is three, from a b c. For b b b b, it is one.",
+      "note": "example"
+    },
+    {
+      "id": "longest-unique-window-strong-05",
+      "speaker": "candidate",
+      "text": "A brute force starts at every position and extends until it hits a repeat. That is quadratic time.",
+      "note": "brute force"
+    },
+    {
+      "id": "longest-unique-window-strong-06",
+      "speaker": "interviewer",
+      "text": "Where is the repeated work?",
+      "note": "optimization probe"
+    },
+    {
+      "id": "longest-unique-window-strong-07",
+      "speaker": "candidate",
+      "text": "Each restart throws away a stretch I already know has no repeats. A sliding window keeps that stretch instead.",
+      "note": "key idea"
+    },
+    {
+      "id": "longest-unique-window-strong-08",
+      "speaker": "candidate",
+      "text": "I keep a left and a right edge, and a map from each character to the last index where I saw it. The window between them never contains a repeat.",
+      "note": "invariant"
+    },
+    {
+      "id": "longest-unique-window-strong-09",
+      "speaker": "interviewer",
+      "text": "What do you do when the new character repeats?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "longest-unique-window-strong-10",
+      "speaker": "candidate",
+      "text": "If its last position is inside the window, I move left to just past it. Any window starting at or before the earlier copy would contain both copies, so no valid answer is lost.",
+      "note": "window move"
+    },
+    {
+      "id": "longest-unique-window-strong-11",
+      "speaker": "interviewer",
+      "text": "You said inside the window. Why does that matter?",
+      "note": "detail probe"
+    },
+    {
+      "id": "longest-unique-window-strong-12",
+      "speaker": "candidate",
+      "text": "The map also remembers old positions. If the earlier copy is already left of the window, jumping back to it would move left backwards. So left only ever moves forward.",
+      "note": "stale positions"
+    },
+    {
+      "id": "longest-unique-window-strong-13",
+      "speaker": "interviewer",
+      "text": "What tests would you run?",
+      "note": "testing probe"
+    },
+    {
+      "id": "longest-unique-window-strong-14",
+      "speaker": "candidate",
+      "text": "An empty string, all one character, all distinct, a repeat far back outside the window, and strings with spaces and symbols.",
+      "note": "test cases"
+    },
+    {
+      "id": "longest-unique-window-strong-15",
+      "speaker": "interviewer",
+      "text": "And the complexity?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "longest-unique-window-strong-16",
+      "speaker": "candidate",
+      "text": "Right visits each index once and left only moves forward, so linear time. The map grows with the number of distinct characters.",
+      "note": "complexity"
+    }
+  ]
+}

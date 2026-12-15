@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "duplicate-check-weak",
+  "title": "Duplicate Check: weak communication",
+  "priority": "P1",
+  "sequence": 502,
+  "category": "weak-variant",
+  "problem_id": "duplicate-check",
+  "compare_with": "duplicate-check-strong",
+  "objective": "Show a correct set solution with none of the reasoning said, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "duplicate-check-weak-00",
+      "speaker": "interviewer",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "duplicate-check-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "duplicate-check-weak-01",
+      "speaker": "candidate",
+      "text": "I'll just put everything in a set and compare the lengths. That's the standard trick.",
+      "note": "skips clarification"
+    },
+    {
+      "id": "duplicate-check-weak-02",
+      "speaker": "interviewer",
+      "text": "That can work. Can you explain why it answers the question, and what it costs?",
+      "note": "asks for reasoning"
+    },
+    {
+      "id": "duplicate-check-weak-03",
+      "speaker": "candidate",
+      "text": "If the lengths are different, there's a duplicate. Sets are constant time, so it's linear.",
+      "note": "unqualified complexity"
+    },
+    {
+      "id": "duplicate-check-weak-04",
+      "speaker": "interviewer",
+      "text": "Would you stop as soon as you find a duplicate?",
+      "note": "asks about early exit"
+    },
+    {
+      "id": "duplicate-check-weak-05",
+      "speaker": "candidate",
+      "text": "No need, it's one line anyway. It passed the example.",
+      "note": "no tests"
+    },
+    {
+      "id": "duplicate-check-weak-06",
+      "speaker": "instructor",
+      "text": "This answer is correct, but it leaves the interviewer guessing. The candidate never asked about empty input or changing the list, never said what the set remembers, and called lookups constant without saying that's only on average. The strong interview says each of these out loud, and stops at the first repeat.",
+      "note": "commentary"
+    }
+  ]
+}

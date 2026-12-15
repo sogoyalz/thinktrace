@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "tree-depth-strong",
+  "title": "Tree Depth: strong model interview",
+  "priority": "P1",
+  "sequence": 417,
+  "category": "full-interview",
+  "problem_id": "tree-depth",
+  "objective": "Model a strong Tree Depth interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-tree-depth.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "tree-depth-strong-01",
+      "speaker": "interviewer-b",
+      "text": "Given a binary tree, return its depth: the number of nodes on the longest path from the root down to a leaf. An empty tree has depth zero.",
+      "note": "problem statement"
+    },
+    {
+      "id": "tree-depth-strong-02",
+      "speaker": "candidate-b",
+      "text": "So we count nodes, not edges, and a single node has depth one?",
+      "note": "clarification"
+    },
+    {
+      "id": "tree-depth-strong-03",
+      "speaker": "interviewer-b",
+      "text": "Yes, a single node has depth one.",
+      "note": "contract"
+    },
+    {
+      "id": "tree-depth-strong-04",
+      "speaker": "candidate-b",
+      "text": "I'll use recursion. The base case is the empty tree, with depth zero.",
+      "note": "approach"
+    },
+    {
+      "id": "tree-depth-strong-05",
+      "speaker": "candidate-b",
+      "text": "For any node, I trust the recursive calls to give the depths of the left and right subtrees. The node's depth is one plus the larger of the two.",
+      "note": "key idea"
+    },
+    {
+      "id": "tree-depth-strong-06",
+      "speaker": "interviewer-b",
+      "text": "Why is that correct?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "tree-depth-strong-07",
+      "speaker": "candidate-b",
+      "text": "Any longest path from this node goes through the node itself, and then down a longest path in one of its subtrees. By induction on height, one plus the larger depth is right.",
+      "note": "induction"
+    },
+    {
+      "id": "tree-depth-strong-08",
+      "speaker": "interviewer-b",
+      "text": "Why must the empty tree be zero and not one?",
+      "note": "base case probe"
+    },
+    {
+      "id": "tree-depth-strong-09",
+      "speaker": "candidate-b",
+      "text": "A leaf has two empty children. If empty were one, a leaf would come out as two. With zero, it comes out as one, which matches the definition.",
+      "note": "base case"
+    },
+    {
+      "id": "tree-depth-strong-10",
+      "speaker": "interviewer-b",
+      "text": "How much memory does the recursion use?",
+      "note": "space probe"
+    },
+    {
+      "id": "tree-depth-strong-11",
+      "speaker": "candidate-b",
+      "text": "The call stack is as deep as the tree. For a balanced tree that's small, but for a skewed chain it's linear, and a very deep tree can hit the recursion limit.",
+      "note": "recursion depth"
+    },
+    {
+      "id": "tree-depth-strong-12",
+      "speaker": "candidate-b",
+      "text": "If that were a concern, I'd count levels with a queue instead, one level at a time, adding one per level.",
+      "note": "alternative"
+    },
+    {
+      "id": "tree-depth-strong-13",
+      "speaker": "interviewer-b",
+      "text": "What tests would you use?",
+      "note": "testing probe"
+    },
+    {
+      "id": "tree-depth-strong-14",
+      "speaker": "candidate-b",
+      "text": "An empty tree, a single node, a left-skewed chain, a balanced tree, and subtrees of uneven depth.",
+      "note": "test cases"
+    },
+    {
+      "id": "tree-depth-strong-15",
+      "speaker": "interviewer-b",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "tree-depth-strong-16",
+      "speaker": "candidate-b",
+      "text": "Every node is visited once, so linear time. Extra space follows the height for recursion, or the widest level for the queue.",
+      "note": "complexity"
+    }
+  ]
+}

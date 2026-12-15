@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "valid-search-tree-weak",
+  "title": "Valid Search Tree: weak communication",
+  "priority": "P1",
+  "sequence": 518,
+  "category": "weak-variant",
+  "problem_id": "valid-search-tree",
+  "compare_with": "valid-search-tree-strong",
+  "objective": "Show the parent-only check, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "valid-search-tree-weak-00",
+      "speaker": "interviewer",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "valid-search-tree-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "valid-search-tree-weak-01",
+      "speaker": "candidate",
+      "text": "Check that left is smaller and right is bigger, recursively.",
+      "note": "naive rule"
+    },
+    {
+      "id": "valid-search-tree-weak-02",
+      "speaker": "interviewer",
+      "text": "Smaller than what, exactly?",
+      "note": "asks for precision"
+    },
+    {
+      "id": "valid-search-tree-weak-03",
+      "speaker": "candidate",
+      "text": "Than the parent. Each node checks its children.",
+      "note": "parent only"
+    },
+    {
+      "id": "valid-search-tree-weak-04",
+      "speaker": "interviewer",
+      "text": "Is that enough for a node deep in the left subtree?",
+      "note": "hints at the flaw"
+    },
+    {
+      "id": "valid-search-tree-weak-05",
+      "speaker": "candidate",
+      "text": "I think if every pair is fine, the whole tree is fine.",
+      "note": "misses ancestors"
+    },
+    {
+      "id": "valid-search-tree-weak-06",
+      "speaker": "instructor",
+      "text": "This is the classic trap. A node deep in the left subtree must be smaller than every ancestor it sits under, not just its parent. The candidate never asked about duplicates either. The strong interview gives the ten, five, twelve counterexample, and passes bounds down from all ancestors.",
+      "note": "commentary"
+    }
+  ]
+}

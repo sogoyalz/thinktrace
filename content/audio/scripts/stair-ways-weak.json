@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "stair-ways-weak",
+  "title": "Stair Ways: weak communication",
+  "priority": "P1",
+  "sequence": 524,
+  "category": "weak-variant",
+  "problem_id": "stair-ways",
+  "compare_with": "stair-ways-strong",
+  "objective": "Show a pattern spotted instead of a reason, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "stair-ways-weak-00",
+      "speaker": "interviewer",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "stair-ways-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "stair-ways-weak-01",
+      "speaker": "candidate",
+      "text": "It's Fibonacci.",
+      "note": "pattern only"
+    },
+    {
+      "id": "stair-ways-weak-02",
+      "speaker": "interviewer",
+      "text": "Why is it Fibonacci?",
+      "note": "asks why"
+    },
+    {
+      "id": "stair-ways-weak-03",
+      "speaker": "candidate",
+      "text": "Because the answers go one, two, three, five. That's the pattern.",
+      "note": "no reason"
+    },
+    {
+      "id": "stair-ways-weak-04",
+      "speaker": "interviewer",
+      "text": "What's the answer for zero steps, and how would you compute a large n?",
+      "note": "probes base case and cost"
+    },
+    {
+      "id": "stair-ways-weak-05",
+      "speaker": "candidate",
+      "text": "Zero steps is zero. Then just recurse.",
+      "note": "wrong base, exponential"
+    },
+    {
+      "id": "stair-ways-weak-06",
+      "speaker": "instructor",
+      "text": "Spotting a pattern isn't a reason. The recurrence comes from the last move, one step or two, and those cases don't overlap. The candidate also set zero steps to zero ways, which breaks the base cases, and plain recursion takes exponential time. The strong interview fixes all three.",
+      "note": "commentary"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "course-order-weak",
+  "title": "Course Order: weak communication",
+  "priority": "P1",
+  "sequence": 523,
+  "category": "weak-variant",
+  "problem_id": "course-order",
+  "compare_with": "course-order-strong",
+  "objective": "Show topological sort named, the contract missed, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "course-order-weak-00",
+      "speaker": "interviewer-b",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "course-order-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "course-order-weak-01",
+      "speaker": "candidate-b",
+      "text": "This is topological sort.",
+      "note": "names a tool"
+    },
+    {
+      "id": "course-order-weak-02",
+      "speaker": "interviewer-b",
+      "text": "Which direction do your edges point, and how do you detect when no order exists?",
+      "note": "asks for detail"
+    },
+    {
+      "id": "course-order-weak-03",
+      "speaker": "candidate-b",
+      "text": "From a to b. And if there's a cycle, you just won't get all of them.",
+      "note": "reversed edges"
+    },
+    {
+      "id": "course-order-weak-04",
+      "speaker": "interviewer-b",
+      "text": "What do you return in that case?",
+      "note": "probes the contract"
+    },
+    {
+      "id": "course-order-weak-05",
+      "speaker": "candidate-b",
+      "text": "Whatever order we got. It's mostly right.",
+      "note": "partial answer"
+    },
+    {
+      "id": "course-order-weak-06",
+      "speaker": "instructor",
+      "text": "Naming topological sort isn't enough. The edge must point from the prerequisite b to the course a, and a partial order is a wrong answer: the contract asks for an empty list when a cycle prevents finishing. The strong interview explains why courses on a cycle never reach zero in-degree.",
+      "note": "commentary"
+    }
+  ]
+}

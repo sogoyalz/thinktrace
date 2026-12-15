@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "group_id": "sorted-pair-sum-weak",
+  "title": "Sorted Pair Sum: weak communication",
+  "priority": "P1",
+  "sequence": 509,
+  "category": "weak-variant",
+  "problem_id": "sorted-pair-sum",
+  "objective": "Show two pointers moved correctly, but never justified, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "sorted-pair-sum-weak-01",
+      "speaker": "interviewer-b",
+      "text": "Given a sorted list of integers and a target, return two positions whose values add to the target, or an empty list. Use constant extra space.",
+      "note": "problem statement"
+    },
+    {
+      "id": "sorted-pair-sum-weak-02",
+      "speaker": "candidate-b",
+      "text": "Two pointers, one at each end.",
+      "note": "names a tool"
+    },
+    {
+      "id": "sorted-pair-sum-weak-03",
+      "speaker": "interviewer-b",
+      "text": "How do you decide which pointer to move?",
+      "note": "asks for the rule"
+    },
+    {
+      "id": "sorted-pair-sum-weak-04",
+      "speaker": "candidate-b",
+      "text": "If the sum is too small, move one in. If it's too big, move the other.",
+      "note": "vague rule"
+    },
+    {
+      "id": "sorted-pair-sum-weak-05",
+      "speaker": "interviewer-b",
+      "text": "Why can't moving a pointer skip the answer?",
+      "note": "probes correctness"
+    },
+    {
+      "id": "sorted-pair-sum-weak-06",
+      "speaker": "candidate-b",
+      "text": "Because the list is sorted. That's why two pointers work.",
+      "note": "circular"
+    },
+    {
+      "id": "sorted-pair-sum-weak-07",
+      "speaker": "interviewer-b",
+      "text": "Can left and right ever be the same index?",
+      "note": "edge probe"
+    },
+    {
+      "id": "sorted-pair-sum-weak-08",
+      "speaker": "instructor",
+      "text": "The moves are right, but the reason was never stated. If the sum is too small, the left value can't pair with anything up to the right pointer, so dropping it loses no answer. The mirror holds when it's too large. And the loop must stop before the pointers meet, so no index is used twice.",
+      "note": "commentary"
+    }
+  ]
+}

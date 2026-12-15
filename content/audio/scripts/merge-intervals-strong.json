@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "merge-intervals-strong",
+  "title": "Merge Intervals: strong model interview",
+  "priority": "P1",
+  "sequence": 427,
+  "category": "full-interview",
+  "problem_id": "merge-intervals",
+  "objective": "Model a strong Merge Intervals interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-merge-intervals.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "merge-intervals-strong-01",
+      "speaker": "interviewer",
+      "text": "Given a list of closed intervals, each with a start and an end, merge every group that overlaps or touches, and return the merged intervals sorted by start.",
+      "note": "problem statement"
+    },
+    {
+      "id": "merge-intervals-strong-02",
+      "speaker": "candidate",
+      "text": "So one to four and four to five touch, and should merge? And can the input come in any order?",
+      "note": "clarification"
+    },
+    {
+      "id": "merge-intervals-strong-03",
+      "speaker": "interviewer",
+      "text": "Yes, touching intervals merge, and the input order is arbitrary.",
+      "note": "contract"
+    },
+    {
+      "id": "merge-intervals-strong-04",
+      "speaker": "candidate",
+      "text": "For one to three, two to six, and eight to ten, the answer is one to six, and eight to ten.",
+      "note": "example"
+    },
+    {
+      "id": "merge-intervals-strong-05",
+      "speaker": "candidate",
+      "text": "Merging any overlapping pair until nothing changes works, but it's slow. Sorting by start makes one pass enough.",
+      "note": "approach"
+    },
+    {
+      "id": "merge-intervals-strong-06",
+      "speaker": "interviewer",
+      "text": "Why does sorting make a single pass correct?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "merge-intervals-strong-07",
+      "speaker": "candidate",
+      "text": "After sorting, an interval can only overlap the current block if its start is at most the block's end. If it starts later, every following interval starts later still, so the block is final.",
+      "note": "invariant"
+    },
+    {
+      "id": "merge-intervals-strong-08",
+      "speaker": "candidate",
+      "text": "So I walk the sorted list. If the next interval starts at or before the last block's end, I extend that block. Otherwise I start a new one.",
+      "note": "implementation"
+    },
+    {
+      "id": "merge-intervals-strong-09",
+      "speaker": "interviewer",
+      "text": "When you extend, what's the new end?",
+      "note": "detail probe"
+    },
+    {
+      "id": "merge-intervals-strong-10",
+      "speaker": "candidate",
+      "text": "The larger of the two ends. If one interval contains the other, taking the new interval's end would shrink the block.",
+      "note": "maximum end"
+    },
+    {
+      "id": "merge-intervals-strong-11",
+      "speaker": "interviewer",
+      "text": "Do you sort the input in place?",
+      "note": "side-effect probe"
+    },
+    {
+      "id": "merge-intervals-strong-12",
+      "speaker": "candidate",
+      "text": "I'd sort a copy, so the caller's list stays unchanged.",
+      "note": "copy"
+    },
+    {
+      "id": "merge-intervals-strong-13",
+      "speaker": "interviewer",
+      "text": "What would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "merge-intervals-strong-14",
+      "speaker": "candidate",
+      "text": "An empty list, a single interval, touching ends, one interval inside another, unsorted input, and all disjoint intervals.",
+      "note": "test cases"
+    },
+    {
+      "id": "merge-intervals-strong-15",
+      "speaker": "interviewer",
+      "text": "And the cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "merge-intervals-strong-16",
+      "speaker": "candidate",
+      "text": "Sorting dominates, at n log n time, followed by a linear pass. The output can hold up to n intervals.",
+      "note": "complexity"
+    }
+  ]
+}

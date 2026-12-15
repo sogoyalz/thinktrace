@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "group_id": "anagram-check-strong",
+  "title": "Anagram Check: strong model interview",
+  "priority": "P1",
+  "sequence": 403,
+  "category": "full-interview",
+  "problem_id": "anagram-check",
+  "objective": "Model a strong Anagram Check interview: clarify the contract, compare approaches, state why the chosen one is correct, test the edge cases and give honest complexity.",
+  "integration": "Interview library and replay demos (Phases 17 and 21); the follow-up and hint clips for this problem are in fu-anagram-check.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "anagram-check-strong-01",
+      "speaker": "interviewer-b",
+      "text": "Given two strings, return true if one can be rearranged to form the other, using every character exactly as many times as it appears. How would you approach it?",
+      "note": "problem statement"
+    },
+    {
+      "id": "anagram-check-strong-02",
+      "speaker": "candidate-b",
+      "text": "What characters can appear? And are two empty strings anagrams of each other?",
+      "note": "clarification"
+    },
+    {
+      "id": "anagram-check-strong-03",
+      "speaker": "interviewer-b",
+      "text": "Only lowercase a to z, and yes, two empty strings count as anagrams.",
+      "note": "contract"
+    },
+    {
+      "id": "anagram-check-strong-04",
+      "speaker": "candidate-b",
+      "text": "So listen and silent is true. But a a b against a b b is false: same letters, different counts.",
+      "note": "example"
+    },
+    {
+      "id": "anagram-check-strong-05",
+      "speaker": "candidate-b",
+      "text": "One approach is to sort both strings and compare them. That costs n log n time, plus space for the sorted copies.",
+      "note": "first approach"
+    },
+    {
+      "id": "anagram-check-strong-06",
+      "speaker": "interviewer-b",
+      "text": "Is there something faster?",
+      "note": "optimization probe"
+    },
+    {
+      "id": "anagram-check-strong-07",
+      "speaker": "candidate-b",
+      "text": "I can count characters. If the lengths differ, I return false straight away. Otherwise I add one for each character of the first string, and subtract one for each character of the second.",
+      "note": "key idea"
+    },
+    {
+      "id": "anagram-check-strong-08",
+      "speaker": "interviewer-b",
+      "text": "Why does that answer the question?",
+      "note": "correctness probe"
+    },
+    {
+      "id": "anagram-check-strong-09",
+      "speaker": "candidate-b",
+      "text": "Two strings are rearrangements exactly when every character occurs the same number of times in both. Each count holds the difference for one letter, so every count must end at zero.",
+      "note": "invariant"
+    },
+    {
+      "id": "anagram-check-strong-10",
+      "speaker": "candidate-b",
+      "text": "So I keep an array of twenty-six counts, walk both strings together, and then check that every count is zero.",
+      "note": "implementation"
+    },
+    {
+      "id": "anagram-check-strong-11",
+      "speaker": "interviewer-b",
+      "text": "Why check the lengths first?",
+      "note": "detail probe"
+    },
+    {
+      "id": "anagram-check-strong-12",
+      "speaker": "candidate-b",
+      "text": "Partly as a quick exit, but mainly so that walking both strings together never runs past the end of the shorter one.",
+      "note": "length check"
+    },
+    {
+      "id": "anagram-check-strong-13",
+      "speaker": "interviewer-b",
+      "text": "Which cases would you test?",
+      "note": "testing probe"
+    },
+    {
+      "id": "anagram-check-strong-14",
+      "speaker": "candidate-b",
+      "text": "Both empty, different lengths, the same letters with different counts, identical strings, and a single character.",
+      "note": "test cases"
+    },
+    {
+      "id": "anagram-check-strong-15",
+      "speaker": "interviewer-b",
+      "text": "What does it cost?",
+      "note": "complexity probe"
+    },
+    {
+      "id": "anagram-check-strong-16",
+      "speaker": "candidate-b",
+      "text": "Linear time. The space is constant only because the alphabet is fixed at twenty-six letters. With any character allowed, I would use a dictionary, and space would grow with the distinct characters.",
+      "note": "complexity and trade-off"
+    }
+  ]
+}

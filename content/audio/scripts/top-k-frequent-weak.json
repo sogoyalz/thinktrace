@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "top-k-frequent-weak",
+  "title": "Top K Frequent: weak communication",
+  "priority": "P1",
+  "sequence": 528,
+  "category": "weak-variant",
+  "problem_id": "top-k-frequent",
+  "compare_with": "top-k-frequent-strong",
+  "objective": "Show a heap used without saying what it holds, and have the instructor name exactly what a strong answer says instead.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); the instructor line feeds feedback examples.",
+  "allow_partial": false,
+  "review_status": "approved",
+  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
+  "turns": [
+    {
+      "id": "top-k-frequent-weak-00",
+      "speaker": "interviewer-b",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "top-k-frequent-strong-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "top-k-frequent-weak-01",
+      "speaker": "candidate-b",
+      "text": "Count, then use a heap.",
+      "note": "names tools"
+    },
+    {
+      "id": "top-k-frequent-weak-02",
+      "speaker": "interviewer-b",
+      "text": "What does the heap hold, and why does its root matter?",
+      "note": "asks for meaning"
+    },
+    {
+      "id": "top-k-frequent-weak-03",
+      "speaker": "candidate-b",
+      "text": "It holds the numbers by frequency. You pop k times.",
+      "note": "no root role"
+    },
+    {
+      "id": "top-k-frequent-weak-04",
+      "speaker": "interviewer-b",
+      "text": "How large does the heap get?",
+      "note": "probes size"
+    },
+    {
+      "id": "top-k-frequent-weak-05",
+      "speaker": "candidate-b",
+      "text": "All of them. That's n log n, which is fine.",
+      "note": "misses the better bound"
+    },
+    {
+      "id": "top-k-frequent-weak-06",
+      "speaker": "instructor",
+      "text": "Using a heap without saying what it holds hides the better idea. A min-heap of size k keeps the weakest of the current top k at its root, so each value is compared once. The candidate pushed everything, and never mentioned buckets, which avoid the logarithm entirely.",
+      "note": "commentary"
+    }
+  ]
+}
