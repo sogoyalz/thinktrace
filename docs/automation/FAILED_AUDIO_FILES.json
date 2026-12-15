@@ -1,0 +1,16 @@
+{
+ "updated_utc": "2026-12-15T08:21:07Z",
+ "hard_failures": [],
+ "needs_listening": [
+  {
+   "asset_id": "sgr-weak-02",
+   "path": "private/audio/sgr-weak-02.639930e11b87.mp3",
+   "flags": [
+    "slow-for-text"
+   ],
+   "chars": 20,
+   "duration_s": 3.2
+  }
+ ],
+ "transcript_check": "not-run for every clip (no local speech-to-text engine installed)"
+}

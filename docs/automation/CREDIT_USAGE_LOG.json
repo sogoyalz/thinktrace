@@ -1,0 +1,38 @@
+{
+ "note": "Credits are ElevenLabs characters. Balance = character_limit - character_count from account_get_usage.",
+ "entries": [
+  {
+   "time_utc": "2026-12-15T08:14Z",
+   "source": "account_get_usage",
+   "used": 54473,
+   "limit": 131000,
+   "remaining": 76527,
+   "overage_usd": "0",
+   "note": "start of run run-20261215-0813; equals ledger + 1,631 standing offset"
+  },
+  {
+   "time_utc": "2026-12-15T08:16Z",
+   "source": "ledger",
+   "batch": "b53",
+   "clips": 1,
+   "charged": 106,
+   "remaining_after": 76421
+  },
+  {
+   "time_utc": "2026-12-15T08:18Z",
+   "source": "ledger",
+   "batch": "b54",
+   "clips": 16,
+   "charged": 993,
+   "remaining_after": 75428
+  },
+  {
+   "time_utc": "2026-12-15T08:21Z",
+   "source": "ledger",
+   "batch": "b55",
+   "clips": 16,
+   "charged": 1235,
+   "remaining_after": 74193
+  }
+ ]
+}
