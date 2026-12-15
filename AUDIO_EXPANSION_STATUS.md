@@ -173,3 +173,4 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b80 | 16 | 1,029 | 63,884 | 46,562 (expected) | sorted-search-strong-09..12, -14, -16 (complete; turns 13 and 15 reuse existing clips), sorted-pair-sum-strong-01..10 |
 | b81 | 16 | 839 | 64,723 | 45,723 (expected) | sorted-pair-sum-strong-11..12, -14, -16 (complete; turns 13 and 15 reuse existing clips), recent-requests-strong-01..12 |
 | b82 | 16 | 895 | 65,618 | 44,828 (expected) | recent-requests-strong-14, -16 (complete; turns 13 and 15 reuse existing clips), non-adjacent-sum-strong-01..14 |
+| b83 | 16 | 2,260 | 67,878 | 42,568 (expected) | non-adjacent-sum-strong-15 (complete), AlgoHear concept explainers: arrays, sets, deques, prefix sums, sorting, backtracking, binary search trees (01..02 each), balanced-trees-01 |
