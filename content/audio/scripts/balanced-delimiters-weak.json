@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "balanced-delimiters-weak",
+  "title": "Balanced Delimiters: correct code, weak communication",
+  "priority": "P0",
+  "sequence": 300,
+  "category": "weak-variant",
+  "problem_id": "balanced-delimiters",
+  "compare_with": "balanced-delimiters-good",
+  "objective": "Show that a correct Balanced Delimiters solution can still fail an interview when the reasoning is not said, and name exactly what was missing.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); coach line feeds feedback examples.",
+  "allow_partial": false,
+  "auto_spoken": true,
+  "review_status": "approved",
+  "source": "original; the described code is the tested reference solution; needs owner review",
+  "turns": [
+    {
+      "id": "bd-weak-00",
+      "speaker": "interviewer",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "bd-good-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "bd-weak-01",
+      "speaker": "candidate",
+      "text": "This is a stack problem. Push the openers, pop on closers.",
+      "note": "names the tool without the reason"
+    },
+    {
+      "id": "bd-weak-02",
+      "speaker": "interviewer",
+      "text": "Why does a stack fit here, and not just a counter for each bracket type?",
+      "note": "asks why"
+    },
+    {
+      "id": "bd-weak-03",
+      "speaker": "candidate",
+      "text": "Counters don't work for this kind of thing. Stacks are what you use.",
+      "note": "dismissive"
+    },
+    {
+      "id": "bd-weak-04",
+      "speaker": "interviewer",
+      "text": "What are the different ways a string can fail?",
+      "note": "asks about failure cases"
+    },
+    {
+      "id": "bd-weak-05",
+      "speaker": "candidate",
+      "text": "If a closer doesn't match, return false. Otherwise true.",
+      "note": "incomplete"
+    },
+    {
+      "id": "bd-weak-06",
+      "speaker": "coach",
+      "text": "The code is right, and it even checks that the stack is empty at the end, but the explanation leaves that case out. The candidate also never showed why counting fails, for example with a closer before its opener. Naming all three failure cases is what the strong interview does.",
+      "note": "commentary"
+    }
+  ]
+}

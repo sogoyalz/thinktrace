@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "group_id": "ivb-testing",
+  "title": "Interviewer bank: testing",
+  "priority": "P0",
+  "sequence": 106,
+  "category": "interviewer-bank",
+  "problem_id": null,
+  "objective": "Ask for testing: ordinary cases, empty input, duplicates, boundaries, verifying correctness.",
+  "integration": "Offline adaptive interviewer (Phase 13-14): the selector picks a line by stage, trigger and hint strength, and waits cooldown_turns before repeating it.",
+  "allow_partial": true,
+  "auto_spoken": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace; generic, problem-independent; needs owner review",
+  "turns": [
+    {
+      "id": "ivb-test-01",
+      "speaker": "interviewer",
+      "text": "How would you test this?",
+      "note": "test-ask: code finished",
+      "intent": "test-ask",
+      "stage": "testing",
+      "trigger": "code finished",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-test-02",
+      "speaker": "interviewer",
+      "text": "Trace the example through your code, line by line.",
+      "note": "trace: code finished, no trace",
+      "intent": "trace",
+      "stage": "testing",
+      "trigger": "code finished, no trace",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-test-03",
+      "speaker": "interviewer",
+      "text": "What does your code do with an empty input?",
+      "note": "empty: empty input not tested",
+      "intent": "empty",
+      "stage": "testing",
+      "trigger": "empty input not tested",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-test-04",
+      "speaker": "interviewer",
+      "text": "What about a single element?",
+      "note": "single: single element not tested",
+      "intent": "single",
+      "stage": "testing",
+      "trigger": "single element not tested",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-test-05",
+      "speaker": "interviewer",
+      "text": "Try an input with repeated values.",
+      "note": "duplicates: duplicates not tested",
+      "intent": "duplicates",
+      "stage": "testing",
+      "trigger": "duplicates not tested",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-test-06",
+      "speaker": "interviewer",
+      "text": "What happens right at the boundaries, the first and last positions?",
+      "note": "boundaries: boundaries not tested",
+      "intent": "boundaries",
+      "stage": "testing",
+      "trigger": "boundaries not tested",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-test-07",
+      "speaker": "interviewer",
+      "text": "What if there's no valid answer at all?",
+      "note": "no-answer: no-match case not tested",
+      "intent": "no-answer",
+      "stage": "testing",
+      "trigger": "no-match case not tested",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-test-08",
+      "speaker": "interviewer",
+      "text": "Would anything change for a very large input?",
+      "note": "large: only small tests",
+      "intent": "large",
+      "stage": "testing",
+      "trigger": "only small tests",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-test-09",
+      "speaker": "interviewer",
+      "text": "Before you run it, what do you expect the output to be?",
+      "note": "expected-first: candidate runs test without prediction",
+      "intent": "expected-first",
+      "stage": "testing",
+      "trigger": "candidate runs test without prediction",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-test-10",
+      "speaker": "interviewer",
+      "text": "One of your outputs doesn't look right. Which one, and why?",
+      "note": "bug-hint: bug present, not found",
+      "intent": "bug-hint",
+      "stage": "testing",
+      "trigger": "bug present, not found",
+      "hint_strength": 2,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-test-11",
+      "speaker": "interviewer",
+      "text": "Good catch. How do you know the fix didn't break anything else?",
+      "note": "verify-fix: candidate fixed a bug",
+      "intent": "verify-fix",
+      "stage": "testing",
+      "trigger": "candidate fixed a bug",
+      "hint_strength": 0,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-test-12",
+      "speaker": "interviewer",
+      "text": "What is that test checking that the others don't?",
+      "note": "why-test: test chosen without reason",
+      "intent": "why-test",
+      "stage": "testing",
+      "trigger": "test chosen without reason",
+      "hint_strength": 0,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-test-13",
+      "speaker": "interviewer",
+      "text": "How confident are you now, and what would raise that confidence?",
+      "note": "enough: several tests passed",
+      "intent": "enough",
+      "stage": "testing",
+      "trigger": "several tests passed",
+      "hint_strength": 0,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-test-14",
+      "speaker": "interviewer",
+      "text": "Those are well-chosen tests.",
+      "note": "tests-good: thorough tests",
+      "intent": "tests-good",
+      "stage": "testing",
+      "trigger": "thorough tests",
+      "hint_strength": 0,
+      "cooldown_turns": 10
+    }
+  ]
+}

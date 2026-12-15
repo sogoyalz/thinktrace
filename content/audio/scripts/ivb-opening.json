@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "group_id": "ivb-opening",
+  "title": "Interviewer bank: opening",
+  "priority": "P0",
+  "sequence": 101,
+  "category": "interviewer-bank",
+  "problem_id": null,
+  "objective": "Open a session: greet, set expectations, invite thinking aloud.",
+  "integration": "Offline adaptive interviewer (Phase 13-14): the selector picks a line by stage, trigger and hint strength, and waits cooldown_turns before repeating it.",
+  "allow_partial": true,
+  "auto_spoken": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace; generic, problem-independent; needs owner review",
+  "turns": [
+    {
+      "id": "ivb-open-01",
+      "speaker": "interviewer",
+      "text": "Hi, thanks for joining. We have about forty minutes, and I'm mostly interested in how you think.",
+      "note": "greet: session start",
+      "intent": "greet",
+      "stage": "opening",
+      "trigger": "session start",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-open-02",
+      "speaker": "interviewer",
+      "text": "Welcome back. Let's pick up with a new problem today.",
+      "note": "greet-short: session start, returning user",
+      "intent": "greet-short",
+      "stage": "opening",
+      "trigger": "session start, returning user",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-open-03",
+      "speaker": "interviewer",
+      "text": "Please think out loud as you go. If you're unsure about something, just say so.",
+      "note": "think-aloud: after greeting",
+      "intent": "think-aloud",
+      "stage": "opening",
+      "trigger": "after greeting",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-open-04",
+      "speaker": "interviewer",
+      "text": "There are no wrong guesses at this stage. Talk me through whatever you're considering.",
+      "note": "think-aloud-alt: candidate silent early",
+      "intent": "think-aloud-alt",
+      "stage": "opening",
+      "trigger": "candidate silent early",
+      "hint_strength": 0,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-open-05",
+      "speaker": "interviewer",
+      "text": "I'll read the problem once, and the full text is on your screen as well.",
+      "note": "present: before statement",
+      "intent": "present",
+      "stage": "opening",
+      "trigger": "before statement",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-open-06",
+      "speaker": "interviewer",
+      "text": "That's the problem. Take a moment, and tell me what you understand so far.",
+      "note": "present-done: after statement",
+      "intent": "present-done",
+      "stage": "opening",
+      "trigger": "after statement",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-open-07",
+      "speaker": "interviewer",
+      "text": "A rough plan is fine: a few minutes to clarify, then an approach, then code and tests.",
+      "note": "time-plan: after statement",
+      "intent": "time-plan",
+      "stage": "opening",
+      "trigger": "after statement",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-open-08",
+      "speaker": "interviewer",
+      "text": "Feel free to ask me anything about the input before you start.",
+      "note": "questions-welcome: after statement",
+      "intent": "questions-welcome",
+      "stage": "opening",
+      "trigger": "after statement",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-open-09",
+      "speaker": "interviewer",
+      "text": "No need to rush into code. A minute spent on the approach usually saves five later.",
+      "note": "no-rush: candidate rushing to code",
+      "intent": "no-rush",
+      "stage": "opening",
+      "trigger": "candidate rushing to code",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-open-10",
+      "speaker": "interviewer",
+      "text": "Use Python, and don't worry about imports or perfect syntax.",
+      "note": "language: before coding",
+      "intent": "language",
+      "stage": "opening",
+      "trigger": "before coding",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-open-11",
+      "speaker": "interviewer",
+      "text": "It can help to try one small example by hand before thinking about the algorithm.",
+      "note": "example-first: candidate stuck at start",
+      "intent": "example-first",
+      "stage": "opening",
+      "trigger": "candidate stuck at start",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-open-12",
+      "speaker": "interviewer",
+      "text": "Where's your head at right now?",
+      "note": "check-in: long silence at start",
+      "intent": "check-in",
+      "stage": "opening",
+      "trigger": "long silence at start",
+      "hint_strength": 1,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-open-13",
+      "speaker": "interviewer",
+      "text": "Sounds like you have a good picture. Whenever you're ready, tell me your first idea.",
+      "note": "ready: after clarification",
+      "intent": "ready",
+      "stage": "opening",
+      "trigger": "after clarification",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-open-14",
+      "speaker": "interviewer",
+      "text": "That's a good start. Keep going, I'm following.",
+      "note": "encourage: candidate nervous",
+      "intent": "encourage",
+      "stage": "opening",
+      "trigger": "candidate nervous",
+      "hint_strength": 0,
+      "cooldown_turns": 20
+    }
+  ]
+}

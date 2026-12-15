@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "group_id": "ivb-support",
+  "title": "Interviewer bank: support",
+  "priority": "P0",
+  "sequence": 107,
+  "category": "interviewer-bank",
+  "problem_id": null,
+  "objective": "Support without giving away the answer: reconsider, graded generic hints, thinking time, acknowledging corrections.",
+  "integration": "Offline adaptive interviewer (Phase 13-14): the selector picks a line by stage, trigger and hint strength, and waits cooldown_turns before repeating it.",
+  "allow_partial": true,
+  "auto_spoken": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace; generic, problem-independent; needs owner review",
+  "turns": [
+    {
+      "id": "ivb-support-01",
+      "speaker": "interviewer",
+      "text": "Are you sure about that? Take another look.",
+      "note": "reconsider: candidate claim is wrong",
+      "intent": "reconsider",
+      "stage": "support",
+      "trigger": "candidate claim is wrong",
+      "hint_strength": 1,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-support-02",
+      "speaker": "interviewer",
+      "text": "Here's a small nudge: what information are you throwing away?",
+      "note": "hint-light: stuck for a while",
+      "intent": "hint-light",
+      "stage": "support",
+      "trigger": "stuck for a while",
+      "hint_strength": 1,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-support-03",
+      "speaker": "interviewer",
+      "text": "Think about what you'd need to remember from earlier in the input.",
+      "note": "hint-medium: still stuck after light hint",
+      "intent": "hint-medium",
+      "stage": "support",
+      "trigger": "still stuck after light hint",
+      "hint_strength": 2,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-support-04",
+      "speaker": "interviewer",
+      "text": "Let me be more direct. Which data structure gives fast lookups by value?",
+      "note": "hint-strong: still stuck after medium hint",
+      "intent": "hint-strong",
+      "stage": "support",
+      "trigger": "still stuck after medium hint",
+      "hint_strength": 3,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-support-05",
+      "speaker": "interviewer",
+      "text": "Take your time. Silence while you think is fine.",
+      "note": "time-ok: candidate apologizes for pausing",
+      "intent": "time-ok",
+      "stage": "support",
+      "trigger": "candidate apologizes for pausing",
+      "hint_strength": 0,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-support-06",
+      "speaker": "interviewer",
+      "text": "Let's step back. What do we know for sure so far?",
+      "note": "restate-help: candidate lost",
+      "intent": "restate-help",
+      "stage": "support",
+      "trigger": "candidate lost",
+      "hint_strength": 1,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-support-07",
+      "speaker": "interviewer",
+      "text": "Try the smallest case that isn't trivial. What happens?",
+      "note": "small-case: candidate stuck on general case",
+      "intent": "small-case",
+      "stage": "support",
+      "trigger": "candidate stuck on general case",
+      "hint_strength": 2,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-support-08",
+      "speaker": "interviewer",
+      "text": "That's a good correction. Catching it yourself is exactly what we look for.",
+      "note": "correction-ack: candidate corrected themself",
+      "intent": "correction-ack",
+      "stage": "support",
+      "trigger": "candidate corrected themself",
+      "hint_strength": 0,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-support-09",
+      "speaker": "interviewer",
+      "text": "Mistakes are normal. What matters is how you find and fix them.",
+      "note": "mistake-normal: candidate flustered by mistake",
+      "intent": "mistake-normal",
+      "stage": "support",
+      "trigger": "candidate flustered by mistake",
+      "hint_strength": 0,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-support-10",
+      "speaker": "interviewer",
+      "text": "That path might get complicated. Is there a simpler angle?",
+      "note": "redirect: candidate going down unproductive path",
+      "intent": "redirect",
+      "stage": "support",
+      "trigger": "candidate going down unproductive path",
+      "hint_strength": 2,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-support-11",
+      "speaker": "interviewer",
+      "text": "If you're unsure what's allowed, just ask me.",
+      "note": "ask-clarify: candidate unsure what is allowed",
+      "intent": "ask-clarify",
+      "stage": "support",
+      "trigger": "candidate unsure what is allowed",
+      "hint_strength": 0,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-support-12",
+      "speaker": "interviewer",
+      "text": "Part of that is right. Which part are you most confident in?",
+      "note": "partial-credit: approach partly right",
+      "intent": "partial-credit",
+      "stage": "support",
+      "trigger": "approach partly right",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-support-13",
+      "speaker": "interviewer",
+      "text": "We're short on time, so let's leave that and move to testing.",
+      "note": "move-on: time running out",
+      "intent": "move-on",
+      "stage": "support",
+      "trigger": "time running out",
+      "hint_strength": 1,
+      "cooldown_turns": 30
+    },
+    {
+      "id": "ivb-support-14",
+      "speaker": "interviewer",
+      "text": "Good, you're making real progress.",
+      "note": "encourage: after progress",
+      "intent": "encourage",
+      "stage": "support",
+      "trigger": "after progress",
+      "hint_strength": 0,
+      "cooldown_turns": 10
+    }
+  ]
+}

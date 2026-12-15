@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "group_id": "ivb-conclusion",
+  "title": "Interviewer bank: conclusion",
+  "priority": "P0",
+  "sequence": 108,
+  "category": "interviewer-bank",
+  "problem_id": null,
+  "objective": "Close the interview: final complexity, summary, improvements, trade-offs, closing.",
+  "integration": "Offline adaptive interviewer (Phase 13-14): the selector picks a line by stage, trigger and hint strength, and waits cooldown_turns before repeating it.",
+  "allow_partial": true,
+  "auto_spoken": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace; generic, problem-independent; needs owner review",
+  "turns": [
+    {
+      "id": "ivb-conclude-01",
+      "speaker": "interviewer",
+      "text": "What are the final time and space costs of your solution?",
+      "note": "final-complexity: solution complete",
+      "intent": "final-complexity",
+      "stage": "conclusion",
+      "trigger": "solution complete",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-conclude-02",
+      "speaker": "interviewer",
+      "text": "Where does that cost come from in your code?",
+      "note": "why-complexity: complexity stated without reason",
+      "intent": "why-complexity",
+      "stage": "conclusion",
+      "trigger": "complexity stated without reason",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-conclude-03",
+      "speaker": "interviewer",
+      "text": "Summarize your solution in a few sentences, as if to a teammate.",
+      "note": "summary: solution complete",
+      "intent": "summary",
+      "stage": "conclusion",
+      "trigger": "solution complete",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-conclude-04",
+      "speaker": "interviewer",
+      "text": "If you had more time, what would you improve?",
+      "note": "improve: time remaining",
+      "intent": "improve",
+      "stage": "conclusion",
+      "trigger": "time remaining",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-conclude-05",
+      "speaker": "interviewer",
+      "text": "What trade-offs did you make, and would you make them again?",
+      "note": "trade-offs: solution complete",
+      "intent": "trade-offs",
+      "stage": "conclusion",
+      "trigger": "solution complete",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-conclude-06",
+      "speaker": "interviewer",
+      "text": "What would change if this ran in production on real data?",
+      "note": "production: time remaining",
+      "intent": "production",
+      "stage": "conclusion",
+      "trigger": "time remaining",
+      "hint_strength": 1,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-conclude-07",
+      "speaker": "interviewer",
+      "text": "How would your approach change if the input arrived as a stream?",
+      "note": "variant: time remaining",
+      "intent": "variant",
+      "stage": "conclusion",
+      "trigger": "time remaining",
+      "hint_strength": 1,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-conclude-08",
+      "speaker": "interviewer",
+      "text": "Looking back, which part felt hardest to explain?",
+      "note": "reflection: end of session",
+      "intent": "reflection",
+      "stage": "conclusion",
+      "trigger": "end of session",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-conclude-09",
+      "speaker": "interviewer",
+      "text": "Do you have any questions for me?",
+      "note": "questions: end of session",
+      "intent": "questions",
+      "stage": "conclusion",
+      "trigger": "end of session",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-conclude-10",
+      "speaker": "interviewer",
+      "text": "Thanks, that was a good session.",
+      "note": "thanks: end of session",
+      "intent": "thanks",
+      "stage": "conclusion",
+      "trigger": "end of session",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-conclude-11",
+      "speaker": "interviewer",
+      "text": "You explained your reasoning clearly at each step. That helps a lot.",
+      "note": "strength: end of session, strong communication",
+      "intent": "strength",
+      "stage": "conclusion",
+      "trigger": "end of session, strong communication",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-conclude-12",
+      "speaker": "interviewer",
+      "text": "Your feedback report will show where your explanation was strongest and what to practice.",
+      "note": "next-step: end of session",
+      "intent": "next-step",
+      "stage": "conclusion",
+      "trigger": "end of session",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-conclude-13",
+      "speaker": "interviewer",
+      "text": "We're at time, so let's stop here.",
+      "note": "time-up: time limit reached",
+      "intent": "time-up",
+      "stage": "conclusion",
+      "trigger": "time limit reached",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-conclude-14",
+      "speaker": "interviewer",
+      "text": "That's all for today. Good luck with your practice.",
+      "note": "wrap: end of session",
+      "intent": "wrap",
+      "stage": "conclusion",
+      "trigger": "end of session",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    }
+  ]
+}

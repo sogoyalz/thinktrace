@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "group_id": "ivb-reasoning",
+  "title": "Interviewer bank: reasoning",
+  "priority": "P0",
+  "sequence": 103,
+  "category": "interviewer-bank",
+  "problem_id": null,
+  "objective": "Probe the initial approach: simple solution first, why this algorithm, alternatives, justification.",
+  "integration": "Offline adaptive interviewer (Phase 13-14): the selector picks a line by stage, trigger and hint strength, and waits cooldown_turns before repeating it.",
+  "allow_partial": true,
+  "auto_spoken": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace; generic, problem-independent; needs owner review",
+  "turns": [
+    {
+      "id": "ivb-reason-01",
+      "speaker": "interviewer",
+      "text": "What's the simplest approach that would work, even if it's slow?",
+      "note": "simplest: no approach yet",
+      "intent": "simplest",
+      "stage": "reasoning",
+      "trigger": "no approach yet",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-reason-02",
+      "speaker": "interviewer",
+      "text": "That works. What would it cost in time and memory?",
+      "note": "brute-cost: candidate gave brute force",
+      "intent": "brute-cost",
+      "stage": "reasoning",
+      "trigger": "candidate gave brute force",
+      "hint_strength": 0,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-reason-03",
+      "speaker": "interviewer",
+      "text": "Why that approach? What about the problem points you toward it?",
+      "note": "why: candidate named an algorithm",
+      "intent": "why",
+      "stage": "reasoning",
+      "trigger": "candidate named an algorithm",
+      "hint_strength": 0,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-reason-04",
+      "speaker": "interviewer",
+      "text": "Is there another way you considered? What made you choose this one?",
+      "note": "alternatives: candidate committed quickly",
+      "intent": "alternatives",
+      "stage": "reasoning",
+      "trigger": "candidate committed quickly",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-reason-05",
+      "speaker": "interviewer",
+      "text": "Which data structure would make the slow part of this fast?",
+      "note": "structure: candidate unsure of data structure",
+      "intent": "structure",
+      "stage": "reasoning",
+      "trigger": "candidate unsure of data structure",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-reason-06",
+      "speaker": "interviewer",
+      "text": "Does this remind you of a problem you've seen before?",
+      "note": "pattern: candidate stuck after brute force",
+      "intent": "pattern",
+      "stage": "reasoning",
+      "trigger": "candidate stuck after brute force",
+      "hint_strength": 2,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-reason-07",
+      "speaker": "interviewer",
+      "text": "Convince me that would always give the right answer.",
+      "note": "justify: approach stated without reason",
+      "intent": "justify",
+      "stage": "reasoning",
+      "trigger": "approach stated without reason",
+      "hint_strength": 1,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-reason-08",
+      "speaker": "interviewer",
+      "text": "Try your idea on a small tricky case. Does it still hold?",
+      "note": "counterexample: approach likely flawed",
+      "intent": "counterexample",
+      "stage": "reasoning",
+      "trigger": "approach likely flawed",
+      "hint_strength": 2,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-reason-09",
+      "speaker": "interviewer",
+      "text": "Is the locally best choice always safe here? How would you know?",
+      "note": "greedy-check: candidate proposes greedy choice",
+      "intent": "greedy-check",
+      "stage": "reasoning",
+      "trigger": "candidate proposes greedy choice",
+      "hint_strength": 2,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-reason-10",
+      "speaker": "interviewer",
+      "text": "Before you code, summarize the plan in two or three sentences.",
+      "note": "summarize-plan: before coding",
+      "intent": "summarize-plan",
+      "stage": "reasoning",
+      "trigger": "before coding",
+      "hint_strength": 0,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-reason-11",
+      "speaker": "interviewer",
+      "text": "What stays true every time your loop runs?",
+      "note": "invariant: loop-based approach",
+      "intent": "invariant",
+      "stage": "reasoning",
+      "trigger": "loop-based approach",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-reason-12",
+      "speaker": "interviewer",
+      "text": "What smaller problem would help you solve this one?",
+      "note": "subproblem: recursive or DP approach",
+      "intent": "subproblem",
+      "stage": "reasoning",
+      "trigger": "recursive or DP approach",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-reason-13",
+      "speaker": "interviewer",
+      "text": "That sounds solid. Go ahead and code it.",
+      "note": "go-ahead: approach sound",
+      "intent": "go-ahead",
+      "stage": "reasoning",
+      "trigger": "approach sound",
+      "hint_strength": 0,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-reason-14",
+      "speaker": "interviewer",
+      "text": "Nice, that's a clear explanation.",
+      "note": "acknowledge: good reasoning",
+      "intent": "acknowledge",
+      "stage": "reasoning",
+      "trigger": "good reasoning",
+      "hint_strength": 0,
+      "cooldown_turns": 10
+    }
+  ]
+}

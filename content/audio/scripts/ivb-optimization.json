@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "group_id": "ivb-optimization",
+  "title": "Interviewer bank: optimization",
+  "priority": "P0",
+  "sequence": 104,
+  "category": "interviewer-bank",
+  "problem_id": null,
+  "objective": "Push toward a better solution: faster, wasted work, structure alternatives, memory trade-offs, worst case.",
+  "integration": "Offline adaptive interviewer (Phase 13-14): the selector picks a line by stage, trigger and hint strength, and waits cooldown_turns before repeating it.",
+  "allow_partial": true,
+  "auto_spoken": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace; generic, problem-independent; needs owner review",
+  "turns": [
+    {
+      "id": "ivb-optimize-01",
+      "speaker": "interviewer",
+      "text": "Can we do better than that?",
+      "note": "faster: working but slow solution",
+      "intent": "faster",
+      "stage": "optimization",
+      "trigger": "working but slow solution",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-optimize-02",
+      "speaker": "interviewer",
+      "text": "Where is your solution doing the same work more than once?",
+      "note": "waste: repeated work visible",
+      "intent": "waste",
+      "stage": "optimization",
+      "trigger": "repeated work visible",
+      "hint_strength": 2,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-optimize-03",
+      "speaker": "interviewer",
+      "text": "Which part dominates the running time?",
+      "note": "bottleneck: candidate unsure what to optimize",
+      "intent": "bottleneck",
+      "stage": "optimization",
+      "trigger": "candidate unsure what to optimize",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-optimize-04",
+      "speaker": "interviewer",
+      "text": "What if that inner search took constant time?",
+      "note": "lookup: linear search inside a loop",
+      "intent": "lookup",
+      "stage": "optimization",
+      "trigger": "linear search inside a loop",
+      "hint_strength": 2,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-optimize-05",
+      "speaker": "interviewer",
+      "text": "Would sorting first help? What would it cost?",
+      "note": "sorted-help: unsorted input, order could help",
+      "intent": "sorted-help",
+      "stage": "optimization",
+      "trigger": "unsorted input, order could help",
+      "hint_strength": 2,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-optimize-06",
+      "speaker": "interviewer",
+      "text": "You're using extra memory there. Is that a good trade?",
+      "note": "memory-trade: candidate uses extra memory",
+      "intent": "memory-trade",
+      "stage": "optimization",
+      "trigger": "candidate uses extra memory",
+      "hint_strength": 0,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-optimize-07",
+      "speaker": "interviewer",
+      "text": "Could you keep the same speed with less memory?",
+      "note": "less-memory: optimal time reached",
+      "intent": "less-memory",
+      "stage": "optimization",
+      "trigger": "optimal time reached",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-optimize-08",
+      "speaker": "interviewer",
+      "text": "What's the worst case, and what input causes it?",
+      "note": "worst-case: candidate gave average case",
+      "intent": "worst-case",
+      "stage": "optimization",
+      "trigger": "candidate gave average case",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-optimize-09",
+      "speaker": "interviewer",
+      "text": "Is there a reason no solution could be faster than this?",
+      "note": "lower-bound: candidate claims optimal",
+      "intent": "lower-bound",
+      "stage": "optimization",
+      "trigger": "candidate claims optimal",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-optimize-10",
+      "speaker": "interviewer",
+      "text": "Suppose the input had a hundred million items. What would break first?",
+      "note": "large-input: after complexity stated",
+      "intent": "large-input",
+      "stage": "optimization",
+      "trigger": "after complexity stated",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-optimize-11",
+      "speaker": "interviewer",
+      "text": "Are you solving the same smaller case more than once? How could you avoid it?",
+      "note": "cache: overlapping subproblems",
+      "intent": "cache",
+      "stage": "optimization",
+      "trigger": "overlapping subproblems",
+      "hint_strength": 2,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-optimize-12",
+      "speaker": "interviewer",
+      "text": "Could you combine those passes into one?",
+      "note": "one-pass: multiple passes",
+      "intent": "one-pass",
+      "stage": "optimization",
+      "trigger": "multiple passes",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-optimize-13",
+      "speaker": "interviewer",
+      "text": "That's a good improvement. Let's go with it.",
+      "note": "good-enough: near-optimal reached",
+      "intent": "good-enough",
+      "stage": "optimization",
+      "trigger": "near-optimal reached",
+      "hint_strength": 0,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-optimize-14",
+      "speaker": "interviewer",
+      "text": "Compare the two versions for me. When would you pick each one?",
+      "note": "compare: two approaches discussed",
+      "intent": "compare",
+      "stage": "optimization",
+      "trigger": "two approaches discussed",
+      "hint_strength": 0,
+      "cooldown_turns": 15
+    }
+  ]
+}

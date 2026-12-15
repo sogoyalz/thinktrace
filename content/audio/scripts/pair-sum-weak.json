@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "group_id": "pair-sum-weak",
+  "title": "Pair Sum: correct code, weak communication",
+  "priority": "P0",
+  "sequence": 300,
+  "category": "weak-variant",
+  "problem_id": "pair-sum",
+  "compare_with": "pair-sum-good",
+  "objective": "Show that a correct Pair Sum solution can still fail an interview when the reasoning is not said, and name exactly what was missing.",
+  "integration": "Interview library and the strong-versus-weak comparison view (Phases 17 and 21); coach line feeds feedback examples.",
+  "allow_partial": false,
+  "auto_spoken": true,
+  "review_status": "approved",
+  "source": "original; the described code is the tested reference solution; needs owner review",
+  "turns": [
+    {
+      "id": "pair-weak-00",
+      "speaker": "interviewer",
+      "text": "(reuses the strong interview's problem statement)",
+      "reuse": "pair-good-01",
+      "note": "problem statement, reused"
+    },
+    {
+      "id": "pair-weak-01",
+      "speaker": "candidate",
+      "text": "Okay, I'll just use a dictionary. That's the standard way to do these.",
+      "note": "skips clarification and approach"
+    },
+    {
+      "id": "pair-weak-02",
+      "speaker": "interviewer",
+      "text": "Before you code, can you explain what the dictionary stores and why it helps?",
+      "note": "asks for reasoning"
+    },
+    {
+      "id": "pair-weak-03",
+      "speaker": "candidate",
+      "text": "It stores the numbers, so lookups are fast. Then I check the other number. It's O(n), so it's fine.",
+      "note": "vague, no justification"
+    },
+    {
+      "id": "pair-weak-04",
+      "speaker": "interviewer",
+      "text": "How would you check that it works?",
+      "note": "asks for tests"
+    },
+    {
+      "id": "pair-weak-05",
+      "speaker": "candidate",
+      "text": "The example gives the right answer, so I think we're good.",
+      "note": "no edge cases"
+    },
+    {
+      "id": "pair-weak-06",
+      "speaker": "coach",
+      "text": "The code here is correct, but the interviewer can't see why. The candidate never asked about duplicates, never said the map goes from value to index, and never explained why checking before inserting stops an index pairing with itself. Compare the strong interview, where each of those is said out loud.",
+      "note": "commentary"
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "group_id": "ivb-implementation",
+  "title": "Interviewer bank: implementation",
+  "priority": "P0",
+  "sequence": 105,
+  "category": "interviewer-bank",
+  "problem_id": null,
+  "objective": "Follow the code: decisions, state, loop conditions, recursion, updates.",
+  "integration": "Offline adaptive interviewer (Phase 13-14): the selector picks a line by stage, trigger and hint strength, and waits cooldown_turns before repeating it.",
+  "allow_partial": true,
+  "auto_spoken": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace; generic, problem-independent; needs owner review",
+  "turns": [
+    {
+      "id": "ivb-implement-01",
+      "speaker": "interviewer",
+      "text": "Keep talking as you write. What is this part doing?",
+      "note": "narrate: candidate coding silently",
+      "intent": "narrate",
+      "stage": "implementation",
+      "trigger": "candidate coding silently",
+      "hint_strength": 1,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-implement-02",
+      "speaker": "interviewer",
+      "text": "What does each variable hold at any moment?",
+      "note": "state: variables introduced",
+      "intent": "state",
+      "stage": "implementation",
+      "trigger": "variables introduced",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-implement-03",
+      "speaker": "interviewer",
+      "text": "Why does your loop stop exactly there?",
+      "note": "loop-condition: loop written",
+      "intent": "loop-condition",
+      "stage": "implementation",
+      "trigger": "loop written",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-implement-04",
+      "speaker": "interviewer",
+      "text": "Look at that boundary again. Should it include the last element?",
+      "note": "off-by-one: boundary looks suspicious",
+      "intent": "off-by-one",
+      "stage": "implementation",
+      "trigger": "boundary looks suspicious",
+      "hint_strength": 2,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-implement-05",
+      "speaker": "interviewer",
+      "text": "When you update that value, what does it mean afterward?",
+      "note": "update: state update in loop",
+      "intent": "update",
+      "stage": "implementation",
+      "trigger": "state update in loop",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-implement-06",
+      "speaker": "interviewer",
+      "text": "What's your base case, and how do you know the recursion reaches it?",
+      "note": "base-case: recursion written",
+      "intent": "base-case",
+      "stage": "implementation",
+      "trigger": "recursion written",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-implement-07",
+      "speaker": "interviewer",
+      "text": "What does the function return when nothing is found?",
+      "note": "return: function ending",
+      "intent": "return",
+      "stage": "implementation",
+      "trigger": "function ending",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-implement-08",
+      "speaker": "interviewer",
+      "text": "Could a clearer name make that line easier to follow?",
+      "note": "naming: unclear names",
+      "intent": "naming",
+      "stage": "implementation",
+      "trigger": "unclear names",
+      "hint_strength": 0,
+      "cooldown_turns": 30
+    },
+    {
+      "id": "ivb-implement-09",
+      "speaker": "interviewer",
+      "text": "Would a small helper function make this easier to reason about?",
+      "note": "helper: long function",
+      "intent": "helper",
+      "stage": "implementation",
+      "trigger": "long function",
+      "hint_strength": 0,
+      "cooldown_turns": 30
+    },
+    {
+      "id": "ivb-implement-10",
+      "speaker": "interviewer",
+      "text": "Take a second and read the last few lines out loud.",
+      "note": "pause-check: candidate stuck mid-code",
+      "intent": "pause-check",
+      "stage": "implementation",
+      "trigger": "candidate stuck mid-code",
+      "hint_strength": 1,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-implement-11",
+      "speaker": "interviewer",
+      "text": "Are you changing the input? Is that allowed here?",
+      "note": "mutation: input modified",
+      "intent": "mutation",
+      "stage": "implementation",
+      "trigger": "input modified",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-implement-12",
+      "speaker": "interviewer",
+      "text": "Where in the code does the empty case get handled?",
+      "note": "edge-in-code: edge case not handled in code",
+      "intent": "edge-in-code",
+      "stage": "implementation",
+      "trigger": "edge case not handled in code",
+      "hint_strength": 2,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-implement-13",
+      "speaker": "interviewer",
+      "text": "Okay, that reads well.",
+      "note": "looks-good: clean implementation",
+      "intent": "looks-good",
+      "stage": "implementation",
+      "trigger": "clean implementation",
+      "hint_strength": 0,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-implement-14",
+      "speaker": "interviewer",
+      "text": "You're on the right track. Keep going.",
+      "note": "keep-going: candidate hesitates",
+      "intent": "keep-going",
+      "stage": "implementation",
+      "trigger": "candidate hesitates",
+      "hint_strength": 0,
+      "cooldown_turns": 10
+    }
+  ]
+}

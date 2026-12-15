@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "group_id": "ivb-understanding",
+  "title": "Interviewer bank: understanding",
+  "priority": "P0",
+  "sequence": 102,
+  "category": "interviewer-bank",
+  "problem_id": null,
+  "objective": "Check the candidate understood the problem: restatement, constraints, assumptions, types, ambiguity.",
+  "integration": "Offline adaptive interviewer (Phase 13-14): the selector picks a line by stage, trigger and hint strength, and waits cooldown_turns before repeating it.",
+  "allow_partial": true,
+  "auto_spoken": true,
+  "review_status": "approved",
+  "source": "original; written for ThinkTrace; generic, problem-independent; needs owner review",
+  "turns": [
+    {
+      "id": "ivb-understand-01",
+      "speaker": "interviewer",
+      "text": "Before we go further, could you restate the problem in your own words?",
+      "note": "restate: after statement",
+      "intent": "restate",
+      "stage": "understanding",
+      "trigger": "after statement",
+      "hint_strength": 0,
+      "cooldown_turns": 99
+    },
+    {
+      "id": "ivb-understand-02",
+      "speaker": "interviewer",
+      "text": "What exactly are the inputs, and what should the function return?",
+      "note": "inputs: candidate skipped input details",
+      "intent": "inputs",
+      "stage": "understanding",
+      "trigger": "candidate skipped input details",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-understand-03",
+      "speaker": "interviewer",
+      "text": "How large can the input get? Does that change what you'd consider?",
+      "note": "constraints: no question about size",
+      "intent": "constraints",
+      "stage": "understanding",
+      "trigger": "no question about size",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-understand-04",
+      "speaker": "interviewer",
+      "text": "What should happen if the input is empty?",
+      "note": "empty: no question about empty input",
+      "intent": "empty",
+      "stage": "understanding",
+      "trigger": "no question about empty input",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-understand-05",
+      "speaker": "interviewer",
+      "text": "Could values repeat? Would that affect your answer?",
+      "note": "duplicates: no question about duplicates",
+      "intent": "duplicates",
+      "stage": "understanding",
+      "trigger": "no question about duplicates",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-understand-06",
+      "speaker": "interviewer",
+      "text": "Can any values be negative or zero?",
+      "note": "negatives: numeric input, no range question",
+      "intent": "negatives",
+      "stage": "understanding",
+      "trigger": "numeric input, no range question",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-understand-07",
+      "speaker": "interviewer",
+      "text": "Does the order of the output matter, or will any order do?",
+      "note": "order: unclear output order",
+      "intent": "order",
+      "stage": "understanding",
+      "trigger": "unclear output order",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-understand-08",
+      "speaker": "interviewer",
+      "text": "That's a reasonable assumption. Say it out loud so we agree on it.",
+      "note": "assumption-check: candidate stated an assumption",
+      "intent": "assumption-check",
+      "stage": "understanding",
+      "trigger": "candidate stated an assumption",
+      "hint_strength": 0,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-understand-09",
+      "speaker": "interviewer",
+      "text": "Good question, but no, you can't assume that here. How does that change things?",
+      "note": "assumption-wrong: candidate assumed something false",
+      "intent": "assumption-wrong",
+      "stage": "understanding",
+      "trigger": "candidate assumed something false",
+      "hint_strength": 2,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-understand-10",
+      "speaker": "interviewer",
+      "text": "There's more than one way to read that part. Which reading are you using, and why?",
+      "note": "ambiguity: candidate picked one reading silently",
+      "intent": "ambiguity",
+      "stage": "understanding",
+      "trigger": "candidate picked one reading silently",
+      "hint_strength": 1,
+      "cooldown_turns": 15
+    },
+    {
+      "id": "ivb-understand-11",
+      "speaker": "interviewer",
+      "text": "Walk me through the example. What should the answer be, and why?",
+      "note": "example-walk: after restatement",
+      "intent": "example-walk",
+      "stage": "understanding",
+      "trigger": "after restatement",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-understand-12",
+      "speaker": "interviewer",
+      "text": "Can you make up a small example of your own, one the given example doesn't cover?",
+      "note": "own-example: candidate relies on given example",
+      "intent": "own-example",
+      "stage": "understanding",
+      "trigger": "candidate relies on given example",
+      "hint_strength": 1,
+      "cooldown_turns": 20
+    },
+    {
+      "id": "ivb-understand-13",
+      "speaker": "interviewer",
+      "text": "Yes, that's right.",
+      "note": "confirm: restatement correct",
+      "intent": "confirm",
+      "stage": "understanding",
+      "trigger": "restatement correct",
+      "hint_strength": 0,
+      "cooldown_turns": 10
+    },
+    {
+      "id": "ivb-understand-14",
+      "speaker": "interviewer",
+      "text": "Good thing to ask. You can assume the input is valid.",
+      "note": "clarify-yes: reasonable clarifying question",
+      "intent": "clarify-yes",
+      "stage": "understanding",
+      "trigger": "reasonable clarifying question",
+      "hint_strength": 0,
+      "cooldown_turns": 10
+    }
+  ]
+}
