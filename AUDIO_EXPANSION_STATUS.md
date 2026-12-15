@@ -142,3 +142,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b34 | 16 | 774 | 21,692 | 88,777 | course-order-strong-02..12, 14, 16, stair-ways-strong-01..03; the course-order-strong-02 call returned a 409 with no result, so it was not retried: the account showed exactly 46 credits more than expected (41,651 used), the flow held one completed generation of that line, and that generation was recovered instead of paying for a second one |
 | b35 | 16 | 766 | 22,458 | 88,011 | stair-ways-strong-04..14, 16, fewest-coins-strong-01..04 |
 | b36 | 16 | 817 | 23,275 | 87,194 | fewest-coins-strong-05..12, 14, merge-intervals-strong-01..07; account reconciled after this batch (43,806 used = ledger 42,175 + the standing 1,631 offset; no overage) |
+| b37 | 16 | 681 | 23,956 | 86,513 | merge-intervals-strong-08..12, 14, 16, top-k-frequent-strong-01..09 |
+| b38 | 16 | 743 | 24,699 | 85,770 | top-k-frequent-strong-10..12, 14, 15, all-subsets-strong-01..11 |
