@@ -11,3 +11,4 @@ log in `AUDIO_EXPANSION_STATUS.md`. All generation: flow VXQyxxYy4thq4lTLcu3q, m
 | b55 | run-20261215-0813 | 16 | 1,235 | cmp edge cases, debugging, trade-offs, uncertainty, recovery (comparisons now 48/48); course-01 clips 01-02 |
 | b56 | run-20261215-0813 | 16 | 1,475 | course-01 (03-05), course-02, course-03, course-04 (01-03) |
 | b57 | run-20261215-0813 | 16 | 1,288 | course-04 (04-05), course-05, course-06, course-07 (01-04) |
+| b58 | run-20261215T131106Z | 14 | 988 | course-07 (05), course-08 (02-05), course-09 (01-02, 04-05), course-10 (01-05). 2 calls timed out with unknown charge (course-08-recursion-01, course-09-dynamic-programming-03): released as failed, counted at estimate (253), not retried |

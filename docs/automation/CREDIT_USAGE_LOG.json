@@ -58,6 +58,34 @@
    "remaining": 71430,
    "overage_usd": "0",
    "note": "reconciled: start 54,473 + 5,097 charged this run, exact"
+  },
+  {
+   "time_utc": "2026-12-15T13:30Z",
+   "source": "account_get_usage",
+   "used": 59570,
+   "limit": 131000,
+   "remaining": 71430,
+   "overage_usd": "0",
+   "note": "start of run-20261215T131106Z; unchanged since the previous run's reconciliation"
+  },
+  {
+   "time_utc": "2026-12-15T15:15Z",
+   "source": "ledger",
+   "batch": "b58",
+   "clips": 14,
+   "charged": 988,
+   "counted_unknown": 253,
+   "remaining_after": 70189,
+   "note": "2 timeouts counted at estimate (conservative)"
+  },
+  {
+   "time_utc": "2026-12-15T15:15Z",
+   "source": "account_get_usage",
+   "used": 60305,
+   "limit": 131000,
+   "remaining": 70695,
+   "overage_usd": "0",
+   "note": "not reconciled: account rose 735 since 13:30 while the 14 confirmed clips report 988, so the account lags; the two timeouts cannot be settled from it yet"
   }
  ]
 }
