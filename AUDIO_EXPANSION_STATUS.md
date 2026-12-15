@@ -128,3 +128,5 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b20 | 16 | 562 | 11,371 | 99,098 | fu-top-k-frequent-3..4, hint-top-k-frequent-1..2, fu-all-subsets-1..4, hint-all-subsets-1..2, fu-lru-cache-1..4, hint-lru-cache-1..2; P1 follow-up and hint queue complete; account reconciled exactly (31,902 used = ledger), no overage |
 | b21 | 16 | 822 | 12,193 | 98,276 | duplicate-check-strong-01..16 (first P1 anchor interview); 11 identical lines in later anchors now share these files |
 | b22 | 16 | 770 | 12,963 | 97,506 | anagram-check-strong-01..16 (interviewer-b and candidate-b cast) |
+| b23 | 16 | 838 | 13,801 | 96,668 | product-of-others-strong-01..14 and 16 (15 shares the existing "And the cost?" file), rotated-search-strong-01 |
+| b24 | 16 | 769 | 14,570 | 95,899 | rotated-search-strong-02..16, longest-unique-window-strong-01 |
