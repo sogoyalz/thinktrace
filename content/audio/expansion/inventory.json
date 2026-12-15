@@ -23,13 +23,13 @@
     ]
   },
   "ceilings": {
-    "full-interview": 19000,
+    "full-interview": 19095,
     "weak-variant": 8900,
     "recovery-interview": 16000,
-    "comparison": 3200,
+    "comparison": 3273,
     "interviewer-bank": 9600,
-    "course": 6700,
-    "algohear": 8400,
+    "course": 6811,
+    "algohear": 8561,
     "exercise": 5200,
     "debugging": 6200,
     "coaching": 2500,
@@ -43,7 +43,7 @@
     "interruptions": 750,
     "system-design": 500
   },
-  "reserve_credits": 7350,
+  "reserve_credits": 6910,
   "existing_problems": [
     "pair-sum",
     "sorted-first-match",
@@ -3357,6 +3357,19 @@
       "target_chars": 1394,
       "purpose": "one spoken comparison of approaches per problem",
       "module": "B: Multiple Solution Studio"
+    }
+  ],
+  "ceiling_changes": [
+    {
+      "date": "2026-12-15",
+      "moved_from_reserve": 440,
+      "to": {
+        "full-interview": 95,
+        "comparison": 73,
+        "course": 111,
+        "algohear": 161
+      },
+      "reason": "owner approved re-recording 4 clips whose scripts had audit-confirmed errors (docs/audit/REGENERATION_REQUIRED.md section A); cap unchanged"
     }
   ]
 }

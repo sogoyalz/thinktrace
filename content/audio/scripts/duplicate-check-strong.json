@@ -106,7 +106,7 @@
     {
       "id": "duplicate-check-strong-16",
       "speaker": "candidate",
-      "text": "Linear time on average, because set lookups are expected constant time, not guaranteed. Extra space is linear when all values are distinct. If memory were tight, I would sort a copy instead.",
+      "text": "Linear time on average, because set lookups are expected constant time, not guaranteed. Extra space is linear when all values are distinct. A sorted copy would guarantee n log n time, but it still needs linear space.",
       "note": "complexity and trade-off"
     }
   ]

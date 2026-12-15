@@ -10331,6 +10331,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Write down what prefix of k holds given the extra zero at the front.",
    "seconds": 0.56
+  },
+  "27931fa6fe466df71df8fe44": {
+   "sha256": "ecac29c0e5eb5457d86a040c825d5cdca33c382b459443e6a7f1ce8eb01badd2",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Linear time on average, because set lookups are expected constant time, not guaranteed. Extra space is linear when all values are distinct. A sorted copy would guarantee n log n time, but it still needs linear space.",
+   "seconds": 2.63
+  },
+  "02ed3df1eb36744161f6a1f0": {
+   "sha256": "f008d8debc4c1205b1133cda6a6eaf181bbeca919bc7c07ba8ba5534ef64848b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The set version is linear on average, but uses linear memory. Sorting a copy is n log n and still linear memory. If I could reorder the list, I'd sort in place to save memory.",
+   "seconds": 0.66
+  },
+  "cfa11b4086f24f45abb2f233": {
+   "sha256": "14bd0d4aa72197944359d5abccacf8aabeb470a051d9c55f3dbc9906305a64cb",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "I chose the hash map for linear time on average. The cost is linear extra memory. If memory were the constraint, I'd sort in place and use two pointers at n log n time, but that changes the input and loses the original indices.",
+   "seconds": 0.73
+  },
+  "3d41e8124de76deca4155f71": {
+   "sha256": "0bda862b2f5dc47a89bca9ebbd86d3d9d4dac91afa63dca144d63181bffb0a1e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In an interview, say which end you need and why. To keep the k largest values, use a min heap of size k, so the weakest of them sits on top and can be replaced. That needs only k memory and works on a stream. A max heap of everything also works. Building it takes linear time, plus k log n to pop the top k. Merging k sorted lists.",
+   "seconds": 0.91
+  },
+  "b7efde60b8abe0baa9aab2af": {
+   "sha256": "1303aec225cd104925ff060300e4a90f74977b35a467e12ef2a4dff6b124c904",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "With the leading zero, prefix of k is the sum of the first k values, so prefix of j stops before index j. The inclusive sum is prefix of j plus 1 minus prefix of i.",
+   "seconds": 0.76
+  },
+  "9ad3e99c916b2508252b36e3": {
+   "sha256": "3f6cf25c1da48bb5b86ce3c945e6f0d898cb6570c7c001ac6dc8cd02ccdb389a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This sliding window finds the longest run without a repeated character. One short input makes it too generous. Find it.",
+   "seconds": 0.86
+  },
+  "6d25a9711a3f401c2138f8ab": {
+   "sha256": "024844d07ca24d72755014f688b2645de3e8b9fdaa593e621d2887c19995e42a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Try A, B, B, A and track the left edge at the last character.",
+   "seconds": 0.66
+  },
+  "655d169ebe4ef206fd2dd3a0": {
+   "sha256": "602a365dff683a980cf1d4877bebb284a91f3924ef3d2d75f481d29b3cceed0f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At the last A, its previous position is behind the window, so the left edge jumps backwards and lets the repeated B back in. The left edge must only move forward, so take the larger of the two.",
+   "seconds": 0.72
+  },
+  "6efff8118e003c24ea4d91a5": {
+   "sha256": "effd836a104b4e28680938518c935ad58f3a762d3dcc457f5d675ac71d80d68d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This checks whether a string reads the same both ways, ignoring case and punctuation. It accepts a two-letter string it should reject. Why?",
+   "seconds": 0.72
+  },
+  "b1150c38908692dcd978ddaf": {
+   "sha256": "4ba05357a644a1b2fea9db1455525c7aaec8e0da7cc3abf0aba133a6f7526af3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does negative zero index into?",
+   "seconds": 0.53
+  },
+  "6abff734592816948b0f1bb7": {
+   "sha256": "398c66da81f253ffd5549c6cd13c400bed1b7a8e6b4610e6a1e6a8a835a0176b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The mirror of position i is minus i minus 1, but the code reads minus i. At i equals 0, that's the first character again, so it compares the first letter with itself, and every other comparison is off by one too.",
+   "seconds": 0.75
+  },
+  "6d7981de0ab13005c80f9d57": {
+   "sha256": "7c23989202d4f05637210dd5559fe53ac380e88a69801aa34be5fd32b73b0fc8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This merges overlapping intervals after sorting them. When one interval sits inside another, the merged block comes out too short. Find the line.",
+   "seconds": 0.68
+  },
+  "2e33ad9c54d522b08f1fe7da": {
+   "sha256": "f2d8dfee833e095cbaf35e575ccf9fc86576b4981fe6e6b5c0fe5590f9b752bd",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which end should a merged block keep?",
+   "seconds": 0.66
+  },
+  "7887face060db2f31d79a463": {
+   "sha256": "688b0a827b28e72621c7ba85e848787220194a875cec0d15c43bb1473b16fec3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "On overlap, the code replaces the block's end with the new interval's end, even when that end is smaller. 1 to 5 and 2 to 3 become 1 to 3. The block keeps the larger end.",
+   "seconds": 0.77
+  },
+  "b8aabd8b437aa199b290a0b7": {
+   "sha256": "a86e2e160e8dc3e8d07473be924ca238af7d945ce85225ca53fc0ccdb99ea020",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This two-pointer search looks for a pair with the target sum in a sorted list. It misses a pair that exists. What's wrong with the pointer moves?",
+   "seconds": 0.76
+  },
+  "41ab1facefe07d98659391f2": {
+   "sha256": "4d509b82225894493ee8918ef9b36540be5eba4458a16d672c77b7413f7b58b7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When the sum is too small, which pointer can make it larger?",
+   "seconds": 0.74
   }
  },
  "summary": {

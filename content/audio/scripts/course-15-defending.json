@@ -24,7 +24,7 @@
     {
       "id": "course-15-defending-03",
       "speaker": "candidate-b",
-      "text": "I chose the hash map for linear time on average. The cost is linear extra memory. If memory were the constraint, sorting a copy would use less extra space, at n log n time.",
+      "text": "I chose the hash map for linear time on average. The cost is linear extra memory. If memory were the constraint, I'd sort in place and use two pointers, at n log n time, but that changes the input and loses the original indices.",
       "note": "strong demo"
     },
     {

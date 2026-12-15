@@ -18,7 +18,7 @@
     {
       "id": "cmp-trade-offs-strong",
       "speaker": "candidate",
-      "text": "The set version is linear on average, but uses linear memory. Sorting a copy is n log n, without hashing. If memory were tight, I'd sort instead.",
+      "text": "The set version is linear on average, but uses linear memory. Sorting a copy is n log n and still linear memory. If I could reorder the list, I'd sort in place to save memory.",
       "note": "strong line"
     },
     {

@@ -22,7 +22,7 @@
     {
       "id": "ah-priority-queues-02",
       "speaker": "instructor",
-      "text": "In an interview, say which end you need and why. To keep the k largest values, use a min heap of size k, so the weakest of them sits on top and can be replaced. A common mistake is a max heap of everything, which costs more when k is small. Building a heap from n values takes linear time. Example: merging k sorted lists.",
+      "text": "In an interview, say which end you need and why. To keep the k largest values, use a min heap of size k, so the weakest of them sits on top and can be replaced. That needs only k memory and works on a stream. A max heap of everything also works: building it takes linear time, plus k log n to pop the top k. Example: merging k sorted lists.",
       "note": "interview phrasing, mistakes, cost, example"
     }
   ]
