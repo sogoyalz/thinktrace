@@ -10443,6 +10443,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "When the sum is too small, which pointer can make it larger?",
    "seconds": 0.74
+  },
+  "44778d8ea6c4c7b9bcfb99d3": {
+   "sha256": "a9c7a44f64338fb1d2e83d7f1963191982b4c2b640aa0f2f27db938ea42a5fee",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When the sum is too small, the code moves the right pointer down, which only makes the sum smaller. The left pointer should move up instead, and the right pointer should move down when the sum is too large.",
+   "seconds": 2.85
+  },
+  "cafcbc81bee1b81d2b2feb9f": {
+   "sha256": "45e868013501192ab3b724fcb928d8f4704735450dc74e91e8da2207a0d33733",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This binary search uses a closed range from low to high. It can't find the only value in a one element list. Why?",
+   "seconds": 0.61
+  },
+  "a96a4826af53b7bb712dcf6b": {
+   "sha256": "a433b01d4e535ee546366a886664ab853e6894a1e2486e8de27df20ffa07ce77",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When low equals high, how many candidates are left and does the loop look at it?",
+   "seconds": 0.54
+  },
+  "74e053cc4b19bd3c6f912d4c": {
+   "sha256": "1d251208afc86d1782828c9d4c0a7f8ce4c02b0b05eab912de81369f1f510039",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "With a closed range, low equal to high still leaves one candidate, but the loop stops when low is no longer less than high. The condition must be low less than or equal to high.",
+   "seconds": 0.65
+  },
+  "d432dae0bd91c70536ab5fd0": {
+   "sha256": "24f0acf6af89813f61d9f19fc13e8228f22ef37d627af7dce9fc3530548adcb2",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This should return the first position of the target in a sorted list with duplicates. It returns a correct position, but not the first. What needs to change?",
+   "seconds": 0.61
+  },
+  "82ad81b434c24309ed774d8c": {
+   "sha256": "cad85fc38ca16e681ed77a1a44972ff207dc5be2aa3e874e3b7558775796aed3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "After a match, could there be another copy further left?",
+   "seconds": 0.51
+  },
+  "52857a99acd99c92c1932465": {
+   "sha256": "4974040019e7f8bcb1c53d622f4cbf9320b8d02c3bbf5917c17e1d93a9dd949a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "It returns the first match it lands on, which may be in the middle of a run of copies. Remember the match, then keep searching the left half, so the last one remembered is the first copy.",
+   "seconds": 0.65
+  },
+  "fa2402e7639570aeeda56484": {
+   "sha256": "394f025152daea537290af78e22ee92c374d81a063749cfff53a7f98506c2fcc",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This searches a rotated sorted list by deciding which half is sorted. It misses a value in a two-element list. Find the comparison at fault.",
+   "seconds": 0.63
+  },
+  "d1d1df5481a95e62f3d25ae9": {
+   "sha256": "be9e2470546f0e6da8f3b555268c84b63bbea4800c7e836635e918664dacd2ce",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When low equals the middle, is the left half sorted?",
+   "seconds": 0.52
+  },
+  "4c82170cad90b81edaed941d": {
+   "sha256": "dfdfac747166f3fd8322759a77a14b197a6f12c73dde28b2e57def0711296ed3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A one element left half is sorted, but the strict comparison says it isn't, so the code reasons about a right half that isn't sorted and discards the target. Use less than or equal.",
+   "seconds": 0.68
+  },
+  "dca2d87ef2e1a17601ac521e": {
+   "sha256": "bcd13f5642c0c0f97ab38d46d2a83629526cd442999b7dbfc9f83f1d6e87d02c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This checks that brackets are balanced using a stack. It accepts a string that opens brackets and never closes them. What's missing?",
+   "seconds": 0.61
+  },
+  "005a174c7e7a0a2352de4f9a": {
+   "sha256": "c40108c5be48c82107140923fa18d455ae745b4fb9f8efe6909d3421b42d2ffe",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What should the stack hold when a balanced string ends?",
+   "seconds": 0.51
+  },
+  "c5395c3f0802d91cc68d7049": {
+   "sha256": "43692e751a7a7252a8d4f7339068f0f547d9c15249770fc519ef8f4ee11f3043",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Every closer is checked, but the function returns true without looking at what's left. Two open brackets leave the stack non-empty. Return true only when the stack is empty.",
+   "seconds": 0.66
+  },
+  "d43845b91343a2693699f47e": {
+   "sha256": "49cd1ad18f31009f46ad5002eb64309e2a9a5558e0f8bcb0ed233b3092c0bf61",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This stack reports its minimum in constant time. After popping the smallest value, it still reports that value. Why?",
+   "seconds": 0.84
+  },
+  "3de94d137dee46cb114b8758": {
+   "sha256": "9da329b3e61bb93bcab52212b440793416e40e75eb8c004dbb686c4eb153b1e9",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When the minimum is popped, where would the previous minimum come from?",
+   "seconds": 0.6
+  },
+  "0a718e7060b80666efa26864": {
+   "sha256": "c5f79ff0df9982d3d3450e4fa9e20dff12bb4e1fb76e0b82064543d969b61ce1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "One variable holds the minimum and a pop never restores the previous one. Storing, with every entry, the minimum at or below it, means the new top always knows the right answer.",
+   "seconds": 0.65
   }
  },
  "summary": {
