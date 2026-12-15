@@ -125,3 +125,4 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b17 | 16 | 570 | 9,713 | 100,756 | fu-valid-search-tree-2..4, hint-valid-search-tree-1..2, fu-level-order-1..3, hint-level-order-1..2, fu-island-count-1..4, hint-island-count-1..2 |
 | b18 | 16 | 513 | 10,226 | 100,243 | fu-course-order-1..4, hint-course-order-1..2, fu-stair-ways-1..4, hint-stair-ways-1..2, fu-non-adjacent-sum-1..4 |
 | b19 | 16 | 583 | 10,809 | 99,660 | hint-non-adjacent-sum-1..2, fu-fewest-coins-1..4, hint-fewest-coins-1..2, fu-merge-intervals-1..4, hint-merge-intervals-1..2, fu-top-k-frequent-1..2 |
+| b20 | 16 | 562 | 11,371 | 99,098 | fu-top-k-frequent-3..4, hint-top-k-frequent-1..2, fu-all-subsets-1..4, hint-all-subsets-1..2, fu-lru-cache-1..4, hint-lru-cache-1..2; P1 follow-up and hint queue complete; account reconciled exactly (31,902 used = ledger), no overage |
