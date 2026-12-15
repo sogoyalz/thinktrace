@@ -8,7 +8,7 @@
   "problem_id": "tree-inorder",
   "allow_partial": false,
   "review_status": "approved",
-  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "source": "AI-assisted draft from the AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
   "turns": [
     {"id": "ti-recover-01", "speaker": "interviewer", "text": "Return the inorder traversal of a binary tree, and tell me how much space your solution needs.", "note": "Introduction"},
     {"id": "ti-recover-02", "speaker": "candidate", "text": "I'll recurse left, record the node, then recurse right. The space is O(log n) for the call stack.", "spoken": "I'll recurse left, record the node, then recurse right. The space is order log n for the call stack.", "note": "Flawed: assumes balanced (intentional)"},

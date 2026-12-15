@@ -8,7 +8,7 @@
   "problem_id": "balanced-delimiters",
   "allow_partial": false,
   "review_status": "approved",
-  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "source": "AI-assisted draft from the AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
   "turns": [
     {"id": "bd-good-01", "speaker": "interviewer", "text": "Given a string containing only round, square, and curly brackets, return true if every bracket is closed by the matching type, in the correct order.", "note": "Starter code"},
     {"id": "bd-good-02", "speaker": "candidate", "text": "Is an empty string considered balanced? And can I assume there are no other characters?", "note": "Clarification"},

@@ -12,7 +12,7 @@
   "allow_partial": false,
   "auto_spoken": true,
   "review_status": "approved",
-  "source": "original; the described code is the tested reference solution; needs owner review",
+  "source": "original; AI-assisted draft; the described code is the reference solution validated by automated tests; needs owner review",
   "turns": [
     {
       "id": "ti-weak-00",

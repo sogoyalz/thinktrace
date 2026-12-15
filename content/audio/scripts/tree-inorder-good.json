@@ -8,7 +8,7 @@
   "problem_id": "tree-inorder",
   "allow_partial": false,
   "review_status": "approved",
-  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "source": "AI-assisted draft from the AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
   "turns": [
     {"id": "ti-good-01", "speaker": "interviewer", "text": "Given the root of a binary tree, return its values in inorder: the left subtree, then the node itself, then the right subtree.", "note": "Starter code"},
     {"id": "ti-good-02", "speaker": "candidate", "text": "Can the tree be empty? And is it a binary search tree, or any binary tree?", "note": "Clarification"},

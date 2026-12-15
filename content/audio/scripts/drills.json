@@ -7,7 +7,7 @@
   "category": "drill",
   "allow_partial": true,
   "review_status": "approved",
-  "source": "Draft; tips are generic teaching statements, never claims about a specific user's session",
+  "source": "AI-assisted draft; tips are generic teaching statements, never claims about a specific user's session",
   "turns": [
     {"id": "drill-01", "speaker": "coach", "text": "Explain the brute-force approach in two or three sentences. Then say what repeated work your faster approach avoids.", "note": "brute force to optimized"},
     {"id": "drill-02", "speaker": "coach", "text": "Name one invariant your loop maintains. Say why it's true before the loop starts, and why each step keeps it true.", "note": "invariant"},

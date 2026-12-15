@@ -10,7 +10,7 @@
   "integration": "Interview library and replay demos (Phases 10 and 13; feedback examples in 12 and 17); the follow-up and hint clips for this problem are in fu-cycle-check.",
   "allow_partial": false,
   "review_status": "approved",
-  "source": "original; drafted for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
+  "source": "original; AI-assisted draft for ThinkTrace from the problem pack and its tested reference solution; needs owner listening review",
   "disclosure": "Fictional model interview voiced with synthetic speech; not a recording of a real student or interviewer.",
   "turns": [
     {

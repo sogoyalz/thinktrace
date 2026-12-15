@@ -10,7 +10,7 @@
  "integration": "Practice drills in the learning module (PROJECT_PLAN Phase 13) and communication drills (Phase 17). Each turn's note names the challenge id in content/debugging/challenges.json.",
  "allow_partial": true,
  "review_status": "approved",
- "source": "original; written for ThinkTrace; buggy and fixed code are executed in tests/test_debugging.py; needs owner listening review",
+ "source": "original; AI-assisted draft for ThinkTrace; buggy and fixed code are executed in tests/test_debugging.py; needs owner listening review",
  "disclosure": "Debugging challenges voiced with synthetic speech.",
  "turns": [
   {

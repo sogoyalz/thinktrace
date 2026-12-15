@@ -8,7 +8,7 @@
   "problem_id": "balanced-delimiters",
   "allow_partial": false,
   "review_status": "approved",
-  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "source": "AI-assisted draft from the AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
   "turns": [
     {"id": "bd-recover-01", "speaker": "interviewer", "text": "How would you check whether the brackets in a string are balanced?", "note": "Introduction"},
     {"id": "bd-recover-02", "speaker": "candidate", "text": "I'll keep a counter for each bracket type: add one for an opener and subtract one for a closer. If every counter ends at zero, it's balanced.", "note": "Flawed: count-only (intentional)"},

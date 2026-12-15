@@ -11,7 +11,7 @@
   "allow_partial": false,
   "auto_spoken": true,
   "review_status": "approved",
-  "source": "original; written for the voice check; technical claims match the reference solutions in content/problems",
+  "source": "original; AI-assisted draft for the voice check; technical claims match the reference solutions in content/problems",
   "turns": [
     {"id": "vs-ivb-question", "speaker": "interviewer-b", "note": "interviewer question: BFS and DFS",
      "text": "Let's start. Given a grid of open and blocked cells, would you use BFS or DFS to find the shortest route, and why?"},

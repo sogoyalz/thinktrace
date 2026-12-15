@@ -7,7 +7,7 @@
   "category": "onboarding",
   "allow_partial": true,
   "review_status": "approved",
-  "source": "Draft; statements about privacy/behaviour must match the shipped app before use",
+  "source": "AI-assisted draft; statements about privacy/behaviour must match the shipped app before use",
   "turns": [
     {"id": "onb-01", "speaker": "narrator", "text": "Welcome to ThinkTrace. Here you practice solving problems out loud, then replay what you said alongside the code you wrote.", "note": "welcome"},
     {"id": "onb-02", "speaker": "narrator", "text": "The example interviews you'll hear are fictional and AI-generated. They show one way to explain an approach, not the only way.", "note": "AI disclosure"},

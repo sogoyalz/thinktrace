@@ -142,5 +142,5 @@
   "lessons": [],
   "integration_status": "content-only",
   "review_status": "draft",
-  "source": "original; drafted for ThinkTrace, reference verified by tests/test_problems.py; needs owner review"
+  "source": "original; AI-assisted draft for ThinkTrace, reference solution validated by automated tests (tests/test_problems.py); needs owner review"
 }

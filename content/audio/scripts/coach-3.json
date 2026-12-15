@@ -10,7 +10,7 @@
  "integration": "Feedback narration for evidence and rule-based coaching (PROJECT_PLAN Phase 12) and the review UI (Phase 10); examples for communication drills (Phase 17). Each turn's note names the item in content/coaching/feedback.json, which holds the fictional segment.",
  "allow_partial": true,
  "review_status": "approved",
- "source": "original; written for ThinkTrace from the rubric criteria; fictional segments; needs owner listening review",
+ "source": "original; AI-assisted draft for ThinkTrace from the rubric criteria; fictional segments; needs owner listening review",
  "disclosure": "Coaching feedback voiced with synthetic speech.",
  "turns": [
   {

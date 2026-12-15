@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "about": "Spoken exercise prompts. Only the prompt is audio; concepts, alternatives, misconceptions, hint and model answer are text the app shows or scores against.",
-  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts",
+  "source": "original; AI-assisted draft for ThinkTrace from the curriculum problem packs and named concepts",
   "sets": {
     "ex-verbal-1": [
       {

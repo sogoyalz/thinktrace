@@ -10,7 +10,7 @@
   "integration": "Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).",
   "allow_partial": true,
   "review_status": "approved",
-  "source": "original; written for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
+  "source": "original; AI-assisted draft for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review",
   "disclosure": "Exercise prompts voiced with synthetic speech.",
   "turns": [
     {

@@ -8,7 +8,7 @@
   "problem_id": "sorted-first-match",
   "allow_partial": false,
   "review_status": "approved",
-  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "source": "AI-assisted draft from the AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
   "turns": [
     {"id": "sfm-recover-01", "speaker": "interviewer", "text": "Find the first index of the target in this sorted list, or return -1.", "spoken": "Find the first index of the target in this sorted list, or return minus one.", "note": "Introduction"},
     {"id": "sfm-recover-02", "speaker": "candidate", "text": "I'll binary search. If the middle value equals the target, I return the middle right away.", "note": "Flawed: returns arbitrary duplicate (intentional)"},

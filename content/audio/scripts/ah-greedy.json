@@ -10,7 +10,7 @@
   "integration": "AlgoHear lesson catalog and narration player (Phase 13); trace narration can link here (Phase 18).",
   "allow_partial": false,
   "review_status": "approved",
-  "source": "original; drafted for ThinkTrace; needs owner listening review",
+  "source": "original; AI-assisted draft for ThinkTrace; needs owner listening review",
   "disclosure": "Teaching audio voiced with synthetic speech.",
   "turns": [
     {

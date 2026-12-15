@@ -11,7 +11,7 @@
   "allow_partial": true,
   "auto_spoken": true,
   "review_status": "approved",
-  "source": "original; written for ThinkTrace; generic, problem-independent; needs owner review",
+  "source": "original; AI-assisted draft for ThinkTrace; generic, problem-independent; needs owner review",
   "turns": [
     {
       "id": "ivb-support-01",

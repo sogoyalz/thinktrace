@@ -8,7 +8,7 @@
   "problem_id": "shortest-grid-route",
   "allow_partial": false,
   "review_status": "approved",
-  "source": "Draft from AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
+  "source": "AI-assisted draft from the AUDIO_GENERATION_PLAN.md 4.2 outline; needs owner review",
   "turns": [
     {"id": "sgr-good-01", "speaker": "interviewer", "text": "You have a grid where each cell is open or blocked, a start cell, and an end cell. Moving up, down, left, or right into an open cell costs one step. Return the fewest steps from start to end, or -1 if the end is unreachable.", "spoken": "You have a grid where each cell is open or blocked, a start cell, and an end cell. Moving up, down, left, or right into an open cell costs one step. Return the fewest steps from start to end, or minus one if the end is unreachable.", "note": "Starter code"},
     {"id": "sgr-good-02", "speaker": "candidate", "text": "Can I assume the start and end are inside the grid? And what if either one is blocked, or they're the same cell?", "note": "Clarification"},
