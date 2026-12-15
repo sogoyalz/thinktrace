@@ -1,0 +1,1639 @@
+{
+ "schema_version": 1,
+ "about": "Spoken debugging challenges. Each has buggy.py and fixed.py in content/debugging/<id>/. The fixed code passes every case; the buggy code fails its reveal case and passes at least one other. input_format 'tree': the first argument is a nested [value, left, right] list (or null), converted to {'val','left','right'} dict nodes before the call.",
+ "challenges": [
+  {
+   "id": "self-pair",
+   "set": "dbg-1",
+   "title": "Pair sum that pairs a value with itself",
+   "problem_id": "pair-sum",
+   "function": "pair_sum",
+   "bug_kind": "wrong order of operations",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       2,
+       7,
+       11,
+       15
+      ],
+      9
+     ],
+     "expected": [
+      0,
+      1
+     ]
+    },
+    {
+     "args": [
+      [
+       3,
+       2,
+       4
+      ],
+      6
+     ],
+     "expected": [
+      1,
+      2
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ],
+      7
+     ],
+     "expected": []
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This pair sum returns two indices whose values add up to the target. On one of the test inputs it returns the same index twice. Find the input and the line.",
+   "hint": "Trace three, two, four with a target of six, and look at what the map holds when you reach the three.",
+   "explanation": "The value is stored before the map is checked, so three finds itself and the function returns zero and zero. Checking first, then storing, means the map only holds earlier positions."
+  },
+  {
+   "id": "unsorted-scan",
+   "set": "dbg-1",
+   "title": "Duplicate check that forgets to sort",
+   "problem_id": "duplicate-check",
+   "function": "has_duplicate",
+   "bug_kind": "missing precondition",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       1,
+       1,
+       2
+      ]
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       1
+      ]
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": false
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This duplicate check compares each value with its neighbour. It passes some tests and misses a duplicate in another. Which input, and what assumption is missing?",
+   "hint": "Comparing neighbours only finds duplicates when equal values sit next to each other.",
+   "explanation": "Neighbour comparison assumes the list is sorted, but nothing sorts it, so one, two, one is missed. Sorting a copy first puts equal values side by side, at a cost of n log n time."
+  },
+  {
+   "id": "letter-set",
+   "set": "dbg-1",
+   "title": "Anagram check that ignores counts",
+   "problem_id": "anagram-check",
+   "function": "is_anagram",
+   "bug_kind": "lossy representation",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      "listen",
+      "silent"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "aab",
+      "abb"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "ab",
+      "ba"
+     ],
+     "expected": true
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This anagram check compares the letters of two words. It says two words are anagrams when they aren't. Find a pair that fools it.",
+   "hint": "What does a set forget about the letters it holds?",
+   "explanation": "A set keeps which letters appear but not how many times, so a a b and a b b look the same. Comparing letter counts keeps the repeats and gives the right answer."
+  },
+  {
+   "id": "divide-by-zero",
+   "set": "dbg-1",
+   "title": "Product of others that divides",
+   "problem_id": "product-of-others",
+   "function": "product_of_others",
+   "bug_kind": "unsafe arithmetic",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     "expected": [
+      24,
+      12,
+      8,
+      6
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       0,
+       3
+      ]
+     ],
+     "expected": [
+      0,
+      3,
+      0
+     ]
+    },
+    {
+     "args": [
+      [
+       2,
+       5
+      ]
+     ],
+     "expected": [
+      5,
+      2
+     ]
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This function returns, for each position, the product of every other value. It crashes on one input. Which one, and why?",
+   "hint": "Look at what the last line divides by.",
+   "explanation": "It divides the total by each value, so a zero causes a division by zero, and the total itself is zero anyway. Multiplying a running product from the left by one from the right never divides."
+  },
+  {
+   "id": "zero-best",
+   "set": "dbg-1",
+   "title": "Maximum subarray that starts its best at zero",
+   "problem_id": null,
+   "function": "max_subarray",
+   "bug_kind": "wrong initial value",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       -2,
+       1,
+       -3,
+       4,
+       -1,
+       2,
+       1,
+       -5,
+       4
+      ]
+     ],
+     "expected": 6
+    },
+    {
+     "args": [
+      [
+       -3,
+       -1,
+       -2
+      ]
+     ],
+     "expected": -1
+    },
+    {
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expected": 5
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This returns the largest sum of a non-empty run of consecutive values. One test fails even though the loop looks right. Which input?",
+   "hint": "What happens when every value is negative?",
+   "explanation": "The best sum starts at zero, which is the sum of an empty run. When every value is negative it returns zero instead of minus one. Starting the best at the first value fixes it."
+  },
+  {
+   "id": "range-off-by-one",
+   "set": "dbg-1",
+   "title": "Range sum that drops the last element",
+   "problem_id": null,
+   "function": "range_sum",
+   "bug_kind": "off by one",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      2,
+      4
+     ],
+     "expected": 12
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      0,
+      0
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      [
+       4,
+       4
+      ],
+      0,
+      1
+     ],
+     "expected": 8
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       0
+      ],
+      0,
+      2
+     ],
+     "expected": 3
+    }
+   ],
+   "reveal_case": 0,
+   "question": "This returns the sum from index i to index j, both included, using prefix sums. Its answers are a little small. Why?",
+   "hint": "Write down what prefix of k holds, given the extra zero at the front.",
+   "explanation": "With the leading zero, prefix of k is the sum of the first k values, so prefix of j stops before index j. The inclusive sum is prefix of j plus one, minus prefix of i."
+  },
+  {
+   "id": "stale-left",
+   "set": "dbg-1",
+   "title": "Unique window that moves left backwards",
+   "problem_id": "longest-unique-window",
+   "function": "longest_unique_window",
+   "bug_kind": "stale state",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      "abcabcbb"
+     ],
+     "expected": 3
+    },
+    {
+     "args": [
+      "abba"
+     ],
+     "expected": 2
+    },
+    {
+     "args": [
+      ""
+     ],
+     "expected": 0
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This sliding window finds the longest run without a repeated character. One short input makes it too generous. Find it.",
+   "hint": "Try a, b, b, a, and track the left edge at the last character.",
+   "explanation": "At the last a, its previous position is behind the window, so the left edge jumps backwards and lets the repeated b back in. The left edge must only move forward, so take the larger of the two."
+  },
+  {
+   "id": "mirror-index",
+   "set": "dbg-1",
+   "title": "Palindrome check that mirrors the wrong index",
+   "problem_id": null,
+   "function": "is_palindrome",
+   "bug_kind": "off by one",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      "A man, a plan, a canal: Panama"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "ab"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "race a car"
+     ],
+     "expected": false
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This checks whether a string reads the same both ways, ignoring case and punctuation. It accepts a two-letter string it should reject. Why?",
+   "hint": "What does negative zero index into?",
+   "explanation": "The mirror of position i is minus i minus one. At i equals zero the code reads index minus zero, which is the first character again, so it compares the first letter with itself."
+  },
+  {
+   "id": "merge-end",
+   "set": "dbg-1",
+   "title": "Interval merge that shrinks a block",
+   "problem_id": "merge-intervals",
+   "function": "merge_intervals",
+   "bug_kind": "missing max",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        6
+       ],
+       [
+        8,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       6
+      ],
+      [
+       8,
+       10
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        5
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       5
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        4
+       ],
+       [
+        4,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       5
+      ]
+     ]
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This merges overlapping intervals after sorting them. When one interval sits inside another, the merged block comes out too short. Find the line.",
+   "hint": "Which end should a merged block keep?",
+   "explanation": "On overlap, the code replaces the block's end with the new interval's end, even when that end is smaller. One to five and two to three become one to three. The block keeps the larger end."
+  },
+  {
+   "id": "wrong-pointer",
+   "set": "dbg-1",
+   "title": "Sorted pair sum that moves the wrong pointer",
+   "problem_id": "sorted-pair-sum",
+   "function": "sorted_pair_sum",
+   "bug_kind": "wrong branch",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      7
+     ],
+     "expected": [
+      2,
+      3
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      5
+     ],
+     "expected": [
+      0,
+      3
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ],
+      9
+     ],
+     "expected": []
+    }
+   ],
+   "reveal_case": 0,
+   "question": "This two-pointer search looks for a pair with the target sum in a sorted list. It misses a pair that exists. What's wrong with the pointer moves?",
+   "hint": "When the sum is too small, which pointer can make it larger?",
+   "explanation": "When the sum is too small, the code moves the right pointer down, which only makes the sum smaller. The left pointer should move up instead, and the right pointer should move down when the sum is too large."
+  },
+  {
+   "id": "closed-range-loop",
+   "set": "dbg-2",
+   "title": "Binary search that skips the last candidate",
+   "problem_id": "sorted-search",
+   "function": "sorted_search",
+   "bug_kind": "loop condition",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       1,
+       3,
+       5,
+       7
+      ],
+      5
+     ],
+     "expected": 2
+    },
+    {
+     "args": [
+      [
+       5
+      ],
+      5
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      [
+       1,
+       3
+      ],
+      3
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      [
+       1,
+       3
+      ],
+      4
+     ],
+     "expected": -1
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This binary search uses a closed range from low to high. It can't find the only value in a one-element list. Why?",
+   "hint": "When low equals high, how many candidates are left, and does the loop look at it?",
+   "explanation": "With a closed range, low equal to high still leaves one candidate, but the loop stops when low is no longer less than high. The condition must be low less than or equal to high."
+  },
+  {
+   "id": "first-match",
+   "set": "dbg-2",
+   "title": "First occurrence that stops too early",
+   "problem_id": "sorted-first-match",
+   "function": "first_match",
+   "bug_kind": "stops at any match",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       2,
+       2,
+       3
+      ],
+      2
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      2
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      4
+     ],
+     "expected": -1
+    }
+   ],
+   "reveal_case": 0,
+   "question": "This should return the first position of the target in a sorted list with duplicates. It returns a correct position, but not the first. What needs to change?",
+   "hint": "After a match, could there be another copy further left?",
+   "explanation": "It returns the first match it lands on, which may be in the middle of a run of copies. Remember the match, then keep searching the left half, so the last one remembered is the first copy."
+  },
+  {
+   "id": "strict-half",
+   "set": "dbg-2",
+   "title": "Rotated search with a strict comparison",
+   "problem_id": "rotated-search",
+   "function": "rotated_search",
+   "bug_kind": "boundary comparison",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       4,
+       5,
+       6,
+       7,
+       0,
+       1,
+       2
+      ],
+      0
+     ],
+     "expected": 4
+    },
+    {
+     "args": [
+      [
+       3,
+       1
+      ],
+      1
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      [
+       1
+      ],
+      0
+     ],
+     "expected": -1
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This searches a rotated sorted list by deciding which half is sorted. It misses a value in a two-element list. Find the comparison at fault.",
+   "hint": "When low equals the middle, is the left half sorted?",
+   "explanation": "A one-element left half is sorted, but the strict comparison says it isn't, so the code reasons about a right half that isn't sorted and discards the target. Use less than or equal."
+  },
+  {
+   "id": "leftover-openers",
+   "set": "dbg-2",
+   "title": "Bracket check that ignores unclosed openers",
+   "problem_id": "balanced-delimiters",
+   "function": "is_balanced",
+   "bug_kind": "missing final check",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      "([]{})"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "(("
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "(]"
+     ],
+     "expected": false
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This checks that brackets are balanced, using a stack. It accepts a string that opens brackets and never closes them. What's missing?",
+   "hint": "What should the stack hold when a balanced string ends?",
+   "explanation": "Every closer is checked, but the function returns true without looking at what's left. Two open brackets leave the stack non-empty. Return true only when the stack is empty."
+  },
+  {
+   "id": "single-minimum",
+   "set": "dbg-2",
+   "title": "Min stack that forgets after a pop",
+   "problem_id": "min-stack",
+   "function": "min_stack_ops",
+   "bug_kind": "lost state",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       [
+        "push",
+        3
+       ],
+       [
+        "push",
+        5
+       ],
+       [
+        "min"
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      3
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        "push",
+        2
+       ],
+       [
+        "push",
+        1
+       ],
+       [
+        "pop"
+       ],
+       [
+        "min"
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      null,
+      2
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        "push",
+        4
+       ],
+       [
+        "min"
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      4
+     ]
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This stack reports its minimum in constant time. After popping the smallest value, it still reports that value. Why?",
+   "hint": "When the minimum is popped, where would the previous minimum come from?",
+   "explanation": "One variable holds the minimum, and a pop never restores the previous one. Storing, with every entry, the minimum at or below it means the new top always knows the right answer."
+  },
+  {
+   "id": "inclusive-window",
+   "set": "dbg-2",
+   "title": "Request counter that drops a request too soon",
+   "problem_id": "recent-requests",
+   "function": "recent_counts",
+   "bug_kind": "boundary comparison",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       1,
+       100,
+       3001
+      ],
+      3000
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       100,
+       3002
+      ],
+      3000
+     ],
+     "expected": [
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "args": [
+      [
+       5
+      ],
+      10
+     ],
+     "expected": [
+      1
+     ]
+    }
+   ],
+   "reveal_case": 0,
+   "question": "This counts the requests made in the inclusive range from t minus the window up to t. At one boundary it reports one request too few. Find it.",
+   "hint": "Is a request made exactly one window ago inside the range?",
+   "explanation": "The range includes t minus the window, but the loop also removes a request at exactly that time. The pop condition should be strictly less than t minus the window."
+  },
+  {
+   "id": "lost-rest",
+   "set": "dbg-2",
+   "title": "List reversal that loses the rest of the list",
+   "problem_id": "reverse-list",
+   "function": "reverse_list",
+   "bug_kind": "overwritten pointer",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      3,
+      2,
+      1
+     ]
+    },
+    {
+     "args": [
+      [
+       7
+      ]
+     ],
+     "expected": [
+      7
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    }
+   ],
+   "reveal_case": 0,
+   "question": "This reverses a linked list in place. For a three-node list it returns only one value. Which line loses the rest?",
+   "hint": "After current's next is changed, what does current dot next point to?",
+   "explanation": "Current's next is pointed back at prev, and then the code moves to current's next, which is now prev, not the rest of the list. Save next before relinking, then move to the saved node."
+  },
+  {
+   "id": "leftover-tail",
+   "set": "dbg-2",
+   "title": "Merge that drops the leftover values",
+   "problem_id": "merge-sorted-lists",
+   "function": "merge_sorted",
+   "bug_kind": "missing tail",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       1,
+       5
+      ],
+      [
+       2
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      5
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": [
+      1,
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       3
+      ]
+     ],
+     "expected": [
+      3
+     ]
+    },
+    {
+     "args": [
+      [],
+      []
+     ],
+     "expected": []
+    }
+   ],
+   "reveal_case": 0,
+   "question": "This merges two sorted lists. Some values disappear from the output. Which ones, and why?",
+   "hint": "What happens to the longer list when the shorter one runs out?",
+   "explanation": "The loop stops as soon as either list is used up, and whatever remains in the other list is never added. After the loop, append the leftovers of both lists."
+  },
+  {
+   "id": "value-cycle",
+   "set": "dbg-2",
+   "title": "Cycle check that compares values",
+   "problem_id": "cycle-check",
+   "function": "has_cycle",
+   "bug_kind": "wrong identity",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       3,
+       2,
+       0,
+       4
+      ],
+      1
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      [
+       1,
+       1
+      ],
+      -1
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      [
+       1
+      ],
+      -1
+     ],
+     "expected": false
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This detects a cycle in a linked list by remembering what it has seen. It reports a cycle in a list that has none. Which input?",
+   "hint": "Two different nodes can hold the same value.",
+   "explanation": "It remembers node values, so two separate nodes holding one look like a revisit. A cycle means reaching the same node again, so it must remember the nodes themselves, not their values."
+  },
+  {
+   "id": "index-by-value",
+   "set": "dbg-2",
+   "title": "Next greater element that finds the wrong slot",
+   "problem_id": null,
+   "function": "next_greater",
+   "bug_kind": "lookup by value",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       2,
+       1,
+       3
+      ]
+     ],
+     "expected": [
+      3,
+      3,
+      -1
+     ]
+    },
+    {
+     "args": [
+      [
+       2,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      3,
+      3,
+      -1
+     ]
+    },
+    {
+     "args": [
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": [
+      -1,
+      -1,
+      -1
+     ]
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This finds, for each position, the next larger value to its right. With repeated values, one answer is missing. Find the cause.",
+   "hint": "If the same value appears twice, which position does looking it up by value return?",
+   "explanation": "The stack holds values, and each answer is written at the first index of that value, so both twos write to position zero. Keep indices on the stack, and write each answer to its own index."
+  },
+  {
+   "id": "depth-base",
+   "set": "dbg-3",
+   "title": "Tree depth with the wrong base case",
+   "problem_id": "tree-depth",
+   "function": "tree_depth",
+   "bug_kind": "wrong base case",
+   "input_format": "tree",
+   "cases": [
+    {
+     "args": [
+      null
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      [
+       1,
+       [
+        2,
+        null,
+        null
+       ],
+       null
+      ]
+     ],
+     "expected": 2
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This returns the number of nodes on the longest path from the root down. The empty tree is right, but every other answer is one too small. Where does the missing one go?",
+   "hint": "How deep is a tree with a single node?",
+   "explanation": "The leaf case returns zero, so the function counts the edges on the path, not the nodes. A leaf is one node deep. Return one for a leaf, or drop that case and let an empty subtree return zero."
+  },
+  {
+   "id": "parent-only",
+   "set": "dbg-3",
+   "title": "Search tree check that only looks at children",
+   "problem_id": "valid-search-tree",
+   "function": "is_search_tree",
+   "bug_kind": "local check for a global rule",
+   "input_format": "tree",
+   "cases": [
+    {
+     "args": [
+      [
+       2,
+       [
+        1,
+        null,
+        null
+       ],
+       [
+        3,
+        null,
+        null
+       ]
+      ]
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      [
+       5,
+       [
+        3,
+        null,
+        [
+         6,
+         null,
+         null
+        ]
+       ],
+       null
+      ]
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      [
+       2,
+       [
+        2,
+        null,
+        null
+       ],
+       null
+      ]
+     ],
+     "expected": false
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This validates a binary search tree by comparing each node with its children. It accepts a tree that breaks the rule. Find one.",
+   "hint": "Put a large value deep in the root's left subtree.",
+   "explanation": "Five with a left child three, and six as three's right child, passes every parent check, but six is in five's left subtree. Pass each node the bounds set by all its ancestors."
+  },
+  {
+   "id": "popped-from-end",
+   "set": "dbg-3",
+   "title": "Level order that pops from the wrong end",
+   "problem_id": "level-order",
+   "function": "level_order",
+   "bug_kind": "wrong container end",
+   "input_format": "tree",
+   "cases": [
+    {
+     "args": [
+      [
+       1,
+       [
+        2,
+        null,
+        null
+       ],
+       [
+        3,
+        null,
+        null
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       1
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       null,
+       null
+      ]
+     ],
+     "expected": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "args": [
+      null
+     ],
+     "expected": []
+    }
+   ],
+   "reveal_case": 0,
+   "question": "This lists a tree's values level by level, left to right. Each level holds the right values, but not in left to right order. Why?",
+   "hint": "Which end of the list does each node come from?",
+   "explanation": "Nodes are taken from the back of the list, so the last node added comes out first and a level of two comes out reversed. A queue removes from the front: take nodes in the order they were added."
+  },
+  {
+   "id": "diagonal-links",
+   "set": "dbg-3",
+   "title": "Island count that joins diagonal cells",
+   "problem_id": "island-count",
+   "function": "island_count",
+   "bug_kind": "wrong neighbourhood",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": 2
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     ],
+     "expected": 2
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": 0
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This counts islands, where land connects only up, down, left or right. It undercounts one small grid. Which grid, and why?",
+   "hint": "How many neighbours does the step list give each cell?",
+   "explanation": "The step list includes the four diagonals, so two cells touching only at a corner join one island. Keep only the four straight steps."
+  },
+  {
+   "id": "reversed-edges",
+   "set": "dbg-3",
+   "title": "Course order with every edge reversed",
+   "problem_id": "course-order",
+   "function": "course_order",
+   "bug_kind": "edge direction",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      2,
+      [
+       [
+        1,
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      1
+     ]
+    },
+    {
+     "args": [
+      3,
+      [
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      1,
+      2
+     ]
+    },
+    {
+     "args": [
+      2,
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        0
+       ]
+      ]
+     ],
+     "expected": []
+    }
+   ],
+   "reveal_case": 0,
+   "question": "A pair a, b means course b comes before course a. This returns an order for the courses, but the order is backwards. Where's the mistake?",
+   "hint": "For the pair one, zero, which course should have the incoming edge?",
+   "explanation": "The edge is drawn from a to b, as the pair is written, so the course that needs a prerequisite is taken first. The edge must go from the prerequisite b to the course a."
+  },
+  {
+   "id": "greedy-coins",
+   "set": "dbg-3",
+   "title": "Fewest coins by taking the largest coin",
+   "problem_id": "fewest-coins",
+   "function": "fewest_coins",
+   "bug_kind": "unjustified greedy choice",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       5
+      ],
+      11
+     ],
+     "expected": 3
+    },
+    {
+     "args": [
+      [
+       1,
+       3,
+       4
+      ],
+      6
+     ],
+     "expected": 2
+    },
+    {
+     "args": [
+      [
+       2
+      ],
+      3
+     ],
+     "expected": -1
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This makes an amount with the fewest coins by always taking the largest coin that fits. One test gets a valid answer that isn't the fewest. Which?",
+   "hint": "Try coins one, three and four, with an amount of six.",
+   "explanation": "Greedy takes four, one and one, which is three coins, while three plus three uses two. Build up the best answer for every smaller amount, trying each coin as the last one."
+  },
+  {
+   "id": "zero-ways",
+   "set": "dbg-3",
+   "title": "Stair count with the wrong base case",
+   "problem_id": "stair-ways",
+   "function": "stair_ways",
+   "bug_kind": "wrong base case",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      1
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      2
+     ],
+     "expected": 2
+    },
+    {
+     "args": [
+      5
+     ],
+     "expected": 8
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This counts the ways to climb n steps, one or two at a time. It says there's only one way to climb two steps. Why?",
+   "hint": "How many ways are there to climb zero steps?",
+   "explanation": "There is exactly one way to climb zero steps, by making no moves, but the table starts it at zero. So the two-step jump from the ground is never counted. Set ways of zero to one."
+  },
+  {
+   "id": "every-other",
+   "set": "dbg-3",
+   "title": "Non-adjacent sum by taking every other locker",
+   "problem_id": "non-adjacent-sum",
+   "function": "non_adjacent_sum",
+   "bug_kind": "unjustified pattern",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       1
+      ]
+     ],
+     "expected": 4
+    },
+    {
+     "args": [
+      [
+       2,
+       1,
+       1,
+       9
+      ]
+     ],
+     "expected": 11
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": 0
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This finds the largest total from lockers where no two chosen lockers are next to each other. It tries only two patterns. Which input beats both?",
+   "hint": "Could the best choice skip two lockers in a row?",
+   "explanation": "It only compares the even positions with the odd ones, but the best answer may skip two in a row. Two, one, one, nine is best as two plus nine. For each locker, keep the best total with and without it."
+  },
+  {
+   "id": "shared-path",
+   "set": "dbg-3",
+   "title": "Subsets that all share one list",
+   "problem_id": "all-subsets",
+   "function": "all_subsets",
+   "bug_kind": "aliasing",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       1
+      ]
+     ],
+     "expected": [
+      [],
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": [
+      [],
+      [
+       2
+      ],
+      [
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": [
+      []
+     ]
+    }
+   ],
+   "reveal_case": 1,
+   "question": "This backtracking function lists every subset. It returns the right number of subsets, but they're all empty. Why?",
+   "hint": "Is each saved subset its own list?",
+   "explanation": "Every saved answer is the same path list, which is empty again once the search finishes undoing its choices. Save a copy of the path at each leaf."
+  },
+  {
+   "id": "read-not-use",
+   "set": "dbg-3",
+   "title": "LRU cache where reading isn't a use",
+   "problem_id": "lru-cache",
+   "function": "lru_cache_ops",
+   "bug_kind": "missed state update",
+   "input_format": "plain",
+   "cases": [
+    {
+     "args": [
+      [
+       [
+        "init",
+        2
+       ],
+       [
+        "put",
+        1,
+        1
+       ],
+       [
+        "put",
+        2,
+        2
+       ],
+       [
+        "get",
+        1
+       ],
+       [
+        "put",
+        3,
+        3
+       ],
+       [
+        "get",
+        2
+       ],
+       [
+        "get",
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      null,
+      1,
+      null,
+      -1,
+      1
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        "init",
+        1
+       ],
+       [
+        "put",
+        1,
+        1
+       ],
+       [
+        "put",
+        2,
+        2
+       ],
+       [
+        "get",
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      null,
+      -1
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        "init",
+        2
+       ],
+       [
+        "get",
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      -1
+     ]
+    }
+   ],
+   "reveal_case": 0,
+   "question": "This cache evicts the least recently used key when it's full. After reading a key, the cache evicts that key next. What's missing?",
+   "hint": "Does a get count as using the key?",
+   "explanation": "Get returns the value but leaves the key's position unchanged, so a key that was just read can still be the oldest. Move the key to the most recent end on every successful get."
+  }
+ ]
+}

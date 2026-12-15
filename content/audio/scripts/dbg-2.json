@@ -1,0 +1,197 @@
+{
+ "schema_version": 1,
+ "group_id": "dbg-2",
+ "title": "Debugging challenges set 2",
+ "priority": "P2",
+ "sequence": 913,
+ "category": "debugging",
+ "problem_id": null,
+ "objective": "Spoken debugging challenges: a question that points at a failing input, a hint, and an explanation of the bug and the fix. The code and test cases are in content/debugging/.",
+ "integration": "Practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13). Each turn's note names the challenge id in content/debugging/challenges.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; written for ThinkTrace; buggy and fixed code are executed in tests/test_debugging.py; needs owner listening review",
+ "disclosure": "Debugging challenges voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "dbg-2-01-question",
+   "speaker": "instructor",
+   "text": "This binary search uses a closed range from low to high. It can't find the only value in a one-element list. Why?",
+   "note": "closed-range-loop: question"
+  },
+  {
+   "id": "dbg-2-01-hint",
+   "speaker": "instructor",
+   "text": "When low equals high, how many candidates are left, and does the loop look at it?",
+   "note": "closed-range-loop: hint"
+  },
+  {
+   "id": "dbg-2-01-explanation",
+   "speaker": "instructor",
+   "text": "With a closed range, low equal to high still leaves one candidate, but the loop stops when low is no longer less than high. The condition must be low less than or equal to high.",
+   "note": "closed-range-loop: explanation"
+  },
+  {
+   "id": "dbg-2-02-question",
+   "speaker": "instructor",
+   "text": "This should return the first position of the target in a sorted list with duplicates. It returns a correct position, but not the first. What needs to change?",
+   "note": "first-match: question"
+  },
+  {
+   "id": "dbg-2-02-hint",
+   "speaker": "instructor",
+   "text": "After a match, could there be another copy further left?",
+   "note": "first-match: hint"
+  },
+  {
+   "id": "dbg-2-02-explanation",
+   "speaker": "instructor",
+   "text": "It returns the first match it lands on, which may be in the middle of a run of copies. Remember the match, then keep searching the left half, so the last one remembered is the first copy.",
+   "note": "first-match: explanation"
+  },
+  {
+   "id": "dbg-2-03-question",
+   "speaker": "instructor",
+   "text": "This searches a rotated sorted list by deciding which half is sorted. It misses a value in a two-element list. Find the comparison at fault.",
+   "note": "strict-half: question"
+  },
+  {
+   "id": "dbg-2-03-hint",
+   "speaker": "instructor",
+   "text": "When low equals the middle, is the left half sorted?",
+   "note": "strict-half: hint"
+  },
+  {
+   "id": "dbg-2-03-explanation",
+   "speaker": "instructor",
+   "text": "A one-element left half is sorted, but the strict comparison says it isn't, so the code reasons about a right half that isn't sorted and discards the target. Use less than or equal.",
+   "note": "strict-half: explanation"
+  },
+  {
+   "id": "dbg-2-04-question",
+   "speaker": "instructor",
+   "text": "This checks that brackets are balanced, using a stack. It accepts a string that opens brackets and never closes them. What's missing?",
+   "note": "leftover-openers: question"
+  },
+  {
+   "id": "dbg-2-04-hint",
+   "speaker": "instructor",
+   "text": "What should the stack hold when a balanced string ends?",
+   "note": "leftover-openers: hint"
+  },
+  {
+   "id": "dbg-2-04-explanation",
+   "speaker": "instructor",
+   "text": "Every closer is checked, but the function returns true without looking at what's left. Two open brackets leave the stack non-empty. Return true only when the stack is empty.",
+   "note": "leftover-openers: explanation"
+  },
+  {
+   "id": "dbg-2-05-question",
+   "speaker": "instructor",
+   "text": "This stack reports its minimum in constant time. After popping the smallest value, it still reports that value. Why?",
+   "note": "single-minimum: question"
+  },
+  {
+   "id": "dbg-2-05-hint",
+   "speaker": "instructor",
+   "text": "When the minimum is popped, where would the previous minimum come from?",
+   "note": "single-minimum: hint"
+  },
+  {
+   "id": "dbg-2-05-explanation",
+   "speaker": "instructor",
+   "text": "One variable holds the minimum, and a pop never restores the previous one. Storing, with every entry, the minimum at or below it means the new top always knows the right answer.",
+   "note": "single-minimum: explanation"
+  },
+  {
+   "id": "dbg-2-06-question",
+   "speaker": "instructor",
+   "text": "This counts the requests made in the inclusive range from t minus the window up to t. At one boundary it reports one request too few. Find it.",
+   "note": "inclusive-window: question"
+  },
+  {
+   "id": "dbg-2-06-hint",
+   "speaker": "instructor",
+   "text": "Is a request made exactly one window ago inside the range?",
+   "note": "inclusive-window: hint"
+  },
+  {
+   "id": "dbg-2-06-explanation",
+   "speaker": "instructor",
+   "text": "The range includes t minus the window, but the loop also removes a request at exactly that time. The pop condition should be strictly less than t minus the window.",
+   "note": "inclusive-window: explanation"
+  },
+  {
+   "id": "dbg-2-07-question",
+   "speaker": "instructor",
+   "text": "This reverses a linked list in place. For a three-node list it returns only one value. Which line loses the rest?",
+   "note": "lost-rest: question"
+  },
+  {
+   "id": "dbg-2-07-hint",
+   "speaker": "instructor",
+   "text": "After current's next is changed, what does current dot next point to?",
+   "note": "lost-rest: hint"
+  },
+  {
+   "id": "dbg-2-07-explanation",
+   "speaker": "instructor",
+   "text": "Current's next is pointed back at prev, and then the code moves to current's next, which is now prev, not the rest of the list. Save next before relinking, then move to the saved node.",
+   "note": "lost-rest: explanation"
+  },
+  {
+   "id": "dbg-2-08-question",
+   "speaker": "instructor",
+   "text": "This merges two sorted lists. Some values disappear from the output. Which ones, and why?",
+   "note": "leftover-tail: question"
+  },
+  {
+   "id": "dbg-2-08-hint",
+   "speaker": "instructor",
+   "text": "What happens to the longer list when the shorter one runs out?",
+   "note": "leftover-tail: hint"
+  },
+  {
+   "id": "dbg-2-08-explanation",
+   "speaker": "instructor",
+   "text": "The loop stops as soon as either list is used up, and whatever remains in the other list is never added. After the loop, append the leftovers of both lists.",
+   "note": "leftover-tail: explanation"
+  },
+  {
+   "id": "dbg-2-09-question",
+   "speaker": "instructor",
+   "text": "This detects a cycle in a linked list by remembering what it has seen. It reports a cycle in a list that has none. Which input?",
+   "note": "value-cycle: question"
+  },
+  {
+   "id": "dbg-2-09-hint",
+   "speaker": "instructor",
+   "text": "Two different nodes can hold the same value.",
+   "note": "value-cycle: hint"
+  },
+  {
+   "id": "dbg-2-09-explanation",
+   "speaker": "instructor",
+   "text": "It remembers node values, so two separate nodes holding one look like a revisit. A cycle means reaching the same node again, so it must remember the nodes themselves, not their values.",
+   "note": "value-cycle: explanation"
+  },
+  {
+   "id": "dbg-2-10-question",
+   "speaker": "instructor",
+   "text": "This finds, for each position, the next larger value to its right. With repeated values, one answer is missing. Find the cause.",
+   "note": "index-by-value: question"
+  },
+  {
+   "id": "dbg-2-10-hint",
+   "speaker": "instructor",
+   "text": "If the same value appears twice, which position does looking it up by value return?",
+   "note": "index-by-value: hint"
+  },
+  {
+   "id": "dbg-2-10-explanation",
+   "speaker": "instructor",
+   "text": "The stack holds values, and each answer is written at the first index of that value, so both twos write to position zero. Keep indices on the stack, and write each answer to its own index.",
+   "note": "index-by-value: explanation"
+  }
+ ]
+}
