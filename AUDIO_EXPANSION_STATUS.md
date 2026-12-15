@@ -152,3 +152,4 @@ Rule: before each batch, the balance passed to the gate is min(account remaining
 | b62 | 16 | 1,871 | 46,747 | 63,699 | AlgoHear lessons: stacks, queues, linked lists, two pointers, sliding window, complexity, loop invariants (two clips each); rotated-search-recover-01..02 |
 | b63 | 16 | 1,172 | 47,919 | 62,527 | rotated-search-recover-03..08 and -10, island-count-recover-01..08 and -10 (turn 09 of each reuses an existing clip) |
 | b64 | 16 | 1,155 | 49,074 | 61,372 | fewest-coins-recover-01..10 (complete), lru-cache-recover-01..06 |
+| b65 | 16 | 1,058 | 50,132 | 60,314 | lru-cache-recover-07, -08, -10 (complete; turn 09 reuses an existing clip), valid-search-tree-recover-02..10 (complete; turn 01 reuses an existing clip), course-order-recover-01..04 |
