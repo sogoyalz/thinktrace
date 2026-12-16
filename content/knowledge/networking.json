@@ -147,6 +147,166 @@
         "assuming a timeout means the request failed"
       ],
       "audio": "net-idempotent"
+    },
+    {
+      "id": "net-ip-port",
+      "level": "intro",
+      "question": "What is the difference between an IP address and a port?",
+      "key_points": [
+        "an IP address identifies a machine, or more exactly a network interface, on a network",
+        "a port number identifies a particular service or connection on that machine",
+        "a connection is identified by both ends' addresses and ports, plus the protocol",
+        "well-known services use standard ports, such as 443 for HTTPS"
+      ],
+      "follow_ups": [
+        "How can one server handle thousands of connections on the same port?",
+        "What happens when two programs try to listen on the same port?"
+      ],
+      "common_mistakes": [
+        "saying the port identifies the machine",
+        "thinking each client connection needs a different server port"
+      ],
+      "audio": "net-ip-port"
+    },
+    {
+      "id": "net-tcp-handshake",
+      "level": "core",
+      "question": "Walk me through the TCP three-way handshake. Why does it take three steps?",
+      "key_points": [
+        "the client sends a synchronise message with its starting sequence number",
+        "the server replies with its own synchronise message and an acknowledgement of the client's",
+        "the client acknowledges the server's number, and data can flow both ways",
+        "three steps are the minimum for both sides to choose a sequence number and confirm the other side received it"
+      ],
+      "follow_ups": [
+        "What does the handshake add to the latency of a first request?",
+        "What is a flood of half-open connections, and how do servers defend against it?"
+      ],
+      "common_mistakes": [
+        "saying the handshake encrypts the connection",
+        "not explaining why two steps would not be enough"
+      ],
+      "audio": "net-tcp-handshake"
+    },
+    {
+      "id": "net-sessions-cookies",
+      "level": "core",
+      "question": "How does a website remember that you are logged in between requests?",
+      "key_points": [
+        "HTTP itself is stateless, so each request must carry something that identifies the user",
+        "usually the server sets a cookie holding a session id or a signed token after login",
+        "the browser sends the cookie back on each request to that site",
+        "cookies should be marked secure and HTTP only, with a same-site setting, to limit theft and cross-site requests"
+      ],
+      "follow_ups": [
+        "What is the difference between storing session data on the server and in a signed token?",
+        "How does logging out work with each approach?"
+      ],
+      "common_mistakes": [
+        "storing the password in a cookie",
+        "saying the server remembers the connection between requests"
+      ],
+      "audio": "net-sessions-cookies"
+    },
+    {
+      "id": "net-cors",
+      "level": "core",
+      "question": "What is cross-origin resource sharing, and why does the browser enforce it?",
+      "key_points": [
+        "browsers block scripts on one origin from reading responses from another origin by default",
+        "an origin is the scheme, host and port together",
+        "a server can allow specific other origins by sending headers; some requests are checked first with a preflight",
+        "it protects users' logged-in data on other sites, not the server; tools outside the browser are not limited"
+      ],
+      "follow_ups": [
+        "Why is allowing every origin together with credentials dangerous?",
+        "When does the browser send a preflight request?"
+      ],
+      "common_mistakes": [
+        "thinking it is a server-side security feature that stops all other clients",
+        "fixing errors by allowing every origin without thinking"
+      ],
+      "audio": "net-cors"
+    },
+    {
+      "id": "net-websocket",
+      "level": "core",
+      "question": "When would you use a WebSocket instead of regular HTTP requests?",
+      "key_points": [
+        "a WebSocket keeps one connection open so server and client can both send messages at any time",
+        "it suits chat, live updates, games and collaborative editing, where the server pushes often",
+        "it saves the cost of repeated requests and polling",
+        "costs: long-lived connections use server resources, need reconnection logic, and are harder to load balance and cache"
+      ],
+      "follow_ups": [
+        "When would server-sent events or long polling be enough?",
+        "How do you scale servers that hold many open connections?"
+      ],
+      "common_mistakes": [
+        "using WebSockets for ordinary request and response calls",
+        "forgetting reconnection and missed messages after a drop"
+      ],
+      "audio": "net-websocket"
+    },
+    {
+      "id": "net-nat",
+      "level": "deeper",
+      "question": "What does network address translation do, and how does it affect reaching a device at home?",
+      "key_points": [
+        "NAT lets many devices on a private network share one public address",
+        "the router rewrites addresses and ports on the way out and remembers the mapping for replies",
+        "outsiders cannot start a connection to a device behind NAT unless a port is forwarded",
+        "peer-to-peer apps work around this with techniques such as hole punching or relay servers"
+      ],
+      "follow_ups": [
+        "Why did NAT become so widespread?",
+        "How does a video call connect two people who are both behind NAT?"
+      ],
+      "common_mistakes": [
+        "saying NAT is a firewall designed for security",
+        "assuming every device has its own public address"
+      ],
+      "audio": "net-nat"
+    },
+    {
+      "id": "net-cdn",
+      "level": "intro",
+      "question": "What is a content delivery network, and why does it make a site faster?",
+      "key_points": [
+        "a content delivery network keeps copies of content on servers close to users around the world",
+        "shorter distance means lower latency, and the origin server handles less traffic",
+        "it works best for static files such as images, scripts and video; dynamic responses are harder to cache",
+        "cache headers control how long copies stay, and changing content needs invalidation or versioned file names"
+      ],
+      "follow_ups": [
+        "How do you make sure users get a new version of a file right after a release?",
+        "What should never be cached by a shared cache?"
+      ],
+      "common_mistakes": [
+        "thinking a content delivery network speeds up every dynamic request",
+        "forgetting about stale content after a deploy"
+      ],
+      "audio": "net-cdn"
+    },
+    {
+      "id": "net-http2",
+      "level": "deeper",
+      "question": "What did HTTP version 2 change compared with version 1.1, and why?",
+      "key_points": [
+        "version 1.1 handles one request at a time per connection, so browsers opened several connections",
+        "version 2 multiplexes many requests and responses over one connection as interleaved streams",
+        "it compresses headers and uses a binary framing layer instead of plain text",
+        "one lost packet still stalls every stream on the TCP connection, which version 3 addresses by running over UDP"
+      ],
+      "follow_ups": [
+        "Which version 1.1 workarounds became unnecessary with version 2?",
+        "What is head-of-line blocking?"
+      ],
+      "common_mistakes": [
+        "saying version 2 changes the methods or status codes",
+        "saying version 2 removes head-of-line blocking completely"
+      ],
+      "audio": "net-http2"
     }
   ]
 }

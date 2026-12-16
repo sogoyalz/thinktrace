@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-oop-2",
+ "title": "Object-oriented design questions, set 2",
+ "priority": "P2",
+ "sequence": 1013,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 22, second set; the learner answers aloud.",
+ "integration": "Module 22: question audio; key points, follow-ups and examples in content/knowledge/oop.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "oop-class-vs-object",
+   "speaker": "interviewer",
+   "text": "What is the difference between a class and an object?",
+   "note": "intro"
+  },
+  {
+   "id": "oop-abstraction",
+   "speaker": "interviewer",
+   "text": "What is abstraction, and how is it different from encapsulation?",
+   "note": "intro"
+  },
+  {
+   "id": "oop-open-closed",
+   "speaker": "interviewer",
+   "text": "What does the open-closed principle mean in practice?",
+   "note": "core"
+  },
+  {
+   "id": "oop-overload-override",
+   "speaker": "interviewer",
+   "text": "What is the difference between overloading and overriding?",
+   "note": "intro"
+  },
+  {
+   "id": "oop-strategy-pattern",
+   "speaker": "interviewer",
+   "text": "Describe the strategy pattern and when you would use it.",
+   "note": "core"
+  },
+  {
+   "id": "oop-equality-hash",
+   "speaker": "interviewer",
+   "text": "If two objects are equal, what must be true of their hash values, and why?",
+   "note": "deeper"
+  },
+  {
+   "id": "oop-immutability",
+   "speaker": "interviewer",
+   "text": "What are the benefits of immutable objects, and what do they cost?",
+   "note": "core"
+  },
+  {
+   "id": "oop-law-of-demeter",
+   "speaker": "interviewer",
+   "text": "What is the law of Demeter, and what problem does it point to?",
+   "note": "deeper"
+  }
+ ]
+}

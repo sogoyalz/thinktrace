@@ -151,6 +151,170 @@
         "proposing a full rewrite as the first option"
       ],
       "audio": "se-technical-debt"
+    },
+    {
+      "id": "se-unit-vs-integration",
+      "level": "intro",
+      "question": "What is the difference between a unit test and an integration test?",
+      "key_points": [
+        "a unit test checks one small piece, such as a function or class, in isolation and runs fast",
+        "an integration test checks that several parts work together, such as code with a real database",
+        "unit tests pinpoint failures; integration tests catch problems in the connections between parts",
+        "you need both: many fast unit tests and fewer, slower integration tests"
+      ],
+      "follow_ups": [
+        "What would you fake in a unit test, and what would you keep real?",
+        "How do you keep integration tests reliable?"
+      ],
+      "common_mistakes": [
+        "calling every automated test a unit test",
+        "relying only on one kind"
+      ],
+      "audio": "se-unit-vs-integration"
+    },
+    {
+      "id": "se-code-coverage",
+      "level": "core",
+      "question": "Is one hundred percent code coverage a good goal?",
+      "key_points": [
+        "coverage shows which lines ran during tests, not whether the tests checked the right things",
+        "code can be fully covered and still wrong, for example when an edge case input is never tried",
+        "low coverage is a useful warning; very high targets can push people to write weak tests just to hit them",
+        "better: cover risky logic and edge cases well, and use branch coverage or mutation testing for depth"
+      ],
+      "follow_ups": [
+        "What does mutation testing measure?",
+        "Which code would you not bother to cover?"
+      ],
+      "common_mistakes": [
+        "treating coverage as proof of correctness",
+        "chasing a number with tests that assert nothing"
+      ],
+      "example_code": "def average(xs):\n    return sum(xs) / len(xs)\n\n\ndef the_only_test():\n    assert average([2, 4]) == 3  # every line of average runs\n    return True\n\n\ndef empty_input():\n    try:\n        average([])\n        return 'ok'\n    except ZeroDivisionError:\n        return 'crash'\n",
+      "example_check": "assert the_only_test() and empty_input() == 'crash'  # full coverage, bug still there",
+      "audio": "se-code-coverage"
+    },
+    {
+      "id": "se-continuous-integration",
+      "level": "intro",
+      "question": "What does continuous integration give a team?",
+      "key_points": [
+        "everyone merges small changes often, and every change is built and tested automatically",
+        "problems are found minutes after they are introduced, when they are cheapest to fix",
+        "the main branch stays in a working state that anyone can build and release",
+        "it only works if the checks are fast and trusted, and a broken build is fixed right away"
+      ],
+      "follow_ups": [
+        "What would you put in the pipeline, and in what order?",
+        "What do you do about a slow or flaky pipeline?"
+      ],
+      "common_mistakes": [
+        "equating continuous integration with having a build server",
+        "keeping long-lived branches that merge rarely"
+      ],
+      "audio": "se-continuous-integration"
+    },
+    {
+      "id": "se-safe-refactoring",
+      "level": "core",
+      "question": "How do you refactor safely in code that has few tests?",
+      "key_points": [
+        "first add tests that pin down current behaviour, even if it looks wrong, often called characterisation tests",
+        "change in small steps, running the tests after each one",
+        "keep refactoring separate from behaviour changes, in different commits or reviews",
+        "lean on automated refactoring tools and the type checker where available"
+      ],
+      "follow_ups": [
+        "What do you do if current behaviour looks like a bug?",
+        "How would you refactor code that is too tangled to test?"
+      ],
+      "common_mistakes": [
+        "rewriting a large area in one change",
+        "mixing a refactor with a new feature"
+      ],
+      "audio": "se-safe-refactoring"
+    },
+    {
+      "id": "se-production-bug",
+      "level": "core",
+      "question": "A bug only happens in production. How do you approach it?",
+      "key_points": [
+        "first limit the damage: roll back, switch off a feature flag or apply a safe mitigation if users are hurt",
+        "gather evidence: logs, metrics, traces, error reports and exactly when it started",
+        "look for what differs from test environments: data, configuration, load, versions and timing",
+        "reproduce it with a failing test before fixing, then check the fix in production"
+      ],
+      "follow_ups": [
+        "What would you add so the next incident is easier to diagnose?",
+        "How do you debug safely when you cannot touch production data?"
+      ],
+      "common_mistakes": [
+        "guessing and deploying fixes without evidence",
+        "debugging live while users are still affected"
+      ],
+      "audio": "se-production-bug"
+    },
+    {
+      "id": "se-property-testing",
+      "level": "deeper",
+      "question": "What is property-based testing, and when does it find bugs that example tests miss?",
+      "key_points": [
+        "instead of fixed examples, you state a property that should hold for all inputs",
+        "the tool generates many inputs, often including edge cases you would not think of",
+        "when a property fails, good tools shrink the input to a small counterexample",
+        "it suits code with clear rules, such as round trips, sorting, parsers and data structures"
+      ],
+      "follow_ups": [
+        "What properties would you test for a sort function?",
+        "How do you keep generated tests reproducible?"
+      ],
+      "common_mistakes": [
+        "writing a property that restates the implementation",
+        "not fixing the random seed when reproducing a failure"
+      ],
+      "example_code": "import random\n\n\ndef find_counterexample(prop, trials=200, seed=7):\n    rng = random.Random(seed)  # fixed seed: the same inputs every run\n    for _ in range(trials):\n        xs = [rng.randint(-5, 5) for _ in range(rng.randint(0, 6))]\n        if not prop(xs):\n            return xs\n    return None\n\n\ndef dedupe_buggy(xs):\n    return list(set(xs))  # forgets the original order\n\n\ndef dedupe(xs):\n    return list(dict.fromkeys(xs))\n\n\ndef keeps_first_seen_order(f):\n    return lambda xs: f(xs) == [x for i, x in enumerate(xs) if x not in xs[:i]]\n",
+      "example_check": "assert find_counterexample(keeps_first_seen_order(dedupe_buggy)) is not None\nassert find_counterexample(keeps_first_seen_order(dedupe)) is None",
+      "audio": "se-property-testing"
+    },
+    {
+      "id": "se-observability",
+      "level": "core",
+      "question": "You are launching a new service. What would you log and monitor, and why?",
+      "key_points": [
+        "the main signals: request rate, error rate, latency and saturation of key resources",
+        "structured logs with request ids, so one request can be followed across services",
+        "alerts on symptoms users feel, such as errors and slow responses, not on every internal metric",
+        "never log secrets or personal data, and keep log volume and cost under control"
+      ],
+      "follow_ups": [
+        "What makes an alert worth waking someone up for?",
+        "How would you trace one slow request across several services?"
+      ],
+      "common_mistakes": [
+        "logging everything without structure",
+        "alerting on so many things that people ignore the alerts"
+      ],
+      "audio": "se-observability"
+    },
+    {
+      "id": "se-feature-flags",
+      "level": "core",
+      "question": "What are feature flags, and what risks do they bring?",
+      "key_points": [
+        "a feature flag switches behaviour on or off at run time without a new deploy",
+        "flags allow gradual roll-outs, quick switch-offs and merging unfinished work safely",
+        "each flag doubles the paths through the code, so the combinations need testing",
+        "old flags must be removed once settled, or they pile up as confusing technical debt"
+      ],
+      "follow_ups": [
+        "How would you roll a risky change out to one percent of users?",
+        "Who owns removing a flag, and when?"
+      ],
+      "common_mistakes": [
+        "leaving flags in the code forever",
+        "testing only the flag's on state"
+      ],
+      "audio": "se-feature-flags"
     }
   ]
 }

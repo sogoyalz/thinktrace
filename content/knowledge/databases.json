@@ -49,7 +49,14 @@
         "UPDATE acct SET bal = bal - 100 WHERE id = 1"
       ],
       "example_query": "SELECT bal FROM acct ORDER BY id",
-      "example_expect_rows": [[50], [0]],
+      "example_expect_rows": [
+        [
+          50
+        ],
+        [
+          0
+        ]
+      ],
       "example_note": "The debit breaks the check constraint, so the code rolls the whole transaction back and the earlier credit disappears too. Some databases abort only the failing statement and leave the transaction open, so the rollback must be explicit.",
       "audio": "db-acid"
     },
@@ -107,7 +114,11 @@
       ],
       "example_sql": "CREATE TABLE c (id INTEGER, name TEXT);\nCREATE TABLE o (cid INTEGER);\nINSERT INTO c VALUES (1, 'ana'), (2, 'ben');\nINSERT INTO o VALUES (1);",
       "example_query": "SELECT c.name FROM c LEFT JOIN o ON o.cid = c.id WHERE o.cid IS NULL",
-      "example_expect_rows": [["ben"]],
+      "example_expect_rows": [
+        [
+          "ben"
+        ]
+      ],
       "audio": "db-join"
     },
     {
@@ -164,10 +175,232 @@
       ],
       "example_sql": "CREATE TABLE u (name TEXT);\nINSERT INTO u VALUES ('ana'), ('ben');",
       "example_query": "SELECT count(*) FROM u WHERE name = ?",
-      "example_params": ["x' OR '1'='1"],
-      "example_expect_rows": [[0]],
+      "example_params": [
+        "x' OR '1'='1"
+      ],
+      "example_expect_rows": [
+        [
+          0
+        ]
+      ],
       "example_note": "As a parameter, the attack string is just a name that matches nobody.",
       "audio": "db-sql-injection"
+    },
+    {
+      "id": "db-foreign-key",
+      "level": "intro",
+      "question": "What are primary keys and foreign keys, and what does the database enforce with them?",
+      "key_points": [
+        "a primary key uniquely identifies each row and cannot be null",
+        "a foreign key says a column must match a primary or unique key in another table",
+        "the database rejects inserts or updates that would point at a row that does not exist",
+        "you choose what happens on delete of the parent row: reject, cascade or set to null"
+      ],
+      "follow_ups": [
+        "When would you use a cascading delete, and when is it dangerous?",
+        "Why might a team turn foreign keys off, and what do they lose?"
+      ],
+      "common_mistakes": [
+        "saying foreign keys only document the relationship",
+        "forgetting that some databases, such as SQLite, need foreign key checks switched on"
+      ],
+      "example_sql": "PRAGMA foreign_keys = ON;\nCREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id));\nINSERT INTO users VALUES (1, 'Ana');",
+      "example_transaction": [
+        "INSERT INTO orders VALUES (1, 1)",
+        "INSERT INTO orders VALUES (2, 99)"
+      ],
+      "example_query": "SELECT COUNT(*) FROM orders",
+      "example_expect_rows": [
+        [
+          0
+        ]
+      ],
+      "example_note": "the order for missing user 99 is rejected, and the rollback also removes order 1",
+      "audio": "db-foreign-key"
+    },
+    {
+      "id": "db-composite-index",
+      "level": "deeper",
+      "question": "You have one index on last name and first name together. Which queries can use it, and which cannot?",
+      "key_points": [
+        "a composite index is sorted by its first column, then by the second within each first value",
+        "it serves filters on the first column alone, or on the first and second together",
+        "a filter on only the second column usually cannot seek in it, because those values are scattered",
+        "column order should follow how queries filter: equality columns first, range or sort columns after"
+      ],
+      "follow_ups": [
+        "Would the index help a query sorted by last name, then first name?",
+        "What is a covering index?"
+      ],
+      "common_mistakes": [
+        "thinking the index helps any query that mentions either column",
+        "creating one index per column and expecting the same effect"
+      ],
+      "example_sql": "CREATE TABLE people (id INTEGER PRIMARY KEY, last_name TEXT, first_name TEXT, city TEXT);\nCREATE INDEX idx_name ON people(last_name, first_name);",
+      "example_query": "EXPLAIN QUERY PLAN SELECT id FROM people WHERE last_name = 'Lee' AND first_name = 'Ana'",
+      "example_expect_contains": "SEARCH people USING COVERING INDEX idx_name",
+      "audio": "db-composite-index"
+    },
+    {
+      "id": "db-keyset-pagination",
+      "level": "core",
+      "question": "Why can offset pagination get slow on large tables, and what is the alternative?",
+      "key_points": [
+        "with an offset, the database still reads and discards every skipped row, so deep pages get slower",
+        "rows inserted or deleted between requests make offset pages skip or repeat items",
+        "keyset pagination remembers the last key seen and asks for rows after it, using an index",
+        "the trade-off: keyset pages are fast and stable, but you cannot jump straight to page fifty"
+      ],
+      "follow_ups": [
+        "How would you paginate when the sort column is not unique?",
+        "How would you show a total page count with keyset pagination?"
+      ],
+      "common_mistakes": [
+        "thinking a large offset costs the same as a small one",
+        "ordering by a column that is not unique, so rows tie and pages overlap"
+      ],
+      "example_sql": "CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT);\nINSERT INTO items (name) VALUES ('a'), ('b'), ('c'), ('d'), ('e'), ('f'), ('g');",
+      "example_query": "SELECT id FROM items WHERE id > ? ORDER BY id LIMIT 3",
+      "example_params": [
+        3
+      ],
+      "example_expect_rows": [
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ]
+      ],
+      "example_note": "the previous page ended at id 3, so the next page starts after it",
+      "audio": "db-keyset-pagination"
+    },
+    {
+      "id": "db-replication-lag",
+      "level": "core",
+      "question": "What is database replication, and what problems does replica lag cause?",
+      "key_points": [
+        "replication copies changes from a primary database to one or more replicas",
+        "replicas spread read load and provide a standby if the primary fails",
+        "with asynchronous replication a replica can be behind, so a read right after a write may not see it",
+        "common fixes: read your own writes from the primary, or wait until the replica has caught up"
+      ],
+      "follow_ups": [
+        "What is the trade-off between synchronous and asynchronous replication?",
+        "What can go wrong during failover to a replica?"
+      ],
+      "common_mistakes": [
+        "assuming replicas are always up to date",
+        "sending writes to a replica"
+      ],
+      "audio": "db-replication-lag"
+    },
+    {
+      "id": "db-sharding",
+      "level": "deeper",
+      "question": "What is sharding, and how would you choose a shard key?",
+      "key_points": [
+        "sharding splits one dataset across several databases, each holding part of the rows",
+        "a good shard key spreads data and traffic evenly and keeps rows queried together on the same shard",
+        "a poor key creates hot shards, such as sharding by date when most traffic is for today",
+        "costs: queries across shards, transactions across shards and moving data when adding shards are all harder"
+      ],
+      "follow_ups": [
+        "How would you add a new shard without downtime?",
+        "When would you avoid sharding and do something else first?"
+      ],
+      "common_mistakes": [
+        "sharding before trying indexes, caching or a bigger machine",
+        "picking a key without looking at the access pattern"
+      ],
+      "audio": "db-sharding"
+    },
+    {
+      "id": "db-where-vs-having",
+      "level": "intro",
+      "question": "What is the difference between where and having in a query?",
+      "key_points": [
+        "where filters individual rows before they are grouped",
+        "having filters groups after aggregation, so it can use results such as counts or sums",
+        "filtering in where when possible is usually cheaper, because fewer rows reach the grouping step",
+        "an aggregate such as count cannot appear in a where clause"
+      ],
+      "follow_ups": [
+        "Write a query for customers with more than three orders this year.",
+        "In what order does a database logically evaluate the parts of a select statement?"
+      ],
+      "common_mistakes": [
+        "putting a row-level filter in having when it belongs in where",
+        "trying to use an aggregate in where"
+      ],
+      "example_sql": "CREATE TABLE orders (id INTEGER PRIMARY KEY, customer TEXT, total INTEGER);\nINSERT INTO orders (customer, total) VALUES ('ana', 10), ('ana', 20), ('ana', 5), ('ben', 50), ('cy', 7), ('cy', 8);",
+      "example_query": "SELECT customer, COUNT(*) FROM orders WHERE total >= 7 GROUP BY customer HAVING COUNT(*) >= 2 ORDER BY customer",
+      "example_expect_rows": [
+        [
+          "ana",
+          2
+        ],
+        [
+          "cy",
+          2
+        ]
+      ],
+      "example_note": "where drops the 5 before grouping; having then drops ben's single order",
+      "audio": "db-where-vs-having"
+    },
+    {
+      "id": "db-null-comparison",
+      "level": "core",
+      "question": "How do null values behave in comparisons, and what surprises can they cause?",
+      "key_points": [
+        "null means unknown, so comparing anything with null, even null, gives unknown rather than true",
+        "rows whose condition is unknown are filtered out, so equals null matches nothing",
+        "use is null and is not null to test for it",
+        "not in with a list that contains null returns no rows, and count of a column skips nulls"
+      ],
+      "follow_ups": [
+        "Why can a not in subquery return nothing at all?",
+        "How do sorting and grouping treat nulls?"
+      ],
+      "common_mistakes": [
+        "writing equals null and expecting it to work",
+        "assuming count of a column counts every row"
+      ],
+      "example_sql": "CREATE TABLE t (x INTEGER);\nINSERT INTO t VALUES (1), (NULL);",
+      "example_query": "SELECT (SELECT COUNT(*) FROM t WHERE x = NULL), (SELECT COUNT(*) FROM t WHERE x IS NULL), COUNT(x), COUNT(*) FROM t",
+      "example_expect_rows": [
+        [
+          0,
+          1,
+          1,
+          2
+        ]
+      ],
+      "example_note": "equals null matches no row; is null finds it; count of x skips it",
+      "audio": "db-null-comparison"
+    },
+    {
+      "id": "db-slow-query",
+      "level": "core",
+      "question": "A query that used to be fast is now slow. How do you investigate?",
+      "key_points": [
+        "first confirm it with measurements: when it changed, how slow, and for which inputs",
+        "read the query plan to see whether it scans instead of using an index",
+        "check what changed: data volume, a dropped or unused index, stale statistics, a code or schema change",
+        "also check outside the query: locks held by other transactions and load on the server"
+      ],
+      "follow_ups": [
+        "What would make the planner stop using an index that exists?",
+        "How would you prevent this regression from happening again?"
+      ],
+      "common_mistakes": [
+        "adding indexes before reading the plan",
+        "testing only on a small local copy of the data"
+      ],
+      "audio": "db-slow-query"
     }
   ]
 }

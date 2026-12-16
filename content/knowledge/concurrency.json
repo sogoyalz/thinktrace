@@ -155,6 +155,172 @@
         "an unbounded number of threads under load"
       ],
       "audio": "cc-thread-pool"
+    },
+    {
+      "id": "cc-livelock-starvation",
+      "level": "core",
+      "question": "How are deadlock, livelock and starvation different?",
+      "key_points": [
+        "deadlock: threads wait on each other forever and none makes progress",
+        "livelock: threads keep changing state in response to each other but still make no progress",
+        "starvation: the system makes progress, but one thread never gets the resource it needs",
+        "fixes differ: lock ordering for deadlock, randomised back-off for livelock, fair scheduling or queues for starvation"
+      ],
+      "follow_ups": [
+        "Give an everyday example of livelock.",
+        "How can a priority scheduler cause starvation?"
+      ],
+      "common_mistakes": [
+        "using the three words as if they meant the same thing",
+        "saying livelocked threads are blocked; they are running"
+      ],
+      "audio": "cc-livelock-starvation"
+    },
+    {
+      "id": "cc-condition-variable",
+      "level": "core",
+      "question": "What is a condition variable, and why do you check the condition in a loop?",
+      "key_points": [
+        "a condition variable lets a thread sleep until another thread signals that some state may have changed",
+        "it is always used with a lock that protects the shared state being waited on",
+        "waiting releases the lock while asleep and takes it back before returning",
+        "the condition is rechecked in a loop because of spurious wake-ups and because another thread may consume the change first"
+      ],
+      "follow_ups": [
+        "What is the difference between notifying one waiter and notifying all of them?",
+        "What goes wrong if you signal before the state actually changes?"
+      ],
+      "common_mistakes": [
+        "checking the condition once with an if statement",
+        "waiting without holding the associated lock"
+      ],
+      "audio": "cc-condition-variable"
+    },
+    {
+      "id": "cc-read-write-lock",
+      "level": "core",
+      "question": "When would you use a read-write lock instead of a plain mutex?",
+      "key_points": [
+        "a read-write lock lets many readers hold it at once but gives a writer exclusive access",
+        "it helps when reads are frequent, writes are rare and each read holds the lock for a while",
+        "it costs more than a plain mutex to acquire, so it can be slower for short critical sections",
+        "naive versions can starve writers when readers keep arriving; many implementations prefer waiting writers"
+      ],
+      "follow_ups": [
+        "What is writer starvation, and how do implementations prevent it?",
+        "When would copying the data, rather than locking it, be the better choice?"
+      ],
+      "common_mistakes": [
+        "assuming a read-write lock is always faster",
+        "letting a reader upgrade to a writer without thinking about deadlock"
+      ],
+      "audio": "cc-read-write-lock"
+    },
+    {
+      "id": "cc-async-await",
+      "level": "core",
+      "question": "How is async and await different from using threads?",
+      "key_points": [
+        "with async code, one thread runs many tasks that each give up control at await points",
+        "task switches happen only where the code awaits, so shared state changes at predictable points",
+        "it suits many slow input and output operations, such as network calls, with little memory per task",
+        "a blocking call or long computation inside a task stalls every other task on that loop"
+      ],
+      "follow_ups": [
+        "What happens if an async function calls a slow blocking library?",
+        "How would you run CPU-heavy work from async code?"
+      ],
+      "common_mistakes": [
+        "saying async code runs tasks in parallel on several cores",
+        "assuming async code can never have race conditions"
+      ],
+      "example_code": "import asyncio\n\norder = []\n\n\nasync def worker(name):\n    order.append(name + ' start')\n    await asyncio.sleep(0)  # give control back to the event loop\n    order.append(name + ' end')\n\n\nasync def main():\n    await asyncio.gather(worker('a'), worker('b'))\n\n\nasyncio.run(main())\n",
+      "example_check": "assert order == ['a start', 'b start', 'a end', 'b end']  # tasks switch only at await",
+      "audio": "cc-async-await"
+    },
+    {
+      "id": "cc-memory-visibility",
+      "level": "deeper",
+      "question": "Why might one thread not see a value that another thread just wrote?",
+      "key_points": [
+        "compilers and processors may reorder memory operations and keep values in registers or caches",
+        "without synchronisation, nothing guarantees when, or in what order, another thread sees a write",
+        "locks, atomics and volatile-style fields in some languages create a happens-before relation that makes writes visible",
+        "a stop flag read in a tight loop without synchronisation is the classic case that may never see the update"
+      ],
+      "follow_ups": [
+        "What does happens-before mean?",
+        "Why can double-checked locking be broken without the right memory guarantees?"
+      ],
+      "common_mistakes": [
+        "assuming a write is visible to every thread the moment it happens",
+        "fixing visibility with a sleep call"
+      ],
+      "audio": "cc-memory-visibility"
+    },
+    {
+      "id": "cc-optimistic-locking",
+      "level": "deeper",
+      "question": "What is optimistic concurrency control, and when does it beat locking?",
+      "key_points": [
+        "each record carries a version; a writer reads it, does its work, and saves only if the version is unchanged",
+        "if the version changed, the update is rejected and the writer retries or reports a conflict",
+        "it avoids holding locks while users think or while slow work runs",
+        "it wins when conflicts are rare; with frequent conflicts, retries waste more work than locking would"
+      ],
+      "follow_ups": [
+        "How would you implement the version check in a single SQL update?",
+        "What should the user see when their save conflicts?"
+      ],
+      "common_mistakes": [
+        "saying optimistic locking never needs retries",
+        "checking the version and writing in two separate steps without making them atomic"
+      ],
+      "example_code": "def update(store, key, expected_version, value):\n    current, version = store[key]\n    if version != expected_version:\n        return False  # someone saved first: reject the stale write\n    store[key] = (value, version + 1)\n    return True\n\n\nstore = {'title': ('draft', 1)}\nfirst = update(store, 'title', 1, 'from Ana')\nsecond = update(store, 'title', 1, 'from Ben')  # Ben read version 1 too\n",
+      "example_check": "assert first and not second and store['title'] == ('from Ana', 2)",
+      "audio": "cc-optimistic-locking"
+    },
+    {
+      "id": "cc-reentrant-lock",
+      "level": "core",
+      "question": "What is a reentrant lock, and when do you need one?",
+      "key_points": [
+        "a reentrant lock can be taken again by the thread that already holds it",
+        "it counts acquisitions and is released only after the same number of releases",
+        "it is needed when a locked method calls another method that takes the same lock",
+        "with a plain lock, the same thread taking it twice deadlocks on itself"
+      ],
+      "follow_ups": [
+        "Why do some people treat needing a reentrant lock as a design smell?",
+        "Can another thread release a lock that this thread holds?"
+      ],
+      "common_mistakes": [
+        "saying a reentrant lock lets several threads hold it at once",
+        "releasing fewer times than acquiring"
+      ],
+      "example_code": "import threading\n\n\ndef take_twice(lock):\n    with lock:\n        got = lock.acquire(blocking=False)  # same thread asks again\n        if got:\n            lock.release()\n        return got\n",
+      "example_check": "assert take_twice(threading.RLock()) is True and take_twice(threading.Lock()) is False",
+      "audio": "cc-reentrant-lock"
+    },
+    {
+      "id": "cc-backpressure",
+      "level": "core",
+      "question": "What is backpressure, and what happens in a system that has none?",
+      "key_points": [
+        "backpressure is a way for a slow consumer to make a fast producer slow down",
+        "common forms: bounded queues that block or reject, flow control windows, and rate limits",
+        "without it, queues grow without limit, memory runs out and latency climbs until the system fails",
+        "when the producer cannot slow down, the system must shed load by dropping or rejecting work deliberately"
+      ],
+      "follow_ups": [
+        "How does TCP apply backpressure?",
+        "What would you return to a client when you shed load?"
+      ],
+      "common_mistakes": [
+        "fixing overload by making the queue bigger",
+        "not saying what happens to work that is rejected"
+      ],
+      "audio": "cc-backpressure"
     }
   ]
 }

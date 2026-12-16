@@ -161,6 +161,174 @@
       "example_code": "class Cart:\n    def __init__(self, items=[]):\n        self.items = items\n\ndef shared():\n    a, b = Cart(), Cart()\n    a.items.append('apple')\n    return b.items\n",
       "example_check": "assert shared() == ['apple']  # b sees a's item",
       "audio": "oop-mutable-default"
+    },
+    {
+      "id": "oop-class-vs-object",
+      "level": "intro",
+      "question": "What is the difference between a class and an object?",
+      "key_points": [
+        "a class is a definition: it describes the data and behaviour that its objects have",
+        "an object is one instance of a class, with its own values for that data",
+        "many objects can be created from one class, each with independent state",
+        "class-level data is shared by all instances, which is a common source of surprises"
+      ],
+      "follow_ups": [
+        "What is the difference between an instance attribute and a class attribute?",
+        "What happens in memory when you create a new object?"
+      ],
+      "common_mistakes": [
+        "using class and object as the same word",
+        "putting per-object state on the class by accident"
+      ],
+      "audio": "oop-class-vs-object"
+    },
+    {
+      "id": "oop-abstraction",
+      "level": "intro",
+      "question": "What is abstraction, and how is it different from encapsulation?",
+      "key_points": [
+        "abstraction means exposing what something does while hiding how it does it",
+        "encapsulation means keeping data and the code that changes it together and controlling access to that data",
+        "abstraction is about the design of the interface; encapsulation is about protecting internal state",
+        "a good abstraction lets callers ignore details, and lets you change the implementation without changing callers"
+      ],
+      "follow_ups": [
+        "Give an example of an abstraction that leaks.",
+        "How do you decide what to expose in an interface?"
+      ],
+      "common_mistakes": [
+        "describing both as just hiding data",
+        "not giving a concrete example"
+      ],
+      "audio": "oop-abstraction"
+    },
+    {
+      "id": "oop-open-closed",
+      "level": "core",
+      "question": "What does the open-closed principle mean in practice?",
+      "key_points": [
+        "code should be open to extension but closed to modification",
+        "you add new behaviour by adding new code, such as a new class or a new entry in a table, not by editing tested code",
+        "it is usually achieved with polymorphism, strategies or plug-in registration",
+        "applying it everywhere adds needless layers; use it where variation is real and expected"
+      ],
+      "follow_ups": [
+        "Show how a long chain of type checks could be replaced.",
+        "When is editing the existing code the simpler, better choice?"
+      ],
+      "common_mistakes": [
+        "thinking it means code can never be changed",
+        "adding extension points for variation that never comes"
+      ],
+      "example_code": "AREA = {\n    'square': lambda s: s['side'] ** 2,\n    'rectangle': lambda s: s['w'] * s['h'],\n}\n\n\ndef area(shape):\n    return AREA[shape['kind']](shape)\n\n\nAREA['triangle'] = lambda s: s['base'] * s['height'] / 2  # extended, area() unchanged\n",
+      "example_check": "assert area({'kind': 'square', 'side': 3}) == 9 and area({'kind': 'triangle', 'base': 4, 'height': 5}) == 10",
+      "audio": "oop-open-closed"
+    },
+    {
+      "id": "oop-overload-override",
+      "level": "intro",
+      "question": "What is the difference between overloading and overriding?",
+      "key_points": [
+        "overloading means several methods with the same name but different parameters, chosen when the code is compiled",
+        "overriding means a subclass replaces a method it inherits, chosen at run time from the object's real type",
+        "overriding is what makes polymorphism work",
+        "some languages, such as Python, have no true overloading: defining a method again replaces the earlier one"
+      ],
+      "follow_ups": [
+        "How would you get overloading-like behaviour in a language without it?",
+        "What rules must an overriding method follow?"
+      ],
+      "common_mistakes": [
+        "mixing the two terms up",
+        "saying overloading is decided at run time"
+      ],
+      "audio": "oop-overload-override"
+    },
+    {
+      "id": "oop-strategy-pattern",
+      "level": "core",
+      "question": "Describe the strategy pattern and when you would use it.",
+      "key_points": [
+        "the strategy pattern puts each variant of an algorithm behind the same interface",
+        "the caller holds a strategy and calls it, without knowing which variant it is",
+        "it replaces conditionals that switch on a type or mode, and lets you add variants without editing the caller",
+        "in languages with first-class functions, a strategy can simply be a function"
+      ],
+      "follow_ups": [
+        "How is the strategy pattern different from inheritance-based variation?",
+        "How would you choose the strategy at run time?"
+      ],
+      "common_mistakes": [
+        "building a class hierarchy when a function would do",
+        "using it when there is only one variant"
+      ],
+      "example_code": "def regular(total):\n    return total\n\n\ndef member(total):\n    return total * 9 // 10\n\n\ndef checkout(total, pricing):\n    return pricing(total)  # checkout does not know which rule it has\n",
+      "example_check": "assert checkout(200, regular) == 200 and checkout(200, member) == 180",
+      "audio": "oop-strategy-pattern"
+    },
+    {
+      "id": "oop-equality-hash",
+      "level": "deeper",
+      "question": "If two objects are equal, what must be true of their hash values, and why?",
+      "key_points": [
+        "equal objects must have equal hash values, or hash-based sets and maps break",
+        "unequal objects may share a hash; that is a collision, which is allowed but slows lookups",
+        "if you define equality you must define hashing consistently, using the same fields",
+        "fields used in the hash should not change while the object is in a set or map"
+      ],
+      "follow_ups": [
+        "What happens if you change a field used in the hash after inserting the object into a set?",
+        "Why does Python make a class unhashable when you define equality alone?"
+      ],
+      "common_mistakes": [
+        "defining equality without hashing",
+        "saying different objects must always have different hashes"
+      ],
+      "example_code": "class Point:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n\n    def __eq__(self, other):\n        return (self.x, self.y) == (other.x, other.y)\n\n\ndef hashable(obj):\n    try:\n        hash(obj)\n        return True\n    except TypeError:\n        return False\n",
+      "example_check": "assert Point(1, 2) == Point(1, 2) and not hashable(Point(1, 2))  # equality alone removes hashing",
+      "audio": "oop-equality-hash"
+    },
+    {
+      "id": "oop-immutability",
+      "level": "core",
+      "question": "What are the benefits of immutable objects, and what do they cost?",
+      "key_points": [
+        "an immutable object cannot change after it is created",
+        "it is safe to share between threads and functions without defensive copies",
+        "it can be used as a key in a map or set, and its state is easy to reason about",
+        "the cost is making a new object for every change, which can mean more allocation"
+      ],
+      "follow_ups": [
+        "How would you change one field of an immutable object?",
+        "Is an immutable object holding a mutable list really immutable?"
+      ],
+      "common_mistakes": [
+        "saying immutable objects are always slower",
+        "forgetting that a reference to mutable data inside breaks the guarantee"
+      ],
+      "example_code": "from dataclasses import FrozenInstanceError, dataclass, replace\n\n\n@dataclass(frozen=True)\nclass Money:\n    amount: int\n    currency: str\n\n\ndef try_change(m):\n    try:\n        m.amount = 5\n        return 'changed'\n    except FrozenInstanceError:\n        return 'refused'\n",
+      "example_check": "m = Money(3, 'EUR')\nassert try_change(m) == 'refused' and m.amount == 3\nassert replace(m, amount=5) == Money(5, 'EUR') and {m: 'ok'}[Money(3, 'EUR')] == 'ok'",
+      "audio": "oop-immutability"
+    },
+    {
+      "id": "oop-law-of-demeter",
+      "level": "deeper",
+      "question": "What is the law of Demeter, and what problem does it point to?",
+      "key_points": [
+        "an object should talk to its direct collaborators, not reach through them to their internals",
+        "long chains of calls that dig into other objects couple your code to their structure",
+        "the fix is usually to ask the collaborator to do the work, rather than pulling out its parts",
+        "it is a guideline: chains over plain data or fluent builders are usually fine"
+      ],
+      "follow_ups": [
+        "Show how you would refactor a chain that digs three objects deep.",
+        "When is a long chain of calls acceptable?"
+      ],
+      "common_mistakes": [
+        "counting dots mechanically instead of looking at coupling",
+        "adding many pass-through methods that only forward calls"
+      ],
+      "audio": "oop-law-of-demeter"
     }
   ]
 }

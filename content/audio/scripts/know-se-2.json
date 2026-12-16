@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-se-2",
+ "title": "Software engineering and testing questions, set 2",
+ "priority": "P2",
+ "sequence": 1014,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 26, second set; the learner answers aloud.",
+ "integration": "Module 26: question audio; key points, follow-ups and examples in content/knowledge/testing.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "se-unit-vs-integration",
+   "speaker": "interviewer",
+   "text": "What is the difference between a unit test and an integration test?",
+   "note": "intro"
+  },
+  {
+   "id": "se-code-coverage",
+   "speaker": "interviewer",
+   "text": "Is one hundred percent code coverage a good goal?",
+   "note": "core"
+  },
+  {
+   "id": "se-continuous-integration",
+   "speaker": "interviewer",
+   "text": "What does continuous integration give a team?",
+   "note": "intro"
+  },
+  {
+   "id": "se-safe-refactoring",
+   "speaker": "interviewer",
+   "text": "How do you refactor safely in code that has few tests?",
+   "note": "core"
+  },
+  {
+   "id": "se-production-bug",
+   "speaker": "interviewer",
+   "text": "A bug only happens in production. How do you approach it?",
+   "note": "core"
+  },
+  {
+   "id": "se-property-testing",
+   "speaker": "interviewer",
+   "text": "What is property-based testing, and when does it find bugs that example tests miss?",
+   "note": "deeper"
+  },
+  {
+   "id": "se-observability",
+   "speaker": "interviewer",
+   "text": "You are launching a new service. What would you log and monitor, and why?",
+   "note": "core"
+  },
+  {
+   "id": "se-feature-flags",
+   "speaker": "interviewer",
+   "text": "What are feature flags, and what risks do they bring?",
+   "note": "core"
+  }
+ ]
+}

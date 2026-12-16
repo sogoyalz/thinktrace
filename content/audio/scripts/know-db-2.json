@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-db-2",
+ "title": "Database questions, set 2",
+ "priority": "P2",
+ "sequence": 1011,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 19, second set; the learner answers aloud.",
+ "integration": "Module 19: question audio; key points, follow-ups and examples in content/knowledge/databases.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "db-foreign-key",
+   "speaker": "interviewer",
+   "text": "What are primary keys and foreign keys, and what does the database enforce with them?",
+   "note": "intro"
+  },
+  {
+   "id": "db-composite-index",
+   "speaker": "interviewer",
+   "text": "You have one index on last name and first name together. Which queries can use it, and which cannot?",
+   "note": "deeper"
+  },
+  {
+   "id": "db-keyset-pagination",
+   "speaker": "interviewer",
+   "text": "Why can offset pagination get slow on large tables, and what is the alternative?",
+   "note": "core"
+  },
+  {
+   "id": "db-replication-lag",
+   "speaker": "interviewer",
+   "text": "What is database replication, and what problems does replica lag cause?",
+   "note": "core"
+  },
+  {
+   "id": "db-sharding",
+   "speaker": "interviewer",
+   "text": "What is sharding, and how would you choose a shard key?",
+   "note": "deeper"
+  },
+  {
+   "id": "db-where-vs-having",
+   "speaker": "interviewer",
+   "text": "What is the difference between where and having in a query?",
+   "note": "intro"
+  },
+  {
+   "id": "db-null-comparison",
+   "speaker": "interviewer",
+   "text": "How do null values behave in comparisons, and what surprises can they cause?",
+   "note": "core"
+  },
+  {
+   "id": "db-slow-query",
+   "speaker": "interviewer",
+   "text": "A query that used to be fast is now slow. How do you investigate?",
+   "note": "core"
+  }
+ ]
+}

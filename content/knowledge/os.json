@@ -151,6 +151,166 @@
         "saying the stack and the heap are the data structures of the same names"
       ],
       "audio": "os-stack-vs-heap"
+    },
+    {
+      "id": "os-user-kernel-mode",
+      "level": "intro",
+      "question": "What is the difference between user mode and kernel mode?",
+      "key_points": [
+        "the processor runs ordinary programs in a restricted user mode and the operating system kernel in a privileged mode",
+        "in user mode a program cannot touch hardware, other processes' memory or privileged instructions directly",
+        "a program asks the kernel for privileged work through a system call, which switches mode and back",
+        "the split protects the system: a buggy program crashes itself, not the machine"
+      ],
+      "follow_ups": [
+        "Why is a system call slower than an ordinary function call?",
+        "What happens when user code tries a privileged instruction?"
+      ],
+      "common_mistakes": [
+        "saying kernel mode is just running as the administrator user",
+        "thinking device drivers always run in user mode"
+      ],
+      "audio": "os-user-kernel-mode"
+    },
+    {
+      "id": "os-fork-exec",
+      "level": "core",
+      "question": "What do fork and exec do, and why are they separate steps?",
+      "key_points": [
+        "fork creates a new process that is a copy of the caller; both continue from the same point with different return values",
+        "exec replaces the current process's program with a new one, keeping the process id and, by default, open files",
+        "keeping them separate lets the child adjust its environment between the two, such as redirecting output or closing files",
+        "copy-on-write makes fork cheap: memory pages are shared until one side writes"
+      ],
+      "follow_ups": [
+        "How does a shell run a command with its output redirected to a file?",
+        "What does the parent do to learn how the child finished?"
+      ],
+      "common_mistakes": [
+        "saying fork copies all memory up front",
+        "saying exec starts a second process alongside the first"
+      ],
+      "audio": "os-fork-exec"
+    },
+    {
+      "id": "os-zombie-process",
+      "level": "core",
+      "question": "What is a zombie process, and how do you avoid leaving them behind?",
+      "key_points": [
+        "a zombie is a process that has exited but whose parent has not yet collected its exit status",
+        "it holds no memory or CPU, only an entry in the process table with its id and status",
+        "the parent removes it by waiting on the child; if the parent exits, the init process adopts and reaps it",
+        "many zombies can exhaust process ids, so long-running parents must reap their children"
+      ],
+      "follow_ups": [
+        "How is an orphan process different from a zombie?",
+        "How can a parent reap children without blocking?"
+      ],
+      "common_mistakes": [
+        "saying a zombie keeps using CPU or memory",
+        "trying to kill a zombie directly instead of fixing the parent"
+      ],
+      "audio": "os-zombie-process"
+    },
+    {
+      "id": "os-thrashing",
+      "level": "deeper",
+      "question": "What is thrashing, and how would you recognise and fix it?",
+      "key_points": [
+        "thrashing is when the system spends most of its time moving pages between memory and disk instead of doing work",
+        "it happens when the working sets of running processes do not fit in physical memory",
+        "signs: very high page fault and swap rates, a busy disk, low useful CPU work and very slow progress",
+        "fixes: run fewer processes at once, reduce memory use, add memory or improve locality of access"
+      ],
+      "follow_ups": [
+        "Why does adding more processes make thrashing worse, not better?",
+        "What is a working set?"
+      ],
+      "common_mistakes": [
+        "blaming a slow CPU when the disk is saturated with paging",
+        "saying more swap space fixes thrashing"
+      ],
+      "audio": "os-thrashing"
+    },
+    {
+      "id": "os-interrupts",
+      "level": "intro",
+      "question": "What is an interrupt, and how is it different from polling?",
+      "key_points": [
+        "an interrupt is a signal from hardware or software that makes the processor pause and run a handler",
+        "with polling the program repeatedly checks whether a device is ready, which wastes time when nothing happens",
+        "interrupts let the processor do other work until an event arrives",
+        "polling can still win when events are very frequent, because handling each interrupt has a fixed cost"
+      ],
+      "follow_ups": [
+        "What should an interrupt handler avoid doing, and why?",
+        "Where have you seen a system switch between interrupts and polling?"
+      ],
+      "common_mistakes": [
+        "saying polling is always worse",
+        "confusing hardware interrupts with exceptions raised in a program"
+      ],
+      "audio": "os-interrupts"
+    },
+    {
+      "id": "os-page-cache",
+      "level": "core",
+      "question": "Why can reading the same file a second time be much faster than the first time?",
+      "key_points": [
+        "the operating system keeps recently read file data in memory, in the page cache",
+        "the second read is served from memory instead of the disk, which is far faster",
+        "the cache uses otherwise free memory and shrinks when programs need that memory",
+        "writes usually go to the cache first and reach the disk later, unless the program forces a flush"
+      ],
+      "follow_ups": [
+        "How would you measure cold-cache performance fairly in a benchmark?",
+        "What does it mean to flush data to disk, and when must you?"
+      ],
+      "common_mistakes": [
+        "saying the program itself cached the file when it did not",
+        "treating free memory used by the cache as a memory leak"
+      ],
+      "audio": "os-page-cache"
+    },
+    {
+      "id": "os-copy-on-write",
+      "level": "deeper",
+      "question": "What is copy-on-write, and where does an operating system use it?",
+      "key_points": [
+        "copy-on-write shares one copy of data until someone writes, and only then makes a private copy",
+        "after fork, parent and child share memory pages marked read-only; a write triggers a fault and a page copy",
+        "it saves time and memory when most shared data is never changed",
+        "the same idea appears in file systems snapshots and in some language string and collection types"
+      ],
+      "follow_ups": [
+        "What happens to memory use if the child writes to every page after fork?",
+        "How does copy-on-write help snapshots in a file system?"
+      ],
+      "common_mistakes": [
+        "saying the copy happens at fork time",
+        "not mentioning that the first write to a shared page costs a fault"
+      ],
+      "audio": "os-copy-on-write"
+    },
+    {
+      "id": "os-signals",
+      "level": "core",
+      "question": "What is a signal, and how should a program handle one safely?",
+      "key_points": [
+        "a signal is a small asynchronous notification sent to a process, such as a request to stop or an alarm",
+        "each signal has a default action, often ending the process; a program can install a handler for most signals",
+        "some signals, such as the kill signal, cannot be caught or ignored",
+        "a handler can run at almost any moment, so it should do minimal work, such as setting a flag that the main loop checks"
+      ],
+      "follow_ups": [
+        "How would you make a server shut down cleanly when asked to stop?",
+        "Why is it risky to allocate memory or take a lock inside a signal handler?"
+      ],
+      "common_mistakes": [
+        "thinking every signal can be caught",
+        "doing heavy work such as logging to a file directly inside the handler"
+      ],
+      "audio": "os-signals"
     }
   ]
 }
