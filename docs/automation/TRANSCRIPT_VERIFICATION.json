@@ -13404,6 +13404,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "How did you know your project worked correctly?",
    "seconds": 0.74
+  },
+  "26e1dc5686986d9097df7a77": {
+   "sha256": "0ec56cfeba445eec39fc281045bdd7a983bdd43a97f159ccec3f694426661c29",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between user mode and kernel mode?",
+   "seconds": 2.57
+  },
+  "b06dcef0475871143e96fcdd": {
+   "sha256": "b0630f4bc7499100316aebb2923b0f362b06bf54de38b0b79e129736a60237a5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What do fork and exec do and why are they separate steps?",
+   "seconds": 0.68
+  },
+  "51489ad116d8d17ce8860bd8": {
+   "sha256": "d3a7b2ad27070dac13612a2df25ed3703b8f4479a36960956e65bb0ee028bfee",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a zombie process and how do you avoid leaving them behind?",
+   "seconds": 0.7
+  },
+  "470771e6b50110d7ca44972f": {
+   "sha256": "5d3fefa7c0f74c4cc6687f3103952fb557a76612eb50cbb6abcebb520ad0b8e4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is thrashing and how would you recognize and fix it?",
+   "seconds": 0.66
+  },
+  "b5f591c95963ddc83911c4df": {
+   "sha256": "f9cb26e0161b023e373518f82c453a919a91e43d2a36e727b4ac9147a24a5719",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is an interrupt and how is it different from polling?",
+   "seconds": 0.63
+  },
+  "936affaae78eb9cc274ea1b3": {
+   "sha256": "5cedb1e7aa3d5a017fdf92d725ea7167418785d3f9cd04fe51920609aefde3d6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why can reading the same file a second time be much faster than the first time?",
+   "seconds": 0.66
+  },
+  "ca22185e0f996294b93ad79d": {
+   "sha256": "42ef2495dcabd3f6035fc22b3eff1b8667180b27633bf14c1385727903dc63f8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is copy on write and where does an operating system use it?",
+   "seconds": 0.63
+  },
+  "0e6886bc3edd909f2aa3ad30": {
+   "sha256": "18437a508d93d30fd5645540c87aead922e02e0e345bcd92c7d80d73ec472c61",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a signal and how should a program handle one safely?",
+   "seconds": 0.64
+  },
+  "aa318c75833f9410fb5039f9": {
+   "sha256": "ea7330884d62dbd80db9c91150243c80da632223446775de20a53a9cd22fe401",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How are deadlock, livelock, and starvation different?",
+   "seconds": 0.64
+  },
+  "aec2525ef5847aa8b2ffb8d6": {
+   "sha256": "b306238f8df71c9f16ba7770843e0d7774ddfa4ac010d6257403f136698427c8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a condition variable and why do you check the condition in a loop?",
+   "seconds": 0.65
+  },
+  "619bafa311ba5fa92104e894": {
+   "sha256": "84abff65c905c9b18f35f1053f7d39f72f4691b3d94f82885268a81995e7bd6a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When would you use a Read Write Lock instead of a plain mutex?",
+   "seconds": 0.64
+  },
+  "4e9789373114cb8d8724ad37": {
+   "sha256": "8d319e5e3ca3e62622ca2db81bf82edb374c744525e074d15f09a1c2b1d58ae3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How is async and await different from using threads?",
+   "seconds": 0.62
+  },
+  "cb8f533a4fa5e27ccd10c64b": {
+   "sha256": "ce6dcdcede988591a17a3a92941c1febfc7562e352bbc45791730933c3fe61b7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why might one thread not see a value that another thread just wrote?",
+   "seconds": 0.69
+  },
+  "da9d7215e4485c66ada49c8f": {
+   "sha256": "4af01aa61fe46fba7adfd97e9ffe46ff7ee264b49eab7c522570936823b8e878",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is optimistic concurrency control and when does it beat locking?",
+   "seconds": 0.65
+  },
+  "e17986ff15e1920a641a1f36": {
+   "sha256": "6ef524bc1cc0ae746d4b619305430ea9b4fca4998e17df691f52f1d619c57f5d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a re-entrant lock and when do you need one?",
+   "seconds": 0.66
+  },
+  "09e963191229b4cebe3e4824": {
+   "sha256": "f862dbeaf9ff9c9e11670c7097e429715a7beb7fadf0f0fb5e6f3efc10786a74",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is back pressure and what happens in a system that has none?",
+   "seconds": 0.66
   }
  },
  "summary": {

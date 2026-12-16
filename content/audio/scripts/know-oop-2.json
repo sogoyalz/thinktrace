@@ -9,8 +9,8 @@
  "objective": "Spoken concept questions for module 22, second set; the learner answers aloud.",
  "integration": "Module 22: question audio; key points, follow-ups and examples in content/knowledge/oop.json.",
  "allow_partial": true,
- "review_status": "draft",
- "source": "original; draft for ThinkTrace; needs owner review",
+ "review_status": "approved",
+ "source": "original; draft for ThinkTrace; needs owner review; owner approved recording all 48 second-set clips in chat on 2026-12-16 (\"Yes, record them\"); approval of the set for recording, not a record of listening to or reviewing each line",
  "disclosure": "Interview audio voiced with synthetic speech.",
  "turns": [
   {
