@@ -14076,6 +14076,62 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "How do you estimate how long a task will take?",
    "seconds": 0.54
+  },
+  "f2259b80b748cd47a5228317": {
+   "sha256": "874eccbb9da22dd8b97fe42f92d5ee51df8400fb011c73de588fa80edbfc43e6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a project or feature that did not go as planned. What happened?",
+   "seconds": 2.17
+  },
+  "2836f5a23a75ae5f65ca43df": {
+   "sha256": "84b5e8b00d89714bc0da8c0e07fa5b85f3418ec4dfe74d3e3ef8a00a9e118ded",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a time you had to learn a new technology quickly for a project.",
+   "seconds": 0.56
+  },
+  "83e405ea6fe2b08b557fd050": {
+   "sha256": "975744c2432eee2f28ee64c2b9239941440fb9afcfdd7116355b2dc8515a8dac",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Describe the hardest bug you have fixed. How did you find it?",
+   "seconds": 0.55
+  },
+  "8b9d028ebcd8f835d5621393": {
+   "sha256": "cc9d9efe686e0a1e38151caa3e58912f0ff3d5f58272d9c2bf2347d37129a4fc",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Did you ever make something faster or cheaper? How did you measure the change?",
+   "seconds": 0.58
+  },
+  "703c4add7054bfa637e3102b": {
+   "sha256": "742c14f571507b9257efa458d10aa0521a406fa12d7ff05ba3bb0c30dd185f2b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about code review feedback that changed how you work.",
+   "seconds": 0.54
+  },
+  "58ab66eabc7d9b6d098e2a66": {
+   "sha256": "418328cbc384b6bf19154dbb236fca08b818280f72770bda8ed06376e97f156d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Who used what you built and how did their feedback change it?",
+   "seconds": 0.53
+  },
+  "ca3be17e9cbcdfb4527da712": {
+   "sha256": "bd8b5cc9a1026cc4559891ef5961a2cee856826ab4932909651de3629cbf21ea",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What did you do to keep your project's data or users safe?",
+   "seconds": 0.56
+  },
+  "3161c2d10752287ee122046d": {
+   "sha256": "d753a734aaf9bf84e9f80953b2e33764dce6d98b5bb5a0dda945942d81d7dadf",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Explain one of your projects as you would to someone who does not write code.",
+   "seconds": 0.54
   }
  },
  "summary": {
