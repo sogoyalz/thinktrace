@@ -3697,8 +3697,8 @@
       "roles": [
         "interviewer"
       ],
-      "target_clips": 8,
-      "target_chars": 471,
+      "target_clips": 7,
+      "target_chars": 410,
       "purpose": "interviewer knowledge questions, fourth set",
       "module": "Knowledge modules"
     },
@@ -3805,7 +3805,7 @@
         "resume": 1000,
         "branching": 600
       },
-      "reason": "fourth knowledge set (know-*-4, 2872 spoken characters) and resume-3 (585 characters), drafts, under the 124,090 cap the owner set in chat; branching (written and recorded, 92 credits spent) lowered from 1,500 to 600 so ceilings plus reserve stay within the verified balance; reserve unchanged"
+      "reason": "fourth knowledge set (know-*-4, 2811 spoken characters) and resume-3 (585 characters), drafts, under the 124,090 cap the owner set in chat; branching (written and recorded, 92 credits spent) lowered from 1,500 to 600 so ceilings plus reserve stay within the verified balance; reserve unchanged"
     }
   ]
 }

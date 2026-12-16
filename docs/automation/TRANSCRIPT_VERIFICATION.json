@@ -14132,6 +14132,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Explain one of your projects as you would to someone who does not write code.",
    "seconds": 0.54
+  },
+  "6809aeb746fc35886bd6d393": {
+   "sha256": "43ad8397aef01397a1e2c28e730a9c343f826a896fc2adf9f056705a6439dd91",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between static and dynamic linking?",
+   "seconds": 2.92
+  },
+  "2b50706e1c46fcd31ea919e0": {
+   "sha256": "51744eb3b9268cd32c774c9f53ea3a90ef9feae31e9252a539ec20aeac124394",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What happens when a system runs out of memory?",
+   "seconds": 0.55
+  },
+  "f76211cef41e6ca427bfca13": {
+   "sha256": "baef5afecf21fcfb4fb83790554cd2055d6eda188042514911eaa7aeecc16715",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is an inode and what does it store?",
+   "seconds": 0.54
+  },
+  "858a5f28acb65b38f198ff55": {
+   "sha256": "af0ff160490724456689bb504476e2d1a049b4b8a1a776cb8cce14dfdbe6b2b1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between blocking and non-blocking input and output?",
+   "seconds": 0.53
+  },
+  "d7ae5f0006c8de0e4c4e1fc3": {
+   "sha256": "60206f119223346cbf71272ac68f0545fb3c900e3cc2e396a5532d43a1b9fc19",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How can one thread wait on thousands of network connections at once?",
+   "seconds": 0.53
+  },
+  "c233d969bd07127f15ddeec1": {
+   "sha256": "771d4217e2711da484363cc2025031f53a6f96f23a3fc8f4ebc7b6efbc1f5b5f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What ways can two processes on the same machine talk to each other?",
+   "seconds": 0.53
+  },
+  "031c9c7841e3d50198812d82": {
+   "sha256": "c65112bda1ebaf92b2e960accdb83400165d55ce47053af534b6615fbfae6e79",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "After a write call returns, why can the data still be lost? And what does F-Sync do?",
+   "seconds": 0.57
+  },
+  "209cd88ab84e1d32bbf484fd": {
+   "sha256": "0458f79116bc88079b132fef7d76366fb2a1625ae69fed3df6265e433111bd22",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a background service, often called a daemon, and how is it kept running?",
+   "seconds": 0.55
+  },
+  "ae8bad0668d3cb27d8c7e996": {
+   "sha256": "2c3adeff937f75413c71449cb310974a023cd05ed9b467367ec2204172bffd0c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a check then act race and how do you fix one?",
+   "seconds": 0.53
+  },
+  "b022af1a01c06c9413194b40": {
+   "sha256": "1dba8c0ab1a98700522250ceeb5a0d1868a4fed621b96a31c53e1a77714f619b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How does acquiring locks in a fixed order prevent deadlock?",
+   "seconds": 0.54
+  },
+  "b23816b8c885d9a57abf28e7": {
+   "sha256": "da2c695d9d0b9dac663776e3f5d754ec768bb31b2c9b48a4ba10a5505841bf39",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How would you allow at most three calls to a slow service at the same time?",
+   "seconds": 0.6
+  },
+  "fb3aa1b953b786e5dbe9ce8c": {
+   "sha256": "31260c40efc7551ccae3dc874789f63b8ccc93855782bbee61dced92548c80ac",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a future, sometimes called a promise, and how does it help with concurrent work?",
+   "seconds": 0.63
+  },
+  "96283e0a5101914b85ee9911": {
+   "sha256": "7ec03eb05e7e06973838bf926c28ff557c3cffc62f64ecbb467d6d1ae447ef3d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why should waits for locks and remote calls in concurrent code have a timeout?",
+   "seconds": 0.57
+  },
+  "36d0f552245dd89f98ecb23e": {
+   "sha256": "75f9c4c958800a7d997ae9b353ffaf2922df87b7932a0fb1583d61d45cf8b6f8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is double-checked locking and why is it easy to get wrong?",
+   "seconds": 0.54
+  },
+  "54641e5e65bc102c0cbde712": {
+   "sha256": "20c55559b8eaa5b9405a1853527766b580a7ed346746613ea361e2237923e704",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What happens if you call a slow blocking function inside an async event loop?",
+   "seconds": 0.54
+  },
+  "071d4480a58ff5a4858cd836": {
+   "sha256": "68b95cd7d037d0e3f287ee32cfbdd4e52a6e97f0ac41c107fb0377575b338de7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is Thread Local Storage and when is it useful?",
+   "seconds": 0.53
   }
  },
  "summary": {

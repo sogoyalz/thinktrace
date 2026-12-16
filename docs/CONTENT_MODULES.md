@@ -56,13 +56,15 @@ owner approved recording them in chat on 2026-12-16 ("Yes, record them"); they w
 b117 to b120 (56 clips, 1,823 credits). 55 of 56 transcripts pass; `oop-factory` is marked for
 listening because speech recognition heard "plain" as "plane".
 
-## Fourth question set and third resume set (drafts)
+## Fourth question set and third resume set
 
-On 2026-12-16 a fourth set of 8 questions was added to each knowledge module (48 questions, 12 with
-runnable Python or SQL examples that `tests/test_knowledge.py` runs), and 8 more resume prompts
-(still without example answers). The audio scripts are `know-os-4`, `know-cc-4`, `know-db-4`,
-`know-net-4`, `know-oop-4`, `know-se-4` and `resume-3`: 56 clips, 3,457 spoken characters, about
-1,728 credits. They are drafts: nothing is recorded until the owner approves them.
+On 2026-12-16 a fourth set of questions was added to the knowledge modules (47 questions: 8 per
+module except databases, which has 7; 11 with runnable Python or SQL examples that
+`tests/test_knowledge.py` runs), and 8 more resume prompts (still without example answers). A
+drafted eighth database question, on inner and left joins, was dropped because it repeated
+`db-join` word for word. The audio scripts are `know-os-4`, `know-cc-4`, `know-db-4`, `know-net-4`,
+`know-oop-4`, `know-se-4` and `resume-3`: 55 clips, 3,396 spoken characters. The owner approved
+recording them in chat on 2026-12-16 ("Yes, record them").
 
 ## Still to write
 

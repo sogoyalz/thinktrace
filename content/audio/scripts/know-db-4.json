@@ -9,8 +9,8 @@
  "objective": "Spoken concept questions for module 19, fourth set; the learner answers aloud.",
  "integration": "Module 19: question audio; key points, follow-ups and examples in content/knowledge/databases.json.",
  "allow_partial": true,
- "review_status": "draft",
- "source": "original; draft for ThinkTrace; needs owner review",
+ "review_status": "approved",
+ "source": "original; draft for ThinkTrace; needs owner review; owner approved recording all 56 fourth-set and resume-3 clips in chat on 2026-12-16 (\"Yes, record them\"); approval of the set for recording, not a record of listening to or reviewing each line",
  "disclosure": "Interview audio voiced with synthetic speech.",
  "turns": [
   {
@@ -18,12 +18,6 @@
    "speaker": "interviewer",
    "text": "Should a primary key be a natural value such as an email, or a generated identifier? Why?",
    "note": "core"
-  },
-  {
-   "id": "db-inner-vs-left-join",
-   "speaker": "interviewer",
-   "text": "What is the difference between an inner join and a left join?",
-   "note": "intro"
   },
   {
    "id": "db-covering-index",

@@ -617,39 +617,6 @@
       "audio": "db-primary-key-choice"
     },
     {
-      "id": "db-inner-vs-left-join",
-      "level": "intro",
-      "question": "What is the difference between an inner join and a left join?",
-      "key_points": [
-        "an inner join keeps only rows that match on both sides",
-        "a left join keeps every row from the left table and fills the right side with nulls when there is no match",
-        "a left join is how you include customers who have no orders",
-        "a filter on the right table in the WHERE clause can quietly turn a left join back into an inner join"
-      ],
-      "follow_ups": [
-        "How would you find customers with no orders at all?",
-        "Where should a condition on the right table go so the left join still keeps every row?"
-      ],
-      "common_mistakes": [
-        "counting with COUNT of everything after a left join, which counts the empty row as one",
-        "filtering the right table in WHERE and losing the unmatched rows"
-      ],
-      "example_sql": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER);\nINSERT INTO customers VALUES (1, 'Ana'), (2, 'Ben');\nINSERT INTO orders VALUES (10, 1), (11, 1);",
-      "example_query": "SELECT c.name, COUNT(o.id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id ORDER BY c.id",
-      "example_expect_rows": [
-        [
-          "Ana",
-          2
-        ],
-        [
-          "Ben",
-          0
-        ]
-      ],
-      "example_note": "Ben has no orders but still appears, with a count of zero",
-      "audio": "db-inner-vs-left-join"
-    },
-    {
       "id": "db-covering-index",
       "level": "deeper",
       "question": "What is a covering index?",
