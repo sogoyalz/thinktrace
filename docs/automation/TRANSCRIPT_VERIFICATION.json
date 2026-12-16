@@ -12795,6 +12795,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Let's design the software for a parking garage, entry, payment and finding free spaces.",
    "seconds": 0.55
+  },
+  "718e4ead916857fcf7343bc9": {
+   "sha256": "99d0970e7806a23fd76800b6ee527a8765cdeb01283c2be95916414587829e9e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Trying every combination is exponential. A table over amounts solves each amount once.",
+   "seconds": 2.47
+  },
+  "c040d7fd935375d5a4f15b42": {
+   "sha256": "ccff75c33397d791a86cf9f34e31fa95e2aedde3ceca207fccf74f4ed8841f55",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Flood fill is simplest for a fixed grid. Union Find handles cells added over time.",
+   "seconds": 0.84
+  },
+  "928070e9164d8bc01bd922f4": {
+   "sha256": "d16a32740b0f3fd868b6aca4a7e66ad04f9c50e2731ad32d420a1dc645f0efbb",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Breadth-first search matches the levels directly. Depth-first, with a depth index, saves memory on wide trees.",
+   "seconds": 0.79
+  },
+  "1dfcbebd86b2fe1583f4eb67": {
+   "sha256": "3f0e86718b78c4c219a3b664cac853987b95a8a534cb70a704cca49b38002b57",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Checking every substring is quadratic. A sliding window keeps its work and runs in linear time.",
+   "seconds": 0.73
+  },
+  "0ccbb648a772629df535c2f3": {
+   "sha256": "9cf8bf07aca3b01528f8244a3c2607f05ad142fd42ab37c73242a06bae5c07d1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A plain list is fine for a tiny cache. A map with a linked list makes every operation constant.",
+   "seconds": 0.73
+  },
+  "d331d79728badd2f701e031b": {
+   "sha256": "b5abe00cb1c4d5ca6f11c08468c2543ff3fcba6815951da979e3053b9e8d3e46",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Merging pairs repeatedly is very slow. Sorting by start makes overlaps neighbors, so one pass is enough.",
+   "seconds": 0.64
+  },
+  "b90c601a60276af6af526ca1": {
+   "sha256": "643afbb68c0e5d438d5915174f4d57865f48b018f3f6c482ffcf5787d985ee21",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Collecting and sorting values ignores that the lists are sorted. Splicing merges them in one pass.",
+   "seconds": 0.64
+  },
+  "22f11199f4246fc9fcd109e5": {
+   "sha256": "3a3e0fa15ee0f6ba902e41cd02bcba2245e93b1858248b613fe3f37995d0a8fc",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Scanning for the minimum is linear per call. Storing it with each entry makes it constant.",
+   "seconds": 0.67
+  },
+  "48e452c3bcb2691dab88bd81": {
+   "sha256": "908f085f0d9a9022744c3bd7f5f94f9eedc2054d63e741a205b509383512a8bc",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Trying every choice is exponential. Keeping two running totals makes it linear with constant memory.",
+   "seconds": 0.98
+  },
+  "35343d6c3e8dc19e2814de48": {
+   "sha256": "fc4dc3e0118f929b91b2054be2cb61edbf743e67e0e3794610b0df1f06efe36a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Nested loops are quadratic with no extra memory. A map of earlier values makes it one pass.",
+   "seconds": 0.69
+  },
+  "29dd6c5fb5feee9b47580f02": {
+   "sha256": "8cf41734c3c67cb1afe54729dc723b7357158330a98ced3d82687426c2a9caca",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Multiplying everything else for each position is quadratic. Prefix and suffix products make it linear.",
+   "seconds": 0.69
+  },
+  "f5f689c702effbc21fc70cbc": {
+   "sha256": "6c1b28f27d733abe22b99f430703db322fcb186c443fa16b991b44d2b176d2a5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Recounting the window for each request is quadratic. A queue drops old requests once, amortised linear.",
+   "seconds": 0.7
+  },
+  "419da662b11e5fb6b5c9ccf2": {
+   "sha256": "a6fcc1f6d12ed083c0c6006b67f5d8c07070c729698bb1b1f5db55ca7591db1e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Both are linear. The loop uses constant memory. Recursion uses one stack frame per node.",
+   "seconds": 0.56
+  },
+  "89ebf3d3bf66e7ded23c7529": {
+   "sha256": "2910e462cdbbca0459a14b530b868d85a1cd8b38a64c06234785b1b4a5c7a64b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A scan is linear. With distinct values, one half is always sorted, so binary search still works.",
+   "seconds": 0.55
+  },
+  "471d993742ee3dc57b52b27a": {
+   "sha256": "90f0448356a2ec02fd9a5324d63713ca66e2f0a5d7e2f387f4279082e6439822",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Relaxing every cell until nothing changes is slow. With equal steps, breadth-first search is linear.",
+   "seconds": 0.56
+  },
+  "a92db1eb85de9bc38681d2fe": {
+   "sha256": "736fff1688b790ca00cf0ed86397d18af6eff626b9e2a74e351ce111acef4680",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A scan is linear. Binary search that keeps going left finds the first copy in log n.",
+   "seconds": 0.6
   }
  },
  "summary": {
