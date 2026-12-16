@@ -11899,6 +11899,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Tell me about a time you tracked down a difficult bug.",
    "seconds": 0.59
+  },
+  "50c09f70d0c88f86be9bcf84": {
+   "sha256": "b890402c242fcd94c2dde0c149a5e3d995a113b50f0723156b849e07e61ff0b8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In 30 seconds, explain how you'd find two numbers that add up to a target.",
+   "seconds": 2.34
+  },
+  "baa3a2b3bf2f1cb6a91bde79": {
+   "sha256": "b1d018ce17d5adda454798003f3c694542e5aa05357873f2a4df8d48d3eb5b29",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In 30 seconds, explain binary search to someone who's never seen it.",
+   "seconds": 0.63
+  },
+  "c68bbd340c3f500385700322": {
+   "sha256": "b7ff2b60681cc294e57868d963a9b884d668b5bcc5d74d2782a5cde9338bdcd6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In 30 seconds, explain how you'd check that brackets are balanced.",
+   "seconds": 0.61
+  },
+  "6a8756b50d2307f7271e27d1": {
+   "sha256": "d4de095e90a7d06058b67ece880bbce19e2e9ffa59cecf1aafb25616cd8bb1b8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Take one minute to explain how you'd build a least recently used cache.",
+   "seconds": 0.54
+  },
+  "ae7b62b8fc78512f7f602cf7": {
+   "sha256": "68f7d2a20b56cc74e344247066be80525884e3b78effdc5f4e938da74ed8556b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Take one minute to explain how you'd count islands in a grid.",
+   "seconds": 0.54
+  },
+  "0a626bce72111abb7872a470": {
+   "sha256": "05bc23948d471e8efbc51019dcc36d224965304dfba63711e9551a3402acabf4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Take one minute to explain the Fewest Coins solution.",
+   "seconds": 0.53
+  },
+  "726021168f6c47095e2a2c67": {
+   "sha256": "103c14eed2c45f255becccc8f936a1b3fe96fa1d48cc79b966b74f776cb4412c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Defend your choice of a HashMap over sorting for this problem.",
+   "seconds": 0.54
+  },
+  "03c97ac10ea7d730f463c71a": {
+   "sha256": "fbe8bd8632c3765db542ebcc780e7b90f047d29ad0bd40b19888f6a25167e5a9",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a time you disagreed with a teammate about a technical decision.",
+   "seconds": 0.55
+  },
+  "dc08ba63c86e224e3fca2a95": {
+   "sha256": "fcba52d80f71e760a5c89b2fdfb7e2b788364671b26ce34c4a6f17108b7096a8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a time you had to learn something new quickly.",
+   "seconds": 0.52
+  },
+  "78805bfab914d52a02b11e00": {
+   "sha256": "58ee1778fb94029c8147d2c9943b2887a6e20e655a721c9cc5f7f82da952b06a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a mistake you made and what you did about it.",
+   "seconds": 0.52
+  },
+  "f669259e7c686658e2f0c9b1": {
+   "sha256": "d0b0759ec088e418d3488bdbe5159aa5b9bbc899fb08fd28ee368b3c7444f349",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a time you had more work than time.",
+   "seconds": 0.6
+  },
+  "c5a5904a073e56280b463096": {
+   "sha256": "2dcd981dde44c52ff0b11641e976fa3cffee4f5eb3bd5e15c27d410f814eca95",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about feedback you received that changed how you work.",
+   "seconds": 0.63
+  },
+  "e10556fa06d473168a271379": {
+   "sha256": "c75533feb68d3ac924bc8a8a709d6d9b3a5de131650c76a3e245b0f9e60e3f82",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a time you helped someone else get unstuck.",
+   "seconds": 0.54
+  },
+  "6b018d5437f5bbe4f49d5bca": {
+   "sha256": "70da5e1dde9c81d09f10319b3877425d9be959460e68dcae707e641fa0a6c52d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a time the requirements weren't clear.",
+   "seconds": 0.55
+  },
+  "153c914e6b60cedd8173911e": {
+   "sha256": "532d34116a396e085f5716d259c59cabd933d1cd22bc467dee04b1819f1b566b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a project you're proud of.",
+   "seconds": 0.52
+  },
+  "72ff2e12b8c95e0211fd8b80": {
+   "sha256": "b1810a83f458c8f44ef871f05b443ecffeb279b6b0f5142fbc7bc62a415ff54e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about something that didn't work out.",
+   "seconds": 0.51
   }
  },
  "summary": {
