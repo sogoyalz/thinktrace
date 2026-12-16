@@ -12571,6 +12571,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Requests may now arrive up to one second out of order.",
    "seconds": 0.52
+  },
+  "5783a310d1d86611f0ddd771": {
+   "sha256": "81038266347891251277ad1e882d574d0ca1f875f885ed01191db3f5106e5ca9",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The rotated list may now contain duplicates.",
+   "seconds": 2.17
+  },
+  "068096b5afdf1b31635b2168": {
+   "sha256": "1192857a1f75bc6a0da5c9ef3eb5c9c9825053d4a300eb9b42570822eaa10e02",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Cells now cost between 1 and 9 to enter. Find the cheapest route.",
+   "seconds": 0.57
+  },
+  "6e6cc6416f80924fd2c350cd": {
+   "sha256": "74fca49f4841af470edbf71fb1dc26db4cce11fe737969140f2d1ad0bee4a50b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Return the root itself, not just its length.",
+   "seconds": 0.52
+  },
+  "cc621a505773dc4be72707a3": {
+   "sha256": "1e3699e8e8c91f593df4659d36c6990e8e21aceb24696325c029e061929efb20",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Return how many times the target appears.",
+   "seconds": 0.54
+  },
+  "73ec5e02614553afe33bddf7": {
+   "sha256": "769abddfaabc81008ff63b8c09cf7bd7124f187787239c2bc1a2be891dfafcf4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The list has 20 items. Isn't a linear scan just as good?",
+   "seconds": 0.54
+  },
+  "9f359c1365cbee2ec87e9c94": {
+   "sha256": "57de9954a0b082bdab82063e879918b368e980f4eb000818db7d5296e55fc42b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Find three positions whose values add up to the target.",
+   "seconds": 0.53
+  },
+  "05adaaf6c65a46789210e158": {
+   "sha256": "9c83c84d3a1020531d8609db4056f17b3d6b671243a4dfd75ae7b68590bdd9c5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Now n is 10 to the 18th, and you return the answer modulo a large prime.",
+   "seconds": 0.57
+  },
+  "653724d82304a98070a1bbae": {
+   "sha256": "20f09cecb8eb71307f2da059b09ce9033cfac98b12a7fb4103343aee4b36010c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "You may now take one, two, or three steps, and some steps are broken.",
+   "seconds": 0.56
+  },
+  "e099fa08e15c8666cad4c1ba": {
+   "sha256": "92f8a5e399545d955568d42f61ae1d2beabd252c123d6336b7150b63901256ab",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Values stream in forever and memory is limited. Report the top K on demand.",
+   "seconds": 0.55
+  },
+  "817ef26427df1044bf7f4056": {
+   "sha256": "3561114ea4161c1b8970cac04caa0e73c3c73bf59e109d4e879a7ed96d87aef9",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Sorting all the counts is simpler. Why use a heap?",
+   "seconds": 0.54
+  },
+  "602a0c2075b5016ab85209fc": {
+   "sha256": "cbe4202ba43e2c54a3c2e76882d9b55454b3e88984e3b7000cb48aed3d7f5c3c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The tree is a single chain of a million nodes.",
+   "seconds": 0.53
+  },
+  "177b7399cac8712a57a075f7": {
+   "sha256": "b62050e6ea167c00b02faa2c0eca83c7a8b14bc092146f4bb5aba583811f6e08",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Use constant extra memory. No stack and no recursion.",
+   "seconds": 0.65
+  },
+  "640b84fc2fbfe3d9d27ae026": {
+   "sha256": "72e99ac4a316346b2bdfcf8364e50020e35b5f9d4df5fbde8a3c19e8ec8356db",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Duplicates are now allowed, but only in the left subtree.",
+   "seconds": 0.66
+  },
+  "29e07b86194d2f6e43a0ccf5": {
+   "sha256": "23182902c18acc95da59d13a5e7007fd5590b58d48a3d8f5bc5de9209e22c15e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Reverse only the nodes between positions left and right.",
+   "seconds": 0.65
+  },
+  "90c5a3e536836b00165919df": {
+   "sha256": "30668b27ca14e7ef8f7ed8495144d472411e00818c0bf4e69b61b372e8d4595e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Now there are 30 values.",
+   "seconds": 0.66
+  },
+  "c98c12f1b3ae8b2db48ffa83": {
+   "sha256": "66126de69e004c52802a4a5a7db281ac0277885ac6e40ad12bfc8caac7a5135a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Let's design a service that turns long web addresses into short ones and redirects people who visit them.",
+   "seconds": 0.76
   }
  },
  "summary": {
