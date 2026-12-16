@@ -11,7 +11,7 @@
   "takes_per_clip": 1,
   "approval": {
     "approved": true,
-    "max_credits": 109500,
+    "max_credits": 111650,
     "approved_by": "owner, in chat 2026-12-14 (continuation directive section 1: up to about 109,500 prepaid credits, one take per clip)",
     "date": "2026-12-14",
     "conditions": [
@@ -19,7 +19,9 @@
       "new voices (interviewer-b, candidate-b, instructor) approved by the owner in chat on 2026-12-14 after the voice-sample listening check",
       "scripts are validated and marked approved before generation; one take per clip; retakes only for a real defect",
       "2026-12-15, owner in chat: extend to 90 interview variants (5 strong and 17 recovery interviews added); recovery ceiling raised to 22,500 and the unused headroom of written categories lowered, so ceilings plus reserve stay within the approved cap",
-      "2026-12-15, owner directive sections 9 and 10: advanced modules A to H get ceilings of 2,500, 1,500, 1,500, 1,500, 1,000, 750, 750 and 500 (10,000 in all); the unused headroom of the written categories was lowered so every ceiling still covers its planned credits, and ceilings plus reserve stay within the approved cap"
+      "2026-12-15, owner directive sections 9 and 10: advanced modules A to H get ceilings of 2,500, 1,500, 1,500, 1,500, 1,000, 750, 750 and 500 (10,000 in all); the unused headroom of the written categories was lowered so every ceiling still covers its planned credits, and ceilings plus reserve stay within the approved cap",
+      "2026-12-15, owner in chat: \"Yes, approve them\", in reply to approving the 64 module draft clips (cr-1, know-*-1, resume-1; 4,079 characters, about 2,040 credits) and raising the session stop line above 109,500 live credits used. New categories code-review 360, knowledge 1,500 and resume 290 (2,150 in all); ceilings plus reserve stay within the approved cap; reserve unchanged",
+      "2026-12-15, owner in chat (\"Yes, approve them\"): approved cap raised from 109,500 to 111,650 so the 64 module draft clips (about 2,040 credits) can be recorded from prepaid credits; live account read 109,484 used before this change; still no overage, purchases, renewal or plan changes"
     ]
   },
   "ceilings": {
@@ -41,7 +43,10 @@
     "speech-code": 1000,
     "behavioral": 750,
     "interruptions": 750,
-    "system-design": 500
+    "system-design": 500,
+    "code-review": 360,
+    "knowledge": 1500,
+    "resume": 290
   },
   "reserve_credits": 6910,
   "existing_problems": [
@@ -3357,6 +3362,118 @@
       "target_chars": 1394,
       "purpose": "one spoken comparison of approaches per problem",
       "module": "B: Multiple Solution Studio"
+    },
+    {
+      "group_id": "cr-1",
+      "title": "Code review simulator intros",
+      "category": "code-review",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "instructor"
+      ],
+      "target_clips": 8,
+      "target_chars": 686,
+      "purpose": "spoken framing for each code review exercise",
+      "module": "7: Code review simulator"
+    },
+    {
+      "group_id": "know-os-1",
+      "title": "Operating systems questions",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 483,
+      "purpose": "interviewer knowledge questions",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-cc-1",
+      "title": "Concurrency questions",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 488,
+      "purpose": "interviewer knowledge questions",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-db-1",
+      "title": "Database questions",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 444,
+      "purpose": "interviewer knowledge questions",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-net-1",
+      "title": "Networking questions",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 483,
+      "purpose": "interviewer knowledge questions",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-oop-1",
+      "title": "Object-oriented design questions",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 467,
+      "purpose": "interviewer knowledge questions",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-se-1",
+      "title": "Software engineering and testing questions",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 484,
+      "purpose": "interviewer knowledge questions",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "resume-1",
+      "title": "Project and resume questions",
+      "category": "resume",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 544,
+      "purpose": "interviewer questions about the candidate resume",
+      "module": "Resume practice"
     }
   ],
   "ceiling_changes": [
