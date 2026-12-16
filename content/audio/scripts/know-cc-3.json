@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-cc-3",
+ "title": "Concurrency questions, set 3",
+ "priority": "P2",
+ "sequence": 1016,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 18, third set; the learner answers aloud.",
+ "integration": "Module 18: question audio; key points, follow-ups and examples in content/knowledge/concurrency.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "cc-thread-safe",
+   "speaker": "interviewer",
+   "text": "What does it mean for a piece of code to be thread-safe?",
+   "note": "intro"
+  },
+  {
+   "id": "cc-actor-model",
+   "speaker": "interviewer",
+   "text": "What is the actor model, and how does it avoid shared-state bugs?",
+   "note": "core"
+  },
+  {
+   "id": "cc-lock-free",
+   "speaker": "interviewer",
+   "text": "What does lock-free mean, and what problems does it bring?",
+   "note": "deeper"
+  },
+  {
+   "id": "cc-latch-barrier",
+   "speaker": "interviewer",
+   "text": "What are a countdown latch and a barrier, and when would you use each?",
+   "note": "core"
+  },
+  {
+   "id": "cc-cancellation",
+   "speaker": "interviewer",
+   "text": "How would you cancel a long-running task cleanly?",
+   "note": "core"
+  },
+  {
+   "id": "cc-false-sharing",
+   "speaker": "interviewer",
+   "text": "What is false sharing, and how can it slow down a multithreaded program?",
+   "note": "deeper"
+  },
+  {
+   "id": "cc-lock-and-io",
+   "speaker": "interviewer",
+   "text": "Why should you avoid holding a lock while making a network call?",
+   "note": "core"
+  },
+  {
+   "id": "cc-immutable-sharing",
+   "speaker": "interviewer",
+   "text": "Why does sharing immutable data between threads make concurrent code easier?",
+   "note": "intro"
+  }
+ ]
+}

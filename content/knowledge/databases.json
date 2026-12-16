@@ -401,6 +401,200 @@
         "testing only on a small local copy of the data"
       ],
       "audio": "db-slow-query"
+    },
+    {
+      "id": "db-deadlock",
+      "level": "core",
+      "question": "How can two database transactions deadlock, and what does the database do about it?",
+      "key_points": [
+        "transaction one locks row A and waits for row B, while transaction two holds B and waits for A",
+        "the database detects the cycle, or a timeout, and aborts one transaction with an error",
+        "the application must expect that error and retry the whole transaction",
+        "taking locks in a consistent order and keeping transactions short makes deadlocks rarer"
+      ],
+      "follow_ups": [
+        "What should a retry do differently from the first attempt?",
+        "How would you find which queries are deadlocking?"
+      ],
+      "common_mistakes": [
+        "treating a deadlock error as a bug that should never happen",
+        "retrying only the last statement instead of the whole transaction"
+      ],
+      "audio": "db-deadlock"
+    },
+    {
+      "id": "db-index-cost",
+      "level": "core",
+      "question": "Indexes make reads faster. What do they cost?",
+      "key_points": [
+        "every insert, update and delete must also update each index on the table",
+        "indexes use disk and memory, and compete with table data for the cache",
+        "the planner may pick a poor index, and unused indexes still cost on every write",
+        "index what queries actually filter, join and sort on, and remove indexes nothing uses"
+      ],
+      "follow_ups": [
+        "How would you find unused indexes?",
+        "When is a full table scan faster than an index?"
+      ],
+      "common_mistakes": [
+        "adding an index on every column",
+        "ignoring the write cost on busy tables"
+      ],
+      "audio": "db-index-cost"
+    },
+    {
+      "id": "db-upsert",
+      "level": "intro",
+      "question": "How would you insert a row, or update it if it already exists, in a single statement?",
+      "key_points": [
+        "many databases support an upsert: insert, and on a key conflict update instead",
+        "it needs a unique or primary key to detect the conflict",
+        "doing it in one statement avoids the race between checking and inserting",
+        "you choose what the update does, such as replacing values or adding to a counter"
+      ],
+      "follow_ups": [
+        "What is the race in checking first and then inserting?",
+        "How does an upsert differ from deleting and reinserting?"
+      ],
+      "common_mistakes": [
+        "checking for the row and then inserting without a constraint",
+        "using delete and reinsert, which loses other columns and fires extra triggers"
+      ],
+      "example_sql": "CREATE TABLE stock (sku TEXT PRIMARY KEY, qty INTEGER);\nINSERT INTO stock VALUES ('pen', 5);\nINSERT INTO stock VALUES ('pen', 3) ON CONFLICT(sku) DO UPDATE SET qty = qty + excluded.qty;\nINSERT INTO stock VALUES ('cap', 2) ON CONFLICT(sku) DO UPDATE SET qty = qty + excluded.qty;",
+      "example_query": "SELECT sku, qty FROM stock ORDER BY sku",
+      "example_expect_rows": [
+        [
+          "cap",
+          2
+        ],
+        [
+          "pen",
+          8
+        ]
+      ],
+      "example_note": "pen already existed, so its quantity was added to; cap was new, so it was inserted",
+      "audio": "db-upsert"
+    },
+    {
+      "id": "db-window-functions",
+      "level": "deeper",
+      "question": "What are window functions, and what can they do that group by cannot?",
+      "key_points": [
+        "a window function computes over a set of related rows while keeping each row in the result",
+        "group by collapses rows into one per group; a window keeps the detail",
+        "typical uses: ranking within a group, running totals and comparing a row with the previous one",
+        "the window is set by partition by and order by"
+      ],
+      "follow_ups": [
+        "How would you find the top seller in each region?",
+        "How would you compute a running total?"
+      ],
+      "common_mistakes": [
+        "using a correlated subquery for every row when a window would do",
+        "forgetting the order inside the window for rankings"
+      ],
+      "example_sql": "CREATE TABLE sales (region TEXT, rep TEXT, amount INTEGER);\nINSERT INTO sales VALUES ('north', 'ana', 50), ('north', 'ben', 70), ('south', 'cy', 40), ('south', 'dee', 90), ('south', 'eli', 60);",
+      "example_query": "SELECT region, rep FROM (SELECT region, rep, ROW_NUMBER() OVER (PARTITION BY region ORDER BY amount DESC) AS r FROM sales) WHERE r = 1 ORDER BY region",
+      "example_expect_rows": [
+        [
+          "north",
+          "ben"
+        ],
+        [
+          "south",
+          "dee"
+        ]
+      ],
+      "example_note": "the top seller per region, while the inner query still keeps every row",
+      "audio": "db-window-functions"
+    },
+    {
+      "id": "db-cap",
+      "level": "deeper",
+      "question": "What does the CAP theorem say, and how does it affect choosing a database?",
+      "key_points": [
+        "during a network partition, a distributed system must choose between consistency and availability",
+        "consistency here means every read sees the latest write; availability means every request gets an answer",
+        "without a partition, the real trade-off is usually between consistency and latency",
+        "choose per use case: money and inventory often need consistency; feeds and counters can accept staleness"
+      ],
+      "follow_ups": [
+        "Give an example where stale reads are fine and one where they are not.",
+        "What does eventual consistency promise?"
+      ],
+      "common_mistakes": [
+        "saying you can pick any two of the three at all times",
+        "applying it to a single-machine database"
+      ],
+      "audio": "db-cap"
+    },
+    {
+      "id": "db-schema-migration",
+      "level": "core",
+      "question": "How do you change a database schema on a live system without downtime?",
+      "key_points": [
+        "make changes in small backward-compatible steps, often called expand and contract",
+        "for example, add a new column, write to both, backfill old rows, switch reads, then drop the old column",
+        "old and new versions of the application must both work during the roll-out",
+        "large table changes may lock the table, so use online tools or batch the backfill"
+      ],
+      "follow_ups": [
+        "How would you rename a column safely?",
+        "How do you roll back a migration that went wrong?"
+      ],
+      "common_mistakes": [
+        "renaming or dropping a column in one step while the old code still runs",
+        "backfilling millions of rows in one transaction"
+      ],
+      "audio": "db-schema-migration"
+    },
+    {
+      "id": "db-connection-pool",
+      "level": "core",
+      "question": "Why do applications use a connection pool?",
+      "key_points": [
+        "opening a database connection is slow: network round trips, authentication and server memory",
+        "a pool keeps connections open and lends them to requests",
+        "it also caps the number of connections, protecting the database from overload",
+        "pool size needs tuning: too small and requests queue, too large and the database thrashes"
+      ],
+      "follow_ups": [
+        "What happens when every connection in the pool is busy?",
+        "How do you choose the pool size?"
+      ],
+      "common_mistakes": [
+        "setting the pool size as large as possible",
+        "forgetting to return connections, which slowly drains the pool"
+      ],
+      "audio": "db-connection-pool"
+    },
+    {
+      "id": "db-unique-race",
+      "level": "core",
+      "question": "Two requests both check that an email is free, then both insert it. How do you prevent the duplicate?",
+      "key_points": [
+        "checking and then inserting is a race: both checks can pass before either insert happens",
+        "a unique constraint lets the database reject the second insert reliably",
+        "the application handles that error and tells the user the email is taken",
+        "locking or a serializable transaction also work, but the constraint is simpler and always enforced"
+      ],
+      "follow_ups": [
+        "Why is application-level checking alone never enough?",
+        "How would you handle case differences in emails?"
+      ],
+      "common_mistakes": [
+        "relying only on a check in application code",
+        "showing the raw database error to the user"
+      ],
+      "example_sql": "CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT UNIQUE);\nINSERT INTO users (email) VALUES ('a@example.com');\nINSERT OR IGNORE INTO users (email) VALUES ('a@example.com');",
+      "example_query": "SELECT COUNT(*) FROM users",
+      "example_expect_rows": [
+        [
+          1
+        ]
+      ],
+      "example_note": "the unique constraint rejects the second insert, so only one row exists",
+      "audio": "db-unique-race"
     }
   ]
 }

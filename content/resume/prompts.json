@@ -74,6 +74,126 @@
       "include": ["what you tested and how", "a bug that testing caught, or one it missed"],
       "avoid": ["saying it just worked"],
       "audio": "resume-testing"
+    },
+    {
+      "id": "resume-did-not-go-to-plan",
+      "prompt": "Tell me about a project or feature that did not go as planned. What happened?",
+      "assesses": "honesty, reflection and learning",
+      "include": [
+        "what was planned and what actually happened",
+        "your own part in it",
+        "what you learned and changed afterwards"
+      ],
+      "avoid": [
+        "blaming other people",
+        "pretending nothing went wrong"
+      ],
+      "audio": "resume-did-not-go-to-plan"
+    },
+    {
+      "id": "resume-learned-quickly",
+      "prompt": "Tell me about a time you had to learn a new technology quickly for a project.",
+      "assesses": "learning approach and adaptability",
+      "include": [
+        "why you needed it",
+        "how you learned it, step by step",
+        "how you checked you were using it well"
+      ],
+      "avoid": [
+        "listing tutorials you watched without saying what you built",
+        "claiming you mastered it in a day"
+      ],
+      "audio": "resume-learned-quickly"
+    },
+    {
+      "id": "resume-hardest-bug",
+      "prompt": "Describe the hardest bug you have fixed. How did you find it?",
+      "assesses": "debugging method and persistence",
+      "include": [
+        "the symptom you saw",
+        "how you narrowed it down",
+        "the cause and how you made sure it was fixed"
+      ],
+      "avoid": [
+        "skipping straight to the fix",
+        "a story with no evidence or method"
+      ],
+      "audio": "resume-hardest-bug"
+    },
+    {
+      "id": "resume-made-it-faster",
+      "prompt": "Did you ever make something faster or cheaper? How did you measure the change?",
+      "assesses": "measurement and engineering judgement",
+      "include": [
+        "the numbers before and after",
+        "how you found the slow or expensive part",
+        "any trade-off the change made"
+      ],
+      "avoid": [
+        "claims without measurements",
+        "optimising something that did not matter"
+      ],
+      "audio": "resume-made-it-faster"
+    },
+    {
+      "id": "resume-review-feedback",
+      "prompt": "Tell me about code review feedback that changed how you work.",
+      "assesses": "openness to feedback and growth",
+      "include": [
+        "what the feedback was",
+        "how you reacted at first",
+        "what you do differently now"
+      ],
+      "avoid": [
+        "only feedback you gave others",
+        "saying you never get useful feedback"
+      ],
+      "audio": "resume-review-feedback"
+    },
+    {
+      "id": "resume-users",
+      "prompt": "Who used what you built, and how did their feedback change it?",
+      "assesses": "user focus and iteration",
+      "include": [
+        "who the users were",
+        "one piece of feedback",
+        "the change you made because of it"
+      ],
+      "avoid": [
+        "inventing users",
+        "describing features without the people who used them"
+      ],
+      "audio": "resume-users"
+    },
+    {
+      "id": "resume-security",
+      "prompt": "What did you do to keep your project's data or users safe?",
+      "assesses": "security awareness",
+      "include": [
+        "what needed protecting",
+        "one or two concrete measures",
+        "what you would add with more time"
+      ],
+      "avoid": [
+        "saying security was not needed",
+        "naming tools without saying what they protected"
+      ],
+      "audio": "resume-security"
+    },
+    {
+      "id": "resume-explain-simply",
+      "prompt": "Explain one of your projects as you would to someone who does not write code.",
+      "assesses": "communication without jargon",
+      "include": [
+        "the problem in everyday words",
+        "what your project does about it",
+        "why it matters to the person using it"
+      ],
+      "avoid": [
+        "technical terms without explanation",
+        "starting with the technology stack"
+      ],
+      "audio": "resume-explain-simply"
     }
   ]
 }

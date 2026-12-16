@@ -307,6 +307,170 @@
         "saying version 2 removes head-of-line blocking completely"
       ],
       "audio": "net-http2"
+    },
+    {
+      "id": "net-api-design",
+      "level": "core",
+      "question": "What makes an HTTP API easy to use and easy to change later?",
+      "key_points": [
+        "consistent resource names, methods and error formats across every endpoint",
+        "status codes that match what happened, with error bodies a program can read",
+        "pagination, filtering and limits designed in from the start",
+        "a versioning plan, and only additive changes within a version, so existing clients keep working"
+      ],
+      "follow_ups": [
+        "How would you remove a field clients may depend on?",
+        "When is it fine to break compatibility?"
+      ],
+      "common_mistakes": [
+        "returning success with an error message inside",
+        "changing response shapes without warning"
+      ],
+      "audio": "net-api-design"
+    },
+    {
+      "id": "net-rate-limiting",
+      "level": "core",
+      "question": "How would you rate limit an API, and what should a client see when it is limited?",
+      "key_points": [
+        "count requests per client, such as per key or address, over a time window",
+        "a token bucket allows short bursts while keeping a steady average rate",
+        "limited clients get a clear status, too many requests, with a hint of when to retry",
+        "in a cluster, the counters must be shared or approximated across servers"
+      ],
+      "follow_ups": [
+        "How would you rate limit across ten servers?",
+        "How should well-behaved clients react to the limit?"
+      ],
+      "common_mistakes": [
+        "silently dropping requests",
+        "using one global limit that lets one client starve the others"
+      ],
+      "example_code": "class TokenBucket:\n    def __init__(self, capacity, refill_per_second):\n        self.capacity = capacity\n        self.rate = refill_per_second\n        self.tokens = capacity\n        self.last = 0.0\n\n    def allow(self, now):\n        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n        if self.tokens >= 1:\n            self.tokens -= 1\n            return True\n        return False\n\n\nbucket = TokenBucket(capacity=3, refill_per_second=1)\nburst = [bucket.allow(0.0) for _ in range(4)]  # three pass, the fourth is limited\nlater = bucket.allow(1.0)  # one token has refilled after a second\n",
+      "example_check": "assert burst == [True, True, True, False] and later is True",
+      "audio": "net-rate-limiting"
+    },
+    {
+      "id": "net-http-caching",
+      "level": "core",
+      "question": "How do HTTP caching headers decide whether a browser reuses a response?",
+      "key_points": [
+        "cache control headers say whether a response may be stored, by whom, and for how long",
+        "while it is fresh, the browser reuses it with no request at all",
+        "once stale, the browser can revalidate with a tag or date, and the server answers not modified if unchanged",
+        "private or personal responses must not be stored by shared caches"
+      ],
+      "follow_ups": [
+        "How would you cache a file that never changes?",
+        "What should the headers be for a page showing account details?"
+      ],
+      "common_mistakes": [
+        "thinking every cached response skips the network",
+        "caching personal data in a shared cache"
+      ],
+      "audio": "net-http-caching"
+    },
+    {
+      "id": "net-congestion-control",
+      "level": "deeper",
+      "question": "Why does a new TCP connection start slowly, and what is congestion control?",
+      "key_points": [
+        "TCP does not know the network's capacity, so it starts with a small amount of data in flight",
+        "slow start grows that amount quickly while acknowledgements arrive",
+        "packet loss or delay signals congestion, and the sender backs off",
+        "this is why reusing connections and keeping first responses small help page load time"
+      ],
+      "follow_ups": [
+        "Why can a long-lived connection be faster than many new ones?",
+        "How does packet loss affect throughput on a long-distance link?"
+      ],
+      "common_mistakes": [
+        "confusing congestion control with flow control at the receiver",
+        "assuming a new connection gets full bandwidth at once"
+      ],
+      "audio": "net-congestion-control"
+    },
+    {
+      "id": "net-dns-caching",
+      "level": "core",
+      "question": "You changed a DNS record, but some users still reach the old server. Why?",
+      "key_points": [
+        "DNS answers are cached by resolvers, operating systems and browsers",
+        "each answer carries a time to live, and caches may keep it until that runs out",
+        "the old time to live applies, so lowering it well before a planned change speeds up the switch",
+        "keep the old server running until traffic to it stops"
+      ],
+      "follow_ups": [
+        "How would you plan a server move with no downtime?",
+        "How can you check what different resolvers return?"
+      ],
+      "common_mistakes": [
+        "expecting a DNS change to be instant",
+        "shutting down the old server right after the change"
+      ],
+      "audio": "net-dns-caching"
+    },
+    {
+      "id": "net-retries",
+      "level": "core",
+      "question": "When a network call fails, how should a client retry?",
+      "key_points": [
+        "retry only failures that may be temporary, such as timeouts or service unavailable",
+        "wait longer after each attempt, with exponential backoff and a cap",
+        "add random jitter so many clients do not retry at the same moment",
+        "retry only idempotent operations, or use an idempotency key, and limit the total attempts"
+      ],
+      "follow_ups": [
+        "Why can retries make an outage worse?",
+        "What is a retry budget?"
+      ],
+      "common_mistakes": [
+        "retrying immediately in a tight loop",
+        "retrying a payment without an idempotency key"
+      ],
+      "example_code": "def backoff_delays(attempts, base=0.1, cap=1.0):\n    # double the wait each time, never above the cap; real clients add random jitter\n    return [min(cap, base * 2 ** i) for i in range(attempts)]\n",
+      "example_check": "assert backoff_delays(5) == [0.1, 0.2, 0.4, 0.8, 1.0]",
+      "audio": "net-retries"
+    },
+    {
+      "id": "net-proxies",
+      "level": "intro",
+      "question": "What is the difference between a forward proxy and a reverse proxy?",
+      "key_points": [
+        "a forward proxy acts for clients: it sends their requests out to many servers",
+        "a reverse proxy sits in front of servers and receives requests on their behalf",
+        "forward proxies are used for filtering, caching or controlling outbound access",
+        "reverse proxies handle encryption, load balancing, caching and routing to back-end services"
+      ],
+      "follow_ups": [
+        "Where would you put a reverse proxy in a web application?",
+        "How does a back-end server learn the real client address behind a proxy?"
+      ],
+      "common_mistakes": [
+        "mixing up which side each proxy serves",
+        "trusting client address headers from anyone"
+      ],
+      "audio": "net-proxies"
+    },
+    {
+      "id": "net-troubleshooting",
+      "level": "intro",
+      "question": "A site is unreachable from your laptop. What steps would you take to find out why?",
+      "key_points": [
+        "check whether other sites work, to separate your connection from the site",
+        "check that the name resolves, then whether the address answers",
+        "trace the route to see where packets stop, and test the port the site uses",
+        "compare with another network, such as a phone, and check the site's status page"
+      ],
+      "follow_ups": [
+        "How would you tell a DNS problem from a routing problem?",
+        "What would you try if only one site fails?"
+      ],
+      "common_mistakes": [
+        "guessing without narrowing down the layer",
+        "restarting things before gathering any evidence"
+      ],
+      "audio": "net-troubleshooting"
     }
   ]
 }

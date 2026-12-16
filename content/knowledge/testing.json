@@ -315,6 +315,170 @@
         "testing only the flag's on state"
       ],
       "audio": "se-feature-flags"
+    },
+    {
+      "id": "se-test-doubles",
+      "level": "core",
+      "question": "What is the difference between a stub, a mock and a fake?",
+      "key_points": [
+        "a stub returns canned answers so the code under test can run",
+        "a mock also records calls, and the test checks that the expected calls happened",
+        "a fake is a simpler working version, such as an in-memory database",
+        "too many mocks tie tests to implementation details; fakes often give sturdier tests"
+      ],
+      "follow_ups": [
+        "When would you prefer a fake over a mock?",
+        "What makes a test brittle?"
+      ],
+      "common_mistakes": [
+        "calling every test double a mock",
+        "mocking the code you are trying to test"
+      ],
+      "example_code": "class FakeUserStore:  # a fake: a small working in-memory version\n    def __init__(self):\n        self.emails = set()\n\n    def add(self, email):\n        if email in self.emails:\n            raise ValueError('taken')\n        self.emails.add(email)\n\n\ndef register(store, email):\n    try:\n        store.add(email)\n        return 'ok'\n    except ValueError:\n        return 'taken'\n",
+      "example_check": "store = FakeUserStore()\nassert register(store, 'a@example.com') == 'ok' and register(store, 'a@example.com') == 'taken'",
+      "audio": "se-test-doubles"
+    },
+    {
+      "id": "se-regression-tests",
+      "level": "intro",
+      "question": "Why should every bug fix come with a test?",
+      "key_points": [
+        "the test proves the bug existed: it fails before the fix and passes after",
+        "it stops the same bug from coming back silently later",
+        "it documents the tricky case for the next person who reads the code",
+        "writing it first often reveals the real cause, not just the symptom"
+      ],
+      "follow_ups": [
+        "What if the bug is very hard to reproduce in a test?",
+        "Where in the test suite should the test go?"
+      ],
+      "common_mistakes": [
+        "fixing the bug and testing only by hand",
+        "writing a test that passes even without the fix"
+      ],
+      "audio": "se-regression-tests"
+    },
+    {
+      "id": "se-load-testing",
+      "level": "core",
+      "question": "How would you test whether a service can handle ten times its current traffic?",
+      "key_points": [
+        "define the goal first: requests per second, acceptable latency and error rate",
+        "use realistic traffic patterns and data in an environment like production",
+        "increase load step by step and watch latency, errors and resource use to find the first bottleneck",
+        "also test what happens beyond the limit: does the service degrade gracefully or fall over"
+      ],
+      "follow_ups": [
+        "How would you avoid the load test itself being the bottleneck?",
+        "What would you do with the first bottleneck you find?"
+      ],
+      "common_mistakes": [
+        "testing with one repeated request against an empty database",
+        "reporting only average latency"
+      ],
+      "audio": "se-load-testing"
+    },
+    {
+      "id": "se-readable-code",
+      "level": "intro",
+      "question": "What makes code easy for someone else to read?",
+      "key_points": [
+        "clear names that say what things are and do",
+        "small functions that each do one thing, with a consistent structure",
+        "comments that explain why something is done, not what the next line does",
+        "following the team's conventions, so nothing surprises the reader"
+      ],
+      "follow_ups": [
+        "How would you improve a long function you inherited?",
+        "When is a comment a sign the code should change instead?"
+      ],
+      "common_mistakes": [
+        "clever one-liners that save lines but cost understanding",
+        "comments that repeat the code"
+      ],
+      "audio": "se-readable-code"
+    },
+    {
+      "id": "se-incident-review",
+      "level": "core",
+      "question": "What happens in a good incident review after an outage?",
+      "key_points": [
+        "a timeline of what happened, built from logs and people's accounts",
+        "the focus is on causes in the system and process, not on blaming a person",
+        "it covers detection and response too: how long until anyone noticed, and why",
+        "it ends with a few specific actions that have owners and dates"
+      ],
+      "follow_ups": [
+        "Why does a blameless review get better information?",
+        "How do you make sure the actions actually happen?"
+      ],
+      "common_mistakes": [
+        "stopping at human error as the cause",
+        "listing many vague actions nobody owns"
+      ],
+      "audio": "se-incident-review"
+    },
+    {
+      "id": "se-dependency-updates",
+      "level": "core",
+      "question": "How do you keep third-party dependencies up to date without breaking things?",
+      "key_points": [
+        "pin exact versions in a lock file so builds are reproducible",
+        "update regularly in small steps, which is easier than one huge jump",
+        "rely on automated tests and continuous integration to catch breakage, and read release notes for major versions",
+        "prioritise security fixes, and use tools that report known vulnerabilities"
+      ],
+      "follow_ups": [
+        "How do you handle a dependency that is no longer maintained?",
+        "What does semantic versioning promise, and what does it not?"
+      ],
+      "common_mistakes": [
+        "never updating until forced to",
+        "updating everything at once right before a release"
+      ],
+      "audio": "se-dependency-updates"
+    },
+    {
+      "id": "se-time-and-randomness",
+      "level": "deeper",
+      "question": "How do you test code that depends on the current time or on randomness?",
+      "key_points": [
+        "pass the clock or random source in, instead of reading global time inside the code",
+        "in tests, use a fixed time or a seeded random generator, so results repeat",
+        "test boundaries such as midnight, month ends, time zones and daylight saving changes",
+        "keep the parts that read real time thin, so most logic is plain and testable"
+      ],
+      "follow_ups": [
+        "How would you test a function that expires sessions after thirty minutes?",
+        "Why are tests that sleep often slow and flaky?"
+      ],
+      "common_mistakes": [
+        "tests that pass or fail depending on when they run",
+        "sleeping in tests to wait for time to pass"
+      ],
+      "example_code": "from datetime import datetime\n\n\ndef greeting(now):  # the time is passed in, not read inside\n    return 'good morning' if now.hour < 12 else 'good afternoon'\n",
+      "example_check": "assert greeting(datetime(2026, 1, 1, 9)) == 'good morning'\nassert greeting(datetime(2026, 1, 1, 15)) == 'good afternoon'",
+      "audio": "se-time-and-randomness"
+    },
+    {
+      "id": "se-estimation",
+      "level": "intro",
+      "question": "How do you estimate how long a task will take?",
+      "key_points": [
+        "break the task into smaller pieces that are easier to estimate",
+        "compare with similar work done before, and include testing, review and release",
+        "give a range and name the biggest unknowns, rather than one exact number",
+        "update the estimate early when you learn something, instead of at the deadline"
+      ],
+      "follow_ups": [
+        "What would you do if the estimate turns out badly wrong halfway through?",
+        "How do you estimate work you have never done before?"
+      ],
+      "common_mistakes": [
+        "estimating only the coding time",
+        "giving a single confident number with no assumptions"
+      ],
+      "audio": "se-estimation"
     }
   ]
 }

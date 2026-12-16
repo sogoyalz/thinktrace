@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-oop-3",
+ "title": "Object-oriented design questions, set 3",
+ "priority": "P2",
+ "sequence": 1019,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 22, third set; the learner answers aloud.",
+ "integration": "Module 22: question audio; key points, follow-ups and examples in content/knowledge/oop.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "oop-fragile-base-class",
+   "speaker": "interviewer",
+   "text": "What is the fragile base class problem?",
+   "note": "deeper"
+  },
+  {
+   "id": "oop-factory",
+   "speaker": "interviewer",
+   "text": "What problem does a factory solve, and when is a plain constructor enough?",
+   "note": "core"
+  },
+  {
+   "id": "oop-observer",
+   "speaker": "interviewer",
+   "text": "Describe the observer pattern and a risk that comes with it.",
+   "note": "core"
+  },
+  {
+   "id": "oop-adapter",
+   "speaker": "interviewer",
+   "text": "When would you use the adapter pattern?",
+   "note": "core"
+  },
+  {
+   "id": "oop-value-vs-entity",
+   "speaker": "interviewer",
+   "text": "What is the difference between a value object and an entity?",
+   "note": "deeper"
+  },
+  {
+   "id": "oop-multiple-inheritance",
+   "speaker": "interviewer",
+   "text": "What problems does multiple inheritance cause, and how do languages deal with them?",
+   "note": "deeper"
+  },
+  {
+   "id": "oop-getters-setters",
+   "speaker": "interviewer",
+   "text": "Are getters and setters for every field good encapsulation?",
+   "note": "intro"
+  },
+  {
+   "id": "oop-coupling-cohesion",
+   "speaker": "interviewer",
+   "text": "What do coupling and cohesion mean, and which do you want more of?",
+   "note": "intro"
+  }
+ ]
+}

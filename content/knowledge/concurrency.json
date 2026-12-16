@@ -321,6 +321,168 @@
         "not saying what happens to work that is rejected"
       ],
       "audio": "cc-backpressure"
+    },
+    {
+      "id": "cc-thread-safe",
+      "level": "intro",
+      "question": "What does it mean for a piece of code to be thread-safe?",
+      "key_points": [
+        "it behaves correctly when called from several threads at once, without extra coordination by the caller",
+        "the usual danger is shared mutable state changed by a read, modify and write sequence",
+        "ways to get there: no shared state, immutable data, locks, atomics or confining data to one thread",
+        "thread safety of each part does not make a sequence of calls safe as a whole"
+      ],
+      "follow_ups": [
+        "Is a thread-safe map enough if you check for a key and then insert it?",
+        "How would you test for thread-safety problems?"
+      ],
+      "common_mistakes": [
+        "saying code is thread-safe because it has not crashed yet",
+        "assuming combining thread-safe calls is automatically safe"
+      ],
+      "example_code": "import threading\n\ntotal = 0\nlock = threading.Lock()\n\n\ndef work(n):\n    global total\n    for _ in range(n):\n        with lock:  # read, add and write happen as one step\n            total += 1\n\n\nthreads = [threading.Thread(target=work, args=(1000,)) for _ in range(4)]\nfor t in threads:\n    t.start()\nfor t in threads:\n    t.join()\n",
+      "example_check": "assert total == 4000  # no increment is lost",
+      "audio": "cc-thread-safe"
+    },
+    {
+      "id": "cc-actor-model",
+      "level": "core",
+      "question": "What is the actor model, and how does it avoid shared-state bugs?",
+      "key_points": [
+        "an actor owns its state and is the only one that changes it",
+        "actors communicate only by sending messages, processed one at a time from a mailbox",
+        "because no state is shared, there are no data races on it and no locks around it",
+        "costs: message passing overhead, harder request and reply flows, and mailboxes that can grow without limit"
+      ],
+      "follow_ups": [
+        "How would you get a reply from an actor?",
+        "What happens when an actor crashes?"
+      ],
+      "common_mistakes": [
+        "saying actors remove every concurrency bug, including ordering problems",
+        "sharing a mutable object inside a message"
+      ],
+      "audio": "cc-actor-model"
+    },
+    {
+      "id": "cc-lock-free",
+      "level": "deeper",
+      "question": "What does lock-free mean, and what problems does it bring?",
+      "key_points": [
+        "lock-free code guarantees that some thread always makes progress, even if others are paused",
+        "it is usually built on atomic compare-and-swap operations retried in a loop",
+        "it avoids deadlock and lock convoys, but is much harder to write and verify",
+        "classic pitfalls include the ABA problem and safely freeing memory other threads may still read"
+      ],
+      "follow_ups": [
+        "What is the ABA problem?",
+        "When would you use an existing lock-free queue instead of writing your own?"
+      ],
+      "common_mistakes": [
+        "saying lock-free means faster in every case",
+        "confusing lock-free with simply not using a mutex"
+      ],
+      "audio": "cc-lock-free"
+    },
+    {
+      "id": "cc-latch-barrier",
+      "level": "core",
+      "question": "What are a countdown latch and a barrier, and when would you use each?",
+      "key_points": [
+        "a countdown latch lets threads wait until a count reaches zero, such as until all workers have started",
+        "a latch is used once and cannot be reset",
+        "a barrier makes a group of threads wait for each other at a point, then all continue together",
+        "barriers can be reused for repeated phases, such as steps of a parallel simulation"
+      ],
+      "follow_ups": [
+        "What happens if one thread never arrives at the barrier?",
+        "How would you add a timeout?"
+      ],
+      "common_mistakes": [
+        "mixing the two up",
+        "forgetting what happens when a participant fails"
+      ],
+      "audio": "cc-latch-barrier"
+    },
+    {
+      "id": "cc-cancellation",
+      "level": "core",
+      "question": "How would you cancel a long-running task cleanly?",
+      "key_points": [
+        "cancellation should be cooperative: the task checks a flag or token at safe points and stops itself",
+        "forcibly killing a thread can leave locks held and data half-written",
+        "the task should release resources and leave shared state consistent before it exits",
+        "callers need to know whether the task finished, failed or was cancelled"
+      ],
+      "follow_ups": [
+        "How do you cancel a task that is blocked waiting on the network?",
+        "How should cancellation pass through to child tasks?"
+      ],
+      "common_mistakes": [
+        "killing threads from outside",
+        "ignoring cleanup after cancellation"
+      ],
+      "audio": "cc-cancellation"
+    },
+    {
+      "id": "cc-false-sharing",
+      "level": "deeper",
+      "question": "What is false sharing, and how can it slow down a multithreaded program?",
+      "key_points": [
+        "caches move memory in fixed-size lines, often 64 bytes",
+        "when threads on different cores write different variables in the same line, the line bounces between cores",
+        "the program is correct, but can run many times slower than expected",
+        "fixes: pad or align hot per-thread data onto separate lines, or keep per-thread copies and combine at the end"
+      ],
+      "follow_ups": [
+        "How would you find false sharing in a profile?",
+        "Why can adding padding make a struct faster?"
+      ],
+      "common_mistakes": [
+        "thinking it causes wrong results rather than slowness",
+        "padding everything without measuring"
+      ],
+      "audio": "cc-false-sharing"
+    },
+    {
+      "id": "cc-lock-and-io",
+      "level": "core",
+      "question": "Why should you avoid holding a lock while making a network call?",
+      "key_points": [
+        "network calls can take a long time or hang, so every thread needing the lock waits too",
+        "it turns a slow remote service into a stall across your whole process",
+        "it raises the risk of deadlock if the call ends up needing the same lock",
+        "better: copy what you need under the lock, release it, then make the call"
+      ],
+      "follow_ups": [
+        "What if the result of the call must be written back under the lock?",
+        "How do timeouts help here?"
+      ],
+      "common_mistakes": [
+        "holding a lock across any slow or blocking operation",
+        "relying on the remote service always being fast"
+      ],
+      "audio": "cc-lock-and-io"
+    },
+    {
+      "id": "cc-immutable-sharing",
+      "level": "intro",
+      "question": "Why does sharing immutable data between threads make concurrent code easier?",
+      "key_points": [
+        "data that never changes cannot be seen half-updated by another thread",
+        "readers need no locks, so there is no contention and no deadlock on that data",
+        "updates create a new version, which is published with a single safe reference swap",
+        "the cost is extra allocation and copying for changes"
+      ],
+      "follow_ups": [
+        "How would you publish a new version of shared configuration safely?",
+        "What is a persistent data structure?"
+      ],
+      "common_mistakes": [
+        "assuming a container is immutable when its elements are not",
+        "forgetting that the reference itself must be published safely"
+      ],
+      "audio": "cc-immutable-sharing"
     }
   ]
 }

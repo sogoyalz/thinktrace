@@ -48,8 +48,8 @@
     "interruptions": 750,
     "system-design": 500,
     "code-review": 360,
-    "knowledge": 3100,
-    "resume": 290
+    "knowledge": 4700,
+    "resume": 600
   },
   "reserve_credits": 6910,
   "existing_problems": [
@@ -3561,6 +3561,104 @@
       "target_chars": 481,
       "purpose": "interviewer knowledge questions, second set",
       "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-os-3",
+      "title": "Operating systems questions, set 3",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 533,
+      "purpose": "interviewer knowledge questions, third set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-cc-3",
+      "title": "Concurrency questions, set 3",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 510,
+      "purpose": "interviewer knowledge questions, third set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-db-3",
+      "title": "Database questions, set 3",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 569,
+      "purpose": "interviewer knowledge questions, third set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-net-3",
+      "title": "Networking questions, set 3",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 562,
+      "purpose": "interviewer knowledge questions, third set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-oop-3",
+      "title": "Object-oriented design questions, set 3",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 480,
+      "purpose": "interviewer knowledge questions, third set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-se-3",
+      "title": "Software engineering and testing questions, set 3",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 471,
+      "purpose": "interviewer knowledge questions, third set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "resume-2",
+      "title": "Project and resume questions, set 2",
+      "category": "resume",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 551,
+      "purpose": "interviewer questions about the candidate resume, second set",
+      "module": "Resume practice"
     }
   ],
   "ceiling_changes": [
@@ -3584,6 +3682,18 @@
         "knowledge": 1500
       },
       "reason": "48 second-set knowledge questions (know-*-2, 3,122 spoken characters, about 1,561 credits) under the cap raised to 124,090 by the owner in chat"
+    },
+    {
+      "date": "2026-12-16",
+      "from": {
+        "knowledge": 3100,
+        "resume": 290
+      },
+      "to": {
+        "knowledge": 4700,
+        "resume": 600
+      },
+      "reason": "third knowledge set (know-*-3, 3125 spoken characters) and resume-2 (551 characters), drafts, under the 124,090 cap the owner set in chat"
     }
   ]
 }

@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "resume-2",
+ "title": "Project and resume questions, set 2",
+ "priority": "P2",
+ "sequence": 1021,
+ "category": "resume",
+ "problem_id": null,
+ "objective": "More questions about the learner's own projects; no example answers by design.",
+ "integration": "Module 25: question audio; structure and include or avoid lists in content/resume/prompts.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "resume-did-not-go-to-plan",
+   "speaker": "interviewer",
+   "text": "Tell me about a project or feature that did not go as planned. What happened?",
+   "note": "honesty, reflection and learning"
+  },
+  {
+   "id": "resume-learned-quickly",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you had to learn a new technology quickly for a project.",
+   "note": "learning approach and adaptability"
+  },
+  {
+   "id": "resume-hardest-bug",
+   "speaker": "interviewer",
+   "text": "Describe the hardest bug you have fixed. How did you find it?",
+   "note": "debugging method and persistence"
+  },
+  {
+   "id": "resume-made-it-faster",
+   "speaker": "interviewer",
+   "text": "Did you ever make something faster or cheaper? How did you measure the change?",
+   "note": "measurement and engineering judgement"
+  },
+  {
+   "id": "resume-review-feedback",
+   "speaker": "interviewer",
+   "text": "Tell me about code review feedback that changed how you work.",
+   "note": "openness to feedback and growth"
+  },
+  {
+   "id": "resume-users",
+   "speaker": "interviewer",
+   "text": "Who used what you built, and how did their feedback change it?",
+   "note": "user focus and iteration"
+  },
+  {
+   "id": "resume-security",
+   "speaker": "interviewer",
+   "text": "What did you do to keep your project's data or users safe?",
+   "note": "security awareness"
+  },
+  {
+   "id": "resume-explain-simply",
+   "speaker": "interviewer",
+   "text": "Explain one of your projects as you would to someone who does not write code.",
+   "note": "communication without jargon"
+  }
+ ]
+}

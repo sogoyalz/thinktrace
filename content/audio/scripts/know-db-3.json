@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-db-3",
+ "title": "Database questions, set 3",
+ "priority": "P2",
+ "sequence": 1017,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 19, third set; the learner answers aloud.",
+ "integration": "Module 19: question audio; key points, follow-ups and examples in content/knowledge/databases.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "db-deadlock",
+   "speaker": "interviewer",
+   "text": "How can two database transactions deadlock, and what does the database do about it?",
+   "note": "core"
+  },
+  {
+   "id": "db-index-cost",
+   "speaker": "interviewer",
+   "text": "Indexes make reads faster. What do they cost?",
+   "note": "core"
+  },
+  {
+   "id": "db-upsert",
+   "speaker": "interviewer",
+   "text": "How would you insert a row, or update it if it already exists, in a single statement?",
+   "note": "intro"
+  },
+  {
+   "id": "db-window-functions",
+   "speaker": "interviewer",
+   "text": "What are window functions, and what can they do that group by cannot?",
+   "note": "deeper"
+  },
+  {
+   "id": "db-cap",
+   "speaker": "interviewer",
+   "text": "What does the CAP theorem say, and how does it affect choosing a database?",
+   "note": "deeper"
+  },
+  {
+   "id": "db-schema-migration",
+   "speaker": "interviewer",
+   "text": "How do you change a database schema on a live system without downtime?",
+   "note": "core"
+  },
+  {
+   "id": "db-connection-pool",
+   "speaker": "interviewer",
+   "text": "Why do applications use a connection pool?",
+   "note": "core"
+  },
+  {
+   "id": "db-unique-race",
+   "speaker": "interviewer",
+   "text": "Two requests both check that an email is free, then both insert it. How do you prevent the duplicate?",
+   "note": "core"
+  }
+ ]
+}

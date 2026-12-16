@@ -311,6 +311,168 @@
         "doing heavy work such as logging to a file directly inside the handler"
       ],
       "audio": "os-signals"
+    },
+    {
+      "id": "os-boot-process",
+      "level": "intro",
+      "question": "What happens when a computer boots, up to the point where a program can run?",
+      "key_points": [
+        "firmware runs first, checks the hardware and finds a boot loader on a disk",
+        "the boot loader loads the operating system kernel into memory and starts it",
+        "the kernel sets up memory management, drivers and the first user process",
+        "that first process starts system services and the login or desktop, which then launches programs"
+      ],
+      "follow_ups": [
+        "What could go wrong at each stage, and what would you see?",
+        "Why does the first user process matter for the rest of the system?"
+      ],
+      "common_mistakes": [
+        "jumping straight from power on to the desktop",
+        "confusing the boot loader with the kernel"
+      ],
+      "audio": "os-boot-process"
+    },
+    {
+      "id": "os-memory-mapped-files",
+      "level": "deeper",
+      "question": "What is a memory-mapped file, and when would you use one?",
+      "key_points": [
+        "the operating system maps a file into a process's address space, so the file is read and written like memory",
+        "pages are loaded lazily on first access, through page faults, and cached by the system",
+        "it avoids copying data between kernel and user buffers and makes random access to large files simple",
+        "several processes can map the same file to share data, but errors appear as faults rather than return codes"
+      ],
+      "follow_ups": [
+        "What happens if the file is shorter than the mapping and you touch the end?",
+        "How do you make sure changes reach the disk?"
+      ],
+      "common_mistakes": [
+        "thinking the whole file is read into memory at once",
+        "forgetting that other processes may change a shared mapping"
+      ],
+      "audio": "os-memory-mapped-files"
+    },
+    {
+      "id": "os-tlb",
+      "level": "deeper",
+      "question": "What is the translation lookaside buffer, and why does it matter for performance?",
+      "key_points": [
+        "it is a small cache in the processor of recent virtual-to-physical address translations",
+        "a hit avoids walking the page tables in memory for every access",
+        "a context switch to another address space can flush it, so the new process starts with misses",
+        "large pages cover more memory per entry and reduce misses for programs with large working sets"
+      ],
+      "follow_ups": [
+        "Why might huge pages speed up a database?",
+        "What does a process switch cost beyond saving registers?"
+      ],
+      "common_mistakes": [
+        "confusing it with the ordinary data cache",
+        "saying every memory access walks the page table"
+      ],
+      "audio": "os-tlb"
+    },
+    {
+      "id": "os-priority-inversion",
+      "level": "deeper",
+      "question": "What is priority inversion, and how do systems prevent it?",
+      "key_points": [
+        "a high-priority task waits for a lock held by a low-priority task",
+        "a medium-priority task then preempts the low-priority holder, so the high-priority task waits indefinitely",
+        "priority inheritance temporarily raises the holder's priority until it releases the lock",
+        "priority ceilings and keeping critical sections short also help"
+      ],
+      "follow_ups": [
+        "Where has priority inversion caused a famous failure?",
+        "Why is it mostly a concern in real-time systems?"
+      ],
+      "common_mistakes": [
+        "describing it as plain starvation without the lock",
+        "not explaining the role of the medium-priority task"
+      ],
+      "audio": "os-priority-inversion"
+    },
+    {
+      "id": "os-journaling",
+      "level": "core",
+      "question": "Why do file systems keep a journal, and what does it protect against?",
+      "key_points": [
+        "an update to a file system often touches several blocks, and a crash midway can leave them inconsistent",
+        "a journal records the intended change first, then applies it",
+        "after a crash the system replays or discards journal entries instead of scanning the whole disk",
+        "many systems journal only metadata by default, so file contents can still be partly written"
+      ],
+      "follow_ups": [
+        "What is the difference between metadata journaling and full data journaling?",
+        "How does an application make sure its own data survived a crash?"
+      ],
+      "common_mistakes": [
+        "saying a journal is a backup",
+        "assuming journaling protects every byte of file contents"
+      ],
+      "audio": "os-journaling"
+    },
+    {
+      "id": "os-hard-soft-links",
+      "level": "core",
+      "question": "What is the difference between a hard link and a symbolic link?",
+      "key_points": [
+        "a hard link is another directory entry pointing at the same file data and metadata",
+        "the data stays until the last hard link is removed",
+        "a symbolic link is a small file holding a path; it breaks if the target is moved or deleted",
+        "symbolic links can point to directories and across file systems; hard links usually cannot"
+      ],
+      "follow_ups": [
+        "How would you find every name for the same file?",
+        "Why do backup tools need to know about hard links?"
+      ],
+      "common_mistakes": [
+        "saying a hard link is a copy",
+        "thinking deleting the original always removes the data"
+      ],
+      "example_code": "import os\nimport tempfile\n\n\ndef link_demo():\n    with tempfile.TemporaryDirectory() as d:\n        original = os.path.join(d, 'notes.txt')\n        with open(original, 'w') as f:\n            f.write('hello')\n        os.link(original, os.path.join(d, 'hard.txt'))\n        os.symlink(original, os.path.join(d, 'soft.txt'))\n        os.remove(original)  # remove the first name\n        with open(os.path.join(d, 'hard.txt')) as f:\n            hard_text = f.read()  # the data is still reachable\n        soft_broken = not os.path.exists(os.path.join(d, 'soft.txt'))\n        return hard_text, soft_broken\n",
+      "example_check": "assert link_demo() == ('hello', True)",
+      "audio": "os-hard-soft-links"
+    },
+    {
+      "id": "os-environment-variables",
+      "level": "intro",
+      "question": "How does a program get its environment variables, and what are they used for?",
+      "key_points": [
+        "a process receives a copy of its parent's environment when it starts",
+        "changing a variable affects that process and children started later, never the parent",
+        "they carry configuration such as paths, locale and service addresses",
+        "secrets in environment variables can leak through logs, crash reports or child processes, so handle them carefully"
+      ],
+      "follow_ups": [
+        "Why does setting a variable in a script not change your shell afterwards?",
+        "How would you pass configuration to a container?"
+      ],
+      "common_mistakes": [
+        "thinking a child can change its parent's environment",
+        "printing the whole environment in logs"
+      ],
+      "audio": "os-environment-variables"
+    },
+    {
+      "id": "os-containers-vs-vms",
+      "level": "core",
+      "question": "How is a container different from a virtual machine?",
+      "key_points": [
+        "a virtual machine runs a whole guest operating system on virtual hardware",
+        "containers share the host kernel and are isolated processes, using namespaces and resource limits",
+        "containers start faster and use less memory; virtual machines give stronger isolation",
+        "a container must use the host's kernel type, so a Linux container needs a Linux kernel"
+      ],
+      "follow_ups": [
+        "When would you insist on a virtual machine for security?",
+        "How do containers run on a Mac?"
+      ],
+      "common_mistakes": [
+        "saying containers are lightweight virtual machines with their own kernel",
+        "assuming container isolation equals virtual machine isolation"
+      ],
+      "audio": "os-containers-vs-vms"
     }
   ]
 }

@@ -329,6 +329,172 @@
         "adding many pass-through methods that only forward calls"
       ],
       "audio": "oop-law-of-demeter"
+    },
+    {
+      "id": "oop-fragile-base-class",
+      "level": "deeper",
+      "question": "What is the fragile base class problem?",
+      "key_points": [
+        "subclasses depend on details of how a base class works, not only on its interface",
+        "a harmless-looking change in the base class can break subclasses it has never seen",
+        "a classic case: the base class changes which of its own methods call each other, breaking an override",
+        "favouring composition, final classes and documented extension points reduces the risk"
+      ],
+      "follow_ups": [
+        "How would you design a class that is meant to be extended?",
+        "Why do some languages make classes final by default?"
+      ],
+      "common_mistakes": [
+        "blaming the subclass author alone",
+        "thinking interfaces suffer the same problem as implementation inheritance"
+      ],
+      "audio": "oop-fragile-base-class"
+    },
+    {
+      "id": "oop-factory",
+      "level": "core",
+      "question": "What problem does a factory solve, and when is a plain constructor enough?",
+      "key_points": [
+        "a factory decides which concrete class to create, so callers depend only on an interface",
+        "it hides complex setup and keeps creation logic in one place",
+        "it makes it easy to swap implementations, for example a fake in tests",
+        "when there is one class and simple setup, a constructor is clearer"
+      ],
+      "follow_ups": [
+        "How is a factory different from dependency injection?",
+        "How would you add a new product type?"
+      ],
+      "common_mistakes": [
+        "adding a factory for every class",
+        "spreading if statements about which class to build across the codebase"
+      ],
+      "audio": "oop-factory"
+    },
+    {
+      "id": "oop-observer",
+      "level": "core",
+      "question": "Describe the observer pattern and a risk that comes with it.",
+      "key_points": [
+        "a subject keeps a list of observers and notifies each one when something happens",
+        "the subject does not need to know what observers do, which keeps them decoupled",
+        "risks: observers that are never removed leak memory, and notification order may be assumed by accident",
+        "an observer that fails or is slow can affect the subject unless errors and timing are handled"
+      ],
+      "follow_ups": [
+        "How would you avoid memory leaks from observers?",
+        "When would you use a message queue instead?"
+      ],
+      "common_mistakes": [
+        "forgetting to unsubscribe",
+        "relying on the order of notifications"
+      ],
+      "example_code": "class Publisher:\n    def __init__(self):\n        self.subscribers = []\n\n    def subscribe(self, fn):\n        self.subscribers.append(fn)\n\n    def publish(self, event):\n        for fn in self.subscribers:\n            fn(event)\n\n\nlog = []\norders = Publisher()\norders.subscribe(lambda e: log.append('email ' + e))\norders.subscribe(lambda e: log.append('stock ' + e))\norders.publish('order 7')  # the publisher knows nothing about email or stock\n",
+      "example_check": "assert log == ['email order 7', 'stock order 7']",
+      "audio": "oop-observer"
+    },
+    {
+      "id": "oop-adapter",
+      "level": "core",
+      "question": "When would you use the adapter pattern?",
+      "key_points": [
+        "an adapter wraps an existing class so it matches the interface your code expects",
+        "it lets you use third-party or old code without changing it or the callers",
+        "it also isolates your code from a library, so replacing the library touches one place",
+        "it should translate only; business logic does not belong inside it"
+      ],
+      "follow_ups": [
+        "How would an adapter help you switch payment providers?",
+        "How is an adapter different from a facade?"
+      ],
+      "common_mistakes": [
+        "putting business rules inside the adapter",
+        "calling the third-party library directly from everywhere"
+      ],
+      "audio": "oop-adapter"
+    },
+    {
+      "id": "oop-value-vs-entity",
+      "level": "deeper",
+      "question": "What is the difference between a value object and an entity?",
+      "key_points": [
+        "a value object is defined only by its values, such as an amount of money or a date range",
+        "two value objects with the same values are interchangeable, and they are usually immutable",
+        "an entity has an identity that stays the same while its attributes change, such as a customer",
+        "entity equality is by identity, not by comparing every field"
+      ],
+      "follow_ups": [
+        "Is an address a value object or an entity? Does it depend?",
+        "Why should value objects be immutable?"
+      ],
+      "common_mistakes": [
+        "comparing entities by all their fields",
+        "giving every small value its own database id"
+      ],
+      "example_code": "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Money:  # value object: equal when the values are equal\n    amount: int\n    currency: str\n\n\nclass Customer:  # entity: the same customer even after a change\n    def __init__(self, customer_id, name):\n        self.customer_id = customer_id\n        self.name = name\n\n    def __eq__(self, other):\n        return self.customer_id == other.customer_id\n\n    def __hash__(self):\n        return hash(self.customer_id)\n",
+      "example_check": "assert Money(5, 'EUR') == Money(5, 'EUR')\nassert Customer(1, 'Ana') == Customer(1, 'Ana Lee') and Customer(1, 'Ana') != Customer(2, 'Ana')",
+      "audio": "oop-value-vs-entity"
+    },
+    {
+      "id": "oop-multiple-inheritance",
+      "level": "deeper",
+      "question": "What problems does multiple inheritance cause, and how do languages deal with them?",
+      "key_points": [
+        "when two parents define the same method, which one runs is ambiguous",
+        "the diamond case: two parents share a base, so is that base inherited once or twice",
+        "some languages forbid it for classes and allow several interfaces instead",
+        "Python uses a fixed method resolution order, and cooperative super calls visit each class once"
+      ],
+      "follow_ups": [
+        "What are mixins, and when are they useful?",
+        "How would you avoid needing multiple inheritance?"
+      ],
+      "common_mistakes": [
+        "saying multiple inheritance is always wrong",
+        "not knowing how your language resolves the conflict"
+      ],
+      "example_code": "class Base:\n    def hello(self):\n        return 'base'\n\n\nclass Left(Base):\n    def hello(self):\n        return 'left then ' + super().hello()\n\n\nclass Right(Base):\n    def hello(self):\n        return 'right then ' + super().hello()\n\n\nclass Both(Left, Right):\n    pass\n",
+      "example_check": "assert Both().hello() == 'left then right then base'  # Base runs once\nassert [c.__name__ for c in Both.__mro__] == ['Both', 'Left', 'Right', 'Base', 'object']",
+      "audio": "oop-multiple-inheritance"
+    },
+    {
+      "id": "oop-getters-setters",
+      "level": "intro",
+      "question": "Are getters and setters for every field good encapsulation?",
+      "key_points": [
+        "exposing every field through getters and setters still exposes the internal structure",
+        "callers end up making decisions the object should make itself",
+        "better: give the object methods that express behaviour, such as deposit, rather than set balance",
+        "plain data records without rules are fine as simple data, without pretending to encapsulate"
+      ],
+      "follow_ups": [
+        "What does tell, don't ask mean?",
+        "When is a setter the right choice?"
+      ],
+      "common_mistakes": [
+        "equating encapsulation with private fields plus accessors",
+        "letting callers put the object into an invalid state"
+      ],
+      "audio": "oop-getters-setters"
+    },
+    {
+      "id": "oop-coupling-cohesion",
+      "level": "intro",
+      "question": "What do coupling and cohesion mean, and which do you want more of?",
+      "key_points": [
+        "coupling is how much one module depends on the details of another; you want it low",
+        "cohesion is how closely the parts of one module belong together; you want it high",
+        "low coupling lets you change one part without breaking others",
+        "high cohesion makes a module easy to name, understand and test"
+      ],
+      "follow_ups": [
+        "How would you spot high coupling in a code review?",
+        "Give an example of a module with low cohesion."
+      ],
+      "common_mistakes": [
+        "swapping the meanings of the two words",
+        "talking about them without an example"
+      ],
+      "audio": "oop-coupling-cohesion"
     }
   ]
 }

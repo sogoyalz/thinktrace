@@ -46,6 +46,14 @@ scripts are `know-os-2`, `know-cc-2`, `know-db-2`, `know-net-2`, `know-oop-2` an
 (3,122 spoken characters). The owner approved recording them in chat on 2026-12-16 ("Yes, record
 them"); they were recorded in b114 to b116 (48 clips, 1,548 credits, all 48 transcripts pass).
 
+## Third question set and second resume set (drafts)
+
+On 2026-12-16 a third set of 8 questions was added to each knowledge module (48 questions, 12 with
+runnable Python or SQL examples that `tests/test_knowledge.py` runs), and 8 more resume prompts
+(still without example answers). The audio scripts are `know-os-3`, `know-cc-3`, `know-db-3`,
+`know-net-3`, `know-oop-3`, `know-se-3` and `resume-2`: 56 clips, 3,676 spoken characters, about
+1,838 credits. They are drafts: nothing is recorded until the owner approves them.
+
 ## Still to write
 
 These modules do not have content yet:
