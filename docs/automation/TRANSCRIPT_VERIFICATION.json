@@ -11563,6 +11563,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Compare bucket counting with a heap for finding the k most frequent values.",
    "seconds": 0.65
+  },
+  "28990aea1ff2cec1766ac636": {
+   "sha256": "3a21b58c295e0c74aa7db276b7484fcdb3df0fa0b6688ac265c54bde7c7cc784",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare an iterative and a recursive binary search.",
+   "seconds": 2.64
+  },
+  "f046ecccce1d72c90cd7456e": {
+   "sha256": "bb7122374d6fff36bce0010e3887aa18cf1cac72d4d92bc3391fe91b9a3b6231",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases would you test for pair sum and why does each one matter?",
+   "seconds": 0.68
+  },
+  "a351e6be383381f7fe8a0c55": {
+   "sha256": "a920c38baab6f3f53f0f9ea048ab299ac2c8eefc8267b6bb5367654583d22817",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter most for binary search?",
+   "seconds": 0.58
+  },
+  "9053bb79b45ff892c930938c": {
+   "sha256": "53a0a22d325a1f05ffd934fdfbfbf154e71e0564294fff7f9033f40baa3e863c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which inputs could break a linked list reversal?",
+   "seconds": 0.63
+  },
+  "34b4def9a985eb73e4ce6596": {
+   "sha256": "8ff928e5bba4322c96d688fbb5a10fcaf012888f8dece2374db5ebca35704ae5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter when merging intervals?",
+   "seconds": 0.6
+  },
+  "ad10c2b5b5778c66a3a17b2b": {
+   "sha256": "57b213106d01a559cf97b6c10ee724b9f0b430c7a01ba39a4dda9d93efd18291",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter when counting islands in a grid?",
+   "seconds": 0.54
+  },
+  "5c426621f85539df233692fa": {
+   "sha256": "ae2e9a391507bbc8ab4b2a8337f60f98de77a01b2e3475f40e9c3b8826c94580",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter for an LRU cache?",
+   "seconds": 0.52
+  },
+  "9580980b70fca602a1a4cf14": {
+   "sha256": "0b1bf8d058bdfbb299ca82b9e9dcb2f7542ea5eaa859cf5ecdf7eec31fa96655",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter for the longest substring without repeats?",
+   "seconds": 0.54
+  },
+  "4e9471e2f6b6832497f80a13": {
+   "sha256": "fee3060bba1a1f40a8b1f82b279c7f28b94dd478d8aa4c705605d9c25446af47",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter for bracket matching?",
+   "seconds": 0.59
+  },
+  "f909315c5856dfe9b0c16c3d": {
+   "sha256": "93dfe7f7e7932e578331bee7987ea13339c893948d9e33c1002ecc28d38a20fe",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases would you test for the product of all other elements?",
+   "seconds": 0.66
+  },
+  "1fc0ec186a97b17d16d2be10": {
+   "sha256": "9ffc59d117f1c73eb6eecb505e40b84c6a475ea1175d8f60c6b835b5c786ee24",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter when validating a binary search tree?",
+   "seconds": 0.72
+  },
+  "04bde7577d7dbb6efe0529da": {
+   "sha256": "6c5377c1026b0a407f36daa4729286cc10d7c4d7a2dd3db53fe177097b66cb9b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter for the fewest coins problem?",
+   "seconds": 0.76
+  },
+  "11812362a5db7463306fede0": {
+   "sha256": "103bb52782d0910a3b320bd05d71d74a3cb5c49da6c93d52ba6559e7dcd5bd04",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter when ordering courses with prerequisites?",
+   "seconds": 0.69
+  },
+  "abf8ec302c955fb4bea4d565": {
+   "sha256": "f66b18ecac83bc844e4a6d5fba7fbbd6ba5365f7313d07f6a8de918ce20b9f30",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which inputs would you use to test a linked list cycle detector?",
+   "seconds": 0.98
+  },
+  "8d75796b8f643bf7e92c3ed3": {
+   "sha256": "c9ade7303c5b1269ce8615f55f10822dfec1e5c3cb979612a2bfe815b091a0c3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter for a stack that tracks its minimum?",
+   "seconds": 0.9
+  },
+  "13b6778a6467648ff3bd276d": {
+   "sha256": "200db8e6e9eced346ad50dbe4a3c990b007a1a3c11420aa264e1b929ec5b7c7f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter for counting requests in a time window?",
+   "seconds": 1.78
   }
  },
  "summary": {
