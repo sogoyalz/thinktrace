@@ -2,9 +2,9 @@
 
 Written 2026-12-15 at the owner's request. All content is an AI-assisted draft for ThinkTrace and needs the owner's review.
 
-**Audio scripts are drafts** (`review_status: draft`). They cannot be generated until the owner approves them and they are added to the expansion inventory with a ceiling.
+**Audio scripts are approved and recorded.** The owner approved recording all 64 clips in chat on 2026-12-15. They were added to the expansion inventory (categories code-review, knowledge and resume) and recorded in batches b110 to b113. Approval to record is not a record of the owner listening to each clip.
 
-| Module | Content | Items | Verified by `tests/test_knowledge.py` | Draft audio |
+| Module | Content | Items | Verified by `tests/test_knowledge.py` | Audio clips |
 |---|---|---|---|---|
 | 17 Operating systems | `content/knowledge/os.json` | 8 questions | structure, spoken text equals the script | `know-os-1`, 8 clips |
 | 18 Concurrency | `content/knowledge/concurrency.json` | 8 questions, 3 runnable examples | each example produces the result the question states | `know-cc-1`, 8 clips |
@@ -27,7 +27,7 @@ Written 2026-12-15 at the owner's request. All content is an AI-assisted draft f
 
 The learner answers aloud, and feedback compares the answer with the key points.
 
-## Draft audio
+## Module audio
 
 | Item | Amount |
 |---|---|
@@ -36,7 +36,7 @@ The learner answers aloud, and feedback compares the answer with the key points.
 | Credits | about 2,040 at the plan rate |
 | Voices | questions in the interviewer voice; code-review intros in the instructor voice |
 
-After the queue and the reserve, the remaining headroom under the 109,500 cap is about 13,000 credits, so the drafts fit. Recording them needs the owner's approval.
+Recorded 2026-12-15 in batches b110 to b113: 64 clips, 2,025 credits charged. The owner raised the approved cap to 111,650 credits used for this. Live usage after b113 was 111,509 of the 131,000 prepaid credits, with no overage. Transcript checks flagged two clips, for British vs American spelling only: cr-duplicate-sorts-input (neighbours) and db-normalization (normalise, denormalise). See AUDIO_EXPANSION_STATUS.md.
 
 ## Still to write
 

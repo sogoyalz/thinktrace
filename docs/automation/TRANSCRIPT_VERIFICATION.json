@@ -13292,6 +13292,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Why is a mutable default argument a common Python bug in classes and functions?",
    "seconds": 0.68
+  },
+  "51daf7793197d712ee2362f8": {
+   "sha256": "bc51090f46fbe87924f8746e2e37558863380e7cc4549efc8695a4bb6d638ce7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What kinds of tests would you write for a new feature, and in what proportion?",
+   "seconds": 2.65
+  },
+  "71ccd1d79028c870cefca259": {
+   "sha256": "3cd8db9570c14cb511289cac024f1931d19383362151e9bdd520141a1dc47b3f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you choose test cases for a function?",
+   "seconds": 0.86
+  },
+  "16b303ab1579808739352461": {
+   "sha256": "3745a7322190d240b9bca7ef13225802f34115a28e245afd5680171f905e5b33",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When should you use a mock or fake in a test and when not?",
+   "seconds": 0.73
+  },
+  "74a8fa3709fc72ab25f598f1": {
+   "sha256": "011077a7b006fc050cf3f2451a074ca2a5c62a7b54a820688ba7330f2e2161a7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A test passes on your machine but fails now and then in the build. How do you investigate?",
+   "seconds": 0.86
+  },
+  "06090f7e6fb589fd0e5578f6": {
+   "sha256": "20897aa48ef4958d4b8b9620bf85b93110a7357bbae8231a99ac0ecf9688f07c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What do you look for when reviewing someone's code?",
+   "seconds": 0.74
+  },
+  "80fb93cef567d232f73b1eb4": {
+   "sha256": "1c961360869ea63d7d87622d8d8ec55cbd69691760a6e54f31a172d1d9ba76ea",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you keep a change easy to review and safe to undo?",
+   "seconds": 0.75
+  },
+  "c403be08b91f29f544a3c6fb": {
+   "sha256": "311d106913220e5e06c8fc6e5414fc5973b9391eb7ca4b56a94c4ad03f405f11",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is test-driven development and when is it useful?",
+   "seconds": 0.77
+  },
+  "d836d1a364ae9de358569a72": {
+   "sha256": "a1d4ce67f2367bf56a5410a108b9423b44c70416bae51023641b9a2e5ba0100c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you decide when to pay down technical debt?",
+   "seconds": 0.85
+  },
+  "65833f5d024b27b4194e874f": {
+   "sha256": "a3fc4c6aea19e5e5f68dcf1836ecea7ac44d7ae3da8e5e12d0cecfa1e0e61739",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Walk me through a project on your resume that you're proud of.",
+   "seconds": 0.79
+  },
+  "767dd8228b7c713f9726e3c9": {
+   "sha256": "17c4bce88290dd104c2830e0352d9ea109d723ce66f915a957e29740f98cc9ef",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What was the hardest technical problem in that project, and how did you solve it?",
+   "seconds": 0.73
+  },
+  "18038443e48f72deaf5303c0": {
+   "sha256": "b9a0367fcf64a432049ad12dd2ec046afc8011690aaff94f31c304c9e7a5bfa7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a design decision in your project where you chose between two options.",
+   "seconds": 0.9
+  },
+  "46c75cdd95df240fa5faaa9a": {
+   "sha256": "1c4e8f7bf6808834b2c2930dc99c7ec4d00b506ade49e06fa118c9545a8cdbd1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "If you started that project again, what would you do differently?",
+   "seconds": 0.93
+  },
+  "7308f2d91882dc08c1052fd3": {
+   "sha256": "d71d68db593d0d94ebf56f5e208a4adfb801d4e8acf1603f70cf41b54b60b46c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How many people used it, and what would break first if usage grew a hundred times?",
+   "seconds": 0.69
+  },
+  "0e080329e5a09dc4b22bb550": {
+   "sha256": "be340f7f388fb69fb30b269b675339573e5a600f0d1df5dbd37a89007ebbdbc6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "That was a team project. What exactly did you build yourself?",
+   "seconds": 0.83
+  },
+  "6c9843e22c2be4cc79a84654": {
+   "sha256": "2cda8ac60f3dc4fe876b7fa3a544dc9d2e4ddc5b65e0feb6f241596ed21c9240",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why did you choose that language or framework for the project?",
+   "seconds": 0.66
+  },
+  "11dd299c5fb657f821cad001": {
+   "sha256": "5891c9ee4a3602dbe11f99d2e03ff5a22e171b00a36e3e25fee9908e06ed3dd5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How did you know your project worked correctly?",
+   "seconds": 0.74
   }
  },
  "summary": {
