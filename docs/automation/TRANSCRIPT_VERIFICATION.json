@@ -13852,6 +13852,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Why does sharing immutable data between threads make concurrent code easier?",
    "seconds": 0.58
+  },
+  "a093d6c8f62cd52c6a836270": {
+   "sha256": "83a48844da937657c830e049b2d3015abe528da1835ac71400306f1071588fe4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How can two database transactions deadlock? And what does the database do about it?",
+   "seconds": 2.39
+  },
+  "5d73fd9b5354a0497869bbd5": {
+   "sha256": "711eb254c02fbf0003aa9b5da85325cf5fefbed2b8558d3c07dc08c06f660cf0",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Indexes make reads faster. What do they cost?",
+   "seconds": 0.54
+  },
+  "f6720b1ea920daef1d517740": {
+   "sha256": "b65ea4c7ddd6db979532ccde3faa92691cb6d04e3f2d5e17002f1e2cab44069f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How would you insert a row, or update it if it already exists, in a single statement?",
+   "seconds": 0.61
+  },
+  "b30e04eeb3809b02c1f52b46": {
+   "sha256": "d81ce176320ce61b80a5dd52876dad0a2825fb2b0d4e801e3486e43b6dd7fcb3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What are window functions and what can they do that GroupBy cannot?",
+   "seconds": 0.57
+  },
+  "3a61f7cf7929c3bc3c52777c": {
+   "sha256": "a5d18a2801a052b56325b8ce4a298f8090fe54df026cfdf1aa91d1dbb32004a6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does the CAP theorem say and how does it affect choosing a database?",
+   "seconds": 0.56
+  },
+  "c0762ba63a6ebbd4f9b50bf1": {
+   "sha256": "93aea26ca2e6cc048e3adbdf017c4fc3f64a76ae949ac0a632e23e8340faab10",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you change a database schema on a live system without downtime?",
+   "seconds": 0.6
+  },
+  "34bb424e6c269d57b568c180": {
+   "sha256": "a6209be978e38e6f7928748e5a76ef5c1d47b79883189a432272245bd92cc695",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why do applications use a connection pool?",
+   "seconds": 0.54
+  },
+  "a0b62a2b7ec11206fe3a73c4": {
+   "sha256": "e788af2984050381ba5e2ed77c48e71fbbea681cba6e89385d0685af55668265",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Two requests both check that an email is free, then both insert it. How do you prevent the duplicate?",
+   "seconds": 0.61
+  },
+  "5f90dbe67e1303fd8f5b8f8b": {
+   "sha256": "bd8cb09576f15b7b2f83b09ec696750270dadfc779bc3dd9be7dc691ecac564c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What makes an HTTP API easy to use and easy to change later?",
+   "seconds": 0.55
+  },
+  "6f5cbca88f03aa42cfeb6e03": {
+   "sha256": "19ce8a0bbf1df68d5112104cddddea22eaeca1d44188b0428a8230afc66ab61e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How would you rate limit an API and what should a client see when it is limited?",
+   "seconds": 0.56
+  },
+  "8e01b460c4aba8fce8e56a4c": {
+   "sha256": "8f31f4d164b6296c9a7456eec5cf2515cac0cdcd7f5321e44aa208dc1259220c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do HTTP caching headers decide whether a browser reuses a response?",
+   "seconds": 0.55
+  },
+  "c99460a823e3141b493b04e0": {
+   "sha256": "64b2d3a419f41654550ff5fda92272bb25f70c59140e9ff2a8828797b207e06e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why does a new TCP connection start slowly and what is congestion control?",
+   "seconds": 0.55
+  },
+  "c4599a2a4b829b466091f663": {
+   "sha256": "9d6826224a67ba2a63e311a84c0bf70ba282ab9f3009c7f9e10010ae41ab49ce",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "You changed a DNS record, but some users still reach the old server. Why?",
+   "seconds": 0.57
+  },
+  "8250a3d8bb5d46f86606c47d": {
+   "sha256": "18531d5ea75eaccf9e47f88e4f798961196226ebe8a2d7d64def3fb660400f06",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When a network call fails, how should a client retry?",
+   "seconds": 0.58
+  },
+  "30fca4fb50f8e9c4c7ee3b64": {
+   "sha256": "8f3ab7544cd1cd07f0f12351892565cd2b3db6559d70698bc2de23bd655b91e5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between a forward proxy and a reverse proxy?",
+   "seconds": 0.6
+  },
+  "e6b2a3f37db51852dc0730d4": {
+   "sha256": "ffe6a1dc4d5363c084000d83cb3a7e611122e56bcd03efbc2be3e06ad1228fbd",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A site is unreachable from your laptop. What steps would you take to find out why?",
+   "seconds": 0.58
   }
  },
  "summary": {
