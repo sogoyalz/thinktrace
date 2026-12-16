@@ -12235,6 +12235,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "So you're sorting first, right?",
    "seconds": 0.53
+  },
+  "d7b0b3ca767b30bf72f043de": {
+   "sha256": "181d9d538c2ef4dfe9053f6e7794c54f5dcf0a776eb98673e9e11b89960b28eb",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Now the list has 10 billion numbers on disk, far more than fits in memory. What changes?",
+   "seconds": 2.45
+  },
+  "681175a382c75ae7fbd37722": {
+   "sha256": "c7caa279439106da37c3e8cc3c1fdd1d32f58eb09fbec6c9d59fec4462f050c4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Suppose you must not modify the list and may use only constant extra memory.",
+   "seconds": 0.65
+  },
+  "9cb80ab9b72fe6f7adb49fab": {
+   "sha256": "0e9b853d7070b098d89e47635354600f4cd658b34169fd540aee2da3ae08d811",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Numbers now arrive one at a time. Report the first pair as soon as it exists.",
+   "seconds": 0.7
+  },
+  "de04d19cd52f8ca38b4a69df": {
+   "sha256": "824234603433c2da930ec1b64c8d27271f36586dd143018a669fb8bb351eff19",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Return every pair of positions that adds up to the target, not just one.",
+   "seconds": 0.68
+  },
+  "c782c623f791456180770aa4": {
+   "sha256": "6087ec06275e2c081f9c6828236b36d969169f368df05178fb5999baad866722",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Use constant extra memory. You may now modify the list.",
+   "seconds": 0.63
+  },
+  "6a7b4431e782306ee4b30b1b": {
+   "sha256": "4df3854965e2dc71961337d6a9f084fb344f2804540d27cb882ca2a087511c92",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The list has n plus 1 values, each between 1 and n. Find the repeated value without changing the list, in constant memory.",
+   "seconds": 0.74
+  },
+  "f31d0d6fcab464d0ca4b3247": {
+   "sha256": "fa6ca3aba4694f2fb11000b3c3e0a4006012110b927adb1f737cb4c241e69859",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "There are billions of values, and a small chance of error is acceptable. What would you do?",
+   "seconds": 0.7
+  },
+  "f8467c46617d4d7dba12ba68": {
+   "sha256": "642345b1aeb1d6f6d99f2e585ed9fedf3dfe1630f7c01d94f2383e41fe53945c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The strings may now contain any Unicode characters, not just lowercase letters.",
+   "seconds": 0.69
+  },
+  "ef0195802f7f37bc32fcaa97": {
+   "sha256": "5df17af8f6d2835ed236f1999f0e35785e52810941c5f3a176cba7660633196f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "I think sorting both strings is simpler. Why not just do that?",
+   "seconds": 0.66
+  },
+  "3c11f92fb6f2634fb9494d54": {
+   "sha256": "023a01918efaa1664779383442dd73ca2d7a866888688778615e21165561a4aa",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What if each word is 100,000 characters long?",
+   "seconds": 0.62
+  },
+  "7f8282f74a51bc5d1424edd4": {
+   "sha256": "64987dc29a3026c4018b8ca297c92db3b90b0c679055c59fc69a35c990400fc9",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Now suppose you can't use any extra memory.",
+   "seconds": 0.61
+  },
+  "aa02c413d1c5191f41aac96a": {
+   "sha256": "1401104e66ecd6d3d0e652023a58e082369f643cc03bc26adffc95d71328925d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "That sounds fine. Can you start coding now?",
+   "seconds": 0.62
+  },
+  "161eab1164b2fd75a326f41c": {
+   "sha256": "dda5ca1c66b7bd62c53474671f8aa22d1cc3e81a9bbb6344dc5e1b18bee80503",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What are you thinking right now?",
+   "seconds": 0.61
+  },
+  "971a8db137bba8d98ff918b8": {
+   "sha256": "fe489b07ebb456c603396331712c5e31833856af06bd951e1315403c7bc10725",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Interesting, but let's stay on the main problem.",
+   "seconds": 0.61
+  },
+  "64387ad4045b4f39e21363c6": {
+   "sha256": "1e623afee8fb8691d3fdfa08323b35a1867ac4015be6b11c2ee8b66df43c2118",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Before you start, what are you returning exactly?",
+   "seconds": 0.61
+  },
+  "86ff25c8e59fd55f04ae3be4": {
+   "sha256": "74cedbf7759bd915f030dda90d304bfc3cd80ec44510d68b73992cd37123c8f0",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why not just use brute force? It's simpler.",
+   "seconds": 0.63
   }
  },
  "summary": {
