@@ -11675,6 +11675,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Which edge cases matter for counting requests in a time window?",
    "seconds": 1.78
+  },
+  "86e77fcc0d6d3b57468c4b52": {
+   "sha256": "fa1b278f3c2dd8c9b430e06039d617964629b380df566d2efa2dea291ffdaf6f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter when computing a tree's depth?",
+   "seconds": 3.16
+  },
+  "191ec836d7229bd7f4a855c1": {
+   "sha256": "eeee66b113a4498cc93087205585e66c11d7731c106469ccd68db51f2e40f34b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter when generating all subsets?",
+   "seconds": 0.62
+  },
+  "e88a6629b332bc306116889a": {
+   "sha256": "4aaaba1c95aa8953a818439c61f47f27a542489dfc27dcc1ebb924785f0eb954",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter for finding the k most frequent values?",
+   "seconds": 0.62
+  },
+  "49cfe979bff1f8f8929db2b8": {
+   "sha256": "4c6a428ad370fd01d8aea4af0d91036e701c3b0c2760f048396654fd284f05bd",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which edge cases matter for counting the ways to climb stairs?",
+   "seconds": 0.65
+  },
+  "8f2104df4c0d1c06a431545c": {
+   "sha256": "2678f292b98c2934593775653f6737045463b9a6abdcc72d7b8841cdd0d46021",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In a language with fixed width integers, why can computing the middle of a range overflow and how do you avoid it?",
+   "seconds": 0.62
+  },
+  "261041c63606ee17a65e182d": {
+   "sha256": "f9f96bbe1ce894cc1e021e8bb1b1e1afd5164e3c0199492c6c55c9468e6d8474",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At 35 seconds, you asked whether an index can be used twice and said you'd return an empty list when there's no pair. That settled two edge cases before any code. Keep doing that.",
+   "seconds": 0.72
+  },
+  "3bd4cef009b5d7e0f8d49c22": {
+   "sha256": "6bdf414859ebafbd3f17deb83c0ddb84d8d3af713ed09611de347b357303723d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "20 seconds in, you said you'd start coding right away. You didn't ask whether the list can be empty or how large it can get. One sentence of assumptions first would have shaped your choice between a set and sorting.",
+   "seconds": 0.77
+  },
+  "e1eb146fbade992df9bd4580": {
+   "sha256": "12fd4cd3ca949fafda91655f2f139247152dc1a503ac1fe98703265c9d3c5468",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "I didn't hear you say whether the intervals arrive sorted. That isn't a mistake in what you said. It's an opportunity. Next time, state it, because it decides whether you need to sort first.",
+   "seconds": 0.74
+  },
+  "dd03c3dd216ad18ab54fcd0c": {
+   "sha256": "9342f91c4e5fa0337ef07264f55f37f7b8ed953bed1869c55a2d99d2f9447683",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At 1 minute 35, you named the brute force, checking every pair in quadratic time, then improved it with a map of earlier values. Starting from a correct baseline made the improvement easy to follow.",
+   "seconds": 0.7
+  },
+  "5e7e332f1a14834c2a4fe007": {
+   "sha256": "29cb8cec7b634ab21ee0e6036fd026915bde05c7b1f20905cbde7bc329572718",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At 2 minutes 20, you chose to always take the largest coin that fits, without checking it. With coins of 1, 3 and 4, and an amount of 6, that gives 3 coins instead of 2. Test a greedy rule on a small case before you commit to it.",
+   "seconds": 0.86
+  },
+  "03254c1f47b6b648b476ba3e": {
+   "sha256": "774ae9347416c35b1b2e995c3b05bf7333d634955193d0afbeac47b18ee10c6b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At three and a half minutes, you switched from recursion to an explicit stack and said why. A large grid could make the recursion too deep. That's a change of plan with a reason, not a contradiction. And saying the reason is what makes it clear.",
+   "seconds": 0.95
+  },
+  "e9c133bea2ddbc93c2370303": {
+   "sha256": "f4fc9e63011f610e8d657a76693723de96e659570f51ef25b3049a16fc7520c6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "I didn't hear an alternative to sorting every count. You may have known one. Mentioning a heap of size K, or buckets, by count, would show you weighed the trade-off.",
+   "seconds": 0.85
+  },
+  "f9c10f64531720a46a9c9320": {
+   "sha256": "01c1dcbdba3c20c297e9843acfe2226cae3796272a2a392d0e11d450f1247b69",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At one minute, you notice the input is sorted and use that to choose two pointers instead of a map. Linking the choice to a property of the input is exactly the reasoning an interviewer wants to hear.",
+   "seconds": 0.78
+  },
+  "e143c0fc0c4303998b27161f": {
+   "sha256": "717113b49cff2d6e32a147400065a82dbe5ebad8c656534a9e7bd742e4b7dc4b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At 4 minutes 20, you argued that any valid pair is found when the scan reaches its later index, because the earlier value is already stored. That one sentence covers every input, not just the example.",
+   "seconds": 0.74
+  },
+  "ad85ed4102375389bdd24928": {
+   "sha256": "60104fcf9a43017718964d94cdbf11d52d2ea12715836dab4b40732c3684716e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At five minutes, you said the solution works on the example, so it's probably right. The test run that followed failed on two intervals that touch. Give a reason that holds for every input, then let the tests confirm it.",
+   "seconds": 0.78
+  },
+  "af848b1357be254026b644b6": {
+   "sha256": "816d548f20cfaa70913cd42c61802ca61a87e7327c98571305e7403f9d094d7a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At five and a half minutes, you checked each node only against its children. A value deep in the left subtree can still be larger than the root. Carry the allowed range down the tree instead.",
+   "seconds": 0.8
   }
  },
  "summary": {
