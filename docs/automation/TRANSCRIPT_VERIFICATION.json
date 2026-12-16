@@ -11787,6 +11787,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "At five and a half minutes, you checked each node only against its children. A value deep in the left subtree can still be larger than the root. Carry the allowed range down the tree instead.",
    "seconds": 0.8
+  },
+  "f9157b4cb022c0e13ca624d1": {
+   "sha256": "41e6b261b81f90c40a72f2720fa2fa439f9cae93d24f1ecb900c017e8aebb06a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At four minutes, your code still had the loop condition you said you'd fix. That was an unfinished draft, not your submitted answer. And the final version handles it. I'm not counting the draft against you.",
+   "seconds": 3.31
+  },
+  "23e6a09e5d16c3637fdd40fc": {
+   "sha256": "c12cd6045a456eb9208b554c05ae67e20d0d6548bed592e55baf5e38865eb5e9",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At 6 minutes 20, you gave linear time and linear space, and you stated the assumption, average constant time hash lookups. Naming the assumption is what makes a complexity claim trustworthy.",
+   "seconds": 0.72
+  },
+  "b5b0e29da5989697fb620fb4": {
+   "sha256": "8a62ce870f86a1289d8b3a4b81bfe0b306a3e14b2bae5a7c1c011d77823d46d2",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At 3 minutes 20, you said, sorting is linear. A comparison sort takes n log n time. The rest of your analysis was sound, so correcting that one term would make the whole answer right.",
+   "seconds": 0.78
+  },
+  "7d77c5d0f312cb4c504e40eb": {
+   "sha256": "8e5d4226311eeab36eb361c2ac62f2170ef8176c7f8f5206c578403a3fa84b8b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "I didn't hear the space cost of the queue. It can hold a whole level, which is about half the nodes in a full tree. Mention it next time, even briefly.",
+   "seconds": 0.75
+  },
+  "589c94bcb971e7b933ab6793": {
+   "sha256": "620e372e95d3a263cf2f423338a39c3b99ea6a6052d86a38a8dac45b063dcbfd",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At 7 minutes you derive the time from the table, one entry per amount, each trying every coin. Building the cost from the structure of the solution is clearer than quoting a formula from memory.",
+   "seconds": 0.77
+  },
+  "a9713d3ad3355ba22652f7d0": {
+   "sha256": "c2dd8f6e71c3bf2894636658d7b91c5f052c3aa921d682a54d030e79d6533003",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At 8 minutes 20, you tested 3 and 3 with a target of 6 aimed at the exact risk in your code, a value pairing with itself. Picking tests for a reason beats running random ones.",
+   "seconds": 0.78
+  },
+  "b47ee7e3976e2c1b9990850a": {
+   "sha256": "c57cc49bab1a92ca80230ddd1bcd609c7182957aac6e34319c680a0d6f56f20b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "I didn't hear a test for intervals that only touch, such as 1 to 2 and 2 to 3. Your code merges them, which matches the problem, but saying that case out loud would show you checked it.",
+   "seconds": 0.71
+  },
+  "87b8dcaf0af0cf3dcba38469": {
+   "sha256": "b4b439bca72a1cc503e14b96617fc9c75073eff0d1021bf83c6a9201a367f609",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At seven and a half minutes, you tested a balanced string and a wrong closer, then stopped. You didn't try a string with an opener left over, such as a single open bracket. That case needs its own check at the end.",
+   "seconds": 0.72
+  },
+  "2226b389884f95a8065cdc5e": {
+   "sha256": "5193474e0c0f2628c0443f17e83a07c53d69de1f70b3bad0bc6912e9eefd6bbd",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At two and a half minutes, you said what you were doing and why at the same moment, marking a cell when you push it so it isn't pushed twice. That's thinking aloud an interviewer can follow.",
+   "seconds": 0.7
+  },
+  "601cad891eb4e0f74ba1dc85": {
+   "sha256": "6965d464f6182f5c16af2ea1993c539fd015eb0f06c1388a384929d34cd8c689",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Between three minutes and 3.45, you edited the code in silence. The change was good, but I couldn't hear why you made it. A short sentence, such as, a read has to count as a use, keeps the interviewer with you.",
+   "seconds": 0.75
+  },
+  "26c9fa0eeb5f20cff785d170": {
+   "sha256": "254feac0445cda2c842e4bac1204ce9cd996d4c1a172818256d0bf0d3a597a35",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At six minutes, you noticed your edges pointed the wrong way and said so plainly. Catching and naming your own mistake is a strength and you handled it calmly.",
+   "seconds": 0.65
+  },
+  "283e7fff46fb9f23d908803f": {
+   "sha256": "3353dbe08b54c417cbf30d50f294fe3bc1c7a756f9f3f44822c8139cadd81ff8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At one and a half minutes, you described the recurrence as adding up the previous ones. Say it precisely. The ways to reach a step are the ways to reach the step before plus the ways to reach the one two below.",
+   "seconds": 0.71
+  },
+  "8b25113235be18118fa471fe": {
+   "sha256": "7cf4dc7711900908dddec6dea824420e0058e2210a5874540bd7c010c74ce22e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "I didn't hear a summary at the end. Ten seconds that restate the approach, its cost and what you tested would close the interview well.",
+   "seconds": 0.64
+  },
+  "edea5123bd83cc25598f01c5": {
+   "sha256": "326adea3f7dc7b8ae46e658dcfc3fce1a320727c8b225fd76f3ed15cda9529c5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "At 4 minutes 40, you ran the empty tree and a single node first, the two cases where a base case goes wrong, and checked both results against what you'd said they should be.",
+   "seconds": 0.73
+  },
+  "46413d3905b3dd57a4674dff": {
+   "sha256": "228407de7f910a1ba95ea1c377de9e5aed109fe0ea89f91f44b2ff5e229cad38",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Behavioral questions ask about something you actually did. Use your own experience, even if it comes from school or a personal project. Give the situation briefly, then spend most of your answer on what you did and why.",
+   "seconds": 0.86
+  },
+  "b19b0463513e17b7bcfd36b2": {
+   "sha256": "5199ff9e0f7112d1d8a47ddd3f47388342ea9ec50f1d9366ff5829af72be9c85",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a time you tracked down a difficult bug.",
+   "seconds": 0.59
   }
  },
  "summary": {
