@@ -13964,6 +13964,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "A site is unreachable from your laptop. What steps would you take to find out why?",
    "seconds": 0.58
+  },
+  "a819eb1ab6c0a966cedb057a": {
+   "sha256": "550cc018f8131fb277580f21be657689a6c248a99703f33429448c0d7d4d037c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the fragile base class problem?",
+   "seconds": 2.62
+  },
+  "620e30db590a24c1d647bb21": {
+   "sha256": "7cbac8277324e8b2b39a676842c8e66e51fe7ecb89e3e57d0e4f6e256509cdce",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What problem does a factory solve and when is a plane constructor enough?",
+   "seconds": 0.56
+  },
+  "74cd6cdb90682097baae3652": {
+   "sha256": "9c22fd1722c6dcfc244214600ecbd2c5748e431dd85275f4543369ff908d1b98",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Describe the observer pattern and a risk that comes with it.",
+   "seconds": 0.58
+  },
+  "94436b19f0546ffa35457851": {
+   "sha256": "758f8a3c37b64cecae33bd9066ace8928068909d7c76c7940344e015705a131f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When would you use the adapter pattern?",
+   "seconds": 0.54
+  },
+  "9f499a48e4d4fc1948b57c13": {
+   "sha256": "0036a2469e377f9a8604bcb9078037a621fc7a5b8fca80b05d55ac448ef7f043",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between a value object and an entity?",
+   "seconds": 0.55
+  },
+  "60d1990dd33af103b88ac75e": {
+   "sha256": "debdf4b5fd85e49778e8025b91a210df004170a11e31e7b145703b61a27ec06d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What problems does multiple inheritance cause, and how do languages deal with them?",
+   "seconds": 0.6
+  },
+  "ec8a0b19a053e422764fa65a": {
+   "sha256": "8c124e31b034e4bfa13ce914f0efa24616b452365288b8f9f3b0438270f65fd7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Are getters and setters for every field good encapsulation?",
+   "seconds": 0.6
+  },
+  "6f9ca1ce9dfd8114fe4d6e75": {
+   "sha256": "31fe85a0d957f2e2acec7f6095b4e805cfa49fcd78b9bd27dad55156f47aa64c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What do coupling and cohesion mean? And which do you want more of?",
+   "seconds": 0.58
+  },
+  "db6199c9c6146e01d3d3b50e": {
+   "sha256": "4ffd12993aea5481429654906bf8200f1541a5d4529cdad90a6abae0bf705159",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between a stub, a mock, and a fake?",
+   "seconds": 0.54
+  },
+  "4ca33157e72d6f136dee893d": {
+   "sha256": "c5a96ade40f63d58ee7c316c34fa15abdfca071ddc76b55a3577471b992cba50",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why should every bug fix come with a test?",
+   "seconds": 0.53
+  },
+  "fc88248e00ac380d23caef4d": {
+   "sha256": "a1c1b19f0aebbe4122501826f5db814269a269e658c20d924547e4d533beed9b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How would you test whether a service can handle 10 times its current traffic?",
+   "seconds": 0.55
+  },
+  "0ed34676d739dae8668ac1c4": {
+   "sha256": "2fc574124cb700d49a9c6e76e13102e82518f6421632534920d3b6af90323251",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What makes code easy for someone else to read?",
+   "seconds": 0.54
+  },
+  "d3b0ff8a91412ad6387af536": {
+   "sha256": "4260d108f43eb5e0b6a6eb1c1ea690ac858f52b2a1c5528c1e48ccef72923c6d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What happens in a good incident review after an outage?",
+   "seconds": 0.56
+  },
+  "80089509328ac11708a0326f": {
+   "sha256": "2bdef75afb28ae6e10965fce825be1b4b391be4ab616e50d7834c5cad0d05558",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you keep third-party dependencies up to date without breaking things?",
+   "seconds": 0.56
+  },
+  "df83bf1d6d84d6ab9b9a017a": {
+   "sha256": "2a6263bf6ce9a4d014fdf58df34203afaf3155b3686a99559b98feb0b68e182f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you test code that depends on the current time or on randomness?",
+   "seconds": 0.55
+  },
+  "7dd7d590722050515ca46575": {
+   "sha256": "06a77ced0138bda798a44c3dd4aeae9c9e9e86a68aaf013994b59d534e726169",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you estimate how long a task will take?",
+   "seconds": 0.54
   }
  },
  "summary": {
