@@ -13068,6 +13068,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "This version sorts and compares neighbors. It is fast enough. Anything else?",
    "seconds": 0.59
+  },
+  "043198cc0d60912f2c4df008": {
+   "sha256": "7879029985afdde59b469d7dce4b71378c83eee4dc7febb9743f25279289d54a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a race condition? Give a small example.",
+   "seconds": 2.27
+  },
+  "c80579ca4f3f719e5448cb98": {
+   "sha256": "824565c6c5166f1f6dd1de6a1f85baa981d8f346b8f8967e407b3380cc3b9ea5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a deadlock and how do you prevent one?",
+   "seconds": 0.65
+  },
+  "e51dc861e24f5eb46a05f3b2": {
+   "sha256": "7d7785860ead6f70f8a50063fdda2ae1fd000696ca7cb9d8f1f9b15562ad9019",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between a mutex and a semaphore?",
+   "seconds": 0.67
+  },
+  "d8f76d2bd8e54b2bda48fb1a": {
+   "sha256": "3ceaaf0ebf58ff256180b88b3e3c5ec2adea904667cf62ba6c95db083133e6e9",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How would you design a producer and consumer that share a bounded queue?",
+   "seconds": 0.66
+  },
+  "dd144a974380f6b93259f0de": {
+   "sha256": "574204c3ea6d26f11c515fc845be9ee7d9d1e10673fc54bca00c6385b4df8359",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In CPython, does using threads make CPU-heavy Python code run faster?",
+   "seconds": 0.68
+  },
+  "3ed3726c4187307183b923c9": {
+   "sha256": "1886bfa24fbb1156ddb5dd80118932696ee779c7044a5dc920d722b843224fd6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between concurrency and parallelism?",
+   "seconds": 0.67
+  },
+  "0035fc3533a689399af2e0cc": {
+   "sha256": "9002b46c3afb2b48d8721a2d4b9b4f9138e94206458647fe7f57b4a60dc618dc",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does atomic mean? And is checking then acting on a value atomic?",
+   "seconds": 0.7
+  },
+  "771c1aad221f9761ddd3e3b4": {
+   "sha256": "54cffea5260db0890588742a4def8460851bcd689f547c29e663ccd09fcf2d03",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why use a thread pool instead of starting a new thread for every task?",
+   "seconds": 0.71
+  },
+  "24ff934b05eb761efd3ebc10": {
+   "sha256": "8c99a7f7595ae4ef41b593e6735df67c07d98f5d622a1855f703340b3cdd4edd",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a database index and what does it cost?",
+   "seconds": 0.7
+  },
+  "7e34051441d0bdd76c9f4768": {
+   "sha256": "9f1219c46084739d2dbd239cf84395223b450516ebf4a66bcbcce1de8bc4d019",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What do the letters in acid stand for? In your own words.",
+   "seconds": 0.68
+  },
+  "d56ad0295b886283ab8a7c38": {
+   "sha256": "2f40e96bad46adec8a49dce89d1fbf364f07b4ee052987cc7bb7b3f782bb53e2",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What problems do transaction isolation levels prevent?",
+   "seconds": 0.67
+  },
+  "ca0f9eb347d55d3ff3cbd956": {
+   "sha256": "20522d59e3f9e8e0abccb47cf334392ee865913bd5b8f81c60eb5e70b0d9501c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is normalization and when would you denormalize?",
+   "seconds": 0.71
+  },
+  "5c8499aa07cd53579bdafe81": {
+   "sha256": "bffdf7d35bf2e8bb47ce2017848cbedce361b3ae09188e63af2c25426b537378",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between an inner join and a left join?",
+   "seconds": 0.7
+  },
+  "9d9893d5063dde77ffd46f02": {
+   "sha256": "1f6c4f6ba826154a19fd87ec0f8f8e226ccd50feab14937b307c03d2152907be",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the n plus 1 query problem?",
+   "seconds": 0.64
+  },
+  "c31cbe3d1c58a91b24115698": {
+   "sha256": "de09880e9c66f6c022316097957b869fac6ccd35059bce0a2b1a3a3207f648e3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When would you choose a relational database and when a document or key value store?",
+   "seconds": 0.7
+  },
+  "52db6e22a4861d99699a4037": {
+   "sha256": "33d9325d926a45fb38fe921d1f5e1b8b83ef1a0dc51f927159c17b6a10b9a1a5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is SQL injection and how do you prevent it?",
+   "seconds": 0.64
   }
  },
  "summary": {
