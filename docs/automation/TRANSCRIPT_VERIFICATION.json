@@ -11339,6 +11339,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "What are the time and space of the bottom-up coin change solution for an amount A with C coin values?",
    "seconds": 0.69
+  },
+  "3ff11a3b6db7824fe64cd8ea": {
+   "sha256": "4e7e640cc30252bf09f586dafdab9a9a86441ab60da59444f82400a68af611c1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "With path compression and union by rank, what does each union find operation cost?",
+   "seconds": 3.24
+  },
+  "66100c35017fb0233ea59cc9": {
+   "sha256": "78186c96573dd1965bacaa8be968911fad777627e138e4305558db2ea97b0a74",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does looking up a word of length L in a try cost? And does it depend on how many words are stored?",
+   "seconds": 0.77
+  },
+  "fa51f2a3f80af3387d30162b": {
+   "sha256": "925b65581efb2f1fe4761fb1c730b08b4c2d7735d53418fbb6ca44ce600e5e5a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A topological sort runs over V courses and E prerequisite pairs. What are the time and space?",
+   "seconds": 1.12
+  },
+  "106ec94568a24abd82201839": {
+   "sha256": "ac2ee76671eea0bec5c82a81e63ec8443b66c8cda473bb5c9dce022a33ea0c62",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Memoised stair climbing for n steps. What's the time and space? And where does the space go?",
+   "seconds": 1.35
+  },
+  "1dec76bc8e35d729c3c6636d": {
+   "sha256": "aec0affef3a19c0f63dcae4b65b58606852856f8f0f751e587ea0d597c72bf2d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Generating all subsets of n elements, copying each one into the output. What's the total time?",
+   "seconds": 0.85
+  },
+  "fbdbfacb9bd37efa455674fe": {
+   "sha256": "28373f2618838b0dc0f86e92425b86035ae0895cf4bda6e19034cf5e46c0e011",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How many permutations do n distinct elements have and what does generating all of them cost?",
+   "seconds": 0.73
+  },
+  "fbded60d29406aaedcfd9e2b": {
+   "sha256": "cd1c5823d459617ffcaf0d034bb164754b585275bb05190bb71aa9b960563e0c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A table for the longest common subsequence of strings of lengths m and n. What are the time and space? And can the space be reduced?",
+   "seconds": 0.83
+  },
+  "b8d05842c0c3d27e5c3ee22f": {
+   "sha256": "2369ff330c66e6b511b08e7c5b3f6b6186f374e5827085121670c5d06b13c27b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The recursive tree depth function calls itself twice per node. Why is it still linear time?",
+   "seconds": 0.76
+  },
+  "9c31268c87475c39b3662926": {
+   "sha256": "d224506ec50d14d27e818252e5ae0a972f53a1fd8a7c5aa9f78c9b6eedbf3d32",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A binary search is written by slicing the list in half at each step. What does the slicing do to the cost?",
+   "seconds": 0.83
+  },
+  "9cbbad05f6dab196a0642f9f": {
+   "sha256": "773532770a903cb7c453c093258a548b3b2b8cabd7e0079e663069ac05aba3ed",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A HashMap lookup is usually called constant time. What is its worst case and when does it happen?",
+   "seconds": 0.75
+  },
+  "d9ea34c6f08c8f28f3a903ab": {
+   "sha256": "bb215aa4f6814b4be5cb0e2e16a0eb1f48eb39142bf5fa39b990ac49d0e4d99d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Checking every pair in a list of N items. How many pairs are there?",
+   "seconds": 0.67
+  },
+  "69eb7d648d857d7988437989": {
+   "sha256": "03fb5617cd3505721812ef41c81f9cc0653c52858b91b0fb3a1424ffbfee7ef4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A solution sorts the input, then uses a hash set. What are the total time and extra space?",
+   "seconds": 0.72
+  },
+  "ee1ad4f4aa390347e50d36af": {
+   "sha256": "55e898033778222a06b74288b1b4cf8ff44240f82e5558d79ba2ca406a86d198",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why can a linear time algorithm be slower than a quadratic one on small inputs?",
+   "seconds": 0.65
+  },
+  "d678be7657916850c0ac8c23": {
+   "sha256": "c29cfc8f43c233985d89d498186dbc2f030e12e5658b4c39da9c1591dc94bc97",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare a hash set with sorting a copy for detecting duplicates.",
+   "seconds": 0.54
+  },
+  "2ad240ec4f2c3c6d0a727bbe": {
+   "sha256": "58cda4703a231e1cc7bdb78dad4526631238abfa4b0c3f4cb328eaa902396a65",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare breadth-first and depth-first search for the shortest route in a grid where every move costs the same.",
+   "seconds": 0.64
+  },
+  "63162722bb40064cfdfa88ba": {
+   "sha256": "b50d0c2b6562b6020493162f03cd4e9338bf4c96cbe0599a47d0110adf978704",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare recursion with an explicit stack for a depth first traversal of a very deep tree.",
+   "seconds": 0.62
   }
  },
  "summary": {
