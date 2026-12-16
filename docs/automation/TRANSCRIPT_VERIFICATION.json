@@ -13516,6 +13516,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "What is back pressure and what happens in a system that has none?",
    "seconds": 0.66
+  },
+  "9098c5e81aef593c72702154": {
+   "sha256": "9850444189578783ced52b6b93299d83bb8310a6cdac1660dfdedb614b4a6268",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What are primary keys and foreign keys? And what does the database enforce with them?",
+   "seconds": 2.15
+  },
+  "0033db33f72cace26780ecf4": {
+   "sha256": "3aaa3d61994cdad4976f02d7ca2c4b477d95b57a2d252f1e299013d0a2a2758b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "You have one index on last name and first name together. Which queries can use it and which cannot?",
+   "seconds": 0.57
+  },
+  "6fd5fd99680ed3cfe8455a18": {
+   "sha256": "424575e0b2f75fa346e101f8d56879afa6117486c5f79ffb9c8ce2199fca7217",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why can offset pagination get slow on large tables, and what is the alternative?",
+   "seconds": 0.59
+  },
+  "fea37d960557704f4c54a8e7": {
+   "sha256": "c76724ebd5752045916acec7556fbd618a87966ecf7b9ad9a53e23b714b3248a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is database replication and what problems does replica lag cause?",
+   "seconds": 0.59
+  },
+  "9ab489a3427b34df307ddd0c": {
+   "sha256": "28e9a2462549e44a70a3f30766e2d057ca838067722e7387c025416f7ffd6381",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is sharding and how would you choose a shard key?",
+   "seconds": 0.52
+  },
+  "1914de2d1a155354034ad312": {
+   "sha256": "6385a9ac0e25e765dfa6af9ca6735d7724bf31d2dee282e86bcdd051ed433dbe",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between where and having in a query?",
+   "seconds": 0.54
+  },
+  "0da65c61a098169ab7751881": {
+   "sha256": "362c1d488a448cf96194768a12ce5f95fe96a8df64c054194adf72b773e33eed",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do null values behave in comparisons, and what surprises can they cause?",
+   "seconds": 0.55
+  },
+  "e79e495c9faa4222c776b7e2": {
+   "sha256": "0eb0159de565d17e4a946da35c026cf7afed338aa0865c810ce6e1cf80ffdd3d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A query that used to be fast is now slow. How do you investigate?",
+   "seconds": 0.61
+  },
+  "91784deccd6074c7cd407ced": {
+   "sha256": "36032cb82bd510216b8ff10efb1b01676a2017f2281c2488670ea7e0230899e7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between an IP address and a port?",
+   "seconds": 0.53
+  },
+  "1565de1b03998d3c496bc551": {
+   "sha256": "2e967438486266cf5e94cbb8915dc80e47fb9f469fe17f928cb8893fec9fda76",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Walk me through the TCP three-way handshake. Why does it take three steps?",
+   "seconds": 0.56
+  },
+  "8e2128b1d2847f642abc2453": {
+   "sha256": "ec2b75dc66cb772a204b1e8cb989edccbb68a7a010aafa7d4d06ff0b642867af",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How does a website remember that you are logged in between requests?",
+   "seconds": 0.52
+  },
+  "16833b2749663ec0aa6f2076": {
+   "sha256": "b4ba29724b39a9eee86b17a0a5e8b82d5c2d0819d5de0133667a45417b73d5c5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is cross-origin resource sharing and why does the browser enforce it?",
+   "seconds": 0.55
+  },
+  "0ec6554343df9844462dbcb2": {
+   "sha256": "bbc30ca76d226b3ac3da13e4436c273a9e45c05d7473c7c13aa4c166e6bbb9e4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When would you use a WebSocket instead of regular HTTP requests?",
+   "seconds": 0.54
+  },
+  "38a6db080e2bc452177242dc": {
+   "sha256": "3e610b87dc453134ed06fdc1a2e501afbc64e65a475c90b2f343698d73aa39fe",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does network address translation do and how does it affect reaching a device at home?",
+   "seconds": 0.55
+  },
+  "bb0221199114b78bc74ae4a2": {
+   "sha256": "98e57a273ff2a6b913c7b84e2d4d3c12e7d6a09b84ed4877c0e17830331ed573",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a content delivery network and why does it make a site faster?",
+   "seconds": 0.54
+  },
+  "1b9c5c5b6c5176a16fcb99db": {
+   "sha256": "1a2399f0afb62d4ba136fd98531e8f086b9d8c0cd0a43628835aa3425bb3374c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What did HTTP version 2 change compared with version 1.1 and why?",
+   "seconds": 0.51
   }
  },
  "summary": {
