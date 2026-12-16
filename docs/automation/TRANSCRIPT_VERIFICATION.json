@@ -12956,6 +12956,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Both are linear. Inorder checks sorted order. Passing bounds down checks every ancestor directly.",
    "seconds": 0.56
+  },
+  "aed1d7cb9fe4e71e4200df78": {
+   "sha256": "455efabb116c43548aa85d41d0bb97b2445e471ed2fa42b8d844356372255e07",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between a process and a thread?",
+   "seconds": 2.58
+  },
+  "43a0d07404f3f650e0dce66f": {
+   "sha256": "1a1172752e236fde01432c981515be31a231e8998c34dcdf93cab39ccce8864a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What happens during a context switch and why does it cost time?",
+   "seconds": 0.7
+  },
+  "3219c4cfb8805767a9e6802a": {
+   "sha256": "5629a2c7b04e0b2d25d613a33c382d9c900e265402865dc2e53f33ab575d5749",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is virtual memory and what problems does it solve?",
+   "seconds": 0.56
+  },
+  "1df513eaa5a162bb06a2fb14": {
+   "sha256": "92e5c135426459f9f5c6f2b5274d2ee77bb2d1c1ae6a1253eb63a653f8641f00",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A program is slow and you see many page faults. What could be happening?",
+   "seconds": 0.55
+  },
+  "216f74639ee9f8c47450e0e6": {
+   "sha256": "45ed67670a9bf0ffe4f037360e06c633cc843d6491f00328f54dd8c83b29c8a4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a system call and why can't a program just do the work itself?",
+   "seconds": 0.54
+  },
+  "bd3a80fce3b8d294e1c58d65": {
+   "sha256": "fd9a72e0886ab53c6aff98deb64386a77fd72f8c9f73b8e7f2f07d6543152bc6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How does a scheduler decide which task runs next and what trade-offs does it balance?",
+   "seconds": 0.64
+  },
+  "5efa4f800e7556b7f0a26972": {
+   "sha256": "e8f6f5523c5464bd8438ed5b88ed635c4df7332c50ff3d40683c2bb0ec34fd7f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a file descriptor?",
+   "seconds": 0.59
+  },
+  "6d9fe3769f57485d7ee30b39": {
+   "sha256": "2cbd5088d494659113f8fef635a558e997d9a898966c0b8545f24d2d376f37e8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between the stack and the heap?",
+   "seconds": 0.6
+  },
+  "d50c6bfe47a261d89e22a362": {
+   "sha256": "624b30bd8ff2b3a02ddb99b8e837e4819baad5c10e6ed0358c15f68d89d28f60",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This duplicate check passes every test. Review it as if it were going into a shared code base.",
+   "seconds": 0.63
+  },
+  "db044c12192f199a778b68e5": {
+   "sha256": "90b45c7e31b2b4b352418a6e8bc92383523467d7a1fb7eb8588b0ed6be2d39a8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This pair sum is correct. What would you say about its cost?",
+   "seconds": 0.59
+  },
+  "d1116f39b78365383370f88a": {
+   "sha256": "f50e13d0355d547d83ac80f5e64e1966038ad195163277328294e097a1885c29",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The problem asks for logarithmic time on a sorted list. This passes the tests. Is it acceptable?",
+   "seconds": 0.61
+  },
+  "f18145329037d99b27ce27b3": {
+   "sha256": "6c93887c45145df519032df83f2da06357bfada8027cbf77f33419896a82b348",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This merge returns the right answer. Look at what it does to the caller's data.",
+   "seconds": 0.65
+  },
+  "16cc3ef98359d1a170864119": {
+   "sha256": "e7f5f8df9484db05d7831e13236e773ef40af63e8488c946c0dab00a936df440",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This sliding window looks standard. Check the line that moves the left edge.",
+   "seconds": 0.59
+  },
+  "bc0a43f1fbf5a803e6d55e5b": {
+   "sha256": "e04afd8be85cba8592def997ac0d4de492d5920ebd5919502386134c944538b3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This coin counter takes the biggest coin it can each time. Is that always right?",
+   "seconds": 0.71
+  },
+  "206d8ba5eeaaf3b3646c8bd6": {
+   "sha256": "cd5b356bbeea5e2f9fd990519222b45ff0e28fe2e5b67c6018f36dff1f635e90",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This product of others handles zeros carefully and passes every test. Read the problem statement again before you approve it.",
+   "seconds": 0.68
+  },
+  "cbf787de52bb102a7af77d20": {
+   "sha256": "559d1a296a89bcd29e6ecd3f9d2a176c1d88fb4dfa0d9ce1fcfb7f66e0df435a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "This version sorts and compares neighbors. It is fast enough. Anything else?",
+   "seconds": 0.59
   }
  },
  "summary": {
