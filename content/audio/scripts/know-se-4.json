@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-se-4",
+ "title": "Software engineering and testing questions, set 4",
+ "priority": "P2",
+ "sequence": 1027,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 26, fourth set; the learner answers aloud.",
+ "integration": "Module 26: question audio; key points, follow-ups and examples in content/knowledge/testing.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "se-test-names",
+   "speaker": "interviewer",
+   "text": "What makes a good test name?",
+   "note": "intro"
+  },
+  {
+   "id": "se-arrange-act-assert",
+   "speaker": "interviewer",
+   "text": "What is the arrange, act, assert structure for a test?",
+   "note": "intro"
+  },
+  {
+   "id": "se-contract-testing",
+   "speaker": "interviewer",
+   "text": "What is contract testing between services?",
+   "note": "deeper"
+  },
+  {
+   "id": "se-mutation-testing",
+   "speaker": "interviewer",
+   "text": "What is mutation testing, and what does it tell you that coverage does not?",
+   "note": "deeper"
+  },
+  {
+   "id": "se-snapshot-tests",
+   "speaker": "interviewer",
+   "text": "What are snapshot tests, and what are their risks?",
+   "note": "core"
+  },
+  {
+   "id": "se-test-data",
+   "speaker": "interviewer",
+   "text": "How do you manage test data so tests stay independent?",
+   "note": "core"
+  },
+  {
+   "id": "se-useful-logs",
+   "speaker": "interviewer",
+   "text": "What makes a log message useful when something goes wrong?",
+   "note": "core"
+  },
+  {
+   "id": "se-safe-rollouts",
+   "speaker": "interviewer",
+   "text": "How would you release a risky change safely, and how would you undo it?",
+   "note": "core"
+  }
+ ]
+}

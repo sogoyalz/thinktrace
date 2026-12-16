@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-os-4",
+ "title": "Operating systems questions, set 4",
+ "priority": "P2",
+ "sequence": 1022,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 17, fourth set; the learner answers aloud.",
+ "integration": "Module 17: question audio; key points, follow-ups and examples in content/knowledge/os.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "os-static-dynamic-linking",
+   "speaker": "interviewer",
+   "text": "What is the difference between static and dynamic linking?",
+   "note": "core"
+  },
+  {
+   "id": "os-out-of-memory",
+   "speaker": "interviewer",
+   "text": "What happens when a system runs out of memory?",
+   "note": "deeper"
+  },
+  {
+   "id": "os-inode",
+   "speaker": "interviewer",
+   "text": "What is an inode, and what does it store?",
+   "note": "core"
+  },
+  {
+   "id": "os-blocking-io",
+   "speaker": "interviewer",
+   "text": "What is the difference between blocking and non-blocking input and output?",
+   "note": "core"
+  },
+  {
+   "id": "os-readiness-apis",
+   "speaker": "interviewer",
+   "text": "How can one thread wait on thousands of network connections at once?",
+   "note": "deeper"
+  },
+  {
+   "id": "os-ipc",
+   "speaker": "interviewer",
+   "text": "What ways can two processes on the same machine talk to each other?",
+   "note": "intro"
+  },
+  {
+   "id": "os-durable-writes",
+   "speaker": "interviewer",
+   "text": "After a write call returns, why can the data still be lost, and what does fsync do?",
+   "note": "deeper"
+  },
+  {
+   "id": "os-daemons",
+   "speaker": "interviewer",
+   "text": "What is a background service, often called a daemon, and how is it kept running?",
+   "note": "intro"
+  }
+ ]
+}

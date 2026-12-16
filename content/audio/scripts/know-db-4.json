@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-db-4",
+ "title": "Database questions, set 4",
+ "priority": "P2",
+ "sequence": 1024,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 19, fourth set; the learner answers aloud.",
+ "integration": "Module 19: question audio; key points, follow-ups and examples in content/knowledge/databases.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "db-primary-key-choice",
+   "speaker": "interviewer",
+   "text": "Should a primary key be a natural value such as an email, or a generated identifier? Why?",
+   "note": "core"
+  },
+  {
+   "id": "db-inner-vs-left-join",
+   "speaker": "interviewer",
+   "text": "What is the difference between an inner join and a left join?",
+   "note": "intro"
+  },
+  {
+   "id": "db-covering-index",
+   "speaker": "interviewer",
+   "text": "What is a covering index?",
+   "note": "deeper"
+  },
+  {
+   "id": "db-transaction-rollback",
+   "speaker": "interviewer",
+   "text": "In a transfer between two accounts, what should happen if the second update fails?",
+   "note": "intro"
+  },
+  {
+   "id": "db-soft-delete",
+   "speaker": "interviewer",
+   "text": "What is a soft delete, and what problems can it cause?",
+   "note": "core"
+  },
+  {
+   "id": "db-partitioning",
+   "speaker": "interviewer",
+   "text": "What is table partitioning, and how is it different from sharding?",
+   "note": "deeper"
+  },
+  {
+   "id": "db-denormalization",
+   "speaker": "interviewer",
+   "text": "When would you deliberately denormalize a schema?",
+   "note": "core"
+  },
+  {
+   "id": "db-null-in-aggregates",
+   "speaker": "interviewer",
+   "text": "How do null values affect COUNT, SUM and AVG?",
+   "note": "core"
+  }
+ ]
+}

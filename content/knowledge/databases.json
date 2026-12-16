@@ -595,6 +595,211 @@
       ],
       "example_note": "the unique constraint rejects the second insert, so only one row exists",
       "audio": "db-unique-race"
+    },
+    {
+      "id": "db-primary-key-choice",
+      "level": "core",
+      "question": "Should a primary key be a natural value such as an email, or a generated identifier? Why?",
+      "key_points": [
+        "natural values can change, and changing a primary key means updating every reference to it",
+        "a generated identifier never needs to change and is small and fast to join on",
+        "the natural value can still be protected with a unique constraint",
+        "random identifiers are hard to guess and easy to create on many machines, but can index less efficiently than sequential ones"
+      ],
+      "follow_ups": [
+        "What is the downside of exposing sequential ids in public URLs?",
+        "Why can random identifiers slow down inserts into a B-tree index?"
+      ],
+      "common_mistakes": [
+        "using an email or username as the key and then needing to change it",
+        "dropping the unique constraint on the natural value once a generated key exists"
+      ],
+      "audio": "db-primary-key-choice"
+    },
+    {
+      "id": "db-inner-vs-left-join",
+      "level": "intro",
+      "question": "What is the difference between an inner join and a left join?",
+      "key_points": [
+        "an inner join keeps only rows that match on both sides",
+        "a left join keeps every row from the left table and fills the right side with nulls when there is no match",
+        "a left join is how you include customers who have no orders",
+        "a filter on the right table in the WHERE clause can quietly turn a left join back into an inner join"
+      ],
+      "follow_ups": [
+        "How would you find customers with no orders at all?",
+        "Where should a condition on the right table go so the left join still keeps every row?"
+      ],
+      "common_mistakes": [
+        "counting with COUNT of everything after a left join, which counts the empty row as one",
+        "filtering the right table in WHERE and losing the unmatched rows"
+      ],
+      "example_sql": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER);\nINSERT INTO customers VALUES (1, 'Ana'), (2, 'Ben');\nINSERT INTO orders VALUES (10, 1), (11, 1);",
+      "example_query": "SELECT c.name, COUNT(o.id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id ORDER BY c.id",
+      "example_expect_rows": [
+        [
+          "Ana",
+          2
+        ],
+        [
+          "Ben",
+          0
+        ]
+      ],
+      "example_note": "Ben has no orders but still appears, with a count of zero",
+      "audio": "db-inner-vs-left-join"
+    },
+    {
+      "id": "db-covering-index",
+      "level": "deeper",
+      "question": "What is a covering index?",
+      "key_points": [
+        "an index that contains every column a query needs, so the database never reads the table rows",
+        "it saves a lookup into the table for each matching row, which matters for large result sets",
+        "you build it by adding the extra columns to the index, or as included columns where supported",
+        "the cost is a bigger index and slower writes"
+      ],
+      "follow_ups": [
+        "How would you confirm from the query plan that an index covers a query?",
+        "When is adding columns to an index not worth it?"
+      ],
+      "common_mistakes": [
+        "adding every column to an index just in case",
+        "expecting an index to cover a query that selects all columns"
+      ],
+      "example_sql": "CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, name TEXT, bio TEXT);\nCREATE INDEX users_email_name ON users (email, name);\nINSERT INTO users (email, name, bio) VALUES ('a@example.com', 'Ana', 'a long profile');",
+      "example_query": "EXPLAIN QUERY PLAN SELECT name FROM users WHERE email = 'a@example.com'",
+      "example_expect_contains": "COVERING INDEX",
+      "example_note": "the plan answers the query from the index alone",
+      "audio": "db-covering-index"
+    },
+    {
+      "id": "db-transaction-rollback",
+      "level": "intro",
+      "question": "In a transfer between two accounts, what should happen if the second update fails?",
+      "key_points": [
+        "both updates belong in one transaction, so either both happen or neither does",
+        "when a statement fails, the transaction is rolled back and the first update is undone",
+        "constraints, such as a balance that cannot go below zero, make the database refuse a bad state",
+        "the application must notice the error and roll back, not carry on and commit"
+      ],
+      "follow_ups": [
+        "What could go wrong if each update committed on its own?",
+        "How would you retry a transfer that failed because of a conflict?"
+      ],
+      "common_mistakes": [
+        "running the two updates as separate commits",
+        "catching the error and committing anyway"
+      ],
+      "example_sql": "CREATE TABLE accounts (id INTEGER PRIMARY KEY, balance INTEGER CHECK (balance >= 0));\nINSERT INTO accounts VALUES (1, 50), (2, 0);",
+      "example_transaction": [
+        "UPDATE accounts SET balance = balance + 80 WHERE id = 2",
+        "UPDATE accounts SET balance = balance - 80 WHERE id = 1"
+      ],
+      "example_query": "SELECT id, balance FROM accounts ORDER BY id",
+      "example_expect_rows": [
+        [
+          1,
+          50
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "example_note": "the debit breaks the check, so the rollback also undoes the credit",
+      "audio": "db-transaction-rollback"
+    },
+    {
+      "id": "db-soft-delete",
+      "level": "core",
+      "question": "What is a soft delete, and what problems can it cause?",
+      "key_points": [
+        "the row stays and is marked deleted with a flag or a timestamp instead of being removed",
+        "it allows undo, auditing and keeping history that other rows point to",
+        "every query must remember to filter out deleted rows, or deleted data reappears",
+        "unique constraints, table size and privacy rules that require real deletion all need extra care"
+      ],
+      "follow_ups": [
+        "How would you keep an email unique among only the rows that are not deleted?",
+        "How would you honour a request to erase a user's data?"
+      ],
+      "common_mistakes": [
+        "forgetting the deleted filter in one query or report",
+        "assuming a soft delete satisfies a legal requirement to erase data"
+      ],
+      "audio": "db-soft-delete"
+    },
+    {
+      "id": "db-partitioning",
+      "level": "deeper",
+      "question": "What is table partitioning, and how is it different from sharding?",
+      "key_points": [
+        "partitioning splits one large table into pieces, often by date or key range, inside one database",
+        "queries that filter on the partition key read only the pieces they need",
+        "old partitions can be dropped or archived quickly, which suits time-based data",
+        "sharding spreads data across separate database servers; partitioning stays on one server"
+      ],
+      "follow_ups": [
+        "What happens to a query that does not filter on the partition key?",
+        "How would you choose the partition key for an events table?"
+      ],
+      "common_mistakes": [
+        "partitioning on a column that queries rarely filter on",
+        "expecting partitioning alone to add write capacity like sharding"
+      ],
+      "audio": "db-partitioning"
+    },
+    {
+      "id": "db-denormalization",
+      "level": "core",
+      "question": "When would you deliberately denormalize a schema?",
+      "key_points": [
+        "denormalizing copies or precomputes data so common reads avoid expensive joins or aggregates",
+        "examples are storing an order total, or a comment count on a post",
+        "the cost is keeping the copies in sync on every write, or accepting that they can drift",
+        "do it after measuring a real read problem, and keep one clear source of truth"
+      ],
+      "follow_ups": [
+        "How would you keep a stored comment count correct?",
+        "What would you do if the copy and the source disagree?"
+      ],
+      "common_mistakes": [
+        "denormalizing before there is a measured performance problem",
+        "losing track of which copy is the source of truth"
+      ],
+      "audio": "db-denormalization"
+    },
+    {
+      "id": "db-null-in-aggregates",
+      "level": "core",
+      "question": "How do null values affect COUNT, SUM and AVG?",
+      "key_points": [
+        "COUNT of all rows counts every row, but COUNT of a column skips nulls",
+        "SUM and AVG ignore nulls, so the average is over the rows that have a value",
+        "SUM over only nulls, or over no rows, returns null rather than zero",
+        "use COALESCE when a missing value should count as zero"
+      ],
+      "follow_ups": [
+        "How would you treat a missing score as zero in the average?",
+        "What does SUM return for an empty table, and how would you show zero instead?"
+      ],
+      "common_mistakes": [
+        "expecting AVG to treat a null as zero",
+        "assuming COUNT of a column counts every row"
+      ],
+      "example_sql": "CREATE TABLE scores (student TEXT, score INTEGER);\nINSERT INTO scores VALUES ('a', 10), ('b', 20), ('c', NULL);",
+      "example_query": "SELECT COUNT(*), COUNT(score), AVG(score), AVG(COALESCE(score, 0)) FROM scores",
+      "example_expect_rows": [
+        [
+          3,
+          2,
+          15.0,
+          10.0
+        ]
+      ],
+      "example_note": "the null is skipped by COUNT of the column and AVG, unless COALESCE turns it into zero",
+      "audio": "db-null-in-aggregates"
     }
   ]
 }

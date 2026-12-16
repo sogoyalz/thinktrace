@@ -473,6 +473,166 @@
         "assuming container isolation equals virtual machine isolation"
       ],
       "audio": "os-containers-vs-vms"
+    },
+    {
+      "id": "os-static-dynamic-linking",
+      "level": "core",
+      "question": "What is the difference between static and dynamic linking?",
+      "key_points": [
+        "static linking copies library code into the executable when it is built",
+        "dynamic linking loads shared libraries when the program starts, and several programs can share one copy in memory",
+        "dynamic linking lets a library be patched without rebuilding every program, but the right version must be present at run time",
+        "static binaries are larger but easier to ship because they carry their dependencies"
+      ],
+      "follow_ups": [
+        "What happens if a shared library is missing or the wrong version?",
+        "Why do many container images prefer static binaries?"
+      ],
+      "common_mistakes": [
+        "thinking dynamic linking happens at compile time",
+        "forgetting that a security fix in a static library needs every program rebuilt"
+      ],
+      "audio": "os-static-dynamic-linking"
+    },
+    {
+      "id": "os-out-of-memory",
+      "level": "deeper",
+      "question": "What happens when a system runs out of memory?",
+      "key_points": [
+        "the kernel first reclaims memory: it drops clean page cache and writes changed pages to disk",
+        "if swap is available, rarely used pages are moved there, which can slow the system badly",
+        "when nothing more can be reclaimed, Linux's out-of-memory killer ends a process, usually the largest",
+        "containers and services can have their own memory limits, so one can be killed while the machine has memory free"
+      ],
+      "follow_ups": [
+        "How would you tell from logs that a process was killed for memory?",
+        "Why can turning off swap make failures faster but clearer?"
+      ],
+      "common_mistakes": [
+        "assuming an allocation always fails cleanly with an error",
+        "confusing high page cache use with a real memory shortage"
+      ],
+      "audio": "os-out-of-memory"
+    },
+    {
+      "id": "os-inode",
+      "level": "core",
+      "question": "What is an inode, and what does it store?",
+      "key_points": [
+        "an inode is the file system's record for a file: size, owner, permissions, timestamps and where the data blocks are",
+        "the file name is not in the inode; a directory maps names to inode numbers",
+        "several names can point at one inode, which is how hard links work",
+        "a file system can run out of inodes while it still has free space, for example with millions of tiny files"
+      ],
+      "follow_ups": [
+        "What happens to an inode when the last name is removed but a process still has the file open?",
+        "How would you notice inode exhaustion?"
+      ],
+      "common_mistakes": [
+        "saying the inode stores the file name",
+        "assuming free disk space means new files can always be created"
+      ],
+      "audio": "os-inode"
+    },
+    {
+      "id": "os-blocking-io",
+      "level": "core",
+      "question": "What is the difference between blocking and non-blocking input and output?",
+      "key_points": [
+        "a blocking call puts the thread to sleep until the data is ready or the write is accepted",
+        "a non-blocking call returns at once, telling the program to try again later if nothing is ready",
+        "blocking code is simpler, but each waiting connection then needs its own thread",
+        "non-blocking code is usually paired with a readiness mechanism so the program knows when to try again"
+      ],
+      "follow_ups": [
+        "How do you avoid busy-waiting with non-blocking sockets?",
+        "Where does asynchronous input and output differ from non-blocking?"
+      ],
+      "common_mistakes": [
+        "retrying a non-blocking call in a tight loop and burning the processor",
+        "assuming non-blocking means the work itself is faster"
+      ],
+      "audio": "os-blocking-io"
+    },
+    {
+      "id": "os-readiness-apis",
+      "level": "deeper",
+      "question": "How can one thread wait on thousands of network connections at once?",
+      "key_points": [
+        "the operating system offers readiness interfaces such as select, poll, epoll on Linux and kqueue on BSD and macOS",
+        "the thread registers the connections, then sleeps until one or more are ready to read or write",
+        "epoll and kqueue scale better than select because they do not rescan every connection on each call",
+        "event loops in servers and async runtimes are built on these interfaces"
+      ],
+      "follow_ups": [
+        "What is the difference between level-triggered and edge-triggered notification?",
+        "What happens if one handler does slow work inside the event loop?"
+      ],
+      "common_mistakes": [
+        "thinking one thread per connection is the only way to serve many clients",
+        "doing blocking work inside the event loop"
+      ],
+      "audio": "os-readiness-apis"
+    },
+    {
+      "id": "os-ipc",
+      "level": "intro",
+      "question": "What ways can two processes on the same machine talk to each other?",
+      "key_points": [
+        "pipes connect the output of one process to the input of another",
+        "sockets, including local Unix domain sockets, carry streams or messages",
+        "shared memory is fastest but needs explicit synchronization",
+        "files, signals and message queues are also used; the choice depends on speed, structure and whether the processes are related"
+      ],
+      "follow_ups": [
+        "Why does shared memory need a lock or another coordination tool?",
+        "When would you use a local socket instead of a pipe?"
+      ],
+      "common_mistakes": [
+        "forgetting that processes cannot simply read each other's variables",
+        "choosing shared memory without planning how to synchronize it"
+      ],
+      "audio": "os-ipc"
+    },
+    {
+      "id": "os-durable-writes",
+      "level": "deeper",
+      "question": "After a write call returns, why can the data still be lost, and what does fsync do?",
+      "key_points": [
+        "write usually copies data into the kernel's page cache and returns before it reaches the disk",
+        "a power cut or crash before the cache is flushed loses the data",
+        "fsync asks the kernel to push the file's data to stable storage and waits until it is done",
+        "databases call fsync on their log before confirming a commit; it is slow, so they batch it"
+      ],
+      "follow_ups": [
+        "Why might you also need to sync the directory after creating a file?",
+        "How do databases make fsync cheaper per transaction?"
+      ],
+      "common_mistakes": [
+        "assuming a successful write means the data is on disk",
+        "calling fsync after every small write without measuring the cost"
+      ],
+      "audio": "os-durable-writes"
+    },
+    {
+      "id": "os-daemons",
+      "level": "intro",
+      "question": "What is a background service, often called a daemon, and how is it kept running?",
+      "key_points": [
+        "a daemon is a long-running process with no terminal, such as a web server or a scheduler",
+        "today a service manager such as systemd or launchd starts it, restarts it on failure and collects its logs",
+        "the service runs as a limited user and is given only the files and ports it needs",
+        "it should handle a stop signal by finishing or saving work and then exiting cleanly"
+      ],
+      "follow_ups": [
+        "What should a service do when it receives a terminate signal?",
+        "How would you stop a crashing service from restarting in a tight loop?"
+      ],
+      "common_mistakes": [
+        "running every service as the administrator account",
+        "writing logs only to a file nobody rotates"
+      ],
+      "audio": "os-daemons"
     }
   ]
 }

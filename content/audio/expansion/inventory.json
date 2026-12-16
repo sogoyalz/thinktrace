@@ -41,15 +41,15 @@
     "voice-sample": 600,
     "pressure": 2500,
     "solution-studio": 1500,
-    "branching": 1500,
+    "branching": 600,
     "communication-gym": 1500,
     "speech-code": 1000,
     "behavioral": 750,
     "interruptions": 750,
     "system-design": 500,
     "code-review": 360,
-    "knowledge": 4700,
-    "resume": 600
+    "knowledge": 6300,
+    "resume": 1000
   },
   "reserve_credits": 6910,
   "existing_problems": [
@@ -3659,6 +3659,104 @@
       "target_chars": 551,
       "purpose": "interviewer questions about the candidate resume, second set",
       "module": "Resume practice"
+    },
+    {
+      "group_id": "know-os-4",
+      "title": "Operating systems questions, set 4",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 517,
+      "purpose": "interviewer knowledge questions, fourth set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-cc-4",
+      "title": "Concurrency questions, set 4",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 547,
+      "purpose": "interviewer knowledge questions, fourth set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-db-4",
+      "title": "Database questions, set 4",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 471,
+      "purpose": "interviewer knowledge questions, fourth set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-net-4",
+      "title": "Networking questions, set 4",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 492,
+      "purpose": "interviewer knowledge questions, fourth set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-oop-4",
+      "title": "Object-oriented design questions, set 4",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 413,
+      "purpose": "interviewer knowledge questions, fourth set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-se-4",
+      "title": "Software engineering and testing questions, set 4",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 432,
+      "purpose": "interviewer knowledge questions, fourth set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "resume-3",
+      "title": "Project and resume questions, set 3",
+      "category": "resume",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 585,
+      "purpose": "interviewer questions about the candidate resume, third set",
+      "module": "Resume practice"
     }
   ],
   "ceiling_changes": [
@@ -3694,6 +3792,20 @@
         "resume": 600
       },
       "reason": "third knowledge set (know-*-3, 3125 spoken characters) and resume-2 (551 characters), drafts, under the 124,090 cap the owner set in chat"
+    },
+    {
+      "date": "2026-12-16",
+      "from": {
+        "knowledge": 4700,
+        "resume": 600,
+        "branching": 1500
+      },
+      "to": {
+        "knowledge": 6300,
+        "resume": 1000,
+        "branching": 600
+      },
+      "reason": "fourth knowledge set (know-*-4, 2872 spoken characters) and resume-3 (585 characters), drafts, under the 124,090 cap the owner set in chat; branching (written and recorded, 92 credits spent) lowered from 1,500 to 600 so ceilings plus reserve stay within the verified balance; reserve unchanged"
     }
   ]
 }

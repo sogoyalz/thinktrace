@@ -471,6 +471,166 @@
         "restarting things before gathering any evidence"
       ],
       "audio": "net-troubleshooting"
+    },
+    {
+      "id": "net-layers",
+      "level": "intro",
+      "question": "What are the layers of the network stack, and why do engineers talk about them?",
+      "key_points": [
+        "roughly: physical links, the local network, IP for routing between networks, TCP or UDP for transport, and the application protocol on top",
+        "each layer relies on the one below and hides its details from the one above",
+        "layers give a shared vocabulary for where a problem is, for example a DNS failure versus a dropped link",
+        "real protocols do not fit the seven-layer model exactly; it is a way of thinking, not a rule"
+      ],
+      "follow_ups": [
+        "Which layer does a load balancer work at, and why does it matter?",
+        "Where does TLS fit in the stack?"
+      ],
+      "common_mistakes": [
+        "reciting the seven layer names without knowing what each does",
+        "treating the model as a strict description of real protocols"
+      ],
+      "audio": "net-layers"
+    },
+    {
+      "id": "net-http-methods",
+      "level": "intro",
+      "question": "What is the difference between GET, POST, PUT and PATCH?",
+      "key_points": [
+        "GET reads a resource and should not change anything",
+        "POST creates something or triggers an action, and is not idempotent by default",
+        "PUT replaces a resource as a whole and is idempotent",
+        "PATCH changes part of a resource"
+      ],
+      "follow_ups": [
+        "Why should a GET request never delete data?",
+        "How would you make a POST safe to retry?"
+      ],
+      "common_mistakes": [
+        "using GET for actions that change data",
+        "assuming PUT and PATCH mean the same thing"
+      ],
+      "audio": "net-http-methods"
+    },
+    {
+      "id": "net-keep-alive",
+      "level": "core",
+      "question": "What is connection reuse, often called keep-alive, and why does it help?",
+      "key_points": [
+        "opening a TCP connection takes a round trip, and TLS adds more before any data is sent",
+        "keep-alive leaves the connection open so later requests skip that setup",
+        "clients keep a pool of open connections to each server",
+        "idle connections still use memory on both sides, so they are closed after a timeout"
+      ],
+      "follow_ups": [
+        "What problems can a stale pooled connection cause?",
+        "How does HTTP/2 push connection reuse further?"
+      ],
+      "common_mistakes": [
+        "opening a new connection for every request in a busy service",
+        "keeping idle connections forever without a limit"
+      ],
+      "audio": "net-keep-alive"
+    },
+    {
+      "id": "net-head-of-line-blocking",
+      "level": "deeper",
+      "question": "What is head-of-line blocking, and how does QUIC reduce it?",
+      "key_points": [
+        "it happens when one delayed item holds up everything queued behind it",
+        "HTTP/2 sends many streams over one TCP connection, so one lost packet stalls all of them",
+        "QUIC runs over UDP and recovers losses per stream, so other streams keep moving",
+        "QUIC also combines the transport and TLS handshakes, which saves a round trip"
+      ],
+      "follow_ups": [
+        "Why can HTTP/2 do worse than HTTP/1.1 on a lossy network?",
+        "Why did QUIC choose UDP instead of changing TCP?"
+      ],
+      "common_mistakes": [
+        "thinking HTTP/2 removed head-of-line blocking completely",
+        "assuming UDP means QUIC is unreliable"
+      ],
+      "audio": "net-head-of-line-blocking"
+    },
+    {
+      "id": "net-api-tokens",
+      "level": "core",
+      "question": "How does token-based authentication for an API work?",
+      "key_points": [
+        "the client signs in once and receives a token, then sends it with each request, usually in the Authorization header",
+        "the server checks the token's signature or looks it up, then knows who is calling without a password",
+        "tokens should expire quickly; a separate refresh token gets new ones",
+        "in browsers, a secure HTTP-only cookie keeps the token away from page scripts"
+      ],
+      "follow_ups": [
+        "How would you revoke a signed token before it expires?",
+        "Why should tokens never appear in URLs?"
+      ],
+      "common_mistakes": [
+        "storing long-lived tokens where page scripts can read them",
+        "putting secrets in a token's readable payload"
+      ],
+      "audio": "net-api-tokens"
+    },
+    {
+      "id": "net-mutual-tls",
+      "level": "deeper",
+      "question": "What is mutual TLS, and when would you use it?",
+      "key_points": [
+        "in normal TLS only the server proves its identity with a certificate",
+        "in mutual TLS the client presents a certificate too, so both sides are verified",
+        "it is common between internal services, often set up by a service mesh",
+        "the hard part is issuing, rotating and revoking many certificates"
+      ],
+      "follow_ups": [
+        "How would you rotate certificates without downtime?",
+        "What does mutual TLS not protect against?"
+      ],
+      "common_mistakes": [
+        "thinking normal TLS already identifies the client",
+        "issuing long-lived certificates and never rotating them"
+      ],
+      "audio": "net-mutual-tls"
+    },
+    {
+      "id": "net-subnets",
+      "level": "core",
+      "question": "What is a subnet, and what does a subnet mask tell you?",
+      "key_points": [
+        "a subnet is a range of IP addresses that share a prefix and can reach each other directly",
+        "the mask, often written as a prefix length, says how many leading bits are the network part",
+        "addresses in the same subnet talk directly; others go through a router",
+        "cloud networks use subnets to separate public and private parts of a system"
+      ],
+      "follow_ups": [
+        "How many addresses are in a slash twenty-four network?",
+        "Why put databases in a private subnet?"
+      ],
+      "common_mistakes": [
+        "confusing the network prefix with the host part",
+        "assuming every address in a range can be given to a machine"
+      ],
+      "audio": "net-subnets"
+    },
+    {
+      "id": "net-message-queue",
+      "level": "core",
+      "question": "Why put a message queue between two services instead of calling directly?",
+      "key_points": [
+        "the sender can continue even when the receiver is slow or down, because messages wait in the queue",
+        "the queue absorbs bursts, and consumers can be added to work through it faster",
+        "most queues deliver at least once, so consumers must handle duplicates",
+        "the cost is extra infrastructure, delay, and harder end-to-end tracing"
+      ],
+      "follow_ups": [
+        "What happens to a message that keeps failing?",
+        "How would you keep messages in order for each customer?"
+      ],
+      "common_mistakes": [
+        "assuming every message is delivered exactly once",
+        "using a queue when the caller needs an answer right away"
+      ],
+      "audio": "net-message-queue"
     }
   ]
 }

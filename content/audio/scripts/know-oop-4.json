@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-oop-4",
+ "title": "Object-oriented design questions, set 4",
+ "priority": "P2",
+ "sequence": 1026,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 22, fourth set; the learner answers aloud.",
+ "integration": "Module 22: question audio; key points, follow-ups and examples in content/knowledge/oop.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "oop-decorator-pattern",
+   "speaker": "interviewer",
+   "text": "What is the decorator pattern, and how is it different from subclassing?",
+   "note": "core"
+  },
+  {
+   "id": "oop-template-method",
+   "speaker": "interviewer",
+   "text": "What is the template method pattern?",
+   "note": "core"
+  },
+  {
+   "id": "oop-tell-dont-ask",
+   "speaker": "interviewer",
+   "text": "What does tell, don't ask mean in object design?",
+   "note": "core"
+  },
+  {
+   "id": "oop-singleton",
+   "speaker": "interviewer",
+   "text": "What is a singleton, and why do many engineers avoid it?",
+   "note": "intro"
+  },
+  {
+   "id": "oop-command-pattern",
+   "speaker": "interviewer",
+   "text": "What is the command pattern, and how can it support undo?",
+   "note": "deeper"
+  },
+  {
+   "id": "oop-null-object",
+   "speaker": "interviewer",
+   "text": "What is the null object pattern?",
+   "note": "deeper"
+  },
+  {
+   "id": "oop-interface-segregation",
+   "speaker": "interviewer",
+   "text": "What does the interface segregation principle say?",
+   "note": "core"
+  },
+  {
+   "id": "oop-shallow-deep-copy",
+   "speaker": "interviewer",
+   "text": "What is the difference between a shallow copy and a deep copy?",
+   "note": "intro"
+  }
+ ]
+}

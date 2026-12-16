@@ -479,6 +479,166 @@
         "giving a single confident number with no assumptions"
       ],
       "audio": "se-estimation"
+    },
+    {
+      "id": "se-test-names",
+      "level": "intro",
+      "question": "What makes a good test name?",
+      "key_points": [
+        "it says the situation and the expected result, for example rejects an empty password",
+        "when the test fails, the name alone tells you what broke",
+        "it describes behaviour, not the method being called",
+        "a long, clear name is better than a short, vague one"
+      ],
+      "follow_ups": [
+        "How would you rename a test called test one?",
+        "Should a test name mention the function under test?"
+      ],
+      "common_mistakes": [
+        "names like test works or test case two",
+        "names that repeat the code instead of the behaviour"
+      ],
+      "audio": "se-test-names"
+    },
+    {
+      "id": "se-arrange-act-assert",
+      "level": "intro",
+      "question": "What is the arrange, act, assert structure for a test?",
+      "key_points": [
+        "arrange sets up the inputs and any objects needed",
+        "act runs the one behaviour being tested",
+        "assert checks the result or the effect",
+        "keeping the three parts clear makes tests easy to read, and one act per test keeps failures focused"
+      ],
+      "follow_ups": [
+        "What would you do if the arrange part grows very long?",
+        "Is more than one assertion in a test a problem?"
+      ],
+      "common_mistakes": [
+        "testing several behaviours in one test",
+        "hiding the important setup in shared helpers so the test cannot be read alone"
+      ],
+      "audio": "se-arrange-act-assert"
+    },
+    {
+      "id": "se-contract-testing",
+      "level": "deeper",
+      "question": "What is contract testing between services?",
+      "key_points": [
+        "a contract records what a consumer sends and what it expects back from a provider",
+        "the consumer tests against the contract instead of the real provider",
+        "the provider runs the same contract in its own build, so a breaking change fails before release",
+        "it catches interface mismatches without a full end-to-end environment"
+      ],
+      "follow_ups": [
+        "What does contract testing not catch?",
+        "Who should own the contract, the consumer or the provider?"
+      ],
+      "common_mistakes": [
+        "treating contract tests as a replacement for every integration test",
+        "letting contracts drift from what the consumer really uses"
+      ],
+      "audio": "se-contract-testing"
+    },
+    {
+      "id": "se-mutation-testing",
+      "level": "deeper",
+      "question": "What is mutation testing, and what does it tell you that coverage does not?",
+      "key_points": [
+        "a tool makes small changes to the code, such as flipping a comparison, and runs the tests",
+        "if the tests still pass, that change survived, which means no test checks that behaviour",
+        "coverage only says the line ran; mutation testing says whether a test would notice it being wrong",
+        "it is slow, so it is often run on changed code or on a schedule"
+      ],
+      "follow_ups": [
+        "What would you do about a surviving mutant?",
+        "Why can some mutants never be killed?"
+      ],
+      "common_mistakes": [
+        "treating high coverage as proof that the tests are strong",
+        "chasing every surviving mutant, including ones that do not change behaviour"
+      ],
+      "audio": "se-mutation-testing"
+    },
+    {
+      "id": "se-snapshot-tests",
+      "level": "core",
+      "question": "What are snapshot tests, and what are their risks?",
+      "key_points": [
+        "a snapshot test saves the output once, then fails when later output differs",
+        "they are quick to write for large outputs such as rendered pages or reports",
+        "the risk is that people update snapshots without reading the change",
+        "large snapshots make it unclear which detail the test actually protects"
+      ],
+      "follow_ups": [
+        "How would you keep snapshot reviews meaningful?",
+        "When would a few targeted assertions be better?"
+      ],
+      "common_mistakes": [
+        "accepting snapshot updates without reading them",
+        "snapshots that include timestamps or random ids and fail on every run"
+      ],
+      "audio": "se-snapshot-tests"
+    },
+    {
+      "id": "se-test-data",
+      "level": "core",
+      "question": "How do you manage test data so tests stay independent?",
+      "key_points": [
+        "each test creates the data it needs, or starts from a known clean state",
+        "tests must not depend on the order they run in or on data left by another test",
+        "small builder or factory helpers keep setup short and show only the fields that matter",
+        "transactions rolled back after each test, or a fresh database, keep runs isolated"
+      ],
+      "follow_ups": [
+        "How would you find a test that depends on another test's data?",
+        "Why can one large shared fixture file become a problem?"
+      ],
+      "common_mistakes": [
+        "tests that pass alone but fail when run together",
+        "one huge shared dataset that every test quietly depends on"
+      ],
+      "audio": "se-test-data"
+    },
+    {
+      "id": "se-useful-logs",
+      "level": "core",
+      "question": "What makes a log message useful when something goes wrong?",
+      "key_points": [
+        "it says what happened and includes the identifiers needed to find the case, such as a request or order id",
+        "it uses a sensible level, so real errors are not buried in noise",
+        "structured fields are easier to search and count than free text",
+        "it never contains passwords, tokens or other personal data"
+      ],
+      "follow_ups": [
+        "How would you follow one request across several services?",
+        "What should never be written to a log?"
+      ],
+      "common_mistakes": [
+        "logging the same error at every layer it passes through",
+        "logging secrets or full personal records"
+      ],
+      "audio": "se-useful-logs"
+    },
+    {
+      "id": "se-safe-rollouts",
+      "level": "core",
+      "question": "How would you release a risky change safely, and how would you undo it?",
+      "key_points": [
+        "release to a small share of traffic first, a canary, and watch error rates and latency",
+        "widen the rollout in steps only while the signals stay healthy",
+        "have a fast way back: redeploy the previous version or switch off a feature flag",
+        "database changes need extra care, because a rollback cannot always undo a migration"
+      ],
+      "follow_ups": [
+        "Which signals would make you stop a rollout?",
+        "How would you make a database change safe to roll back?"
+      ],
+      "common_mistakes": [
+        "releasing everything at once with no plan to go back",
+        "assuming code rollback also reverts data changes"
+      ],
+      "audio": "se-safe-rollouts"
     }
   ]
 }

@@ -495,6 +495,174 @@
         "talking about them without an example"
       ],
       "audio": "oop-coupling-cohesion"
+    },
+    {
+      "id": "oop-decorator-pattern",
+      "level": "core",
+      "question": "What is the decorator pattern, and how is it different from subclassing?",
+      "key_points": [
+        "a decorator wraps an object with the same interface and adds behaviour before or after the call",
+        "wrappers can be stacked in any combination at run time",
+        "subclassing fixes the combination when the code is written and can multiply classes",
+        "the cost is more small objects and longer call chains to follow when debugging"
+      ],
+      "follow_ups": [
+        "How is this related to Python's function decorators?",
+        "When would a subclass still be the simpler choice?"
+      ],
+      "common_mistakes": [
+        "creating a subclass for every combination of features",
+        "a wrapper that changes the interface, which makes it an adapter instead"
+      ],
+      "example_code": "class Plain:\n    def send(self, msg):\n        return msg\n\nclass Loud:\n    def __init__(self, inner):\n        self.inner = inner\n    def send(self, msg):\n        return self.inner.send(msg).upper()\n\nclass Signed:\n    def __init__(self, inner):\n        self.inner = inner\n    def send(self, msg):\n        return self.inner.send(msg) + ' -- the team'\n\ndef demo():\n    return Signed(Loud(Plain())).send('hello'), Loud(Signed(Plain())).send('hello')\n",
+      "example_check": "assert demo() == ('HELLO -- the team', 'HELLO -- THE TEAM')  # order of wrapping matters",
+      "audio": "oop-decorator-pattern"
+    },
+    {
+      "id": "oop-template-method",
+      "level": "core",
+      "question": "What is the template method pattern?",
+      "key_points": [
+        "a base class defines the steps of an algorithm in one method",
+        "subclasses fill in particular steps without changing the overall order",
+        "it keeps the shared flow in one place, such as open, process and close",
+        "it relies on inheritance; passing the steps in as functions or strategies is often more flexible"
+      ],
+      "follow_ups": [
+        "How would you write the same thing with composition instead?",
+        "What goes wrong when subclasses override the template method itself?"
+      ],
+      "common_mistakes": [
+        "letting subclasses change the order of the steps",
+        "deep hierarchies where each level overrides a different step"
+      ],
+      "audio": "oop-template-method"
+    },
+    {
+      "id": "oop-tell-dont-ask",
+      "level": "core",
+      "question": "What does tell, don't ask mean in object design?",
+      "key_points": [
+        "instead of reading an object's data and deciding for it, ask the object to do the work",
+        "the rule that uses the data then lives next to the data",
+        "for example, call account withdraw rather than checking the balance outside and changing it",
+        "it is a guideline: reports and views still need to read data"
+      ],
+      "follow_ups": [
+        "How does this relate to encapsulation?",
+        "When is reading data from an object perfectly fine?"
+      ],
+      "common_mistakes": [
+        "exposing every field through getters and putting the logic elsewhere",
+        "applying the rule so strictly that simple queries become awkward"
+      ],
+      "audio": "oop-tell-dont-ask"
+    },
+    {
+      "id": "oop-singleton",
+      "level": "intro",
+      "question": "What is a singleton, and why do many engineers avoid it?",
+      "key_points": [
+        "a singleton is a class that allows only one instance, reachable from anywhere",
+        "it acts like global state, so any code can change it and hidden dependencies appear",
+        "tests become hard because the shared instance carries state between them",
+        "creating one instance and passing it where needed keeps the single copy without the global access"
+      ],
+      "follow_ups": [
+        "How would you test code that uses a singleton?",
+        "Is a module-level object in Python a singleton?"
+      ],
+      "common_mistakes": [
+        "using a singleton just to avoid passing a parameter",
+        "forgetting thread safety when the singleton is created lazily"
+      ],
+      "audio": "oop-singleton"
+    },
+    {
+      "id": "oop-command-pattern",
+      "level": "deeper",
+      "question": "What is the command pattern, and how can it support undo?",
+      "key_points": [
+        "a command wraps a request as an object with a method to run it",
+        "commands can be queued, logged, retried or sent elsewhere",
+        "if each command also knows how to reverse itself, a history stack gives undo",
+        "undo needs the command to keep enough state to restore what it changed"
+      ],
+      "follow_ups": [
+        "How would you add redo?",
+        "What makes a command hard to undo?"
+      ],
+      "common_mistakes": [
+        "undo that recomputes state instead of reversing the exact change",
+        "commands that reach into global state, so replaying them is unsafe"
+      ],
+      "example_code": "class Add:\n    def __init__(self, items, value):\n        self.items = items\n        self.value = value\n    def run(self):\n        self.items.append(self.value)\n    def undo(self):\n        self.items.pop()\n\ndef demo():\n    items, history = [], []\n    for value in (1, 2, 3):\n        command = Add(items, value)\n        command.run()\n        history.append(command)\n    history.pop().undo()\n    return items\n",
+      "example_check": "assert demo() == [1, 2]  # the last command was undone",
+      "audio": "oop-command-pattern"
+    },
+    {
+      "id": "oop-null-object",
+      "level": "deeper",
+      "question": "What is the null object pattern?",
+      "key_points": [
+        "instead of passing None, pass an object with the same interface that does nothing harmful",
+        "callers stop checking for None before every call",
+        "examples are a discount that leaves the price unchanged, or a logger that writes nothing",
+        "it can hide a real missing value, so use it only when doing nothing is the correct behaviour"
+      ],
+      "follow_ups": [
+        "When would a missing value be better as an error?",
+        "How is this different from an optional value?"
+      ],
+      "common_mistakes": [
+        "using a null object where the missing value is actually a bug",
+        "a null object that silently returns wrong data"
+      ],
+      "example_code": "class TenPercentOff:\n    def apply(self, price):\n        return price * 0.9\n\nclass NoDiscount:\n    def apply(self, price):\n        return price\n\ndef checkout(price, discount=NoDiscount()):\n    return discount.apply(price)  # no None check needed\n",
+      "example_check": "assert checkout(100) == 100 and checkout(100, TenPercentOff()) == 90.0",
+      "audio": "oop-null-object"
+    },
+    {
+      "id": "oop-interface-segregation",
+      "level": "core",
+      "question": "What does the interface segregation principle say?",
+      "key_points": [
+        "clients should not have to depend on methods they do not use",
+        "split large interfaces into smaller ones that match how callers use them",
+        "then a change to one capability does not affect unrelated callers or test fakes",
+        "the risk on the other side is many tiny interfaces that are hard to discover"
+      ],
+      "follow_ups": [
+        "How would you split a printer interface that also scans and faxes?",
+        "How does this make testing easier?"
+      ],
+      "common_mistakes": [
+        "one large interface that forces empty or failing method bodies",
+        "splitting interfaces so finely that nobody can find the right one"
+      ],
+      "audio": "oop-interface-segregation"
+    },
+    {
+      "id": "oop-shallow-deep-copy",
+      "level": "intro",
+      "question": "What is the difference between a shallow copy and a deep copy?",
+      "key_points": [
+        "a shallow copy makes a new outer object but shares the objects inside it",
+        "a deep copy also copies everything nested, so nothing is shared",
+        "with a shallow copy, changing a nested list through one copy shows up in the other",
+        "deep copies cost more and can copy things that should be shared, such as connections"
+      ],
+      "follow_ups": [
+        "When is a shallow copy exactly what you want?",
+        "How would you copy an object that holds a database connection?"
+      ],
+      "common_mistakes": [
+        "assuming a copy of a dictionary also copies the lists inside it",
+        "deep copying large structures out of habit"
+      ],
+      "example_code": "import copy\n\ndef demo():\n    original = {'tags': ['a']}\n    shallow = copy.copy(original)\n    deep = copy.deepcopy(original)\n    original['tags'].append('b')\n    return shallow['tags'], deep['tags']\n",
+      "example_check": "assert demo() == (['a', 'b'], ['a'])  # the shallow copy shares the inner list",
+      "audio": "oop-shallow-deep-copy"
     }
   ]
 }

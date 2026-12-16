@@ -194,6 +194,126 @@
         "starting with the technology stack"
       ],
       "audio": "resume-explain-simply"
+    },
+    {
+      "id": "resume-proudest",
+      "prompt": "Which project on your resume are you most proud of, and why?",
+      "assesses": "self-awareness and what motivates the candidate",
+      "include": [
+        "what the project was and your part in it",
+        "the specific reason you are proud of it",
+        "what it taught you"
+      ],
+      "avoid": [
+        "praising the project without saying what you did",
+        "choosing a project you cannot explain in depth"
+      ],
+      "audio": "resume-proudest"
+    },
+    {
+      "id": "resume-disagreement",
+      "prompt": "Tell me about a technical disagreement on a project. How was it resolved?",
+      "assesses": "collaboration and handling disagreement",
+      "include": [
+        "the two positions, described fairly",
+        "how the decision was made",
+        "what you learned, even if your view did not win"
+      ],
+      "avoid": [
+        "making the other person look foolish",
+        "a story where you were simply right"
+      ],
+      "audio": "resume-disagreement"
+    },
+    {
+      "id": "resume-cut-scope",
+      "prompt": "Tell me about a time you had to cut scope to meet a deadline.",
+      "assesses": "prioritisation under constraints",
+      "include": [
+        "what the deadline was and why it mattered",
+        "what you cut and how you decided",
+        "what happened to the cut work afterwards"
+      ],
+      "avoid": [
+        "claiming nothing was ever cut",
+        "cutting testing or safety without saying so"
+      ],
+      "audio": "resume-cut-scope"
+    },
+    {
+      "id": "resume-unclear-requirements",
+      "prompt": "Describe a project where the requirements were unclear. How did you decide what to build?",
+      "assesses": "handling ambiguity",
+      "include": [
+        "what was unclear",
+        "who you asked and what you tried first",
+        "how you checked you were building the right thing"
+      ],
+      "avoid": [
+        "blaming whoever wrote the requirements",
+        "guessing without checking"
+      ],
+      "audio": "resume-unclear-requirements"
+    },
+    {
+      "id": "resume-knew-it-worked",
+      "prompt": "Once your project was running, how did you know it was working?",
+      "assesses": "operational awareness",
+      "include": [
+        "what you measured or watched",
+        "how you would hear about a failure",
+        "an example of a problem you caught, if there was one"
+      ],
+      "avoid": [
+        "saying you assumed it worked because nobody complained",
+        "listing tools without saying what they showed"
+      ],
+      "audio": "resume-knew-it-worked"
+    },
+    {
+      "id": "resume-handover",
+      "prompt": "If someone else took over your project tomorrow, what would they find hard?",
+      "assesses": "maintainability and honesty",
+      "include": [
+        "the trickiest part of the code or setup",
+        "what documentation or tests exist",
+        "what you would improve first"
+      ],
+      "avoid": [
+        "claiming nothing would be hard",
+        "blaming earlier developers for everything"
+      ],
+      "audio": "resume-handover"
+    },
+    {
+      "id": "resume-helped-someone",
+      "prompt": "Have you helped someone else learn something or get unstuck? What did you do?",
+      "assesses": "helping others and communication",
+      "include": [
+        "what they were stuck on",
+        "how you helped them work it out rather than doing it for them",
+        "what changed for them afterwards"
+      ],
+      "avoid": [
+        "sounding superior about the other person",
+        "a story with no clear result"
+      ],
+      "audio": "resume-helped-someone"
+    },
+    {
+      "id": "resume-least-confident",
+      "prompt": "Which skill on your resume are you least confident about, and how are you improving it?",
+      "assesses": "honesty about limits and self-directed learning",
+      "include": [
+        "the skill and the honest current level",
+        "what you are doing to improve it",
+        "how you handle it at work in the meantime"
+      ],
+      "avoid": [
+        "a disguised strength such as working too hard",
+        "listing skills on a resume you cannot discuss"
+      ],
+      "audio": "resume-least-confident"
     }
   ]
 }

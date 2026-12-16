@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "resume-3",
+ "title": "Project and resume questions, set 3",
+ "priority": "P2",
+ "sequence": 1028,
+ "category": "resume",
+ "problem_id": null,
+ "objective": "More questions about the learner's own projects; no example answers by design.",
+ "integration": "Module 25: question audio; structure and include or avoid lists in content/resume/prompts.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "resume-proudest",
+   "speaker": "interviewer",
+   "text": "Which project on your resume are you most proud of, and why?",
+   "note": "self-awareness and what motivates the candidate"
+  },
+  {
+   "id": "resume-disagreement",
+   "speaker": "interviewer",
+   "text": "Tell me about a technical disagreement on a project. How was it resolved?",
+   "note": "collaboration and handling disagreement"
+  },
+  {
+   "id": "resume-cut-scope",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you had to cut scope to meet a deadline.",
+   "note": "prioritisation under constraints"
+  },
+  {
+   "id": "resume-unclear-requirements",
+   "speaker": "interviewer",
+   "text": "Describe a project where the requirements were unclear. How did you decide what to build?",
+   "note": "handling ambiguity"
+  },
+  {
+   "id": "resume-knew-it-worked",
+   "speaker": "interviewer",
+   "text": "Once your project was running, how did you know it was working?",
+   "note": "operational awareness"
+  },
+  {
+   "id": "resume-handover",
+   "speaker": "interviewer",
+   "text": "If someone else took over your project tomorrow, what would they find hard?",
+   "note": "maintainability and honesty"
+  },
+  {
+   "id": "resume-helped-someone",
+   "speaker": "interviewer",
+   "text": "Have you helped someone else learn something or get unstuck? What did you do?",
+   "note": "helping others and communication"
+  },
+  {
+   "id": "resume-least-confident",
+   "speaker": "interviewer",
+   "text": "Which skill on your resume are you least confident about, and how are you improving it?",
+   "note": "honesty about limits and self-directed learning"
+  }
+ ]
+}

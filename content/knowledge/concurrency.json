@@ -483,6 +483,174 @@
         "forgetting that the reference itself must be published safely"
       ],
       "audio": "cc-immutable-sharing"
+    },
+    {
+      "id": "cc-check-then-act",
+      "level": "core",
+      "question": "What is a check-then-act race, and how do you fix one?",
+      "key_points": [
+        "code checks a condition and then acts on it, but another thread changes the state in between",
+        "examples are checking stock before selling, or checking that a file is missing before creating it",
+        "the fix is to make the check and the action one atomic step: a lock, an atomic operation or a database constraint",
+        "each step being thread safe on its own does not make the pair safe"
+      ],
+      "follow_ups": [
+        "How would you fix the same race when the state lives in a database?",
+        "What atomic operation would replace checking that a key is absent before adding it?"
+      ],
+      "common_mistakes": [
+        "adding a second check instead of making the steps atomic",
+        "locking the check but not the action"
+      ],
+      "example_code": "def interleave():\n    stock = 1\n    a_sees_stock = stock > 0  # buyer A checks\n    b_sees_stock = stock > 0  # buyer B checks before A acts\n    if a_sees_stock:\n        stock -= 1\n    if b_sees_stock:\n        stock -= 1\n    return stock\n",
+      "example_check": "assert interleave() == -1  # one item, two sales: stock went negative",
+      "audio": "cc-check-then-act"
+    },
+    {
+      "id": "cc-lock-ordering",
+      "level": "deeper",
+      "question": "How does acquiring locks in a fixed order prevent deadlock?",
+      "key_points": [
+        "deadlock needs a cycle: each thread holds one lock and waits for another",
+        "if every thread takes locks in the same global order, for example by account number, no cycle can form",
+        "a transfer from A to B and one from B to A then both lock the lower number first",
+        "the order must be followed everywhere, including in libraries and callbacks"
+      ],
+      "follow_ups": [
+        "What would you do when the order cannot be known in advance?",
+        "How can a lock timeout help detect a deadlock?"
+      ],
+      "common_mistakes": [
+        "ordering locks by the direction of the operation instead of a global key",
+        "calling unknown code while holding a lock"
+      ],
+      "example_code": "def lock_order(a, b):\n    return tuple(sorted((a, b)))\n",
+      "example_check": "assert lock_order('acct-9', 'acct-2') == lock_order('acct-2', 'acct-9')  # both transfers lock acct-2 first\nassert lock_order('acct-9', 'acct-2') == ('acct-2', 'acct-9')",
+      "audio": "cc-lock-ordering"
+    },
+    {
+      "id": "cc-limit-concurrency",
+      "level": "core",
+      "question": "How would you allow at most three calls to a slow service at the same time?",
+      "key_points": [
+        "a counting semaphore with three permits: each call takes a permit and returns it when done",
+        "a bounded worker pool of three gives the same limit and also queues the extra work",
+        "the permit must be released even when the call fails, so use a with block or finally",
+        "the limit protects the other service, and waiting callers should have a timeout"
+      ],
+      "follow_ups": [
+        "How would you apply the same limit across several machines?",
+        "What should callers do when no permit is free for too long?"
+      ],
+      "common_mistakes": [
+        "releasing the permit only on success, so failures slowly leak permits",
+        "using a plain lock, which allows only one call"
+      ],
+      "example_code": "import threading\nimport time\n\ndef peak_concurrency(calls=10, limit=3):\n    permits = threading.BoundedSemaphore(limit)\n    guard = threading.Lock()\n    state = {'active': 0, 'peak': 0, 'done': 0}\n\n    def call():\n        with permits:\n            with guard:\n                state['active'] += 1\n                state['peak'] = max(state['peak'], state['active'])\n            time.sleep(0.01)\n            with guard:\n                state['active'] -= 1\n                state['done'] += 1\n\n    threads = [threading.Thread(target=call) for _ in range(calls)]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join()\n    return state['peak'], state['done']\n",
+      "example_check": "peak, done = peak_concurrency()\nassert done == 10 and 1 <= peak <= 3  # every call ran, never more than three at once",
+      "audio": "cc-limit-concurrency"
+    },
+    {
+      "id": "cc-futures",
+      "level": "intro",
+      "question": "What is a future, sometimes called a promise, and how does it help with concurrent work?",
+      "key_points": [
+        "a future is a placeholder for a result that is not ready yet",
+        "you start work, get a future back at once, and collect the result later",
+        "it carries either the value or the error the work raised",
+        "futures let you start several tasks, then wait for all of them or for the first to finish"
+      ],
+      "follow_ups": [
+        "What happens to an exception raised inside the work?",
+        "How would you wait for the first of several futures to finish?"
+      ],
+      "common_mistakes": [
+        "blocking on each future right after creating it, which removes the concurrency",
+        "never checking the future, so errors are silently lost"
+      ],
+      "audio": "cc-futures"
+    },
+    {
+      "id": "cc-timeouts",
+      "level": "core",
+      "question": "Why should waits for locks and remote calls in concurrent code have a timeout?",
+      "key_points": [
+        "without a timeout a thread can wait forever on a lock or a call that never returns",
+        "stuck threads pile up until the pool or the server runs out of workers",
+        "a timeout turns a silent hang into an error you can log, retry or report",
+        "the timeout should fit the caller's own deadline, not be an arbitrary large number"
+      ],
+      "follow_ups": [
+        "What should the code do after a lock wait times out?",
+        "How do deadlines pass from one service to the next?"
+      ],
+      "common_mistakes": [
+        "setting very long timeouts that never fire in practice",
+        "retrying immediately after a timeout and adding more load"
+      ],
+      "example_code": "import threading\n\ndef second_waiter_gives_up():\n    lock = threading.Lock()\n    lock.acquire()  # someone else holds it and never lets go\n    return lock.acquire(timeout=0.05)\n",
+      "example_check": "assert second_waiter_gives_up() is False  # the wait ends instead of hanging forever",
+      "audio": "cc-timeouts"
+    },
+    {
+      "id": "cc-double-checked-locking",
+      "level": "deeper",
+      "question": "What is double-checked locking, and why is it easy to get wrong?",
+      "key_points": [
+        "it checks whether something is initialized, takes a lock only if not, then checks again inside the lock",
+        "the goal is lazy creation without paying for the lock on every later call",
+        "in some languages another thread can see the reference before the object is fully built unless the field is volatile or atomic",
+        "a language's built-in lazy or once helper is usually simpler and correct"
+      ],
+      "follow_ups": [
+        "Why is the second check inside the lock needed?",
+        "What does your language offer for safe one-time initialization?"
+      ],
+      "common_mistakes": [
+        "leaving out the second check inside the lock",
+        "assuming the pattern is safe without the memory visibility guarantees"
+      ],
+      "audio": "cc-double-checked-locking"
+    },
+    {
+      "id": "cc-blocking-in-event-loop",
+      "level": "core",
+      "question": "What happens if you call a slow blocking function inside an async event loop?",
+      "key_points": [
+        "the event loop runs on one thread, so a blocking call stops every other task",
+        "timers fire late, connections time out and the whole service looks frozen",
+        "move the blocking work to a thread or process pool, or use an async version of the library",
+        "processor-heavy work also blocks the loop, not just slow input and output"
+      ],
+      "follow_ups": [
+        "How would you find which call is blocking the loop?",
+        "How would you run a slow library call from async code?"
+      ],
+      "common_mistakes": [
+        "thinking marking a function async makes its body non-blocking",
+        "using a blocking sleep instead of the async one"
+      ],
+      "audio": "cc-blocking-in-event-loop"
+    },
+    {
+      "id": "cc-thread-local",
+      "level": "intro",
+      "question": "What is thread-local storage, and when is it useful?",
+      "key_points": [
+        "each thread gets its own copy of the variable, so no locking is needed",
+        "it suits per-thread state such as a request id for logging or a reusable buffer",
+        "with thread pools, values can leak from one task to the next unless they are cleared",
+        "async code needs context variables instead, because many tasks share one thread"
+      ],
+      "follow_ups": [
+        "Why can thread-local values leak between requests in a pool?",
+        "What replaces thread-local storage in async code?"
+      ],
+      "common_mistakes": [
+        "using thread-local state to hide what should be a parameter",
+        "forgetting to clear the value when a pooled thread finishes a task"
+      ],
+      "audio": "cc-thread-local"
     }
   ]
 }

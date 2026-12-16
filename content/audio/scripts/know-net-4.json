@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-net-4",
+ "title": "Networking questions, set 4",
+ "priority": "P2",
+ "sequence": 1025,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 20, fourth set; the learner answers aloud.",
+ "integration": "Module 20: question audio; key points, follow-ups and examples in content/knowledge/networking.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "net-layers",
+   "speaker": "interviewer",
+   "text": "What are the layers of the network stack, and why do engineers talk about them?",
+   "note": "intro"
+  },
+  {
+   "id": "net-http-methods",
+   "speaker": "interviewer",
+   "text": "What is the difference between GET, POST, PUT and PATCH?",
+   "note": "intro"
+  },
+  {
+   "id": "net-keep-alive",
+   "speaker": "interviewer",
+   "text": "What is connection reuse, often called keep-alive, and why does it help?",
+   "note": "core"
+  },
+  {
+   "id": "net-head-of-line-blocking",
+   "speaker": "interviewer",
+   "text": "What is head-of-line blocking, and how does QUIC reduce it?",
+   "note": "deeper"
+  },
+  {
+   "id": "net-api-tokens",
+   "speaker": "interviewer",
+   "text": "How does token-based authentication for an API work?",
+   "note": "core"
+  },
+  {
+   "id": "net-mutual-tls",
+   "speaker": "interviewer",
+   "text": "What is mutual TLS, and when would you use it?",
+   "note": "deeper"
+  },
+  {
+   "id": "net-subnets",
+   "speaker": "interviewer",
+   "text": "What is a subnet, and what does a subnet mask tell you?",
+   "note": "core"
+  },
+  {
+   "id": "net-message-queue",
+   "speaker": "interviewer",
+   "text": "Why put a message queue between two services instead of calling directly?",
+   "note": "core"
+  }
+ ]
+}
