@@ -11451,6 +11451,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Compare recursion with an explicit stack for a depth first traversal of a very deep tree.",
    "seconds": 0.62
+  },
+  "47869ca2dce7f1f1940b6725": {
+   "sha256": "e4eb819327642683c0ae87ca0196611141c2521e1895a35825218bc2deca5b6e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare a sorted array with binary search against a hash map for answering lookups.",
+   "seconds": 3.09
+  },
+  "a2738aeb7ab5e32aeb7a9c3f": {
+   "sha256": "6ec248f9bedc4965c4368232a0da0f1ff4ecb68d8582b0856c33b0268875d11d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare a min heap of size K with sorting everything to find the K largest values.",
+   "seconds": 0.73
+  },
+  "7e6e943181216cdb1bcff6ee": {
+   "sha256": "24fbf935791408b4905b149432067e2931aa0c431f2fc84589b40f4e14077aeb",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare memoization and bottom-up tabulation for counting the ways to climb n stairs.",
+   "seconds": 0.71
+  },
+  "12f18d2b1145ee489d8fb235": {
+   "sha256": "9f7bd4db296ed8e2d022677b319835671d43afd0a1202a237fd62e64c10e092f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare an adjacency list and an adjacency matrix for a graph with 10,000 nodes and 20,000 edges.",
+   "seconds": 0.58
+  },
+  "1166fe0fb3788fb123eb9610": {
+   "sha256": "230e227a5ad7cb1c051223c77c7de71abb60b8dfdf15ac0460b8b676c6b630ca",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare two pointers and a hash map for pair sum when the input is already sorted.",
+   "seconds": 0.63
+  },
+  "72fb31eb62df7e2a23b4bf36": {
+   "sha256": "4e7d33394be5e59c3329974ebdf9271baec657f8eed62b73bb24fea626701201",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare a queue built on a Python list with one built on a Dweck.",
+   "seconds": 0.79
+  },
+  "d617954ba7c4a7dd2bcf6632": {
+   "sha256": "67659662ac628e49ea41749569eedff3027647133e467705ae25ed1356db7e19",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare the three-pointer and the recursive approach to reversing a linked list.",
+   "seconds": 0.72
+  },
+  "372cc1fb3593f8d0203b8105": {
+   "sha256": "107b6683dcc3488073193d182d0cc1ffdc17a2962959dbce0cbe07c3a5cf513b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare Dijkstra's algorithm and breadth-first search for finding shortest routes.",
+   "seconds": 0.78
+  },
+  "3d9b7e871fe419fbb91507c7": {
+   "sha256": "2bcb57d42a91ae97331ba0979b7925a20b31d652423b1ab86b36c410cffc852e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare Union Find and Depth First Search for counting connected components.",
+   "seconds": 0.64
+  },
+  "9c9fdb538fc54bdcae26a528": {
+   "sha256": "34f6102be1d01b1a40a96dffc079bc1118ed5aa760cd88108de127066b99bccc",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare greedy and dynamic programming for making change with the fewest coins.",
+   "seconds": 0.75
+  },
+  "62c9102e7cbec1406b06651d": {
+   "sha256": "f9fa51ebe7763bc686bec746fb501c9eb9a34fa160b9169d34353aecb9337497",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare an in-order check with passing down bounds to validate a binary search tree.",
+   "seconds": 0.73
+  },
+  "dbc14a94e6c56aee3645f007": {
+   "sha256": "e54d5eacd2936ef8957f8843ebd75e90097f37d7ff0f834a7cd53d86a9a299e2",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare the in-degree method and depth-first search for topological sorting.",
+   "seconds": 0.66
+  },
+  "7c62c2ecdf2cdddb36fcdb85": {
+   "sha256": "de5003eb689f75deb4c0eac75930c2db7935de917d8caf3465b65f45647ed72e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare a try and a hash set for checking whether any stored word starts with a given prefix.",
+   "seconds": 0.77
+  },
+  "b13e1b06519f99b0d5708f0f": {
+   "sha256": "2cb143ca7549753cbfa0f3961d924137753091d694e92721b54ce256cf5067ab",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare Quicksort and Mergesort.",
+   "seconds": 0.71
+  },
+  "5150db5431ff2801794fc42f": {
+   "sha256": "77218cec4f8ba103f470fe482ac7ea7c35e919d851757420d290833001f3ccdc",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare a balanced search tree and a hash map for storing scores you'll need to list in sorted order.",
+   "seconds": 0.71
+  },
+  "134f989c7d2071f9568c4cb5": {
+   "sha256": "5132e6e0926be3548ddf21e216ff813d1f3332e1c27949d6986734412d4bf313",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Compare bucket counting with a heap for finding the k most frequent values.",
+   "seconds": 0.65
   }
  },
  "summary": {
