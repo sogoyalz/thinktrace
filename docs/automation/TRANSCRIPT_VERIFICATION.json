@@ -13628,6 +13628,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "What did HTTP version 2 change compared with version 1.1 and why?",
    "seconds": 0.51
+  },
+  "35948c59d1116ec1f76be996": {
+   "sha256": "a10b9b5bd4a694647aaa92dd5ad8b805dc89ff70f435db45a564c141a776e08b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between a class and an object?",
+   "seconds": 2.33
+  },
+  "3bfc43f2ff7f58ef68598f15": {
+   "sha256": "8d51bd4f461888c2f9f0e6b91f49a0e414265ca6262c660b5de672d6300008f0",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is abstraction and how is it different from encapsulation?",
+   "seconds": 0.5
+  },
+  "58baa0fb1bdbe77ead203300": {
+   "sha256": "60853b751cead1d4e9a62bfd3d3f6a8001ca15f528f08b341fac84d41bc4cc4b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does the open-closed principle mean in practice?",
+   "seconds": 0.52
+  },
+  "dcbceadd47d27e320488bc04": {
+   "sha256": "8344ae5aaf284f6004bde9a2df2dfa237fc9d593fa14c29ae1fbe30fc18f08f1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between overloading and overriding?",
+   "seconds": 0.53
+  },
+  "3c54ff14385e958a091e9196": {
+   "sha256": "b1adb8375bc38a3cf973d6b4e706f1b65604a31779fd0ee2b024f1c1abcad1f8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Describe the strategy pattern and when you would use it.",
+   "seconds": 0.5
+  },
+  "fae6895458cdc01746725eb5": {
+   "sha256": "578d1922cc1c2fe26c1abdde3e209ead3c9f97d44754062347aed48817e582de",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "If two objects are equal, what must be true of their hash values and why?",
+   "seconds": 0.59
+  },
+  "b3c013f3fdf63d946de74d2b": {
+   "sha256": "badf99ca2e6f2da401738b83326d3e46991d22ec29552b420c657bc73ce19f07",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What are the benefits of immutable objects and what do they cost?",
+   "seconds": 0.56
+  },
+  "7ef8195b94af31f9d2e8469a": {
+   "sha256": "e10315ec7083a8099400357a5febf5134aee2c451bfce194d4ab1dd5b9407e72",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the law of Demeter and what problem does it point to?",
+   "seconds": 0.53
+  },
+  "68a0a9a5c2a8ada65de2ae5d": {
+   "sha256": "e500f15f854f33950986a28024e0c33380d952f1539dd0ef8dfdd745bfb9d0e0",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between a unit test and an integration test?",
+   "seconds": 0.51
+  },
+  "ec956d7c1fbf652fce835913": {
+   "sha256": "3677a9b58107a98494a7926553618964e886cd4910534732654ce64b28952aa8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Is 100% code coverage a good goal?",
+   "seconds": 0.59
+  },
+  "00df4e9ef21f8c1dabcf78a0": {
+   "sha256": "819fd2d98aaafa392327d8b561ec1720bbe0b8046fdc9fdc0eef3543c7f991d6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does continuous integration give a team?",
+   "seconds": 0.51
+  },
+  "0ed7d6424ea4238803a45107": {
+   "sha256": "9facef93518ca5a82addc1690d4708e4a645f53d32aabd0acbc9c49443123e82",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you refactor safely in code that has few tests?",
+   "seconds": 0.53
+  },
+  "8418545224317bc75af985f5": {
+   "sha256": "4d5cade142aa156d01facbf2910d2bd3960163644f4b8a08e037c9a6a10e6bc1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A bug only happens in production. How do you approach it?",
+   "seconds": 0.54
+  },
+  "818a3cd23a03f0425c6820a2": {
+   "sha256": "729908596c4c6c961d2e5ce2d663712d34db3736f10eedbe9c3823ed47fdc96f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is property-based testing and when does it find bugs that example tests miss?",
+   "seconds": 0.55
+  },
+  "50409ac8712539ba349bd77c": {
+   "sha256": "60646286d0cd4ba92709be1a9c7f95bdb615bff0415d492125b9505e2af9c522",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "You are launching a new service. What would you log and monitor and why?",
+   "seconds": 0.53
+  },
+  "8c6ee913d5aba22030707d8c": {
+   "sha256": "f0dfcf6b954d6e5ed1952f63f0e779c79c2731fb7d25b92aaef790b86130df34",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What are feature flags and what risks do they bring?",
+   "seconds": 0.51
   }
  },
  "summary": {

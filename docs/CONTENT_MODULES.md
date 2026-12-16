@@ -38,13 +38,13 @@ The learner answers aloud, and feedback compares the answer with the key points.
 
 Recorded 2026-12-15 in batches b110 to b113: 64 clips, 2,025 credits charged. The owner raised the approved cap to 111,650 credits used for this. Live usage after b113 was 111,509 of the 131,000 prepaid credits, with no overage. Transcript checks flagged two clips, for British vs American spelling only: cr-duplicate-sorts-input (neighbours) and db-normalization (normalise, denormalise). See AUDIO_EXPANSION_STATUS.md.
 
-## Second question set (drafts)
+## Second question set
 
 On 2026-12-16 a second set of 8 questions was added to each knowledge module: 48 questions in all,
 14 of them with a runnable Python or SQL example that `tests/test_knowledge.py` runs. The audio
 scripts are `know-os-2`, `know-cc-2`, `know-db-2`, `know-net-2`, `know-oop-2` and `know-se-2`
-(3,122 spoken characters, about 1,561 credits). They are drafts: nothing is recorded until the
-owner approves them.
+(3,122 spoken characters). The owner approved recording them in chat on 2026-12-16 ("Yes, record
+them"); they were recorded in b114 to b116 (48 clips, 1,548 credits, all 48 transcripts pass).
 
 ## Still to write
 
