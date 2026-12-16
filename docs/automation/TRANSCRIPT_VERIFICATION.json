@@ -12683,6 +12683,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Let's design a service that turns long web addresses into short ones and redirects people who visit them.",
    "seconds": 0.76
+  },
+  "8f25f8cc08d59a1a9a807e56": {
+   "sha256": "65ee8b4a2a7e1cfce0dc5db60b4a61e941ec2db2555c69697528adfde6e21450",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "All three cost the same, n times 2 to the n. Backtracking wins when you need to prune. The others are simpler loops.",
+   "seconds": 2.89
+  },
+  "3f5aff404ba6ec254010bbf7": {
+   "sha256": "e93b3f1440b746e068acc50acc620f7be04d4ef54371c911d6b8d2982004d79d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Sorting is simplest at n log n. Counting letters is linear. For short strings either is fine.",
+   "seconds": 0.58
+  },
+  "42e14d43d816b90b015993dd": {
+   "sha256": "b346ae1b862ace2e47d591c91ca4e50e7e56cb70e0266fecbcaa758463a04b7e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Comparing every pair is quadratic in the words. Assorted letters key groups them in one pass.",
+   "seconds": 0.57
+  },
+  "26ca0c35504c9a42071df316": {
+   "sha256": "e1cb47d7a3552d858c379138c8d6b63c7b95801cd73fd9110a03185428fd24bb",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Deleting matched pairs repeatedly is quadratic. A stack does it in one pass.",
+   "seconds": 0.56
+  },
+  "e93a417bce84483c738a1416": {
+   "sha256": "0afa61dc513514bb5fc5d7dd106c67856bd33ec50e8a4b35b11607365e559ecb",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Both are linear. Khan's algorithm is iterative. Depth-first search can also name the cycle.",
+   "seconds": 0.59
+  },
+  "93ec330a21b23d92c43f1907": {
+   "sha256": "366fe2be447e6e7b1d9ee4d2227e524e3a46e3b04d4b753623b914eafc6f2656",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Both are linear. A visited set is clearest. Fast and slow pointers use constant memory.",
+   "seconds": 0.55
+  },
+  "bcd6a393273f0123d75e27f5": {
+   "sha256": "d2f6c5db60bc52784f8438b127c486ccbf4c0c9b523fd4b8903c08f69b13a6eb",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A set is linear with linear memory. Sorting a copy takes n log n and still linear memory. Only sorting in place saves memory, and it reorders the list. Nested loops only for tiny lists.",
+   "seconds": 0.69
+  },
+  "170391c1ed43303cc95dfa5f": {
+   "sha256": "bc725f0a8a022da255cf220c6fa86bbdbfd1a5cbe0e2c3982d2fcd710ed0b98e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Let me give you the key idea directly. It's on your screen now. Read it, then tell me how you'd use it.",
+   "seconds": 0.57
+  },
+  "6047c5e5a13e809dd34004a2": {
+   "sha256": "ff11bb4bde25ded88f1b5b512a412c8f6218c06bea2c4bb0ef4bb38dc4dc11c5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Switching approach is fine. Before you do, tell me what made you change your mind.",
+   "seconds": 0.65
+  },
+  "fda5441f5fd7556926bba53d": {
+   "sha256": "629b02a455d222bc6af880e75bb095cf9fcb60eae64d69a491464edf7bfa702b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Let's design a component that limits how many requests each user can make per minute.",
+   "seconds": 0.55
+  },
+  "014de48f6301b6792133ed2d": {
+   "sha256": "f24d7f7a4b36c54cd029a9ae86c565b3053f5288650d62ea2803a556fe437c4c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Let's design a service where two people can send each other messages in real time.",
+   "seconds": 0.57
+  },
+  "8029c63ef777ed87c7c8cfd6": {
+   "sha256": "559c788e7b1c06cc2b80536b75ffd62e736545390552644ae72de68d1dc9581d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Let's design the feed that shows each user recent posts from the people they follow.",
+   "seconds": 0.56
+  },
+  "07e39c182d981be87a059dfb": {
+   "sha256": "5b3a86697916b30f1b84d2f610b06a29eae1185032149a558fa8ffbe6ccb2698",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Let's design the suggestions that appear as someone types in a search box.",
+   "seconds": 0.53
+  },
+  "db689979af0e6fc503840a73": {
+   "sha256": "94d9174b0c67efa17e6d045e2d2d75e43e294d5a6729055643c7b489dff5cd98",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Let's design a service where people upload files and download them later from any device.",
+   "seconds": 0.56
+  },
+  "2ed210e3bf31bb36824692e3": {
+   "sha256": "dd912bfad545f8597302ad722850e0ffd1f5c5a9e9443de2a8a01f317b8b67f3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Let's design a service that sends notifications to users by email, text message and app alert.",
+   "seconds": 0.6
+  },
+  "2e0f17bebbd2d783029f9af1": {
+   "sha256": "f63b87ff6f9d7e4f625eaf8a4c480a95c8ec35a5d182273fb76ea7006d0250c5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Let's design the software for a parking garage, entry, payment and finding free spaces.",
+   "seconds": 0.55
   }
  },
  "summary": {
