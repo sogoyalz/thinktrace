@@ -8,6 +8,6 @@ if (root === null) throw new Error('Missing #root element in index.html');
 
 createRoot(root).render(
   <StrictMode>
-    <App apiBaseUrl={import.meta.env.VITE_API_BASE_URL ?? undefined} />
+    <App apiBaseUrl={import.meta.env.VITE_API_BASE_URL} />
   </StrictMode>,
 );

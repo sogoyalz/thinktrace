@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { type ApiStatus, DEFAULT_API_BASE_URL, fetchHealth } from './health.ts';
 
 interface AppProps {
-  readonly apiBaseUrl?: string;
+  /** Omitted or undefined falls back to DEFAULT_API_BASE_URL. */
+  readonly apiBaseUrl?: string | undefined;
 }
 
 function statusText(status: ApiStatus): string {
