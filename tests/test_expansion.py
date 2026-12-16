@@ -237,7 +237,9 @@ def test_ceilings_and_reserve_fit_the_approved_cap() -> None:
     assert "exceed the approved cap" in "\n".join(expansion.validate_inventory(inv))
     real = expansion.load_inventory()
     assert sum(real["ceilings"].values()) + real["reserve_credits"] <= real["approval"]["max_credits"]
-    assert real["approval"]["max_credits"] <= real["verified"]["balance_credits"]
+    # The cap is applied to live credits used this billing period, so it is bounded by the account's
+    # prepaid credit limit (no overage), not by the remaining balance recorded when the plan began.
+    assert real["approval"]["max_credits"] <= real["verified"]["account_credit_limit"]
 
 
 def test_expansion_scripts_need_objective_and_integration(tmp_path: Path) -> None:

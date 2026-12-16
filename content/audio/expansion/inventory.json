@@ -6,7 +6,9 @@
     "credits_reset_utc": "2026-12-20T05:24:17Z",
     "rate_per_char_per_take": 0.5,
     "model_id": "eleven_v4",
-    "source": "account_get_usage; creative_generate_speech estimate_only: 0.495 credits/char/take for eleven_v4, flash_v2_5, turbo_v2_5 and multilingual_v2 (MCP 50% discount); re-checked 2026-12-14 after the continuation directive: 20,531 of 131,000 used, overage 0, status active. The API reports the credit reset only, not a subscription end date, so the reset is treated as the deadline."
+    "source": "account_get_usage; creative_generate_speech estimate_only: 0.495 credits/char/take for eleven_v4, flash_v2_5, turbo_v2_5 and multilingual_v2 (MCP 50% discount); re-checked 2026-12-14 after the continuation directive: 20,531 of 131,000 used, overage 0, status active. The API reports the credit reset only, not a subscription end date, so the reset is treated as the deadline.",
+    "account_credit_limit": 131000,
+    "account_credit_limit_source": "account_get_usage character_limit, read 2026-12-15 (110,066 used, overage 0, status active); the approved cap is compared with live credits used this period, so it must stay at or below this limit"
   },
   "takes_per_clip": 1,
   "approval": {
