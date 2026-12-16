@@ -12347,6 +12347,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Why not just use brute force? It's simpler.",
    "seconds": 0.63
+  },
+  "4740a2152b71189ab615a16c": {
+   "sha256": "69be0e8d4bb07bfed1115feb26a3e7a88d7c2fcecc221059bab3bf17c1351c7f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The word list is huge, but every word is at most ten letters.",
+   "seconds": 2.69
+  },
+  "d8cf9b57eeb06bbf5157c9a5": {
+   "sha256": "6a6cfc3c23c6c0fed0b15fb029bfc1ab46d93a1d24999084e926414cd6da7c39",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The string arrives as a stream too long to store. Can you still check it?",
+   "seconds": 0.6
+  },
+  "bc3e66322b1f9e2fa69b2c2d": {
+   "sha256": "7a71bb81dd5b5ed8c5ee3fd1a2dd92dc6eb76c49fe314cb69993db58ea389d7f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Suppose there's only one kind of bracket, and you may use constant memory.",
+   "seconds": 0.57
+  },
+  "1e795489c10ee238a6df34e2": {
+   "sha256": "5175fad64feabf3e8f702d61a729aa00227f9b028024fe44175ae3a24965c029",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Return the position of the first problem instead of true or false.",
+   "seconds": 0.63
+  },
+  "348142549e237f1391f9ef7a": {
+   "sha256": "6f0234d5b7595244c65d36d6e305688e81a3405080666d295abace028898d493",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why not just sort the courses by how many prerequisites they have?",
+   "seconds": 0.58
+  },
+  "ed8cd40d8f260e0415f50171": {
+   "sha256": "89be1137ed49dc5dc900a09d6ee3cc56bd227071590cd56e5b147e83d5ba4a7e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "If no order exists, return the courses that form the cycle.",
+   "seconds": 0.54
+  },
+  "32e8c165ec32b2406918bc2d": {
+   "sha256": "e5338bce987d134172b83b8aecfd7c026ab45ba1018180f376be6deb0e000d1f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "a million courses and 10 million prerequisite pairs. Anything to watch out for?",
+   "seconds": 0.57
+  },
+  "3b748e87c79a885a464f120d": {
+   "sha256": "2567ddda62681a8c37042f9034be0b512d35844123a5fb7e08cf77655b0cd93a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A set of visited nodes is much clearer. Why bother with two-pointers?",
+   "seconds": 0.57
+  },
+  "b18fbc657565cd6a0d208d53": {
+   "sha256": "366327b6aba3e12ed5e37024f07736d20b4a25f275a941b1debc0299d8d03214",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Now return the node where the cycle begins.",
+   "seconds": 0.58
+  },
+  "0b1b887c10be3ab7c64a7a8c": {
+   "sha256": "81bf8899a75ab2973eac4a6c6d7c386d349fc9b3d5ee159dd5093c5b3f62a541",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The amount is now a billion, with only three coin values. Does your table still work?",
+   "seconds": 0.62
+  },
+  "1d342b078ab0025cadfbc610": {
+   "sha256": "8d0f0c652512311f91d4872fc8004b1d35d8300d9b75265add06800a10dec54b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Return the coins used, not just how many.",
+   "seconds": 0.53
+  },
+  "83eabcb2ed8b9af5ceba60f3": {
+   "sha256": "3e8605845c02729db99a69a96cfe4896a87fe75bc547377f1a458f66688da74a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Greedy works for real money. Why not take the largest coin first?",
+   "seconds": 0.53
+  },
+  "48419e0e4d3a5205f9655eb4": {
+   "sha256": "c8861bbc735c0000f19467b58cf29e843119cc02f1166fc616e59aaa9bd970a6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Memory is tight, and now you're allowed to modify the grid.",
+   "seconds": 0.52
+  },
+  "90a57993015dccf59cbc973a": {
+   "sha256": "e9e2bcda7170f80b2766fe5a280c540a67187e79a20f4dbfbbb14e93b494db25",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Land cells are now added one at a time. Report the island count after each one.",
+   "seconds": 0.54
+  },
+  "bc85f923cc2db011b4f0e9e1": {
+   "sha256": "576f02bfd9bb672fc4303f78e4a8a73508a242682904d54227a50c24d4cec7db",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The grid is a satellite image of 10 billion cells. Read one row at a time.",
+   "seconds": 0.54
+  },
+  "d0920abef85f285311234639": {
+   "sha256": "a26d5e690880ddc5f011cb15c74215ec00a06c7796f0af00272f004b77ddd0ea",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Return the levels in zigzag order, left to right, then right to left.",
+   "seconds": 0.54
   }
  },
  "summary": {
