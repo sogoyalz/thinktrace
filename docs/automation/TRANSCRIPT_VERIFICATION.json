@@ -12123,6 +12123,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Why does your course order algorithm detect a cycle?",
    "seconds": 0.52
+  },
+  "5f3476e258921b99368353f5": {
+   "sha256": "791b1dc4864ef26f99217ca163062aeb36f1aa04fe3e1d910607307161c0d782",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why is your locker recurrence correct?",
+   "seconds": 2.64
+  },
+  "7157d74afb40db521ae8dd55": {
+   "sha256": "37e09f68ed710408222103b3f5f698dcd049d221c5bac76cdfb6c4ed993556ac",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "You're not sure of the space cost. Say so and reason it out.",
+   "seconds": 0.69
+  },
+  "10d1261fe243b3df341ca933": {
+   "sha256": "2584f1bb483d86b5257829626cc21a3268efe2ae0a931502ce6f60c45a94c20f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "You're unsure whether duplicates break your solution. What do you say?",
+   "seconds": 0.63
+  },
+  "6fa2e9e89a1b342bbee750e5": {
+   "sha256": "9541d6e4c515e55977d3b32a3097171ad90c9af068600bde872d45d8c865b41e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "You can't remember whether the library heap is a min heap or a max heap. Handle it.",
+   "seconds": 0.65
+  },
+  "087eea621d899c12152c6726": {
+   "sha256": "2fe1e66257baadff4fb5c265137808935e4524b7ae3e4061f55cda05e7b5038c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Summarize your whole solution in three sentences.",
+   "seconds": 0.5
+  },
+  "3096a24b00395014eb872ffe": {
+   "sha256": "e9c0f5018b70d59dbc796a7bab190a788d72046590b30fd1d5865556f4b4e308",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Summarize the stairway solution for a teammate.",
+   "seconds": 0.55
+  },
+  "0d528767d6c0dcc63eb386a3": {
+   "sha256": "5dee3e93040530e4be667837342232d2096e7bdb3438d64d3c14987a62455b88",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Summarize your iterative in-order traversal in three sentences.",
+   "seconds": 0.55
+  },
+  "6437961fd34c68c4e02bf87f": {
+   "sha256": "a085d1a4fd32eedd6a3175a7c561f51616b739819ce7a73f639b85a6d54e17e3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Let me stop you there. Give me the high level idea first.",
+   "seconds": 0.57
+  },
+  "6274d057170d30a37b5fd164": {
+   "sha256": "b632cd3de477d5938c2915d2f9ac9191cce62826d8560de5348a1a40d6b1bae1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Actually, let's pause the code. How would this change if the input were sorted?",
+   "seconds": 0.58
+  },
+  "6a1ecb9e57599667c331e588": {
+   "sha256": "eb9a9e8cd073c6656467936961b366a6647307c681d016fe1c35f5642690a71e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Are you sure about that? Walk me through it.",
+   "seconds": 0.53
+  },
+  "81052a2a6914e6ceef597450": {
+   "sha256": "d3a86c5ac4a44962bea3aca3e269f510f88774a6b1f0f427f5129d7ed069727f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "We've got about 10 minutes left. What's your priority?",
+   "seconds": 0.54
+  },
+  "6ac314299aa5f7957e0c8c49": {
+   "sha256": "074016dba7f7fcce61516e1ec672f7ab5db778ef02669a65b0bc7d4fee5fb0a1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Let's skip the rest of the tests. What's the complexity?",
+   "seconds": 0.55
+  },
+  "720e893d5c58a40eb10056b9": {
+   "sha256": "f2a782b35dc806a470e2f46b8542634f64ff6976f53763ab8c49fc49ef9fd386",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What if you sorted the input first?",
+   "seconds": 0.53
+  },
+  "63c9266998689a7f07700b79": {
+   "sha256": "f6f49e39abb32cfab31a32bc28ee7b09a25b528fb4235ddd7a6ba41eac7c0378",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Quick one. What happens with an empty list?",
+   "seconds": 0.52
+  },
+  "f8966e2c5d60bf8883a335e3": {
+   "sha256": "9638e23622bc685fa680628ef60489f576ee1d3967ed330cfaffbba8b0e94b82",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Sorry, could you say that again more simply?",
+   "seconds": 0.54
+  },
+  "0b4af45072d1b3e2d3cce1b5": {
+   "sha256": "213b02f771de27f337178df17d2195027ee3decf16e72289c9fbc12bcdc985b5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "So you're sorting first, right?",
+   "seconds": 0.53
   }
  },
  "summary": {
