@@ -12907,6 +12907,55 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "A scan is linear. Binary search that keeps going left finds the first copy in log n.",
    "seconds": 0.6
+  },
+  "5e43d355fa5f40e25a220661": {
+   "sha256": "229035c15bba1be2b88fa801acac1b9bfa774c4f3211db7d7e15b0e9f0a91778",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Nested loops ignore the order. Two pointers use it to discard a value at every step.",
+   "seconds": 2.74
+  },
+  "220a014ad17c0d9aacd853f8": {
+   "sha256": "9307a04925a349cb222fcc42e311e60f10d6ba2f8b23ecb2a957533fb0460cb7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "For a few items, a scan is fine. For large lists, binary search takes log n steps.",
+   "seconds": 0.58
+  },
+  "cfa8ce195bcdb4383bc69f51": {
+   "sha256": "35eefc446818d3e05e0d53689d328384a67f85fb55ee512e6460335f3d35467d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Plane recursion is exponential. Memoising makes it linear. A loop with two values also saves memory.",
+   "seconds": 0.57
+  },
+  "96cee9850d4d932083f05807": {
+   "sha256": "f65dc4cb4f17d5d66b3ab88ff7919e3c8a659874ccb1b2c2ede066f472bbbc46",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Sorting counts is simplest. A heap of size K is faster when K is small. Buckets by count are linear.",
+   "seconds": 0.57
+  },
+  "a72b8981a0d6b92e9f4a04e8": {
+   "sha256": "861a8dad1e34c067a466caee633b41989e21802b426048e1983aa3bf5069a7cd",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Recursion is shortest. Counting levels breadth first avoids deep recursion.",
+   "seconds": 0.54
+  },
+  "89f180d78eec4e207bbaeaf5": {
+   "sha256": "b5d4999be9f326157818e0ca0f5590c5dee9c1abec989c822ffdf26e1986523b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Recursion mirrors the definition. An explicit stack avoids deep recursion and lets you pause.",
+   "seconds": 0.55
+  },
+  "d4bd5f6739571d0f9dd70bb2": {
+   "sha256": "476f352516ab4c7611ffd2b68c68b960b096e46aa2087de943bd2e0bd3a7121a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Both are linear. Inorder checks sorted order. Passing bounds down checks every ancestor directly.",
+   "seconds": 0.56
   }
  },
  "summary": {

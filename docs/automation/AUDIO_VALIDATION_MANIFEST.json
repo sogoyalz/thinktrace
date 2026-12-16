@@ -1,11 +1,11 @@
 {
  "schema_version": 1,
  "summary": {
-  "clips": 1885,
-  "files": 1840,
-  "clean": 1882,
+  "clips": 1892,
+  "files": 1847,
+  "clean": 1889,
   "needs_listening": 3,
-  "unique_audio_seconds": 13465.0,
+  "unique_audio_seconds": 13513.9,
   "flag_counts": {
    "slow-for-text": 3
   },
@@ -21,8 +21,8 @@
    "clip_db": -0.1
   },
   "check_version": 2,
-  "checked_at_utc": "2026-12-16T04:20:53Z",
-  "seconds": 0.5
+  "checked_at_utc": "2026-12-16T04:22:18Z",
+  "seconds": 0.4
  },
  "files": [
   {
@@ -37415,6 +37415,160 @@
    },
    "clips": {
     "studio-sorted-first-match": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/studio-sorted-pair-sum.dabf9e0d2173.mp3",
+   "sha256": "229035c15bba1be2b88fa801acac1b9bfa774c4f3211db7d7e15b0e9f0a91778",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 6.0,
+    "mean_db": -23.2,
+    "max_db": -5.2,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "studio-sorted-pair-sum": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/studio-sorted-search.5159a5fe5e4d.mp3",
+   "sha256": "9307a04925a349cb222fcc42e311e60f10d6ba2f8b23ecb2a957533fb0460cb7",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 6.48,
+    "mean_db": -23.5,
+    "max_db": -4.9,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "studio-sorted-search": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/studio-stair-ways.1d3a9c1f1101.mp3",
+   "sha256": "35eefc446818d3e05e0d53689d328384a67f85fb55ee512e6460335f3d35467d",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 7.6,
+    "mean_db": -23.0,
+    "max_db": -4.8,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "studio-stair-ways": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/studio-top-k-frequent.c0bb632b33c2.mp3",
+   "sha256": "f65dc4cb4f17d5d66b3ab88ff7919e3c8a659874ccb1b2c2ede066f472bbbc46",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 8.64,
+    "mean_db": -23.8,
+    "max_db": -3.9,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "studio-top-k-frequent": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/studio-tree-depth.746972ec48e6.mp3",
+   "sha256": "861a8dad1e34c067a466caee633b41989e21802b426048e1983aa3bf5069a7cd",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 5.92,
+    "mean_db": -24.3,
+    "max_db": -5.3,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "studio-tree-depth": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/studio-tree-inorder.1c098b27f252.mp3",
+   "sha256": "b5d4999be9f326157818e0ca0f5590c5dee9c1abec989c822ffdf26e1986523b",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 6.88,
+    "mean_db": -23.7,
+    "max_db": -2.4,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "studio-tree-inorder": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/studio-valid-search-tree.4d65f5b7b701.mp3",
+   "sha256": "476f352516ab4c7611ffd2b68c68b960b096e46aa2087de943bd2e0bd3a7121a",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 7.44,
+    "mean_db": -22.8,
+    "max_db": -2.6,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "studio-valid-search-tree": {
      "flags": [],
      "transcript_check": "not-run"
     }
