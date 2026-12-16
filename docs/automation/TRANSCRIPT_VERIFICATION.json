@@ -13180,6 +13180,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "What is SQL injection and how do you prevent it?",
    "seconds": 0.64
+  },
+  "5606bcfc9dbeb148def77b8a": {
+   "sha256": "cf4c2f5870700f04608250d676c4738b915c8537a139f18612c9ccb81427fc33",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between TCP and UDP and when would you use each?",
+   "seconds": 2.49
+  },
+  "464fa3c07193ba1a45a29604": {
+   "sha256": "69751ca6b462e71bfeaeac0420e6313e7d02b99306cdf05410721fd2e97689d3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What happens when you type a web address into a browser and press Enter?",
+   "seconds": 0.65
+  },
+  "64464450147516454055dd73": {
+   "sha256": "8bf4182b11c2bc104bcddef4c8d88cb1102478df9f8cc81c11712ad306017faa",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How does DNS work at a high level?",
+   "seconds": 0.62
+  },
+  "85e7b099187ac7a8e05b2ba4": {
+   "sha256": "da945ed67a50fb410493032134143daeeb3f78f4964b9dd2c7a51edc46a89c79",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What do the HTTP status code families mean?",
+   "seconds": 0.61
+  },
+  "49b500b6a2a6fdfa9c45ebc9": {
+   "sha256": "fd3b00f615a661320f4009658eb6e38108acdd96a1c186b0236175e2484c5838",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between latency and bandwidth?",
+   "seconds": 0.62
+  },
+  "31cd87dc5b1477a360d44689": {
+   "sha256": "ad02a38d3479d1ede2bf0e61638973354f0aaad074d3e4d560cae051918076f3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does TLS protect and what does it not?",
+   "seconds": 0.61
+  },
+  "940a28f803b780dd62d23842": {
+   "sha256": "9a04b6471b664d0e38e1d7356c8957ac6a64b293355c1f76ef44dbd29e427aa6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does a load balancer do and how does it pick a server?",
+   "seconds": 0.63
+  },
+  "6b8c69c0eeeff0c0b046ac1f": {
+   "sha256": "b5f08a6341383bed15f06f81f478ddd7a23adf4c0af6eb8e5e0d69368496ead1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A client times out and retries a payment request. How do you make sure the customer isn't charged twice?",
+   "seconds": 0.72
+  },
+  "00ea20f132d384ae74d1da4f": {
+   "sha256": "6ee088ffb9c345f135b3ced4efd4e39e7eb4ec644c62774db5e046cb030bb531",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is encapsulation and why does it matter?",
+   "seconds": 0.67
+  },
+  "44d2eefe08c927304a82063c": {
+   "sha256": "97d4cfc3af4d38fdea1d605ecd3820825b6dc7540ef381f7d8e3a1ed8b2dde73",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When would you prefer composition over inheritance?",
+   "seconds": 0.56
+  },
+  "6a327fc9e5b9cbb4adbd7193": {
+   "sha256": "23facc24015c4da82cd82b4af4a88a389e2de8f22fbecadfd4e013e380cf7b8d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is polymorphism? Give an example.",
+   "seconds": 0.63
+  },
+  "fb405bb2a209dde3bdb40a87": {
+   "sha256": "de422fe479fa3e1317c75a99c4ed38c62289e9cd36c2a7f583d2c9763f41557c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Is a square a kind of rectangle in code? Explain with the substitution principle.",
+   "seconds": 0.68
+  },
+  "4dea4aee1b5503fdeda93c87": {
+   "sha256": "44cb6d080d7f0d3c1c9ac97b932355615d4932eaaf95052c9efb1540fe59f826",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does it mean for a class to have a single responsibility?",
+   "seconds": 0.69
+  },
+  "251435ec0bec7f653fade21e": {
+   "sha256": "1dd2fd582fdee35d611e1e7570e62a950c8bdb46a4dcab6e6799d0a1f2128870",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is dependency injection and how does it help testing?",
+   "seconds": 0.63
+  },
+  "c16b308f4bd19184267f7e49": {
+   "sha256": "0ed189f02895feda0d625155513e9ff792889dfacf39d32a846050f6c3b6c405",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is an interface, or abstract base class, for?",
+   "seconds": 0.65
+  },
+  "76cf39237e48338dfa48cfc9": {
+   "sha256": "5b48b96dadc7942b80ae1429d5f7347f65aa3d36cd3f5511511df3d013365241",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why is a mutable default argument a common Python bug in classes and functions?",
+   "seconds": 0.68
   }
  },
  "summary": {
