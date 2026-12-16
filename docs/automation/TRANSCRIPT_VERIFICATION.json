@@ -12459,6 +12459,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Return the levels in zigzag order, left to right, then right to left.",
    "seconds": 0.54
+  },
+  "5a7edbcfc64ede3ba405a4df": {
+   "sha256": "7f48f9f85e08b2f65aa240bd22c08bd80531bd27ec6dcb2bec0b6f65bc4b03e4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The tree is extremely wide but shallow, and extra memory is tight.",
+   "seconds": 2.72
+  },
+  "4ae7aa5d5c92dbeac1702158": {
+   "sha256": "207ee55a1a9eb04c7c8b04246d74b8b293f3fd2dc6e469d86caf567eccd2e793",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Now allow at most two distinct characters in the window, repeats included.",
+   "seconds": 0.56
+  },
+  "946b05d197f7ca5da639013f": {
+   "sha256": "01f8a276f8df40967c5b7d70acfd51e1628f6d463dec3bdaf33fe9fbf1bd3c99",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Characters arrive as a stream. Report the best length after each one.",
+   "seconds": 0.58
+  },
+  "109dd3bda1eefbaf466c2023": {
+   "sha256": "d10b5052d8a15f0caaddcd6410ff65521f57ef39ba96204743e1157cc6564b6c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Can't you just keep the keys in a list and move a key to the end when it's used?",
+   "seconds": 0.61
+  },
+  "64cc52c7411fb89dab48ac76": {
+   "sha256": "e70183f94c9720722e0782a2739d3063819ab1d7d67736564b7a295c22ebc6e4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Change it to evict the least frequently used key instead.",
+   "seconds": 0.59
+  },
+  "fe4c34266f299516cf049867": {
+   "sha256": "65748aa2bfed10df2eb7a8ac257f622eb3c91f9a6e64d2c464a4df8be4212e84",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Many threads now call get and put at the same time.",
+   "seconds": 0.65
+  },
+  "c16bf7457a2cd3c4264a7a2e": {
+   "sha256": "563270fcfed3d571254fb7b37dbf280ed6965db68f7e8b0cb3547919e58299ae",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Intervals now arrive one at a time. Keep the merged set up to date.",
+   "seconds": 0.65
+  },
+  "5e8143bcd09dfe698d602100": {
+   "sha256": "81f911831bd67fb574e58040b7ff700b96398d697ce40b43149fdb876c588f95",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Suppose the intervals already come sorted by start.",
+   "seconds": 0.58
+  },
+  "77046e6146f5e7855a379e89": {
+   "sha256": "df8bb074a3bdb6c5310a6066ebb60f84842ee018cc9b08aa43ff7ea2c12d6645",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Intervals that only touch, like 1 to 2 and 2 to 3, shouldn't merge.",
+   "seconds": 0.56
+  },
+  "27b3ad56aeda08384c6b1e16": {
+   "sha256": "6a9cca8c437eae9b0bf074a6d088823979b3d6870544d22f785b6a44e49e6f86",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Now merge K-sorted lists instead of two.",
+   "seconds": 0.53
+  },
+  "b80d3f02af2772139702a9f7": {
+   "sha256": "37a08138546dea85d92eb0c57534cf98a651544ec1616bb0720a2f27a0f919cb",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Memory is tight, and most pushes are larger than the current minimum.",
+   "seconds": 0.54
+  },
+  "9edaa3832ef32099b516e00a": {
+   "sha256": "dc219bc98b287b58e9596b86241e432dd498f8f53e93d48c6d6fc9bfbfabfa49",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The lockers now stand in a circle, so the first and last are neighbors.",
+   "seconds": 0.54
+  },
+  "da637069527d90b5bad681c7": {
+   "sha256": "aa98c374d07a5076fd016b27069ffcff1b26952b7c93f0c683468f9abf1682b4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The list may contain zeros. Does your solution still hold?",
+   "seconds": 0.51
+  },
+  "cf0e1fb70a7bdbbd32091ebf": {
+   "sha256": "e59570b464dbce84718c41da0993f5096bf52da7cf6312188bd713e223c46558",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "The values are large, and the products overflow 64-bit integers.",
+   "seconds": 0.53
+  },
+  "ada3ada5a928181502afb391": {
+   "sha256": "ff8252d4a32f5aac85bb0423d5b374bdf36f36a09c140bb0702aaf5f6fe9ac5f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Times are very large, and the list is huge, but the window is small. How much memory do you need?",
+   "seconds": 0.57
+  },
+  "b042bd3a8cd159601c761342": {
+   "sha256": "3fe332ea1be07115f3e82939e6870bfc3e4cbb2fe1a0d712e11028743ce9d03f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Requests may now arrive up to one second out of order.",
+   "seconds": 0.52
   }
  },
  "summary": {
