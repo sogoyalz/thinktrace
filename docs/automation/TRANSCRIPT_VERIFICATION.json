@@ -11227,6 +11227,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "An outer loop runs I from 1 to N and an inner loop runs J from I to N. What's the time complexity and why?",
    "seconds": 0.55
+  },
+  "584bdc3b5bedbe18341de407": {
+   "sha256": "9bdd9c2f6183894a9a55ecfbbadc8190516f6cdea3c2ab7e53f5a4dbe85afc71",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A loop starts at n and halves the value until it reaches 1. How many iterations is that?",
+   "seconds": 3.02
+  },
+  "dec8a04dd8d8320b08857dde": {
+   "sha256": "c83c8ce2c945b3cc721a194a038748a52299c8f3984fb59cf855287e1b909688",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "An outer loop runs n times and an inner loop doubles j from 1 until it passes n. What's the total?",
+   "seconds": 0.69
+  },
+  "51c560da9a33ccff2e32977c": {
+   "sha256": "3ba7719e5fe071a3c8f25d3659935da0a2e9aa2234db0c5448fdd5c740e6f495",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "You sort a list of N numbers, then scan it once. What's the overall time?",
+   "seconds": 0.65
+  },
+  "fe9a418d2ebf7c498af82132": {
+   "sha256": "cbc9d6bc6a061bb63485c35e1c3ddb7049a2855a5077ee567dff4b4a91e917fe",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Inside a loop over N items, the code checks whether each item is in a Python list of N items. What's the cost and how would you reduce it?",
+   "seconds": 0.69
+  },
+  "f934f2e221a31eea78ecaa8d": {
+   "sha256": "bc2992442cc46b049a2022ac7f8120b9011398799764f6887d222c39afc3cf1c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A recursive function calls itself once with n minus 1 until n reaches 0. What's its space complexity?",
+   "seconds": 0.66
+  },
+  "0f89e62dc6d6d5ba185eb988": {
+   "sha256": "f0dfccd2a6c1717e96e78d4ff837657719f3a6330e94e759a797685b7de4fbfd",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A recursive function calls itself twice with n minus 1 until n reaches 0. Roughly how many calls does it make?",
+   "seconds": 0.73
+  },
+  "d4324654415b0a7bf48aed86": {
+   "sha256": "d646045d9cf50c51a55447c5013fc93b0a0dcce23f2326dc9101b7c072797ca3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Merge sort splits a list in half, sorts both halves and merges them in linear time. Why is the total n log n?",
+   "seconds": 0.67
+  },
+  "c21c3dc73b6a0929ecfebaac": {
+   "sha256": "250b5f429daff61802ae18686a617f4303f4df7fb019c2b9cca348bc74ea9dab",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Appending to a dynamic array sometimes copies every element. Why is appending still constant time on average?",
+   "seconds": 0.66
+  },
+  "8734c56fa706af17c922052a": {
+   "sha256": "0e278cb18cb73b26113362d31fed44757759348dd34b9f1c173aa841f4366430",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A loop builds a string by adding one character at a time to an immutable string. What can that cost for n characters? And what's the fix?",
+   "seconds": 0.69
+  },
+  "f569fb5b6cf6f23690798b86": {
+   "sha256": "ad5cd41c33164a2bb9cf5052a64f0390da0ab67b0501c27574ef9d6c96111696",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What do insert and remove top cost in a binary heap of N items and why?",
+   "seconds": 0.62
+  },
+  "b67cb45faf238be0d868e207": {
+   "sha256": "1eab958b6a2bb12eed2570055d3d9e3cad7d51022b7bf2b57bc6b38a5131d912",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does it cost to build a heap from n items all at once and why isn't it n log n?",
+   "seconds": 0.65
+  },
+  "2be15a2d1828aa83f481bd80": {
+   "sha256": "490b157bb56f939b652c4cba08ba05f4c04717f3a57636899e9e93ea3da43507",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In the sliding window for the longest substring without repeats, the inner loop can move the left edge many times. Why is the total still linear?",
+   "seconds": 0.66
+  },
+  "b9a29588e04c621098861e93": {
+   "sha256": "cd62dac5d8372400b321bb250c91945977b0ce8dea19df2e76f26ac45e3730b2",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Breadth-first search runs on a graph with V nodes and E edges. What are the time and space?",
+   "seconds": 0.64
+  },
+  "c4843c0936d5161e94326f4b": {
+   "sha256": "8931e3e0470dce6f4d59d460362f0e8f4c8939dcd8f213ec4213293fdb9b947e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does searching a binary search tree with n nodes cost in the worst case? And when does that happen?",
+   "seconds": 0.64
+  },
+  "44e9a86542dc5b10c0dd6f53": {
+   "sha256": "7061e06de2fbade34c48017ad50a4eefac2a6a1610b4026c194ad9d30413a890",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Top K, frequent uses a count map and a min heap of size K over D distinct values. What's the time?",
+   "seconds": 0.65
+  },
+  "3e3cb247e969db5a8396d7f8": {
+   "sha256": "d886b88ba6e19f48ae960b778eb2ff9586c2dfa13c7ad29bf95e03619f6d0aa7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What are the time and space of the bottom-up coin change solution for an amount A with C coin values?",
+   "seconds": 0.69
   }
  },
  "summary": {
