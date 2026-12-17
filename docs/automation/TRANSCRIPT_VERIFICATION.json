@@ -14461,6 +14461,62 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "How would you release a risky change safely and how would you undo it?",
    "seconds": 0.68
+  },
+  "dff1c5d493fd754f08fba9cd": {
+   "sha256": "a289777716f3f5ad781d3d1f024123e660111ef32527d45f0ecd82fd493a6e97",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which project on your resume are you most proud of and why?",
+   "seconds": 2.23
+  },
+  "c1860a3e6c32a413bcfa23c5": {
+   "sha256": "8ba6d61558421cea2a126689352d8592944a897e5083695646bfdb6f43d62b0a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a technical disagreement on a project. How was it resolved?",
+   "seconds": 0.66
+  },
+  "cec43d96990c026cb0240bc4": {
+   "sha256": "30cdec93cb0c86cdbe8ac60d321c37fd4723a2c9e5d5d68377b5d6d7cb26b01c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a time you had to cut scope to meet a deadline.",
+   "seconds": 0.65
+  },
+  "21d1487370a92b2611e7083f": {
+   "sha256": "c6e5653ce3fa2172dc3ead37ba29c01189ceb5125ead286f85bc0eb7d96ad766",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Describe a project where the requirements were unclear. How did you decide what to build?",
+   "seconds": 0.68
+  },
+  "7b819b89dedcc7594b7a9812": {
+   "sha256": "7363f3ecb40f267d4e74a19742f32e07437b31bf7b117ffbd0b96ebc16584275",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Once your project was running, how did you know it was working?",
+   "seconds": 0.64
+  },
+  "1877a371dad42c088df6af3c": {
+   "sha256": "366f0017d5694878680dcca01b4dd23e4e3572763c0227a425c18ac518a18ebf",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "If someone else took over your project tomorrow, what would they find hard?",
+   "seconds": 0.63
+  },
+  "fc4247c36223c308b23fec02": {
+   "sha256": "f6155e9fbccd6113f5b2c343235c8be8c29e00cc0b41e094347047b4c26453b6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Have you helped someone else learn something or get unstuck? What did you do?",
+   "seconds": 0.66
+  },
+  "e3c8d9cf5ef0a79e47b67a5b": {
+   "sha256": "9e13a1168ece44cec823c99c64bc09c2ae4811582809c6a19ffbb8e5a6d9f13e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Which skill on your resume are you least confident about, and how are you improving it?",
+   "seconds": 0.65
   }
  },
  "summary": {
