@@ -1,0 +1,191 @@
+"""Settings, read from the environment and an optional repo-root `.env` file.
+
+Every variable in the repo-root `.env.example` that the website uses is a field here. Unknown
+variables (such as the audio tooling's key) are ignored, never read. Staging and production
+refuse to start when a required setting is missing or unsafe; development has safe local
+defaults so `pnpm dev` works without a `.env` file.
+"""
+
+from __future__ import annotations
+
+import secrets
+from enum import StrEnum
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+# apps/api/thinktrace_api/config.py -> repo root. In a container there is no repo root and no
+# .env file; pydantic-settings skips a missing file, and the environment is used instead.
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+MIN_SESSION_SECRET_LENGTH = 32
+
+
+class Environment(StrEnum):
+    DEVELOPMENT = "development"
+    TEST = "test"
+    STAGING = "staging"
+    PRODUCTION = "production"
+
+
+class SignupMode(StrEnum):
+    OPEN = "open"
+    INVITE = "invite"
+    CLOSED = "closed"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=REPO_ROOT / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        frozen=True,
+    )
+
+    app_env: Environment = Environment.DEVELOPMENT
+
+    # Server
+    api_host: str = "127.0.0.1"
+    api_port: int = Field(default=8765, ge=1, le=65535)
+    web_origin: str = "http://127.0.0.1:5173"
+    allowed_hosts: Annotated[list[str], NoDecode] = ["127.0.0.1", "localhost"]
+    max_body_bytes: int = Field(default=1_048_576, ge=1024)
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    log_tracebacks: bool | None = None  # None: on in development and test, off elsewhere
+
+    # Database (used from Step 2)
+    database_url: SecretStr | None = None
+
+    # Accounts (used from Step 5)
+    session_secret: SecretStr | None = None
+    signup_mode: SignupMode = SignupMode.OPEN
+
+    # Files
+    storage_backend: Literal["local", "s3"] = "local"
+    storage_local_dir: Path = Path(".local/storage")
+    s3_endpoint: str | None = None
+    s3_bucket: str | None = None
+    s3_access_key: SecretStr | None = None
+    s3_secret_key: SecretStr | None = None
+
+    # Email (used from Step 5)
+    email_backend: Literal["console", "provider"] = "console"
+
+    # Feature switches
+    audio_public: bool = False
+    transcription_enabled: bool = False
+
+    @field_validator("allowed_hosts", mode="before")
+    @classmethod
+    def _split_hosts(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [host.strip() for host in value.split(",") if host.strip()]
+        return value
+
+    @field_validator("web_origin")
+    @classmethod
+    def _origin_has_no_path(cls, value: str) -> str:
+        value = value.rstrip("/")
+        scheme, sep, rest = value.partition("://")
+        if scheme not in {"http", "https"} or not sep or not rest or "/" in rest:
+            raise ValueError("WEB_ORIGIN must look like https://example.com (scheme and host, no path)")
+        return value
+
+    @field_validator(
+        "database_url",
+        "session_secret",
+        "s3_endpoint",
+        "s3_bucket",
+        "s3_access_key",
+        "s3_secret_key",
+        "log_tracebacks",
+        mode="before",
+    )
+    @classmethod
+    def _empty_is_unset(cls, value: object) -> object:
+        # .env.example leaves some values as `NAME=`; treat that as "not set", not as an empty value.
+        return None if value == "" else value
+
+    @model_validator(mode="after")
+    def _check_deployed_settings(self) -> Settings:
+        if not self.is_deployed:
+            return self
+        problems: list[str] = []
+        if self.database_url is None:
+            problems.append("DATABASE_URL is required")
+        if self.session_secret is None or len(self.session_secret.get_secret_value()) < MIN_SESSION_SECRET_LENGTH:
+            problems.append(f"SESSION_SECRET must be set and at least {MIN_SESSION_SECRET_LENGTH} characters")
+        if not self.web_origin.startswith("https://"):
+            problems.append("WEB_ORIGIN must use https")
+        if not self.allowed_hosts or any(host in {"*", "127.0.0.1", "localhost"} for host in self.allowed_hosts):
+            problems.append("ALLOWED_HOSTS must list the public API host names (no wildcard or localhost)")
+        if self.storage_backend == "s3" and not all(
+            (self.s3_endpoint, self.s3_bucket, self.s3_access_key, self.s3_secret_key)
+        ):
+            problems.append("STORAGE_BACKEND=s3 needs S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY and S3_SECRET_KEY")
+        if self.storage_backend == "local":
+            problems.append("STORAGE_BACKEND must be s3 outside development")
+        if self.email_backend == "console":
+            problems.append("EMAIL_BACKEND=console only prints emails; use a provider outside development")
+        if problems:
+            raise ValueError(f"settings are not safe for {self.app_env.value}: " + "; ".join(problems))
+        return self
+
+    @property
+    def is_deployed(self) -> bool:
+        return self.app_env in {Environment.STAGING, Environment.PRODUCTION}
+
+    @property
+    def docs_enabled(self) -> bool:
+        return self.app_env is not Environment.PRODUCTION
+
+    @property
+    def tracebacks_in_logs(self) -> bool:
+        if self.log_tracebacks is not None:
+            return self.log_tracebacks
+        return self.app_env in {Environment.DEVELOPMENT, Environment.TEST}
+
+    def session_secret_value(self) -> str:
+        """The configured secret, or a random one per process in development and test.
+
+        A random secret means sessions do not survive a restart, which is fine locally.
+        Deployed environments cannot get here without a real secret (see the validator).
+        """
+        if self.session_secret is not None:
+            return self.session_secret.get_secret_value()
+        return _process_secret()
+
+    def public_flags(self) -> dict[str, object]:
+        """Feature switches that are safe to show to anyone (used by GET /health)."""
+        return {
+            "audio_public": self.audio_public,
+            "signup_mode": self.signup_mode.value,
+            "transcription_enabled": self.transcription_enabled,
+        }
+
+    def redacted(self) -> dict[str, object]:
+        """All settings with secrets hidden, for `thinktrace-api show-config`."""
+        out: dict[str, object] = {}
+        for name, value in self.model_dump().items():
+            if isinstance(value, SecretStr):
+                out[name] = "set (hidden)"
+            elif isinstance(value, StrEnum):
+                out[name] = value.value
+            elif isinstance(value, Path):
+                out[name] = str(value)
+            else:
+                out[name] = value
+        return out
+
+
+@lru_cache(maxsize=1)
+def _process_secret() -> str:
+    return secrets.token_urlsafe(48)
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()

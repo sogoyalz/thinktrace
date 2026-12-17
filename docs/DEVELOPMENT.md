@@ -67,6 +67,19 @@ The API is a separate uv project, not a workspace member of the root project:
 | `cd apps/api && uv run ruff check && uv run mypy && uv run pytest` | API lint, types and tests |
 | `uv run ruff check tools tests && uv run mypy && uv run pytest` (repo root, as in `AGENTS.md`) | Audio tooling and content checks |
 
+## The API
+
+| Command (in `apps/api`) | What it does |
+|---|---|
+| `uv run thinktrace-api serve` | Run the API on `127.0.0.1:8765`. Add `--reload` to restart on code changes; `pnpm dev` does this for you. |
+| `uv run thinktrace-api show-config` | Print the settings in use, with secrets hidden |
+
+- **Interactive API docs:** http://127.0.0.1:8765/api/docs (not served in production).
+- **Health check:** http://127.0.0.1:8765/health
+- **Logs:** one JSON object per line, with a request ID. Every response carries the same ID in `X-Request-ID`, so you can match a browser error to its log line.
+
+Settings come from environment variables, or from the repo-root `.env` if it exists. `.env.example` lists all of them, and copying it unchanged gives a working local setup.
+
 ## Ports
 
 | Port | Service |

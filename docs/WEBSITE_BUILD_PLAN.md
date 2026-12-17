@@ -300,7 +300,7 @@ All routes are under `/api/v1`, except `/health`.
 
 **Requests and errors:**
 - JSON in and out.
-- Errors have the shape `{"error": {"code", "message", "retryable", "request_id"}}`.
+- Errors have the shape `{"error": {"code", "message", "retryable", "request_id"}}`. Validation errors (422) also include `fields`: a list of `{location, message}`, without the submitted values.
 - Status codes: 400 or 422 for invalid input, 401 when not signed in, 403 when not allowed, 404 when missing, 409 for a state or revision conflict, 413 when too large, 429 when rate-limited, 503 when an adapter is unavailable.
 
 **Sign-in and security:**
@@ -552,6 +552,13 @@ Follow section 2 of docs/WEBSITE_BUILD_PLAN.md. Build the FastAPI app skeleton i
 - A CLI entry point "thinktrace-api" (Typer) with "serve" and placeholder subcommands.
 - pytest setup with an httpx AsyncClient fixture.
 ```
+**Status:** done 2026-12-17. Notes on what was built:
+- Middleware order, outermost first: request ID and access log, security headers, CORS, host check, body limit, then a catch-all for unexpected errors. CORS sits outside the host check and body limit, so the browser can read those errors too.
+- The host check (`ALLOWED_HOSTS`) answers in the standard error shape.
+- Validation errors add a `fields` list of `{location, message}`, and never echo what was sent.
+- Staging and production refuse to start without the settings they need.
+- The CLI has `serve` and `show-config` (secrets hidden). There are no placeholder commands; later steps add theirs.
+
 **Done when:** the health endpoint and error-shape tests pass, ruff and mypy (strict) are clean, and `thinktrace-api serve` runs.
 
 **Tests:**

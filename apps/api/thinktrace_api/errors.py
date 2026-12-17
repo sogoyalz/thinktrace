@@ -1,0 +1,146 @@
+"""One error shape for every failure the API returns.
+
+    {"error": {"code": str, "message": str, "retryable": bool, "request_id": str}}
+
+Validation errors (422) also carry "fields": a list of {"location", "message"} with no input
+values, so nothing the user sent is echoed back or logged. Unexpected errors never include a
+traceback in the response.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Sequence
+from http import HTTPStatus
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from thinktrace_api.request_context import REQUEST_ID_HEADER, current_request_id
+
+logger = logging.getLogger("thinktrace_api.errors")
+
+# Stable, documented codes per status. Routes can raise AppError with a more specific code.
+DEFAULT_CODES: dict[int, str] = {
+    400: "bad_request",
+    401: "not_authenticated",
+    403: "forbidden",
+    404: "not_found",
+    405: "method_not_allowed",
+    409: "conflict",
+    413: "payload_too_large",
+    415: "unsupported_media_type",
+    422: "validation_error",
+    429: "rate_limited",
+    500: "internal_error",
+    503: "unavailable",
+}
+
+RETRYABLE_STATUSES = frozenset({429, 503})
+
+
+class AppError(Exception):
+    """Raise this from routes and services for an expected failure with a stable code."""
+
+    def __init__(
+        self, status: int, code: str | None = None, message: str | None = None, *, retryable: bool | None = None
+    ) -> None:
+        self.status = status
+        self.code = code or DEFAULT_CODES.get(status, "error")
+        self.message = message or _default_message(status)
+        self.retryable = status in RETRYABLE_STATUSES if retryable is None else retryable
+        super().__init__(f"{self.status} {self.code}: {self.message}")
+
+
+class PayloadTooLarge(AppError):
+    def __init__(self, limit: int) -> None:
+        super().__init__(413, message=f"The request body is larger than the {limit}-byte limit.")
+
+
+def _default_message(status: int) -> str:
+    try:
+        return HTTPStatus(status).phrase + "."
+    except ValueError:
+        return "The request failed."
+
+
+def error_body(
+    status: int, code: str, message: str, *, retryable: bool, fields: Sequence[dict[str, str]] | None = None
+) -> dict[str, Any]:
+    error: dict[str, Any] = {
+        "code": code,
+        "message": message,
+        "retryable": retryable,
+        "request_id": current_request_id(),
+    }
+    if fields is not None:
+        error["fields"] = list(fields)
+    return {"error": error}
+
+
+def error_response(
+    status: int,
+    code: str,
+    message: str,
+    *,
+    retryable: bool = False,
+    fields: Sequence[dict[str, str]] | None = None,
+    headers: dict[str, str] | None = None,
+) -> JSONResponse:
+    response_headers = {REQUEST_ID_HEADER: current_request_id(), **(headers or {})}
+    return JSONResponse(
+        error_body(status, code, message, retryable=retryable, fields=fields),
+        status_code=status,
+        headers=response_headers,
+    )
+
+
+def internal_error_response() -> JSONResponse:
+    return error_response(500, DEFAULT_CODES[500], "Something went wrong on our side. Try again later.")
+
+
+async def _handle_app_error(_request: Request, exc: Exception) -> JSONResponse:
+    if not isinstance(exc, AppError):  # registered only for this type
+        raise TypeError(type(exc).__name__)
+    return error_response(exc.status, exc.code, exc.message, retryable=exc.retryable)
+
+
+async def _handle_http_exception(_request: Request, exc: Exception) -> JSONResponse:
+    if not isinstance(exc, StarletteHTTPException):  # registered only for this type
+        raise TypeError(type(exc).__name__)
+    status = exc.status_code
+    # Starlette's own detail strings ("Not Found") are fine to show; anything else is replaced
+    # with the standard phrase so internal detail never leaks.
+    message = exc.detail if isinstance(exc.detail, str) and exc.detail else _default_message(status)
+    if not message.endswith("."):
+        message += "."
+    return error_response(
+        status,
+        DEFAULT_CODES.get(status, "error"),
+        message,
+        retryable=status in RETRYABLE_STATUSES,
+        headers=dict(exc.headers) if exc.headers else None,
+    )
+
+
+def _location(loc: Sequence[int | str]) -> str:
+    return ".".join(str(part) for part in loc)
+
+
+async def _handle_validation_error(_request: Request, exc: Exception) -> JSONResponse:
+    if not isinstance(exc, RequestValidationError):  # registered only for this type
+        raise TypeError(type(exc).__name__)
+    fields = [
+        {"location": _location(err.get("loc", ())), "message": str(err.get("msg", "Invalid value"))}
+        for err in exc.errors()
+    ]
+    return error_response(422, DEFAULT_CODES[422], "Some fields are missing or invalid.", fields=fields)
+
+
+def install_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(AppError, _handle_app_error)
+    app.add_exception_handler(StarletteHTTPException, _handle_http_exception)
+    app.add_exception_handler(RequestValidationError, _handle_validation_error)
