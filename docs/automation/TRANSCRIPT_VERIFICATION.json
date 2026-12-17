@@ -14244,6 +14244,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "What is Thread Local Storage and when is it useful?",
    "seconds": 0.53
+  },
+  "9840952c6a9ec673804be8eb": {
+   "sha256": "d48182196fff1015abf73d1982fc01deca3aa81e3b65c3572ac2a0a9af319b17",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Should a primary key be a natural value, such as an email, or a generated identifier? Why?",
+   "seconds": 3.16
+  },
+  "5edfc0f7320d11356aecdf3a": {
+   "sha256": "550969284dc74439a48933805c55d71641af358b7622823b2ef3db839a26180d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a covering index?",
+   "seconds": 0.6
+  },
+  "354cd576692de36770ae4b05": {
+   "sha256": "ad79946e7a34905d8d654659ef2f0991af6f4e4cef93cbfa0dafe79ec6f986b6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "In a transfer between two accounts, what should happen if the second update fails?",
+   "seconds": 0.62
+  },
+  "ea19f21fbe7c722ec83f9b5c": {
+   "sha256": "3bfc28f76688321af978628311df7994c8dfc1977509aada4062a106202763b2",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a soft delete and what problems can it cause?",
+   "seconds": 0.52
+  },
+  "430d3747b6ef16dfb840d198": {
+   "sha256": "0caa7aae3ded8e0f3607b86e223a7466477614618d4115465e73665bf65b6d1f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is table partitioning and how is it different from sharding?",
+   "seconds": 0.52
+  },
+  "00bf4c000c988f89b7b12e05": {
+   "sha256": "91fffca1b431af69b28cdd51744ce37bb2354ebbdd511bed102707d8bcd4417a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When would you deliberately denormalize a schema?",
+   "seconds": 0.58
+  },
+  "4f274151c6842dc7360a84c0": {
+   "sha256": "6784c1b30860b4e371a0387d267109104444c00faa01b9c1aee8d7d04fec2d6f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do null values affect count, sum, and AVG?",
+   "seconds": 0.63
+  },
+  "acb0bf9531453b8e0d8618e0": {
+   "sha256": "5aae03bd1310f8423d202a259b9f1ab5abe0fef3364000793a757d2ccdaf2918",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What are the layers of the network stack and why do engineers talk about them?",
+   "seconds": 0.68
+  },
+  "fdf02227b73aca5cfba29811": {
+   "sha256": "3640f5a4b1df72d67c81a5f87a2f18ee75a55a785e2500774faff8cf7239b602",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between get, post, put, and patch?",
+   "seconds": 0.69
+  },
+  "5e303be794a98877bb5f739b": {
+   "sha256": "5e66528bad2463a3bb097f2efb2868dac107567e79fd4665c835e41dbb71c5b8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is connection reuse, often called keep alive, and why does it help?",
+   "seconds": 0.69
+  },
+  "d2ffc6fd48ea1a9bf3b7a993": {
+   "sha256": "1e444b9447b402de0177831fa91087bff3f69ed88149cd7e3a501006f66ccdd9",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is head of line blocking and how does QUIC reduce it?",
+   "seconds": 0.57
+  },
+  "4d1dbeaa4230d17774fb6647": {
+   "sha256": "8e6afbba281090acc70bffc16265200807be6cce39e0b2315596e79061b95c32",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How does token-based authentication for an API work?",
+   "seconds": 0.58
+  },
+  "69b3a55432c5ff02b0b18db7": {
+   "sha256": "cf8bebb80fe650dc0d6bd48af028c9307d8ec7eaf1037136521a7caf7fc12463",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is Mutual TLS and when would you use it?",
+   "seconds": 0.72
+  },
+  "86bccdcb9559c66429897570": {
+   "sha256": "065c9201939d370c1e65aaa5962a6894b1e7a7228455d4935aae7e5bb6f8793b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a subnet and what does a subnet mask tell you?",
+   "seconds": 0.6
+  },
+  "cb8be788dacecebb486c6fd6": {
+   "sha256": "eb12916a315f639e927b6b0d62e97da5dd175d00b44efe9a86301256896dfe1a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why put a message queue between two services instead of calling directly?",
+   "seconds": 0.59
+  },
+  "cded5d74a76af7b3f1362232": {
+   "sha256": "9ea0644a2f163f7f231a7ed1a869fdb5426cd8cc0722c02471df5f9d72d1ebc3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the decorator pattern and how is it different from subclassing?",
+   "seconds": 0.62
   }
  },
  "summary": {
