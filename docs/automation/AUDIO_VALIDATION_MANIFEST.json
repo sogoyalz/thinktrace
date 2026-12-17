@@ -1,11 +1,11 @@
 {
  "schema_version": 1,
  "summary": {
-  "clips": 2092,
-  "files": 2047,
-  "clean": 2089,
+  "clips": 2107,
+  "files": 2062,
+  "clean": 2104,
   "needs_listening": 3,
-  "unique_audio_seconds": 14399.5,
+  "unique_audio_seconds": 14454.0,
   "flag_counts": {
    "slow-for-text": 3
   },
@@ -21,8 +21,8 @@
    "clip_db": -0.1
   },
   "check_version": 2,
-  "checked_at_utc": "2026-12-17T00:00:19Z",
-  "seconds": 0.6
+  "checked_at_utc": "2026-12-17T00:02:20Z",
+  "seconds": 1.0
  },
  "files": [
   {
@@ -31217,6 +31217,28 @@
    }
   },
   {
+   "path": "private/audio/oop-command-pattern.d83578406931.mp3",
+   "sha256": "def582238578df7b4a3152f4c59597e3ec473d5675b1f11297bbcc5917853d25",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 4.08,
+    "mean_db": -22.3,
+    "max_db": -6.0,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "oop-command-pattern": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
    "path": "private/audio/oop-composition.3a26ad6b8554.mp3",
    "sha256": "97d4cfc3af4d38fdea1d605ecd3820825b6dc7540ef381f7d8e3a1ed8b2dde73",
    "check_version": 2,
@@ -31437,6 +31459,28 @@
    }
   },
   {
+   "path": "private/audio/oop-interface-segregation.fce6838189cf.mp3",
+   "sha256": "06f4ed45b96155fdad80e80fb252059c8edc975584319f9aae25637affa6582c",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 3.2,
+    "mean_db": -21.8,
+    "max_db": -5.0,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "oop-interface-segregation": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
    "path": "private/audio/oop-interface.a962cb957f70.mp3",
    "sha256": "0ed189f02895feda0d625155513e9ff792889dfacf39d32a846050f6c3b6c405",
    "check_version": 2,
@@ -31547,6 +31591,28 @@
    }
   },
   {
+   "path": "private/audio/oop-null-object.ff484c274597.mp3",
+   "sha256": "278ebc036cfd4744722838a55dc4129685cd72441968d83fa91cdb79e1648dea",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 2.24,
+    "mean_db": -21.1,
+    "max_db": -5.6,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "oop-null-object": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
    "path": "private/audio/oop-observer.11413878632c.mp3",
    "sha256": "9c22fd1722c6dcfc244214600ecbd2c5748e431dd85275f4543369ff908d1b98",
    "check_version": 2,
@@ -31635,6 +31701,28 @@
    }
   },
   {
+   "path": "private/audio/oop-shallow-deep-copy.c496fca78b84.mp3",
+   "sha256": "08fe56d644fd9d70dd8ea122c6aa7a1ce814b19b44b7ce4ac93f78297f42cc95",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 4.24,
+    "mean_db": -22.1,
+    "max_db": -2.2,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "oop-shallow-deep-copy": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
    "path": "private/audio/oop-single-responsibility.786bfd9bd632.mp3",
    "sha256": "44cb6d080d7f0d3c1c9ac97b932355615d4932eaaf95052c9efb1540fe59f826",
    "check_version": 2,
@@ -31657,6 +31745,28 @@
    }
   },
   {
+   "path": "private/audio/oop-singleton.ba85a8b0093e.mp3",
+   "sha256": "ab000d47924900df966a214294c0fe0226b4b88fddf1840e4916456b8b48e9a8",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 4.08,
+    "mean_db": -22.0,
+    "max_db": -6.4,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "oop-singleton": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
    "path": "private/audio/oop-strategy-pattern.62fe4aa7136b.mp3",
    "sha256": "b1adb8375bc38a3cf973d6b4e706f1b65604a31779fd0ee2b024f1c1abcad1f8",
    "check_version": 2,
@@ -31673,6 +31783,50 @@
    },
    "clips": {
     "oop-strategy-pattern": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/oop-tell-dont-ask.e150b3e13741.mp3",
+   "sha256": "27a65f0cccbb7a5b1fe0d44e9d83327477bd15335f95d7daa69d1204bc10c95c",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 4.16,
+    "mean_db": -22.3,
+    "max_db": -5.1,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "oop-tell-dont-ask": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/oop-template-method.043049c07ef7.mp3",
+   "sha256": "3aa683a8426c6dacdfdf8f13e30a259292517e27e2a6efad7a584a82626e7f6e",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 2.32,
+    "mean_db": -23.3,
+    "max_db": -5.7,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "oop-template-method": {
      "flags": [],
      "transcript_check": "not-run"
     }
@@ -37507,6 +37661,28 @@
    }
   },
   {
+   "path": "private/audio/se-arrange-act-assert.c127f5b8bae1.mp3",
+   "sha256": "02a32f9d8d912f342b60f3d00c91ec7985495dedb4739a0bb61b2f1caa056954",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 4.24,
+    "mean_db": -21.6,
+    "max_db": -2.6,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "se-arrange-act-assert": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
    "path": "private/audio/se-code-coverage.4656d085a15e.mp3",
    "sha256": "3677a9b58107a98494a7926553618964e886cd4910534732654ce64b28952aa8",
    "check_version": 2,
@@ -37567,6 +37743,28 @@
    },
    "clips": {
     "se-continuous-integration": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/se-contract-testing.0cbd845428d7.mp3",
+   "sha256": "cba037b589147e76618c2f9132e31775840b6f3dd17ce4038bff0b86f819ebde",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 3.12,
+    "mean_db": -23.0,
+    "max_db": -3.7,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "se-contract-testing": {
      "flags": [],
      "transcript_check": "not-run"
     }
@@ -37749,6 +37947,28 @@
    }
   },
   {
+   "path": "private/audio/se-mutation-testing.9965f86d29e5.mp3",
+   "sha256": "df225e6bac9757c85b77087802969a599c6a2255ed9e4d5e3245b4c5e5b02eba",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 4.96,
+    "mean_db": -22.1,
+    "max_db": -5.3,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "se-mutation-testing": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
    "path": "private/audio/se-observability.c6bb30811e8f.mp3",
    "sha256": "60646286d0cd4ba92709be1a9c7f95bdb615bff0415d492125b9505e2af9c522",
    "check_version": 2,
@@ -37881,6 +38101,50 @@
    }
   },
   {
+   "path": "private/audio/se-safe-rollouts.eb9eb91ae20d.mp3",
+   "sha256": "f96d2307e048474bd639a169e2903db98e95a2e2427ca5ca8b85d86296cba725",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 5.04,
+    "mean_db": -22.6,
+    "max_db": -5.5,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "se-safe-rollouts": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/se-snapshot-tests.a3d27745990e.mp3",
+   "sha256": "cf02ca89f401bd213e25fdefdaecd51960d01aab193c29323f279c3c9af4d2f2",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 3.52,
+    "mean_db": -22.8,
+    "max_db": -4.7,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "se-snapshot-tests": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
    "path": "private/audio/se-tdd.e6419483a522.mp3",
    "sha256": "311d106913220e5e06c8fc6e5414fc5973b9391eb7ca4b56a94c4ad03f405f11",
    "check_version": 2,
@@ -37925,6 +38189,28 @@
    }
   },
   {
+   "path": "private/audio/se-test-data.d25e47b9e8a1.mp3",
+   "sha256": "689d6bc6301b87885f072844c16d4a6b7838e1d5fa26fcd7bd825d6267f2b966",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 3.76,
+    "mean_db": -22.2,
+    "max_db": -6.9,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "se-test-data": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
    "path": "private/audio/se-test-doubles.f7b21ea1f2d6.mp3",
    "sha256": "4ffd12993aea5481429654906bf8200f1541a5d4529cdad90a6abae0bf705159",
    "check_version": 2,
@@ -37941,6 +38227,28 @@
    },
    "clips": {
     "se-test-doubles": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/se-test-names.fd524d293e98.mp3",
+   "sha256": "2b4d7e160ce95f2a1552c80dd695a4cc09aee234ddaa7acbe477896a43803c2c",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 2.0,
+    "mean_db": -23.2,
+    "max_db": -5.2,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "se-test-names": {
      "flags": [],
      "transcript_check": "not-run"
     }
@@ -38007,6 +38315,28 @@
    },
    "clips": {
     "se-unit-vs-integration": {
+     "flags": [],
+     "transcript_check": "not-run"
+    }
+   }
+  },
+  {
+   "path": "private/audio/se-useful-logs.7d5acd173a6b.mp3",
+   "sha256": "fc3cce6ddc54ca28ff361b8b9a7fcdd02d1132b18feaaa1ad43d721c7d2d9990",
+   "check_version": 2,
+   "measure": {
+    "duration_s": 3.52,
+    "mean_db": -21.6,
+    "max_db": -2.4,
+    "silences": [],
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 128000,
+    "decode_errors": []
+   },
+   "clips": {
+    "se-useful-logs": {
      "flags": [],
      "transcript_check": "not-run"
     }

@@ -14356,6 +14356,111 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "What is the decorator pattern and how is it different from subclassing?",
    "seconds": 0.62
+  },
+  "8713e4e2fb9c1f6bda03e0c8": {
+   "sha256": "3aa683a8426c6dacdfdf8f13e30a259292517e27e2a6efad7a584a82626e7f6e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the template method pattern?",
+   "seconds": 2.55
+  },
+  "b3d444343a726c3e47aa7236": {
+   "sha256": "27a65f0cccbb7a5b1fe0d44e9d83327477bd15335f95d7daa69d1204bc10c95c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does tell, don't ask mean in object design?",
+   "seconds": 0.67
+  },
+  "a1baf84176e8984136cb9d0c": {
+   "sha256": "ab000d47924900df966a214294c0fe0226b4b88fddf1840e4916456b8b48e9a8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a singleton and why do many engineers avoid it?",
+   "seconds": 0.73
+  },
+  "f03227b1aab93f8123a969d4": {
+   "sha256": "def582238578df7b4a3152f4c59597e3ec473d5675b1f11297bbcc5917853d25",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the command pattern and how can it support undo?",
+   "seconds": 0.71
+  },
+  "dccc924996d76dc4e8fc27cd": {
+   "sha256": "278ebc036cfd4744722838a55dc4129685cd72441968d83fa91cdb79e1648dea",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the null object pattern?",
+   "seconds": 0.64
+  },
+  "203bdca197cb742aac4c4b08": {
+   "sha256": "06f4ed45b96155fdad80e80fb252059c8edc975584319f9aae25637affa6582c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does the interface segregation principle say?",
+   "seconds": 0.64
+  },
+  "cfaeeed41232a2a78d37dd42": {
+   "sha256": "08fe56d644fd9d70dd8ea122c6aa7a1ce814b19b44b7ce4ac93f78297f42cc95",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between a shallow copy and a deep copy?",
+   "seconds": 1.76
+  },
+  "3cd8a4d03c5727b683e1c653": {
+   "sha256": "2b4d7e160ce95f2a1552c80dd695a4cc09aee234ddaa7acbe477896a43803c2c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What makes a good test name?",
+   "seconds": 2.63
+  },
+  "3dd77fb12da57f715badffbc": {
+   "sha256": "02a32f9d8d912f342b60f3d00c91ec7985495dedb4739a0bb61b2f1caa056954",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the Arrange, Act, Assert structure for a test?",
+   "seconds": 0.76
+  },
+  "357891aeb057d630008f6f18": {
+   "sha256": "cba037b589147e76618c2f9132e31775840b6f3dd17ce4038bff0b86f819ebde",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is contract testing between services?",
+   "seconds": 0.71
+  },
+  "c2ece4dbd336246acb8423db": {
+   "sha256": "df225e6bac9757c85b77087802969a599c6a2255ed9e4d5e3245b4c5e5b02eba",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is mutation testing and what does it tell you that coverage does not?",
+   "seconds": 0.66
+  },
+  "c0052319081eda3448888032": {
+   "sha256": "cf02ca89f401bd213e25fdefdaecd51960d01aab193c29323f279c3c9af4d2f2",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What are snapshot tests and what are their risks?",
+   "seconds": 0.63
+  },
+  "392762129392ea6549a88266": {
+   "sha256": "689d6bc6301b87885f072844c16d4a6b7838e1d5fa26fcd7bd825d6267f2b966",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you manage test data so tests stay independent?",
+   "seconds": 0.65
+  },
+  "4ebd43804a1a4245ba97ecc0": {
+   "sha256": "fc3cce6ddc54ca28ff361b8b9a7fcdd02d1132b18feaaa1ad43d721c7d2d9990",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What makes a log message useful when something goes wrong?",
+   "seconds": 0.67
+  },
+  "17551b7eb4a63058f602541c": {
+   "sha256": "f96d2307e048474bd639a169e2903db98e95a2e2427ca5ca8b85d86296cba725",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How would you release a risky change safely and how would you undo it?",
+   "seconds": 0.68
   }
  },
  "summary": {
