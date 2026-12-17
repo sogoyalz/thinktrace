@@ -800,6 +800,42 @@ Keep the existing health check visible in a "System status" footer link.
 
 **Tests:** components, the router guards (redirect to `/login`), and API error mapping.
 
+**Status:** done 2026-12-17. Every route in section 7 renders inside the layout, the component tests pass, Lighthouse gives accessibility 100 on the layout, and `pnpm build` passes. Notes on what was built:
+- **Packages (exact versions):** React Router 8.5.5, TanStack Query 5.108.8, Zustand 5.1.0, Tailwind 4.3.5, openapi-fetch 0.17.0 with openapi-typescript 7.13.0, Monaco 0.58.0, and self-hosted fonts from Fontsource (Recursive and Atkinson Hyperlegible Next, Latin only, about 250 kB in all).
+- **Design system:**
+  - The tokens live in `src/styles/index.css`. They are CSS variables for a light and a dark theme, mapped to Tailwind colours (`paper`, `surface`, `ink`, `graphite`, `pen`, `mark`, `ok`, `bad`, `warn` and others); every text and background pair meets WCAG AA.
+  - Headings use Recursive in its casual style, code uses Recursive Mono and body text uses Atkinson Hyperlegible Next. One focus style is used everywhere: a 3 px ring in the pen colour.
+  - The one decorative idea is a pen trace: the logo, the underline under the current page, the progress ring and the timeline line.
+- **Components** (`src/components/ui`): Button, links (`TextLink`, `ExternalLink`, `ButtonLink`), Input, Textarea, Select, Checkbox, RadioGroup, Tabs, Dialog (native `<dialog>`), Toast, Tooltip, Card, Badge, ProgressRing, Timeline, AudioPlayer, Recorder, CodeEditor, TestResults, EmptyState, ErrorState, Skeleton, Pagination and SearchBox. Each has Testing Library tests with keyboard checks, and most run axe-core.
+  - AudioPlayer never autoplays. Captions are on by default, the full transcript is one click away, and K, J and L work inside the player. With no audio (`src` null), it shows the transcript instead.
+  - Recorder only draws the controls: the start button stays off until the consent box is ticked. Step 14 connects the microphone.
+  - Timeline and Tabs are one tab stop each; the arrow keys, Home and End move inside them.
+- **Code editor:**
+  - Monaco loads only when a page shows the editor. `src/lib/monaco` bundles the editor core, a chosen set of editing features and Python, with no autocomplete.
+  - A plain text area stands in while Monaco loads, if it fails, and in tests. The hint below the editor says how to leave it with the keyboard (Ctrl+M, or Ctrl+Shift+M on a Mac, makes Tab move focus).
+  - A production build was checked in a browser: the editor, its highlighting and its worker all work. It adds about 3.4 MB minified (about 880 kB gzipped) in chunks loaded on demand. When Step 9 puts it on a page, Vite will warn about the chunk size; decide then whether to raise the limit for those chunks or split them further.
+- **App shell** (`src/app`):
+  - `routes.ts` lists 42 routes: 21 public, 11 for signed-in users and 10 for admins. Pages load on demand.
+  - Pages that later steps build show a placeholder that names the step. A step builds a page by swapping the route's placeholder loader for the page's own module.
+  - The layout has a skip link, a header with the main navigation (a menu button on small screens), the account menu, a footer with the "System status" link and the theme choice, and the toast region.
+  - After each navigation the document title changes and keyboard focus moves to the new page's heading. Errors inside a page keep the header and footer usable. Unknown addresses get a 404 page.
+  - The header fits at 320 px wide.
+- **API client** (`src/lib/api`):
+  - `thinktrace-api openapi --out` writes the API's OpenAPI schema; `pnpm gen:api` regenerates `openapi.json` and the typed `schema.ts` from it, and `pnpm check:api` fails if they are out of date.
+  - The client sends cookies, adds the CSRF token to changes, and retries once with a fresh token if the API rejects it.
+  - Failures become an `ApiError` with a `kind` (not signed in, forbidden, not found, conflict, invalid, too large, rate limited, unavailable, server, network) and the API's own message. Only network trouble, 5xx and rate limits are retried.
+- **Sign-in state:**
+  - `/auth/me` is asked once per page load. `RequireAuth` sends signed-out visitors to `/login?next=…`; only same-site paths are kept in `next`.
+  - `RequireAdmin` tells learners plainly that the page is for admins. A failed sign-in check shows an error with a retry, not a redirect.
+  - Signing out forgets the CSRF token and every cached query.
+- **Theme and motion:** the choice is kept in the browser and applied before the first paint. When signed in, the saved settings (`theme`, `reduced_motion`) take over, and the footer's theme choice is saved to the account. "Same as this device" follows the operating system.
+- **Checks:** 192 web tests, 336 API tests (one new, for the `openapi` command) and 1,142 root tests pass. Lighthouse accessibility scored 100 on the home page (desktop, light), a placeholder page (mobile, dark) and the 404 page.
+- **Left for later:**
+  - A signed-out `/auth/me` answers 401, which browsers log as a console error. This costs Lighthouse Best Practices a few points (96).
+  - Layout shift is 0.096 on mobile while the sign-in check and fonts load (Step 20).
+  - `robots.txt` is Step 23.
+  - The home page is a first version; Step 7 finishes it.
+
 ### Step 7: Auth pages, onboarding and settings
 
 **Build prompt**

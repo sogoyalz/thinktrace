@@ -1,0 +1,290 @@
+@import 'tailwindcss';
+
+/*
+ * ThinkTrace design tokens: ink on cool paper.
+ *
+ * - Colours are semantic CSS variables, switched by theme; Tailwind utilities read them
+ *   (bg-paper, text-ink, border-rule, ...). Every text pairing meets WCAG AA; most meet AAA.
+ * - "system" theme follows the operating system with no script; an explicit choice sets
+ *   data-theme="light" or "dark" on <html>.
+ * - Two voices: TT Casual (Recursive, casual axis) for headings and spoken words, TT Code
+ *   (Recursive, mono axis) for code. Interface and body text use Atkinson Hyperlegible Next.
+ *   All fonts are self-hosted; nothing is fetched from another site.
+ */
+
+@font-face {
+  font-family: 'TT Casual';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 1000;
+  src: url('../../node_modules/@fontsource-variable/recursive/files/recursive-latin-casl-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'TT Code';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 1000;
+  src: url('../../node_modules/@fontsource-variable/recursive/files/recursive-latin-mono-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'TT Text';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'TT Text';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-italic.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+  --tt-paper: #f7f9fc;
+  --tt-surface: #ffffff;
+  --tt-sunken: #eef2f8;
+  --tt-ink: #14213d;
+  --tt-graphite: #535c72;
+  --tt-rule: #d5dce8;
+  --tt-edge: #7a849a;
+  --tt-pen: #2f45c8;
+  --tt-pen-strong: #23379f;
+  --tt-on-pen: #ffffff;
+  --tt-pen-soft: #e6eafb;
+  --tt-mark: #ffe45c;
+  --tt-on-mark: #14213d;
+  --tt-ok: #17704a;
+  --tt-ok-soft: #e3f3ea;
+  --tt-bad: #b3261e;
+  --tt-bad-soft: #fbe9e7;
+  --tt-warn: #8a5a00;
+  --tt-warn-soft: #fcf1dc;
+  --tt-shadow: 0 18px 40px -18px rgb(20 33 61 / 0.35);
+}
+
+/* Dark values appear twice: for an explicit choice, and for "system" on a dark OS. Keep them in step. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --tt-paper: #0e1430;
+  --tt-surface: #161d3f;
+  --tt-sunken: #0a0f26;
+  --tt-ink: #e6ebf7;
+  --tt-graphite: #a9b2ca;
+  --tt-rule: #2b355e;
+  --tt-edge: #7682a8;
+  --tt-pen: #9aabff;
+  --tt-pen-strong: #b9c4ff;
+  --tt-on-pen: #0e1430;
+  --tt-pen-soft: #1f2a5c;
+  --tt-mark: #f2d64b;
+  --tt-on-mark: #14213d;
+  --tt-ok: #62d39c;
+  --tt-ok-soft: #12352c;
+  --tt-bad: #ff8f85;
+  --tt-bad-soft: #3d1c24;
+  --tt-warn: #f2c46b;
+  --tt-warn-soft: #3a2e12;
+  --tt-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.7);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --tt-paper: #0e1430;
+    --tt-surface: #161d3f;
+    --tt-sunken: #0a0f26;
+    --tt-ink: #e6ebf7;
+    --tt-graphite: #a9b2ca;
+    --tt-rule: #2b355e;
+    --tt-edge: #7682a8;
+    --tt-pen: #9aabff;
+    --tt-pen-strong: #b9c4ff;
+    --tt-on-pen: #0e1430;
+    --tt-pen-soft: #1f2a5c;
+    --tt-mark: #f2d64b;
+    --tt-on-mark: #14213d;
+    --tt-ok: #62d39c;
+    --tt-ok-soft: #12352c;
+    --tt-bad: #ff8f85;
+    --tt-bad-soft: #3d1c24;
+    --tt-warn: #f2c46b;
+    --tt-warn-soft: #3a2e12;
+    --tt-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  }
+}
+
+@theme inline {
+  --color-paper: var(--tt-paper);
+  --color-surface: var(--tt-surface);
+  --color-sunken: var(--tt-sunken);
+  --color-ink: var(--tt-ink);
+  --color-graphite: var(--tt-graphite);
+  --color-rule: var(--tt-rule);
+  --color-edge: var(--tt-edge);
+  --color-pen: var(--tt-pen);
+  --color-pen-strong: var(--tt-pen-strong);
+  --color-on-pen: var(--tt-on-pen);
+  --color-pen-soft: var(--tt-pen-soft);
+  --color-mark: var(--tt-mark);
+  --color-on-mark: var(--tt-on-mark);
+  --color-ok: var(--tt-ok);
+  --color-ok-soft: var(--tt-ok-soft);
+  --color-bad: var(--tt-bad);
+  --color-bad-soft: var(--tt-bad-soft);
+  --color-warn: var(--tt-warn);
+  --color-warn-soft: var(--tt-warn-soft);
+  --shadow-lift: var(--tt-shadow);
+}
+
+@theme {
+  --font-sans: 'TT Text', ui-sans-serif, system-ui, sans-serif;
+  --font-casual: 'TT Casual', 'TT Text', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'TT Code', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Type scale: a perfect fourth (1.333) from a 17px body, as in a well-set book. */
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.625rem;
+  --text-3xl--line-height: 1.1;
+
+  --radius-control: 0.375rem;
+  --radius-panel: 0.625rem;
+  --radius-dialog: 0.875rem;
+
+  --ease-pen: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--tt-paper);
+    color: var(--tt-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-casual);
+    font-variation-settings: 'CASL' 1;
+    font-weight: 720;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-mono);
+    font-variation-settings: 'MONO' 1;
+  }
+
+  mark {
+    background-color: var(--tt-mark);
+    color: var(--tt-on-mark);
+    border-radius: 0.15em;
+    padding-inline: 0.1em;
+  }
+
+  a {
+    color: var(--tt-pen);
+    text-underline-offset: 0.2em;
+  }
+
+  /* One focus style everywhere: a pen-coloured ring, offset from the element. */
+  :focus-visible {
+    outline: 3px solid var(--tt-pen);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+
+  ::selection {
+    background-color: var(--tt-mark);
+    color: var(--tt-on-mark);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* Reduced motion: from the operating system, or from the learner's own setting. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:root[data-reduced-motion='true'] *,
+:root[data-reduced-motion='true'] *::before,
+:root[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
+
+@keyframes tt-draw {
+  from {
+    stroke-dashoffset: var(--tt-trace-length, 400);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tt-shimmer {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -114,6 +114,32 @@ The API tests need the local Postgres (`pnpm db:up`):
 
 Settings come from environment variables, or from the repo-root `.env` if it exists. `.env.example` lists all of them, and copying it unchanged gives a working local setup.
 
+## The website
+
+The web app is in `apps/web/src`:
+
+| Folder | What it holds |
+|---|---|
+| `app/` | The route table (`routes.ts`), the layout, header and footer, error pages and the query client |
+| `routes/` | Pages. Pages not built yet use `PlaceholderPage`, which names the build step that makes them. |
+| `features/` | Code for one area, such as sign-in (`auth/`) and settings (`settings/`) |
+| `components/ui/` | The design system: buttons, form fields, dialogs, the audio player, the code editor and the rest |
+| `lib/api/` | The typed API client, its error type, and the generated `openapi.json` and `schema.ts` |
+| `stores/` | Small client-side state: theme and motion preferences, toasts |
+| `styles/index.css` | Design tokens (colours, type, radii) for the light and dark themes, and the fonts |
+| `test/` | Test setup and helpers: a fake API, render helpers and an axe-core check |
+
+| Command (in `apps/web`) | What it does |
+|---|---|
+| `pnpm gen:api` | Regenerate `src/lib/api/openapi.json` and `schema.ts` from the API. Run it after changing an API route or schema. |
+| `pnpm check:api` | Regenerate them and fail if they changed, so a forgotten `gen:api` shows up |
+| `pnpm test` | Vitest, once. `pnpm exec vitest` keeps watching. |
+
+- **Adding a page:** create it in `routes/`, then in `app/routes.ts` replace the route's `placeholder` loader with one that imports the page. Give the route a `handle` with its `title`; it becomes the document title.
+- **Calling the API:** `await call(api.GET('/api/v1/modules'))` returns the data or throws an `ApiError`. Paths, parameters and bodies are type-checked against the schema. The client adds the CSRF token to POST, PUT, PATCH and DELETE.
+- **Tests:** `src/test/api.ts` fakes the API by "METHOD /path" (`signedInAs(LEARNER)` covers sign-in, settings and the CSRF token). `renderRoutes(routes, '/practice')` renders the real app at an address.
+- **The preview build** (`pnpm --dir apps/web preview`, port 4173) can call the API only if `WEB_ORIGIN=http://127.0.0.1:4173` is set for the API, because the API allows one web origin.
+
 ## Ports
 
 | Port | Service |
@@ -131,7 +157,7 @@ The local setup has no S3 container. The MinIO image is no longer published on D
 
 To fill local storage with the recorded clips, run `uv run thinktrace-api upload-audio` in `apps/api`. It copies about 270 MB into `.local/storage/audio`, named `<asset id>.<sha256>.mp3`. With `STORAGE_BACKEND=s3` the same command uploads to the bucket, after asking. The bucket must be private: the audio is not cleared for public use.
 
-**Hearing audio locally.** `GET /api/v1/audio/{asset_id}` refuses everyone but admins while `AUDIO_PUBLIC` is off, which is the default (decision D1). Until sign-in exists (Step 5), nobody is an admin, so to hear clips on your own machine:
+**Hearing audio locally.** `GET /api/v1/audio/{asset_id}` refuses everyone but admins while `AUDIO_PUBLIC` is off, which is the default (decision D1). To hear clips on your own machine without an admin account (`create-admin`):
 - set `AUDIO_PUBLIC=true` in your local `.env` (never in staging or production until the owner has cleared the audio rights);
 - restart the API.
 

@@ -172,6 +172,22 @@ async def _import(url: str, bundle: ContentBundle, git_commit: str | None, activ
         await database.dispose()
 
 
+@cli.command("openapi")
+def openapi(
+    out: Annotated[Path, typer.Option("--out", help="Where to write the schema (JSON).")],
+) -> None:
+    """Write the API's OpenAPI schema, for the web app's generated client (pnpm gen:api).
+
+    Needs no database: the schema comes from the routes alone.
+    """
+    from thinktrace_api.main import create_app
+
+    app = create_app(Settings(_env_file=None))  # type: ignore[call-arg]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(app.openapi(), indent=2, sort_keys=True) + "\n")
+    typer.echo(f"Wrote {out}")
+
+
 @cli.command("import-content")
 def import_content(
     activate: Annotated[bool, typer.Option("--activate", help="Make this release the one learners see.")] = False,

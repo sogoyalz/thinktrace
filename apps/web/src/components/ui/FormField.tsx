@@ -1,0 +1,170 @@
+/**
+ * Labelled form controls. Every control has a visible label (or an sr-only one when the
+ * context makes it obvious), an optional hint and an error message, all linked through
+ * aria-describedby, and aria-invalid when there is an error.
+ */
+import { type ComponentPropsWithRef, type ReactNode, useId } from 'react';
+import { cx } from '../../lib/cx.ts';
+import { Icon } from './Icon.tsx';
+import { CONTROL, ERROR_TEXT, HINT, LABEL } from './styles.ts';
+
+interface FieldParts {
+  readonly label: string;
+  readonly hint?: string | undefined;
+  readonly error?: string | undefined;
+  /** Hide the label visually (it is still read out). Use only when the purpose is obvious. */
+  readonly labelHidden?: boolean | undefined;
+  /** Mark the field "(optional)"; required fields are the default in forms. */
+  readonly optional?: boolean | undefined;
+}
+
+function useFieldIds(id: string | undefined, hint: string | undefined, error: string | undefined) {
+  const auto = useId();
+  const controlId = id ?? auto;
+  const hintId = `${controlId}-hint`;
+  const errorId = `${controlId}-error`;
+  const describedBy =
+    [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
+  return { controlId, hintId, errorId, describedBy };
+}
+
+interface FieldFrameProps extends FieldParts {
+  readonly controlId: string;
+  readonly hintId: string;
+  readonly errorId: string;
+  readonly children: ReactNode;
+}
+
+function FieldFrame({
+  label,
+  hint,
+  error,
+  labelHidden,
+  optional,
+  controlId,
+  hintId,
+  errorId,
+  children,
+}: FieldFrameProps) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={controlId} className={labelHidden ? 'sr-only' : LABEL}>
+        {label}
+        {optional && (
+          <>
+            {' '}
+            <span className="font-normal text-graphite">(optional)</span>
+          </>
+        )}
+      </label>
+      {hint && (
+        <p id={hintId} className={HINT}>
+          {hint}
+        </p>
+      )}
+      {children}
+      {error && (
+        <p id={errorId} className={ERROR_TEXT}>
+          <Icon name="alert" size={18} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+type InputProps = FieldParts & Omit<ComponentPropsWithRef<'input'>, 'children'>;
+
+export function Input({
+  label,
+  hint,
+  error,
+  labelHidden,
+  optional,
+  id,
+  className,
+  ...rest
+}: InputProps) {
+  const ids = useFieldIds(id, hint, error);
+  return (
+    <FieldFrame {...{ label, hint, error, labelHidden, optional }} {...ids}>
+      <input
+        id={ids.controlId}
+        aria-describedby={ids.describedBy}
+        aria-invalid={error ? true : undefined}
+        required={!optional}
+        className={cx(CONTROL, 'min-h-11', className)}
+        {...rest}
+      />
+    </FieldFrame>
+  );
+}
+
+type TextareaProps = FieldParts & Omit<ComponentPropsWithRef<'textarea'>, 'children'>;
+
+export function Textarea({
+  label,
+  hint,
+  error,
+  labelHidden,
+  optional,
+  id,
+  className,
+  rows = 4,
+  ...rest
+}: TextareaProps) {
+  const ids = useFieldIds(id, hint, error);
+  return (
+    <FieldFrame {...{ label, hint, error, labelHidden, optional }} {...ids}>
+      <textarea
+        id={ids.controlId}
+        rows={rows}
+        aria-describedby={ids.describedBy}
+        aria-invalid={error ? true : undefined}
+        required={!optional}
+        className={cx(CONTROL, 'py-2 leading-relaxed', className)}
+        {...rest}
+      />
+    </FieldFrame>
+  );
+}
+
+export interface SelectOption {
+  readonly value: string;
+  readonly label: string;
+}
+
+type SelectProps = FieldParts &
+  Omit<ComponentPropsWithRef<'select'>, 'children'> & { readonly options: readonly SelectOption[] };
+
+export function Select({
+  label,
+  hint,
+  error,
+  labelHidden,
+  optional,
+  id,
+  className,
+  options,
+  ...rest
+}: SelectProps) {
+  const ids = useFieldIds(id, hint, error);
+  return (
+    <FieldFrame {...{ label, hint, error, labelHidden, optional }} {...ids}>
+      <select
+        id={ids.controlId}
+        aria-describedby={ids.describedBy}
+        aria-invalid={error ? true : undefined}
+        required={!optional}
+        className={cx(CONTROL, 'min-h-11 pr-8', className)}
+        {...rest}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </FieldFrame>
+  );
+}

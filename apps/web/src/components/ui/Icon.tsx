@@ -1,0 +1,96 @@
+/**
+ * Small line icons drawn with the same pen stroke as the logo. Always decorative
+ * (aria-hidden): the text next to an icon carries the meaning, never the icon alone.
+ */
+import type { SVGProps } from 'react';
+
+export type IconName =
+  | 'check'
+  | 'cross'
+  | 'alert'
+  | 'info'
+  | 'close'
+  | 'play'
+  | 'pause'
+  | 'mic'
+  | 'stop'
+  | 'chevron-left'
+  | 'chevron-right'
+  | 'chevron-down'
+  | 'search'
+  | 'clock'
+  | 'captions';
+
+const PATHS: Record<IconName, string> = {
+  check: 'M4 12.5l5 5L20 6.5',
+  cross: 'M6 6l12 12M18 6L6 18',
+  alert: 'M12 4l9 16H3L12 4zM12 10v4.5M12 17.5v.01',
+  info: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5.5M12 7.5v.01',
+  close: 'M6 6l12 12M18 6L6 18',
+  play: 'M7 4.5v15l12-7.5L7 4.5z',
+  pause: 'M8 5v14M16 5v14',
+  mic: 'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5.5 11.5a6.5 6.5 0 0013 0M12 18v3',
+  stop: 'M6.5 6.5h11v11h-11z',
+  'chevron-left': 'M14.5 5.5L8 12l6.5 6.5',
+  'chevron-right': 'M9.5 5.5L16 12l-6.5 6.5',
+  'chevron-down': 'M5.5 9.5L12 16l6.5-6.5',
+  search: 'M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L20 20',
+  clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7.5V12l3 2',
+  captions: 'M3.5 6.5h17v11h-17zM7 11h4M13 11h4M7 14h7',
+};
+
+interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
+  readonly name: IconName;
+  readonly size?: number;
+}
+
+export function Icon({ name, size = 20, className, ...rest }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+      {...rest}
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}
+
+export function Spinner({ size = 18 }: { readonly size?: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      aria-hidden="true"
+      focusable="false"
+      className="animate-spin"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.25"
+        strokeWidth="2.5"
+      />
+      <path
+        d="M21 12a9 9 0 00-9-9"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

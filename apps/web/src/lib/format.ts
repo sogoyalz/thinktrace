@@ -1,0 +1,22 @@
+/** 65_000 ms -> "1:05"; 3_725_000 ms -> "1:02:05". */
+export function formatClock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = String(total % 60).padStart(2, '0');
+  return hours > 0
+    ? `${String(hours)}:${String(minutes).padStart(2, '0')}:${seconds}`
+    : `${String(minutes)}:${seconds}`;
+}
+
+/** Spoken form for screen readers: 65_000 ms -> "1 minute 5 seconds". */
+export function spokenDuration(ms: number): string {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  const parts: string[] = [];
+  if (minutes > 0) parts.push(`${String(minutes)} minute${minutes === 1 ? '' : 's'}`);
+  if (seconds > 0 || minutes === 0)
+    parts.push(`${String(seconds)} second${seconds === 1 ? '' : 's'}`);
+  return parts.join(' ');
+}

@@ -22,7 +22,7 @@ async def test_health_reports_version_and_public_flags(client: AsyncClient) -> N
 
 
 async def test_health_matches_what_the_web_app_expects(client: AsyncClient) -> None:
-    # apps/web/src/health.ts accepts a body with status "ok" and a string version.
+    # apps/web/src/lib/health.ts accepts a body with status "ok" and a string version.
     body = (await client.get("/health")).json()
     assert body["status"] == "ok"
     assert isinstance(body["version"], str)
