@@ -1,0 +1,1041 @@
+# ThinkTrace website: full build plan
+
+Written 2026-12-17 at the owner's request: "make a plan to build a website where people go and practise; we need back end, front end, database and dashboards for everything; build it one by one later". This is a plan only. Nothing in it is built yet.
+
+How to use it:
+1. Read sections 1 to 9 once. They are the shared specification that every step refers to.
+2. Settle the owner decisions in section 1.3, or accept the defaults.
+3. Build one step from section 10 at a time. Each step has a ready-to-use **build prompt**, a "done when" list and its tests. Finish and check a step before starting the next.
+4. Each step ends with a local commit. Nothing is pushed or deployed without the owner saying so.
+
+`PROJECT_PLAN.md` stays the product vision. This document replaces its "local-only, single user" assumption (ADR-001) with a hosted, multi-user website, and turns phases 4 to 27 into concrete build steps.
+
+---
+
+## 1. Goal, scope and decisions
+
+### 1.1 Goal
+
+A website where anyone can sign up and practise technical interviews out loud:
+- learn from worked interviews and lessons;
+- solve coding problems in the browser while explaining their reasoning;
+- answer knowledge, resume and behavioural questions;
+- do communication drills;
+- review their sessions with evidence-linked feedback;
+- follow their progress on a personal dashboard.
+
+The owner gets an admin dashboard for content, audio, users and the system.
+
+### 1.2 What is in and out
+
+In scope for v1:
+- public landing pages;
+- accounts;
+- every content module that exists today (section 3);
+- the in-browser Python runner;
+- practice sessions with autosave;
+- microphone recording;
+- replay;
+- rule-based feedback;
+- learner and admin dashboards;
+- a staging and a production environment.
+
+Out of scope for v1, as `PROJECT_PLAN.md` §1.4 already says:
+- payments, leaderboards and social features;
+- video, emotion, accent or personality analysis;
+- hiring predictions;
+- running learner code on the server;
+- languages other than Python for the runner;
+- a mobile app (the site is responsive instead);
+- microservices, Kubernetes and vector databases.
+
+### 1.3 Owner decisions needed
+
+Each decision has a default, so the build can start before it is settled. Steps that depend on a decision name it.
+
+| # | Decision | Default used by this plan | Needed before |
+|---|---|---|---|
+| D1 | **Audio rights for a public site.** `content/audio/rights.json` says "bundled_in_public_demo: unknown - verify before publishing". | Audio stays off for the public (`AUDIO_PUBLIC=false`). Every audio feature falls back to text and captions. Audio plays only for the owner, and for allow-listed testers if the owner approves. | Step 23 (launch) |
+| D2 | Hosting | Web: a static host with a CDN. API and worker: one container host. Database: managed Postgres (the Neon connector is already set up). Files: a private S3-compatible bucket. | Step 23 |
+| D3 | Sign-in method | Own email and password (argon2 hashes, server-side sessions in an httpOnly cookie), plus email verification and password reset. Google or GitHub sign-in can be added later. | Step 5 |
+| D4 | Transcribing speech | Typed answers and recordings work without transcription at launch. Step 19 adds server-side transcription with an open-source Whisper model behind a feature flag, limited per user per day. | Step 19 |
+| D5 | Optional AI feedback | None at launch: only the deterministic rule-based engine (ADR-003, ADR-006). | Later |
+| D6 | Domain name, email sender, privacy-friendly analytics | No analytics at launch. An email provider is needed for verification emails. | Step 23 |
+| D7 | Who can sign up | Open sign-up with an invite-code switch (`SIGNUP_MODE=open\|invite\|closed`), so the owner can start as a closed beta. | Step 5 |
+| D8 | Terms, privacy policy, minimum age | Plain-language drafts in Step 21 for the owner to review. Not legal advice. | Step 23 |
+
+---
+
+## 2. Rules for every step
+
+Every build prompt says "follow section 2". These rules come from the owner and `AGENTS.md`.
+
+1. **No AI tool names anywhere:** not in commits, PRs, file contents, comments or co-author trailers. Do not name any AI assistant, coding tool or language-model product. Commit messages are plain and neutral, with no attribution lines.
+2. **No push, deploy, publish, spending, purchase, plan change or billing change without the owner's explicit "yes"** for that action. Commit locally only.
+3. **Secrets come only from the environment.** Never print, log or commit them. `.env.example` lists names only.
+4. **Audio files never go into git.** They are uploaded to private storage and served through the API (Step 4). Public playback is controlled by D1.
+5. **ElevenLabs audio is never used to train or evaluate AI models.**
+6. **Learner code never runs on the server** (ADR-007). It runs only in the browser's Pyodide worker.
+7. **Before reporting a step as done, run:**
+   - `uv run ruff check`, `uv run mypy` and `uv run pytest`;
+   - `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`;
+   - the step's own checks.
+   Report failures honestly, and never edit a test only to make it pass.
+8. **Keep the existing audio tooling working.** `tools/`, `tests/`, `content/` and the audio pipeline are not refactored unless a step says so.
+9. **Pin exact dependency versions** after checking current stable versions in the official docs. Commit the lockfiles.
+10. **Accessibility is part of "done" for every UI step:**
+    - keyboard access, visible focus and labelled controls;
+    - captions or text for all audio;
+    - no autoplay, and respect for reduced motion;
+    - target WCAG 2.2 AA.
+11. **Plain-language UI text.** Never show a "score" as a prediction of interview success.
+12. Do not start the next step automatically. Stop at the end of the step and report.
+
+---
+
+## 3. What already exists
+
+All content is original, versioned JSON in `content/`, and is checked by the Python tests in `tests/`.
+
+| Content | Where | Count |
+|---|---|---|
+| Coding problems: statement, signature, starter code, hints, approaches, edge cases, follow-ups | `content/problems/<id>/problem.json`, `tests.json`, `rubric.json`, `reference.py` | 30 problems |
+| Knowledge questions: question, level, key points, follow-ups, common mistakes, some runnable examples | `content/knowledge/{os,concurrency,databases,networking,oop,testing}.json` | 287 questions in 6 subjects |
+| Resume and project questions | `content/resume/prompts.json` | 40 prompts |
+| Behavioural questions | `content/behavioral/prompts.json` | 10 prompts |
+| System design topics | `content/system_design/topics.json` | 8 topics |
+| Communication course chapters | `content/audio/scripts/course-*.json` (the lesson text is in the script turns) | 16 chapters |
+| AlgoHear lessons | `content/audio/scripts/ah-*.json` | 30 lessons |
+| Worked, contrast, full, recovery and weak-variant interviews | `content/audio/scripts/*` (category field) | 5, 5, 25, 25 and 30 |
+| Replay demos, with timed events (speech, code, runs and annotations) and feedback | `content/replay/demos.json` | 35 demos |
+| Verbal exercises | `content/exercises/bank.json` | 120 in 12 sets |
+| Communication gym | `content/gym/exercises.json` | 30 |
+| Interruption drills | `content/interruptions/drills.json` | 15 |
+| Pressure scenarios | `content/pressure/scenarios.json` | 57 |
+| Debugging challenges (with buggy and fixed code) | `content/debugging/` | 30 |
+| Code reviews | `content/code_review/reviews.json` | 8 |
+| Speech and code consistency scenarios | `content/consistency/scenarios.json` | 60 |
+| Solution studio comparisons | `content/studio/comparisons.json` | 30 |
+| Coaching feedback lines | `content/coaching/feedback.json` | 25 |
+| Interview simulator policy (stages, events, hint ladder, rules) | `content/simulator/policy.json`, `fixtures.json` | 1 policy |
+| Audio clips | `content/audio/manifest.json`; the MP3s are in `private/audio/` (gitignored) | 2,227 clips in 267 groups |
+
+**Code that exists:**
+- `apps/web`: a Vite, React 19 and TypeScript placeholder page with a health check.
+- `apps/api`: empty folders.
+- `tools/audio`: the Python audio pipeline, which stays separate from the website.
+- `tests/`: 1,142 Python tests over the content and tools.
+
+**Facts the website must respect:**
+- Five clips are flagged for the owner to listen to: `cc-events`, `os-numa`, `db-backups`, `oop-duck-typing` and `oop-factory`.
+- `docs/CONTENT_MODULES.md` says the content is AI-assisted draft material that needs the owner's review.
+- The admin dashboard should let the owner record that review.
+
+---
+
+## 4. Architecture
+
+```mermaid
+flowchart LR
+  B[Browser: React app] -->|HTTPS JSON, cookie session| A[FastAPI API]
+  B --> W[Pyodide runner worker in the browser]
+  B -->|upload chunks| A
+  A --> P[(Postgres)]
+  A --> S[(Private object storage: audio, recordings)]
+  J[Job worker: same codebase] --> P
+  J --> S
+  C[content/ JSON + private/audio] -->|import command, owner-run| A
+```
+
+| Layer | Choice | Notes |
+|---|---|---|
+| Frontend | React 19, TypeScript strict, Vite, React Router, TanStack Query, Zustand for UI state, Tailwind CSS, Monaco editor | Keeps the stack already in `apps/web`. No server-side rendering; landing pages are pre-rendered static routes. |
+| In-browser runner | Pyodide in a dedicated Web Worker, with time and memory limits, killed and recreated after each run | ADR-007 |
+| Backend | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 (typed ORM), Alembic, psycopg 3 | The same language as the existing tooling. |
+| Database | Postgres 16 everywhere: local Docker for development, managed Postgres for staging and production | Uses JSONB for content bodies and event payloads, and full-text search through tsvector. |
+| Files | S3-compatible private bucket (local folder in development), served only through the API with short-lived signed URLs | Audio and user recordings |
+| Background jobs | A Postgres `jobs` table plus a worker process (`SELECT … FOR UPDATE SKIP LOCKED`) | No Redis until a measured need |
+| Email | A provider adapter with a console backend in development | D6 |
+| Testing | pytest, httpx, Hypothesis; Vitest and Testing Library; Playwright and axe-core | |
+| CI | GitHub Actions: lint, types, unit tests and build on every PR; end-to-end tests on main | `.github/` already exists |
+
+### 4.1 Repository layout (target)
+
+```
+apps/
+  api/
+    pyproject.toml            # own package: thinktrace_api
+    alembic.ini, migrations/
+    thinktrace_api/
+      main.py                 # app factory, middleware, routers
+      config.py               # pydantic-settings, all env vars
+      db.py                   # engine, session, transaction helpers
+      errors.py               # error shape, exception handlers
+      security/               # passwords, sessions, CSRF, rate limits
+      models/                 # SQLAlchemy models, one file per area
+      schemas/                # Pydantic request/response models
+      routers/                # health, auth, content, audio, sessions, attempts, progress, dashboard, admin
+      services/               # business logic, no HTTP
+      content_import/         # loaders per content type + validators
+      feedback/               # rule-based evaluation engine
+      storage/                # local + S3 adapters
+      jobs/                   # queue, worker, job handlers
+    tests/
+  web/
+    src/
+      app/                    # router, providers, layout, error boundary
+      routes/                 # one folder per page
+      features/               # auth, catalog, practice, learn, questions, drills, simulator, review, dashboard, admin
+      components/ui/          # design-system pieces
+      lib/api/                # typed client generated from the OpenAPI schema
+      lib/runner/             # Pyodide worker + judge
+      lib/recorder/           # mic capture, chunk outbox (IndexedDB)
+    e2e/                      # Playwright
+packages/
+  contracts/                  # JSON Schemas for event types; generated TS types
+infra/
+  docker-compose.yml          # postgres + minio for local dev
+  Dockerfile.api
+```
+
+The API types for the frontend are generated from FastAPI's OpenAPI schema (`pnpm gen:api`), so the two sides cannot drift apart.
+
+---
+
+## 5. Database design
+
+The tables are grouped by area. Rules for all of them:
+- IDs are UUIDs, except content, which keeps its stable slug from the JSON.
+- Timestamps are `timestamptz` in UTC.
+- Every table has `created_at`, plus `updated_at` where rows change.
+- Foreign keys are on. Deleting a user cascades to everything they own.
+
+### 5.1 Content (imported from `content/`; read-only to learners)
+
+| Table | Columns (main) | Notes |
+|---|---|---|
+| `content_releases` | id, git_commit, content_hash, imported_at, imported_by, counts JSONB, status (`staged`, `active`, `retired`) | Every import is a release. Learner sessions store the release they used. |
+| `problems` | id (slug), release_id, version, title, topic, topics text[], difficulty, function_name, signature, statement, input_spec JSONB, output_spec, constraints JSONB, starter_code, hints JSONB, approaches JSONB, edge_cases JSONB, follow_ups JSONB, learning_objectives JSONB, check_mode, review_status | From `problem.json`, plus `check` from `tests.json` |
+| `problem_tests` | id, problem_id, case_id, kind, input JSONB, expected JSONB, visible bool, position | Sample cases are visible. The rest are used only when a solution is submitted. |
+| `rubrics` | problem_id, version, levels JSONB, criteria JSONB (id, name, weight, expected_facts), common_mistakes JSONB | From `rubric.json` |
+| `modules` | id (slug), kind, title, about, position, settings JSONB | One row per learnable area (see 5.1.1) |
+| `content_items` | id (slug), module_id, kind, position, title, level, problem_id NULL, body JSONB (the full source object), audio_group_id NULL, search tsvector | One generic table for questions, prompts, drills, scenarios, chapters and lessons. `body` keeps every field from the JSON. |
+| `audio_groups` | group_id, title, category, sequence, objective, disclosure, review_status | From `content/audio/scripts/*.json` |
+| `audio_clips` | asset_id, group_id, position, speaker_role, display_text, duration_ms, sha256, storage_key, rights_status, stt_status (`PASS`, `REVIEW_REQUIRED`), owner_review (`unheard`, `ok`, `retake_wanted`), owner_note | From `manifest.json`. `owner_review` is changed only on the admin dashboard. |
+| `replay_demos` | id, group_id, problem_id, category, title, duration_ms, events JSONB, feedback JSONB | From `content/replay/demos.json` |
+| `simulator_policies` | id, body JSONB | From `content/simulator/policy.json` |
+
+#### 5.1.1 Module kinds and where they come from
+
+| kind | Source | Item kind |
+|---|---|---|
+| `knowledge` (6 modules: os, concurrency, databases, networking, oop, testing) | `content/knowledge/*.json` | `question` |
+| `resume` | `content/resume/prompts.json` | `prompt` |
+| `behavioral` | `content/behavioral/prompts.json` | `prompt` |
+| `system_design` | `content/system_design/topics.json` | `topic` |
+| `course` | `content/audio/scripts/course-*.json` | `chapter` (turns in body) |
+| `algohear` | `content/audio/scripts/ah-*.json` | `lesson` |
+| `interviews` | scripts with the categories worked, contrast, full, recovery and weak-variant | `interview` |
+| `exercises` | `content/exercises/bank.json` | `exercise` |
+| `gym` | `content/gym/exercises.json` | `gym_exercise` |
+| `interruptions` | `content/interruptions/drills.json` | `drill` |
+| `pressure` | `content/pressure/scenarios.json` | `scenario` |
+| `debugging` | `content/debugging/challenges.json` plus the `buggy.py` and `fixed.py` files | `challenge` |
+| `code_review` | `content/code_review/reviews.json` | `review` |
+| `consistency` | `content/consistency/scenarios.json` | `scenario` |
+| `studio` | `content/studio/comparisons.json` | `comparison` |
+| `coaching` | `content/coaching/feedback.json` | `feedback_line` (used by the feedback engine, not listed to learners) |
+
+### 5.2 Users and accounts
+
+| Table | Columns | Notes |
+|---|---|---|
+| `users` | id, email (citext, unique), password_hash (argon2id), display_name, role (`learner`, `admin`), email_verified_at, status (`active`, `suspended`, `deleted`), last_login_at | |
+| `auth_sessions` | id, user_id, token_hash, created_at, expires_at, last_seen_at, ip_hash, user_agent, revoked_at | Only a SHA-256 hash of the token is stored. The cookie holds the raw token. |
+| `email_tokens` | id, user_id, purpose (`verify`, `reset`), token_hash, expires_at, used_at | Single use, valid for 30 minutes |
+| `invites` | code_hash, created_by, max_uses, uses, expires_at | Used when `SIGNUP_MODE=invite` |
+| `user_settings` | user_id PK, audio_enabled, playback_rate, captions_on, text_only_mode, theme, reduced_motion, editor_font_size, keybindings, daily_goal_minutes, timezone | |
+| `consents` | id, user_id, kind (`terms`, `privacy`, `recording`, `transcription`), version, granted_at, revoked_at | Recording and transcription each need their own consent. |
+
+### 5.3 Practice sessions (coding with the editor)
+
+| Table | Columns | Notes |
+|---|---|---|
+| `practice_sessions` | id, user_id, mode (`practice`, `simulator`, `explain_only`, `debug`), problem_id, problem_version, release_id, status, started_at, ended_at, duration_ms, final_revision, final_sha256, submitted bool, result_summary JSONB, client_info JSONB | Status flow: `draft → active → finalizing → recorded → transcribing → review_ready → evaluating → complete` (from `PROJECT_PLAN.md` §4.1), plus `abandoned` |
+| `session_events` | id, session_id, seq, t_ms, type, payload JSONB, digest | Unique (session_id, seq) and unique (id). The event types come from `PROJECT_PLAN.md` §6.1. Indexed on (session_id, t_ms, seq). |
+| `code_snapshots` | session_id, revision, t_ms, sha256, source | Materialised from `code.snapshot` events for fast replay. Each source is at most 64 KiB. |
+| `runs` | id, session_id, client_run_id, revision, kind (`run`, `submit`), status, passed, total, results JSONB, elapsed_ms, runner_version, t_ms | Reported by the browser runner. Submitted results are re-checked against hidden tests in the browser and the case IDs are stored. |
+| `recordings` | id, session_id NULL, attempt_id NULL, segment_no, storage_key, mime, bytes, sha256, duration_ms, status (`uploading`, `final`, `failed`) | Belongs to a session or to an attempt |
+| `recording_chunks` | recording_id, idx, bytes, sha256 | Idempotent chunk upload |
+| `transcripts` | id, recording_id, revision, source (`asr`, `typed`, `corrected`), engine, engine_version | |
+| `transcript_segments` | id, transcript_id, start_ms, end_ms, text, corrected_text NULL, confidence | |
+| `evaluations` | id, session_id or attempt_id, rubric_version, engine (`rules-v1`), input_digest, output JSONB, created_at | Re-running with the same input digest reuses the stored result. |
+| `findings` | id, evaluation_id, criterion_id, rating 0–3 or NULL (meaning "not observed"), evidence JSONB (quote, t_ms, code revision, run id), explanation, suggested_item_id, dispute_status, dispute_reason | "Unknown is not zero" |
+
+### 5.4 Question and drill attempts
+
+| Table | Columns | Notes |
+|---|---|---|
+| `attempts` | id, user_id, item_id, module_id, answer_mode (`typed`, `spoken`, `both`), answer_text, recording_id NULL, duration_ms, self_check JSONB (which key points the learner ticked), auto_check JSONB (matched key points, required concepts, misconceptions), rating 0–3 NULL, created_at | One answer to one question or drill |
+| `item_progress` | user_id + item_id PK, status (`new`, `seen`, `practised`, `confident`), attempts_count, best_rating, last_attempt_at, next_review_at, interval_days, ease | Spaced review (a simple SM-2 variant) |
+| `lesson_progress` | user_id + item_id PK, last_turn_index, completed_at | Course chapters, AlgoHear lessons and interviews |
+| `bookmarks` | user_id + item_id PK, created_at | |
+| `daily_activity` | user_id + date PK, minutes, attempts, sessions | Feeds streaks and charts. Updated in the same transaction as each attempt or session. |
+
+### 5.5 Operations
+
+| Table | Columns | Notes |
+|---|---|---|
+| `jobs` | id, kind, status (`queued`, `running`, `done`, `failed`, `cancelled`), payload JSONB, attempts, max_attempts, run_after, locked_by, locked_at, error_code, error_detail (safe), result JSONB | Transcription, evaluation, export and email |
+| `clip_reports` | id, user_id, asset_id, reason (`wrong_word`, `quality`, `other`), note, status | Learners report audio problems |
+| `feature_flags` | key, enabled, description, updated_by | For example `AUDIO_PUBLIC`, `TRANSCRIPTION`, `SIGNUP_MODE` |
+| `audit_log` | id, actor_id, action, target_type, target_id, details JSONB, created_at | Every admin action, logins and account deletions |
+| `data_exports` | id, user_id, status, storage_key, expires_at | |
+
+---
+
+## 6. API design
+
+All routes are under `/api/v1`, except `/health`.
+
+**Requests and errors:**
+- JSON in and out.
+- Errors have the shape `{"error": {"code", "message", "retryable", "request_id"}}`.
+- Status codes: 400 or 422 for invalid input, 401 when not signed in, 403 when not allowed, 404 when missing, 409 for a state or revision conflict, 413 when too large, 429 when rate-limited, 503 when an adapter is unavailable.
+
+**Sign-in and security:**
+- Signing in sets an httpOnly, Secure, SameSite=Lax cookie.
+- Every POST, PUT, PATCH and DELETE needs a CSRF token header (double-submit pattern).
+- Only the web origin is allowed by CORS.
+
+**Logging:**
+- Logs never contain passwords, tokens, answers, transcripts or code.
+
+| Area | Method and route | Purpose |
+|---|---|---|
+| Health | GET `/health` | version, database reachable, feature flags that are safe to show |
+| Auth | POST `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/verify-email`, `/auth/request-reset`, `/auth/reset-password`; GET `/auth/me`; GET `/auth/csrf` | Rate-limited by IP and email |
+| Account | GET/PATCH `/me/settings`; POST `/me/consents`; POST `/me/export` (starts a job); GET `/me/exports/{id}`; DELETE `/me` (asks for the password again) | |
+| Catalog | GET `/modules`; GET `/modules/{id}`; GET `/modules/{id}/items?level=&q=&page=`; GET `/items/{id}`; GET `/search?q=` | Includes the user's progress on each item when signed in |
+| Problems | GET `/problems?topic=&difficulty=&q=`; GET `/problems/{id}` (statement, starter code, visible tests, hints); GET `/problems/{id}/judge-bundle` (all tests, for the runner, only during an active session); GET `/problems/{id}/rubric` | |
+| Learn | GET `/lessons/{id}` (turns, captions, clip IDs, code timeline); POST `/lessons/{id}/progress` | Course, AlgoHear and interviews |
+| Audio | GET `/audio/{asset_id}` returns a 302 redirect to a signed URL valid for 5 minutes, or 403 if audio is not allowed for this user (D1) | Supports range requests through storage |
+| Replay demos | GET `/demos`; GET `/demos/{id}` | |
+| Sessions | POST `/sessions`; GET `/sessions?page=`; GET `/sessions/{id}`; POST `/sessions/{id}/events` (batch of up to 200; returns the stored seqs and any gaps); GET `/sessions/{id}/events?after_seq=`; POST `/sessions/{id}/runs`; POST `/sessions/{id}/finish`; DELETE `/sessions/{id}` | Duplicate identical events count as success; conflicting ones return 409. |
+| Recording | POST `/recordings` (for a session or attempt); PUT `/recordings/{id}/chunks/{idx}`; POST `/recordings/{id}/finalize`; GET `/recordings/{id}` (owner only, signed URL) | Each chunk is at most 2 MB; each recording at most 30 minutes |
+| Transcripts | POST `/recordings/{id}/transcribe` (202 Accepted, starts a job); GET `/recordings/{id}/transcript`; PATCH `/transcript-segments/{id}` | Behind the `TRANSCRIPTION` flag (D4) |
+| Attempts | POST `/items/{id}/attempts`; GET `/items/{id}/attempts`; GET `/attempts/{id}` | Checked and rated by the rule engine as soon as it is saved |
+| Review | POST `/sessions/{id}/evaluate` (202 Accepted); GET `/sessions/{id}/review`; POST `/findings/{id}/dispute` | |
+| Jobs | GET `/jobs/{id}` | Only the owner of the job can see it |
+| Dashboard | GET `/dashboard/summary`; GET `/dashboard/activity?from=&to=`; GET `/dashboard/skills`; GET `/dashboard/review-queue`; GET `/dashboard/recommendations` | |
+| Reports | POST `/audio/{asset_id}/report` | |
+| Admin (role `admin`) | GET `/admin/overview`; GET `/admin/content/releases`; POST `/admin/content/releases/{id}/activate`; GET `/admin/clips?status=&category=&q=`; PATCH `/admin/clips/{id}` (owner_review, note); GET `/admin/clip-reports`; GET `/admin/users`; PATCH `/admin/users/{id}` (suspend, role); GET `/admin/sessions/stats`; GET `/admin/jobs`; POST `/admin/jobs/{id}/retry`; GET/PATCH `/admin/flags`; GET `/admin/audit`; GET `/admin/budget` | Every change writes to `audit_log`. |
+
+---
+
+## 7. Website pages
+
+| Route | Page | Main contents |
+|---|---|---|
+| `/` | Landing | What ThinkTrace is, the three ways to use it (Learn, Practise, Review), a short demo replay as text and animation, sign-up. No claims about hiring outcomes. |
+| `/about`, `/privacy`, `/terms`, `/accessibility` | Static pages | Drafts from Step 21 |
+| `/signup`, `/login`, `/verify`, `/reset`, `/reset/confirm` | Account | |
+| `/onboarding` | First run | Goals, daily minutes, microphone check (optional), and a choice between text-only and speaking |
+| `/dashboard` | Learner dashboard | Section 8.1 |
+| `/learn` | Learn hub | Course chapters, AlgoHear lessons, worked and contrast interviews |
+| `/learn/course/:id`, `/learn/algohear/:id`, `/learn/interviews/:id` | Lesson player | Turn-by-turn text with speaker labels, audio when allowed, captions, code panel, pause and repeat, "try it" exercise, mark as complete |
+| `/practice` | Problem catalog | Filter by topic, difficulty and mode; progress badges |
+| `/practice/:problemId/setup` | Setup | Mode (practice, explain-only, debug, simulator), microphone or text, timer, hint level, consent for recording |
+| `/practice/session/:sessionId` | Practice room | Problem pane, Monaco editor, run and submit, test results, notes box, interviewer prompt captions, mic indicator, timer, save status, end-session dialog |
+| `/practice/session/:sessionId/processing` | Processing | Saving, transcribing and evaluating progress, retry, "continue without transcript" |
+| `/review/:sessionId` | Review and replay | Section 7.1 |
+| `/questions` | Question hub | Knowledge (6 subjects), resume, behavioural, system design |
+| `/questions/:moduleId` | Question list | Level filter, search, progress, "practise 5 at random", "due for review" |
+| `/questions/item/:itemId` | Answer a question | Hear or read the question, answer by typing or recording, a timer, then reveal the key points, tick the ones covered, see common mistakes and follow-ups, and rate confidence |
+| `/drills` | Drill hub | Exercises, gym, interruptions, pressure, debugging, code review, consistency, solution studio |
+| `/drills/:moduleId/:itemId` | Drill player | A layout for each kind (section 7.2) |
+| `/simulator` | Interview simulator | A full mock interview driven by `simulator/policy.json`: stages, the hint ladder and interviewer-bank clips, with the editor alongside |
+| `/demos`, `/demos/:id` | Replay library | The 35 demo replays |
+| `/history` | My sessions and attempts | Search, filter, open, export, delete (with confirmation) |
+| `/settings` | Settings | Audio, captions, text-only, theme, editor, keyboard, data export, delete account |
+| `/admin/*` | Admin dashboard | Section 8.2 (admins only) |
+
+### 7.1 Review and replay page
+
+- A timeline across the top shows speech, code edits, test runs, interviewer prompts and markers.
+- Selecting a point shows the code at that moment, the transcript line and the test results.
+- The audio player is synchronised with the timeline. If audio is unavailable, the transcript plays as captions.
+- Findings are grouped by rubric criterion. Each shows a rating or "not observed", an evidence quote with a "jump to" link, the code revision, an explanation and a suggested drill.
+- Each finding has a dispute button that asks for a reason.
+- A side-by-side "compare with worked example" link points to the matching worked interview or demo.
+
+### 7.2 Drill layouts
+
+| Kind | Layout |
+|---|---|
+| exercise (verbal) | Prompt, answer box or recorder, hint, then reveal the model answer and a required-concept checklist |
+| gym | Countdown timer (`time_limit_s`), focus tags, answer, then the model answer and the five criteria (structure, precision, evidence, concision, honesty) |
+| interruptions | Context ("when"), the interviewer's interruption, the learner's recovery, then the model recovery and the principle behind it |
+| pressure | The scenario and what changes, the learner's reasoning, then the expected reasoning, alternatives, model response and coaching |
+| debugging | Buggy code in a read-only editor plus an editable copy, run the cases, explain the root cause, then reveal the explanation and fix |
+| code_review | The submission, the learner's findings (typed list), then the expected findings by kind and the improved version |
+| consistency | A claim and the code: the learner labels them consistent or inconsistent and explains, then the evidence and explanation are revealed |
+| studio | The deciding question, the learner's choice of approach with a reason, then each approach's trade-offs and the summary |
+
+### 7.3 Design system
+
+Tailwind with design tokens for colour, spacing and type, light and dark themes.
+
+Components:
+- Button, Link, Input, Textarea, Select, Checkbox, Radio, Tabs, Dialog, Toast, Tooltip;
+- Card, Badge, ProgressRing, Timeline, AudioPlayer (captions, speed, keyboard), Recorder (level meter, consent);
+- CodeEditor (Monaco wrapper), TestResults, EmptyState, ErrorState, Skeleton, Pagination, SearchBox.
+
+Rules:
+- All components are keyboard-accessible and have Testing Library tests.
+
+---
+
+## 8. Dashboards
+
+### 8.1 Learner dashboard (`/dashboard`)
+
+| Panel | Contents | Data |
+|---|---|---|
+| Today | Today's goal against minutes done, a "continue where you left off" card, and 3 suggested items | `daily_activity`, the latest unfinished session or lesson, recommendations |
+| Streak and activity | Current and best streak; a 12-week activity heatmap | `daily_activity` |
+| Progress by area | One ring each for Learn, Problems, Knowledge (per subject), Resume, Behavioural, System design and Drills: done out of total | `item_progress`, `lesson_progress`, counts from `content_items` |
+| Due for review | Questions whose `next_review_at` has passed | `item_progress` |
+| Communication skills | For each rubric criterion (clarifying, approach, correctness, complexity, testing, communication), the trend of ratings across recent sessions, including "not observed" counts. Shown as practice feedback, not a score of the person. | `findings` |
+| Problems | Solved, attempted and untouched, by topic and difficulty | `practice_sessions`, `runs` |
+| Recent activity | The last 10 sessions and attempts, with links to review | |
+| Recommendations | Rule-based: weakest criterion leads to a drill for it, overdue reviews, the next course chapter, an untouched topic | `services/recommendations.py`, deterministic and explained ("because…") |
+
+### 8.2 Admin dashboard (`/admin`)
+
+| Page | Contents |
+|---|---|
+| Overview | Users (total, new in the last 7 days, active), sessions and attempts per day, failed jobs, open clip reports, the active content release, feature flags |
+| Content | Releases (stage, diff the counts, activate, roll back); browse modules and items with their JSON; problems with tests and rubrics; review status from the content files |
+| Audio clips | Browse all 2,227 clips by category, group, speaker and status. Play a clip (admins always can), with the script text beside it. Set `owner_review` to `ok` or `retake_wanted` and add a note. The "Needs listening" filter starts with the five flagged clips. The flagged list can be exported as JSON for the audio pipeline. The website never calls ElevenLabs. |
+| Clip reports | Learner reports, grouped by clip, with resolve or dismiss |
+| Budget (read-only) | Imported from `content/audio/expansion/inventory.json` and `AUDIO_EXPANSION_STATUS.md` at release time: cap, used, reserve, credits per category. Never calls the provider. |
+| Users | Search, view (no answers or recordings unless the user shared them), suspend, change role, resend verification |
+| Sessions and attempts | Aggregate statistics only: counts, completion rate, average duration, feedback distribution |
+| Jobs | Queue state, failures with safe error codes, retry, cancel |
+| Flags | Turn `AUDIO_PUBLIC`, `TRANSCRIPTION`, `SIGNUP_MODE` and maintenance mode on or off |
+| Audit log | Filterable list of admin and security events |
+
+Admins cannot read learners' answers, recordings or transcripts. That is a privacy rule enforced in the API, not only hidden in the UI.
+
+---
+
+## 9. Cross-cutting requirements
+
+**Security:**
+- Passwords are hashed with argon2id.
+- Session tokens are random 256-bit values, stored as hashes.
+- Cookies are httpOnly, Secure and SameSite=Lax; CSRF tokens are required for changes.
+- Rate limits: login 5 per minute per IP and email; register 3 per hour per IP; uploads per user.
+- Content Security Policy (allowing the Pyodide CDN, or self-hosting it), HSTS, no wildcard CORS.
+- Every request is validated by Pydantic, with size limits.
+- Signed URLs for all files.
+- Dependency scanning in CI.
+
+**Privacy:**
+- Recording only with explicit consent, and recording can stop at any time.
+- Users can export and delete all their data.
+- Recordings are kept until the user deletes them, or for 180 days if a policy is set (D8).
+- No third-party trackers.
+- Admins cannot see private answers.
+
+**Reliability:**
+- Session events are written to an IndexedDB outbox first, then sent in batches with retries, so a refresh loses nothing.
+- Every write is idempotent.
+- Jobs retry with backoff.
+- Database backups through the managed provider; a restore is rehearsed before launch.
+
+**Performance budgets:**
+- Landing page under 150 KB of JavaScript (gzip). The app shell loads lazily; Monaco and Pyodide load only on pages that need them.
+- API p95 under 200 ms for reads.
+- Catalog pages are paginated.
+
+**Accessibility:** section 2, rule 10.
+- axe checks in every Playwright test.
+- A manual VoiceOver and keyboard check per major page before launch.
+
+**Observability:**
+- Structured JSON logs with a request ID.
+- An error tracker without PII (optional, D6).
+- `/health` for uptime checks.
+
+**Content updates:** the owner changes `content/` in git, then runs `thinktrace-api import-content` to create a staged release, then activates it on the admin dashboard. Sessions keep their release ID, so old reviews still make sense.
+
+---
+
+## 10. Build steps
+
+Each step is one focused piece of work. The order respects dependencies. Steps 1 to 9 give a working site you can sign up to and practise problems on. Later steps add each module, the dashboards and launch.
+
+| Step | Title | Depends on |
+|---|---|---|
+| 0 | Prepare the repository and local infrastructure | none |
+| 1 | Backend skeleton | 0 |
+| 2 | Database models and migrations | 1 |
+| 3 | Content importer | 2 |
+| 4 | Content and audio read API | 3 |
+| 5 | Accounts and authentication | 2 |
+| 6 | Frontend foundation and design system | 1, 5 |
+| 7 | Auth pages, onboarding and settings | 6 |
+| 8 | In-browser Python runner | 6 |
+| 9 | Problem catalog and practice room | 4, 7, 8 |
+| 10 | Learn: course, AlgoHear and interviews | 4, 6 |
+| 11 | Question modules | 4, 7 |
+| 12 | Drill modules | 8, 11 |
+| 13 | Interview simulator | 9 |
+| 14 | Microphone recording and upload | 9, 11 |
+| 15 | Rule-based feedback engine | 9, 11 |
+| 16 | Review and replay | 14, 15 |
+| 17 | Learner dashboard and recommendations | 11, 15 |
+| 18 | Admin dashboard | 4, 5, 6 |
+| 19 | Transcription jobs | 14 |
+| 20 | Accessibility, responsive design and polish | 9 to 18 |
+| 21 | Privacy, security hardening, export and delete | 5, 14 |
+| 22 | End-to-end tests, performance and CI | all above |
+| 23 | Staging, production and launch checklist | 22 + owner decisions |
+
+---
+
+### Step 0: Prepare the repository and local infrastructure
+
+**Build prompt**
+```text
+Follow section 2 of docs/WEBSITE_BUILD_PLAN.md.
+Goal: make the repo ready for the website without touching the audio pipeline.
+1. Add infra/docker-compose.yml with Postgres 16 and MinIO (S3-compatible), named volumes,
+   healthchecks, ports bound to 127.0.0.1 only.
+2. Create apps/api as its own Python package "thinktrace_api" managed by uv (its own
+   pyproject.toml, or a uv workspace member of the root project; pick one and explain why).
+   Keep the root project's tools/ and tests/ working unchanged.
+3. Add .env.example entries (names only): DATABASE_URL, STORAGE_BACKEND, S3_ENDPOINT, S3_BUCKET,
+   S3_ACCESS_KEY, S3_SECRET_KEY, SESSION_SECRET, WEB_ORIGIN, EMAIL_BACKEND, AUDIO_PUBLIC,
+   SIGNUP_MODE, TRANSCRIPTION_ENABLED.
+4. Add scripts/dev.sh that starts docker compose, the API (reload) and the web dev server.
+5. Root package.json scripts: "dev", "gen:api" (placeholder), keep existing ones.
+6. Document setup in docs/DEVELOPMENT.md (prerequisites, first run, common problems).
+Do not add application features yet.
+```
+**Done when:**
+- `scripts/dev.sh` brings up Postgres and MinIO.
+- The existing 1,142 Python tests still pass.
+- `pnpm check` passes.
+
+**Tests:** the existing suites, plus a smoke test that the compose file parses (`docker compose config`).
+
+### Step 1: Backend skeleton
+
+**Build prompt**
+```text
+Follow section 2 of docs/WEBSITE_BUILD_PLAN.md. Build the FastAPI app skeleton in apps/api.
+- main.py with an app factory create_app(settings); config.py with pydantic-settings reading
+  every variable from .env.example; fail fast on missing required settings.
+- Middleware: request ID (header X-Request-ID, generated if absent), structured JSON logging
+  (no bodies), CORS allowing only WEB_ORIGIN with credentials, security headers, body size
+  limit (1 MB default).
+- errors.py: the error shape {"error":{code,message,retryable,request_id}} for HTTPException,
+  validation errors (422) and unexpected errors (500, no traceback in the response).
+- GET /health: version, database reachable (once Step 2 exists; for now "unknown"), public flags.
+- OpenAPI served at /api/docs only when ENV != production.
+- A CLI entry point "thinktrace-api" (Typer) with "serve" and placeholder subcommands.
+- pytest setup with an httpx AsyncClient fixture.
+```
+**Done when:** the health endpoint and error-shape tests pass, ruff and mypy (strict) are clean, and `thinktrace-api serve` runs.
+
+**Tests:**
+- the health response;
+- 404 and 422 return the error shape;
+- the request ID is echoed;
+- CORS rejects other origins;
+- oversized bodies get 413.
+
+### Step 2: Database models and migrations
+
+**Build prompt**
+```text
+Follow section 2. Implement every table in section 5 of docs/WEBSITE_BUILD_PLAN.md with
+SQLAlchemy 2 typed models (models/<area>.py) and one Alembic baseline migration.
+- db.py: async engine (psycopg 3), session dependency, transaction helper, naming convention
+  for constraints.
+- Use UUID primary keys (uuid7 if the library supports it, else uuid4), timestamptz, JSONB,
+  citext for email (create the extension in the migration), text[] for topics, tsvector for
+  content_items.search with a GIN index.
+- Add every unique constraint, foreign key (ON DELETE CASCADE from users), check constraint
+  (ratings 0..3, enums) and index named in section 5.
+- Test database: a pytest fixture that creates a fresh schema per test session against the
+  docker Postgres and wraps each test in a rolled-back transaction.
+- thinktrace-api db upgrade / db downgrade commands.
+```
+**Done when:**
+- `alembic upgrade head` and `alembic downgrade base` both work.
+- The model and migration autogenerate diff is empty.
+
+**Tests:**
+- constraints reject bad data: a duplicate (session_id, seq), a rating of 4, an unknown enum value;
+- deleting a user cascades.
+
+### Step 3: Content importer
+
+**Build prompt**
+```text
+Follow section 2. Build thinktrace-api import-content [--activate] that reads content/ and
+creates a content release (section 5.1, 5.1.1).
+- One loader per source in content_import/, each returning validated Pydantic models; reuse
+  the field names already in the JSON (do not rename content files).
+- Problems: problem.json + tests.json (cases with kind "example" are visible, 49 in all;
+  cases with kind "edge" are hidden until submit, 160 in all) + rubric.json. Do not import reference.py
+  into any public field.
+- Course, AlgoHear and interview modules come from content/audio/scripts by category;
+  store turns (speaker, text, clip id) in content_items.body.
+- audio_groups and audio_clips from content/audio/scripts and content/audio/manifest.json;
+  stt_status from docs/automation/TRANSCRIPT_VERIFICATION.json; storage_key from the
+  asset id and sha256. Do not upload audio in this step.
+- Build content_items.search from title + question/prompt text + key points.
+- Idempotent: same git commit + content hash = no new release. Print counts per module and
+  compare them with section 3 of the plan; fail if any source fails validation.
+- Separate command thinktrace-api upload-audio --from private/audio that uploads MP3s to
+  the bucket (private ACL), skipping ones whose sha256 already exists. It must never run in CI.
+```
+**Done when:**
+- The import produces the counts in section 3: 30 problems, 287 knowledge questions, 40 resume prompts, 2,227 clips, and the rest.
+- Running the import twice creates one release.
+- `upload-audio` works against local MinIO.
+
+**Tests:**
+- each loader runs on the real content files;
+- a broken fixture file fails with a clear message;
+- the importer is idempotent;
+- no field contains `reference.py` code.
+
+### Step 4: Content and audio read API
+
+**Build prompt**
+```text
+Follow section 2. Implement the read-only routes in section 6 for Catalog, Problems, Learn,
+Replay demos, Search and Audio, against the active release.
+- Pagination: ?page=&page_size= (max 50) with total count.
+- GET /problems/{id} returns statement, signature, starter code, visible tests, hints
+  (hints are returned in order; the client reveals them one at a time).
+- GET /problems/{id}/judge-bundle requires an active practice session for that problem.
+- GET /audio/{asset_id}: 302 to a 5-minute signed URL if allowed, else 403 with code
+  "audio_unavailable". Allowed = user is admin, or flag AUDIO_PUBLIC is on, or the user is
+  on the tester allow-list. Log no URLs.
+- Search: Postgres full-text over content_items with ranking; return module, title, snippet.
+- Cache headers: content responses are public for 5 minutes, keyed by release id (ETag).
+```
+**Done when:** every route has tests, including permissions for audio and the judge bundle, and the generated OpenAPI schema lists them.
+
+**Tests:**
+- pagination limits;
+- 404s;
+- the ETag changes after a new release is activated;
+- audio returns 403 when the flag is off and 302 for an admin.
+
+### Step 5: Accounts and authentication
+
+**Build prompt**
+```text
+Follow section 2. Implement section 5.2 tables' behaviour and the Auth and Account routes.
+- Register (email, password >= 12 chars, display name, accepted terms version) respecting
+  SIGNUP_MODE (open / invite / closed). Login sets the session cookie; logout revokes it.
+- Sessions: random 32-byte token, store SHA-256 only, 30-day sliding expiry, revoke all on
+  password reset. current_user dependency; require_admin dependency.
+- CSRF: GET /auth/csrf sets a readable csrf cookie; mutating requests must send the same
+  value in X-CSRF-Token.
+- Email verification and password reset with single-use hashed tokens (30 minutes) through an
+  email adapter (console backend in dev, provider backend chosen in D6 later).
+- Rate limits (in Postgres or in-memory per process for now, documented): login, register,
+  reset.
+- First admin: thinktrace-api create-admin --email (prompts for password; never via HTTP).
+- Audit log entries for login success/failure (no passwords), password reset, role changes.
+```
+**Done when:** the full flow works through the API: register, verify, log in, `/auth/me`, log out, reset password.
+
+**Tests:**
+- wrong password;
+- rate limit reached;
+- an expired or reused token;
+- CSRF missing;
+- a suspended user;
+- invite mode;
+- a non-admin is blocked from `/admin`.
+
+### Step 6: Frontend foundation and design system
+
+**Build prompt**
+```text
+Follow section 2. In apps/web add React Router, TanStack Query, Zustand, Tailwind and the
+design system in section 7.3.
+- app/: router with lazy routes for every page in section 7 (placeholders for now), layout
+  with header (logo, nav: Dashboard, Learn, Practice, Questions, Drills, History), user menu,
+  footer, skip link, error boundary, 404 page, toast region.
+- lib/api: fetch wrapper that sends credentials and the CSRF header, maps the error shape to
+  typed errors, and a generated client from the API's OpenAPI schema (pnpm gen:api).
+- Auth context: load /auth/me once, protected route wrapper, admin route wrapper.
+- Theme (light/dark/system) and reduced-motion support from user settings.
+- components/ui: every component in section 7.3 with Testing Library tests and keyboard tests.
+Keep the existing health check visible in a "System status" footer link.
+```
+**Done when:**
+- All routes render placeholders inside the layout.
+- Component tests pass.
+- Lighthouse accessibility score of 100 on the layout.
+- `pnpm build` passes.
+
+**Tests:** components, the router guards (redirect to `/login`), and API error mapping.
+
+### Step 7: Auth pages, onboarding and settings
+
+**Build prompt**
+```text
+Follow section 2. Build /signup, /login, /verify, /reset, /reset/confirm, /onboarding and
+/settings against the Step 5 API.
+- Forms with inline validation, server error display, loading states, password visibility
+  toggle, "remember me" not needed (sessions are 30 days).
+- Onboarding: goal (job search, school, curiosity), daily minutes, optional microphone check
+  (request permission only on click; show level meter; explain where audio goes), choose
+  speaking or text-only. Saves user_settings and the recording consent if given.
+- Settings: audio, captions, playback speed, text-only mode, theme, editor font size,
+  keybindings, consents (revoke recording), links to export and delete (Step 21).
+- Landing page "/" and static pages with placeholder copy marked TODO for the owner.
+```
+**Done when:** a new user can sign up, verify (with the console email in development), finish onboarding and change settings.
+
+**Tests:** form validation, error states, and the onboarding saving its choices. Add the first Playwright test: sign up → onboarding → dashboard placeholder.
+
+### Step 8: In-browser Python runner
+
+**Build prompt**
+```text
+Follow section 2. Build lib/runner: run learner Python in a Pyodide Web Worker, never on the
+server.
+- Worker loads Pyodide (pinned version, self-hosted under /pyodide or a pinned CDN URL allowed
+  by CSP). Expose run(code, cases, functionName, checkMode, limits) -> results.
+- Judge: for each case call the function with the case input, compare using the problem's
+  check mode. There are five modes: exact (24 problems), valid-pair (2), sorted-groups (2),
+  unordered (1) and valid-topo (1). Port each one exactly from tools/problems.py, with tests, capture stdout (truncated to 10 KB), exceptions with line numbers.
+- Limits: wall-clock timeout per run (default 5 s) enforced by terminating the worker and
+  starting a fresh one; output cap; recursion limit; no network (block js/pyodide.http).
+- Results: status (pass, fail, error, timeout), per-case details, elapsed_ms, runner_version.
+- A "runner lab" dev page to try any problem.
+Verify against content: every problem's reference.py must pass all its cases in the runner
+(build a Vitest or Playwright test that loads each reference solution from a test fixture
+exported by the importer; never ship reference.py to users).
+```
+**Done when:**
+- All 30 reference solutions pass in the browser runner.
+- An infinite loop times out and the next run still works.
+
+**Tests:** each check mode, a timeout, an exception, output truncation, and blocked network access.
+
+### Step 9: Problem catalog and practice room
+
+**Build prompt**
+```text
+Follow section 2. Build /practice, /practice/:id/setup and /practice/session/:id plus the
+Sessions API (section 6) and event storage (section 5.3).
+- Catalog: filters (topic, difficulty, mode), search, progress badges, estimated time.
+- Setup: mode, text or mic (mic only records from Step 14; show "coming soon" until then),
+  timer on/off, hint level, consent notice. POST /sessions creates the session.
+- Practice room: resizable panes (problem / editor / tests+notes), Monaco with Python, run
+  visible tests, submit (runs all tests from the judge bundle), hints revealed one at a time
+  (event logged), notes box, timer, save indicator, end-session dialog.
+- Event recorder: monotonic clock (performance.now from session start), seq numbers, event
+  types from PROJECT_PLAN.md section 6.1, debounced code snapshots (500 ms, plus before run,
+  submit and blur), IndexedDB outbox (Dexie), batch upload with retry and backoff, resume
+  after reload with a session.gap event.
+- Server: validate event types against packages/contracts JSON Schemas, idempotent batches,
+  409 on conflicting duplicates, materialise code_snapshots and runs, finish moves the state
+  to "recorded" (or "review_ready" when there is no recording).
+```
+**Done when:** a user can pick a problem, code, run, submit, reload mid-session without losing work, and finish. The session appears on `/history`.
+
+**Tests:**
+- contract tests for event batches: duplicates, gaps, conflicts and oversized events;
+- the outbox survives a reload (Playwright);
+- submit stores the run results.
+
+### Step 10: Learn (course, AlgoHear and interviews)
+
+**Build prompt**
+```text
+Follow section 2. Build /learn and the lesson player for the course (16 chapters), AlgoHear
+(30 lessons) and interviews (worked, contrast, full, recovery, weak variants).
+- Lesson player: turns in order with speaker labels (instructor, interviewer, candidate,
+  coach, narrator), current-turn highlight, captions always available, play/pause/next/
+  previous/repeat, speed control, keyboard shortcuts that do not clash with screen readers.
+- Audio: fetch /audio/{asset_id}; on 403 or failure, switch to text mode automatically with a
+  short notice. Never autoplay on page load.
+- Code panel for interviews that have code turns or demo events.
+- Exercises at the end of course chapters link to the matching drill (Step 12) or answer box.
+- Progress saved to lesson_progress (resume where left off; mark complete).
+```
+**Done when:** every lesson opens and plays in text mode, plays audio when allowed, and saves progress.
+
+**Tests:** player keyboard controls, the text fallback, progress saving, and an axe check.
+
+### Step 11: Question modules
+
+**Build prompt**
+```text
+Follow section 2. Build /questions, /questions/:moduleId and /questions/item/:itemId for the 6
+knowledge subjects, resume, behavioural and system design, plus the Attempts API.
+- Lists: level filter, search, progress status, bookmarks, "practise 5 at random", "due for
+  review" (item_progress.next_review_at).
+- Answer page: question text (and audio when allowed), answer by typing (recording arrives in
+  Step 14), optional timer, then reveal: key points (tick the ones you covered), follow-ups,
+  common mistakes, runnable example (run in the Step 8 runner) or SQL example (show query and
+  expected rows; do not run SQL in the browser in v1). Resume prompts show structure and
+  include/avoid lists, never an example answer (the content forbids it).
+- Self-rating (0-3) plus auto-check from Step 15 when available; save the attempt; update
+  item_progress with a simple SM-2 interval; update daily_activity.
+```
+**Done when:** a user can work through any of the 345 questions (287 knowledge, 40 resume, 10 behavioural and 8 system design), and their progress and review dates update.
+
+**Tests:** the spaced-review intervals, saving an attempt, resume pages never showing a model answer, and running a runnable example.
+
+### Step 12: Drill modules
+
+**Build prompt**
+```text
+Follow section 2. Build /drills and the drill player for every layout in section 7.2:
+exercises (120), gym (30), interruptions (15), pressure (57), debugging (30), code review (8),
+consistency (60), solution studio (30).
+- Shared shell: prompt, timer when the content has one, answer (typed now, spoken in Step 14),
+  reveal step, self-rating, next item, attempts saved like Step 11.
+- Debugging: buggy code read-only plus an editable copy in Monaco; run the challenge cases in
+  the runner; reveal root cause and fix.
+- Consistency: label consistent/inconsistent before reveal; score the label automatically.
+- Code review: list findings with a kind (from finding_kinds); compare with expected findings.
+```
+**Done when:** every drill kind is playable from start to finish and saves attempts.
+
+**Tests:** one end-to-end test per drill kind, plus automatic labelling for consistency.
+
+### Step 13: Interview simulator
+
+**Build prompt**
+```text
+Follow section 2. Build /simulator: a mock interview that follows content/simulator/policy.json
+(stages, events, hint ladder, rules) using the interviewer-bank clips, with the practice room
+editor.
+- Implement the policy as a pure state machine in TypeScript (and the same in Python for
+  server-side replay checks), tested with content/simulator/fixtures.json.
+- Learner signals come from buttons and editor events in v1 (e.g. "I'm stuck", "ask for a
+  hint", run tests, long silence timer) and later from the transcript (Step 19).
+- Interviewer prompts play as audio when allowed, always shown as captions; logged as
+  interviewer.prompt.started/ended events so they appear in replay.
+- The session is a normal practice session with mode "simulator".
+```
+**Done when:** a full simulated interview runs from start to finish, and every fixture in `fixtures.json` passes in both implementations.
+
+**Tests:** the state machine fixtures, the hint ladder ordering, and a simulator session replaying correctly.
+
+### Step 14: Microphone recording and upload
+
+**Build prompt**
+```text
+Follow section 2. Build lib/recorder and the Recording API.
+- Recording only after the recording consent; visible mic indicator; stop at any time.
+- MediaRecorder with feature detection (webm/opus, mp4/aac fallback), 5-second chunks stored
+  in IndexedDB first, uploaded with PUT /recordings/{id}/chunks/{idx} (sha256 checked,
+  idempotent), finalize concatenates server-side and validates with ffprobe in a job.
+- mic.segment.* and mic.chunk.stored events on the session timeline.
+- Attempts (Step 11/12) can be spoken: record, play back, re-record, then submit.
+- Limits: 30 minutes per recording, 2 MB per chunk, per-user storage quota (configurable).
+```
+**Done when:**
+- A recording survives a page reload during the session and is playable after finishing.
+- Spoken answers can be saved on question and drill pages.
+
+**Tests:** chunk idempotency, a hash mismatch, quota limits, finalisation, and a browser test with a fake media stream.
+
+### Step 15: Rule-based feedback engine
+
+**Build prompt**
+```text
+Follow section 2. Build feedback/ in the API: deterministic evaluation (engine "rules-v1"),
+no AI model.
+- Practice sessions: per rubric criterion (rubric.json criteria and expected_facts), find
+  evidence in notes, transcript (when present), code snapshots and runs: e.g. tests run before
+  submit, edge cases from the problem tested, complexity stated, approach changed and why.
+  Each finding: rating 0-3 or null ("not observed"), evidence refs (quote + t_ms, code
+  revision, run id), explanation and a suggested drill item. Use coaching/feedback.json lines
+  for wording.
+- Attempts: match key points / required concepts / misconceptions with normalised keyword and
+  synonym lists stored next to the engine (not in the content files); never claim certainty.
+- Store evaluations with an input digest so the same input is not re-evaluated.
+- Validate every finding references real evidence; drop any that do not.
+Build a fixtures suite from content/replay/demos.json: the strong demo of each problem should
+rate higher than its weak variant on the relevant criteria.
+```
+**Done when:**
+- Evaluations exist for sessions and attempts.
+- The demo-fixture checks pass.
+- Every finding's evidence points at stored data.
+
+**Tests:** the fixture comparisons, "not observed" handling, digest reuse, and an empty session.
+
+### Step 16: Review and replay
+
+**Build prompt**
+```text
+Follow section 2. Build /review/:sessionId and /demos per section 7.1, reading
+GET /sessions/{id}/events, /review and recordings.
+- Replay projector: given events, compute the state at any t_ms (code revision, last run,
+  transcript line, interviewer prompt). Pure function, unit-tested, same logic used for demos
+  (content/replay/demos.json) and user sessions.
+- Timeline with lanes (speech, code, runs, prompts, markers), keyboard scrubbing, audio sync.
+- Findings panel with "jump to evidence" and dispute.
+- Processing page for sessions still transcribing/evaluating with polling of /jobs/{id}.
+```
+**Done when:**
+- All 35 demos replay correctly.
+- A user's own session replays with code at the right times.
+- Jumping to the evidence of a finding works.
+
+**Tests:** the projector at the edges (time 0, between events, after the end), and replaying every demo end to end.
+
+### Step 17: Learner dashboard and recommendations
+
+**Build prompt**
+```text
+Follow section 2. Build /dashboard (section 8.1) and the Dashboard API.
+- Aggregations in SQL (no N+1), cached per user for 60 seconds.
+- Streak from daily_activity in the user's timezone.
+- Skills panel shows trends of finding ratings per criterion and "not observed" counts, with
+  plain wording; no single overall score.
+- Recommendations service: deterministic rules with an explanation string each; tests for
+  every rule.
+- Empty states for new users that point to onboarding steps.
+```
+**Done when:** the dashboard is correct for a seeded test user with known activity, and is fast (one round trip per panel or fewer).
+
+**Tests:** the streak across time zones, recommendation rules, the empty state, and query count checks.
+
+### Step 18: Admin dashboard
+
+**Build prompt**
+```text
+Follow section 2. Build /admin/* (section 8.2) and the Admin API, admin role only.
+- Overview, Content releases (stage/activate/rollback), Audio clips (filters, player with
+  script text, owner_review ok / retake_wanted + note; a "Needs listening" filter that starts
+  with cc-events, os-numa, db-backups, oop-duck-typing, oop-factory and any clip with
+  stt_status REVIEW_REQUIRED; export the list as JSON), Clip reports, Budget (read-only,
+  from imported inventory and status files), Users, Sessions statistics (aggregates only),
+  Jobs, Flags, Audit log.
+- Every mutation writes audit_log. Admin endpoints never return learners' answers,
+  transcripts or recordings.
+- The website never calls ElevenLabs and never regenerates audio.
+```
+**Done when:**
+- The owner can review every flagged clip, and the status survives a content re-import.
+- Admin-only access is enforced by the API (tested).
+
+**Tests:** permissions on every admin route, the audit log being written, and the privacy rule.
+
+### Step 19: Transcription jobs
+
+**Build prompt**
+```text
+Follow section 2. Behind the TRANSCRIPTION flag and decision D4, add transcription.
+- Job handler in the worker: decode the finalised recording with ffmpeg, run an open-source
+  Whisper model (faster-whisper or whisper.cpp; pick after a short benchmark on the target
+  server and document it), store transcript + segments with confidence, enqueue evaluation.
+- Per-user daily limit; consent check; graceful "unavailable" state.
+- Transcript editing on the review page (corrected_text, new revision, re-evaluation).
+- Feed transcript signals to the simulator (Step 13) when available.
+Note: this transcribes learners' own speech, not ElevenLabs audio. ElevenLabs clips are never
+used to evaluate the model (section 2, rule 5).
+```
+**Done when:** a spoken session gets a transcript and feedback that cites quotes, and the editing flow works.
+
+**Tests:** the job state machine, retries, consent enforcement, and a short fixture recording (a recording of the developer's own voice, not an ElevenLabs clip).
+
+### Step 20: Accessibility, responsive design and polish
+
+**Build prompt**
+```text
+Follow section 2. Audit and fix every page for WCAG 2.2 AA, keyboard use, screen readers
+(VoiceOver), reduced motion, 200% zoom and mobile widths (360px). Add loading skeletons,
+empty and error states everywhere, consistent copy, and a keyboard shortcuts help dialog.
+Write docs/ACCESSIBILITY.md with what was tested manually and what remains.
+```
+**Done when:** axe reports no violations in Playwright, the manual checklist is complete, and every page works at 360 px wide.
+
+### Step 21: Privacy, security hardening, export and delete
+
+**Build prompt**
+```text
+Follow section 2. Implement data export (JSON + optional audio, as a job, download link
+expiring in 24 hours), account deletion (cancel jobs, delete storage objects and rows, keep
+only an anonymous audit entry), recording retention setting, CSP and security headers
+review, dependency audit in CI, rate-limit review, session listing and "log out
+everywhere". Draft plain-language privacy policy, terms and accessibility statement for the
+owner to review (mark them DRAFT; not legal advice).
+```
+**Done when:** export contains everything the user owns, deletion leaves no rows or files, and the security header tests pass.
+
+### Step 22: End-to-end tests, performance and CI
+
+**Build prompt**
+```text
+Follow section 2. Complete the Playwright suite for the main journeys (sign up and onboard,
+practise a problem and review it, answer questions and see the dashboard change, a drill of
+each kind, a lesson in text mode, admin reviews a clip, export and delete). Add Lighthouse CI
+budgets (section 9), API load test for read routes (k6 or Locust), and GitHub Actions jobs:
+lint, types, unit, API tests with Postgres service, build, e2e on main. CI must never need
+ElevenLabs keys or the private audio.
+```
+**Done when:** CI passes on a clean clone, and the performance budgets hold.
+
+### Step 23: Staging, production and launch checklist
+
+**Build prompt**
+```text
+Follow section 2. Prepare deployment for the hosting choice in decision D2, without deploying.
+- Dockerfile for the API and worker, static build for the web, environment configuration for
+  staging and production, database migrations on deploy, bucket setup (private), backups and
+  a restore rehearsal plan, uptime check on /health.
+- docs/LAUNCH_CHECKLIST.md: owner decisions D1-D8 answered, rights confirmed in
+  content/audio/rights.json before AUDIO_PUBLIC is turned on, legal drafts reviewed,
+  admin account created, content release activated, flagged clips reviewed, backups tested.
+Stop and ask the owner before any deploy, domain purchase, paid plan or account creation.
+```
+**Done when:**
+- The checklist exists and the deploy artefacts build locally.
+- The owner explicitly approves deploying to staging. That approval is a separate step.
+
+---
+
+## 11. Suggested order of work and milestones
+
+| Milestone | Steps | What you can do at the end |
+|---|---|---|
+| M1 Foundations | 0 to 5 | The API serves all content from Postgres; accounts work through the API |
+| M2 First usable site | 6 to 9 | Sign up, then practise any of the 30 problems in the browser with autosave |
+| M3 All learning content | 10 to 13 | Lessons, all question modules, every drill and the simulator, in text mode |
+| M4 Voice and feedback | 14 to 16 | Spoken answers, rule-based feedback and full replay |
+| M5 Dashboards | 17 to 18 | Learner progress dashboard and the owner's admin dashboard |
+| M6 Launch ready | 19 to 23 | Transcription, polish, privacy, tests, deploy artefacts and launch checklist |
+
+## 12. Risks and how the plan handles them
+
+| Risk | Handling |
+|---|---|
+| Audio rights unclear for public use | `AUDIO_PUBLIC` flag defaults off; text and captions everywhere; launch checklist requires confirmation (D1) |
+| Running untrusted code | Browser worker only, timeouts, no network, worker recreated after each run |
+| Server costs of transcription | Flagged, per-user limits, optional at launch (D4) |
+| Content is AI-assisted draft material | Admin review statuses; the owner reviews before public launch; disclosures shown on lesson pages |
+| Losing practice data | IndexedDB outbox, idempotent APIs, backups with a rehearsed restore |
+| Feedback that overclaims | Deterministic engine, evidence required for every finding, "not observed" instead of zero, a dispute button, no hiring predictions |
+| Scope creep | The out-of-scope list in 1.2; one step at a time |
