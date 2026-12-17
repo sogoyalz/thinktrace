@@ -1,0 +1,90 @@
+# Local development
+
+How to run the ThinkTrace website on your own machine. The build plan is `docs/WEBSITE_BUILD_PLAN.md`; this page covers only setup.
+
+## Prerequisites
+
+| Tool | Version | Used for |
+|---|---|---|
+| Node.js | 24 or newer (`.nvmrc`) | the web app |
+| pnpm | 10.18.3 (`packageManager` in `package.json`) | JavaScript packages |
+| Python | 3.12 | the API and the audio tooling |
+| uv | 0.11 or newer | Python packages and virtual environments |
+| Docker with Compose | any recent version; Colima works | the local Postgres database |
+
+## Repository layout
+
+| Folder | What it is | Python project |
+|---|---|---|
+| `apps/web` | React website (Vite, TypeScript) | none |
+| `apps/api` | Website backend, package `thinktrace_api` | its own: `apps/api/pyproject.toml` and `apps/api/uv.lock` |
+| `infra` | Local services (`docker-compose.yml`) | none |
+| `tools`, `tests`, `content` | Content files and the offline audio pipeline | the root `pyproject.toml` and `uv.lock` |
+
+The API is a separate uv project, not a workspace member of the root project:
+- Its dependencies (FastAPI, SQLAlchemy and others) never change the audio tooling's lockfile.
+- It can be built into a container from `apps/api` alone.
+- It reads files from `content/`, but never imports `tools/`. A test checks this.
+
+## First run
+
+1. Install the JavaScript packages:
+   ```bash
+   pnpm install
+   ```
+2. Install the API's Python packages:
+   ```bash
+   cd apps/api && uv sync
+   ```
+3. Optional: copy the environment example and fill in what you need. Every setting has a safe local default except the secrets, which no step needs until accounts arrive (Step 5).
+   ```bash
+   cp .env.example .env
+   ```
+4. Start Docker. With Colima:
+   ```bash
+   colima start
+   ```
+5. Start everything:
+   ```bash
+   pnpm dev
+   ```
+   This runs `scripts/dev.sh`, which:
+   - starts Postgres on `127.0.0.1:5433` and waits until it is healthy;
+   - starts the API on `127.0.0.1:8765` once it exists (Step 1);
+   - starts the website on http://127.0.0.1:5173.
+
+   Ctrl-C stops the API and the website. Postgres keeps running.
+
+## Useful commands
+
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Database, API and website together |
+| `pnpm dev:web` | Website only |
+| `pnpm db:up` / `pnpm db:down` | Start or stop the local Postgres. `down` keeps the data volume. |
+| `docker compose --project-directory . -f infra/docker-compose.yml down -v` | Stop Postgres **and delete its data** |
+| `pnpm check` | Prettier, ESLint, TypeScript, Vitest and the web build |
+| `cd apps/api && uv run ruff check && uv run mypy && uv run pytest` | API lint, types and tests |
+| `uv run ruff check tools tests && uv run mypy && uv run pytest` (repo root, as in `AGENTS.md`) | Audio tooling and content checks |
+
+## Ports
+
+| Port | Service |
+|---|---|
+| 5173 | Website dev server (`strictPort`: it fails instead of moving, because the API allows only this origin) |
+| 4173 | Website preview build |
+| 8765 | API |
+| 5433 | Local Postgres in Docker. Not 5432, so it does not clash with a Postgres already installed on the machine. |
+
+## Storage
+
+`STORAGE_BACKEND=local` keeps audio and recordings in `.local/storage`, which is gitignored. Staging and production use a private S3-compatible bucket (`STORAGE_BACKEND=s3`).
+
+The local setup has no S3 container. The MinIO image is no longer published on Docker Hub, so the S3 adapter will be tested with a mocked S3 in the unit tests instead.
+
+## Common problems
+
+- **"Docker is not running"**: start Docker (`colima start`) and run `pnpm dev` again.
+- **"port is already allocated" on 5433**: another container uses it. Stop that container, or change the published port in `infra/docker-compose.yml` and in `DATABASE_URL`.
+- **uv warns that `VIRTUAL_ENV` does not match**: you have another virtual environment active in your shell. uv ignores it and uses the project's `.venv`. Run `deactivate` (or `unset VIRTUAL_ENV`) to silence it.
+- **Port 5173 is in use**: another Vite server is running. Stop it; the port is fixed on purpose.

@@ -77,7 +77,7 @@ Every build prompt says "follow section 2". These rules come from the owner and 
 5. **ElevenLabs audio is never used to train or evaluate AI models.**
 6. **Learner code never runs on the server** (ADR-007). It runs only in the browser's Pyodide worker.
 7. **Before reporting a step as done, run:**
-   - `uv run ruff check`, `uv run mypy` and `uv run pytest`;
+   - at the repo root, `uv run ruff check tools tests`, `uv run mypy` and `uv run pytest`; in `apps/api`, `uv run ruff check`, `uv run mypy` and `uv run pytest`;
    - `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`;
    - the step's own checks.
    Report failures honestly, and never edit a test only to make it pass.
@@ -152,7 +152,7 @@ flowchart LR
 | Frontend | React 19, TypeScript strict, Vite, React Router, TanStack Query, Zustand for UI state, Tailwind CSS, Monaco editor | Keeps the stack already in `apps/web`. No server-side rendering; landing pages are pre-rendered static routes. |
 | In-browser runner | Pyodide in a dedicated Web Worker, with time and memory limits, killed and recreated after each run | ADR-007 |
 | Backend | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 (typed ORM), Alembic, psycopg 3 | The same language as the existing tooling. |
-| Database | Postgres 16 everywhere: local Docker for development, managed Postgres for staging and production | Uses JSONB for content bodies and event payloads, and full-text search through tsvector. |
+| Database | Postgres 18 everywhere: local Docker (port 5433) for development, managed Postgres for staging and production | Uses JSONB for content bodies and event payloads, and full-text search through tsvector. |
 | Files | S3-compatible private bucket (local folder in development), served only through the API with short-lived signed URLs | Audio and user recordings |
 | Background jobs | A Postgres `jobs` table plus a worker process (`SELECT … FOR UPDATE SKIP LOCKED`) | No Redis until a measured need |
 | Email | A provider adapter with a console backend in development | D6 |
@@ -194,7 +194,7 @@ apps/
 packages/
   contracts/                  # JSON Schemas for event types; generated TS types
 infra/
-  docker-compose.yml          # postgres + minio for local dev
+  docker-compose.yml          # postgres for local dev (files use a local folder)
   Dockerfile.api
 ```
 
@@ -512,8 +512,8 @@ Each step is one focused piece of work. The order respects dependencies. Steps 1
 ```text
 Follow section 2 of docs/WEBSITE_BUILD_PLAN.md.
 Goal: make the repo ready for the website without touching the audio pipeline.
-1. Add infra/docker-compose.yml with Postgres 16 and MinIO (S3-compatible), named volumes,
-   healthchecks, ports bound to 127.0.0.1 only.
+1. Add infra/docker-compose.yml with Postgres 18 (named volume, healthcheck, port bound to
+   127.0.0.1 only). Local files use a folder (STORAGE_BACKEND=local); no S3 container.
 2. Create apps/api as its own Python package "thinktrace_api" managed by uv (its own
    pyproject.toml, or a uv workspace member of the root project; pick one and explain why).
    Keep the root project's tools/ and tests/ working unchanged.
@@ -521,12 +521,15 @@ Goal: make the repo ready for the website without touching the audio pipeline.
    S3_ACCESS_KEY, S3_SECRET_KEY, SESSION_SECRET, WEB_ORIGIN, EMAIL_BACKEND, AUDIO_PUBLIC,
    SIGNUP_MODE, TRANSCRIPTION_ENABLED.
 4. Add scripts/dev.sh that starts docker compose, the API (reload) and the web dev server.
-5. Root package.json scripts: "dev", "gen:api" (placeholder), keep existing ones.
+5. Root package.json scripts: "dev", "dev:web", "db:up", "db:down"; keep existing ones.
+   ("gen:api" is added in Step 6, when there is an API schema to generate from.)
 6. Document setup in docs/DEVELOPMENT.md (prerequisites, first run, common problems).
 Do not add application features yet.
 ```
+**Status:** done 2026-12-17. The API is its own uv project in `apps/api` (not a workspace member), so its dependencies never touch the audio tooling's lockfile. Postgres runs on port 5433 because a local Postgres already uses 5432. MinIO is no longer on Docker Hub, so files use a local folder in development. Setup is in `docs/DEVELOPMENT.md`.
+
 **Done when:**
-- `scripts/dev.sh` brings up Postgres and MinIO.
+- `scripts/dev.sh` brings up Postgres.
 - The existing 1,142 Python tests still pass.
 - `pnpm check` passes.
 
@@ -608,7 +611,7 @@ creates a content release (section 5.1, 5.1.1).
 **Done when:**
 - The import produces the counts in section 3: 30 problems, 287 knowledge questions, 40 resume prompts, 2,227 clips, and the rest.
 - Running the import twice creates one release.
-- `upload-audio` works against local MinIO.
+- `upload-audio` works with the local storage backend, and the S3 adapter passes tests against a mocked S3.
 
 **Tests:**
 - each loader runs on the real content files;

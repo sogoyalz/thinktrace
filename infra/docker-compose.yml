@@ -1,0 +1,26 @@
+# Local development services for the ThinkTrace website. Not used in staging or production.
+# Start with `pnpm db:up` or scripts/dev.sh. Ports are bound to 127.0.0.1 only.
+# Port 5433 avoids clashing with a Postgres already running on the default 5432.
+name: thinktrace
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: thinktrace
+      POSTGRES_USER: thinktrace
+      # Local-only throwaway database; override in the repo-root .env if you like.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-thinktrace_dev}
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U thinktrace -d thinktrace']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
