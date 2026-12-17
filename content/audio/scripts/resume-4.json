@@ -9,8 +9,8 @@
  "objective": "More questions about the learner's own projects; no example answers by design.",
  "integration": "Module 25: question audio; structure and include or avoid lists in content/resume/prompts.json.",
  "allow_partial": true,
- "review_status": "draft",
- "source": "original; draft for ThinkTrace; needs owner review",
+ "review_status": "approved",
+ "source": "original; draft for ThinkTrace; needs owner review; owner approved recording all 56 fifth-set and resume-4 clips in chat on 2026-12-16 (\"Yes, record them\"); approval of the set for recording, not a record of listening to or reviewing each line",
  "disclosure": "Interview audio voiced with synthetic speech.",
  "turns": [
   {

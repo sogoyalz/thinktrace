@@ -14517,6 +14517,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Which skill on your resume are you least confident about, and how are you improving it?",
    "seconds": 0.65
+  },
+  "5e69075682f3957c82b1cab4": {
+   "sha256": "36855066048e57f328453b6ee3405c281cff4a528d338b5fdf3303f65e09e756",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why does reading memory in order usually run faster than jumping around at random?",
+   "seconds": 2.65
+  },
+  "35da5346fb4c0ec6d7e6351a": {
+   "sha256": "583f04d44fb0b8e75667e48e978519ea18ef6b6fde4693c79909e24fd91ae8a1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do Unix file permissions work for the owner, the group, and everyone else?",
+   "seconds": 0.67
+  },
+  "96518a1c92bf20f2de5efa93": {
+   "sha256": "8ea9d0ecb06b72c748af21cca82f66d6e747d6342427bc88ac1f04d52ae50450",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does a program's exit code tell the shell or the program that started it?",
+   "seconds": 0.82
+  },
+  "07ab9dafb3fd3fb937fb00f6": {
+   "sha256": "b0157800b3f3629f311fbdeb0772cdf40ccea3fe25b40742365e9afef52feb42",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does a device driver do?",
+   "seconds": 0.7
+  },
+  "b7f8c8c77364b61211de2007": {
+   "sha256": "b65d050292c35cd43e15278103b38000212b6455c50de0f9d0d8b375535129c8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does the system load average tell you and what does it not tell you?",
+   "seconds": 0.88
+  },
+  "4835508afbc5b75efd7c521c": {
+   "sha256": "7ba0aefd7cd16973a5df4c111e1c8eb16a600fbe9cfd6af930f626cc2420ae4b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How can two processes avoid corrupting a file they both write to?",
+   "seconds": 0.67
+  },
+  "834d788080e56bee6d8fa77a": {
+   "sha256": "69eb02f363b6f2eb8b848c5a41b5f265b26b8973e4adabfcbf5ed6119e1ec536",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is Pneuma and why can it make memory access uneven?",
+   "seconds": 0.64
+  },
+  "707a603e0b3a55e9a88a0856": {
+   "sha256": "836fbf6296f24b38ae8c247097083da82ff16d28ed6799cb00d8cc5079a3b22e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is direct memory access and why does it help?",
+   "seconds": 0.75
+  },
+  "4f964b76892a6a815b1b24ef": {
+   "sha256": "2520c59aab48e7def11261a2854a985bb5e23c549b2d8e65cad25f6d9b345d39",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How would you run many independent tasks at the same time and then combine their results?",
+   "seconds": 0.74
+  },
+  "51c0b02673c2eb0972b9be90": {
+   "sha256": "6d0c10adfba69a13a0d481366de37e82bb12e7115c95dbb37c65993de591285a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you test concurrent code when its bugs only show up some of the time?",
+   "seconds": 0.63
+  },
+  "99052eb805160b90352c8147": {
+   "sha256": "004f1d71eef01fd7662c1a70835e5b28425ce250331f11dfb5ee0f055cbdad42",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a spin lock and when is spinning better than sleeping?",
+   "seconds": 0.58
+  },
+  "df9f40abf680d7232d6a492c": {
+   "sha256": "a607eb148bf9834ecd096e9c9f5e4661d7011c938c566dfabfc815138f31ddfd",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is Compare and Swap and how is it used to update shared data without a lock?",
+   "seconds": 0.78
+  },
+  "c1512ff108bafbcfdc274f26": {
+   "sha256": "73f19564f95495c90a437952698b66513970ccf34f0dbf2f9319c9219683697b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Is one big lock or many small locks better?",
+   "seconds": 0.83
+  },
+  "91edf299bef322a39d43c5e3": {
+   "sha256": "96550de414160f27088cd9d6be2fd3c8f0622156c0b1f4ef5a099f98800a25c8",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you tell worker threads to stop once all the work in a queue is finished?",
+   "seconds": 0.79
+  },
+  "d6b4369e014d64859da3f878": {
+   "sha256": "58bd3bd980755f48ac3b9d3c922aa0726b3708a5cbb52d3ac9d56e23225659c9",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "If a fifth of a program must run on one core, how much faster can more cores make it?",
+   "seconds": 0.75
+  },
+  "382900cc7ababd72142138fe": {
+   "sha256": "340d73dd8eee20cb3e465ab2c7c9fd2aafe53db64c52c6c893265c13e9691c06",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is structured concurrency?",
+   "seconds": 0.72
   }
  },
  "summary": {
