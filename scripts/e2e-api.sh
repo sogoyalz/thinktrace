@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# The API for the browser tests (apps/web/e2e), started by Playwright:
+#   - a fresh `thinktrace_e2e` database each run, so accounts and rate limits from earlier runs
+#     never get in the way (the development database is not touched);
+#   - e-mails written to .local/e2e-outbox, where the tests read the links;
+#   - port 8766, allowing only the test web server on http://127.0.0.1:5174.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+COMPOSE=(docker compose --project-directory . -f infra/docker-compose.yml)
+
+if ! docker info >/dev/null 2>&1; then
+  echo "Docker is not running. Start it first (for example: colima start)." >&2
+  exit 1
+fi
+
+"${COMPOSE[@]}" up -d --wait
+"${COMPOSE[@]}" exec -T postgres psql -U thinktrace -d postgres -v ON_ERROR_STOP=1 -q \
+  -c "DROP DATABASE IF EXISTS thinktrace_e2e WITH (FORCE)" \
+  -c "CREATE DATABASE thinktrace_e2e"
+
+export DATABASE_URL="postgresql://thinktrace:${POSTGRES_PASSWORD:-thinktrace_dev}@127.0.0.1:5433/thinktrace_e2e"
+export WEB_ORIGIN="http://127.0.0.1:5174"
+export EMAIL_BACKEND=console
+export EMAIL_OUTBOX_DIR="$ROOT/.local/e2e-outbox"
+export SIGNUP_MODE=open
+export AUDIO_PUBLIC=false
+
+cd apps/api
+uv run --quiet thinktrace-api db upgrade
+exec uv run thinktrace-api serve --port 8766

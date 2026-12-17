@@ -6,7 +6,7 @@ import { ERROR_TEXT, HINT } from './styles.ts';
 export interface RadioOption<V extends string> {
   readonly value: V;
   readonly label: string;
-  readonly hint?: string;
+  readonly hint?: string | undefined;
 }
 
 interface RadioGroupProps<V extends string> {
@@ -14,9 +14,10 @@ interface RadioGroupProps<V extends string> {
   readonly options: readonly RadioOption<V>[];
   readonly value: V | null;
   readonly onChange: (value: V) => void;
+  /** Used for the radios' ids; the first radio's id is `${name}-${first value}`. */
   readonly name?: string;
-  readonly hint?: string;
-  readonly error?: string;
+  readonly hint?: string | undefined;
+  readonly error?: string | undefined;
   readonly disabled?: boolean;
 }
 

@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { routes } from '../../app/routes.ts';
 import { usePreferences } from '../../stores/preferences.ts';
-import { LEARNER, SETTINGS, signedInAs } from '../../test/api.ts';
+import { LEARNER, SETTINGS, apiError, signedInAs } from '../../test/api.ts';
 import { renderRoutes } from '../../test/render.tsx';
 
 describe('theme', () => {
@@ -51,5 +51,25 @@ describe('theme', () => {
       expect(api.calls.find((call) => call.method === 'PATCH')?.body).toBe('{"theme":"light"}');
     });
     expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+  });
+
+  it('puts the saved theme back and says so when saving fails', async () => {
+    signedInAs(LEARNER, {
+      'PATCH /api/v1/me/settings': () => apiError(503, 'unavailable', 'Not available.'),
+    });
+    const user = userEvent.setup();
+    renderRoutes(routes, '/learn');
+    await screen.findByRole('button', { name: /Account menu/ });
+    await waitFor(() => {
+      expect(usePreferences.getState().theme).toBe('system');
+    });
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Theme' }), 'Dark');
+    expect(
+      await screen.findByText(
+        'Your theme could not be saved, so the saved one is back. Try again.',
+      ),
+    ).toBeInTheDocument();
+    expect(document.documentElement).not.toHaveAttribute('data-theme');
+    expect(screen.getByRole('combobox', { name: 'Theme' })).toHaveValue('system');
   });
 });

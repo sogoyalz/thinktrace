@@ -169,12 +169,13 @@ function UserArea() {
       compact
       buttonContent={
         <>
+          {/* The initial is drawn by CSS, not written as text, so the button's visible text is
+              exactly the name it is announced with (WCAG 2.5.3, label in name). */}
           <span
             aria-hidden="true"
-            className="inline-flex size-8 items-center justify-center rounded-full bg-pen-soft font-casual font-bold text-pen"
-          >
-            {initial}
-          </span>
+            data-initial={initial}
+            className="inline-flex size-8 items-center justify-center rounded-full bg-pen-soft font-casual font-bold text-pen before:content-[attr(data-initial)]"
+          />
           <span className="hidden max-w-40 truncate sm:inline">{user.display_name}</span>
         </>
       }

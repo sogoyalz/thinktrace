@@ -131,6 +131,24 @@ describe('layout', () => {
     expect(router.state.location.search).toBe('?next=%2Fdashboard');
   });
 
+  it.each([
+    ['/about', 'About ThinkTrace', false],
+    ['/privacy', 'Privacy', true],
+    ['/terms', 'Terms of use', true],
+    ['/accessibility', 'Accessibility', false],
+  ] as const)('marks %s as a draft with notes for the owner', async (path, title, legal) => {
+    signedInAs(null);
+    const { container } = renderRoutes(routes, path);
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeVisible();
+    expect(
+      screen.getByText(/The owner of ThinkTrace has not reviewed this page yet/),
+    ).toBeVisible();
+    expect(screen.queryByText(/not legal advice/) !== null).toBe(legal);
+    expect(screen.getAllByText('To do for the owner:').length).toBeGreaterThan(0);
+    await screen.findByRole('link', { name: 'Sign in' });
+    expect(await axeViolations(container, { page: true })).toEqual([]);
+  });
+
   it('has no accessibility violations on the home page', async () => {
     signedInAs(LEARNER);
     const { container } = renderRoutes(routes, '/');

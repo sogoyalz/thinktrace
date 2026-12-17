@@ -3,6 +3,7 @@
  * handlers keyed by "METHOD /path". Unknown requests fail the test loudly.
  */
 import { vi } from 'vitest';
+import type { components } from '../lib/api/schema.ts';
 
 export type Handler = (request: Request) => Response | Promise<Response>;
 
@@ -58,6 +59,23 @@ export const SETTINGS = {
   keybindings: 'default',
   daily_goal_minutes: 20,
   timezone: 'UTC',
+  goal: 'job_search',
+  onboarded_at: '2026-12-02T10:00:00Z',
+} as const;
+
+/** The settings of an account that has not been through onboarding yet. */
+export const NEW_SETTINGS = {
+  ...SETTINGS,
+  daily_goal_minutes: 15,
+  goal: null,
+  onboarded_at: null,
+} as const;
+
+export const HEALTH = {
+  status: 'ok',
+  version: 'test',
+  database: 'ok',
+  flags: { audio_public: false, signup_mode: 'open', transcription_enabled: false },
 } as const;
 
 export function mockApi(handlers: Record<string, Handler>): ApiMock {
@@ -83,7 +101,7 @@ export function mockApi(handlers: Record<string, Handler>): ApiMock {
 
 /** The usual answers for a page: who is signed in (or nobody), their settings and a CSRF token. */
 export function signedInAs(
-  user: typeof LEARNER | typeof ADMIN | null,
+  user: components['schemas']['UserOut'] | null,
   extra: Record<string, Handler> = {},
 ): ApiMock {
   return mockApi({
@@ -91,6 +109,7 @@ export function signedInAs(
       user ? Response.json(user) : apiError(401, 'not_signed_in', 'Sign in to use this.'),
     'GET /api/v1/me/settings': () => Response.json(SETTINGS),
     'GET /api/v1/auth/csrf': () => Response.json({ csrf_token: 'nonce.signature' }),
+    'GET /health': () => Response.json(HEALTH),
     ...extra,
   });
 }

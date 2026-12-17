@@ -676,6 +676,79 @@ async def test_consents_can_be_given_and_withdrawn(api: FastAPI, session: AsyncS
     assert "account.consent_withdrawn" in actions
 
 
+async def test_onboarding_saves_the_answers_and_the_recording_consent(api: FastAPI, session: AsyncSession) -> None:
+    async with client_at(api) as client:
+        await register(client)
+        before = (await client.get(f"{API}/me/settings")).json()
+        assert (before["goal"], before["onboarded_at"]) == (None, None)
+        answers = {
+            "goal": "job_search",
+            "daily_goal_minutes": 30,
+            "text_only_mode": False,
+            "timezone": "Asia/Kolkata",
+            "recording_consent_version": "2026-12-draft",
+        }
+        done = await send(client, "POST", "/me/onboarding", answers)
+        assert done.status_code == 200
+        saved = done.json()
+        assert (saved["goal"], saved["daily_goal_minutes"], saved["text_only_mode"], saved["timezone"]) == (
+            "job_search",
+            30,
+            False,
+            "Asia/Kolkata",
+        )
+        assert saved["onboarded_at"] is not None
+        consents = (await client.get(f"{API}/me/consents")).json()
+        assert ("recording", "2026-12-draft") in {(c["kind"], c["version"]) for c in consents}
+
+        # Answering again changes the answers but keeps the first date, and needs no consent.
+        again = await send(
+            client, "POST", "/me/onboarding", {"goal": "curiosity", "daily_goal_minutes": 0, "text_only_mode": True}
+        )
+        assert (again.json()["goal"], again.json()["text_only_mode"], again.json()["timezone"]) == (
+            "curiosity",
+            True,
+            "Asia/Kolkata",
+        )
+        assert again.json()["onboarded_at"] == saved["onboarded_at"]
+    actions = await audit_actions(session)
+    assert actions.count("account.onboarded") == 2
+    assert actions.count("account.consent_given") == 1
+
+
+async def test_onboarding_without_consent_records_none(api: FastAPI, session: AsyncSession) -> None:
+    async with client_at(api) as client:
+        await register(client)
+        answers = {"goal": "school", "daily_goal_minutes": 10, "text_only_mode": True}
+        assert (await send(client, "POST", "/me/onboarding", answers)).status_code == 200
+        consents = (await client.get(f"{API}/me/consents")).json()
+        assert {c["kind"] for c in consents} == {"terms", "privacy"}
+
+
+async def test_onboarding_refuses_bad_answers_and_signed_out_visitors(api: FastAPI) -> None:
+    good = {"goal": "school", "daily_goal_minutes": 10, "text_only_mode": True}
+    async with client_at(api) as client:
+        assert (await send(client, "POST", "/me/onboarding", good)).status_code == 401
+        await register(client)
+        for bad in (
+            {**good, "goal": "fame"},
+            {**good, "daily_goal_minutes": 241},
+            {**good, "timezone": "Mars/Base"},
+            {**good, "recording_consent_version": "has spaces"},
+            {key: value for key, value in good.items() if key != "goal"},
+            {**good, "extra": True},
+        ):
+            assert (await send(client, "POST", "/me/onboarding", bad)).status_code == 422, bad
+
+
+async def test_the_goal_can_be_changed_in_settings(api: FastAPI) -> None:
+    async with client_at(api) as client:
+        await register(client)
+        changed = await send(client, "PATCH", "/me/settings", {"goal": "curiosity"})
+        assert (changed.status_code, changed.json()["goal"], changed.json()["onboarded_at"]) == (200, "curiosity", None)
+        assert (await send(client, "PATCH", "/me/settings", {"goal": "fame"})).status_code == 422
+
+
 async def test_deleting_the_account_needs_the_password_and_removes_it(api: FastAPI, session: AsyncSession) -> None:
     async with client_at(api) as client:
         await register(client)

@@ -1,4 +1,5 @@
-"""The signed-in user's own account: settings, consents and deleting the account (section 6).
+"""The signed-in user's own account: settings, onboarding, consents and deleting the account
+(section 6).
 
 Data export (POST /me/export, GET /me/exports/{id}) runs as a background job and arrives with
 the job runner in Step 21, together with the storage clean-up that account deletion will need
@@ -11,7 +12,7 @@ import uuid
 import zoneinfo
 from datetime import datetime
 from functools import lru_cache
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -33,6 +34,8 @@ router = APIRouter(prefix="/me", tags=["account"])
 Theme = Literal["system", "light", "dark"]
 Keybindings = Literal["default", "vim", "emacs"]
 ConsentKind = Literal["terms", "privacy", "recording", "transcription"]
+Goal = Literal["job_search", "school", "curiosity"]
+ConsentVersion = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9._-]+$")]
 # Withdrawing consent to the terms or privacy notice means leaving: delete the account instead.
 WITHDRAWABLE = frozenset({"recording", "transcription"})
 
@@ -40,6 +43,12 @@ WITHDRAWABLE = frozenset({"recording", "transcription"})
 @lru_cache(maxsize=1)
 def _time_zones() -> frozenset[str]:
     return frozenset(zoneinfo.available_timezones())
+
+
+def _check_zone(value: str | None) -> str | None:
+    if value is not None and value not in _time_zones():
+        raise ValueError("Unknown time zone; use a name such as Europe/London")
+    return value
 
 
 class SettingsOut(BaseModel):
@@ -55,6 +64,8 @@ class SettingsOut(BaseModel):
     keybindings: Keybindings
     daily_goal_minutes: int
     timezone: str
+    goal: Goal | None
+    onboarded_at: datetime | None
 
 
 class SettingsPatch(BaseModel):
@@ -72,13 +83,12 @@ class SettingsPatch(BaseModel):
     keybindings: Keybindings | None = None
     daily_goal_minutes: int | None = Field(default=None, ge=0, le=240)
     timezone: str | None = Field(default=None, max_length=64)
+    goal: Goal | None = None
 
     @field_validator("timezone")
     @classmethod
     def _known_zone(cls, value: str | None) -> str | None:
-        if value is not None and value not in _time_zones():
-            raise ValueError("Unknown time zone; use a name such as Europe/London")
-        return value
+        return _check_zone(value)
 
     @model_validator(mode="after")
     def _no_nulls(self) -> Self:
@@ -87,11 +97,31 @@ class SettingsPatch(BaseModel):
         return self
 
 
+class OnboardingIn(BaseModel):
+    """The answers from the onboarding page, saved together."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    goal: Goal
+    daily_goal_minutes: int = Field(ge=0, le=240)
+    # True: the learner types their answers; False: they speak them.
+    text_only_mode: bool
+    # The browser's time zone, so "today" in the daily goal is the learner's day.
+    timezone: str | None = Field(default=None, max_length=64)
+    # The version of the recording notice the learner agreed to, or None if they did not.
+    recording_consent_version: ConsentVersion | None = None
+
+    @field_validator("timezone")
+    @classmethod
+    def _known_zone(cls, value: str | None) -> str | None:
+        return _check_zone(value)
+
+
 class ConsentIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     kind: ConsentKind
-    version: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9._-]+$")
+    version: ConsentVersion
     granted: bool = True
 
 
@@ -148,6 +178,51 @@ async def patch_settings(body: SettingsPatch, viewer: SignedIn, db: DbSession) -
     return SettingsOut.model_validate(row)
 
 
+@router.post("/onboarding", response_model=SettingsOut)
+async def finish_onboarding(body: OnboardingIn, viewer: SignedIn, db: DbSession) -> SettingsOut:
+    """Save the onboarding answers and the recording consent (if given) in one transaction, and
+    mark onboarding as done. Sending it again changes the answers and keeps the first date."""
+    user_id = require_user_id(viewer)
+    row = await _settings_row(db, user_id)
+    row.goal = body.goal
+    row.daily_goal_minutes = body.daily_goal_minutes
+    row.text_only_mode = body.text_only_mode
+    if body.timezone is not None:
+        row.timezone = body.timezone
+    if row.onboarded_at is None:
+        row.onboarded_at = now()
+    if body.recording_consent_version is not None:
+        await _grant(db, user_id, "recording", body.recording_consent_version)
+    audit.record(
+        db,
+        "account.onboarded",
+        actor_id=user_id,
+        target_type="user",
+        target_id=user_id,
+        details={"goal": body.goal, "text_only": body.text_only_mode},
+    )
+    await db.commit()
+    await db.refresh(row)
+    return SettingsOut.model_validate(row)
+
+
+async def _grant(db: AsyncSession, user_id: uuid.UUID, kind: str, version: str) -> None:
+    """Record consent to one version, unless it is already in force."""
+    active = Consent.user_id == user_id, Consent.kind == kind, Consent.revoked_at.is_(None)
+    existing = await db.scalar(select(Consent.id).where(*active, Consent.version == version))
+    if existing is not None:
+        return
+    db.add(Consent(user_id=user_id, kind=kind, version=version))
+    audit.record(
+        db,
+        "account.consent_given",
+        actor_id=user_id,
+        target_type="user",
+        target_id=user_id,
+        details={"kind": kind, "version": version},
+    )
+
+
 @router.get("/consents", response_model=list[ConsentOut])
 async def list_consents(viewer: SignedIn, db: DbSession) -> list[ConsentOut]:
     return await _active_consents(db, require_user_id(viewer))
@@ -158,19 +233,8 @@ async def change_consent(body: ConsentIn, viewer: SignedIn, db: DbSession) -> li
     """Give consent (to a version), or withdraw consent to recording or transcription.
     Returns the consents in force afterwards."""
     user_id = require_user_id(viewer)
-    active = Consent.user_id == user_id, Consent.kind == body.kind, Consent.revoked_at.is_(None)
     if body.granted:
-        existing = await db.scalar(select(Consent.id).where(*active, Consent.version == body.version))
-        if existing is None:
-            db.add(Consent(user_id=user_id, kind=body.kind, version=body.version))
-            audit.record(
-                db,
-                "account.consent_given",
-                actor_id=user_id,
-                target_type="user",
-                target_id=user_id,
-                details={"kind": body.kind, "version": body.version},
-            )
+        await _grant(db, user_id, body.kind, body.version)
     else:
         if body.kind not in WITHDRAWABLE:
             raise AppError(
@@ -178,6 +242,7 @@ async def change_consent(body: ConsentIn, viewer: SignedIn, db: DbSession) -> li
                 "consent_required",
                 "The terms and privacy notice are needed to use ThinkTrace. To withdraw, delete your account.",
             )
+        active = Consent.user_id == user_id, Consent.kind == body.kind, Consent.revoked_at.is_(None)
         await db.execute(update(Consent).where(*active).values(revoked_at=now()))
         audit.record(
             db,

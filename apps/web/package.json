@@ -10,6 +10,7 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -b",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "gen:api": "uv --directory ../api run thinktrace-api openapi --out ../web/src/lib/api/openapi.json && openapi-typescript src/lib/api/openapi.json -o src/lib/api/schema.ts && prettier --write src/lib/api/openapi.json src/lib/api/schema.ts",
     "check:api": "pnpm gen:api && git diff --exit-code -- src/lib/api/openapi.json src/lib/api/schema.ts"
   },
@@ -25,7 +26,9 @@
     "zustand": "5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "9.39.5",
+    "@playwright/test": "1.66.0",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",

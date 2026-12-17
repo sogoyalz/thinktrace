@@ -313,6 +313,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/me/onboarding': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Finish Onboarding
+     * @description Save the onboarding answers and the recording consent (if given) in one transaction, and
+     *     mark onboarding as done. Sending it again changes the answers and keeps the first date.
+     */
+    post: operations['finish_onboarding_api_v1_me_onboarding_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/me/settings': {
     parameters: {
       query?: never;
@@ -900,6 +921,25 @@ export interface components {
       /** Title */
       title: string;
     };
+    /**
+     * OnboardingIn
+     * @description The answers from the onboarding page, saved together.
+     */
+    OnboardingIn: {
+      /** Daily Goal Minutes */
+      daily_goal_minutes: number;
+      /**
+       * Goal
+       * @enum {string}
+       */
+      goal: 'job_search' | 'school' | 'curiosity';
+      /** Recording Consent Version */
+      recording_consent_version?: string | null;
+      /** Text Only Mode */
+      text_only_mode: boolean;
+      /** Timezone */
+      timezone?: string | null;
+    };
     /** Page[AdminUserOut] */
     Page_AdminUserOut_: {
       /** Items */
@@ -1077,11 +1117,15 @@ export interface components {
       daily_goal_minutes: number;
       /** Editor Font Size */
       editor_font_size: number;
+      /** Goal */
+      goal: ('job_search' | 'school' | 'curiosity') | null;
       /**
        * Keybindings
        * @enum {string}
        */
       keybindings: 'default' | 'vim' | 'emacs';
+      /** Onboarded At */
+      onboarded_at: string | null;
       /** Playback Rate */
       playback_rate: number;
       /** Reduced Motion */
@@ -1109,6 +1153,8 @@ export interface components {
       daily_goal_minutes?: number | null;
       /** Editor Font Size */
       editor_font_size?: number | null;
+      /** Goal */
+      goal?: ('job_search' | 'school' | 'curiosity') | null;
       /** Keybindings */
       keybindings?: ('default' | 'vim' | 'emacs') | null;
       /** Playback Rate */
@@ -1731,6 +1777,39 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ConsentOut'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  finish_onboarding_api_v1_me_onboarding_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OnboardingIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SettingsOut'];
         };
       };
       /** @description Validation Error */

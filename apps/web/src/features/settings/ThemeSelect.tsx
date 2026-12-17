@@ -1,14 +1,12 @@
 /**
  * Light, dark or follow the system. Applies at once; when signed in it is also saved to the
- * account, so it follows the learner to other devices.
+ * account, so it follows the learner to other devices. If saving fails, the saved theme returns.
  */
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId } from 'react';
-import { api, call } from '../../lib/api/client.ts';
 import { type ThemeChoice, usePreferences } from '../../stores/preferences.ts';
 import { toast } from '../../stores/toasts.ts';
 import { useSession } from '../auth/session.ts';
-import { SETTINGS_KEY } from './usePreferenceSync.ts';
+import { useUpdateSettings } from './settings.ts';
 
 const CHOICES: readonly { value: ThemeChoice; label: string }[] = [
   { value: 'system', label: 'Same as this device' },
@@ -25,19 +23,7 @@ export function ThemeSelect() {
   const theme = usePreferences((state) => state.theme);
   const setTheme = usePreferences((state) => state.setTheme);
   const { user } = useSession();
-  const client = useQueryClient();
-  const save = useMutation({
-    mutationFn: (next: ThemeChoice) =>
-      call(api.PATCH('/api/v1/me/settings', { body: { theme: next } })),
-    onSuccess: (saved) => {
-      client.setQueryData(SETTINGS_KEY, saved);
-    },
-    onError: () => {
-      toast.error(
-        'Your theme changed here but was not saved to your account. Try again in Settings.',
-      );
-    },
-  });
+  const save = useUpdateSettings();
 
   return (
     <div className="flex items-center gap-2">
@@ -51,7 +37,15 @@ export function ThemeSelect() {
           const next = event.target.value;
           if (!isThemeChoice(next)) return;
           setTheme(next);
-          if (user !== null) save.mutate(next);
+          if (user === null) return;
+          save.mutate(
+            { theme: next },
+            {
+              onError: () => {
+                toast.error('Your theme could not be saved, so the saved one is back. Try again.');
+              },
+            },
+          );
         }}
         className="min-h-11 rounded-control border border-edge bg-surface px-2 text-sm text-ink"
       >

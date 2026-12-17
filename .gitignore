@@ -53,3 +53,8 @@ credentials*.json
 # Editors
 .idea/
 .vscode/
+
+# Playwright output (apps/web)
+test-results/
+playwright-report/
+blob-report/

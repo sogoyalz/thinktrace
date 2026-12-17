@@ -1,0 +1,44 @@
+/**
+ * Browser tests (e2e/). Playwright starts a separate API (scripts/e2e-api.sh: fresh database,
+ * port 8766) and web server (port 5174), so the development servers can keep running.
+ *
+ * Locally the tests use the installed Google Chrome, so no browser download is needed. CI can
+ * install Playwright's own Chromium (`pnpm exec playwright install chromium`) and set
+ * E2E_CHANNEL=chromium.
+ */
+import { defineConfig } from '@playwright/test';
+
+const WEB = 'http://127.0.0.1:5174';
+const API = 'http://127.0.0.1:8766';
+
+export default defineConfig({
+  testDir: 'e2e',
+  fullyParallel: false,
+  workers: 1,
+  forbidOnly: Boolean(process.env.CI),
+  retries: 0,
+  reporter: process.env.CI ? 'github' : 'list',
+  timeout: 60_000,
+  use: {
+    baseURL: WEB,
+    channel: process.env.E2E_CHANNEL ?? 'chrome',
+    trace: 'retain-on-failure',
+  },
+  webServer: [
+    {
+      command: 'bash ../../scripts/e2e-api.sh',
+      url: `${API}/health`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+      stdout: 'ignore',
+      stderr: 'pipe',
+    },
+    {
+      command: 'pnpm exec vite --port 5174 --strictPort',
+      url: WEB,
+      reuseExistingServer: false,
+      timeout: 60_000,
+      env: { VITE_API_BASE_URL: API },
+    },
+  ],
+});

@@ -134,10 +134,14 @@ The web app is in `apps/web/src`:
 | `pnpm gen:api` | Regenerate `src/lib/api/openapi.json` and `schema.ts` from the API. Run it after changing an API route or schema. |
 | `pnpm check:api` | Regenerate them and fail if they changed, so a forgotten `gen:api` shows up |
 | `pnpm test` | Vitest, once. `pnpm exec vitest` keeps watching. |
+| `pnpm test:e2e` | Playwright browser tests (`e2e/`). Needs Docker running and Google Chrome installed. It starts its own API (port 8766, a fresh `thinktrace_e2e` database each run, e-mails in `.local/e2e-outbox`) and web server (port 5174), so `pnpm dev` can keep running. In CI, run `pnpm exec playwright install chromium` and set `E2E_CHANNEL=chromium`. |
 
 - **Adding a page:** create it in `routes/`, then in `app/routes.ts` replace the route's `placeholder` loader with one that imports the page. Give the route a `handle` with its `title`; it becomes the document title.
 - **Calling the API:** `await call(api.GET('/api/v1/modules'))` returns the data or throws an `ApiError`. Paths, parameters and bodies are type-checked against the schema. The client adds the CSRF token to POST, PUT, PATCH and DELETE.
 - **Tests:** `src/test/api.ts` fakes the API by "METHOD /path" (`signedInAs(LEARNER)` covers sign-in, settings and the CSRF token). `renderRoutes(routes, '/practice')` renders the real app at an address.
+- **Forms:** `src/lib/forms.ts` holds the shared checks (e-mail, new password), `useFormValidation` (errors show after a field loses focus or on submit) and `serverProblems`, which puts the API's field errors on the right field. Show problems in an `ErrorSummary` above the form.
+- **New accounts** go to `/onboarding` after sign-up, and after sign-in until onboarding is done (`onboarded_at` is set). The answers can be changed later in `/settings`.
+- **Information pages** (`routes/info/`: About, Privacy, Terms, Accessibility) are drafts. Each shows a "Draft" notice and lists what the owner must decide in `OwnerTodo` boxes. The terms and recording-notice version is in `src/lib/legal.ts`; change it when the wording changes, because consents are stored with the version.
 - **The preview build** (`pnpm --dir apps/web preview`, port 4173) can call the API only if `WEB_ORIGIN=http://127.0.0.1:4173` is set for the API, because the API allows one web origin.
 
 ## Ports
@@ -146,6 +150,8 @@ The web app is in `apps/web/src`:
 |---|---|
 | 5173 | Website dev server (`strictPort`: it fails instead of moving, because the API allows only this origin) |
 | 4173 | Website preview build |
+| 5174 | Website for the browser tests (`pnpm test:e2e`) |
+| 8766 | API for the browser tests |
 | 8765 | API |
 | 5433 | Local Postgres in Docker. Not 5432, so it does not clash with a Postgres already installed on the machine. |
 
@@ -168,4 +174,5 @@ With local storage the API redirects to a signed link on itself (`/api/v1/storag
 - **"Docker is not running"**: start Docker (`colima start`) and run `pnpm dev` again.
 - **"port is already allocated" on 5433**: another container uses it. Stop that container, or change the published port in `infra/docker-compose.yml` and in `DATABASE_URL`.
 - **uv warns that `VIRTUAL_ENV` does not match**: you have another virtual environment active in your shell. uv ignores it and uses the project's `.venv`. Run `deactivate` (or `unset VIRTUAL_ENV`) to silence it.
+- **The website cannot reach the API (a CORS error in the console)**: open the site at `http://127.0.0.1:5173`, not `http://localhost:5173`. The API allows exactly one web origin (`WEB_ORIGIN`).
 - **Port 5173 is in use**: another Vite server is running. Stop it; the port is fixed on purpose.

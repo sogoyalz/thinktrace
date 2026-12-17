@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router';
 import { ToastRegion } from '../components/ui/Toast.tsx';
+import { VerifyEmailBanner } from '../features/auth/VerifyEmailBanner.tsx';
 import { usePreferenceSync } from '../features/settings/usePreferenceSync.ts';
 import { Footer } from './Footer.tsx';
 import { Header } from './Header.tsx';
@@ -25,6 +26,7 @@ export function Layout() {
         tabIndex={-1}
         className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 focus:outline-none sm:px-6 sm:py-10"
       >
+        <VerifyEmailBanner />
         <Outlet />
       </main>
       <Footer />

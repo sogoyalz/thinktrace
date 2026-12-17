@@ -23,6 +23,8 @@ EMAIL_TOKEN_PURPOSES = ("verify", "reset")
 THEMES = ("system", "light", "dark")
 KEYBINDINGS = ("default", "vim", "emacs")
 CONSENT_KINDS = ("terms", "privacy", "recording", "transcription")
+# Why the learner is here, chosen during onboarding (Step 7).
+GOALS = ("job_search", "school", "curiosity")
 
 USER_FK = "users.id"
 
@@ -91,6 +93,7 @@ class UserSettings(Base):
     __table_args__ = (
         one_of("theme", THEMES),
         one_of("keybindings", KEYBINDINGS),
+        one_of("goal", GOALS),
         CheckConstraint("playback_rate BETWEEN 0.5 AND 2.0", name="playback_rate_range"),
         CheckConstraint("editor_font_size BETWEEN 10 AND 32", name="editor_font_size_range"),
         CheckConstraint("daily_goal_minutes BETWEEN 0 AND 240", name="daily_goal_minutes_range"),
@@ -107,6 +110,9 @@ class UserSettings(Base):
     keybindings: Mapped[str] = mapped_column(server_default="default")
     daily_goal_minutes: Mapped[int] = mapped_column(server_default=text("15"))
     timezone: Mapped[str] = mapped_column(server_default="UTC")
+    goal: Mapped[str | None]
+    # Set when the learner finishes onboarding; until then the web app offers it after sign-in.
+    onboarded_at: Mapped[datetime | None]
     updated_at: Mapped[datetime] = updated_at()
 
 

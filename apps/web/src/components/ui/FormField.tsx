@@ -3,10 +3,10 @@
  * context makes it obvious), an optional hint and an error message, all linked through
  * aria-describedby, and aria-invalid when there is an error.
  */
-import { type ComponentPropsWithRef, type ReactNode, useId } from 'react';
+import { type ComponentPropsWithRef, type ReactNode, useId, useState } from 'react';
 import { cx } from '../../lib/cx.ts';
 import { Icon } from './Icon.tsx';
-import { CONTROL, ERROR_TEXT, HINT, LABEL } from './styles.ts';
+import { CONTROL, ERROR_TEXT, HINT, LABEL, buttonClasses } from './styles.ts';
 
 interface FieldParts {
   readonly label: string;
@@ -96,6 +96,60 @@ export function Input({
         className={cx(CONTROL, 'min-h-11', className)}
         {...rest}
       />
+    </FieldFrame>
+  );
+}
+
+type PasswordInputProps = FieldParts & Omit<ComponentPropsWithRef<'input'>, 'children' | 'type'>;
+
+/**
+ * A password field with a Show/Hide button, so people can check what they typed (WCAG 3.3.8
+ * accepts this instead of a second "confirm" field). The change is announced as well as shown.
+ */
+export function PasswordInput({
+  label,
+  hint,
+  error,
+  labelHidden,
+  optional,
+  id,
+  className,
+  ...rest
+}: PasswordInputProps) {
+  const ids = useFieldIds(id, hint, error);
+  const [visible, setVisible] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  return (
+    <FieldFrame {...{ label, hint, error, labelHidden, optional }} {...ids}>
+      <div className="flex items-stretch gap-2">
+        <input
+          id={ids.controlId}
+          type={visible ? 'text' : 'password'}
+          aria-describedby={ids.describedBy}
+          aria-invalid={error ? true : undefined}
+          required={!optional}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          className={cx(CONTROL, 'min-h-11 min-w-0 flex-1', className)}
+          {...rest}
+        />
+        <button
+          type="button"
+          aria-controls={ids.controlId}
+          onClick={() => {
+            const next = !visible;
+            setVisible(next);
+            setAnnouncement(next ? 'Your password is shown.' : 'Your password is hidden.');
+          }}
+          className={buttonClasses('secondary', 'md', 'w-20 shrink-0 px-2')}
+        >
+          {visible ? 'Hide' : 'Show'} <span className="sr-only">password</span>
+        </button>
+      </div>
+      <span role="status" className="sr-only">
+        {announcement}
+      </span>
     </FieldFrame>
   );
 }

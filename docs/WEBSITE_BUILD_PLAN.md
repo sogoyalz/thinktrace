@@ -855,6 +855,43 @@ Follow section 2. Build /signup, /login, /verify, /reset, /reset/confirm, /onboa
 
 **Tests:** form validation, error states, and the onboarding saving its choices. Add the first Playwright test: sign up → onboarding → dashboard placeholder.
 
+**Status:** done 2026-12-17. A new learner can sign up, finish onboarding, confirm the address from the development outbox and change settings, in the browser and in the first Playwright test. Notes on what was built:
+- **API changes** (migration `0004`):
+  - `user_settings` gains `goal` (job search, school or curiosity, or empty) and `onboarded_at`.
+  - `POST /api/v1/me/onboarding` saves the answers (goal, daily minutes, text-only mode, time zone) in one go, grants the recording consent if it was given, and writes an `account.onboarded` audit entry. Answering again keeps the first `onboarded_at`.
+  - `PATCH /me/settings` accepts `goal`.
+- **Forms** (`src/lib/forms.ts`):
+  - Fields are checked when they lose focus and again on submit. A failed submit shows an error summary at the top that takes focus and links to each field (the GOV.UK pattern).
+  - The API's field errors (`body.<field>`) land on the matching field. A rate limit says how long to wait.
+  - Password fields have a Show button that announces the change. Sign-up asks for 12 to 256 characters and refuses a password that contains the e-mail address. Sign-in has no "remember me", because sessions last 30 days.
+- **Pages:**
+  - `/signup` handles all three signup modes (open, invite with a code field, closed with a message), and an address that already has an account.
+  - `/login` sends the learner on to the `next` page if it is on this site; otherwise to `/onboarding` until it is done, then to `/dashboard`.
+  - `/verify` and `/reset/confirm` read the token from the link's `#token=`, then remove it from the address bar. A used or expired link says so and offers a new one. `/reset` always gives the same answer, so it never reveals whether an address has an account.
+  - A banner asks signed-in learners with an unconfirmed address to confirm it, with a "Send a new link" button.
+- **Onboarding:**
+  - Asks three questions: the goal, the minutes a day, and speaking or typing.
+  - The microphone check appears only for speakers and asks for the microphone only when its button is pressed. It shows a level meter, says when it can hear you, and keeps nothing: the sound is measured in the browser and dropped.
+  - The recording consent is a separate, unticked box. A learner who has already onboarded sees their answers filled in.
+- **Settings:**
+  - Every choice saves as soon as it changes, with a "Saving…/Saved." line and a plain message if a save fails. Changes are sent one at a time, in order, so a slow answer never undoes a newer change.
+  - The page covers the goal, daily minutes, time zone, audio, captions, playback speed, text-only mode, recordings (agree or stop), theme, reduced motion, editor text size and keyboard shortcuts.
+  - Export and account deletion are listed as arriving in Step 21.
+- **Home page and information pages:**
+  - The home page shows what the product does and a made-up replay of a one-minute session that the visitor can step through. It never plays by itself.
+  - About, Privacy, Terms and Accessibility carry a "Draft" notice, and Privacy and Terms say they are not legal advice. Each lists what the owner must still decide under "To do for the owner".
+  - The terms and recording-notice version is `2026-12-draft` (`src/lib/legal.ts`). Change it when the owner approves final wording, because consents are stored with the version.
+- **Browser tests:**
+  - `pnpm test:e2e` runs Playwright 1.66.0 with the installed Google Chrome. It starts its own API on port 8766, with a fresh `thinktrace_e2e` database each run, and a web server on 5174, so the development servers can keep running.
+  - Every page in the test passes axe-core with WCAG 2.2 AA tags. On its first run it found a real problem: the account menu button's visible initial was not part of its accessible name (WCAG 2.5.3). The initial is now drawn by CSS.
+- **Checks:**
+  - 262 web tests, 340 API tests (4 new, for onboarding and the goal) and 1,142 root tests pass, and the Playwright test passes.
+  - Lighthouse accessibility scored 100 on the home page and `/signup` (mobile, dark) and on `/privacy` (desktop).
+- **Left for later:**
+  - The information pages need the owner's wording, and Privacy and Terms need legal review before the site opens to the public.
+  - The recording notice promises that recordings can be deleted. The step that first stores recordings (Step 14) must ship deletion with it.
+  - The 401 console error and `robots.txt` (Step 23) still cost Lighthouse a few points, as in Step 6.
+
 ### Step 8: In-browser Python runner
 
 **Build prompt**

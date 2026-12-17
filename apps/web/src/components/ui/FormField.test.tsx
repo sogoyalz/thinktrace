@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { axeViolations } from '../../test/axe.ts';
 import { Checkbox } from './Checkbox.tsx';
-import { Input, Select, Textarea } from './FormField.tsx';
+import { Input, PasswordInput, Select, Textarea } from './FormField.tsx';
 import { RadioGroup } from './RadioGroup.tsx';
 
 describe('Input, Textarea and Select', () => {
@@ -75,6 +75,35 @@ describe('Input, Textarea and Select', () => {
         <Select label="Theme" options={[{ value: 'light', label: 'Light' }]} />
       </form>,
     );
+    expect(await axeViolations(container)).toEqual([]);
+  });
+});
+
+describe('PasswordInput', () => {
+  it('shows and hides what was typed, and says so', async () => {
+    const user = userEvent.setup();
+    render(
+      <PasswordInput label="Password" hint="At least 12 characters." autoComplete="new-password" />,
+    );
+    const field = screen.getByLabelText('Password');
+    expect(field).toHaveAttribute('type', 'password');
+    expect(field).toHaveAccessibleDescription('At least 12 characters.');
+    await user.type(field, 'correct horse');
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+    expect(toggle).toHaveAttribute('aria-controls', field.id);
+    await user.click(toggle);
+    expect(field).toHaveAttribute('type', 'text');
+    expect(field).toHaveValue('correct horse');
+    expect(screen.getByRole('status')).toHaveTextContent('Your password is shown.');
+    await user.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(field).toHaveAttribute('type', 'password');
+    expect(screen.getByRole('status')).toHaveTextContent('Your password is hidden.');
+  });
+
+  it('marks an error and has no accessibility violations', async () => {
+    const { container } = render(<PasswordInput label="Password" error="Choose a password." />);
+    expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Choose a password.');
     expect(await axeViolations(container)).toEqual([]);
   });
 });

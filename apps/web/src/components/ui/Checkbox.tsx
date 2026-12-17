@@ -1,17 +1,19 @@
-import { type ComponentPropsWithRef, useId } from 'react';
+import { type ComponentPropsWithRef, type ReactNode, useId } from 'react';
 import { Icon } from './Icon.tsx';
 import { ERROR_TEXT, HINT } from './styles.ts';
 
 interface CheckboxProps extends Omit<ComponentPropsWithRef<'input'>, 'type' | 'children'> {
   readonly label: string;
-  readonly hint?: string;
-  readonly error?: string;
+  /** Extra detail under the label; may hold links (e.g. to the terms being agreed to). */
+  readonly hint?: ReactNode;
+  readonly error?: string | undefined;
 }
 
 export function Checkbox({ label, hint, error, id, ...rest }: CheckboxProps) {
   const auto = useId();
   const inputId = id ?? auto;
-  const describedBy = [hint ? `${inputId}-hint` : null, error ? `${inputId}-error` : null]
+  const hasHint = hint !== undefined && hint !== null && hint !== false;
+  const describedBy = [hasHint ? `${inputId}-hint` : null, error ? `${inputId}-error` : null]
     .filter(Boolean)
     .join(' ');
   return (
@@ -28,7 +30,7 @@ export function Checkbox({ label, hint, error, id, ...rest }: CheckboxProps) {
         <label htmlFor={inputId} className="font-semibold text-ink">
           {label}
         </label>
-        {hint && (
+        {hasHint && (
           <p id={`${inputId}-hint`} className={HINT}>
             {hint}
           </p>

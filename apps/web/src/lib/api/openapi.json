@@ -1020,6 +1020,56 @@
         "title": "ModuleSummary",
         "type": "object"
       },
+      "OnboardingIn": {
+        "additionalProperties": false,
+        "description": "The answers from the onboarding page, saved together.",
+        "properties": {
+          "daily_goal_minutes": {
+            "maximum": 240.0,
+            "minimum": 0.0,
+            "title": "Daily Goal Minutes",
+            "type": "integer"
+          },
+          "goal": {
+            "enum": ["job_search", "school", "curiosity"],
+            "title": "Goal",
+            "type": "string"
+          },
+          "recording_consent_version": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9._-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recording Consent Version"
+          },
+          "text_only_mode": {
+            "title": "Text Only Mode",
+            "type": "boolean"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          }
+        },
+        "required": ["goal", "daily_goal_minutes", "text_only_mode"],
+        "title": "OnboardingIn",
+        "type": "object"
+      },
       "Page_AdminUserOut_": {
         "properties": {
           "items": {
@@ -1455,10 +1505,34 @@
             "title": "Editor Font Size",
             "type": "integer"
           },
+          "goal": {
+            "anyOf": [
+              {
+                "enum": ["job_search", "school", "curiosity"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
           "keybindings": {
             "enum": ["default", "vim", "emacs"],
             "title": "Keybindings",
             "type": "string"
+          },
+          "onboarded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Onboarded At"
           },
           "playback_rate": {
             "title": "Playback Rate",
@@ -1492,7 +1566,9 @@
           "editor_font_size",
           "keybindings",
           "daily_goal_minutes",
-          "timezone"
+          "timezone",
+          "goal",
+          "onboarded_at"
         ],
         "title": "SettingsOut",
         "type": "object"
@@ -1548,6 +1624,18 @@
               }
             ],
             "title": "Editor Font Size"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "enum": ["job_search", "school", "curiosity"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
           },
           "keybindings": {
             "anyOf": [
@@ -2502,6 +2590,46 @@
           }
         },
         "summary": "Change Consent",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/onboarding": {
+      "post": {
+        "description": "Save the onboarding answers and the recording consent (if given) in one transaction, and\nmark onboarding as done. Sending it again changes the answers and keeps the first date.",
+        "operationId": "finish_onboarding_api_v1_me_onboarding_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Finish Onboarding",
         "tags": ["account"]
       }
     },

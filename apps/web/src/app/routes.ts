@@ -3,8 +3,10 @@
  * build step makes show a placeholder that names the step; when a step builds a page, it swaps
  * the `placeholder` loader for the page's own module.
  */
+import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
 import { RequireAdmin, RequireAuth } from '../features/auth/guards.tsx';
+import { AppLoading } from './AppLoading.tsx';
 import type { RouteHandle } from './handle.ts';
 import { Layout } from './Layout.tsx';
 import { RootError, RouteError } from './RouteError.tsx';
@@ -18,36 +20,49 @@ function soon(path: string, title: string, step: number, summary: string): Route
   return { path, handle, lazy: placeholder };
 }
 
+/** A built page: its title, and a loader for its module. */
+function page(
+  path: string,
+  title: string,
+  load: () => Promise<{ Component: ComponentType }>,
+): RouteObject {
+  const handle: RouteHandle = { title };
+  return { path, handle, lazy: load };
+}
+
 const publicPages: RouteObject[] = [
   {
     index: true,
     handle: { title: 'ThinkTrace' } satisfies RouteHandle,
     lazy: async () => ({ Component: (await import('../routes/HomePage.tsx')).HomePage }),
   },
-  soon('about', 'About ThinkTrace', 7, 'Who makes ThinkTrace and why.'),
-  soon('privacy', 'Privacy', 7, 'What ThinkTrace stores, why, and how to delete it.'),
-  soon('terms', 'Terms of use', 7, 'The rules for using ThinkTrace.'),
-  soon(
-    'accessibility',
-    'Accessibility',
-    7,
-    'How ThinkTrace works with assistive technology, and how to report a problem.',
-  ),
-  soon('signup', 'Create an account', 7, 'Create an account with your e-mail address.'),
-  soon('login', 'Sign in', 7, 'Sign in with your e-mail address and password.'),
-  soon(
-    'verify',
-    'Confirm your e-mail',
-    7,
-    'Confirm your e-mail address with the link we sent you.',
-  ),
-  soon('reset', 'Reset your password', 7, 'Ask for a link to choose a new password.'),
-  soon(
-    'reset/confirm',
-    'Choose a new password',
-    7,
-    'Choose a new password from the link we sent you.',
-  ),
+  page('about', 'About ThinkTrace', async () => ({
+    Component: (await import('../routes/info/AboutPage.tsx')).AboutPage,
+  })),
+  page('privacy', 'Privacy', async () => ({
+    Component: (await import('../routes/info/PrivacyPage.tsx')).PrivacyPage,
+  })),
+  page('terms', 'Terms of use', async () => ({
+    Component: (await import('../routes/info/TermsPage.tsx')).TermsPage,
+  })),
+  page('accessibility', 'Accessibility', async () => ({
+    Component: (await import('../routes/info/AccessibilityPage.tsx')).AccessibilityPage,
+  })),
+  page('signup', 'Create an account', async () => ({
+    Component: (await import('../routes/account/SignupPage.tsx')).SignupPage,
+  })),
+  page('login', 'Sign in', async () => ({
+    Component: (await import('../routes/account/LoginPage.tsx')).LoginPage,
+  })),
+  page('verify', 'Confirm your e-mail', async () => ({
+    Component: (await import('../routes/account/VerifyPage.tsx')).VerifyPage,
+  })),
+  page('reset', 'Reset your password', async () => ({
+    Component: (await import('../routes/account/ResetRequestPage.tsx')).ResetRequestPage,
+  })),
+  page('reset/confirm', 'Choose a new password', async () => ({
+    Component: (await import('../routes/account/ResetConfirmPage.tsx')).ResetConfirmPage,
+  })),
   {
     path: 'status',
     handle: { title: 'System status' } satisfies RouteHandle,
@@ -86,19 +101,18 @@ const publicPages: RouteObject[] = [
 ];
 
 const signedInPages: RouteObject[] = [
-  soon(
-    'onboarding',
-    'Getting started',
-    7,
-    'Choose your goal, your daily time, and whether to speak or type.',
-  ),
+  page('onboarding', 'Getting started', async () => ({
+    Component: (await import('../routes/OnboardingPage.tsx')).OnboardingPage,
+  })),
   soon(
     'dashboard',
     'Dashboard',
     17,
     'Your goal for today, your progress and what to practise next.',
   ),
-  soon('settings', 'Settings', 7, 'Audio, captions, theme, editor and your data.'),
+  page('settings', 'Settings', async () => ({
+    Component: (await import('../routes/SettingsPage.tsx')).SettingsPage,
+  })),
   soon(
     'practice/:problemId/setup',
     'Set up a practice session',
@@ -159,6 +173,7 @@ export const routes: RouteObject[] = [
     path: '/',
     Component: Layout,
     ErrorBoundary: RootError,
+    HydrateFallback: AppLoading,
     children: [
       {
         ErrorBoundary: RouteError,
