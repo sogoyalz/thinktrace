@@ -158,6 +158,12 @@ class Settings(BaseSettings):
             return self.session_secret.get_secret_value()
         return _process_secret()
 
+    def storage_root(self) -> Path:
+        """STORAGE_LOCAL_DIR as an absolute path; relative paths are taken from the repo root,
+        so the API and the CLI agree whichever folder they run from."""
+        root = self.storage_local_dir.expanduser()
+        return root if root.is_absolute() else REPO_ROOT / root
+
     def public_flags(self) -> dict[str, object]:
         """Feature switches that are safe to show to anyone (used by GET /health)."""
         return {

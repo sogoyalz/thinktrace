@@ -50,10 +50,18 @@ The API is a separate uv project, not a workspace member of the root project:
    ```
    This runs `scripts/dev.sh`, which:
    - starts Postgres on `127.0.0.1:5433` and waits until it is healthy;
-   - starts the API on `127.0.0.1:8765` once it exists (Step 1);
+   - applies the database migrations;
+   - starts the API on `127.0.0.1:8765`;
    - starts the website on http://127.0.0.1:5173.
 
    Ctrl-C stops the API and the website. Postgres keeps running.
+6. Load the content into the database, in a second terminal. The `thinktrace-api` commands read `DATABASE_URL` from the shell or `.env`; `pnpm dev` sets it only for itself.
+   ```bash
+   cd apps/api
+   export DATABASE_URL=postgresql://thinktrace:thinktrace_dev@127.0.0.1:5433/thinktrace
+   uv run thinktrace-api import-content --activate
+   ```
+   Run it again after content changes. Unchanged content is not imported twice.
 
 ## Useful commands
 
@@ -76,7 +84,10 @@ The API is a separate uv project, not a workspace member of the root project:
 | `uv run thinktrace-api db upgrade` | Apply database migrations (`pnpm dev` does this on start) |
 | `uv run thinktrace-api db current` | Show the database's migration revision and the latest one |
 | `uv run thinktrace-api db downgrade -1` | Undo the last migration (asks first; `base` drops every table) |
-| `uv run alembic revision --autogenerate -m "what changed"` | Draft a new migration from model changes. Always review it before committing. |
+| `uv run alembic revision --autogenerate -m "what changed"` | Draft a new migration from model changes. Always review it before committing. Autogenerate misses primary key changes, so write those by hand (see `0002`). |
+| `uv run thinktrace-api import-content --dry-run` | Check every content file and print counts. Needs no database. |
+| `uv run thinktrace-api import-content --activate` | Import `content/` as a release and make it the one the website shows. The same content imported again reuses its release. |
+| `uv run thinktrace-api upload-audio` | Copy the clips in `content/audio/manifest.json` from `private/audio` to storage. It checks each file's sha256 and skips clips already stored. It never runs in CI. |
 
 - **Interactive API docs:** http://127.0.0.1:8765/api/docs (not served in production).
 - **Health check:** http://127.0.0.1:8765/health
@@ -105,7 +116,9 @@ Settings come from environment variables, or from the repo-root `.env` if it exi
 
 `STORAGE_BACKEND=local` keeps audio and recordings in `.local/storage`, which is gitignored. Staging and production use a private S3-compatible bucket (`STORAGE_BACKEND=s3`).
 
-The local setup has no S3 container. The MinIO image is no longer published on Docker Hub, so the S3 adapter will be tested with a mocked S3 in the unit tests instead.
+The local setup has no S3 container. The MinIO image is no longer published on Docker Hub, so the S3 adapter is tested against a mocked S3 (moto) instead.
+
+To fill local storage with the recorded clips, run `uv run thinktrace-api upload-audio` in `apps/api`. It copies about 270 MB into `.local/storage/audio`, named `<asset id>.<sha256>.mp3`. With `STORAGE_BACKEND=s3` the same command uploads to the bucket, after asking. The bucket must be private: the audio is not cleared for public use.
 
 ## Common problems
 

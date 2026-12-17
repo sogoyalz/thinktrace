@@ -1,7 +1,8 @@
 """Question and drill attempts, progress and activity (docs/WEBSITE_BUILD_PLAN.md, 5.4).
 
 Attempts point at the exact content release they answered (RESTRICT). Progress, lesson
-position and bookmarks are keyed by the item slug only, so they carry over to new releases.
+position and bookmarks are keyed by (module_id, item slug) without a release, so they carry
+over to new releases.
 """
 
 from __future__ import annotations
@@ -32,19 +33,21 @@ class Attempt(Base):
     __tablename__ = "attempts"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["release_id", "item_id"], ["content_items.release_id", "content_items.id"], ondelete="RESTRICT"
+            ["release_id", "module_id", "item_id"],
+            ["content_items.release_id", "content_items.module_id", "content_items.id"],
+            ondelete="RESTRICT",
         ),
         one_of("answer_mode", ANSWER_MODES),
         rating_check(),
         *non_negative("duration_ms"),
-        Index("ix_attempts_user_item", "user_id", "item_id", text("created_at DESC")),
+        Index("ix_attempts_user_item", "user_id", "module_id", "item_id", text("created_at DESC")),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"))
     release_id: Mapped[uuid.UUID]
-    item_id: Mapped[str]
     module_id: Mapped[str]
+    item_id: Mapped[str]
     answer_mode: Mapped[str]
     answer_text: Mapped[str | None]
     duration_ms: Mapped[int | None]
@@ -69,6 +72,7 @@ class ItemProgress(Base):
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), primary_key=True)
+    module_id: Mapped[str] = mapped_column(primary_key=True)
     item_id: Mapped[str] = mapped_column(primary_key=True)
     status: Mapped[str] = mapped_column(server_default="new")
     attempts_count: Mapped[int] = mapped_column(server_default=text("0"))
@@ -85,6 +89,7 @@ class LessonProgress(Base):
     __table_args__ = (*non_negative("last_turn_index"),)
 
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), primary_key=True)
+    module_id: Mapped[str] = mapped_column(primary_key=True)
     item_id: Mapped[str] = mapped_column(primary_key=True)
     last_turn_index: Mapped[int] = mapped_column(server_default=text("0"))
     completed_at: Mapped[datetime | None]
@@ -95,6 +100,7 @@ class Bookmark(Base):
     __tablename__ = "bookmarks"
 
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), primary_key=True)
+    module_id: Mapped[str] = mapped_column(primary_key=True)
     item_id: Mapped[str] = mapped_column(primary_key=True)
     created_at: Mapped[datetime] = created_at()
 

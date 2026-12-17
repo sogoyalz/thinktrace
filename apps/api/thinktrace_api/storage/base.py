@@ -1,0 +1,43 @@
+"""The storage interface every backend implements."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Protocol
+
+# Lower-case path segments of letters, digits, dot, dash and underscore. No "..", no leading
+# slash, no backslashes: a key can never point outside the storage root.
+_KEY = re.compile(r"^[a-z0-9_-][a-z0-9._-]*(/[a-z0-9_-][a-z0-9._-]*)*$")
+MAX_KEY_LENGTH = 512
+
+
+class StorageError(Exception):
+    """A storage operation failed or was refused. The message never contains credentials."""
+
+
+def validate_key(key: str) -> str:
+    if len(key) > MAX_KEY_LENGTH or not _KEY.fullmatch(key) or ".." in key.split("/"):
+        raise StorageError(f"invalid storage key: {key!r}")
+    return key
+
+
+class Storage(Protocol):
+    name: str
+
+    def exists(self, key: str) -> bool:
+        """True if an object is stored under `key`."""
+        ...
+
+    def put_file(self, key: str, source: Path, *, content_type: str, sha256: str) -> None:
+        """Store the file at `source` under `key`. `sha256` is the caller's checked digest of
+        the file; backends keep it with the object."""
+        ...
+
+    def read_bytes(self, key: str) -> bytes:
+        """The object's content (for tests and small files; audio is served by link)."""
+        ...
+
+    def delete(self, key: str) -> None:
+        """Remove the object; a missing object is not an error."""
+        ...

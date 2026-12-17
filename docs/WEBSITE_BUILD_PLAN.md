@@ -214,7 +214,7 @@ The tables are grouped by area. Rules for all of them:
 **As built in Step 2:**
 - **Content is keyed by release.** Every content table's key is (release_id, slug), so a staged import can sit next to the active one.
 - **Releases in use are kept.** Sessions and attempts point at the release they used, with RESTRICT, so that release cannot be deleted.
-- **Progress carries over.** Progress, lesson position and bookmarks are keyed by the slug only, so they carry over to new releases.
+- **Progress carries over.** Progress, lesson position and bookmarks are keyed by (module_id, slug) without a release, so they carry over to new releases.
 - **New table `clip_reviews`** (asset_id, status, note, reviewed_by) holds the owner's listening review. It replaces `audio_clips.owner_review` and `owner_note`, so the review survives re-imports.
 - **Owner columns added:**
   - `recordings.user_id`, for quotas and deletion;
@@ -232,6 +232,10 @@ The tables are grouped by area. Rules for all of them:
   - a run cannot pass more cases than it has;
   - code snapshots are at most 64 KiB in bytes.
 
+**Changed in Step 3 (migration `0002`):**
+- **Content items are keyed by module.** Slugs are unique within a module but not across modules: `greedy-coins` is both a pressure scenario and a debugging challenge. `content_items` is keyed by (release_id, module_id, id), and `attempts`, `item_progress`, `lesson_progress` and `bookmarks` carry `module_id` with the item id.
+- **Every transcript-check status is allowed.** `audio_clips.stt_status` accepts the five statuses the transcript check writes: `PASS`, `PASS_WITH_MINOR_VARIATION`, `POSSIBLE_TECHNICAL_ERROR`, `POSSIBLE_TRUNCATION` and `REVIEW_REQUIRED`. It is NULL for a clip with no check of its current file.
+
 ### 5.1 Content (imported from `content/`; read-only to learners)
 
 | Table | Columns (main) | Notes |
@@ -243,7 +247,7 @@ The tables are grouped by area. Rules for all of them:
 | `modules` | id (slug), kind, title, about, position, settings JSONB | One row per learnable area (see 5.1.1) |
 | `content_items` | id (slug), module_id, kind, position, title, level, problem_id NULL, body JSONB (the full source object), audio_group_id NULL, search tsvector | One generic table for questions, prompts, drills, scenarios, chapters and lessons. `body` keeps every field from the JSON. |
 | `audio_groups` | group_id, title, category, sequence, objective, disclosure, review_status | From `content/audio/scripts/*.json` |
-| `audio_clips` | asset_id, group_id, position, speaker_role, display_text, duration_ms, sha256, storage_key, rights_status, stt_status (`PASS`, `REVIEW_REQUIRED`), owner_review (`unheard`, `ok`, `retake_wanted`), owner_note | From `manifest.json`. `owner_review` is changed only on the admin dashboard. |
+| `audio_clips` | asset_id, group_id, position, speaker_role, display_text, duration_ms, sha256, storage_key, rights_status, stt_status (the transcript check's status, or NULL) | From `manifest.json`. The owner's review lives in `clip_reviews` (see "As built in Step 2"). |
 | `replay_demos` | id, group_id, problem_id, category, title, duration_ms, events JSONB, feedback JSONB | From `content/replay/demos.json` |
 | `simulator_policies` | id, body JSONB | From `content/simulator/policy.json` |
 
@@ -299,9 +303,9 @@ The tables are grouped by area. Rules for all of them:
 | Table | Columns | Notes |
 |---|---|---|
 | `attempts` | id, user_id, item_id, module_id, answer_mode (`typed`, `spoken`, `both`), answer_text, recording_id NULL, duration_ms, self_check JSONB (which key points the learner ticked), auto_check JSONB (matched key points, required concepts, misconceptions), rating 0–3 NULL, created_at | One answer to one question or drill |
-| `item_progress` | user_id + item_id PK, status (`new`, `seen`, `practised`, `confident`), attempts_count, best_rating, last_attempt_at, next_review_at, interval_days, ease | Spaced review (a simple SM-2 variant) |
-| `lesson_progress` | user_id + item_id PK, last_turn_index, completed_at | Course chapters, AlgoHear lessons and interviews |
-| `bookmarks` | user_id + item_id PK, created_at | |
+| `item_progress` | user_id + module_id + item_id PK, status (`new`, `seen`, `practised`, `confident`), attempts_count, best_rating, last_attempt_at, next_review_at, interval_days, ease | Spaced review (a simple SM-2 variant) |
+| `lesson_progress` | user_id + module_id + item_id PK, last_turn_index, completed_at | Course chapters, AlgoHear lessons and interviews |
+| `bookmarks` | user_id + module_id + item_id PK, created_at | |
 | `daily_activity` | user_id + date PK, minutes, attempts, sessions | Feeds streaks and charts. Updated in the same transaction as each attempt or session. |
 
 ### 5.5 Operations
@@ -643,6 +647,29 @@ creates a content release (section 5.1, 5.1.1).
 - Separate command thinktrace-api upload-audio --from private/audio that uploads MP3s to
   the bucket (private ACL), skipping ones whose sha256 already exists. It must never run in CI.
 ```
+**Status:** done 2026-12-17. The real import gives every count in section 3: 30 problems, 209 tests (49 visible, 160 hidden), 21 modules, 856 items, 267 audio groups, 2,227 clips and 35 replay demos. Notes on what was built:
+- **Commands:**
+  - `import-content` validates every file first and lists every problem with its file and item, then writes nothing.
+  - `--dry-run` validates and prints counts without a database, so CI can run it.
+  - The same content (by content hash) reuses its release; `--activate` retires the old active release in the same transaction.
+- **Modules:** 21 modules: the six knowledge files are a module each (`os`, `concurrency`, `databases`, `networking`, `oop`, `testing`), and the rest follow section 5.1.1. Module ids use dashes (`system-design`, `code-review`).
+- **Derived fields in `body`:** a few keys the files do not spell out are added:
+  - each script turn gets `clip_id`;
+  - exercises get `set` and `audio`; coaching lines get `audio`;
+  - debugging challenges get `buggy_code`, `fixed_code` and their `audio_clips`;
+  - consistency scenarios get `code_source`.
+- **Audio:**
+  - Every item links to its audio group.
+  - Storage keys are `audio/<asset id>.<sha256>.mp3`.
+  - `stt_status` is used only when the check heard the clip's current file. 4 clips were re-recorded after their check, so 1,517 of the 1,521 checks apply.
+- **Search:** `search` weights the title as A and the main text and key points as B (English configuration).
+- **`upload-audio`:**
+  - It checks each file against the manifest's sha256 and skips keys already stored.
+  - It asks before writing to a bucket, and refuses to run when `CI` is set.
+  - Into local storage it copied all 2,227 clips, and a second run skipped them all.
+- **S3:** the adapter uses boto3 and is tested against moto's mocked S3. Objects are written without an ACL, so a private bucket keeps them private.
+- **Hidden data:** `reference.py` is never opened, and a test checks that no reference function body appears in the problem rows.
+
 **Done when:**
 - The import produces the counts in section 3: 30 problems, 287 knowledge questions, 40 resume prompts, 2,227 clips, and the rest.
 - Running the import twice creates one release.

@@ -2,8 +2,9 @@
 
 Every content row belongs to a release, so a new import can be staged next to the active one
 and old practice sessions keep pointing at the content they used. Keys are therefore
-(release_id, slug). Deleting a release deletes its content; a release that sessions or
-attempts point at cannot be deleted (RESTRICT on those foreign keys).
+(release_id, slug), and (release_id, module_id, slug) for content items. Deleting a release
+deletes its content; a release that sessions or attempts point at cannot be deleted
+(RESTRICT on those foreign keys).
 
 The owner's listening review of a clip is kept in `clip_reviews`, keyed by asset id only, so
 it survives re-imports.
@@ -59,7 +60,15 @@ ITEM_KINDS = (
     "comparison",
     "feedback_line",
 )
-STT_STATUSES = ("PASS", "REVIEW_REQUIRED")
+# Statuses written by the transcript check (docs/automation/TRANSCRIPT_VERIFICATION.json).
+# NULL means the clip has no recorded check.
+STT_STATUSES = (
+    "PASS",
+    "PASS_WITH_MINOR_VARIATION",
+    "POSSIBLE_TECHNICAL_ERROR",
+    "POSSIBLE_TRUNCATION",
+    "REVIEW_REQUIRED",
+)
 CLIP_REVIEW_STATUSES = ("unheard", "ok", "retake_wanted")
 
 _RELEASE_FK = "content_releases.id"
@@ -192,9 +201,11 @@ class ContentItem(Base):
         Index("ix_content_items_search", "search", postgresql_using="gin"),
     )
 
+    # Slugs are unique within a module, not across modules ("greedy-coins" is both a pressure
+    # scenario and a debugging challenge), so the key includes the module.
     release_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    module_id: Mapped[str] = mapped_column(primary_key=True)
     id: Mapped[str] = mapped_column(primary_key=True)
-    module_id: Mapped[str]
     kind: Mapped[str]
     position: Mapped[int]
     title: Mapped[str]

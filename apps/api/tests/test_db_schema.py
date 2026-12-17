@@ -7,7 +7,7 @@ from collections.abc import Iterator
 import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
-from sqlalchemy import create_engine, func, inspect, select, text
+from sqlalchemy import CheckConstraint, create_engine, func, inspect, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.pool import NullPool
@@ -64,6 +64,14 @@ def test_migrated_schema_matches_the_models(database_url: str) -> None:
         assert len(tables) == EXPECTED_TABLE_COUNT
         context = MigrationContext.configure(conn, opts={"compare_type": True, "compare_server_default": True})
         assert compare_metadata(context, Base.metadata) == []
+        # Autogenerate compares neither primary keys nor CHECK constraints; compare them here.
+        inspector = inspect(conn)
+        for name, table in Base.metadata.tables.items():
+            pk = inspector.get_pk_constraint(name)
+            assert pk["constrained_columns"] == [column.name for column in table.primary_key.columns], name
+            in_db = {check["name"] for check in inspector.get_check_constraints(name)}
+            in_models = {str(c.name) for c in table.constraints if isinstance(c, CheckConstraint)}
+            assert in_db == in_models, name
     engine.dispose()
 
 
