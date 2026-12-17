@@ -819,6 +819,170 @@
         "swallowing errors from child tasks"
       ],
       "audio": "cc-structured-concurrency"
+    },
+    {
+      "id": "cc-work-stealing",
+      "level": "deeper",
+      "question": "What is work stealing, and why do task schedulers use it?",
+      "key_points": [
+        "each worker thread has its own queue of tasks, which avoids fighting over one shared queue",
+        "a worker that runs out of tasks takes some from the other end of a busy worker's queue",
+        "this keeps all cores busy when tasks create more tasks of uneven size",
+        "workers usually take their own newest tasks and steal the oldest, which tend to be the largest"
+      ],
+      "follow_ups": [
+        "Why steal from the opposite end of the queue?",
+        "What kind of workload gains little from work stealing?"
+      ],
+      "common_mistakes": [
+        "thinking one shared queue scales just as well on many cores",
+        "assuming every task takes the same time"
+      ],
+      "audio": "cc-work-stealing"
+    },
+    {
+      "id": "cc-message-passing",
+      "level": "intro",
+      "question": "What is the difference between sharing memory and passing messages between threads?",
+      "key_points": [
+        "with shared memory, threads read and write the same data and must use locks to stay safe",
+        "with message passing, threads send each other copies or ownership of data through queues or channels",
+        "message passing makes it clearer who owns each piece of data at any time",
+        "it can cost extra copying, and you still need to avoid two threads waiting on each other forever"
+      ],
+      "follow_ups": [
+        "Which approach would you use for a cache read by many threads?",
+        "Can a message-passing design still deadlock?"
+      ],
+      "common_mistakes": [
+        "thinking message passing removes every concurrency bug",
+        "sending a message that points to data the sender keeps changing"
+      ],
+      "audio": "cc-message-passing"
+    },
+    {
+      "id": "cc-deadlock-diagnosis",
+      "level": "core",
+      "question": "A program has frozen and you suspect a deadlock. How do you confirm it?",
+      "key_points": [
+        "take a dump of every thread's stack while it is frozen",
+        "look for threads that are each waiting for a lock that another waiting thread holds",
+        "check whether the processor is idle; a busy processor points to an infinite loop or livelock instead",
+        "once confirmed, fix the lock order or remove the nested locking, then add a timeout to catch it next time"
+      ],
+      "follow_ups": [
+        "How do you get a thread dump in a language you use?",
+        "Why might the deadlock only happen under heavy load?"
+      ],
+      "common_mistakes": [
+        "restarting the program without capturing its state first",
+        "adding more locks to fix a locking problem"
+      ],
+      "audio": "cc-deadlock-diagnosis"
+    },
+    {
+      "id": "cc-pool-sizing",
+      "level": "core",
+      "question": "How do you decide how many threads a thread pool should have?",
+      "key_points": [
+        "for processor-heavy work, about one thread per core; more only adds switching",
+        "for work that mostly waits on the network or disk, more threads keep the cores busy",
+        "a common rule is cores times one plus the ratio of waiting time to working time",
+        "measure throughput and latency under load, and remember the limits of what the threads call, such as a database"
+      ],
+      "follow_ups": [
+        "What happens to the database if every thread holds a connection?",
+        "Why can a pool that is too big make latency worse?"
+      ],
+      "common_mistakes": [
+        "picking a large number in case it helps",
+        "sizing the pool without looking at what the tasks wait on"
+      ],
+      "example_code": "def pool_size(cores, wait_ms, compute_ms):\n    # threads needed to keep every core busy while tasks wait\n    return round(cores * (1 + wait_ms / compute_ms))\n",
+      "example_check": "assert pool_size(8, 0, 10) == 8  # pure computation: one thread per core\nassert pool_size(8, 90, 10) == 80  # mostly waiting: many more threads",
+      "audio": "cc-pool-sizing"
+    },
+    {
+      "id": "cc-concurrent-collections",
+      "level": "core",
+      "question": "Why is a concurrent collection, such as a concurrent hash map, safer than adding your own lock around each call?",
+      "key_points": [
+        "locking each call separately still lets a check and an update from different threads interleave",
+        "concurrent collections offer combined operations, such as insert if absent, that happen as one step",
+        "they are designed so many threads can read and write different parts at the same time",
+        "iterating over one while it changes gives defined behaviour instead of a crash or corrupt state"
+      ],
+      "follow_ups": [
+        "How would you count words from many threads into one shared map?",
+        "When is a plain collection behind one lock still the right choice?"
+      ],
+      "common_mistakes": [
+        "assuming every method being safe makes a sequence of calls safe",
+        "checking whether a key exists and then inserting it in two separate calls"
+      ],
+      "audio": "cc-concurrent-collections"
+    },
+    {
+      "id": "cc-fair-lock",
+      "level": "deeper",
+      "question": "What is a fair lock, and what does fairness cost?",
+      "key_points": [
+        "a fair lock hands itself to waiting threads in the order they arrived",
+        "an unfair lock lets a thread that just arrived grab it ahead of others that are already waiting",
+        "fairness prevents starvation but is usually slower, because each handover must wake the next sleeping thread",
+        "most locks are unfair by default because total throughput is higher"
+      ],
+      "follow_ups": [
+        "When would you accept the cost of a fair lock?",
+        "How could you tell that a thread is starving?"
+      ],
+      "common_mistakes": [
+        "assuming locks are always first come, first served",
+        "choosing fairness everywhere without measuring the cost"
+      ],
+      "audio": "cc-fair-lock"
+    },
+    {
+      "id": "cc-thundering-herd",
+      "level": "deeper",
+      "question": "What is the thundering herd problem?",
+      "key_points": [
+        "many waiting threads or clients are woken by one event, but only one of them can do the work",
+        "all of them wake, compete and then go back to sleep, wasting time",
+        "a version of it happens when a popular cache entry expires and every request rebuilds it at once",
+        "fixes include waking only one waiter, letting one request refresh the entry, and adding random delays to retries"
+      ],
+      "follow_ups": [
+        "How would you stop a thousand requests from rebuilding the same cache entry?",
+        "Why does adding random jitter to retries help?"
+      ],
+      "common_mistakes": [
+        "notifying every waiter when only one can proceed",
+        "giving every cache entry the same expiry time"
+      ],
+      "audio": "cc-thundering-herd"
+    },
+    {
+      "id": "cc-events",
+      "level": "intro",
+      "question": "What is an event, as a synchronisation tool, and when is it simpler than a condition variable?",
+      "key_points": [
+        "an event is a flag that threads can wait on until another thread sets it",
+        "once set, every waiting thread wakes and later waiters pass straight through",
+        "it fits one-time signals such as the service is ready or it is time to shut down",
+        "a condition variable is better when the condition depends on shared data that keeps changing"
+      ],
+      "follow_ups": [
+        "How would you use an event to stop a background thread cleanly?",
+        "Why should a wait on an event usually have a timeout?"
+      ],
+      "common_mistakes": [
+        "polling a shared boolean in a busy loop instead of waiting",
+        "using an event for a condition that can become false again"
+      ],
+      "example_code": "import threading\n\ndef demo():\n    ready = threading.Event()\n    seen = []\n\n    def worker():\n        ready.wait(timeout=5)  # sleeps until the event is set\n        seen.append('started')\n\n    t = threading.Thread(target=worker)\n    t.start()\n    before = list(seen)  # the worker is still waiting\n    ready.set()\n    t.join(timeout=5)\n    return before, seen\n",
+      "example_check": "assert demo() == ([], ['started'])  # nothing ran until the event was set",
+      "audio": "cc-events"
     }
   ]
 }

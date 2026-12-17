@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-db-6",
+ "title": "Database questions, set 6",
+ "priority": "P2",
+ "sequence": 1038,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 19, sixth set; the learner answers aloud.",
+ "integration": "Module 19: question audio; key points, follow-ups and examples in content/knowledge/databases.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "db-query-plan",
+   "speaker": "interviewer",
+   "text": "How do you read a query plan, and what are you looking for?",
+   "note": "core"
+  },
+  {
+   "id": "db-views",
+   "speaker": "interviewer",
+   "text": "What is a database view, and how is a materialized view different?",
+   "note": "intro"
+  },
+  {
+   "id": "db-check-constraints",
+   "speaker": "interviewer",
+   "text": "Apart from keys, what rules can a database enforce on your data, and why use them?",
+   "note": "intro"
+  },
+  {
+   "id": "db-union",
+   "speaker": "interviewer",
+   "text": "What is the difference between UNION and UNION ALL?",
+   "note": "intro"
+  },
+  {
+   "id": "db-orm",
+   "speaker": "interviewer",
+   "text": "What does an object-relational mapper give you, and what can it hide?",
+   "note": "core"
+  },
+  {
+   "id": "db-full-text-search",
+   "speaker": "interviewer",
+   "text": "Why is a search with a leading wildcard slow, and what is full-text search?",
+   "note": "core"
+  },
+  {
+   "id": "db-hot-rows",
+   "speaker": "interviewer",
+   "text": "Many requests update the same row, such as a global counter. Why is that slow, and how would you fix it?",
+   "note": "deeper"
+  },
+  {
+   "id": "db-event-sourcing",
+   "speaker": "interviewer",
+   "text": "What is event sourcing, and what does it cost?",
+   "note": "deeper"
+  }
+ ]
+}

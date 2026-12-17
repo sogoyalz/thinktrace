@@ -793,6 +793,166 @@
         "forgetting that a device writing to the wrong memory is a security risk"
       ],
       "audio": "os-dma"
+    },
+    {
+      "id": "os-preemptive-cooperative",
+      "level": "core",
+      "question": "What is the difference between preemptive and cooperative multitasking?",
+      "key_points": [
+        "in preemptive multitasking the operating system can stop a running task at any time, usually on a timer",
+        "in cooperative multitasking a task keeps running until it gives up control itself",
+        "preemption stops one badly behaved task from freezing everything else",
+        "cooperative switching is cheaper and simpler, which is why async event loops use it inside one thread"
+      ],
+      "follow_ups": [
+        "Why does a long loop in an async program block every other task?",
+        "What does preemption mean for code that shares data between threads?"
+      ],
+      "common_mistakes": [
+        "thinking threads only switch at the points where you expect",
+        "forgetting that a cooperative task that never yields stalls the rest"
+      ],
+      "audio": "os-preemptive-cooperative"
+    },
+    {
+      "id": "os-pipes",
+      "level": "intro",
+      "question": "What happens when you join two commands with a pipe in the shell?",
+      "key_points": [
+        "the shell starts both programs at the same time as separate processes",
+        "the first program's standard output is connected to the second program's standard input",
+        "the kernel keeps a small buffer between them; a fast writer waits when it is full",
+        "when the reader exits early, the writer is told to stop on its next write"
+      ],
+      "follow_ups": [
+        "Why can a pipeline start showing output before the first command has finished?",
+        "How would you see the exit status of every command in a pipeline?"
+      ],
+      "common_mistakes": [
+        "thinking the first command runs to completion before the second starts",
+        "assuming the pipeline's exit status reflects every command"
+      ],
+      "audio": "os-pipes"
+    },
+    {
+      "id": "os-memory-leak",
+      "level": "core",
+      "question": "How would you find out whether a long-running program is leaking memory?",
+      "key_points": [
+        "watch its memory use over hours or days under steady load; a leak keeps growing and never levels off",
+        "a cache that grows to a limit and stops is not a leak",
+        "take heap snapshots at two points in time and compare which objects keep increasing",
+        "common causes are collections that are only ever added to, listeners never removed and unbounded caches"
+      ],
+      "follow_ups": [
+        "Can a garbage-collected language still leak memory?",
+        "How would you add a guard so a leak is noticed before the service runs out of memory?"
+      ],
+      "common_mistakes": [
+        "restarting the service on a schedule and calling it fixed",
+        "judging a leak from one short measurement"
+      ],
+      "audio": "os-memory-leak"
+    },
+    {
+      "id": "os-aslr",
+      "level": "deeper",
+      "question": "What is address space layout randomization, and what attack does it make harder?",
+      "key_points": [
+        "each time a program starts, the operating system places its code, stack, heap and libraries at random addresses",
+        "memory corruption attacks often need to know where a piece of code or data lives",
+        "with random addresses, an attacker has to guess, and a wrong guess usually crashes the program",
+        "it raises the cost of an attack but does not fix the bug; a leaked address can defeat it"
+      ],
+      "follow_ups": [
+        "Why does a leaked pointer weaken this protection?",
+        "What other protections usually work alongside it?"
+      ],
+      "common_mistakes": [
+        "treating it as a fix for memory safety bugs",
+        "turning it off to make debugging easier and forgetting to turn it back on"
+      ],
+      "audio": "os-aslr"
+    },
+    {
+      "id": "os-raid",
+      "level": "core",
+      "question": "What does RAID do for disks, and why is it not a backup?",
+      "key_points": [
+        "it combines several disks so they act as one, for speed, for surviving a failed disk, or both",
+        "mirroring keeps two copies; parity schemes store extra information to rebuild one lost disk",
+        "it protects against hardware failure, not against deletion, corruption or ransomware, which are copied at once",
+        "a rebuild after a failure is slow and stresses the remaining disks"
+      ],
+      "follow_ups": [
+        "What could go wrong while a failed disk is being rebuilt?",
+        "What would you add to protect against someone deleting a table by mistake?"
+      ],
+      "common_mistakes": [
+        "calling a mirrored disk a backup",
+        "ignoring a degraded array until a second disk fails"
+      ],
+      "audio": "os-raid"
+    },
+    {
+      "id": "os-output-buffering",
+      "level": "core",
+      "question": "Why does a program's output sometimes appear late, or not at all, if it crashes?",
+      "key_points": [
+        "writing to standard output often goes into a buffer inside the program first, to save system calls",
+        "the buffer is sent to the operating system when it fills, at a newline on a terminal, or on a clean exit",
+        "output to a pipe or a file is usually fully buffered, so it can arrive in large, late chunks",
+        "if the program is killed, anything still in its buffer is lost; flush important output or turn buffering off"
+      ],
+      "follow_ups": [
+        "Why do log lines sometimes appear in a different order from print statements?",
+        "How is this buffer different from the operating system's page cache?"
+      ],
+      "common_mistakes": [
+        "assuming a printed line has already reached the terminal or the file",
+        "flushing after every tiny write in a hot loop and slowing the program down"
+      ],
+      "audio": "os-output-buffering"
+    },
+    {
+      "id": "os-cgroups",
+      "level": "deeper",
+      "question": "How can an operating system limit how much processor time and memory a group of processes uses?",
+      "key_points": [
+        "Linux uses control groups, which put processes in a group with limits on processor, memory and input and output",
+        "a memory limit means the group's processes are killed or reclaimed when they go over, not the whole machine",
+        "a processor limit or weight decides how much time the group gets when the machine is busy",
+        "containers rely on control groups for their resource limits"
+      ],
+      "follow_ups": [
+        "What happens to a container that goes over its memory limit?",
+        "How would you choose limits for a new service?"
+      ],
+      "common_mistakes": [
+        "thinking a container is limited just because it runs in a container",
+        "setting limits so tight that normal spikes get the service killed"
+      ],
+      "audio": "os-cgroups"
+    },
+    {
+      "id": "os-real-time",
+      "level": "deeper",
+      "question": "What makes an operating system real-time, and where are such systems used?",
+      "key_points": [
+        "real-time means guaranteed response within a deadline, not simply being fast",
+        "hard real-time systems must never miss a deadline, as in braking or flight control",
+        "the scheduler and kernel are designed so the worst-case delay is short and predictable",
+        "this usually costs average speed and limits features such as swapping memory to disk"
+      ],
+      "follow_ups": [
+        "Why is a garbage-collected language risky for hard deadlines?",
+        "What is the difference between hard and soft real-time?"
+      ],
+      "common_mistakes": [
+        "equating real-time with high performance",
+        "measuring only the average delay instead of the worst case"
+      ],
+      "audio": "os-real-time"
     }
   ]
 }

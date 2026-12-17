@@ -799,6 +799,168 @@
         "adding sleeps that make tests slow and still flaky"
       ],
       "audio": "se-faster-tests"
+    },
+    {
+      "id": "se-git-bisect",
+      "level": "core",
+      "question": "A bug appeared some time in the last two hundred commits. How would you find the commit that caused it?",
+      "key_points": [
+        "use a binary search over the history: mark one good commit and one bad commit",
+        "test the commit halfway between, mark it good or bad, and repeat; version control tools can automate this",
+        "about eight steps are enough for two hundred commits",
+        "a script that tests for the bug can run the whole search automatically"
+      ],
+      "follow_ups": [
+        "What makes this harder when some commits do not build?",
+        "Why do small commits make the search more useful?"
+      ],
+      "common_mistakes": [
+        "reading every commit by hand",
+        "testing the wrong thing and marking commits incorrectly"
+      ],
+      "audio": "se-git-bisect"
+    },
+    {
+      "id": "se-code-smells",
+      "level": "intro",
+      "question": "What is a code smell? Give two examples.",
+      "key_points": [
+        "a code smell is a sign that the design may have a problem, not proof of a bug",
+        "long functions and very long parameter lists are common examples",
+        "copied and pasted blocks mean a fix in one place can be missed in the others",
+        "a smell is a prompt to look closer; sometimes the code is fine as it is"
+      ],
+      "follow_ups": [
+        "What would you do about a function with eight parameters?",
+        "When is duplicated code acceptable?"
+      ],
+      "common_mistakes": [
+        "treating every smell as a rule that must be fixed at once",
+        "refactoring a smell without tests to protect the behaviour"
+      ],
+      "audio": "se-code-smells"
+    },
+    {
+      "id": "se-static-analysis",
+      "level": "intro",
+      "question": "What can linters and type checkers catch that tests might miss?",
+      "key_points": [
+        "they check every line without running it, including paths tests never reach",
+        "type checkers catch calls with the wrong kind of value or a missing case",
+        "linters catch unused variables, likely mistakes and inconsistent style",
+        "they are fast and run on every change, but they cannot tell whether the logic is right"
+      ],
+      "follow_ups": [
+        "How would you add a type checker to an old project without fixing everything at once?",
+        "When is it right to silence a warning?"
+      ],
+      "common_mistakes": [
+        "turning off warnings instead of reading them",
+        "thinking a clean type check means the code is correct"
+      ],
+      "audio": "se-static-analysis"
+    },
+    {
+      "id": "se-parametrized-tests",
+      "level": "intro",
+      "question": "What is a parametrized test, and when does it help?",
+      "key_points": [
+        "it runs the same test body for a table of inputs and expected results",
+        "each row is reported separately, so you see exactly which case failed",
+        "it makes adding a new edge case a one-line change",
+        "use it when cases share the same steps; different behaviours deserve separate tests"
+      ],
+      "follow_ups": [
+        "How would you name the cases so failures are easy to read?",
+        "When would a parametrized test become harder to read than separate tests?"
+      ],
+      "common_mistakes": [
+        "copying and pasting the same test with one value changed",
+        "putting branches in one test body to handle very different cases"
+      ],
+      "example_code": "def slugify(title):\n    return '-'.join(title.lower().split())\n\nCASES = [\n    ('Hello World', 'hello-world'),\n    ('  extra   spaces ', 'extra-spaces'),\n    ('', ''),\n]\n\ndef run_cases():\n    return [(title, slugify(title) == expected) for title, expected in CASES]\n",
+      "example_check": "assert all(ok for _, ok in run_cases())  # one test body, three cases",
+      "audio": "se-parametrized-tests"
+    },
+    {
+      "id": "se-design-docs",
+      "level": "core",
+      "question": "When is it worth writing a design document before coding, and what should it contain?",
+      "key_points": [
+        "it is worth it when the change is large, hard to undo, or affects other teams",
+        "state the problem, the goals and what is out of scope",
+        "describe the chosen approach, the alternatives considered and why they lost",
+        "list the risks, how it will be tested and rolled out, and open questions for reviewers"
+      ],
+      "follow_ups": [
+        "How long should a design document be?",
+        "What do you do when the design changes during the work?"
+      ],
+      "common_mistakes": [
+        "writing a long document for a small, easy-to-undo change",
+        "describing only the chosen design without the alternatives"
+      ],
+      "audio": "se-design-docs"
+    },
+    {
+      "id": "se-secrets",
+      "level": "core",
+      "question": "How should an application handle secrets such as passwords and access keys?",
+      "key_points": [
+        "never put secrets in source code or commit them to version control",
+        "load them at run time from the environment or a secrets manager",
+        "give each service only the access it needs, and rotate secrets regularly",
+        "keep them out of logs and error messages, and rotate at once if one leaks"
+      ],
+      "follow_ups": [
+        "What would you do if a key was pushed to a public repository?",
+        "Why is deleting the commit not enough?"
+      ],
+      "common_mistakes": [
+        "sharing one powerful key across every service",
+        "printing configuration, secrets included, when the app starts"
+      ],
+      "audio": "se-secrets"
+    },
+    {
+      "id": "se-deprecation",
+      "level": "core",
+      "question": "How would you remove an old API that other teams still use?",
+      "key_points": [
+        "announce the change with a clear reason, the replacement and a date",
+        "mark the old API as deprecated and add warnings where callers will see them",
+        "measure who still calls it, and help the biggest users move",
+        "remove it only when usage is close to zero, and keep a way to roll back"
+      ],
+      "follow_ups": [
+        "What do you do about a caller who cannot move before the deadline?",
+        "How would you find callers you did not know about?"
+      ],
+      "common_mistakes": [
+        "removing it on a date without checking who still uses it",
+        "deprecating without offering a working replacement"
+      ],
+      "audio": "se-deprecation"
+    },
+    {
+      "id": "se-slo-error-budget",
+      "level": "deeper",
+      "question": "What is a service level objective, and how does an error budget use it?",
+      "key_points": [
+        "a service level objective is a target for reliability, such as ninety-nine point nine percent of requests succeeding",
+        "the error budget is the failure the target still allows over a period",
+        "while budget remains, the team can ship changes quickly; when it runs out, the focus moves to reliability",
+        "it turns arguments about speed versus stability into a shared number"
+      ],
+      "follow_ups": [
+        "How would you choose a target for a new service?",
+        "Why is one hundred percent the wrong target?"
+      ],
+      "common_mistakes": [
+        "setting the target higher than users need",
+        "measuring from the server's view when users see something different"
+      ],
+      "audio": "se-slo-error-budget"
     }
   ]
 }

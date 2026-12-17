@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "resume-5",
+ "title": "Project and resume questions, set 5",
+ "priority": "P2",
+ "sequence": 1042,
+ "category": "resume",
+ "problem_id": null,
+ "objective": "More questions about the learner's own projects; no example answers by design.",
+ "integration": "Module 25: question audio; structure and include or avoid lists in content/resume/prompts.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "resume-own-mistake",
+   "speaker": "interviewer",
+   "text": "Tell me about a mistake you made on a project and what you did after you noticed it.",
+   "note": "ownership and learning from errors"
+  },
+  {
+   "id": "resume-dependency-trouble",
+   "speaker": "interviewer",
+   "text": "Did a library or service you depended on ever cause a problem? How did you handle it?",
+   "note": "dealing with dependencies and outside failures"
+  },
+  {
+   "id": "resume-code-to-read-first",
+   "speaker": "interviewer",
+   "text": "If I opened your project's code, which part would you want me to read first, and why?",
+   "note": "code quality awareness and pride in craft"
+  },
+  {
+   "id": "resume-team-workflow",
+   "speaker": "interviewer",
+   "text": "How did your team share work and avoid overwriting each other's changes?",
+   "note": "collaboration and version control habits"
+  },
+  {
+   "id": "resume-existing-codebase",
+   "speaker": "interviewer",
+   "text": "Have you worked in a code base you did not write? How did you learn your way around it?",
+   "note": "reading unfamiliar code and onboarding"
+  },
+  {
+   "id": "resume-lesson-beyond-class",
+   "speaker": "interviewer",
+   "text": "What is the most important thing a project taught you that a course did not?",
+   "note": "reflection and practical learning"
+  },
+  {
+   "id": "resume-unfinished",
+   "speaker": "interviewer",
+   "text": "Is there a project you started and did not finish? What stopped you?",
+   "note": "honesty and judgement about priorities"
+  },
+  {
+   "id": "resume-known-limitations",
+   "speaker": "interviewer",
+   "text": "What are the known limitations of your project today?",
+   "note": "honest self-assessment of one's own work"
+  }
+ ]
+}

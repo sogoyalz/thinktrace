@@ -85,6 +85,19 @@ because the speech recogniser wrote a different word for one term (`os-numa`: "P
 `db-backups`: "backup" for "back up"; `oop-duck-typing`: "duct" for "duck"). None of them has been
 re-recorded.
 
+## Sixth question set and fifth resume set
+
+On 2026-12-17 a sixth set of 8 questions was added to each knowledge module (48 questions, 9 with
+runnable Python or SQL examples that `tests/test_knowledge.py` runs), and 8 more resume prompts
+(still without example answers). Before writing, each question was compared with every existing
+question by wording and by topic; the closest pair (`resume-own-mistake` and
+`resume-did-not-go-to-plan`) shares about a quarter of its key words. The audio scripts are
+`know-os-6`, `know-cc-6`, `know-db-6`, `know-net-6`, `know-oop-6`, `know-se-6` and `resume-5`:
+56 clips, 3,846 spoken characters, about 1,920 credits. They are drafts: nothing has been recorded,
+and they need owner approval before recording. To make room under the 124,090 cap, the unused
+headroom of ten fully recorded categories was lowered by 1,950 credits in all (see `ceiling_changes`
+in `content/audio/expansion/inventory.json`); the reserve is unchanged.
+
 ## Still to write
 
 These modules do not have content yet:

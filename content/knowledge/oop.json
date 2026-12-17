@@ -831,6 +831,172 @@
         "treating the two patterns as unrelated when the structure is the same"
       ],
       "audio": "oop-proxy-pattern"
+    },
+    {
+      "id": "oop-static-class-methods",
+      "level": "intro",
+      "question": "What is the difference between an instance method, a class method and a static method?",
+      "key_points": [
+        "an instance method works on one object and receives it as its first argument",
+        "a class method receives the class itself, which makes it useful for alternative constructors",
+        "a static method receives neither; it is a plain function kept in the class because it belongs there",
+        "if a static method needs no class at all, a module-level function may be clearer"
+      ],
+      "follow_ups": [
+        "Why does a class method work well with subclasses?",
+        "When would you move a static method out of the class?"
+      ],
+      "common_mistakes": [
+        "making everything static and losing the benefits of objects",
+        "using a static method where a subclass should be able to change the behaviour"
+      ],
+      "example_code": "class Temperature:\n    scale = 'celsius'\n\n    def __init__(self, degrees):\n        self.degrees = degrees\n\n    def describe(self):  # instance method: uses this object's data\n        return f'{self.degrees} {self.scale}'\n\n    @classmethod\n    def from_fahrenheit(cls, f):  # class method: an alternative constructor\n        return cls(round((f - 32) * 5 / 9))\n\n    @staticmethod\n    def is_freezing(degrees):  # static method: no object needed\n        return degrees <= 0\n",
+      "example_check": "assert Temperature.from_fahrenheit(212).describe() == '100 celsius'\nassert Temperature.is_freezing(-3) and not Temperature.is_freezing(5)",
+      "audio": "oop-static-class-methods"
+    },
+    {
+      "id": "oop-dataclasses",
+      "level": "intro",
+      "question": "What does a Python dataclass give you, and when would you write a full class instead?",
+      "key_points": [
+        "it writes the constructor, a readable printed form and equality for you, from the field list",
+        "it can be frozen so its fields cannot change, which also makes it usable as a dictionary key",
+        "mutable defaults such as lists need a default factory, so objects do not share one list",
+        "write a full class when the object has real behaviour and rules to protect, not just data"
+      ],
+      "follow_ups": [
+        "Why do frozen dataclasses work as dictionary keys?",
+        "How would you validate a field in a dataclass?"
+      ],
+      "common_mistakes": [
+        "using a plain list as a default value",
+        "putting important rules in a dataclass that anyone can change freely"
+      ],
+      "example_code": "from dataclasses import dataclass, field\n\n@dataclass(frozen=True)\nclass Point:\n    x: int\n    y: int\n\n@dataclass\nclass Basket:\n    items: list = field(default_factory=list)  # a new list for each basket\n",
+      "example_check": "assert Point(1, 2) == Point(1, 2) and repr(Point(1, 2)) == 'Point(x=1, y=2)'\nassert {Point(1, 2): 'home'}[Point(1, 2)] == 'home'  # frozen, so hashable\nassert Basket().items is not Basket().items  # no shared default list",
+      "audio": "oop-dataclasses"
+    },
+    {
+      "id": "oop-mixins",
+      "level": "core",
+      "question": "What is a mixin, and when is it useful?",
+      "key_points": [
+        "a mixin is a small class that adds one piece of behaviour to other classes through inheritance",
+        "it is not meant to stand alone, such as a mixin that adds saving to a file or comparison",
+        "it lets unrelated classes share behaviour without a deep hierarchy",
+        "too many mixins make it hard to see where a method comes from and can clash over names"
+      ],
+      "follow_ups": [
+        "How is a mixin different from composition?",
+        "What happens if two mixins define the same method?"
+      ],
+      "common_mistakes": [
+        "using mixins that depend on hidden fields of the class they are mixed into",
+        "stacking so many mixins that nobody can trace the behaviour"
+      ],
+      "audio": "oop-mixins"
+    },
+    {
+      "id": "oop-god-object",
+      "level": "core",
+      "question": "What is a god object, and how would you break one up?",
+      "key_points": [
+        "it is one class that knows or does far too much, such as a manager class that touches every part of the system",
+        "it changes for many unrelated reasons, so it is hard to test and risky to edit",
+        "break it up by finding groups of fields and methods that are used together and moving each group out",
+        "do it in small steps behind the same interface, with tests around the behaviour first"
+      ],
+      "follow_ups": [
+        "How would you spot a god object in a code base you are new to?",
+        "Why is a big rewrite riskier than small extractions?"
+      ],
+      "common_mistakes": [
+        "splitting by file size rather than by responsibility",
+        "rewriting it all at once without tests"
+      ],
+      "audio": "oop-god-object"
+    },
+    {
+      "id": "oop-class-invariants",
+      "level": "core",
+      "question": "What is a class invariant, and how does a class protect it?",
+      "key_points": [
+        "an invariant is a rule that is always true for a valid object, such as a balance never going below zero",
+        "the constructor must establish it, and every public method must keep it",
+        "keep fields private and change them only through methods that check the rule",
+        "if a rule cannot be broken, every other piece of code can rely on it without checking"
+      ],
+      "follow_ups": [
+        "What invariant would a date range object have?",
+        "Why do public setters make invariants hard to keep?"
+      ],
+      "common_mistakes": [
+        "validating in the constructor but not in methods that change the object",
+        "letting outside code change fields directly"
+      ],
+      "audio": "oop-class-invariants"
+    },
+    {
+      "id": "oop-over-engineering",
+      "level": "core",
+      "question": "When does adding design patterns make code worse?",
+      "key_points": [
+        "a pattern adds classes and indirection, which only pays off when the flexibility is actually needed",
+        "abstracting before a second real use case often guesses the wrong shape",
+        "readers have to jump through several files to follow simple logic",
+        "start with the simplest code that works and introduce a pattern when a real change calls for it"
+      ],
+      "follow_ups": [
+        "How do you decide that the time has come to add an abstraction?",
+        "What is a sign that an abstraction is the wrong one?"
+      ],
+      "common_mistakes": [
+        "adding interfaces with only one implementation everywhere by default",
+        "naming classes after patterns instead of after what they do"
+      ],
+      "audio": "oop-over-engineering"
+    },
+    {
+      "id": "oop-visitor",
+      "level": "deeper",
+      "question": "What is the visitor pattern, and what problem does it solve?",
+      "key_points": [
+        "it separates operations from a fixed set of object types, such as the nodes of a syntax tree",
+        "each type accepts a visitor and calls the visitor method for its own type",
+        "adding a new operation means writing one new visitor, without touching the node classes",
+        "adding a new node type is harder, because every visitor must learn about it"
+      ],
+      "follow_ups": [
+        "When would pattern matching in the language replace a visitor?",
+        "Which kind of change does the visitor make easy, and which hard?"
+      ],
+      "common_mistakes": [
+        "using a visitor when the set of types changes often",
+        "forgetting to update every visitor when a new type is added"
+      ],
+      "audio": "oop-visitor"
+    },
+    {
+      "id": "oop-chain-of-responsibility",
+      "level": "deeper",
+      "question": "What is the chain of responsibility pattern?",
+      "key_points": [
+        "a request passes along a chain of handlers until one of them deals with it",
+        "each handler knows only the next one, so the sender does not know who will answer",
+        "web middleware and support escalation work this way",
+        "it is easy to add or reorder handlers, but a request can fall off the end unhandled if no one takes it"
+      ],
+      "follow_ups": [
+        "How would you make sure every request gets some answer?",
+        "How is this different from a decorator?"
+      ],
+      "common_mistakes": [
+        "building a chain where the order of handlers matters but is not documented",
+        "forgetting a default at the end of the chain"
+      ],
+      "example_code": "class Handler:\n    def __init__(self, next_handler=None):\n        self.next_handler = next_handler\n\n    def handle(self, request):\n        if self.next_handler:\n            return self.next_handler.handle(request)\n        return 'nobody could handle ' + request\n\nclass Cache(Handler):\n    def handle(self, request):\n        if request == 'home':\n            return 'home from cache'\n        return super().handle(request)\n\nclass Database(Handler):\n    def handle(self, request):\n        if request in ('home', 'profile'):\n            return request + ' from database'\n        return super().handle(request)\n\nchain = Cache(Database())\n",
+      "example_check": "assert [chain.handle(r) for r in ('home', 'profile', 'admin')] == ['home from cache', 'profile from database', 'nobody could handle admin']",
+      "audio": "oop-chain-of-responsibility"
     }
   ]
 }

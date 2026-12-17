@@ -28,28 +28,28 @@
     ]
   },
   "ceilings": {
-    "full-interview": 19095,
-    "weak-variant": 8900,
-    "recovery-interview": 16000,
+    "full-interview": 18815,
+    "weak-variant": 8730,
+    "recovery-interview": 15450,
     "comparison": 3273,
     "interviewer-bank": 9600,
-    "course": 6811,
-    "algohear": 8361,
-    "exercise": 5200,
+    "course": 6691,
+    "algohear": 8231,
+    "exercise": 5060,
     "debugging": 6200,
     "coaching": 2500,
     "voice-sample": 600,
-    "pressure": 2100,
+    "pressure": 1920,
     "solution-studio": 1500,
-    "branching": 300,
-    "communication-gym": 1100,
+    "branching": 150,
+    "communication-gym": 1010,
     "speech-code": 1000,
     "behavioral": 550,
-    "interruptions": 550,
+    "interruptions": 410,
     "system-design": 500,
     "code-review": 360,
-    "knowledge": 7700,
-    "resume": 1300
+    "knowledge": 9400,
+    "resume": 1600
   },
   "reserve_credits": 6910,
   "existing_problems": [
@@ -3855,6 +3855,104 @@
       "target_chars": 587,
       "purpose": "interviewer questions about the candidate resume, fourth set",
       "module": "Resume practice"
+    },
+    {
+      "group_id": "know-os-6",
+      "title": "Operating systems questions, set 6",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 593,
+      "purpose": "interviewer knowledge questions, sixth set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-cc-6",
+      "title": "Concurrency questions, set 6",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 563,
+      "purpose": "interviewer knowledge questions, sixth set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-db-6",
+      "title": "Database questions, set 6",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 552,
+      "purpose": "interviewer knowledge questions, sixth set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-net-6",
+      "title": "Networking questions, set 6",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 506,
+      "purpose": "interviewer knowledge questions, sixth set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-oop-6",
+      "title": "Object-oriented design questions, set 6",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 475,
+      "purpose": "interviewer knowledge questions, sixth set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "know-se-6",
+      "title": "Software engineering and testing questions, set 6",
+      "category": "knowledge",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 547,
+      "purpose": "interviewer knowledge questions, sixth set",
+      "module": "Knowledge modules"
+    },
+    {
+      "group_id": "resume-5",
+      "title": "Project and resume questions, set 5",
+      "category": "resume",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 8,
+      "target_chars": 610,
+      "purpose": "interviewer questions about the candidate resume, fifth set",
+      "module": "Resume practice"
     }
   ],
   "ceiling_changes": [
@@ -3928,6 +4026,38 @@
         "resume": 1300
       },
       "reason": "fifth knowledge set (know-*-5, 3169 spoken characters) and resume-4 (587 characters), drafts, under the 124,090 cap the owner set in chat; unused headroom of fully recorded categories lowered (pressure 2,500 to 2,100, communication-gym 1,500 to 1,100, branching 600 to 300, interruptions 750 to 550, algohear 8,561 to 8,361, behavioral 750 to 550), each keeping at least 150 credits above the larger of its inventory target and its written or spent credits, so ceilings plus reserve stay within the verified balance; reserve unchanged"
+    },
+    {
+      "date": "2026-12-17",
+      "from": {
+        "algohear": 8361,
+        "branching": 300,
+        "communication-gym": 1100,
+        "course": 6811,
+        "exercise": 5200,
+        "full-interview": 19095,
+        "interruptions": 550,
+        "knowledge": 7700,
+        "pressure": 2100,
+        "recovery-interview": 16000,
+        "resume": 1300,
+        "weak-variant": 8900
+      },
+      "to": {
+        "algohear": 8231,
+        "branching": 150,
+        "communication-gym": 1010,
+        "course": 6691,
+        "exercise": 5060,
+        "full-interview": 18815,
+        "interruptions": 410,
+        "knowledge": 9400,
+        "pressure": 1920,
+        "recovery-interview": 15450,
+        "resume": 1600,
+        "weak-variant": 8730
+      },
+      "reason": "sixth knowledge set (know-*-6, 3236 spoken characters) and resume-5 (610 characters), drafts, under the 124,090 cap the owner set in chat; unused headroom of fully recorded categories lowered (recovery-interview 16,000 to 15,450, full-interview 19,095 to 18,815, pressure 2,100 to 1,920, weak-variant 8,900 to 8,730, branching 300 to 150, interruptions 550 to 410, exercise 5,200 to 5,060, algohear 8,361 to 8,231, course 6,811 to 6,691, communication-gym 1,100 to 1,010), each keeping at least 50 credits above its planned or spent credits (every clip in those categories is already recorded, and retakes come from the reserve only with owner approval), so ceilings plus reserve stay within the verified balance; reserve unchanged"
     }
   ]
 }

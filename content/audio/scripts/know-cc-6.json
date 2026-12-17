@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-cc-6",
+ "title": "Concurrency questions, set 6",
+ "priority": "P2",
+ "sequence": 1037,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 18, sixth set; the learner answers aloud.",
+ "integration": "Module 18: question audio; key points, follow-ups and examples in content/knowledge/concurrency.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "cc-work-stealing",
+   "speaker": "interviewer",
+   "text": "What is work stealing, and why do task schedulers use it?",
+   "note": "deeper"
+  },
+  {
+   "id": "cc-message-passing",
+   "speaker": "interviewer",
+   "text": "What is the difference between sharing memory and passing messages between threads?",
+   "note": "intro"
+  },
+  {
+   "id": "cc-deadlock-diagnosis",
+   "speaker": "interviewer",
+   "text": "A program has frozen and you suspect a deadlock. How do you confirm it?",
+   "note": "core"
+  },
+  {
+   "id": "cc-pool-sizing",
+   "speaker": "interviewer",
+   "text": "How do you decide how many threads a thread pool should have?",
+   "note": "core"
+  },
+  {
+   "id": "cc-concurrent-collections",
+   "speaker": "interviewer",
+   "text": "Why is a concurrent collection, such as a concurrent hash map, safer than adding your own lock around each call?",
+   "note": "core"
+  },
+  {
+   "id": "cc-fair-lock",
+   "speaker": "interviewer",
+   "text": "What is a fair lock, and what does fairness cost?",
+   "note": "deeper"
+  },
+  {
+   "id": "cc-thundering-herd",
+   "speaker": "interviewer",
+   "text": "What is the thundering herd problem?",
+   "note": "deeper"
+  },
+  {
+   "id": "cc-events",
+   "speaker": "interviewer",
+   "text": "What is an event, as a synchronisation tool, and when is it simpler than a condition variable?",
+   "note": "intro"
+  }
+ ]
+}

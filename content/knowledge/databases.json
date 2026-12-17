@@ -990,6 +990,195 @@
       ],
       "example_note": "the floating-point sum is not exactly 0.3; the integer cents add up exactly",
       "audio": "db-money-types"
+    },
+    {
+      "id": "db-query-plan",
+      "level": "core",
+      "question": "How do you read a query plan, and what are you looking for?",
+      "key_points": [
+        "ask the database to explain the query; it shows the steps it will take and estimated row counts",
+        "look for full table scans on large tables where you expected an index lookup",
+        "compare estimated rows with actual rows; a big gap means the statistics are stale or misleading",
+        "check the join order and method, and steps such as sorts that spill to disk"
+      ],
+      "follow_ups": [
+        "What would you do if the plan ignores an index you created?",
+        "Why can the same query get a different plan on production data?"
+      ],
+      "common_mistakes": [
+        "guessing at indexes without looking at the plan",
+        "reading the plan on a tiny test database and assuming production behaves the same"
+      ],
+      "audio": "db-query-plan"
+    },
+    {
+      "id": "db-views",
+      "level": "intro",
+      "question": "What is a database view, and how is a materialized view different?",
+      "key_points": [
+        "a view is a saved query that you can select from as if it were a table",
+        "it hides complex joins and can limit which columns or rows a user may see",
+        "a normal view runs its query every time; a materialized view stores the result",
+        "a materialized view is fast to read but goes stale until it is refreshed"
+      ],
+      "follow_ups": [
+        "When would you refresh a materialized view?",
+        "Does a normal view make a slow query faster?"
+      ],
+      "common_mistakes": [
+        "expecting a normal view to cache its results",
+        "forgetting that a materialized view can serve stale data"
+      ],
+      "example_sql": "CREATE TABLE orders (id INTEGER PRIMARY KEY, customer TEXT, total INTEGER);\nINSERT INTO orders VALUES (1, 'Ana', 40), (2, 'Ben', 150), (3, 'Cy', 220);\nCREATE VIEW big_orders AS SELECT id, customer FROM orders WHERE total >= 100;",
+      "example_query": "SELECT customer FROM big_orders ORDER BY id",
+      "example_expect_rows": [
+        [
+          "Ben"
+        ],
+        [
+          "Cy"
+        ]
+      ],
+      "example_note": "the view is queried like a table; its filter runs each time",
+      "audio": "db-views"
+    },
+    {
+      "id": "db-check-constraints",
+      "level": "intro",
+      "question": "Apart from keys, what rules can a database enforce on your data, and why use them?",
+      "key_points": [
+        "not null stops missing values in columns that must always have one",
+        "unique stops duplicates, such as two accounts with the same email",
+        "check constraints reject values that break a rule, such as a negative quantity",
+        "rules in the database protect the data even when a bug or a script bypasses the application"
+      ],
+      "follow_ups": [
+        "Why not rely only on validation in the application?",
+        "How would you add a new constraint to a table that already has bad rows?"
+      ],
+      "common_mistakes": [
+        "keeping every rule only in application code",
+        "adding a constraint without first checking the existing data"
+      ],
+      "example_sql": "CREATE TABLE items (name TEXT NOT NULL, qty INTEGER CHECK (qty >= 0));\nINSERT INTO items VALUES ('pen', 3);\nINSERT OR IGNORE INTO items VALUES ('cup', -1);",
+      "example_query": "SELECT name, qty FROM items",
+      "example_expect_rows": [
+        [
+          "pen",
+          3
+        ]
+      ],
+      "example_note": "the row with a negative quantity breaks the check and is not stored",
+      "audio": "db-check-constraints"
+    },
+    {
+      "id": "db-union",
+      "level": "intro",
+      "question": "What is the difference between UNION and UNION ALL?",
+      "key_points": [
+        "both stack the rows of two queries with the same columns into one result",
+        "UNION removes duplicate rows, which needs a sort or a hash step",
+        "UNION ALL keeps every row and is usually faster",
+        "use UNION ALL unless you really need the duplicates removed"
+      ],
+      "follow_ups": [
+        "What must be true of the columns in both queries?",
+        "How would you count how many rows came from each side?"
+      ],
+      "common_mistakes": [
+        "using UNION by habit and paying for removing duplicates you never had",
+        "expecting UNION to keep the original row order"
+      ],
+      "example_sql": "CREATE TABLE newsletter (email TEXT);\nCREATE TABLE customers (email TEXT);\nINSERT INTO newsletter VALUES ('a@x.com'), ('b@x.com');\nINSERT INTO customers VALUES ('b@x.com'), ('c@x.com');",
+      "example_query": "SELECT (SELECT COUNT(*) FROM (SELECT email FROM newsletter UNION SELECT email FROM customers)), (SELECT COUNT(*) FROM (SELECT email FROM newsletter UNION ALL SELECT email FROM customers))",
+      "example_expect_rows": [
+        [
+          3,
+          4
+        ]
+      ],
+      "example_note": "the shared address is counted once by UNION and twice by UNION ALL",
+      "audio": "db-union"
+    },
+    {
+      "id": "db-orm",
+      "level": "core",
+      "question": "What does an object-relational mapper give you, and what can it hide?",
+      "key_points": [
+        "it maps tables to classes and rows to objects, so you write less repetitive query code",
+        "it handles parameters safely and can make simple queries quick to write",
+        "it can hide how many queries run and what they look like, such as one query per item in a loop",
+        "for complex reports, plain SQL is often clearer and faster"
+      ],
+      "follow_ups": [
+        "How would you see the SQL an object-relational mapper sends?",
+        "When would you drop down to a hand-written query?"
+      ],
+      "common_mistakes": [
+        "never looking at the generated SQL",
+        "loading whole objects when only one column is needed"
+      ],
+      "audio": "db-orm"
+    },
+    {
+      "id": "db-full-text-search",
+      "level": "core",
+      "question": "Why is a search with a leading wildcard slow, and what is full-text search?",
+      "key_points": [
+        "a pattern that starts with a wildcard cannot use a normal index, so every row is scanned",
+        "full-text search builds an index of words, mapping each word to the rows that contain it",
+        "it handles word forms, ranking by relevance and phrases",
+        "for large or complex search needs, a separate search engine may be used, which must be kept in sync"
+      ],
+      "follow_ups": [
+        "How would you keep a separate search index up to date?",
+        "Why might a search for run not find running without extra work?"
+      ],
+      "common_mistakes": [
+        "adding a normal index and expecting wildcard searches to speed up",
+        "forgetting that a separate search index can lag behind the database"
+      ],
+      "audio": "db-full-text-search"
+    },
+    {
+      "id": "db-hot-rows",
+      "level": "deeper",
+      "question": "Many requests update the same row, such as a global counter. Why is that slow, and how would you fix it?",
+      "key_points": [
+        "each update locks the row, so all the requests queue up behind each other",
+        "the database cannot run them in parallel no matter how many cores it has",
+        "split the counter into several rows and add them up when reading",
+        "or record events and total them later, or keep the count in a fast store and save it in batches"
+      ],
+      "follow_ups": [
+        "What do you give up by counting in batches?",
+        "How would you find which rows are hot?"
+      ],
+      "common_mistakes": [
+        "adding hardware to a problem that is a single lock",
+        "assuming row-level locking means no waiting"
+      ],
+      "audio": "db-hot-rows"
+    },
+    {
+      "id": "db-event-sourcing",
+      "level": "deeper",
+      "question": "What is event sourcing, and what does it cost?",
+      "key_points": [
+        "instead of storing only the current state, you store every change as an event, in order",
+        "the current state is rebuilt by replaying the events, often with saved snapshots to speed this up",
+        "it gives a full history and makes it possible to answer new questions about the past",
+        "it is more complex: changing the event format, fixing bad events and querying current state all take extra work"
+      ],
+      "follow_ups": [
+        "How would you fix a bug that recorded wrong events last week?",
+        "Why are snapshots needed for long histories?"
+      ],
+      "common_mistakes": [
+        "using it for simple data that only ever needs the current value",
+        "changing the shape of old events without a plan for replaying them"
+      ],
+      "audio": "db-event-sourcing"
     }
   ]
 }

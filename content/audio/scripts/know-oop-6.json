@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-oop-6",
+ "title": "Object-oriented design questions, set 6",
+ "priority": "P2",
+ "sequence": 1040,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 22, sixth set; the learner answers aloud.",
+ "integration": "Module 22: question audio; key points, follow-ups and examples in content/knowledge/oop.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "oop-static-class-methods",
+   "speaker": "interviewer",
+   "text": "What is the difference between an instance method, a class method and a static method?",
+   "note": "intro"
+  },
+  {
+   "id": "oop-dataclasses",
+   "speaker": "interviewer",
+   "text": "What does a Python dataclass give you, and when would you write a full class instead?",
+   "note": "intro"
+  },
+  {
+   "id": "oop-mixins",
+   "speaker": "interviewer",
+   "text": "What is a mixin, and when is it useful?",
+   "note": "core"
+  },
+  {
+   "id": "oop-god-object",
+   "speaker": "interviewer",
+   "text": "What is a god object, and how would you break one up?",
+   "note": "core"
+  },
+  {
+   "id": "oop-class-invariants",
+   "speaker": "interviewer",
+   "text": "What is a class invariant, and how does a class protect it?",
+   "note": "core"
+  },
+  {
+   "id": "oop-over-engineering",
+   "speaker": "interviewer",
+   "text": "When does adding design patterns make code worse?",
+   "note": "core"
+  },
+  {
+   "id": "oop-visitor",
+   "speaker": "interviewer",
+   "text": "What is the visitor pattern, and what problem does it solve?",
+   "note": "deeper"
+  },
+  {
+   "id": "oop-chain-of-responsibility",
+   "speaker": "interviewer",
+   "text": "What is the chain of responsibility pattern?",
+   "note": "deeper"
+  }
+ ]
+}

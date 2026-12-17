@@ -791,6 +791,166 @@
         "assuming a closed connection releases everything immediately"
       ],
       "audio": "net-time-wait"
+    },
+    {
+      "id": "net-sockets",
+      "level": "intro",
+      "question": "What is a socket, from a programmer's point of view?",
+      "key_points": [
+        "a socket is one end of a network connection that a program can read from and write to",
+        "it is identified by an address and a port, and on a connection by both ends' addresses and ports",
+        "a server socket listens and accepts new connections; each accepted connection gets its own socket",
+        "the program sees a stream of bytes, so it must decide where one message ends and the next begins"
+      ],
+      "follow_ups": [
+        "Why might one read return only part of a message?",
+        "How does one server port handle many clients at once?"
+      ],
+      "common_mistakes": [
+        "assuming each read returns exactly one message",
+        "forgetting to close sockets and running out of them"
+      ],
+      "audio": "net-sockets"
+    },
+    {
+      "id": "net-vpn",
+      "level": "intro",
+      "question": "What does a VPN do, and what does it not protect?",
+      "key_points": [
+        "it creates an encrypted tunnel from your device to a VPN server",
+        "the local network, such as a cafe's wireless network, sees only encrypted traffic to that server",
+        "websites see the VPN server's address instead of yours",
+        "it does not protect you from the VPN provider itself, from malware, or from logging in to sites as yourself"
+      ],
+      "follow_ups": [
+        "Why do companies use VPNs for internal tools?",
+        "What does the VPN provider now see?"
+      ],
+      "common_mistakes": [
+        "thinking a VPN makes you anonymous",
+        "assuming traffic is encrypted after it leaves the VPN server"
+      ],
+      "audio": "net-vpn"
+    },
+    {
+      "id": "net-ssh",
+      "level": "core",
+      "question": "What does SSH do, and how does logging in with a key work?",
+      "key_points": [
+        "it gives an encrypted connection to a remote machine for a shell, commands or file copying",
+        "the first time you connect, you accept the server's host key; later changes trigger a warning",
+        "with key login, the server holds your public key and you prove you have the private key without sending it",
+        "keys are safer than passwords against guessing, but the private key must be protected, ideally with a passphrase"
+      ],
+      "follow_ups": [
+        "What should you do when the host key warning appears?",
+        "How would you give a teammate access without sharing your key?"
+      ],
+      "common_mistakes": [
+        "ignoring a changed host key warning",
+        "copying a private key between machines or into a repository"
+      ],
+      "audio": "net-ssh"
+    },
+    {
+      "id": "net-firewall",
+      "level": "core",
+      "question": "What does a firewall do, and how is a stateful firewall different?",
+      "key_points": [
+        "a firewall allows or blocks traffic by rules on addresses, ports and protocols",
+        "a stateless firewall judges every packet on its own",
+        "a stateful firewall tracks connections, so replies to traffic you started are allowed back in automatically",
+        "a good default is to block everything inbound and open only what is needed"
+      ],
+      "follow_ups": [
+        "Why might a service be reachable from one network but not another?",
+        "What is the risk of opening a database port to the whole internet?"
+      ],
+      "common_mistakes": [
+        "opening every port while debugging and never closing them",
+        "assuming a firewall makes the services behind it secure"
+      ],
+      "audio": "net-firewall"
+    },
+    {
+      "id": "net-service-discovery",
+      "level": "core",
+      "question": "How do services in a cluster find each other's network addresses?",
+      "key_points": [
+        "instances come and go, so their addresses cannot be written into configuration",
+        "a registry tracks which instances are running and healthy",
+        "clients look up a service by name, often through DNS or a client library, and get a current address",
+        "health checks remove failed instances so traffic is not sent to them"
+      ],
+      "follow_ups": [
+        "What happens if a client caches an address for too long?",
+        "What happens if the registry itself goes down?"
+      ],
+      "common_mistakes": [
+        "hard-coding addresses of instances that can move",
+        "registering instances without health checks"
+      ],
+      "audio": "net-service-discovery"
+    },
+    {
+      "id": "net-certificates",
+      "level": "core",
+      "question": "How does a browser decide whether to trust a website's certificate?",
+      "key_points": [
+        "the certificate names the site and contains its public key, signed by a certificate authority",
+        "the browser follows the chain of signatures up to a root authority it already trusts",
+        "it checks that the name matches the site, that the dates are valid and that it has not been revoked",
+        "the server must then prove it holds the matching private key during the handshake"
+      ],
+      "follow_ups": [
+        "What happens when a certificate expires?",
+        "Why should you not turn off certificate checks in client code?"
+      ],
+      "common_mistakes": [
+        "disabling certificate verification to fix an error",
+        "forgetting to renew certificates until they expire"
+      ],
+      "audio": "net-certificates"
+    },
+    {
+      "id": "net-anycast",
+      "level": "deeper",
+      "question": "What is anycast, and how do DNS providers and content networks use it?",
+      "key_points": [
+        "the same address is announced from many locations around the world",
+        "internet routing sends each user to the nearest location, measured by routing distance",
+        "it spreads load and absorbs attacks, because traffic lands at many sites instead of one",
+        "it suits short exchanges such as DNS; long connections can break if routes change mid-way"
+      ],
+      "follow_ups": [
+        "Why is anycast a good fit for DNS?",
+        "What happens to users if one location fails?"
+      ],
+      "common_mistakes": [
+        "assuming nearest by routing always means nearest on the map",
+        "using it for long sessions without handling route changes"
+      ],
+      "audio": "net-anycast"
+    },
+    {
+      "id": "net-packet-loss",
+      "level": "deeper",
+      "question": "How does packet loss affect a TCP download compared with a voice call over UDP?",
+      "key_points": [
+        "TCP resends lost packets, so the data arrives complete but later",
+        "TCP also slows its sending rate when it sees loss, so throughput can fall sharply",
+        "a voice call usually skips lost packets, because late audio is useless; you hear a short glitch",
+        "for real-time traffic, low delay matters more than perfect delivery"
+      ],
+      "follow_ups": [
+        "Why can a little packet loss hurt a long-distance download a lot?",
+        "How would you measure packet loss on a connection?"
+      ],
+      "common_mistakes": [
+        "thinking TCP makes loss invisible to performance",
+        "resending real-time audio that will arrive too late to play"
+      ],
+      "audio": "net-packet-loss"
     }
   ]
 }

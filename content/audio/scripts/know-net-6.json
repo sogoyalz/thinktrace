@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-net-6",
+ "title": "Networking questions, set 6",
+ "priority": "P2",
+ "sequence": 1039,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 20, sixth set; the learner answers aloud.",
+ "integration": "Module 20: question audio; key points, follow-ups and examples in content/knowledge/networking.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "net-sockets",
+   "speaker": "interviewer",
+   "text": "What is a socket, from a programmer's point of view?",
+   "note": "intro"
+  },
+  {
+   "id": "net-vpn",
+   "speaker": "interviewer",
+   "text": "What does a VPN do, and what does it not protect?",
+   "note": "intro"
+  },
+  {
+   "id": "net-ssh",
+   "speaker": "interviewer",
+   "text": "What does SSH do, and how does logging in with a key work?",
+   "note": "core"
+  },
+  {
+   "id": "net-firewall",
+   "speaker": "interviewer",
+   "text": "What does a firewall do, and how is a stateful firewall different?",
+   "note": "core"
+  },
+  {
+   "id": "net-service-discovery",
+   "speaker": "interviewer",
+   "text": "How do services in a cluster find each other's network addresses?",
+   "note": "core"
+  },
+  {
+   "id": "net-certificates",
+   "speaker": "interviewer",
+   "text": "How does a browser decide whether to trust a website's certificate?",
+   "note": "core"
+  },
+  {
+   "id": "net-anycast",
+   "speaker": "interviewer",
+   "text": "What is anycast, and how do DNS providers and content networks use it?",
+   "note": "deeper"
+  },
+  {
+   "id": "net-packet-loss",
+   "speaker": "interviewer",
+   "text": "How does packet loss affect a TCP download compared with a voice call over UDP?",
+   "note": "deeper"
+  }
+ ]
+}

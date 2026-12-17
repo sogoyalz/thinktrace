@@ -434,6 +434,126 @@
         "taking credit for others' work"
       ],
       "audio": "resume-initiative"
+    },
+    {
+      "id": "resume-own-mistake",
+      "prompt": "Tell me about a mistake you made on a project and what you did after you noticed it.",
+      "assesses": "ownership and learning from errors",
+      "include": [
+        "what the mistake was, in plain terms",
+        "how you found it and what you did first",
+        "what you changed so it would not happen again"
+      ],
+      "avoid": [
+        "choosing a mistake that is really a strength",
+        "blaming tools or teammates"
+      ],
+      "audio": "resume-own-mistake"
+    },
+    {
+      "id": "resume-dependency-trouble",
+      "prompt": "Did a library or service you depended on ever cause a problem? How did you handle it?",
+      "assesses": "dealing with dependencies and outside failures",
+      "include": [
+        "what broke and how you noticed",
+        "how you worked around it or fixed it",
+        "what you changed in how you choose or update dependencies"
+      ],
+      "avoid": [
+        "saying nothing outside your code ever failed",
+        "only complaining about the library"
+      ],
+      "audio": "resume-dependency-trouble"
+    },
+    {
+      "id": "resume-code-to-read-first",
+      "prompt": "If I opened your project's code, which part would you want me to read first, and why?",
+      "assesses": "code quality awareness and pride in craft",
+      "include": [
+        "the part and what it does",
+        "what makes it well written",
+        "one part you would rather I skipped, and why"
+      ],
+      "avoid": [
+        "saying every part is equally good",
+        "picking a part you cannot explain"
+      ],
+      "audio": "resume-code-to-read-first"
+    },
+    {
+      "id": "resume-team-workflow",
+      "prompt": "How did your team share work and avoid overwriting each other's changes?",
+      "assesses": "collaboration and version control habits",
+      "include": [
+        "how work was split",
+        "how changes were reviewed and merged",
+        "one conflict or mix-up and how it was sorted out"
+      ],
+      "avoid": [
+        "describing only the tools without how you used them",
+        "claiming there were never conflicts"
+      ],
+      "audio": "resume-team-workflow"
+    },
+    {
+      "id": "resume-existing-codebase",
+      "prompt": "Have you worked in a code base you did not write? How did you learn your way around it?",
+      "assesses": "reading unfamiliar code and onboarding",
+      "include": [
+        "what the code base was",
+        "the steps you took to understand it",
+        "your first change and how you made sure it was safe"
+      ],
+      "avoid": [
+        "only saying you read the documentation",
+        "skipping how you checked your understanding"
+      ],
+      "audio": "resume-existing-codebase"
+    },
+    {
+      "id": "resume-lesson-beyond-class",
+      "prompt": "What is the most important thing a project taught you that a course did not?",
+      "assesses": "reflection and practical learning",
+      "include": [
+        "the lesson in one sentence",
+        "the moment in the project that taught it",
+        "how it changed what you do now"
+      ],
+      "avoid": [
+        "a lesson so general it could fit any project",
+        "listing technologies instead of a lesson"
+      ],
+      "audio": "resume-lesson-beyond-class"
+    },
+    {
+      "id": "resume-unfinished",
+      "prompt": "Is there a project you started and did not finish? What stopped you?",
+      "assesses": "honesty and judgement about priorities",
+      "include": [
+        "what the project was meant to do",
+        "the real reason it stopped",
+        "what you would do differently or whether stopping was right"
+      ],
+      "avoid": [
+        "pretending every project was finished",
+        "blaming lack of time with no further thought"
+      ],
+      "audio": "resume-unfinished"
+    },
+    {
+      "id": "resume-known-limitations",
+      "prompt": "What are the known limitations of your project today?",
+      "assesses": "honest self-assessment of one's own work",
+      "include": [
+        "two concrete limitations",
+        "who they affect and how much",
+        "how you would address the most important one"
+      ],
+      "avoid": [
+        "saying it has no limitations",
+        "listing only small cosmetic issues"
+      ],
+      "audio": "resume-known-limitations"
     }
   ]
 }
