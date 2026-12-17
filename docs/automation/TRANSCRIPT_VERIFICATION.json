@@ -14741,6 +14741,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Why does a closed TCP connection stay in a time-wait state for a while?",
    "seconds": 0.53
+  },
+  "be090d6eeba925535b8cb7f9": {
+   "sha256": "d313d2826f4eabeadbfad54818405d711aaa5fd1dcb1ec824e683c9ef2dc674c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the builder pattern, and when is it better than a constructor with many arguments?",
+   "seconds": 2.4
+  },
+  "13830f533807c2da46fbb8c1": {
+   "sha256": "dc089795dd94064c5aed4c9247f8526f1aa0c650741c1234b248a8901bcbff92",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the iterator pattern and how does Python support it?",
+   "seconds": 0.53
+  },
+  "af374d571a88e7798487c29f": {
+   "sha256": "7a79c84f03613f74c82744b2d115beca60a497bb72fa5be7129b151aef98c1a0",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the state pattern and what problem does it solve?",
+   "seconds": 0.63
+  },
+  "cff8e1fb93f1a592e7d81c97": {
+   "sha256": "eb78a061f4e3e12258dff9fa5d6f55ae935a8752fc092d9f4b314a9e53e77840",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the composite pattern?",
+   "seconds": 0.55
+  },
+  "8f8de13be3f0ac265062bdb2": {
+   "sha256": "bd665e96efa06332caebfa9268f97be3ddbcc524e49fc74822ec40b6725b15dc",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is duct typing and what are its risks?",
+   "seconds": 0.56
+  },
+  "d81a7ff0453e29560e95a177": {
+   "sha256": "c37d2addfcb30d2dba9889b5ec3377e2784798a7af06d5faa26363af66bcd34e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How is the dependency inversion principle different from dependency injection?",
+   "seconds": 0.57
+  },
+  "5839b4e19eb3e180d629e09b": {
+   "sha256": "6065f9ed01adff5386f87d457659f49d7d1ef3b6999cd765b090094a8a908538",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the facade pattern?",
+   "seconds": 0.49
+  },
+  "5bafee9c4f16996b7585a7bb": {
+   "sha256": "463e48a18466b28751245fd95b474d2ec1b124c8dc95b1ff70303b972eb167df",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the proxy pattern and how is it different from a decorator?",
+   "seconds": 0.56
+  },
+  "960b09f153b59ef5ada91b24": {
+   "sha256": "5ee50e10ae143ca9e4dea5f826d92d18dc5b8b85f8595ad1bfdfd4be57a872ad",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When are end-to-end tests worth their cost?",
+   "seconds": 0.49
+  },
+  "47c9b76f94a79a64a1aef213": {
+   "sha256": "e81929678ba4d363e0e2626d3762c72f07283a44fe98984a01dc81841a1b4b2d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is fuzz testing and what kinds of bugs does it find?",
+   "seconds": 0.52
+  },
+  "a05120f7a6cc1900ebee97a3": {
+   "sha256": "b7ade0785aa192c1c20933ebdbbfb203285191db211a77d216d8d0f66e2dc3c2",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What documentation should a small project have?",
+   "seconds": 0.5
+  },
+  "86054bad942cddedbb7e59fa": {
+   "sha256": "b52fbcca2c8fa5f7dcd93f88da25f5f9b29b08a5f13443fc47aaee9b4cda98af",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is trunk-based development and how is it different from long-lived branches?",
+   "seconds": 0.53
+  },
+  "f9b9f632a7ff659c97939d8b": {
+   "sha256": "d4c2a63ab13a65bb814e48905ff7bdda1cb994c955a38c65469e7b3ad11446ac",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does semantic versioning promise to the people who use a library?",
+   "seconds": 0.5
+  },
+  "940e22bd189434a716031123": {
+   "sha256": "9ae2496f45c3db702cbc9a63306ebec0a5c175266d593382c35aa6ff00d91bbf",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What makes an alert worth waking someone up for?",
+   "seconds": 0.53
+  },
+  "005c72dda4fd9a0c52b215a7": {
+   "sha256": "9e674ef9bb52f5e6d1ca0fdaf84e49677bde20722459832f9cf680847b533106",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is chaos engineering and how would you start doing it safely?",
+   "seconds": 0.53
+  },
+  "116618c503fa02da18ee2885": {
+   "sha256": "24fdd157461bb807cab756c1df6f34398cf1677db480d860f58d1b2887672c8f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Your test suite takes 40 minutes. How would you make it faster?",
+   "seconds": 0.55
   }
  },
  "summary": {
