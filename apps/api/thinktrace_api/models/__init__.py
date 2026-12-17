@@ -1,0 +1,72 @@
+"""All database models. Importing this package registers every table on `Base.metadata`."""
+
+from thinktrace_api.models.accounts import AuthSession, Consent, EmailToken, Invite, User, UserSettings
+from thinktrace_api.models.base import Base
+from thinktrace_api.models.content import (
+    AudioClip,
+    AudioGroup,
+    ClipReview,
+    ContentItem,
+    ContentRelease,
+    Module,
+    Problem,
+    ProblemTest,
+    ReplayDemo,
+    Rubric,
+    SimulatorPolicy,
+)
+from thinktrace_api.models.learning import Attempt, Bookmark, DailyActivity, ItemProgress, LessonProgress
+from thinktrace_api.models.ops import AuditEntry, ClipReport, DataExport, FeatureFlag, Job
+from thinktrace_api.models.practice import (
+    CodeSnapshot,
+    Evaluation,
+    Finding,
+    PracticeSession,
+    Recording,
+    RecordingChunk,
+    Run,
+    SessionEvent,
+    Transcript,
+    TranscriptSegment,
+)
+
+__all__ = [
+    "Attempt",
+    "AudioClip",
+    "AudioGroup",
+    "AuditEntry",
+    "AuthSession",
+    "Base",
+    "Bookmark",
+    "ClipReport",
+    "ClipReview",
+    "CodeSnapshot",
+    "Consent",
+    "ContentItem",
+    "ContentRelease",
+    "DailyActivity",
+    "DataExport",
+    "EmailToken",
+    "Evaluation",
+    "FeatureFlag",
+    "Finding",
+    "Invite",
+    "ItemProgress",
+    "Job",
+    "LessonProgress",
+    "Module",
+    "PracticeSession",
+    "Problem",
+    "ProblemTest",
+    "Recording",
+    "RecordingChunk",
+    "ReplayDemo",
+    "Rubric",
+    "Run",
+    "SessionEvent",
+    "SimulatorPolicy",
+    "Transcript",
+    "TranscriptSegment",
+    "User",
+    "UserSettings",
+]

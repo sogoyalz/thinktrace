@@ -1,0 +1,122 @@
+"""Users and accounts (docs/WEBSITE_BUILD_PLAN.md, section 5.2).
+
+Secrets are never stored: session tokens, email tokens and invite codes are kept only as
+SHA-256 hashes, and passwords as argon2id hashes (Step 5). Deleting a user deletes every row
+they own (ON DELETE CASCADE); audit entries and admin references are kept but unlinked
+(SET NULL).
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+
+from sqlalchemy import CheckConstraint, ForeignKey, Index, text
+from sqlalchemy.dialects.postgresql import CITEXT
+from sqlalchemy.orm import Mapped, mapped_column
+
+from thinktrace_api.models.base import Base, created_at, one_of, updated_at, uuid_pk
+
+ROLES = ("learner", "admin")
+USER_STATUSES = ("active", "suspended", "deleted")
+EMAIL_TOKEN_PURPOSES = ("verify", "reset")
+THEMES = ("system", "light", "dark")
+KEYBINDINGS = ("default", "vim", "emacs")
+CONSENT_KINDS = ("terms", "privacy", "recording", "transcription")
+
+USER_FK = "users.id"
+
+
+class User(Base):
+    __tablename__ = "users"
+    __table_args__ = (one_of("role", ROLES), one_of("status", USER_STATUSES))
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    email: Mapped[str] = mapped_column(CITEXT, unique=True)
+    password_hash: Mapped[str]
+    display_name: Mapped[str]
+    role: Mapped[str] = mapped_column(server_default="learner")
+    status: Mapped[str] = mapped_column(server_default="active")
+    email_verified_at: Mapped[datetime | None]
+    last_login_at: Mapped[datetime | None]
+    created_at: Mapped[datetime] = created_at()
+    updated_at: Mapped[datetime] = updated_at()
+
+
+class AuthSession(Base):
+    __tablename__ = "auth_sessions"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(unique=True)
+    expires_at: Mapped[datetime]
+    last_seen_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
+    ip_hash: Mapped[str | None]
+    user_agent: Mapped[str | None]
+    revoked_at: Mapped[datetime | None]
+    created_at: Mapped[datetime] = created_at()
+
+
+class EmailToken(Base):
+    __tablename__ = "email_tokens"
+    __table_args__ = (one_of("purpose", EMAIL_TOKEN_PURPOSES),)
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), index=True)
+    purpose: Mapped[str]
+    token_hash: Mapped[str] = mapped_column(unique=True)
+    expires_at: Mapped[datetime]
+    used_at: Mapped[datetime | None]
+    created_at: Mapped[datetime] = created_at()
+
+
+class Invite(Base):
+    __tablename__ = "invites"
+    __table_args__ = (
+        CheckConstraint("max_uses > 0", name="max_uses_positive"),
+        CheckConstraint("uses >= 0 AND uses <= max_uses", name="uses_within_max"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    code_hash: Mapped[str] = mapped_column(unique=True)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey(USER_FK, ondelete="SET NULL"))
+    max_uses: Mapped[int] = mapped_column(server_default=text("1"))
+    uses: Mapped[int] = mapped_column(server_default=text("0"))
+    expires_at: Mapped[datetime | None]
+    created_at: Mapped[datetime] = created_at()
+
+
+class UserSettings(Base):
+    __tablename__ = "user_settings"
+    __table_args__ = (
+        one_of("theme", THEMES),
+        one_of("keybindings", KEYBINDINGS),
+        CheckConstraint("playback_rate BETWEEN 0.5 AND 2.0", name="playback_rate_range"),
+        CheckConstraint("editor_font_size BETWEEN 10 AND 32", name="editor_font_size_range"),
+        CheckConstraint("daily_goal_minutes BETWEEN 0 AND 240", name="daily_goal_minutes_range"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), primary_key=True)
+    audio_enabled: Mapped[bool] = mapped_column(server_default=text("true"))
+    playback_rate: Mapped[float] = mapped_column(server_default=text("1.0"))
+    captions_on: Mapped[bool] = mapped_column(server_default=text("true"))
+    text_only_mode: Mapped[bool] = mapped_column(server_default=text("false"))
+    theme: Mapped[str] = mapped_column(server_default="system")
+    reduced_motion: Mapped[bool] = mapped_column(server_default=text("false"))
+    editor_font_size: Mapped[int] = mapped_column(server_default=text("14"))
+    keybindings: Mapped[str] = mapped_column(server_default="default")
+    daily_goal_minutes: Mapped[int] = mapped_column(server_default=text("15"))
+    timezone: Mapped[str] = mapped_column(server_default="UTC")
+    updated_at: Mapped[datetime] = updated_at()
+
+
+class Consent(Base):
+    __tablename__ = "consents"
+    __table_args__ = (one_of("kind", CONSENT_KINDS), Index("ix_consents_user_kind", "user_id", "kind"))
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"))
+    kind: Mapped[str]
+    version: Mapped[str]
+    granted_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
+    revoked_at: Mapped[datetime | None]

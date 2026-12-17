@@ -73,10 +73,22 @@ The API is a separate uv project, not a workspace member of the root project:
 |---|---|
 | `uv run thinktrace-api serve` | Run the API on `127.0.0.1:8765`. Add `--reload` to restart on code changes; `pnpm dev` does this for you. |
 | `uv run thinktrace-api show-config` | Print the settings in use, with secrets hidden |
+| `uv run thinktrace-api db upgrade` | Apply database migrations (`pnpm dev` does this on start) |
+| `uv run thinktrace-api db current` | Show the database's migration revision and the latest one |
+| `uv run thinktrace-api db downgrade -1` | Undo the last migration (asks first; `base` drops every table) |
+| `uv run alembic revision --autogenerate -m "what changed"` | Draft a new migration from model changes. Always review it before committing. |
 
 - **Interactive API docs:** http://127.0.0.1:8765/api/docs (not served in production).
 - **Health check:** http://127.0.0.1:8765/health
 - **Logs:** one JSON object per line, with a request ID. Every response carries the same ID in `X-Request-ID`, so you can match a browser error to its log line.
+
+The `thinktrace-api db` commands and Alembic read `DATABASE_URL`. For the local Docker database, that is `postgresql://thinktrace:thinktrace_dev@127.0.0.1:5433/thinktrace`.
+
+### Database tests
+
+The API tests need the local Postgres (`pnpm db:up`):
+- They create a separate `thinktrace_test` database, migrate it, and roll back every test, so your development data is never touched.
+- Without Postgres, the database tests are skipped with a message. With `REQUIRE_DB_TESTS=1` set, they fail instead, which is the setting CI should use.
 
 Settings come from environment variables, or from the repo-root `.env` if it exists. `.env.example` lists all of them, and copying it unchanged gives a working local setup.
 

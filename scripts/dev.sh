@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start the ThinkTrace website for local development:
 #   1. the local Postgres container (infra/docker-compose.yml),
-#   2. the API with auto-reload, once apps/api has an app (Step 1 of docs/WEBSITE_BUILD_PLAN.md),
+#   2. database migrations, then the API with auto-reload on http://127.0.0.1:8765,
 #   3. the web dev server on http://127.0.0.1:5173.
 # Ctrl-C stops the API and web server. The database keeps running; stop it with `pnpm db:down`.
 set -euo pipefail
@@ -28,13 +28,17 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-if [[ -f apps/api/thinktrace_api/main.py ]]; then
-  echo "Starting the API on http://127.0.0.1:8765..."
-  (cd apps/api && uv run thinktrace-api serve --reload) &
-  pids+=($!)
-else
-  echo "The API app is not built yet (Step 1 of docs/WEBSITE_BUILD_PLAN.md); starting the web app only."
+# Use the local Docker database unless DATABASE_URL is set in the shell or in .env.
+if [[ -z "${DATABASE_URL:-}" ]] && ! grep -qE '^DATABASE_URL=.+' .env 2>/dev/null; then
+  export DATABASE_URL="postgresql://thinktrace:${POSTGRES_PASSWORD:-thinktrace_dev}@127.0.0.1:5433/thinktrace"
 fi
+
+echo "Applying database migrations..."
+(cd apps/api && uv run --quiet thinktrace-api db upgrade)
+
+echo "Starting the API on http://127.0.0.1:8765..."
+(cd apps/api && uv run thinktrace-api serve --reload) &
+pids+=($!)
 
 echo "Starting the web app on http://127.0.0.1:5173..."
 pnpm --filter @thinktrace/web dev &

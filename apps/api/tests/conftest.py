@@ -1,13 +1,21 @@
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Callable
-from typing import Any
+import os
+from collections.abc import AsyncIterator, Callable, Iterator
+from typing import Any, NoReturn
 
 import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
+from sqlalchemy.pool import NullPool
 
+from thinktrace_api import migrate
 from thinktrace_api.config import Environment, Settings
+from thinktrace_api.db import Database, normalise_url
 from thinktrace_api.main import create_app
 
 WEB_ORIGIN = "http://127.0.0.1:5173"
@@ -47,3 +55,78 @@ def client_for(app: FastAPI) -> AsyncClient:
 async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     async with client_for(app) as c:
         yield c
+
+
+class StubDatabase(Database):
+    """A database that answers pings without a server, for tests that only need /health."""
+
+    def __init__(self, *, up: bool = True) -> None:
+        self.up = up
+
+    async def ping(self) -> bool:
+        return self.up
+
+    async def dispose(self) -> None:
+        return None
+
+
+# --- real Postgres -------------------------------------------------------------------------
+# Database tests run against the local Docker Postgres (`pnpm db:up`) in a separate database,
+# thinktrace_test, created fresh and migrated once per test run. Each test runs inside a
+# transaction that is rolled back, so tests never see each other's rows.
+# Without a reachable server these tests are skipped, unless REQUIRE_DB_TESTS=1 (CI), where
+# they fail instead.
+
+TEST_DB_NAME = "thinktrace_test"
+
+
+def _server_url(database: str) -> str:
+    explicit = os.environ.get("TEST_DATABASE_URL")
+    if explicit:
+        return str(make_url(explicit).set(database=database))
+    password = os.environ.get("POSTGRES_PASSWORD") or "thinktrace_dev"
+    return f"postgresql://thinktrace:{password}@127.0.0.1:5433/{database}"
+
+
+def _unavailable(reason: str) -> NoReturn:
+    if os.environ.get("REQUIRE_DB_TESTS") == "1":
+        pytest.fail(reason)
+    pytest.skip(reason)
+
+
+@pytest.fixture(scope="session")
+def database_url() -> Iterator[str]:
+    admin = create_engine(normalise_url(_server_url("postgres")), poolclass=NullPool, isolation_level="AUTOCOMMIT")
+    try:
+        with admin.connect() as conn:
+            conn.execute(text(f'DROP DATABASE IF EXISTS "{TEST_DB_NAME}" WITH (FORCE)'))
+            conn.execute(text(f'CREATE DATABASE "{TEST_DB_NAME}"'))
+    except OperationalError:
+        admin.dispose()
+        _unavailable("Postgres is not reachable on 127.0.0.1:5433; start it with `pnpm db:up`")
+    url = _server_url(TEST_DB_NAME)
+    migrate.upgrade(url)
+    yield url
+    with admin.connect() as conn:
+        conn.execute(text(f'DROP DATABASE IF EXISTS "{TEST_DB_NAME}" WITH (FORCE)'))
+    admin.dispose()
+
+
+@pytest.fixture
+async def db_engine(database_url: str) -> AsyncIterator[AsyncEngine]:
+    engine = create_async_engine(normalise_url(database_url), poolclass=NullPool)
+    yield engine
+    await engine.dispose()
+
+
+@pytest.fixture
+async def session(db_engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
+    """An ORM session inside an outer transaction that is always rolled back."""
+    async with db_engine.connect() as conn:
+        outer = await conn.begin()
+        db = AsyncSession(bind=conn, join_transaction_mode="create_savepoint", expire_on_commit=False)
+        try:
+            yield db
+        finally:
+            await db.close()
+            await outer.rollback()

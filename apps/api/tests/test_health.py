@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 from httpx import AsyncClient
 
-from tests.conftest import client_for, make_settings
+from tests.conftest import StubDatabase, client_for, make_settings
 from thinktrace_api import __version__
 from thinktrace_api.main import create_app
 
@@ -36,7 +36,10 @@ async def test_health_reflects_feature_switches() -> None:
 
 
 async def test_health_never_contains_secrets() -> None:
-    app = create_app(make_settings(session_secret="s" * 40, database_url="postgresql://u:topsecretpw@db/x"))
+    app = create_app(
+        make_settings(session_secret="s" * 40, database_url="postgresql://u:topsecretpw@db/x"),
+        database=StubDatabase(),
+    )
     async with client_for(app) as client:
         text = (await client.get("/health")).text
     assert "topsecretpw" not in text
@@ -51,9 +54,26 @@ async def test_docs_are_served_outside_production(client: AsyncClient) -> None:
 async def test_docs_are_hidden_in_production() -> None:
     from tests.test_config import SAFE_DEPLOYED
 
-    app = create_app(make_settings(app_env="production", **SAFE_DEPLOYED))
+    app = create_app(make_settings(app_env="production", **SAFE_DEPLOYED), database=StubDatabase())
     async with client_for(app) as client:
         headers = {"Host": "api.thinktrace.example"}
         assert (await client.get("/api/docs", headers=headers)).status_code == 404
         assert (await client.get("/api/openapi.json", headers=headers)).status_code == 404
         assert (await client.get("/health", headers=headers)).status_code == 200
+
+
+async def test_health_reports_a_working_database() -> None:
+    async with client_for(create_app(make_settings(), database=StubDatabase(up=True))) as client:
+        response = await client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
+    assert response.json()["database"] == "ok"
+
+
+async def test_health_is_503_when_the_database_is_down() -> None:
+    async with client_for(create_app(make_settings(), database=StubDatabase(up=False))) as client:
+        response = await client.get("/health")
+    assert response.status_code == 503
+    assert response.json()["status"] == "degraded"
+    assert response.json()["database"] == "unreachable"
+    assert response.json()["version"]

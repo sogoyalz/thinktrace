@@ -209,6 +209,28 @@ The tables are grouped by area. Rules for all of them:
 - Timestamps are `timestamptz` in UTC.
 - Every table has `created_at`, plus `updated_at` where rows change.
 - Foreign keys are on. Deleting a user cascades to everything they own.
+- Fixed value sets (roles, statuses, kinds) are text columns with CHECK constraints, not native enums, so adding a value is a one-line migration.
+
+**As built in Step 2:**
+- **Content is keyed by release.** Every content table's key is (release_id, slug), so a staged import can sit next to the active one.
+- **Releases in use are kept.** Sessions and attempts point at the release they used, with RESTRICT, so that release cannot be deleted.
+- **Progress carries over.** Progress, lesson position and bookmarks are keyed by the slug only, so they carry over to new releases.
+- **New table `clip_reviews`** (asset_id, status, note, reviewed_by) holds the owner's listening review. It replaces `audio_clips.owner_review` and `owner_note`, so the review survives re-imports.
+- **Owner columns added:**
+  - `recordings.user_id`, for quotas and deletion;
+  - `jobs.user_id`, so only the owner can read a job.
+- **Linking and naming:**
+  - Recordings point at their attempt (`recordings.attempt_id`); `attempts.recording_id` was dropped to avoid a circular reference.
+  - `daily_activity.date` is named `day`.
+  - `feature_flags` has a `value` column for non-boolean switches such as `SIGNUP_MODE`.
+  - `content_releases` uses `created_at` plus `activated_at`, instead of `imported_at`.
+- **New columns on content tables:** `problems.body` keeps the full `problem.json`, like `content_items.body`.
+- **Extra safety constraints:**
+  - one active release at a time;
+  - the same (commit, content hash) cannot be imported twice;
+  - a recording and an evaluation each belong to exactly one session or attempt;
+  - a run cannot pass more cases than it has;
+  - code snapshots are at most 64 KiB in bytes.
 
 ### 5.1 Content (imported from `content/`; read-only to learners)
 
@@ -585,6 +607,12 @@ SQLAlchemy 2 typed models (models/<area>.py) and one Alembic baseline migration.
   docker Postgres and wraps each test in a rolled-back transaction.
 - thinktrace-api db upgrade / db downgrade commands.
 ```
+**Status:** done 2026-12-17. 37 tables in one baseline migration (`0001`), generated from the models and reviewed. The schema notes in section 5 list how the tables differ from the first draft.
+- **UUIDs:** ids are UUID version 7 from a small local function, since Python 3.12 has no `uuid.uuid7`.
+- **Tests:** they run against a fresh `thinktrace_test` database, with each test rolled back. They skip without Postgres, and fail instead when `REQUIRE_DB_TESTS=1`.
+- **`pnpm dev`:** applies migrations and uses the Docker database when `DATABASE_URL` is unset.
+- **`/health`:** answers 503 with `"status": "degraded"` when the database is configured but down.
+
 **Done when:**
 - `alembic upgrade head` and `alembic downgrade base` both work.
 - The model and migration autogenerate diff is empty.

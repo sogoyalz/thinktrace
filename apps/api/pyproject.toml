@@ -4,9 +4,12 @@ version = "0.0.1"
 description = "ThinkTrace website backend: API, database and background jobs"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "alembic==1.20.1",
     "fastapi==0.168.2",
+    "psycopg[binary]==3.3.10",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
+    "sqlalchemy[asyncio]==2.1.10",
     "typer==0.29.4",
     "uvicorn==0.58.0",
 ]
@@ -43,6 +46,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]  # asserts and fake test secrets
+"thinktrace_api/migrations/versions/**" = ["E501"]  # generated DDL with long CHECK lists
 
 [tool.mypy]
 python_version = "3.12"

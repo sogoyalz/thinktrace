@@ -9,7 +9,7 @@ import pytest
 from fastapi import FastAPI, Request
 from httpx import ASGITransport, AsyncClient
 
-from tests.conftest import WEB_ORIGIN, client_for, make_settings
+from tests.conftest import WEB_ORIGIN, StubDatabase, client_for, make_settings
 from thinktrace_api.logging_setup import JsonFormatter
 from thinktrace_api.main import create_app
 
@@ -106,7 +106,8 @@ async def test_hsts_when_deployed() -> None:
             s3_access_key="a",
             s3_secret_key="k",
             email_backend="provider",
-        )
+        ),
+        database=StubDatabase(),
     )
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://api.thinktrace.example") as client:
         response = await client.get("/health")
