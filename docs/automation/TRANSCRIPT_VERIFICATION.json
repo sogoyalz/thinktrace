@@ -14909,6 +14909,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Tell me about something you did on a project that nobody asked you to do.",
    "seconds": 0.62
+  },
+  "101c5fda1812c9d1d0ef1600": {
+   "sha256": "1dee8333e9b3f4fc9ed4f6ed9010dcdcc5a67d2f5f89328de7053239286bd716",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between pre-emptive and cooperative multitasking?",
+   "seconds": 2.68
+  },
+  "1ccb4c4fef96df908fceab9a": {
+   "sha256": "0e6dbe79d63d838cf16f570d98c0d496468aa0695767546e85ceabfc9530bf95",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What happens when you join two commands with a pipe in the shell?",
+   "seconds": 0.53
+  },
+  "d1c3f701ebd778bc70bf4d90": {
+   "sha256": "040488d495352c70b84b8b4f85e84f1ddd959d19e386ed0c27d1b85e5e124781",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How would you find out whether a long-running program is leaking memory?",
+   "seconds": 0.54
+  },
+  "c8cfcf22fb08c4ad808ed3a3": {
+   "sha256": "39d990de4470130702df6b29043eface815873e30d631e4b01e55d9f2e734882",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is address space layout randomization and what attack does it make harder?",
+   "seconds": 0.74
+  },
+  "843ea59df8c91a100e823abf": {
+   "sha256": "953c912fa362ee48df8616db73d566ef43ec2bcad5c41365cffe8e73cf21e0e6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does RAID do for disks and why is it not a backup?",
+   "seconds": 0.83
+  },
+  "c1d2eaff54cc8be89f014fe0": {
+   "sha256": "6cfa2b22e6ae2a002ef5e44679bee8884ae66a5853535c2236ffdee178b2fb5f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why does a program's output sometimes appear late, or not at all, if it crashes?",
+   "seconds": 0.71
+  },
+  "e3f7c16ef1b80930f93de453": {
+   "sha256": "d955bc634ce09fc96a77c638778b48d225dab143e282fac3b88e0dd16d2565d7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How can an operating system limit how much processor time and memory a group of processes uses?",
+   "seconds": 0.55
+  },
+  "b2ce177431156b17035053ec": {
+   "sha256": "bb92e095ea51ae6d7be3a210433a63cb27ac9e9d66eb84916cb722ce4dc4c665",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What makes an operating system real-time, and where are such systems used?",
+   "seconds": 0.58
+  },
+  "7ec0da6ac9383b2aef3b0c70": {
+   "sha256": "caa54c50873e5c8b40977ccadc2f701f3a98d9df0f510a67ea0dfaee8f96fe9b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is work stealing and why do task schedulers use it?",
+   "seconds": 0.59
+  },
+  "9edd75aebaa75463fccc4a8a": {
+   "sha256": "dca604d16e43c0bff6af522081f2f36444c5f54f251feb39b0f4508483eaaffe",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between sharing memory and passing messages between threads?",
+   "seconds": 0.59
+  },
+  "50e8281720f8273e05d4f3a6": {
+   "sha256": "4c0e3b03012c2de032382d2b961e11330267c599e4cabfc3327f7c4ccf8c2f18",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A program has frozen and you suspect a deadlock. How do you confirm it?",
+   "seconds": 0.57
+  },
+  "9daeabdc545c2d68d055e430": {
+   "sha256": "60d1e986f84b08171e68d633ea64d16683851362b83a3308baf249086732de62",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you decide how many threads a thread pool should have?",
+   "seconds": 0.6
+  },
+  "8d8db64ec4c2c33f7ae53a49": {
+   "sha256": "95e583ac7d1a3b8e2459faad8b38c6681545d3e5d4d1b6de41212c4bf16cb15e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why is a concurrent collection, such as a concurrent hash map, safer than adding your own lock around each call?",
+   "seconds": 0.58
+  },
+  "ddeaebfd1608457e41fbe7dc": {
+   "sha256": "8b02edfe65bd56483d77f08e04e4584074c1691a0af46dee1cfd36aaad808300",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a fair lock and what does fairness cost?",
+   "seconds": 0.56
+  },
+  "859b8f351efc7a1d1fcd4998": {
+   "sha256": "faf6e29e6dfa55198416de9e31a52f10e572d0bbe54fea984a9b4dd7abc9b2d5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the thundering herd problem?",
+   "seconds": 0.53
+  },
+  "3af121eb408298ce98359f52": {
+   "sha256": "d70caa87432ea4445c01fcc39dca8297c8f8ecb29d4adb846fc2d2b7237ffd92",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is an event as a synchronization tool, and when is it simpler than a condition variable?",
+   "seconds": 0.64
   }
  },
  "summary": {
