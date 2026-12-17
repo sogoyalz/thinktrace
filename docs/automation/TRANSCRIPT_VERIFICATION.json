@@ -15133,6 +15133,76 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "How does packet loss affect a TCP download compared with a voice call over UDP?",
    "seconds": 0.59
+  },
+  "204b4e9a269a82b6ee8a83e1": {
+   "sha256": "165f5599b68f0e3f3fd8d1000858062785e6c9a2a9e9dc8b819262243225210c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between an instance method, a class method, and a static method?",
+   "seconds": 2.76
+  },
+  "11b2ca6183f1286303f4f958": {
+   "sha256": "85cbe31af72a2fe31934244b6c17fbad622c2feb763161636762192d19c732f6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does a Python data class give you, and when would you write a full class instead?",
+   "seconds": 0.74
+  },
+  "475e038032845fbeee17ca82": {
+   "sha256": "82261cc73de5f1f2c86338dd65578acbe9a7a7a86c43fc3e03496fbc18f93da6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a mix-in and when is it useful?",
+   "seconds": 0.61
+  },
+  "575be4f60f87a05c870ba0d8": {
+   "sha256": "ad578f6ef09c540071ca276edc8810cfb0372611f48a788fa083a60e4063a0d6",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a God object and how would you break one up?",
+   "seconds": 0.7
+  },
+  "dbe1aea9586ce4c761545fed": {
+   "sha256": "cbf3bb4f8c051c8dc46e3e48e8bb827bc293eb97f03b65444d82d1aabd636bf1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a class invariant and how does a class protect it?",
+   "seconds": 0.8
+  },
+  "b02570a4960c288388e52947": {
+   "sha256": "7746138cfa53f22438b08ac5a1bdd9021dd22db1965140f29385e212d366edf7",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When does adding design patterns make code worse?",
+   "seconds": 0.69
+  },
+  "31c5459c6daee4a2b81dcd48": {
+   "sha256": "994e80e9375c17e82df3cb097f9ebc408b676fe56008d50aa68eba0681bbf1de",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the visitor pattern and what problem does it solve?",
+   "seconds": 0.67
+  },
+  "4820d51f22808414c31758d9": {
+   "sha256": "c43a6d24b900879baf1ff7c296d6b2b9fe2e6b32c6b2feaef5cd0985ec54059c",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the chain of responsibility pattern?",
+   "seconds": 0.69
+  },
+  "925f3713b970cf8314efcb6f": {
+   "sha256": "b46d8f68c03ddf300f6772f65ae92d0e11f821b21d116ac39725f98a7ee1705f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "A bug appeared sometime in the last 200 commits. How would you find the commit that caused it?",
+   "seconds": 0.74
+  },
+  "4fbd2303a81b006f48b4a08a": {
+   "sha256": "06467212a799d2bef843e99626de5f392edbf796f10c9625da2adfe234855b25",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a code smell? Give two examples.",
+   "seconds": 0.67
   }
  },
  "summary": {
