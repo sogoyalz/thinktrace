@@ -93,8 +93,12 @@ runnable Python or SQL examples that `tests/test_knowledge.py` runs), and 8 more
 question by wording and by topic; the closest pair (`resume-own-mistake` and
 `resume-did-not-go-to-plan`) shares about a quarter of its key words. The audio scripts are
 `know-os-6`, `know-cc-6`, `know-db-6`, `know-net-6`, `know-oop-6`, `know-se-6` and `resume-5`:
-56 clips, 3,846 spoken characters, about 1,920 credits. They are drafts: nothing has been recorded,
-and they need owner approval before recording. To make room under the 124,090 cap, the unused
+56 clips, 3,846 spoken characters, about 1,920 credits. The owner approved recording them in chat on
+2026-12-17 ("Yes, record them"). All 56 were recorded in batches b129 to b132 for 1,907 credits; the
+first flow reached the provider's 1,000-node limit during b131, so the last 14 clips were recorded on
+a new flow (the two rejected calls were not charged). 55 transcripts matched the script exactly;
+`cc-events` is flagged only because the speech recogniser spelled "synchronisation" with a z, and it
+has not been re-recorded. To make room under the 124,090 cap, the unused
 headroom of ten fully recorded categories was lowered by 1,950 credits in all (see `ceiling_changes`
 in `content/audio/expansion/inventory.json`); the reserve is unchanged.
 

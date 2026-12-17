@@ -15203,6 +15203,104 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "What is a code smell? Give two examples.",
    "seconds": 0.67
+  },
+  "74b34da2a28effd31658220f": {
+   "sha256": "a7bec748054ca9aa859600cf216c9d94529c79b0fcdc551d650998920168f811",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What can linters and type checkers catch that tests might miss?",
+   "seconds": 2.68
+  },
+  "2ccc923ee31c4378074850d8": {
+   "sha256": "e305f64d349ca938f0aaf76f19dd5c1822325f895b04b97073ae3f1610e4798d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a parametrized test and when does it help?",
+   "seconds": 0.65
+  },
+  "1a6f93066b35bd28de7ee937": {
+   "sha256": "45cbdd63f4baaf3beaf91f27f78e4e1c5bfd7cfe82cc17967c6bb645de4ccc97",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "When is it worth writing a design document before coding, and what should it contain?",
+   "seconds": 0.64
+  },
+  "5101c1b15cc5134c50ffb4b5": {
+   "sha256": "e611f8f5b5a0a5ff8c80bcc0ff3fbe6c6c22242f460c184ff22cea0ac242cd52",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How should an application handle secrets such as passwords and access keys?",
+   "seconds": 0.63
+  },
+  "9c78d008f46ea5c4dcf673eb": {
+   "sha256": "51f7544b2872f6a79b6bf5a7c7f1783990bc6efd2e5937f6f9039da859e9e01e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How would you remove an old API that other teams still use?",
+   "seconds": 0.62
+  },
+  "a7cf58eed11cb869d7d11283": {
+   "sha256": "9d5e7443a947be113b5e280377bdc9cfb5616450153ff0c84af4c55401830def",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a service level objective and how does an error budget use it?",
+   "seconds": 0.62
+  },
+  "3281f7158efd8dca984cadea": {
+   "sha256": "0033dfcda4cc36258cb645750e8db21c6d5f233c26304cf6c4f7e48f41cf983e",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about a mistake you made on a project and what you did after you noticed it.",
+   "seconds": 0.66
+  },
+  "457b44fa6220535323a82886": {
+   "sha256": "4c92d520a1c8560f65f2499c1ecf281df9ddfd28836457b5e217ed1b352df4d1",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Did a library or service you depended on ever cause a problem? How did you handle it?",
+   "seconds": 0.67
+  },
+  "02fa260e7814e64c6e3c6079": {
+   "sha256": "7a0bd70118feec37c950d2821d535f5539e1b424266ddb8dbd22768178a53026",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "If I opened your project's code, which part would you want me to read first, and why?",
+   "seconds": 0.69
+  },
+  "60202384e585e8fdc05f0d74": {
+   "sha256": "cdb831fd1b9cea4495da954ab16e74d0f5b1916a64cc83e9d233dc76a7b6abbc",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How did your team share work and avoid overwriting each other's changes?",
+   "seconds": 0.67
+  },
+  "3a8fd75808f2c12a293f024f": {
+   "sha256": "9dcda86e309c057e6f1dee6992b2be7cd76681dd0942c06cd5f16ade238a8d8b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Have you worked in a codebase you did not write? How did you learn your way around it?",
+   "seconds": 0.69
+  },
+  "3d8527642b52b5f8c5abc622": {
+   "sha256": "7d212804fd7f3007de2764419e5ae5db9b24c9d57c37b7b4269d1496c9dbe3fc",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the most important thing a project taught you that a course did not?",
+   "seconds": 0.64
+  },
+  "055d97409320c3df39ff9c1e": {
+   "sha256": "e7f5f99bc2d83d62b06af38d864540bfcfd34645b0a285361bb5f4f2b5a216c5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Is there a project you started and did not finish? What stopped you?",
+   "seconds": 0.66
+  },
+  "17c57426a67dfd25eb2e0f03": {
+   "sha256": "be2cb187b99b23d6e62902db08f284d62c8590bcad89274c0171a51189e8c513",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What are the known limitations of your project today?",
+   "seconds": 0.65
   }
  },
  "summary": {
