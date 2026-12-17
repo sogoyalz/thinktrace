@@ -15021,6 +15021,118 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "What is an event as a synchronization tool, and when is it simpler than a condition variable?",
    "seconds": 0.64
+  },
+  "42640cb25b7a3035e3f3b937": {
+   "sha256": "52a493b091ff52d6dd0131137a6d0cbe2253db9753f2c92b9e4738923eb549d3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do you read a query plan and what are you looking for?",
+   "seconds": 2.79
+  },
+  "d7899d0132791f082d8b9f91": {
+   "sha256": "c6fdb9cddd96f1fb4c2dc8bab9cad8bd318b00101e1759d5be5bad4035f475a4",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a database view and how is a materialized view different?",
+   "seconds": 0.57
+  },
+  "c7aa4100ccc9258f54845025": {
+   "sha256": "be578fad959ce056ab761e01e7895ef79645641068a65086ec6319b178e903bc",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Apart from keys, what rules can a database enforce on your data, and why use them?",
+   "seconds": 0.59
+  },
+  "55f26a9bd3825bd9aafe41d7": {
+   "sha256": "c3d66615e821d0dd6bd933f0141bf0d605f7210473963de59054fb922c7394a3",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the difference between union and union all?",
+   "seconds": 0.63
+  },
+  "3eff3c36452a170f6a640414": {
+   "sha256": "6ab994236a52c14e070bab0db84dd59679d17af1afa160aecf289ccdf4c0ac3b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does an object-relational mapper give you, and what can it hide?",
+   "seconds": 0.71
+  },
+  "3259dae20ea89597f1cb9beb": {
+   "sha256": "692fce132b93fb65932c5db37ce406aef3b40d518a80c96ac7bccf4cee7cd82f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why is a search with a leading wildcard slow and what is full text search?",
+   "seconds": 0.61
+  },
+  "23284b4d1444a29b6f436766": {
+   "sha256": "4aaea923a402c320d07cbba51091ddf5e6a117f88f5f3ce542df468a82626c3b",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Many requests update the same row, such as a global counter. Why is that slow, and how would you fix it?",
+   "seconds": 0.61
+  },
+  "f9c85538fb222ab7138a1683": {
+   "sha256": "c23903c8a959cd26de4f4072d820fc18948b1e30b08efd6d6b67e9d435b2ab62",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is event sourcing and what does it cost?",
+   "seconds": 0.59
+  },
+  "978cbc686eec3d58dbc9ff7c": {
+   "sha256": "92b12db6383f48e1641b409ba5f791d54267da02397b233b03e1eccd50f99322",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is a socket from a programmer's point of view?",
+   "seconds": 0.55
+  },
+  "55b6e69027f958980b71daef": {
+   "sha256": "c4327dc47134ef8614109c787a0b91733445c174bebc66262f9d73635a64a21d",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does a VPN do and what does it not protect?",
+   "seconds": 0.55
+  },
+  "dc9c25b9e98efbbf9d75b370": {
+   "sha256": "ef46e8e363abc5c208bb9d2b26b2b276e349841b42274d42d3c31beb8ce3f461",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does SSH do and how does logging in with a key work?",
+   "seconds": 0.57
+  },
+  "792c579141bab2b9c9bc2cf4": {
+   "sha256": "bb8371a7170926b99a8de7bbbd7887aff1a07c21e51a67f22e4611790bacc228",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What does a firewall do and how is a stateful firewall different?",
+   "seconds": 0.57
+  },
+  "8e915829a784f296fb00c85e": {
+   "sha256": "20ea40c3c5d1d55ab93cf6ed2ae723c250b158aeb86e3dd0d03b79ef0ffdb542",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How do services in a cluster find each other's network addresses?",
+   "seconds": 0.59
+  },
+  "bb189c3d34f27c9c60ae8be8": {
+   "sha256": "deb8c3e60c3a41a128e6d5f3c9d42a97224277e295775d265eaa8319426cc594",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How does a browser decide whether to trust a website's certificate?",
+   "seconds": 0.58
+  },
+  "b95abf551fb106e08ae1a926": {
+   "sha256": "808a4a154effbe9f9ad430c1b801c28669840b1389c5436ee24b70952aead5ea",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is Anycast and how do DNS providers and content networks use it?",
+   "seconds": 0.55
+  },
+  "a43c32876d0620e92a95a3eb": {
+   "sha256": "d0550a9581ebc4bf329c02418dd569e476d3c8b515f29ac631429d291c3b6062",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How does packet loss affect a TCP download compared with a voice call over UDP?",
+   "seconds": 0.59
   }
  },
  "summary": {
