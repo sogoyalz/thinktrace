@@ -1,4 +1,5 @@
-"""The `thinktrace-api` command: serve, settings, migrations, content import and audio upload."""
+"""The `thinktrace-api` command: serve, settings, migrations, content import, audio upload, admins
+and invites."""
 
 from __future__ import annotations
 
@@ -7,17 +8,25 @@ import json
 import os
 import shutil
 import subprocess  # noqa: S404  (runs git with fixed arguments)
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any
 
 import typer
 import uvicorn
+from email_validator import EmailNotValidError, validate_email
+from sqlalchemy import select
 
-from thinktrace_api import migrate
+from thinktrace_api import audit, migrate
+from thinktrace_api.auth.passwords import MAX_LENGTH as MAX_PASSWORD_LENGTH
+from thinktrace_api.auth.passwords import MIN_LENGTH as MIN_PASSWORD_LENGTH
+from thinktrace_api.auth.passwords import hash_password_sync
 from thinktrace_api.config import REPO_ROOT, Settings, get_settings
 from thinktrace_api.content_import import ContentBundle, ContentError, ImportResult, import_bundle, load_content
 from thinktrace_api.content_import.audio_upload import upload_audio as run_audio_upload
 from thinktrace_api.db import Database
+from thinktrace_api.models import Invite, User, UserSettings
+from thinktrace_api.security import new_token, sha256_hex
 from thinktrace_api.storage import StorageError, storage_from_settings
 
 cli = typer.Typer(help="ThinkTrace website backend.", no_args_is_help=True, add_completion=False)
@@ -242,6 +251,118 @@ def upload_audio(
         )
     if not report.ok:
         raise typer.Exit(code=1)
+
+
+async def _create_admin(url: str, email: str, name: str, password: str | None) -> str:
+    database = Database.from_url(url)
+    try:
+        async with database.sessions() as session:
+            user = await session.scalar(select(User).where(User.email == email).with_for_update())
+            if user is not None:
+                if user.role == "admin" and user.status == "active":
+                    return "unchanged"
+                audit.record(
+                    session,
+                    "admin.role_changed",
+                    target_type="user",
+                    target_id=user.id,
+                    details={"from": user.role, "to": "admin", "via": "command line"},
+                )
+                user.role, user.status = "admin", "active"
+                await session.commit()
+                return "promoted"
+            if password is None:
+                return "needs_password"
+            user = User(
+                email=email,
+                password_hash=hash_password_sync(password),
+                display_name=name,
+                role="admin",
+                email_verified_at=datetime.now(UTC),  # made on the server by its operator
+            )
+            session.add(user)
+            await session.flush()
+            session.add(UserSettings(user_id=user.id))
+            audit.record(
+                session,
+                "admin.created",
+                target_type="user",
+                target_id=user.id,
+                details={"via": "command line"},
+            )
+            await session.commit()
+            return "created"
+    finally:
+        await database.dispose()
+
+
+async def _user_exists(url: str, email: str) -> bool:
+    database = Database.from_url(url)
+    try:
+        async with database.sessions() as session:
+            return await session.scalar(select(User.id).where(User.email == email)) is not None
+    finally:
+        await database.dispose()
+
+
+@cli.command("create-admin")
+def create_admin(
+    email: Annotated[str, typer.Option("--email", help="The admin's e-mail address.")],
+    name: Annotated[str, typer.Option("--name", help="Display name for a new account.")] = "Admin",
+) -> None:
+    """Make an admin account, or promote an existing account to admin.
+
+    The password is asked for on the terminal (hidden, twice) and never passed as an argument,
+    so it stays out of shell history. Admins can only be made here, never over HTTP.
+    """
+    try:
+        email = validate_email(email.strip(), check_deliverability=False).normalized
+    except EmailNotValidError as error:
+        typer.echo(f"Not a valid e-mail address: {error}", err=True)
+        raise typer.Exit(code=2) from None
+    url = _database_url(get_settings())
+    password: str | None = None
+    if not asyncio.run(_user_exists(url, email)):
+        password = typer.prompt("Password", hide_input=True, confirmation_prompt=True)
+        if not MIN_PASSWORD_LENGTH <= len(password) <= MAX_PASSWORD_LENGTH:
+            typer.echo(f"The password must be {MIN_PASSWORD_LENGTH} to {MAX_PASSWORD_LENGTH} characters.", err=True)
+            raise typer.Exit(code=2)
+    outcome = asyncio.run(_create_admin(url, email, name.strip() or "Admin", password))
+    messages = {
+        "created": f"Created the admin account {email}.",
+        "promoted": f"{email} already had an account; it is now an admin.",
+        "unchanged": f"{email} is already an admin.",
+    }
+    if outcome == "needs_password":  # the account was deleted between the two steps
+        typer.echo("The account changed while this ran; run the command again.", err=True)
+        raise typer.Exit(code=1)
+    typer.echo(messages[outcome])
+
+
+async def _create_invite(url: str, code: str, uses: int, days: int | None) -> None:
+    database = Database.from_url(url)
+    try:
+        async with database.sessions() as session:
+            expires = datetime.now(UTC) + timedelta(days=days) if days else None
+            session.add(Invite(code_hash=sha256_hex(code), max_uses=uses, expires_at=expires))
+            audit.record(session, "admin.invite_created", details={"max_uses": uses, "days": days})
+            await session.commit()
+    finally:
+        await database.dispose()
+
+
+@cli.command("create-invite")
+def create_invite(
+    uses: Annotated[int, typer.Option("--uses", min=1, max=1000, help="How many sign-ups the code allows.")] = 1,
+    days: Annotated[int, typer.Option("--days", min=0, max=365, help="Days until it expires; 0 for never.")] = 14,
+) -> None:
+    """Make an invite code for SIGNUP_MODE=invite. The code is shown once and stored only as a
+    hash."""
+    url = _database_url(get_settings())
+    code = new_token(12)
+    asyncio.run(_create_invite(url, code, uses, days or None))
+    lasting = f"for {days} days" if days else "with no expiry"
+    typer.echo(f"Invite code (shown once), good for {uses} sign-up(s) {lasting}:\n{code}")
 
 
 def main() -> None:

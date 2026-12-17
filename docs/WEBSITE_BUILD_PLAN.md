@@ -317,6 +317,7 @@ The tables are grouped by area. Rules for all of them:
 | `feature_flags` | key, enabled, description, updated_by | For example `AUDIO_PUBLIC`, `AUDIO_TESTERS`, `TRANSCRIPTION`, `SIGNUP_MODE`. A row overrides the environment's default. |
 | `audit_log` | id, actor_id, action, target_type, target_id, details JSONB, created_at | Every admin action, logins and account deletions |
 | `data_exports` | id, user_id, status, storage_key, expires_at | |
+| `rate_limits` | bucket, key_hash, window_start, hits | Fixed-window counters for sign-in, sign-up and reset limits (Step 5). Keys are HMACs of the IP address, e-mail or user id. Rows older than a day are deleted. |
 
 ---
 
@@ -340,8 +341,8 @@ All routes are under `/api/v1`, except `/health`.
 | Area | Method and route | Purpose |
 |---|---|---|
 | Health | GET `/health` | version, database reachable, feature flags that are safe to show |
-| Auth | POST `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/verify-email`, `/auth/request-reset`, `/auth/reset-password`; GET `/auth/me`; GET `/auth/csrf` | Rate-limited by IP and email |
-| Account | GET/PATCH `/me/settings`; POST `/me/consents`; POST `/me/export` (starts a job); GET `/me/exports/{id}`; DELETE `/me` (asks for the password again) | |
+| Auth | POST `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/verify-email`, `/auth/request-verification`, `/auth/request-reset`, `/auth/reset-password`; GET `/auth/me`; GET `/auth/csrf` | Rate-limited by IP and email (Step 5) |
+| Account | GET/PATCH `/me/settings`; GET/POST `/me/consents`; POST `/me/export` (starts a job); GET `/me/exports/{id}`; DELETE `/me` (asks for the password again) | Export arrives with the job runner in Step 21 |
 | Catalog | GET `/modules`; GET `/modules/{id}`; GET `/modules/{id}/items?level=&q=&page=`; GET `/modules/{id}/items/{item_id}`; GET `/search?q=&module=` | Includes the user's progress on each item when signed in. Items are addressed through their module, because slugs repeat across modules (Step 3). |
 | Problems | GET `/problems?topic=&difficulty=&q=`; GET `/problems/{id}` (statement, starter code, visible tests, hints); GET `/problems/{id}/judge-bundle?session_id=` (all tests, for the runner, only during the caller's active session); GET `/problems/{id}/rubric` | |
 | Learn | GET `/lessons/{id}` (turns, captions, clip IDs, code timeline); POST `/lessons/{id}/progress` | Course, AlgoHear and interviews |
@@ -712,7 +713,7 @@ Replay demos, Search and Audio, against the active release.
   - Allowed for admins, for everyone while `AUDIO_PUBLIC` is on, and for the e-mail addresses in the `AUDIO_TESTERS` flag. A `feature_flags` row overrides the environment default, and `/health` now shows the stored switches (never the tester list).
   - With a bucket the link is presigned. With local storage it is an HMAC-signed link to the API's own `/api/v1/storage/{key}`, which serves the file with range requests. The signing key is derived from `SESSION_SECRET`. That route is left out of the OpenAPI schema and answers 404 when a bucket is in use.
   - Links are never logged: the access log records the path only, and a test checks the log.
-- **Not in Step 4:** whether audio is allowed is not part of content responses (they are cached publicly). The client tries `/audio` and falls back to captions on 403; Step 5 can add the answer to `/auth/me`.
+- **Not in Step 4:** whether audio is allowed is not part of content responses (they are cached publicly). The client tries `/audio` and falls back to captions on 403; `/auth/me` gives the answer since Step 5.
 
 **Done when:** every route has tests, including permissions for audio and the judge bundle, and the generated OpenAPI schema lists them.
 
@@ -750,6 +751,30 @@ Follow section 2. Implement section 5.2 tables' behaviour and the Auth and Accou
 - a suspended user;
 - invite mode;
 - a non-admin is blocked from `/admin`.
+
+**Status:** done 2026-12-17. The whole flow works through the API, in tests and against a real server: register, verify, log in, `/auth/me`, log out, reset the password. Notes on what was built:
+- **Passwords:** argon2id with the library's default parameters (`auth/passwords.py`), hashed in a worker thread. A hash with outdated parameters is upgraded at the next sign-in. An unknown e-mail is checked against a dummy hash, so it takes as long as a wrong password, and both get the same 401 `invalid_credentials`.
+- **Sessions:**
+  - The cookie holds a random 32-byte token; `auth_sessions` stores only its SHA-256, a keyed hash of the IP address and the user agent.
+  - A session lasts 30 days (`SESSION_DAYS`) from its last use. The expiry moves forward at most once an hour, so reads do not write on every request.
+  - Signing in replaces the browser's old session. Logging out revokes the session; a password reset or a suspension revokes all of them.
+  - The cookie is `HttpOnly`, `SameSite=Lax` and, over https, `Secure` with the `__Host-` prefix (`COOKIE_SECURE`, on by default in staging and production).
+  - `get_viewer` reads the cookie; `SignedIn` and `Admin` (in `viewer.py`) are the current-user and admin dependencies.
+- **CSRF:** every POST, PUT, PATCH and DELETE under `/api/v1` needs `X-CSRF-Token`, equal to the `tt_csrf` cookie and signed by the server. GET `/auth/csrf` also returns the token in its body, because the web app cannot read the API's cookie when the two run on different hosts. A request whose `Origin` is not `WEB_ORIGIN` is refused.
+- **E-mail tokens:** single use, 30 minutes, stored as SHA-256. A new token cancels the user's older ones of the same kind. Links carry the token after `#`, so it never reaches a server log. The reset link also confirms the address. `POST /auth/request-verification` sends a new link.
+- **E-mail:** the `console` backend writes each e-mail as a text file to `EMAIL_OUTBOX_DIR` (`.local/outbox`). The `provider` backend fails with a clear error until D6 chooses one; the request that sends the e-mail still succeeds. E-mails are sent after the response, and the log names the file, never the link.
+- **Rate limits:** counted in Postgres (`rate_limits`, migration `0003`), so every API process shares them. Fixed windows, keyed by HMACs of the IP address, e-mail or user id:
+  - sign-in: 5 a minute per IP and 5 per e-mail;
+  - sign-up: 3 an hour per IP;
+  - reset e-mails: 3 an hour per e-mail and 10 per IP;
+  - token checks: 10 a minute per IP; new verification links: 3 an hour per user; account deletion: 5 an hour per user.
+
+  Every attempt counts, successful sign-ins included. Many learners behind one shared address (a college lab) could reach the per-IP sign-in limit; review this before launch. A 429 carries `Retry-After`.
+- **Sign-up modes:** `SIGNUP_MODE` (or its `feature_flags` row) is `open`, `invite` or `closed`. Invite codes come from `thinktrace-api create-invite`: shown once, stored as a hash, limited in uses and days. Registering records consent to the terms and privacy notice at `terms_version` and creates the settings row. An e-mail already in use gets 409 `email_taken`.
+- **Admins:** `thinktrace-api create-admin --email` asks for the password twice on the terminal (never an argument). It promotes an existing account without changing its password. There is no HTTP route that makes an admin. Step 5 adds GET `/admin/users` and PATCH `/admin/users/{id}` (role, suspend); admins cannot change their own role or status. Step 18 builds the rest of the Admin API.
+- **Audit log:** registration, sign-in, failed sign-in (with the reason; an unknown e-mail is stored as a keyed hash), logout, verification, reset request, password reset, consent changes, role changes, suspension, admin creation, invites and account deletion. Entries never hold passwords, tokens or plain e-mail addresses.
+- **Account:** GET/PATCH `/me/settings`; GET/POST `/me/consents` (recording and transcription can be withdrawn; terms and privacy cannot, short of deleting the account); DELETE `/me` with the password. Deletion removes every row the user owns and unlinks their audit entries, keeping an anonymous `account.deleted` entry. Export, and deleting stored files once recordings exist, are Step 21.
+- **Audio testers** must have a verified address, because anyone could sign up with a listed address before its owner does. `/auth/me` says whether audio plays for the user (`can_play_audio`).
 
 ### Step 6: Frontend foundation and design system
 

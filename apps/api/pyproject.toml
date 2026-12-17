@@ -5,7 +5,9 @@ description = "ThinkTrace website backend: API, database and background jobs"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic==1.20.1",
+    "argon2-cffi==25.1.0",
     "boto3==1.45.2",
+    "email-validator==2.4.0",
     "fastapi==0.168.2",
     "psycopg[binary]==3.3.10",
     "pydantic==2.14.4",

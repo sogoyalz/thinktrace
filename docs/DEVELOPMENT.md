@@ -88,13 +88,23 @@ The API is a separate uv project, not a workspace member of the root project:
 | `uv run thinktrace-api import-content --dry-run` | Check every content file and print counts. Needs no database. |
 | `uv run thinktrace-api import-content --activate` | Import `content/` as a release and make it the one the website shows. The same content imported again reuses its release. |
 | `uv run thinktrace-api upload-audio` | Copy the clips in `content/audio/manifest.json` from `private/audio` to storage. It checks each file's sha256 and skips clips already stored. It never runs in CI. |
+| `uv run thinktrace-api create-admin --email you@example.com` | Make an admin account; it asks for the password twice. An existing account is promoted and keeps its password. Admins can only be made this way. |
+| `uv run thinktrace-api create-invite --uses 1 --days 14` | Make an invite code for `SIGNUP_MODE=invite`. The code is shown once. |
 
 - **Interactive API docs:** http://127.0.0.1:8765/api/docs (not served in production).
 - **Content routes:** `/api/v1/modules`, `/api/v1/search?q=`, `/api/v1/problems`, `/api/v1/lessons/{id}`, `/api/v1/demos` and `/api/v1/audio/{asset_id}`. They need an active content release (`import-content --activate`), and answer 503 with `no_active_release` until there is one.
+- **Account routes:** `/api/v1/auth/*` (sign-up, sign-in, e-mail links), `/api/v1/me/*` (settings, consents, deleting the account) and `/api/v1/admin/users` (admins only). See "Signing in locally" below.
 - **Health check:** http://127.0.0.1:8765/health
 - **Logs:** one JSON object per line, with a request ID. Every response carries the same ID in `X-Request-ID`, so you can match a browser error to its log line.
 
 The `thinktrace-api db` commands and Alembic read `DATABASE_URL`. For the local Docker database, that is `postgresql://thinktrace:thinktrace_dev@127.0.0.1:5433/thinktrace`.
+
+### Signing in locally
+
+- **CSRF:** every POST, PUT, PATCH and DELETE under `/api/v1` needs the `X-CSRF-Token` header. Get the token from GET `/api/v1/auth/csrf`, which also sets the matching `tt_csrf` cookie, and send both. Interactive API docs cannot do this, so use the web app or a script with a cookie jar.
+- **E-mails:** with `EMAIL_BACKEND=console`, each e-mail is a text file in `.local/outbox/`. Open the newest one and follow its link to verify an address or reset a password.
+- **Sessions:** the `tt_session` cookie lasts 30 days from its last use. Without `SESSION_SECRET` the server makes a random secret on each start; that does not sign you out (sessions are looked up by token hash), but storage links and CSRF tokens from before the restart stop working.
+- **Rate limits:** five sign-in attempts a minute from one address. If you hit one while testing, wait for the time in `Retry-After`.
 
 ### Database tests
 

@@ -5,7 +5,7 @@ a redeploy. Keys:
 
 - AUDIO_PUBLIC (enabled): anyone may play audio (decision D1; off by default);
 - AUDIO_TESTERS (enabled + value): e-mail addresses, separated by commas or spaces, of signed-in
-  testers who may play audio while AUDIO_PUBLIC is off;
+  testers with a verified address who may play audio while AUDIO_PUBLIC is off;
 - TRANSCRIPTION (enabled): server-side transcription (decision D4);
 - SIGNUP_MODE (value): open, invite or closed (decision D7).
 """
@@ -63,7 +63,14 @@ class Flags:
     def can_play_audio(self, viewer: Viewer) -> bool:
         if viewer.is_admin or self.audio_public:
             return True
-        return viewer.signed_in and viewer.email is not None and viewer.email.lower() in self.audio_testers
+        # A tester must have proved the address: otherwise anyone could sign up with a
+        # listed e-mail before its owner does.
+        return (
+            viewer.signed_in
+            and viewer.email_verified
+            and viewer.email is not None
+            and viewer.email.lower() in self.audio_testers
+        )
 
 
 def parse_emails(value: str | None) -> frozenset[str]:

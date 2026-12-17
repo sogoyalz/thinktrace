@@ -46,12 +46,19 @@ class AppError(Exception):
     """Raise this from routes and services for an expected failure with a stable code."""
 
     def __init__(
-        self, status: int, code: str | None = None, message: str | None = None, *, retryable: bool | None = None
+        self,
+        status: int,
+        code: str | None = None,
+        message: str | None = None,
+        *,
+        retryable: bool | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         self.status = status
         self.code = code or DEFAULT_CODES.get(status, "error")
         self.message = message or _default_message(status)
         self.retryable = status in RETRYABLE_STATUSES if retryable is None else retryable
+        self.headers = headers
         super().__init__(f"{self.status} {self.code}: {self.message}")
 
 
@@ -105,7 +112,7 @@ def internal_error_response() -> JSONResponse:
 async def _handle_app_error(_request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, AppError):  # registered only for this type
         raise TypeError(type(exc).__name__)
-    return error_response(exc.status, exc.code, exc.message, retryable=exc.retryable)
+    return error_response(exc.status, exc.code, exc.message, retryable=exc.retryable, headers=exc.headers)
 
 
 async def _handle_http_exception(_request: Request, exc: Exception) -> JSONResponse:

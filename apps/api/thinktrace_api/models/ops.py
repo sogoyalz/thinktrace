@@ -1,4 +1,4 @@
-"""Operations: jobs, clip reports, feature switches, audit log and exports (section 5.5)."""
+"""Operations: jobs, clip reports, feature switches, audit log, rate limits and exports (section 5.5)."""
 
 from __future__ import annotations
 
@@ -85,6 +85,19 @@ class AuditEntry(Base):
     target_id: Mapped[str | None]
     details: Mapped[JsonObject] = mapped_column(server_default=text("'{}'::jsonb"))
     created_at: Mapped[datetime] = created_at()
+
+
+class RateLimitHit(Base):
+    """Fixed-window counters for rate limits (auth/rate_limit.py). The key is an HMAC of the
+    IP address or e-mail, never the value itself. Rows older than a day are deleted."""
+
+    __tablename__ = "rate_limits"
+    __table_args__ = (*non_negative("hits"), Index("ix_rate_limits_window_start", "window_start"))
+
+    bucket: Mapped[str] = mapped_column(primary_key=True)
+    key_hash: Mapped[str] = mapped_column(primary_key=True)
+    window_start: Mapped[datetime] = mapped_column(primary_key=True)
+    hits: Mapped[int] = mapped_column(server_default=text("0"))
 
 
 class DataExport(Base):

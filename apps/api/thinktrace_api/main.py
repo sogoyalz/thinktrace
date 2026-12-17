@@ -6,15 +6,17 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, Depends, FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
 from thinktrace_api import __version__
+from thinktrace_api.auth.csrf import CSRF_HEADER, csrf_protect
 from thinktrace_api.config import Settings, get_settings
 from thinktrace_api.content_release import RELEASE_HEADER, NotModified, not_modified_handler
 from thinktrace_api.db import Database
 from thinktrace_api.errors import install_error_handlers
 from thinktrace_api.logging_setup import configure_logging
+from thinktrace_api.mailer import Mailer, mailer_from_settings
 from thinktrace_api.middleware import (
     BodySizeLimitMiddleware,
     HostCheckMiddleware,
@@ -23,7 +25,7 @@ from thinktrace_api.middleware import (
     UnhandledErrorMiddleware,
 )
 from thinktrace_api.request_context import REQUEST_ID_HEADER
-from thinktrace_api.routers import audio, catalog, health, learn, problems
+from thinktrace_api.routers import account, admin, audio, auth, catalog, health, learn, problems
 from thinktrace_api.storage import Storage, StorageError, storage_from_settings
 
 API_PREFIX = "/api/v1"
@@ -31,8 +33,8 @@ API_PREFIX = "/api/v1"
 logger = logging.getLogger("thinktrace_api.main")
 
 CORS_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"]
-# X-CSRF-Token is used from Step 5 for every state-changing request.
-CORS_HEADERS = ["Content-Type", "X-CSRF-Token", REQUEST_ID_HEADER]
+# X-CSRF-Token goes with every state-changing request (auth/csrf.py).
+CORS_HEADERS = ["Content-Type", CSRF_HEADER, REQUEST_ID_HEADER]
 
 
 @asynccontextmanager
@@ -53,10 +55,14 @@ def _storage(settings: Settings) -> Storage | None:
 
 
 def create_app(
-    settings: Settings | None = None, *, database: Database | None = None, storage: Storage | None = None
+    settings: Settings | None = None,
+    *,
+    database: Database | None = None,
+    storage: Storage | None = None,
+    mailer: Mailer | None = None,
 ) -> FastAPI:
-    """Build the app. `database` and `storage` override the ones made from the settings (used
-    by tests)."""
+    """Build the app. `database`, `storage` and `mailer` override the ones made from the
+    settings (used by tests)."""
     settings = settings or get_settings()
     configure_logging(settings.log_level, include_tracebacks=settings.tracebacks_in_logs)
 
@@ -74,14 +80,23 @@ def create_app(
     # None means "not configured": /health says "unknown" and database routes answer 503.
     app.state.database = database
     app.state.storage = storage if storage is not None else _storage(settings)
+    app.state.mailer = mailer if mailer is not None else mailer_from_settings(settings)
 
     install_error_handlers(app)
     app.add_exception_handler(NotModified, not_modified_handler)
 
     app.include_router(health.router)
-    v1 = APIRouter(prefix=API_PREFIX)
-    # Read-only content (Step 4). Later steps add auth, sessions and dashboards here.
-    for router in (catalog.router, problems.router, learn.router, audio.router):
+    # Every POST, PUT, PATCH and DELETE under /api/v1 needs the CSRF token.
+    v1 = APIRouter(prefix=API_PREFIX, dependencies=[Depends(csrf_protect)])
+    for router in (
+        auth.router,
+        account.router,
+        admin.router,
+        catalog.router,
+        problems.router,
+        learn.router,
+        audio.router,
+    ):
         v1.include_router(router)
     app.include_router(v1)
 

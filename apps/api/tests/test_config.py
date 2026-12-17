@@ -75,6 +75,7 @@ def test_deployed_settings_accept_a_complete_config(env: str) -> None:
         ({"storage_backend": "local"}, "STORAGE_BACKEND"),
         ({"s3_bucket": None}, "S3_BUCKET"),
         ({"email_backend": "console"}, "EMAIL_BACKEND"),
+        ({"cookie_secure": False}, "COOKIE_SECURE"),
     ],
 )
 def test_deployed_settings_fail_fast(override: dict[str, Any], problem: str) -> None:
@@ -118,3 +119,16 @@ def test_env_example_lists_every_setting() -> None:
         if "=" in line and not line.startswith("#")
     }
     assert {field.upper() for field in Settings.model_fields} <= names
+
+
+def test_cookies_are_secure_when_deployed_unless_set_locally() -> None:
+    assert make_settings().secure_cookies is False
+    assert make_settings(cookie_secure=True).secure_cookies is True
+    assert make_settings(cookie_secure="").cookie_secure is None
+    assert make_settings(app_env="production", **SAFE_DEPLOYED).secure_cookies is True
+
+
+def test_relative_outbox_folder_is_taken_from_the_repo_root() -> None:
+    from thinktrace_api.config import REPO_ROOT
+
+    assert make_settings().outbox_root() == REPO_ROOT / ".local/outbox"

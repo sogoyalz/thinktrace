@@ -27,7 +27,9 @@ pytestmark = pytest.mark.anyio
 
 CLIP = "/api/v1/audio/course-01-01"
 ADMIN = Viewer(user_id=uuid.uuid4(), email="owner@example.com", role="admin")
-TESTER = Viewer(user_id=uuid.uuid4(), email="tester@example.com", role="learner")
+TESTER = Viewer(user_id=uuid.uuid4(), email="tester@example.com", role="learner", email_verified=True)
+# Listed, but has not proved the address: anyone could have signed up with it.
+UNVERIFIED_TESTER = Viewer(user_id=uuid.uuid4(), email="tester@example.com", role="learner")
 LEARNER = Viewer(user_id=uuid.uuid4(), email="someone@example.com", role="learner")
 BUCKET = "thinktrace-test-audio"
 
@@ -113,7 +115,13 @@ async def test_the_stored_switch_wins_over_the_environment(
 
 @pytest.mark.parametrize(
     ("viewer", "enabled", "expected"),
-    [(TESTER, True, 302), (LEARNER, True, 403), (TESTER, False, 403), (None, True, 403)],
+    [
+        (TESTER, True, 302),
+        (UNVERIFIED_TESTER, True, 403),
+        (LEARNER, True, 403),
+        (TESTER, False, 403),
+        (None, True, 403),
+    ],
 )
 async def test_listed_testers_get_audio(
     connection: AsyncConnection,

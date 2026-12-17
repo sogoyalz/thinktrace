@@ -59,9 +59,13 @@ class Settings(BaseSettings):
     # Database (used from Step 2)
     database_url: SecretStr | None = None
 
-    # Accounts (used from Step 5)
+    # Accounts
     session_secret: SecretStr | None = None
     signup_mode: SignupMode = SignupMode.OPEN
+    # Days a sign-in lasts without use; each visit extends it (sliding expiry).
+    session_days: int = Field(default=30, ge=1, le=365)
+    # Send cookies over https only. None: on in staging and production, off locally (http).
+    cookie_secure: bool | None = None
 
     # Files
     storage_backend: Literal["local", "s3"] = "local"
@@ -71,8 +75,11 @@ class Settings(BaseSettings):
     s3_access_key: SecretStr | None = None
     s3_secret_key: SecretStr | None = None
 
-    # Email (used from Step 5)
+    # Email
     email_backend: Literal["console", "provider"] = "console"
+    email_from: str = "ThinkTrace <no-reply@thinktrace.invalid>"
+    # Where the console backend writes each email as a file (development only).
+    email_outbox_dir: Path = Path(".local/outbox")
 
     # Feature switches
     audio_public: bool = False
@@ -102,6 +109,7 @@ class Settings(BaseSettings):
         "s3_access_key",
         "s3_secret_key",
         "log_tracebacks",
+        "cookie_secure",
         mode="before",
     )
     @classmethod
@@ -128,6 +136,8 @@ class Settings(BaseSettings):
             problems.append("STORAGE_BACKEND=s3 needs S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY and S3_SECRET_KEY")
         if self.storage_backend == "local":
             problems.append("STORAGE_BACKEND must be s3 outside development")
+        if self.cookie_secure is False:
+            problems.append("COOKIE_SECURE cannot be false in staging or production")
         if self.email_backend == "console":
             problems.append("EMAIL_BACKEND=console only prints emails; use a provider outside development")
         if problems:
@@ -137,6 +147,10 @@ class Settings(BaseSettings):
     @property
     def is_deployed(self) -> bool:
         return self.app_env in {Environment.STAGING, Environment.PRODUCTION}
+
+    @property
+    def secure_cookies(self) -> bool:
+        return self.cookie_secure if self.cookie_secure is not None else self.is_deployed
 
     @property
     def docs_enabled(self) -> bool:
@@ -162,6 +176,11 @@ class Settings(BaseSettings):
         """STORAGE_LOCAL_DIR as an absolute path; relative paths are taken from the repo root,
         so the API and the CLI agree whichever folder they run from."""
         root = self.storage_local_dir.expanduser()
+        return root if root.is_absolute() else REPO_ROOT / root
+
+    def outbox_root(self) -> Path:
+        """EMAIL_OUTBOX_DIR as an absolute path (relative paths are taken from the repo root)."""
+        root = self.email_outbox_dir.expanduser()
         return root if root.is_absolute() else REPO_ROOT / root
 
     def redacted(self) -> dict[str, object]:

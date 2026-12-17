@@ -10,10 +10,8 @@ hands out short-lived signed links to them and never makes a bucket public.
 
 from __future__ import annotations
 
-import hashlib
-import hmac
-
 from thinktrace_api.config import Settings
+from thinktrace_api.security import derive_key
 from thinktrace_api.storage.base import Storage, StorageError, validate_key
 from thinktrace_api.storage.local import LocalStorage
 from thinktrace_api.storage.s3 import S3Storage
@@ -35,7 +33,7 @@ def storage_from_settings(settings: Settings) -> Storage:
 def link_key(settings: Settings) -> bytes:
     """The key that signs local storage links, derived from SESSION_SECRET so the secret
     itself is used for one purpose only."""
-    return hmac.new(settings.session_secret_value().encode(), b"thinktrace storage links v1", hashlib.sha256).digest()
+    return derive_key(settings, "thinktrace storage links v1")
 
 
 __all__ = ["LocalStorage", "S3Storage", "Storage", "StorageError", "storage_from_settings", "validate_key"]

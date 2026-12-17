@@ -8,6 +8,7 @@ from fastapi import Depends, Request
 
 from thinktrace_api.config import Settings
 from thinktrace_api.errors import AppError
+from thinktrace_api.mailer import Mailer
 from thinktrace_api.storage import Storage
 
 
@@ -29,3 +30,13 @@ def get_storage(request: Request) -> Storage:
 
 
 AppStorage = Annotated[Storage, Depends(get_storage)]
+
+
+def get_mailer(request: Request) -> Mailer:
+    mailer: Mailer | None = getattr(request.app.state, "mailer", None)
+    if mailer is None:  # set by create_app
+        raise TypeError("app.state.mailer is not configured")
+    return mailer
+
+
+AppMailer = Annotated[Mailer, Depends(get_mailer)]
