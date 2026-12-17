@@ -10,7 +10,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from thinktrace_api import migrate
@@ -120,13 +120,38 @@ async def db_engine(database_url: str) -> AsyncIterator[AsyncEngine]:
 
 
 @pytest.fixture
-async def session(db_engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
-    """An ORM session inside an outer transaction that is always rolled back."""
+async def connection(db_engine: AsyncEngine) -> AsyncIterator[AsyncConnection]:
+    """One connection inside an outer transaction that is always rolled back."""
     async with db_engine.connect() as conn:
         outer = await conn.begin()
-        db = AsyncSession(bind=conn, join_transaction_mode="create_savepoint", expire_on_commit=False)
         try:
-            yield db
+            yield conn
         finally:
-            await db.close()
             await outer.rollback()
+
+
+@pytest.fixture
+async def session(connection: AsyncConnection) -> AsyncIterator[AsyncSession]:
+    """An ORM session on the test's connection; its writes are rolled back with it."""
+    db = AsyncSession(bind=connection, join_transaction_mode="create_savepoint", expire_on_commit=False)
+    try:
+        yield db
+    finally:
+        await db.close()
+
+
+class ConnectionDatabase(Database):
+    """The app's database bound to the test's connection: requests see the rows a test has
+    flushed, and everything is rolled back when the test ends. Requests run one at a time."""
+
+    def __init__(self, conn: AsyncConnection) -> None:
+        self.engine = conn.engine
+        self.sessions = async_sessionmaker(
+            bind=conn, join_transaction_mode="create_savepoint", expire_on_commit=False, autoflush=False
+        )
+
+    async def ping(self) -> bool:
+        return True
+
+    async def dispose(self) -> None:
+        return None

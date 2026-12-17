@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from thinktrace_api import __version__
 from thinktrace_api.db import Database
 from thinktrace_api.deps import AppSettings
+from thinktrace_api.flags import Flags, load_flags_or_defaults
 
 router = APIRouter(tags=["health"])
 
@@ -34,13 +35,17 @@ class Health(BaseModel):
 async def health(request: Request, response: Response, settings: AppSettings) -> Health:
     database = getattr(request.app.state, "database", None)
     db_state: Literal["ok", "unreachable", "unknown"] = "unknown"
+    flags = Flags.from_settings(settings)
     if isinstance(database, Database):
         db_state = "ok" if await database.ping() else "unreachable"
+        if db_state == "ok":
+            # Switches the owner changed on the admin dashboard win over the environment.
+            flags = await load_flags_or_defaults(database, settings)
     if db_state == "unreachable":
         response.status_code = 503
     return Health(
         status="degraded" if db_state == "unreachable" else "ok",
         version=__version__,
         database=db_state,
-        flags=PublicFlags.model_validate(settings.public_flags()),
+        flags=PublicFlags.model_validate(flags.public()),
     )

@@ -164,14 +164,6 @@ class Settings(BaseSettings):
         root = self.storage_local_dir.expanduser()
         return root if root.is_absolute() else REPO_ROOT / root
 
-    def public_flags(self) -> dict[str, object]:
-        """Feature switches that are safe to show to anyone (used by GET /health)."""
-        return {
-            "audio_public": self.audio_public,
-            "signup_mode": self.signup_mode.value,
-            "transcription_enabled": self.transcription_enabled,
-        }
-
     def redacted(self) -> dict[str, object]:
         """All settings with secrets hidden, for `thinktrace-api show-config`."""
         out: dict[str, object] = {}

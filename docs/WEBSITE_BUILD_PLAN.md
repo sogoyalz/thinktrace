@@ -314,7 +314,7 @@ The tables are grouped by area. Rules for all of them:
 |---|---|---|
 | `jobs` | id, kind, status (`queued`, `running`, `done`, `failed`, `cancelled`), payload JSONB, attempts, max_attempts, run_after, locked_by, locked_at, error_code, error_detail (safe), result JSONB | Transcription, evaluation, export and email |
 | `clip_reports` | id, user_id, asset_id, reason (`wrong_word`, `quality`, `other`), note, status | Learners report audio problems |
-| `feature_flags` | key, enabled, description, updated_by | For example `AUDIO_PUBLIC`, `TRANSCRIPTION`, `SIGNUP_MODE` |
+| `feature_flags` | key, enabled, description, updated_by | For example `AUDIO_PUBLIC`, `AUDIO_TESTERS`, `TRANSCRIPTION`, `SIGNUP_MODE`. A row overrides the environment's default. |
 | `audit_log` | id, actor_id, action, target_type, target_id, details JSONB, created_at | Every admin action, logins and account deletions |
 | `data_exports` | id, user_id, status, storage_key, expires_at | |
 
@@ -342,15 +342,15 @@ All routes are under `/api/v1`, except `/health`.
 | Health | GET `/health` | version, database reachable, feature flags that are safe to show |
 | Auth | POST `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/verify-email`, `/auth/request-reset`, `/auth/reset-password`; GET `/auth/me`; GET `/auth/csrf` | Rate-limited by IP and email |
 | Account | GET/PATCH `/me/settings`; POST `/me/consents`; POST `/me/export` (starts a job); GET `/me/exports/{id}`; DELETE `/me` (asks for the password again) | |
-| Catalog | GET `/modules`; GET `/modules/{id}`; GET `/modules/{id}/items?level=&q=&page=`; GET `/items/{id}`; GET `/search?q=` | Includes the user's progress on each item when signed in |
-| Problems | GET `/problems?topic=&difficulty=&q=`; GET `/problems/{id}` (statement, starter code, visible tests, hints); GET `/problems/{id}/judge-bundle` (all tests, for the runner, only during an active session); GET `/problems/{id}/rubric` | |
+| Catalog | GET `/modules`; GET `/modules/{id}`; GET `/modules/{id}/items?level=&q=&page=`; GET `/modules/{id}/items/{item_id}`; GET `/search?q=&module=` | Includes the user's progress on each item when signed in. Items are addressed through their module, because slugs repeat across modules (Step 3). |
+| Problems | GET `/problems?topic=&difficulty=&q=`; GET `/problems/{id}` (statement, starter code, visible tests, hints); GET `/problems/{id}/judge-bundle?session_id=` (all tests, for the runner, only during the caller's active session); GET `/problems/{id}/rubric` | |
 | Learn | GET `/lessons/{id}` (turns, captions, clip IDs, code timeline); POST `/lessons/{id}/progress` | Course, AlgoHear and interviews |
-| Audio | GET `/audio/{asset_id}` returns a 302 redirect to a signed URL valid for 5 minutes, or 403 if audio is not allowed for this user (D1) | Supports range requests through storage |
+| Audio | GET `/audio/{asset_id}` returns a 302 redirect to a signed URL valid for 5 minutes, or 403 if audio is not allowed for this user (D1) | Supports range requests through storage. Testers are listed in the `AUDIO_TESTERS` flag. |
 | Replay demos | GET `/demos`; GET `/demos/{id}` | |
 | Sessions | POST `/sessions`; GET `/sessions?page=`; GET `/sessions/{id}`; POST `/sessions/{id}/events` (batch of up to 200; returns the stored seqs and any gaps); GET `/sessions/{id}/events?after_seq=`; POST `/sessions/{id}/runs`; POST `/sessions/{id}/finish`; DELETE `/sessions/{id}` | Duplicate identical events count as success; conflicting ones return 409. |
 | Recording | POST `/recordings` (for a session or attempt); PUT `/recordings/{id}/chunks/{idx}`; POST `/recordings/{id}/finalize`; GET `/recordings/{id}` (owner only, signed URL) | Each chunk is at most 2 MB; each recording at most 30 minutes |
 | Transcripts | POST `/recordings/{id}/transcribe` (202 Accepted, starts a job); GET `/recordings/{id}/transcript`; PATCH `/transcript-segments/{id}` | Behind the `TRANSCRIPTION` flag (D4) |
-| Attempts | POST `/items/{id}/attempts`; GET `/items/{id}/attempts`; GET `/attempts/{id}` | Checked and rated by the rule engine as soon as it is saved |
+| Attempts | POST `/modules/{id}/items/{item_id}/attempts`; GET `/modules/{id}/items/{item_id}/attempts`; GET `/attempts/{id}` | Checked and rated by the rule engine as soon as it is saved |
 | Review | POST `/sessions/{id}/evaluate` (202 Accepted); GET `/sessions/{id}/review`; POST `/findings/{id}/dispute` | |
 | Jobs | GET `/jobs/{id}` | Only the owner of the job can see it |
 | Dashboard | GET `/dashboard/summary`; GET `/dashboard/activity?from=&to=`; GET `/dashboard/skills`; GET `/dashboard/review-queue`; GET `/dashboard/recommendations` | |
@@ -697,6 +697,23 @@ Replay demos, Search and Audio, against the active release.
 - Search: Postgres full-text over content_items with ranking; return module, title, snippet.
 - Cache headers: content responses are public for 5 minutes, keyed by release id (ETag).
 ```
+**Status:** done 2026-12-17. Every route in the build prompt answers against the active release, and the real content passes through all of them: 20 modules (coaching is hidden), 831 items, 30 problems with 49 visible and 160 hidden tests, 136 lessons and 35 demos. Reads take 8 to 16 ms on the local database. Notes on what was built:
+- **Who is asking:** routes depend on a `Viewer` (`viewer.py`). Until Step 5 every request is anonymous; Step 5 replaces `get_viewer` with the cookie lookup. Tests stand in signed-in users and admins.
+- **Routes that differ from section 6:**
+  - An item is `/modules/{module_id}/items/{item_id}`, not `/items/{id}`, because slugs repeat across modules. The Attempts routes in section 6 now follow the same path.
+  - The judge bundle takes `?session_id=` and returns the tests of the release the session started on, not the active one. Only an `active` session of the caller's, for that problem, opens it (401 signed out, 403 `no_active_session` otherwise).
+  - POST `/lessons/{id}/progress` is a write that needs sign-in, so it moves to Step 10.
+- **Problem brief:** `GET /problems/{id}` returns the statement, signature, starter code, assumptions, the visible examples, the number of hidden tests and the hints sorted by level. Approaches, the correctness argument, edge cases and common mistakes are left out; Step 16 decides when the review shows them.
+- **Search:** `websearch_to_tsquery` accepts any text. Hits are ranked with `ts_rank`; each snippet is a list of `{text, match}` parts, so the client never renders server HTML. List routes also accept `q`, which matches indexed words or part of the title.
+- **Caching:**
+  - Anonymous content responses are `public, max-age=300` with an ETag of the release id and API version, so a new release or a new API version changes it. A matching `If-None-Match` gets 304 before the content is read.
+  - Signed-in responses include progress, so they are `private, no-cache` with no ETag. Every content response carries `X-Content-Release`.
+- **Audio:**
+  - Allowed for admins, for everyone while `AUDIO_PUBLIC` is on, and for the e-mail addresses in the `AUDIO_TESTERS` flag. A `feature_flags` row overrides the environment default, and `/health` now shows the stored switches (never the tester list).
+  - With a bucket the link is presigned. With local storage it is an HMAC-signed link to the API's own `/api/v1/storage/{key}`, which serves the file with range requests. The signing key is derived from `SESSION_SECRET`. That route is left out of the OpenAPI schema and answers 404 when a bucket is in use.
+  - Links are never logged: the access log records the path only, and a test checks the log.
+- **Not in Step 4:** whether audio is allowed is not part of content responses (they are cached publicly). The client tries `/audio` and falls back to captions on 403; Step 5 can add the answer to `/auth/me`.
+
 **Done when:** every route has tests, including permissions for audio and the judge bundle, and the generated OpenAPI schema lists them.
 
 **Tests:**

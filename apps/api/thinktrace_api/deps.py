@@ -7,6 +7,8 @@ from typing import Annotated
 from fastapi import Depends, Request
 
 from thinktrace_api.config import Settings
+from thinktrace_api.errors import AppError
+from thinktrace_api.storage import Storage
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -17,3 +19,13 @@ def get_app_settings(request: Request) -> Settings:
 
 
 AppSettings = Annotated[Settings, Depends(get_app_settings)]
+
+
+def get_storage(request: Request) -> Storage:
+    storage: Storage | None = getattr(request.app.state, "storage", None)
+    if storage is None:
+        raise AppError(503, "storage_unavailable", "File storage is not configured.")
+    return storage
+
+
+AppStorage = Annotated[Storage, Depends(get_storage)]

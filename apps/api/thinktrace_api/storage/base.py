@@ -10,6 +10,8 @@ from typing import Protocol
 # slash, no backslashes: a key can never point outside the storage root.
 _KEY = re.compile(r"^[a-z0-9_-][a-z0-9._-]*(/[a-z0-9_-][a-z0-9._-]*)*$")
 MAX_KEY_LENGTH = 512
+# Longest life a signed link may have, in seconds.
+MAX_LINK_SECONDS = 3600
 
 
 class StorageError(Exception):
@@ -36,6 +38,11 @@ class Storage(Protocol):
 
     def read_bytes(self, key: str) -> bytes:
         """The object's content (for tests and small files; audio is served by link)."""
+        ...
+
+    def signed_url(self, key: str, *, expires_in: int) -> str:
+        """A link that lets anyone holding it read the object for `expires_in` seconds. The
+        link is a secret while it lasts: never log it."""
         ...
 
     def delete(self, key: str) -> None:

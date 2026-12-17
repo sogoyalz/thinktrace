@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -10,6 +11,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from thinktrace_api import __version__
 from thinktrace_api.config import Settings, get_settings
+from thinktrace_api.content_release import RELEASE_HEADER, NotModified, not_modified_handler
 from thinktrace_api.db import Database
 from thinktrace_api.errors import install_error_handlers
 from thinktrace_api.logging_setup import configure_logging
@@ -21,9 +23,12 @@ from thinktrace_api.middleware import (
     UnhandledErrorMiddleware,
 )
 from thinktrace_api.request_context import REQUEST_ID_HEADER
-from thinktrace_api.routers import health
+from thinktrace_api.routers import audio, catalog, health, learn, problems
+from thinktrace_api.storage import Storage, StorageError, storage_from_settings
 
 API_PREFIX = "/api/v1"
+
+logger = logging.getLogger("thinktrace_api.main")
 
 CORS_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"]
 # X-CSRF-Token is used from Step 5 for every state-changing request.
@@ -38,8 +43,20 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await database.dispose()
 
 
-def create_app(settings: Settings | None = None, *, database: Database | None = None) -> FastAPI:
-    """Build the app. `database` overrides the one made from DATABASE_URL (used by tests)."""
+def _storage(settings: Settings) -> Storage | None:
+    try:
+        return storage_from_settings(settings)
+    except StorageError as error:
+        # Content still works; audio routes answer 503 until storage is configured.
+        logger.warning("file storage is not configured: %s", error)
+        return None
+
+
+def create_app(
+    settings: Settings | None = None, *, database: Database | None = None, storage: Storage | None = None
+) -> FastAPI:
+    """Build the app. `database` and `storage` override the ones made from the settings (used
+    by tests)."""
     settings = settings or get_settings()
     configure_logging(settings.log_level, include_tracebacks=settings.tracebacks_in_logs)
 
@@ -56,12 +73,16 @@ def create_app(settings: Settings | None = None, *, database: Database | None = 
         database = Database.from_url(settings.database_url.get_secret_value())
     # None means "not configured": /health says "unknown" and database routes answer 503.
     app.state.database = database
+    app.state.storage = storage if storage is not None else _storage(settings)
 
     install_error_handlers(app)
+    app.add_exception_handler(NotModified, not_modified_handler)
 
     app.include_router(health.router)
     v1 = APIRouter(prefix=API_PREFIX)
-    # Step 4 onwards adds the content, auth, session and dashboard routers here.
+    # Read-only content (Step 4). Later steps add auth, sessions and dashboards here.
+    for router in (catalog.router, problems.router, learn.router, audio.router):
+        v1.include_router(router)
     app.include_router(v1)
 
     # add_middleware wraps the app, so the last one added runs first (outermost).
@@ -74,7 +95,7 @@ def create_app(settings: Settings | None = None, *, database: Database | None = 
         allow_credentials=True,
         allow_methods=CORS_METHODS,
         allow_headers=CORS_HEADERS,
-        expose_headers=[REQUEST_ID_HEADER],
+        expose_headers=[REQUEST_ID_HEADER, RELEASE_HEADER],
         max_age=600,
     )
     app.add_middleware(SecurityHeadersMiddleware, hsts=settings.is_deployed)

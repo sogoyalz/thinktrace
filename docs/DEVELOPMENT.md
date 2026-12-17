@@ -90,6 +90,7 @@ The API is a separate uv project, not a workspace member of the root project:
 | `uv run thinktrace-api upload-audio` | Copy the clips in `content/audio/manifest.json` from `private/audio` to storage. It checks each file's sha256 and skips clips already stored. It never runs in CI. |
 
 - **Interactive API docs:** http://127.0.0.1:8765/api/docs (not served in production).
+- **Content routes:** `/api/v1/modules`, `/api/v1/search?q=`, `/api/v1/problems`, `/api/v1/lessons/{id}`, `/api/v1/demos` and `/api/v1/audio/{asset_id}`. They need an active content release (`import-content --activate`), and answer 503 with `no_active_release` until there is one.
 - **Health check:** http://127.0.0.1:8765/health
 - **Logs:** one JSON object per line, with a request ID. Every response carries the same ID in `X-Request-ID`, so you can match a browser error to its log line.
 
@@ -119,6 +120,12 @@ Settings come from environment variables, or from the repo-root `.env` if it exi
 The local setup has no S3 container. The MinIO image is no longer published on Docker Hub, so the S3 adapter is tested against a mocked S3 (moto) instead.
 
 To fill local storage with the recorded clips, run `uv run thinktrace-api upload-audio` in `apps/api`. It copies about 270 MB into `.local/storage/audio`, named `<asset id>.<sha256>.mp3`. With `STORAGE_BACKEND=s3` the same command uploads to the bucket, after asking. The bucket must be private: the audio is not cleared for public use.
+
+**Hearing audio locally.** `GET /api/v1/audio/{asset_id}` refuses everyone but admins while `AUDIO_PUBLIC` is off, which is the default (decision D1). Until sign-in exists (Step 5), nobody is an admin, so to hear clips on your own machine:
+- set `AUDIO_PUBLIC=true` in your local `.env` (never in staging or production until the owner has cleared the audio rights);
+- restart the API.
+
+With local storage the API redirects to a signed link on itself (`/api/v1/storage/...`), valid for five minutes, and serves the file with range requests.
 
 ## Common problems
 

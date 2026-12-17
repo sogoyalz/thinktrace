@@ -1,0 +1,268 @@
+"""Coding problems: the catalog, one problem's brief, its rubric, and the judge bundle.
+
+GET /problems/{id} gives what a learner sees before solving: the statement, signature,
+starter code, the visible example tests and the hints in order (the client reveals them one at
+a time). Approaches, the correctness argument, edge cases and common mistakes stay out of it;
+the review step decides when to show them. Hidden tests are only in the judge bundle, which
+needs an active practice session for the problem. Reference solutions are never imported.
+"""
+
+from __future__ import annotations
+
+import uuid
+from typing import Annotated, Any, Literal
+
+from fastapi import APIRouter, Query, Response
+from pydantic import BaseModel
+from sqlalchemy import ColumnElement, any_, case, func, literal, or_, select
+
+from thinktrace_api.content_release import ActiveRelease
+from thinktrace_api.db import DbSession
+from thinktrace_api.errors import AppError
+from thinktrace_api.models import PracticeSession, Problem, ProblemTest, Rubric
+from thinktrace_api.pagination import Page, Paging
+from thinktrace_api.routers.common import NOT_FOUND_ERRORS, SearchText, Slug, not_found
+from thinktrace_api.text_search import like_pattern, ts_query, ts_vector
+from thinktrace_api.viewer import CurrentViewer, require_user_id
+
+router = APIRouter(tags=["problems"])
+
+_DIFFICULTY_ORDER = case((Problem.difficulty == "easy", 0), (Problem.difficulty == "medium", 1), else_=2)
+
+
+class ProblemSummary(BaseModel):
+    id: str
+    title: str
+    topic: str
+    topics: list[str]
+    difficulty: str
+    review_status: str
+
+
+class ProblemPage(Page[ProblemSummary]):
+    pass
+
+
+class ExampleTest(BaseModel):
+    case_id: str
+    input: dict[str, Any]
+    expected: Any
+    position: int
+
+
+class ProblemDetail(BaseModel):
+    id: str
+    version: int
+    title: str
+    topic: str
+    topics: list[str]
+    difficulty: str
+    function_name: str
+    signature: str
+    statement: str
+    input_spec: dict[str, Any]
+    output_spec: str
+    constraints: list[Any]
+    assumptions: list[Any]
+    starter_code: str
+    # In order of level; the client shows one at a time.
+    hints: list[Any]
+    learning_objectives: list[Any]
+    check_mode: str
+    review_status: str
+    examples: list[ExampleTest]
+    hidden_test_count: int
+
+
+class RubricOut(BaseModel):
+    problem_id: str
+    version: int
+    levels: dict[str, Any]
+    criteria: list[Any]
+    common_mistakes: list[Any]
+    review_status: str
+
+
+class JudgeTest(BaseModel):
+    case_id: str
+    kind: str
+    input: dict[str, Any]
+    expected: Any
+    visible: bool
+    position: int
+
+
+class JudgeBundle(BaseModel):
+    problem_id: str
+    # The release the session started on; the tests come from it, not from the active release.
+    release_id: uuid.UUID
+    version: int
+    function_name: str
+    check_mode: str
+    tests: list[JudgeTest]
+
+
+def _hint_level(hint: Any) -> int:
+    level = hint.get("level") if isinstance(hint, dict) else None
+    return level if isinstance(level, int) else 0
+
+
+async def _problem(db: DbSession, release_id: uuid.UUID, problem_id: str) -> Problem:
+    problem = await db.get(Problem, (release_id, problem_id))
+    if problem is None:
+        raise not_found("problem", "problem_not_found")
+    return problem
+
+
+@router.get("/problems", response_model=ProblemPage)
+async def list_problems(
+    db: DbSession,
+    release_id: ActiveRelease,
+    paging: Paging,
+    topic: Annotated[str | None, Query(min_length=1, max_length=60)] = None,
+    difficulty: Literal["easy", "medium", "hard"] | None = None,
+    q: SearchText = None,
+) -> ProblemPage:
+    """Problems from easy to hard. `topic` matches the main topic or any listed topic; `q`
+    matches words in the title, statement or topics, or part of the title."""
+    where: list[ColumnElement[bool]] = [Problem.release_id == release_id]
+    if topic is not None:
+        where.append(or_(Problem.topic == topic, literal(topic) == any_(Problem.topics)))
+    if difficulty is not None:
+        where.append(Problem.difficulty == difficulty)
+    if q is not None:
+        document = ts_vector(Problem.title + " " + Problem.statement + " " + func.array_to_string(Problem.topics, " "))
+        where.append(or_(document.bool_op("@@")(ts_query(q)), Problem.title.ilike(like_pattern(q), escape="\\")))
+    total = int(await db.scalar(select(func.count()).select_from(Problem).where(*where)) or 0)
+    rows = (
+        await db.execute(
+            select(Problem.id, Problem.title, Problem.topic, Problem.topics, Problem.difficulty, Problem.review_status)
+            .where(*where)
+            .order_by(_DIFFICULTY_ORDER, Problem.title)
+            .offset(paging.offset)
+            .limit(paging.page_size)
+        )
+    ).all()
+    items = [
+        ProblemSummary(
+            id=row.id,
+            title=row.title,
+            topic=row.topic,
+            topics=list(row.topics),
+            difficulty=row.difficulty,
+            review_status=row.review_status,
+        )
+        for row in rows
+    ]
+    return ProblemPage(items=items, page=paging.page, page_size=paging.page_size, total=total)
+
+
+@router.get("/problems/{problem_id}", response_model=ProblemDetail, responses=NOT_FOUND_ERRORS)
+async def get_problem(problem_id: Slug, db: DbSession, release_id: ActiveRelease) -> ProblemDetail:
+    problem = await _problem(db, release_id, problem_id)
+    tests = (
+        await db.scalars(
+            select(ProblemTest)
+            .where(ProblemTest.release_id == release_id, ProblemTest.problem_id == problem_id)
+            .order_by(ProblemTest.position)
+        )
+    ).all()
+    assumptions = problem.body.get("assumptions")
+    return ProblemDetail(
+        id=problem.id,
+        version=problem.version,
+        title=problem.title,
+        topic=problem.topic,
+        topics=list(problem.topics),
+        difficulty=problem.difficulty,
+        function_name=problem.function_name,
+        signature=problem.signature,
+        statement=problem.statement,
+        input_spec=problem.input_spec,
+        output_spec=problem.output_spec,
+        constraints=problem.constraints,
+        assumptions=assumptions if isinstance(assumptions, list) else [],
+        starter_code=problem.starter_code,
+        hints=sorted(problem.hints, key=_hint_level),
+        learning_objectives=problem.learning_objectives,
+        check_mode=problem.check_mode,
+        review_status=problem.review_status,
+        examples=[
+            ExampleTest(case_id=t.case_id, input=t.input, expected=t.expected, position=t.position)
+            for t in tests
+            if t.visible
+        ],
+        hidden_test_count=sum(1 for t in tests if not t.visible),
+    )
+
+
+@router.get("/problems/{problem_id}/rubric", response_model=RubricOut, responses=NOT_FOUND_ERRORS)
+async def get_rubric(problem_id: Slug, db: DbSession, release_id: ActiveRelease) -> RubricOut:
+    await _problem(db, release_id, problem_id)
+    rubric = await db.get(Rubric, (release_id, problem_id))
+    if rubric is None:
+        raise not_found("rubric for this problem", "rubric_not_found")
+    return RubricOut(
+        problem_id=rubric.problem_id,
+        version=rubric.version,
+        levels=rubric.levels,
+        criteria=rubric.criteria,
+        common_mistakes=rubric.common_mistakes,
+        review_status=rubric.review_status,
+    )
+
+
+@router.get(
+    "/problems/{problem_id}/judge-bundle",
+    response_model=JudgeBundle,
+    responses={
+        401: {"description": "Not signed in"},
+        403: {"description": "No active practice session of yours for this problem"},
+    },
+)
+async def get_judge_bundle(
+    problem_id: Slug,
+    session_id: Annotated[uuid.UUID, Query(description="The caller's active practice session for this problem.")],
+    db: DbSession,
+    viewer: CurrentViewer,
+    response: Response,
+) -> JudgeBundle:
+    """Every test, hidden ones included, for the in-browser runner to check a submission."""
+    user_id = require_user_id(viewer)
+    session = await db.scalar(
+        select(PracticeSession).where(
+            PracticeSession.id == session_id,
+            PracticeSession.user_id == user_id,
+            PracticeSession.problem_id == problem_id,
+            PracticeSession.status == "active",
+        )
+    )
+    if session is None:
+        raise AppError(403, "no_active_session", "Start a practice session for this problem to run all of its tests.")
+    problem = await _problem(db, session.release_id, problem_id)
+    tests = (
+        await db.scalars(
+            select(ProblemTest)
+            .where(ProblemTest.release_id == session.release_id, ProblemTest.problem_id == problem_id)
+            .order_by(ProblemTest.position)
+        )
+    ).all()
+    response.headers["Cache-Control"] = "private, no-store"
+    return JudgeBundle(
+        problem_id=problem.id,
+        release_id=session.release_id,
+        version=problem.version,
+        function_name=problem.function_name,
+        check_mode=problem.check_mode,
+        tests=[
+            JudgeTest(
+                case_id=t.case_id,
+                kind=t.kind,
+                input=t.input,
+                expected=t.expected,
+                visible=t.visible,
+                position=t.position,
+            )
+            for t in tests
+        ],
+    )

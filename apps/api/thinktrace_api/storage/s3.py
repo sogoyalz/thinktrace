@@ -15,7 +15,7 @@ from boto3.exceptions import S3UploadFailedError
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
-from thinktrace_api.storage.base import StorageError, validate_key
+from thinktrace_api.storage.base import MAX_LINK_SECONDS, StorageError, validate_key
 
 if TYPE_CHECKING:
     from mypy_boto3_s3 import S3Client
@@ -78,6 +78,17 @@ class S3Storage:
             self.client.delete_object(Bucket=self.bucket, Key=validate_key(key))
         except ClientError as error:
             raise StorageError(f"could not delete {key!r}: {_code(error)}") from None
+
+    def signed_url(self, key: str, *, expires_in: int) -> str:
+        """A presigned GET link. Signing happens locally; nothing is sent to the bucket."""
+        if not 0 < expires_in <= MAX_LINK_SECONDS:
+            raise StorageError(f"links must expire within {MAX_LINK_SECONDS} seconds")
+        try:
+            return self.client.generate_presigned_url(
+                "get_object", Params={"Bucket": self.bucket, "Key": validate_key(key)}, ExpiresIn=expires_in
+            )
+        except (ClientError, BotoCoreError) as error:
+            raise StorageError(f"could not sign a link for {key!r}: {_code(error)}") from None
 
     def sha256_of(self, key: str) -> str | None:
         """The digest stored with the object, if any."""
