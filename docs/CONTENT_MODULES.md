@@ -64,7 +64,11 @@ module except databases, which has 7; 11 with runnable Python or SQL examples th
 drafted eighth database question, on inner and left joins, was dropped because it repeated
 `db-join` word for word. The audio scripts are `know-os-4`, `know-cc-4`, `know-db-4`, `know-net-4`,
 `know-oop-4`, `know-se-4` and `resume-3`: 55 clips, 3,396 spoken characters. The owner approved
-recording them in chat on 2026-12-16 ("Yes, record them").
+recording them in chat on 2026-12-16 ("Yes, record them"). All 56 were recorded in batches b125 to b128 for 1,866
+credits. 53 transcripts matched the script exactly; three are flagged for the owner to listen to,
+because the speech recogniser wrote a different word for one term (`os-numa`: "Pneuma" for NUMA;
+`db-backups`: "backup" for "back up"; `oop-duck-typing`: "duct" for "duck"). None of them has been
+re-recorded.
 
 ## Fifth question set and fourth resume set
 
@@ -75,7 +79,11 @@ question by wording and by topic; two drafts that repeated existing material (Py
 network-bound work, already in `cc-gil`, and finding unmatched rows, already in `db-join`) were
 replaced. The audio scripts are `know-os-5`, `know-cc-5`, `know-db-5`, `know-net-5`, `know-oop-5`,
 `know-se-5` and `resume-4`: 56 clips, 3,756 spoken characters, about 1,880 credits. The owner approved
-recording them in chat on 2026-12-16 ("Yes, record them").
+recording them in chat on 2026-12-16 ("Yes, record them"). All 56 were recorded in batches b125 to b128 for 1,866
+credits. 53 transcripts matched the script exactly; three are flagged for the owner to listen to,
+because the speech recogniser wrote a different word for one term (`os-numa`: "Pneuma" for NUMA;
+`db-backups`: "backup" for "back up"; `oop-duck-typing`: "duct" for "duck"). None of them has been
+re-recorded.
 
 ## Still to write
 

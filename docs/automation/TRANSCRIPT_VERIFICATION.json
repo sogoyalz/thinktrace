@@ -14853,6 +14853,62 @@
    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
    "text": "Your test suite takes 40 minutes. How would you make it faster?",
    "seconds": 0.55
+  },
+  "74187a15463ea84f443ec4d1": {
+   "sha256": "2e125eab2176d6aa9a33987d76b500e5b39af964f1cb348ea43d5abcc3fa7940",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Why did you decide to build this project in the first place?",
+   "seconds": 2.78
+  },
+  "d2cee40f223fbc5b21d0aae4": {
+   "sha256": "e235cc1b3c8c9481c5396e5ac082d1440ef98b7af18617dda7e2875e595f9a61",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How did you structure the data in your project, and would you change it now?",
+   "seconds": 0.71
+  },
+  "4672d41c14fac610ee4975dd": {
+   "sha256": "0176ffdd940a3a2148892dbb2981fbce54c7e07263fb9e7ed00004534316c762",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How did you deploy your project and how did you release updates?",
+   "seconds": 0.61
+  },
+  "dc90b82fc4f24abcc881dce6": {
+   "sha256": "de0df5eded718e87269142a06ef0291deecda49b6e94fd46e42eee2f86130da5",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What happens in your project when something fails, such as a network call or bad input?",
+   "seconds": 0.65
+  },
+  "01515d42b9182f492472936c": {
+   "sha256": "3b6d2eb9ad6aca230db2506e2d186d4856f3f2ad61222c8740fa815b109c782f",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "How did you plan the work on your project, and did it take as long as you expected?",
+   "seconds": 0.71
+  },
+  "98a64587be17d790b5fe4f92": {
+   "sha256": "a08d4d5d3d4cefa892a079cb557151710ad6d5321e9390600776800ef92f3feb",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Who might find your project hard to use, and what did you do about it?",
+   "seconds": 0.67
+  },
+  "93662f08db921975911fdeeb": {
+   "sha256": "bad687413615abef061ceae8bb94ce25f3f44c89c6bcd9c3c37cd4c6f05e8a4a",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "What is the next feature you would add to your project, and why that one?",
+   "seconds": 0.64
+  },
+  "0cb594e337de47098b6a0ffd": {
+   "sha256": "e04e010d70471ff0e680876c721482b88163d334b05bc24936f84851c93c5f33",
+   "model": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+   "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+   "text": "Tell me about something you did on a project that nobody asked you to do.",
+   "seconds": 0.62
   }
  },
  "summary": {
