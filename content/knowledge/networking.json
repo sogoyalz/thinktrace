@@ -631,6 +631,166 @@
         "using a queue when the caller needs an answer right away"
       ],
       "audio": "net-message-queue"
+    },
+    {
+      "id": "net-ipv6",
+      "level": "intro",
+      "question": "Why does IPv6 exist, and what does it change for applications?",
+      "key_points": [
+        "IPv4 has about four billion addresses, which is not enough for every device",
+        "IPv6 addresses are much longer, so devices can have their own public address",
+        "most applications only need to accept both address formats and not assume IPv4",
+        "many networks run both at once, and clients try both to see which connects first"
+      ],
+      "follow_ups": [
+        "Why did address translation delay the move to IPv6?",
+        "What bugs appear when code assumes every address looks like IPv4?"
+      ],
+      "common_mistakes": [
+        "storing addresses in a field too short for IPv6",
+        "assuming IPv6 removes the need for firewalls"
+      ],
+      "audio": "net-ipv6"
+    },
+    {
+      "id": "net-dhcp",
+      "level": "intro",
+      "question": "What does DHCP do when a laptop joins a network?",
+      "key_points": [
+        "the laptop broadcasts a request, and a DHCP server offers an address",
+        "the server also hands out the router address and the DNS servers to use",
+        "the address is leased for a period and must be renewed",
+        "without it, every device would need its address set by hand"
+      ],
+      "follow_ups": [
+        "What happens if two devices end up with the same address?",
+        "Why do servers often get fixed addresses instead?"
+      ],
+      "common_mistakes": [
+        "thinking DHCP has anything to do with DNS names",
+        "forgetting that leases expire"
+      ],
+      "audio": "net-dhcp"
+    },
+    {
+      "id": "net-arp",
+      "level": "core",
+      "question": "How does a computer find the hardware address of another machine on the same local network?",
+      "key_points": [
+        "it uses ARP: it broadcasts asking who has a given IP address",
+        "the owner replies with its hardware address, which the sender caches for a while",
+        "for addresses outside the local network, the computer looks up the router's hardware address instead",
+        "ARP has no authentication, so a machine on the network can lie about its address"
+      ],
+      "follow_ups": [
+        "What is ARP spoofing, and how can it be prevented?",
+        "What does IPv6 use instead of ARP?"
+      ],
+      "common_mistakes": [
+        "thinking packets to the internet are addressed to the remote machine's hardware address",
+        "assuming the local network is automatically trustworthy"
+      ],
+      "audio": "net-arp"
+    },
+    {
+      "id": "net-rpc-vs-rest",
+      "level": "core",
+      "question": "How is a remote procedure call framework such as gRPC different from a JSON API over HTTP?",
+      "key_points": [
+        "gRPC defines services and messages in a schema and generates client and server code",
+        "it uses a compact binary format over HTTP/2, which is faster to parse and supports streaming",
+        "JSON over HTTP is easier to read, debug and call from a browser or a simple tool",
+        "gRPC suits internal service-to-service calls; JSON APIs suit public and browser clients"
+      ],
+      "follow_ups": [
+        "How do you evolve a schema without breaking old clients?",
+        "Why is gRPC awkward to call directly from a web page?"
+      ],
+      "common_mistakes": [
+        "choosing a binary protocol for a public API without considering clients",
+        "assuming a schema removes the need for versioning"
+      ],
+      "audio": "net-rpc-vs-rest"
+    },
+    {
+      "id": "net-webhooks",
+      "level": "core",
+      "question": "What is a webhook, and how do you receive one safely and reliably?",
+      "key_points": [
+        "a webhook is an HTTP request another service sends to your endpoint when an event happens",
+        "check a signature on each request so you know it came from the real sender",
+        "reply quickly and do the real work in the background, because the sender may time out and retry",
+        "expect duplicates and events out of order, so handle each event idempotently"
+      ],
+      "follow_ups": [
+        "What would you do if your endpoint was down for an hour?",
+        "Why should you not trust the data in a webhook without checking it?"
+      ],
+      "common_mistakes": [
+        "doing slow work before replying, which causes retries",
+        "accepting unsigned requests"
+      ],
+      "audio": "net-webhooks"
+    },
+    {
+      "id": "net-bgp",
+      "level": "deeper",
+      "question": "How do networks on the internet learn where to send packets?",
+      "key_points": [
+        "the internet is made of many independent networks that exchange routes using BGP",
+        "each network announces the address ranges it can reach to its neighbours",
+        "routers choose paths based on those announcements and on business policy, not just distance",
+        "a wrong announcement can send traffic the wrong way, which is how some large outages happen"
+      ],
+      "follow_ups": [
+        "What is a route leak?",
+        "How does anycast use BGP to send users to a nearby server?"
+      ],
+      "common_mistakes": [
+        "thinking one central authority computes routes for the internet",
+        "assuming the shortest path is always the one used"
+      ],
+      "audio": "net-bgp"
+    },
+    {
+      "id": "net-mtu",
+      "level": "deeper",
+      "question": "What is the maximum transmission unit, and what goes wrong when packets are too large?",
+      "key_points": [
+        "the MTU is the largest packet a link can carry, often about fifteen hundred bytes on Ethernet",
+        "packets larger than a link allows must be split or dropped",
+        "path discovery relies on error messages; if a firewall blocks them, large packets vanish silently",
+        "the symptom is that small requests work but large responses hang, often over VPNs or tunnels"
+      ],
+      "follow_ups": [
+        "Why do tunnels and VPNs reduce the usable packet size?",
+        "How would you test for an MTU problem?"
+      ],
+      "common_mistakes": [
+        "blocking all ICMP messages at a firewall",
+        "blaming the application when only large transfers fail"
+      ],
+      "audio": "net-mtu"
+    },
+    {
+      "id": "net-time-wait",
+      "level": "deeper",
+      "question": "Why does a closed TCP connection stay in a time wait state for a while?",
+      "key_points": [
+        "the side that closes first keeps the connection's details for a short period after closing",
+        "this lets it resend the final acknowledgement if it was lost",
+        "it also stops stray old packets from being mistaken for a new connection with the same addresses and ports",
+        "a client opening many short connections can run out of local ports, so reuse connections instead"
+      ],
+      "follow_ups": [
+        "Why does connection pooling help with this?",
+        "Which side of the connection ends up in this state?"
+      ],
+      "common_mistakes": [
+        "disabling safety settings to hide the symptom instead of reusing connections",
+        "assuming a closed connection releases everything immediately"
+      ],
+      "audio": "net-time-wait"
     }
   ]
 }

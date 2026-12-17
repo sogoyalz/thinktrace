@@ -314,6 +314,126 @@
         "listing skills on a resume you cannot discuss"
       ],
       "audio": "resume-least-confident"
+    },
+    {
+      "id": "resume-why-this-project",
+      "prompt": "Why did you decide to build this project in the first place?",
+      "assesses": "motivation and problem framing",
+      "include": [
+        "the problem or curiosity that started it",
+        "who it was for",
+        "what you hoped to learn or achieve"
+      ],
+      "avoid": [
+        "only saying it was a class requirement, with nothing about your own interest",
+        "describing features before the reason"
+      ],
+      "audio": "resume-why-this-project"
+    },
+    {
+      "id": "resume-data-model",
+      "prompt": "How did you structure the data in your project, and would you change it now?",
+      "assesses": "data modelling and reflection",
+      "include": [
+        "the main things the project stores and how they relate",
+        "one choice and its reason",
+        "what you would change with what you know now"
+      ],
+      "avoid": [
+        "naming the database without describing the data",
+        "claiming the design was perfect"
+      ],
+      "audio": "resume-data-model"
+    },
+    {
+      "id": "resume-deployment",
+      "prompt": "How did you deploy your project, and how did you release updates?",
+      "assesses": "delivery and operations",
+      "include": [
+        "where it ran and how it got there",
+        "how a change went from your machine to users",
+        "what you did when a release went wrong, if it ever did"
+      ],
+      "avoid": [
+        "inventing a deployment pipeline you did not use",
+        "skipping how updates were tested"
+      ],
+      "audio": "resume-deployment"
+    },
+    {
+      "id": "resume-handling-failure",
+      "prompt": "What happens in your project when something fails, such as a network call or bad input?",
+      "assesses": "robustness and error handling",
+      "include": [
+        "one realistic failure",
+        "what the user sees when it happens",
+        "how you found out about it and what you would improve"
+      ],
+      "avoid": [
+        "saying nothing can fail",
+        "only describing the happy path"
+      ],
+      "audio": "resume-handling-failure"
+    },
+    {
+      "id": "resume-planning",
+      "prompt": "How did you plan the work on your project, and did it take as long as you expected?",
+      "assesses": "planning and honest estimation",
+      "include": [
+        "how you broke the work down",
+        "where your estimate was wrong and why",
+        "what you now do differently when planning"
+      ],
+      "avoid": [
+        "claiming everything went exactly to plan",
+        "blaming others for every delay"
+      ],
+      "audio": "resume-planning"
+    },
+    {
+      "id": "resume-accessibility",
+      "prompt": "Who might find your project hard to use, and what did you do about it?",
+      "assesses": "empathy for users and inclusive design",
+      "include": [
+        "a specific group of users or situation",
+        "what you changed or would change",
+        "how you would check that it helped"
+      ],
+      "avoid": [
+        "saying everyone can use it easily",
+        "treating accessibility as an afterthought"
+      ],
+      "audio": "resume-accessibility"
+    },
+    {
+      "id": "resume-next-feature",
+      "prompt": "What is the next feature you would add to your project, and why that one?",
+      "assesses": "product sense and prioritisation",
+      "include": [
+        "the feature and who it helps",
+        "why it matters more than other ideas",
+        "what it would take to build"
+      ],
+      "avoid": [
+        "a long wish list with no priority",
+        "choosing a feature only because it is technically interesting"
+      ],
+      "audio": "resume-next-feature"
+    },
+    {
+      "id": "resume-initiative",
+      "prompt": "Tell me about something you did on a project that nobody asked you to do.",
+      "assesses": "initiative and ownership",
+      "include": [
+        "what you noticed that needed doing",
+        "what you did and how you checked it was wanted",
+        "the result for the project or the team"
+      ],
+      "avoid": [
+        "a story about ignoring what the team agreed",
+        "taking credit for others' work"
+      ],
+      "audio": "resume-initiative"
     }
   ]
 }

@@ -663,6 +663,174 @@
       "example_code": "import copy\n\ndef demo():\n    original = {'tags': ['a']}\n    shallow = copy.copy(original)\n    deep = copy.deepcopy(original)\n    original['tags'].append('b')\n    return shallow['tags'], deep['tags']\n",
       "example_check": "assert demo() == (['a', 'b'], ['a'])  # the shallow copy shares the inner list",
       "audio": "oop-shallow-deep-copy"
+    },
+    {
+      "id": "oop-builder-pattern",
+      "level": "core",
+      "question": "What is the builder pattern, and when is it better than a constructor with many arguments?",
+      "key_points": [
+        "a builder collects the parts of an object step by step, then creates it in one final call",
+        "it makes calls readable when there are many optional settings",
+        "the final step can check that the combination is valid before creating the object",
+        "in languages with named and default arguments, a plain constructor is often enough"
+      ],
+      "follow_ups": [
+        "How would you make the built object immutable?",
+        "When would a builder be over-engineering?"
+      ],
+      "common_mistakes": [
+        "using a builder for an object with two required fields",
+        "letting a half-built object escape before the final check"
+      ],
+      "example_code": "class EmailBuilder:\n    def __init__(self, to):\n        self._email = {'to': to, 'cc': [], 'subject': '', 'body': ''}\n    def cc(self, address):\n        self._email['cc'].append(address)\n        return self\n    def subject(self, text):\n        self._email['subject'] = text\n        return self\n    def build(self):\n        if not self._email['subject']:\n            raise ValueError('subject is required')\n        return dict(self._email)\n\ndef missing_subject_rejected():\n    try:\n        EmailBuilder('a@example.com').build()\n    except ValueError:\n        return True\n    return False\n",
+      "example_check": "email = EmailBuilder('a@example.com').cc('b@example.com').subject('Hi').build()\nassert email['cc'] == ['b@example.com'] and email['subject'] == 'Hi'\nassert missing_subject_rejected()  # the final step checks the parts",
+      "audio": "oop-builder-pattern"
+    },
+    {
+      "id": "oop-iterator-pattern",
+      "level": "intro",
+      "question": "What is the iterator pattern, and how does Python support it?",
+      "key_points": [
+        "an iterator hands out the items of a collection one at a time without exposing how they are stored",
+        "in Python, an iterable returns an iterator, and the iterator returns the next item until it raises StopIteration",
+        "for loops, list and many built-in functions all use this protocol",
+        "generators are the easiest way to write an iterator"
+      ],
+      "follow_ups": [
+        "What is the difference between an iterable and an iterator?",
+        "Why can you loop over a generator only once?"
+      ],
+      "common_mistakes": [
+        "changing a collection while iterating over it",
+        "expecting an exhausted iterator to start again"
+      ],
+      "example_code": "class Countdown:\n    def __init__(self, start):\n        self.current = start\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.current <= 0:\n            raise StopIteration\n        self.current -= 1\n        return self.current + 1\n\ndef demo():\n    countdown = Countdown(3)\n    return list(countdown), list(countdown)\n",
+      "example_check": "assert demo() == ([3, 2, 1], [])  # the second pass finds the iterator used up",
+      "audio": "oop-iterator-pattern"
+    },
+    {
+      "id": "oop-state-pattern",
+      "level": "deeper",
+      "question": "What is the state pattern, and what problem does it solve?",
+      "key_points": [
+        "an object's behaviour depends on its current state, such as draft, in review or published",
+        "instead of long if-else chains, each state is its own class with the same methods",
+        "the object delegates to its current state, and states decide which state comes next",
+        "adding a state means adding a class instead of editing every conditional"
+      ],
+      "follow_ups": [
+        "How would you stop a published document from going back to draft?",
+        "When is a simple table of allowed transitions enough?"
+      ],
+      "common_mistakes": [
+        "scattering state checks across many methods",
+        "creating state classes for a two-state flag"
+      ],
+      "example_code": "class Draft:\n    def next(self):\n        return Review()\n\nclass Review:\n    def next(self):\n        return Published()\n\nclass Published:\n    def next(self):\n        return self  # final state\n\nclass Document:\n    def __init__(self):\n        self.state = Draft()\n    def advance(self):\n        self.state = self.state.next()\n\ndef demo():\n    doc, seen = Document(), []\n    for _ in range(3):\n        doc.advance()\n        seen.append(type(doc.state).__name__)\n    return seen\n",
+      "example_check": "assert demo() == ['Review', 'Published', 'Published']  # no if-else on the state",
+      "audio": "oop-state-pattern"
+    },
+    {
+      "id": "oop-composite-pattern",
+      "level": "deeper",
+      "question": "What is the composite pattern?",
+      "key_points": [
+        "single items and groups of items share one interface",
+        "a group passes the call on to each of its children and combines the results",
+        "callers treat a file and a folder the same way, for example by asking for the size",
+        "it fits tree structures such as file systems, menus and drawings"
+      ],
+      "follow_ups": [
+        "How would you stop a folder from containing itself?",
+        "What operations make sense on a leaf but not on a group?"
+      ],
+      "common_mistakes": [
+        "callers checking whether something is a group before every call",
+        "forcing leaf-only methods onto groups"
+      ],
+      "example_code": "class File:\n    def __init__(self, size):\n        self._size = size\n    def size(self):\n        return self._size\n\nclass Folder:\n    def __init__(self, *children):\n        self.children = children\n    def size(self):\n        return sum(child.size() for child in self.children)\n\ndef demo():\n    return Folder(File(10), Folder(File(5), File(5)), Folder()).size()\n",
+      "example_check": "assert demo() == 20  # files and folders answer the same question",
+      "audio": "oop-composite-pattern"
+    },
+    {
+      "id": "oop-duck-typing",
+      "level": "intro",
+      "question": "What is duck typing, and what are its risks?",
+      "key_points": [
+        "code uses any object that has the methods it needs, regardless of its class",
+        "if it walks like a duck and quacks like a duck, it is treated as a duck",
+        "it makes code flexible and easy to test with simple stand-ins",
+        "mistakes show up only when the missing method is called, so tests and type hints matter"
+      ],
+      "follow_ups": [
+        "How do Python protocols give duck typing a checkable shape?",
+        "When would you check an object's type explicitly?"
+      ],
+      "common_mistakes": [
+        "checking exact types everywhere and losing flexibility",
+        "relying on duck typing with no tests"
+      ],
+      "audio": "oop-duck-typing"
+    },
+    {
+      "id": "oop-dependency-inversion",
+      "level": "core",
+      "question": "How is the dependency inversion principle different from dependency injection?",
+      "key_points": [
+        "dependency inversion is a design rule: high-level code should depend on abstractions, not on concrete details",
+        "for example, billing code depends on a payment interface, not on one provider's client",
+        "dependency injection is a technique: objects receive their dependencies from outside",
+        "injection is one common way to follow the principle, but they are not the same thing"
+      ],
+      "follow_ups": [
+        "Who should own the interface, the high-level module or the low-level one?",
+        "Can you inject dependencies and still violate the principle?"
+      ],
+      "common_mistakes": [
+        "treating the two terms as synonyms",
+        "adding an interface for every class whether or not it has more than one implementation"
+      ],
+      "audio": "oop-dependency-inversion"
+    },
+    {
+      "id": "oop-facade",
+      "level": "core",
+      "question": "What is the facade pattern?",
+      "key_points": [
+        "a facade offers one simple interface to a complicated set of classes",
+        "callers use a few high-level methods instead of coordinating many parts themselves",
+        "the parts are still available for callers who need more control",
+        "the risk is a facade that keeps growing until it becomes a class that does everything"
+      ],
+      "follow_ups": [
+        "How is a facade different from an adapter?",
+        "How would you stop a facade from becoming too large?"
+      ],
+      "common_mistakes": [
+        "putting business rules into the facade",
+        "hiding the underlying parts completely when some callers need them"
+      ],
+      "audio": "oop-facade"
+    },
+    {
+      "id": "oop-proxy-pattern",
+      "level": "core",
+      "question": "What is the proxy pattern, and how is it different from a decorator?",
+      "key_points": [
+        "a proxy stands in for another object with the same interface and controls access to it",
+        "uses include loading something lazily, checking permissions, caching, or calling a remote object",
+        "a decorator adds behaviour, while a proxy decides whether and when to reach the real object",
+        "the structure looks the same; the difference is the intent"
+      ],
+      "follow_ups": [
+        "How would a caching proxy know when its cache is stale?",
+        "What surprises can a remote proxy hide from the caller?"
+      ],
+      "common_mistakes": [
+        "hiding slow remote calls behind what looks like a cheap local method",
+        "treating the two patterns as unrelated when the structure is the same"
+      ],
+      "audio": "oop-proxy-pattern"
     }
   ]
 }

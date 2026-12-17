@@ -767,6 +767,229 @@
       ],
       "example_note": "the null is skipped by COUNT of the column and AVG, unless COALESCE turns it into zero",
       "audio": "db-null-in-aggregates"
+    },
+    {
+      "id": "db-self-join",
+      "level": "core",
+      "question": "What is a self join, and when would you use one?",
+      "key_points": [
+        "a self join joins a table to itself, using two different aliases",
+        "it is used when rows refer to other rows in the same table, such as an employee and their manager",
+        "it can also compare rows, for example finding pairs of orders from the same customer",
+        "for hierarchies of unknown depth, a recursive query is needed instead"
+      ],
+      "follow_ups": [
+        "How would you list employees who earn more than their manager?",
+        "What happens to an employee with no manager in an inner self join?"
+      ],
+      "common_mistakes": [
+        "forgetting the aliases, which makes the query ambiguous",
+        "using an inner join and losing rows with no match"
+      ],
+      "example_sql": "CREATE TABLE staff (id INTEGER PRIMARY KEY, name TEXT, manager_id INTEGER);\nINSERT INTO staff VALUES (1, 'Ana', NULL), (2, 'Ben', 1), (3, 'Cy', 1);",
+      "example_query": "SELECT e.name, m.name FROM staff e JOIN staff m ON e.manager_id = m.id ORDER BY e.id",
+      "example_expect_rows": [
+        [
+          "Ben",
+          "Ana"
+        ],
+        [
+          "Cy",
+          "Ana"
+        ]
+      ],
+      "example_note": "each employee row is matched with its manager's row in the same table",
+      "audio": "db-self-join"
+    },
+    {
+      "id": "db-group-by",
+      "level": "intro",
+      "question": "How does GROUP BY work, and what can you select alongside it?",
+      "key_points": [
+        "GROUP BY puts rows with the same values into one group",
+        "aggregates such as COUNT, SUM and MAX are computed once per group",
+        "you can select the grouped columns and aggregates, but not other plain columns",
+        "rows with a null in the grouped column are put together in one group of their own"
+      ],
+      "follow_ups": [
+        "How would you find the customer with the most orders?",
+        "What happens if you group by two columns?"
+      ],
+      "common_mistakes": [
+        "selecting a column that is neither grouped nor aggregated",
+        "expecting groups to come back in a particular order without ORDER BY"
+      ],
+      "example_sql": "CREATE TABLE orders (id INTEGER PRIMARY KEY, status TEXT, total INTEGER);\nINSERT INTO orders VALUES (1, 'paid', 30), (2, 'paid', 20), (3, 'refunded', 10), (4, NULL, 5);",
+      "example_query": "SELECT status, COUNT(*), SUM(total) FROM orders GROUP BY status ORDER BY status",
+      "example_expect_rows": [
+        [
+          null,
+          1,
+          5
+        ],
+        [
+          "paid",
+          2,
+          50
+        ],
+        [
+          "refunded",
+          1,
+          10
+        ]
+      ],
+      "example_note": "one row per status; the order with no status forms its own group",
+      "audio": "db-group-by"
+    },
+    {
+      "id": "db-time-zones",
+      "level": "core",
+      "question": "How should you store dates and times so that time zones do not cause bugs?",
+      "key_points": [
+        "store moments in time in UTC, or with an explicit offset, and convert to local time only for display",
+        "keep the user's time zone name separately when local rules matter, such as a daily reminder at nine",
+        "daylight saving changes mean some local times happen twice and some never happen",
+        "a date with no time, such as a birthday, should be stored as a plain date, not as midnight in some zone"
+      ],
+      "follow_ups": [
+        "How would you store a meeting that repeats every Monday at nine in London?",
+        "What goes wrong if servers in different regions use their own local time?"
+      ],
+      "common_mistakes": [
+        "storing local times with no zone or offset",
+        "turning a plain date into a timestamp, which can shift it by a day"
+      ],
+      "audio": "db-time-zones"
+    },
+    {
+      "id": "db-recursive-query",
+      "level": "deeper",
+      "question": "How would you query a hierarchy of unknown depth, such as nested categories, in SQL?",
+      "key_points": [
+        "use a recursive common table expression: a starting query plus a part that joins back to itself",
+        "each round adds the next level, until no new rows appear",
+        "you can carry extra columns, such as the depth or the path so far",
+        "guard against cycles in the data, or the query may never finish"
+      ],
+      "follow_ups": [
+        "How would you list every category under Books?",
+        "What other ways are there to store a tree in a relational database?"
+      ],
+      "common_mistakes": [
+        "writing one self join per level and missing deeper levels",
+        "forgetting that bad data with a cycle can loop forever"
+      ],
+      "example_sql": "CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT, parent_id INTEGER);\nINSERT INTO categories VALUES (1, 'All', NULL), (2, 'Books', 1), (3, 'Fiction', 2), (4, 'Music', 1);",
+      "example_query": "WITH RECURSIVE tree(id, name, depth) AS (SELECT id, name, 0 FROM categories WHERE parent_id IS NULL UNION ALL SELECT c.id, c.name, t.depth + 1 FROM categories c JOIN tree t ON c.parent_id = t.id) SELECT name, depth FROM tree ORDER BY depth, id",
+      "example_expect_rows": [
+        [
+          "All",
+          0
+        ],
+        [
+          "Books",
+          1
+        ],
+        [
+          "Music",
+          1
+        ],
+        [
+          "Fiction",
+          2
+        ]
+      ],
+      "example_note": "the query walks down the tree one level per round",
+      "audio": "db-recursive-query"
+    },
+    {
+      "id": "db-mvcc",
+      "level": "deeper",
+      "question": "What is multiversion concurrency control, and how does it let reads avoid blocking writes?",
+      "key_points": [
+        "the database keeps more than one version of a row while transactions are running",
+        "a reader sees a consistent snapshot from when its transaction or statement began",
+        "a writer creates a new version instead of changing the row in place, so readers are not blocked",
+        "old versions must be cleaned up later, for example by vacuum in PostgreSQL"
+      ],
+      "follow_ups": [
+        "What happens when two transactions try to update the same row?",
+        "Why can very long transactions cause the database to grow?"
+      ],
+      "common_mistakes": [
+        "assuming reads never see stale data under any isolation level",
+        "leaving transactions open for a long time"
+      ],
+      "audio": "db-mvcc"
+    },
+    {
+      "id": "db-backups",
+      "level": "core",
+      "question": "How would you back up a database, and how would you know the backup works?",
+      "key_points": [
+        "take regular full backups and keep the change log so you can restore to a point in time",
+        "store copies somewhere separate from the database, with access tightly controlled",
+        "the only proof is a restore: practise it regularly and time how long it takes",
+        "decide how much data you can afford to lose and how long recovery may take, then design for that"
+      ],
+      "follow_ups": [
+        "What is the difference between a backup and a replica?",
+        "How would you protect backups from being deleted along with the database?"
+      ],
+      "common_mistakes": [
+        "never testing a restore",
+        "treating a replica as a backup, when it copies mistakes too"
+      ],
+      "audio": "db-backups"
+    },
+    {
+      "id": "db-cache-in-front",
+      "level": "core",
+      "question": "When would you put a cache in front of a database, and what can go wrong?",
+      "key_points": [
+        "a cache helps when the same data is read far more often than it changes",
+        "the hard part is invalidation: deciding when cached data is stale",
+        "expiry times bound staleness; updating or deleting the cache entry on writes keeps it fresher",
+        "if many requests miss at once, they can all hit the database together, which is called a stampede"
+      ],
+      "follow_ups": [
+        "How would you prevent a cache stampede?",
+        "Which data should never be served from a stale cache?"
+      ],
+      "common_mistakes": [
+        "caching without any plan for staleness",
+        "treating the cache as the source of truth"
+      ],
+      "audio": "db-cache-in-front"
+    },
+    {
+      "id": "db-money-types",
+      "level": "intro",
+      "question": "Why should you store money as whole cents or as a decimal type, not as a floating-point number?",
+      "key_points": [
+        "floating-point numbers cannot represent most decimal fractions exactly",
+        "so sums such as point one plus point two are not exactly point three, and errors add up",
+        "integers counting the smallest unit, or exact decimal types, add up exactly",
+        "decide rounding rules explicitly, for example for tax or currency conversion"
+      ],
+      "follow_ups": [
+        "How would you split one hundred cents three ways fairly?",
+        "Where would you round when calculating tax?"
+      ],
+      "common_mistakes": [
+        "storing prices as floating-point numbers",
+        "comparing floating-point totals for exact equality"
+      ],
+      "example_sql": "CREATE TABLE prices (item TEXT, cents INTEGER);\nINSERT INTO prices VALUES ('a', 10), ('b', 20);",
+      "example_query": "SELECT 0.1 + 0.2 = 0.3, SUM(cents) = 30 FROM prices",
+      "example_expect_rows": [
+        [
+          0,
+          1
+        ]
+      ],
+      "example_note": "the floating-point sum is not exactly 0.3; the integer cents add up exactly",
+      "audio": "db-money-types"
     }
   ]
 }

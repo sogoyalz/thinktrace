@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-db-5",
+ "title": "Database questions, set 5",
+ "priority": "P2",
+ "sequence": 1031,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 19, fifth set; the learner answers aloud.",
+ "integration": "Module 19: question audio; key points, follow-ups and examples in content/knowledge/databases.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "db-self-join",
+   "speaker": "interviewer",
+   "text": "What is a self join, and when would you use one?",
+   "note": "core"
+  },
+  {
+   "id": "db-group-by",
+   "speaker": "interviewer",
+   "text": "How does GROUP BY work, and what can you select alongside it?",
+   "note": "intro"
+  },
+  {
+   "id": "db-time-zones",
+   "speaker": "interviewer",
+   "text": "How should you store dates and times so that time zones do not cause bugs?",
+   "note": "core"
+  },
+  {
+   "id": "db-recursive-query",
+   "speaker": "interviewer",
+   "text": "How would you query a hierarchy of unknown depth, such as nested categories, in SQL?",
+   "note": "deeper"
+  },
+  {
+   "id": "db-mvcc",
+   "speaker": "interviewer",
+   "text": "What is multiversion concurrency control, and how does it let reads avoid blocking writes?",
+   "note": "deeper"
+  },
+  {
+   "id": "db-backups",
+   "speaker": "interviewer",
+   "text": "How would you back up a database, and how would you know the backup works?",
+   "note": "core"
+  },
+  {
+   "id": "db-cache-in-front",
+   "speaker": "interviewer",
+   "text": "When would you put a cache in front of a database, and what can go wrong?",
+   "note": "core"
+  },
+  {
+   "id": "db-money-types",
+   "speaker": "interviewer",
+   "text": "Why should you store money as whole cents or as a decimal type, not as a floating-point number?",
+   "note": "intro"
+  }
+ ]
+}

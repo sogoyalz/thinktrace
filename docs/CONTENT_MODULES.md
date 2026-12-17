@@ -66,6 +66,17 @@ drafted eighth database question, on inner and left joins, was dropped because i
 `know-oop-4`, `know-se-4` and `resume-3`: 55 clips, 3,396 spoken characters. The owner approved
 recording them in chat on 2026-12-16 ("Yes, record them").
 
+## Fifth question set and fourth resume set (drafts)
+
+On 2026-12-16 a fifth set of 8 questions was added to each knowledge module (48 questions, 12 with
+runnable Python or SQL examples that `tests/test_knowledge.py` runs), and 8 more resume prompts
+(still without example answers). Before writing, each question was compared with every existing
+question by wording and by topic; two drafts that repeated existing material (Python threads for
+network-bound work, already in `cc-gil`, and finding unmatched rows, already in `db-join`) were
+replaced. The audio scripts are `know-os-5`, `know-cc-5`, `know-db-5`, `know-net-5`, `know-oop-5`,
+`know-se-5` and `resume-4`: 56 clips, 3,756 spoken characters, about 1,890 credits. They are drafts:
+nothing is recorded until the owner approves them.
+
 ## Still to write
 
 These modules do not have content yet:

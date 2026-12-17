@@ -639,6 +639,166 @@
         "assuming code rollback also reverts data changes"
       ],
       "audio": "se-safe-rollouts"
+    },
+    {
+      "id": "se-end-to-end-tests",
+      "level": "core",
+      "question": "When are end-to-end tests worth their cost?",
+      "key_points": [
+        "they check that the whole system works together, the way a user would use it",
+        "they are slow, can be flaky and make failures hard to pinpoint",
+        "keep a small number for the most important user journeys, such as sign-up and checkout",
+        "cover detailed cases with faster unit and integration tests"
+      ],
+      "follow_ups": [
+        "How would you keep end-to-end tests from becoming flaky?",
+        "What would you check in a single smoke test after each release?"
+      ],
+      "common_mistakes": [
+        "testing every edge case end to end",
+        "having no test that exercises the whole path"
+      ],
+      "audio": "se-end-to-end-tests"
+    },
+    {
+      "id": "se-fuzzing",
+      "level": "deeper",
+      "question": "What is fuzz testing, and what kinds of bugs does it find?",
+      "key_points": [
+        "a fuzzer feeds a program large numbers of random or mutated inputs",
+        "it watches for crashes, hangs, memory errors and failed assertions",
+        "coverage-guided fuzzers keep inputs that reach new code, so they explore deeper",
+        "it is especially good for parsers and anything that reads untrusted input"
+      ],
+      "follow_ups": [
+        "How does fuzzing differ from property-based testing?",
+        "What would you do with a crashing input the fuzzer found?"
+      ],
+      "common_mistakes": [
+        "running a fuzzer for a few seconds and concluding the code is safe",
+        "throwing away crashing inputs instead of keeping them as regression tests"
+      ],
+      "audio": "se-fuzzing"
+    },
+    {
+      "id": "se-documentation",
+      "level": "intro",
+      "question": "What documentation should a small project have?",
+      "key_points": [
+        "a readme that says what the project does, how to install it and how to run it",
+        "a short guide to running the tests and making a change",
+        "comments that explain why the code does something unusual, not what each line does",
+        "records of important decisions, so later readers know why things are the way they are"
+      ],
+      "follow_ups": [
+        "How do you keep documentation from going out of date?",
+        "What belongs in a code comment and what belongs in the readme?"
+      ],
+      "common_mistakes": [
+        "comments that repeat the code",
+        "setup steps that only work on the author's machine"
+      ],
+      "audio": "se-documentation"
+    },
+    {
+      "id": "se-trunk-based",
+      "level": "core",
+      "question": "What is trunk-based development, and how is it different from long-lived branches?",
+      "key_points": [
+        "everyone merges small changes into the main branch often, at least daily",
+        "unfinished features are hidden behind flags instead of living on a separate branch",
+        "small, frequent merges keep conflicts small and integration problems visible early",
+        "it depends on fast automated tests and quick code review"
+      ],
+      "follow_ups": [
+        "How would you ship half of a feature without users seeing it?",
+        "What goes wrong when a branch lives for months?"
+      ],
+      "common_mistakes": [
+        "merging large changes rarely and calling it trunk-based",
+        "adopting it without reliable automated tests"
+      ],
+      "audio": "se-trunk-based"
+    },
+    {
+      "id": "se-semantic-versioning",
+      "level": "intro",
+      "question": "What does semantic versioning promise to the people who use a library?",
+      "key_points": [
+        "the version has three numbers: major, minor and patch",
+        "a patch release fixes bugs without changing behaviour that users rely on",
+        "a minor release adds features in a compatible way",
+        "a major release may break compatibility, so users should expect to change their code"
+      ],
+      "follow_ups": [
+        "Why do many projects pin exact versions anyway?",
+        "Is fixing a bug that someone relied on a breaking change?"
+      ],
+      "common_mistakes": [
+        "shipping a breaking change in a minor release",
+        "assuming every library follows the rules strictly"
+      ],
+      "audio": "se-semantic-versioning"
+    },
+    {
+      "id": "se-alerting",
+      "level": "core",
+      "question": "What makes an alert worth waking someone up for?",
+      "key_points": [
+        "it signals real or imminent harm to users, such as errors or slowness they can feel",
+        "it needs a person to act now; anything that can wait should be a ticket or a report",
+        "it comes with enough context, and a runbook, to start fixing the problem",
+        "too many noisy alerts teach people to ignore all of them"
+      ],
+      "follow_ups": [
+        "Why alert on symptoms that users see rather than on every cause?",
+        "How would you deal with an alert that fires every night and is always ignored?"
+      ],
+      "common_mistakes": [
+        "paging on high processor use with no user impact",
+        "keeping alerts that nobody acts on"
+      ],
+      "audio": "se-alerting"
+    },
+    {
+      "id": "se-chaos-engineering",
+      "level": "deeper",
+      "question": "What is chaos engineering, and how would you start doing it safely?",
+      "key_points": [
+        "deliberately injecting failures, such as stopping servers or adding latency, to see how the system copes",
+        "start with a hypothesis about what should happen, and a way to measure it",
+        "begin in a test environment or with a tiny share of traffic, with a quick way to stop",
+        "the goal is to find weaknesses before a real outage does"
+      ],
+      "follow_ups": [
+        "What failure would you inject first in a typical web service?",
+        "What must be in place before running experiments in production?"
+      ],
+      "common_mistakes": [
+        "breaking things in production without monitoring or a way to stop",
+        "running experiments without a clear question to answer"
+      ],
+      "audio": "se-chaos-engineering"
+    },
+    {
+      "id": "se-faster-tests",
+      "level": "core",
+      "question": "Your test suite takes forty minutes. How would you make it faster?",
+      "key_points": [
+        "measure first: find the slowest tests and the time spent in setup",
+        "run tests in parallel, which may require fixing tests that share state",
+        "replace slow external calls with fakes where the real thing is not what is being tested",
+        "move detailed checks down to faster unit tests, and run only the affected tests on each change"
+      ],
+      "follow_ups": [
+        "Which tests should still run on every change no matter what?",
+        "How would you find tests that depend on each other?"
+      ],
+      "common_mistakes": [
+        "deleting slow tests without replacing what they checked",
+        "adding sleeps that make tests slow and still flaky"
+      ],
+      "audio": "se-faster-tests"
     }
   ]
 }

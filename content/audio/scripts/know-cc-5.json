@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-cc-5",
+ "title": "Concurrency questions, set 5",
+ "priority": "P2",
+ "sequence": 1030,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 18, fifth set; the learner answers aloud.",
+ "integration": "Module 18: question audio; key points, follow-ups and examples in content/knowledge/concurrency.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "cc-fan-out-fan-in",
+   "speaker": "interviewer",
+   "text": "How would you run many independent tasks at the same time and then combine their results?",
+   "note": "core"
+  },
+  {
+   "id": "cc-testing-concurrent-code",
+   "speaker": "interviewer",
+   "text": "How do you test concurrent code when its bugs only show up some of the time?",
+   "note": "core"
+  },
+  {
+   "id": "cc-spinlock",
+   "speaker": "interviewer",
+   "text": "What is a spinlock, and when is spinning better than sleeping?",
+   "note": "deeper"
+  },
+  {
+   "id": "cc-compare-and-swap",
+   "speaker": "interviewer",
+   "text": "What is compare-and-swap, and how is it used to update shared data without a lock?",
+   "note": "deeper"
+  },
+  {
+   "id": "cc-lock-granularity",
+   "speaker": "interviewer",
+   "text": "Is one big lock or many small locks better?",
+   "note": "core"
+  },
+  {
+   "id": "cc-poison-pill",
+   "speaker": "interviewer",
+   "text": "How do you tell worker threads to stop once all the work in a queue is finished?",
+   "note": "core"
+  },
+  {
+   "id": "cc-amdahls-law",
+   "speaker": "interviewer",
+   "text": "If a fifth of a program must run on one core, how much faster can more cores make it?",
+   "note": "core"
+  },
+  {
+   "id": "cc-structured-concurrency",
+   "speaker": "interviewer",
+   "text": "What is structured concurrency?",
+   "note": "deeper"
+  }
+ ]
+}

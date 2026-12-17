@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "resume-4",
+ "title": "Project and resume questions, set 4",
+ "priority": "P2",
+ "sequence": 1035,
+ "category": "resume",
+ "problem_id": null,
+ "objective": "More questions about the learner's own projects; no example answers by design.",
+ "integration": "Module 25: question audio; structure and include or avoid lists in content/resume/prompts.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "resume-why-this-project",
+   "speaker": "interviewer",
+   "text": "Why did you decide to build this project in the first place?",
+   "note": "motivation and problem framing"
+  },
+  {
+   "id": "resume-data-model",
+   "speaker": "interviewer",
+   "text": "How did you structure the data in your project, and would you change it now?",
+   "note": "data modelling and reflection"
+  },
+  {
+   "id": "resume-deployment",
+   "speaker": "interviewer",
+   "text": "How did you deploy your project, and how did you release updates?",
+   "note": "delivery and operations"
+  },
+  {
+   "id": "resume-handling-failure",
+   "speaker": "interviewer",
+   "text": "What happens in your project when something fails, such as a network call or bad input?",
+   "note": "robustness and error handling"
+  },
+  {
+   "id": "resume-planning",
+   "speaker": "interviewer",
+   "text": "How did you plan the work on your project, and did it take as long as you expected?",
+   "note": "planning and honest estimation"
+  },
+  {
+   "id": "resume-accessibility",
+   "speaker": "interviewer",
+   "text": "Who might find your project hard to use, and what did you do about it?",
+   "note": "empathy for users and inclusive design"
+  },
+  {
+   "id": "resume-next-feature",
+   "speaker": "interviewer",
+   "text": "What is the next feature you would add to your project, and why that one?",
+   "note": "product sense and prioritisation"
+  },
+  {
+   "id": "resume-initiative",
+   "speaker": "interviewer",
+   "text": "Tell me about something you did on a project that nobody asked you to do.",
+   "note": "initiative and ownership"
+  }
+ ]
+}

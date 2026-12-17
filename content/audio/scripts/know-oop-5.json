@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-oop-5",
+ "title": "Object-oriented design questions, set 5",
+ "priority": "P2",
+ "sequence": 1033,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 22, fifth set; the learner answers aloud.",
+ "integration": "Module 22: question audio; key points, follow-ups and examples in content/knowledge/oop.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "oop-builder-pattern",
+   "speaker": "interviewer",
+   "text": "What is the builder pattern, and when is it better than a constructor with many arguments?",
+   "note": "core"
+  },
+  {
+   "id": "oop-iterator-pattern",
+   "speaker": "interviewer",
+   "text": "What is the iterator pattern, and how does Python support it?",
+   "note": "intro"
+  },
+  {
+   "id": "oop-state-pattern",
+   "speaker": "interviewer",
+   "text": "What is the state pattern, and what problem does it solve?",
+   "note": "deeper"
+  },
+  {
+   "id": "oop-composite-pattern",
+   "speaker": "interviewer",
+   "text": "What is the composite pattern?",
+   "note": "deeper"
+  },
+  {
+   "id": "oop-duck-typing",
+   "speaker": "interviewer",
+   "text": "What is duck typing, and what are its risks?",
+   "note": "intro"
+  },
+  {
+   "id": "oop-dependency-inversion",
+   "speaker": "interviewer",
+   "text": "How is the dependency inversion principle different from dependency injection?",
+   "note": "core"
+  },
+  {
+   "id": "oop-facade",
+   "speaker": "interviewer",
+   "text": "What is the facade pattern?",
+   "note": "core"
+  },
+  {
+   "id": "oop-proxy-pattern",
+   "speaker": "interviewer",
+   "text": "What is the proxy pattern, and how is it different from a decorator?",
+   "note": "core"
+  }
+ ]
+}

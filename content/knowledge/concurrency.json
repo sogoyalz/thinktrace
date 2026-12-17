@@ -651,6 +651,174 @@
         "forgetting to clear the value when a pooled thread finishes a task"
       ],
       "audio": "cc-thread-local"
+    },
+    {
+      "id": "cc-fan-out-fan-in",
+      "level": "core",
+      "question": "How would you run many independent tasks at the same time and then combine their results?",
+      "key_points": [
+        "fan out: submit each task to a pool of workers instead of running them one after another",
+        "fan in: wait for all the results and combine them, for example by summing or merging",
+        "limit the pool size so you do not overload the machine or the services being called",
+        "decide what happens if one task fails: cancel the rest, or collect the error and continue"
+      ],
+      "follow_ups": [
+        "What would you do if one task is much slower than the others?",
+        "How would you keep results in the same order as the inputs?"
+      ],
+      "common_mistakes": [
+        "starting an unbounded number of threads",
+        "losing errors from tasks that failed"
+      ],
+      "example_code": "from concurrent.futures import ThreadPoolExecutor\n\ndef word_count(text):\n    return len(text.split())\n\ndef total_words(documents):\n    with ThreadPoolExecutor(max_workers=4) as pool:\n        return sum(pool.map(word_count, documents))\n",
+      "example_check": "assert total_words(['a b', 'c', 'd e f']) == 6  # three tasks, results combined",
+      "audio": "cc-fan-out-fan-in"
+    },
+    {
+      "id": "cc-testing-concurrent-code",
+      "level": "core",
+      "question": "How do you test concurrent code when its bugs only show up some of the time?",
+      "key_points": [
+        "keep the logic separate from the threading, so most of it can be tested without threads",
+        "run stress tests many times with many threads, since rare interleavings need many tries",
+        "add controlled pauses or a deterministic scheduler in tests to force a specific ordering",
+        "use tools such as thread sanitizers, and treat any intermittent failure as a real bug"
+      ],
+      "follow_ups": [
+        "How would you reproduce a race that fails once in a thousand runs?",
+        "What makes a concurrent design easier to test?"
+      ],
+      "common_mistakes": [
+        "rerunning a failing test until it passes and moving on",
+        "adding sleeps to production code to hide a race"
+      ],
+      "audio": "cc-testing-concurrent-code"
+    },
+    {
+      "id": "cc-spinlock",
+      "level": "deeper",
+      "question": "What is a spinlock, and when is spinning better than sleeping?",
+      "key_points": [
+        "a spinlock waits by repeatedly checking the lock in a loop instead of putting the thread to sleep",
+        "it avoids the cost of sleeping and waking when the lock is held only very briefly",
+        "it wastes processor time if the holder is slow or has been descheduled",
+        "operating system kernels use spinlocks for tiny critical sections; ordinary programs rarely should"
+      ],
+      "follow_ups": [
+        "Why is spinning a bad idea on a machine with one core?",
+        "What does a lock that spins briefly and then sleeps gain?"
+      ],
+      "common_mistakes": [
+        "using a spinlock around slow work",
+        "assuming spinning is always faster than sleeping"
+      ],
+      "audio": "cc-spinlock"
+    },
+    {
+      "id": "cc-compare-and-swap",
+      "level": "deeper",
+      "question": "What is compare-and-swap, and how is it used to update shared data without a lock?",
+      "key_points": [
+        "it is an atomic instruction: set a value only if it still equals what you expected",
+        "a thread reads the value, computes the new one, and tries to swap it in",
+        "if another thread changed it first, the swap fails and the thread retries with the fresh value",
+        "it avoids blocking, but heavy contention causes many retries"
+      ],
+      "follow_ups": [
+        "What is the ABA problem?",
+        "When would a plain lock be simpler and just as fast?"
+      ],
+      "common_mistakes": [
+        "forgetting to retry after a failed swap",
+        "assuming lock-free code is automatically faster"
+      ],
+      "example_code": "class Cell:\n    def __init__(self, value):\n        self.value = value\n\n    def compare_and_swap(self, expected, new):\n        if self.value != expected:\n            return False\n        self.value = new\n        return True\n\ndef interleave():\n    cell = Cell(10)\n    a_seen = cell.value  # thread A reads 10\n    b_seen = cell.value  # thread B also reads 10\n    a_ok = cell.compare_and_swap(a_seen, a_seen + 1)  # A succeeds: 11\n    b_first = cell.compare_and_swap(b_seen, b_seen + 1)  # B fails: no longer 10\n    b_seen = cell.value  # B rereads 11\n    b_retry = cell.compare_and_swap(b_seen, b_seen + 1)  # retry succeeds: 12\n    return a_ok, b_first, b_retry, cell.value\n",
+      "example_check": "assert interleave() == (True, False, True, 12)  # no update was lost",
+      "audio": "cc-compare-and-swap"
+    },
+    {
+      "id": "cc-lock-granularity",
+      "level": "core",
+      "question": "Is one big lock or many small locks better?",
+      "key_points": [
+        "one coarse lock is simple and hard to get wrong, but threads queue behind it",
+        "fine-grained locks, such as one per bucket or per account, let more threads work at once",
+        "more locks mean more chances of deadlock and more code to reason about",
+        "start coarse, measure contention, and split only where it actually hurts"
+      ],
+      "follow_ups": [
+        "How would you find out that a lock is heavily contended?",
+        "How does lock striping work in a concurrent hash map?"
+      ],
+      "common_mistakes": [
+        "splitting locks before measuring a problem",
+        "fine-grained locks that must often be taken together, bringing back deadlock risk"
+      ],
+      "audio": "cc-lock-granularity"
+    },
+    {
+      "id": "cc-poison-pill",
+      "level": "core",
+      "question": "How do you tell worker threads to stop once all the work in a queue is finished?",
+      "key_points": [
+        "put a special stop value, often called a poison pill, on the queue after the real work",
+        "each worker exits when it takes the stop value, so you need one per worker",
+        "the main thread then joins every worker to wait for them to finish",
+        "alternatives are a shared stop flag with a timeout on each wait, or closing the queue"
+      ],
+      "follow_ups": [
+        "What could go wrong if you put only one stop value for three workers?",
+        "How would you stop workers immediately instead of after the remaining work?"
+      ],
+      "common_mistakes": [
+        "forgetting to join the workers, so the program exits early or hangs",
+        "workers that never check for a stop signal"
+      ],
+      "example_code": "import queue\nimport threading\n\ndef square_all(items, workers=3):\n    tasks = queue.Queue()\n    results = []\n    guard = threading.Lock()\n\n    def worker():\n        while True:\n            item = tasks.get()\n            if item is None:  # the stop value\n                return\n            with guard:\n                results.append(item * item)\n\n    threads = [threading.Thread(target=worker) for _ in range(workers)]\n    for t in threads:\n        t.start()\n    for item in items:\n        tasks.put(item)\n    for _ in threads:\n        tasks.put(None)  # one stop value per worker\n    for t in threads:\n        t.join()\n    return sorted(results)\n",
+      "example_check": "assert square_all([1, 2, 3, 4]) == [1, 4, 9, 16]  # every item done, every worker stopped",
+      "audio": "cc-poison-pill"
+    },
+    {
+      "id": "cc-amdahls-law",
+      "level": "core",
+      "question": "If a fifth of a program must run on one core, how much faster can more cores make it?",
+      "key_points": [
+        "this is Amdahl's law: the part that cannot run in parallel limits the total speedup",
+        "with a fifth serial, even unlimited cores give at most five times faster",
+        "with four cores the speedup is two and a half times, not four",
+        "so shrinking the serial part often matters more than adding cores"
+      ],
+      "follow_ups": [
+        "What serial parts are common in real programs?",
+        "How does Gustafson's law look at the same question differently?"
+      ],
+      "common_mistakes": [
+        "expecting speed to grow in step with the number of cores",
+        "parallelising the fast part and ignoring the serial bottleneck"
+      ],
+      "example_code": "def speedup(serial_fraction, cores):\n    return 1 / (serial_fraction + (1 - serial_fraction) / cores)\n",
+      "example_check": "assert round(speedup(0.2, 4), 2) == 2.5  # four cores, not four times faster\nassert speedup(0.2, 1_000_000) < 5  # the limit is five times",
+      "audio": "cc-amdahls-law"
+    },
+    {
+      "id": "cc-structured-concurrency",
+      "level": "deeper",
+      "question": "What is structured concurrency?",
+      "key_points": [
+        "tasks started inside a block must all finish before the block ends",
+        "if one task fails, its siblings are cancelled and the error reaches the caller",
+        "no task is left running in the background after its parent returns",
+        "examples are task groups in Python's asyncio and scopes in other languages"
+      ],
+      "follow_ups": [
+        "What bugs does fire-and-forget background work cause?",
+        "How does cancellation pass from a parent to its children?"
+      ],
+      "common_mistakes": [
+        "starting background tasks that nobody waits for",
+        "swallowing errors from child tasks"
+      ],
+      "audio": "cc-structured-concurrency"
     }
   ]
 }

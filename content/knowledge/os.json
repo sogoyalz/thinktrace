@@ -633,6 +633,166 @@
         "writing logs only to a file nobody rotates"
       ],
       "audio": "os-daemons"
+    },
+    {
+      "id": "os-cpu-caches",
+      "level": "core",
+      "question": "Why does reading memory in order usually run faster than jumping around at random?",
+      "key_points": [
+        "the processor keeps recently used memory in small, fast caches close to each core",
+        "memory moves into the cache in blocks called cache lines, so neighbouring data arrives for free",
+        "the hardware prefetcher spots sequential access and loads the next lines early",
+        "random access misses the cache often and waits on main memory, which is many times slower"
+      ],
+      "follow_ups": [
+        "Why can an array of structs be slower than a struct of arrays for some loops?",
+        "How would you measure cache misses?"
+      ],
+      "common_mistakes": [
+        "assuming every memory access costs the same",
+        "judging speed by operation counts alone, ignoring memory layout"
+      ],
+      "audio": "os-cpu-caches"
+    },
+    {
+      "id": "os-file-permissions",
+      "level": "intro",
+      "question": "How do Unix file permissions work for the owner, the group and everyone else?",
+      "key_points": [
+        "each file has an owner and a group, and read, write and execute bits for owner, group and others",
+        "on a directory, execute means you may enter it and read means you may list it",
+        "the kernel checks the bits on every open, using the process's user and groups",
+        "the administrator account bypasses most checks, which is why services should not run as it"
+      ],
+      "follow_ups": [
+        "What does it mean for a directory to be writable but not readable?",
+        "Why should a secrets file not be readable by others?"
+      ],
+      "common_mistakes": [
+        "making files world-writable to fix a permission error",
+        "forgetting that directory permissions control creating and deleting files inside"
+      ],
+      "audio": "os-file-permissions"
+    },
+    {
+      "id": "os-exit-codes",
+      "level": "intro",
+      "question": "What does a program's exit code tell the shell or the program that started it?",
+      "key_points": [
+        "zero means success and any other value means some kind of failure",
+        "the parent process collects it with wait, and the shell keeps the last one",
+        "scripts and build tools use it to decide whether to continue",
+        "a program killed by a signal reports that instead of a normal exit code"
+      ],
+      "follow_ups": [
+        "Why can a pipeline hide a failure in its first command?",
+        "How should a command-line tool choose its exit codes?"
+      ],
+      "common_mistakes": [
+        "printing an error but still exiting with zero",
+        "ignoring exit codes of commands inside scripts"
+      ],
+      "audio": "os-exit-codes"
+    },
+    {
+      "id": "os-device-drivers",
+      "level": "intro",
+      "question": "What does a device driver do?",
+      "key_points": [
+        "it is the code that knows how to talk to one kind of hardware, such as a disk, network card or keyboard",
+        "it turns general requests from the kernel into the device's own commands and registers",
+        "it handles the device's interrupts and moves data between the device and memory",
+        "most drivers run in the kernel, so a buggy driver can crash the whole system"
+      ],
+      "follow_ups": [
+        "Why do some systems run drivers outside the kernel?",
+        "What happens when a device has no driver?"
+      ],
+      "common_mistakes": [
+        "thinking applications talk to hardware directly",
+        "underestimating how much damage a faulty driver can do"
+      ],
+      "audio": "os-device-drivers"
+    },
+    {
+      "id": "os-load-average",
+      "level": "core",
+      "question": "What does the system load average tell you, and what does it not tell you?",
+      "key_points": [
+        "it is the average number of tasks running or waiting to run over the last one, five and fifteen minutes",
+        "on Linux it also counts tasks waiting on disk input and output",
+        "compare it with the number of cores: a load of eight on eight cores is busy but not necessarily overloaded",
+        "it does not say whether the processor, the disk or a lock is the bottleneck"
+      ],
+      "follow_ups": [
+        "What other measurements would you check next?",
+        "Why can load be high while the processor is mostly idle?"
+      ],
+      "common_mistakes": [
+        "reading a high load as high processor use",
+        "comparing load numbers across machines with different core counts"
+      ],
+      "audio": "os-load-average"
+    },
+    {
+      "id": "os-file-locking",
+      "level": "core",
+      "question": "How can two processes avoid corrupting a file they both write to?",
+      "key_points": [
+        "take an operating system file lock before writing, and release it when done",
+        "advisory locks only work if every writer agrees to use them",
+        "for whole-file updates, write a new temporary file and rename it over the old one, which is atomic on one file system",
+        "appending small records can be safe, but larger or multi-step updates need coordination"
+      ],
+      "follow_ups": [
+        "Why is renaming a file safer than rewriting it in place?",
+        "What happens to a file lock if the process crashes?"
+      ],
+      "common_mistakes": [
+        "assuming two writers will take turns on their own",
+        "locking in one program but not in another that writes the same file"
+      ],
+      "audio": "os-file-locking"
+    },
+    {
+      "id": "os-numa",
+      "level": "deeper",
+      "question": "What is NUMA, and why can it make memory access uneven?",
+      "key_points": [
+        "on large machines, memory is split between processor sockets, and each socket has local memory",
+        "reading memory attached to another socket is slower than reading local memory",
+        "the operating system tries to run a thread near its memory, but threads and memory can drift apart",
+        "for heavy workloads, pinning threads and memory to the same node can improve speed noticeably"
+      ],
+      "follow_ups": [
+        "How might a database server be affected by NUMA?",
+        "What tools show which memory node a process uses?"
+      ],
+      "common_mistakes": [
+        "assuming all memory on a machine is equally fast",
+        "adding threads across sockets and expecting linear speedup"
+      ],
+      "audio": "os-numa"
+    },
+    {
+      "id": "os-dma",
+      "level": "deeper",
+      "question": "What is direct memory access, and why does it help?",
+      "key_points": [
+        "a device copies data to or from memory itself, without the processor moving each byte",
+        "the processor sets up the transfer, carries on with other work, and gets an interrupt when it finishes",
+        "it is how disks and network cards reach high speeds without using a lot of processor time",
+        "because devices write memory directly, the system protects which memory each device may touch"
+      ],
+      "follow_ups": [
+        "What is an IOMMU, and why does it matter for security?",
+        "How does this relate to zero-copy networking?"
+      ],
+      "common_mistakes": [
+        "thinking the processor copies every byte from the network card",
+        "forgetting that a device writing to the wrong memory is a security risk"
+      ],
+      "audio": "os-dma"
     }
   ]
 }

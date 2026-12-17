@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "group_id": "know-se-5",
+ "title": "Software engineering and testing questions, set 5",
+ "priority": "P2",
+ "sequence": 1034,
+ "category": "knowledge",
+ "problem_id": null,
+ "objective": "Spoken concept questions for module 26, fifth set; the learner answers aloud.",
+ "integration": "Module 26: question audio; key points, follow-ups and examples in content/knowledge/testing.json.",
+ "allow_partial": true,
+ "review_status": "draft",
+ "source": "original; draft for ThinkTrace; needs owner review",
+ "disclosure": "Interview audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "se-end-to-end-tests",
+   "speaker": "interviewer",
+   "text": "When are end-to-end tests worth their cost?",
+   "note": "core"
+  },
+  {
+   "id": "se-fuzzing",
+   "speaker": "interviewer",
+   "text": "What is fuzz testing, and what kinds of bugs does it find?",
+   "note": "deeper"
+  },
+  {
+   "id": "se-documentation",
+   "speaker": "interviewer",
+   "text": "What documentation should a small project have?",
+   "note": "intro"
+  },
+  {
+   "id": "se-trunk-based",
+   "speaker": "interviewer",
+   "text": "What is trunk-based development, and how is it different from long-lived branches?",
+   "note": "core"
+  },
+  {
+   "id": "se-semantic-versioning",
+   "speaker": "interviewer",
+   "text": "What does semantic versioning promise to the people who use a library?",
+   "note": "intro"
+  },
+  {
+   "id": "se-alerting",
+   "speaker": "interviewer",
+   "text": "What makes an alert worth waking someone up for?",
+   "note": "core"
+  },
+  {
+   "id": "se-chaos-engineering",
+   "speaker": "interviewer",
+   "text": "What is chaos engineering, and how would you start doing it safely?",
+   "note": "deeper"
+  },
+  {
+   "id": "se-faster-tests",
+   "speaker": "interviewer",
+   "text": "Your test suite takes forty minutes. How would you make it faster?",
+   "note": "core"
+  }
+ ]
+}
