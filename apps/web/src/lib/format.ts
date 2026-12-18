@@ -20,3 +20,22 @@ export function spokenDuration(ms: number): string {
     parts.push(`${String(seconds)} second${seconds === 1 ? '' : 's'}`);
   return parts.join(' ');
 }
+
+const WHEN = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+/** "2026-12-17T10:05:00Z" -> "17 Dec 2026, 10:05" in the reader's own time zone. */
+export function formatWhen(iso: string): string {
+  return WHEN.format(new Date(iso));
+}
+
+/** 1_500_000 ms -> "25 min"; under a minute -> "under 1 min". */
+export function formatMinutes(ms: number): string {
+  const minutes = Math.round(ms / 60_000);
+  return minutes < 1 ? 'under 1 min' : `${String(minutes)} min`;
+}

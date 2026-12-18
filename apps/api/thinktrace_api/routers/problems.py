@@ -5,6 +5,9 @@ starter code, the visible example tests and the hints in order (the client revea
 a time). Approaches, the correctness argument, edge cases and common mistakes stay out of it;
 the review step decides when to show them. Hidden tests are only in the judge bundle, which
 needs an active practice session for the problem. Reference solutions are never imported.
+
+Signed-in learners also get their progress on each problem. The estimated time comes from the
+difficulty alone (ESTIMATED_MINUTES): the content has no timing data yet.
 """
 
 from __future__ import annotations
@@ -14,20 +17,33 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query, Response
 from pydantic import BaseModel
-from sqlalchemy import ColumnElement, any_, case, func, literal, or_, select
+from sqlalchemy import ColumnElement, any_, case, func, literal, or_, select, union
 
 from thinktrace_api.content_release import ActiveRelease
 from thinktrace_api.db import DbSession
 from thinktrace_api.errors import AppError
-from thinktrace_api.models import PracticeSession, Problem, ProblemTest, Rubric
+from thinktrace_api.models import PracticeSession, Problem, ProblemTest, Rubric, Run
 from thinktrace_api.pagination import Page, Paging
 from thinktrace_api.routers.common import NOT_FOUND_ERRORS, SearchText, Slug, not_found
+from thinktrace_api.sessions import lifecycle
 from thinktrace_api.text_search import like_pattern, ts_query, ts_vector
 from thinktrace_api.viewer import CurrentViewer, require_user_id
 
 router = APIRouter(tags=["problems"])
 
 _DIFFICULTY_ORDER = case((Problem.difficulty == "easy", 0), (Problem.difficulty == "medium", 1), else_=2)
+ESTIMATED_MINUTES = {"easy": 15, "medium": 25, "hard": 40}
+# Session modes a problem can be practised in now; "debug" only with a debugging challenge.
+PracticeMode = Literal["practice", "explain_only", "debug"]
+
+
+class ProblemProgress(BaseModel):
+    # solved: a submission passed every test. attempted: sessions, none solved. in_progress: only
+    # an open session.
+    status: Literal["solved", "attempted", "in_progress"]
+    # The newest session still open on this problem, to resume.
+    active_session_id: uuid.UUID | None
+    sessions: int
 
 
 class ProblemSummary(BaseModel):
@@ -37,10 +53,15 @@ class ProblemSummary(BaseModel):
     topics: list[str]
     difficulty: str
     review_status: str
+    estimated_minutes: int
+    modes: list[PracticeMode]
+    # None when signed out, or when you have not practised the problem.
+    progress: ProblemProgress | None
 
 
 class ProblemPage(Page[ProblemSummary]):
-    pass
+    # Every topic in the release, main or listed, for a topic filter. The filters do not change it.
+    topics: list[str]
 
 
 class ExampleTest(BaseModel):
@@ -50,6 +71,11 @@ class ExampleTest(BaseModel):
     position: int
 
 
+class DebugChallenge(BaseModel):
+    id: str
+    title: str
+
+
 class ProblemDetail(BaseModel):
     id: str
     version: int
@@ -57,6 +83,10 @@ class ProblemDetail(BaseModel):
     topic: str
     topics: list[str]
     difficulty: str
+    estimated_minutes: int
+    modes: list[PracticeMode]
+    # The buggy versions a debug session can start from.
+    debug_challenges: list[DebugChallenge]
     function_name: str
     signature: str
     statement: str
@@ -102,6 +132,50 @@ class JudgeBundle(BaseModel):
     tests: list[JudgeTest]
 
 
+def _modes(has_debugging: bool) -> list[PracticeMode]:
+    return ["practice", "explain_only", "debug"] if has_debugging else ["practice", "explain_only"]
+
+
+def _minutes(difficulty: str) -> int:
+    return ESTIMATED_MINUTES.get(difficulty, ESTIMATED_MINUTES["medium"])
+
+
+async def _progress(db: DbSession, user_id: uuid.UUID, problem_ids: list[str]) -> dict[str, ProblemProgress]:
+    """The viewer's progress on each problem they have practised (any release)."""
+    sessions = (
+        await db.execute(
+            select(PracticeSession.problem_id, PracticeSession.id, PracticeSession.status)
+            .where(PracticeSession.user_id == user_id, PracticeSession.problem_id.in_(problem_ids))
+            .order_by(PracticeSession.created_at.desc())
+        )
+    ).all()
+    solved = set(
+        (
+            await db.scalars(
+                select(PracticeSession.problem_id)
+                .join(Run, Run.session_id == PracticeSession.id)
+                .where(
+                    PracticeSession.user_id == user_id,
+                    PracticeSession.problem_id.in_(problem_ids),
+                    Run.kind == "submit",
+                    Run.status == "pass",
+                )
+                .distinct()
+            )
+        ).all()
+    )
+    progress: dict[str, ProblemProgress] = {}
+    for problem_id in dict.fromkeys(row.problem_id for row in sessions):
+        mine = [row for row in sessions if row.problem_id == problem_id]
+        active = next((row.id for row in mine if row.status == lifecycle.ACTIVE), None)
+        finished = any(row.status != lifecycle.ACTIVE for row in mine)
+        status: Literal["solved", "attempted", "in_progress"] = (
+            "solved" if problem_id in solved else "attempted" if finished else "in_progress"
+        )
+        progress[problem_id] = ProblemProgress(status=status, active_session_id=active, sessions=len(mine))
+    return progress
+
+
 def _hint_level(hint: Any) -> int:
     level = hint.get("level") if isinstance(hint, dict) else None
     return level if isinstance(level, int) else 0
@@ -119,13 +193,19 @@ async def list_problems(
     db: DbSession,
     release_id: ActiveRelease,
     paging: Paging,
+    viewer: CurrentViewer,
     topic: Annotated[str | None, Query(min_length=1, max_length=60)] = None,
     difficulty: Literal["easy", "medium", "hard"] | None = None,
+    mode: PracticeMode | None = None,
     q: SearchText = None,
 ) -> ProblemPage:
-    """Problems from easy to hard. `topic` matches the main topic or any listed topic; `q`
-    matches words in the title, statement or topics, or part of the title."""
+    """Problems from easy to hard. `topic` matches the main topic or any listed topic; `mode`
+    keeps problems that can be practised that way; `q` matches words in the title, statement or
+    topics, or part of the title."""
+    debuggable = await lifecycle.problems_with_debugging(db, release_id)
     where: list[ColumnElement[bool]] = [Problem.release_id == release_id]
+    if mode == "debug":
+        where.append(Problem.id.in_(debuggable))
     if topic is not None:
         where.append(or_(Problem.topic == topic, literal(topic) == any_(Problem.topics)))
     if difficulty is not None:
@@ -143,6 +223,9 @@ async def list_problems(
             .limit(paging.page_size)
         )
     ).all()
+    progress = (
+        await _progress(db, viewer.user_id, [row.id for row in rows]) if viewer.user_id is not None and rows else {}
+    )
     items = [
         ProblemSummary(
             id=row.id,
@@ -151,10 +234,18 @@ async def list_problems(
             topics=list(row.topics),
             difficulty=row.difficulty,
             review_status=row.review_status,
+            estimated_minutes=_minutes(row.difficulty),
+            modes=_modes(row.id in debuggable),
+            progress=progress.get(row.id),
         )
         for row in rows
     ]
-    return ProblemPage(items=items, page=paging.page, page_size=paging.page_size, total=total)
+    every_topic = union(
+        select(func.unnest(Problem.topics).label("name")).where(Problem.release_id == release_id),
+        select(Problem.topic.label("name")).where(Problem.release_id == release_id),
+    )
+    topics = sorted((await db.scalars(select(every_topic.subquery().c.name))).all(), key=str.casefold)
+    return ProblemPage(items=items, page=paging.page, page_size=paging.page_size, total=total, topics=topics)
 
 
 @router.get("/problems/{problem_id}", response_model=ProblemDetail, responses=NOT_FOUND_ERRORS)
@@ -168,6 +259,7 @@ async def get_problem(problem_id: Slug, db: DbSession, release_id: ActiveRelease
         )
     ).all()
     assumptions = problem.body.get("assumptions")
+    challenges = await lifecycle.debug_challenges(db, release_id, problem_id)
     return ProblemDetail(
         id=problem.id,
         version=problem.version,
@@ -175,6 +267,9 @@ async def get_problem(problem_id: Slug, db: DbSession, release_id: ActiveRelease
         topic=problem.topic,
         topics=list(problem.topics),
         difficulty=problem.difficulty,
+        estimated_minutes=_minutes(problem.difficulty),
+        modes=_modes(bool(challenges)),
+        debug_challenges=[DebugChallenge(id=cid, title=title) for cid, title in challenges],
         function_name=problem.function_name,
         signature=problem.signature,
         statement=problem.statement,

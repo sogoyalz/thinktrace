@@ -1,0 +1,213 @@
+/**
+ * Generated from packages/contracts/session-events.schema.json by `pnpm gen:contracts`.
+ * Do not edit by hand: change the schema and run the command again.
+ */
+
+/**
+ * One event in a practice session's log (PROJECT_PLAN.md section 6.1). The browser writes events; the API checks each one against this schema and rejects unknown types. Times are milliseconds from the session's start, on the browser's monotonic clock. seq orders events and starts at 1.
+ */
+export type SessionEvent =
+  | SessionStartedEvent
+  | SessionGapEvent
+  | SessionEndedEvent
+  | SessionSubmittedEvent
+  | CodeSnapshotEvent
+  | RunRequestedEvent
+  | RunCompletedEvent
+  | RunFailedEvent
+  | CandidateNoteEvent
+  | HintRevealedEvent;
+export type Uuid = string;
+export type Seq = number;
+/**
+ * Milliseconds from the session's start. At most seven days.
+ */
+export type TimeMs = number;
+export type Mode = 'practice' | 'explain_only' | 'debug' | 'simulator';
+export type Slug = string;
+/**
+ * The code's revision: 1 for the first snapshot, then one more for each change.
+ */
+export type Revision = number;
+export type Sha256 = string;
+/**
+ * run: the visible example tests. submit: every test, hidden ones included.
+ */
+export type RunKind = 'run' | 'submit';
+export type CaseId = string;
+
+export interface SessionStartedEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'session.started';
+  payload: SessionStartedPayload;
+}
+export interface SessionStartedPayload {
+  mode: Mode;
+  problem_id: Slug;
+  problem_version: number;
+  language: 'python';
+}
+export interface SessionGapEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'session.gap';
+  payload: SessionGapPayload;
+}
+/**
+ * The page was reloaded or reopened. Session time carries on from the last saved event (previous_t_ms); the time the page was closed is not counted. wall_gap_ms is how long that was by the wall clock, when known.
+ */
+export interface SessionGapPayload {
+  reason: 'reload';
+  previous_t_ms: TimeMs;
+  resumed_t_ms: TimeMs;
+  wall_gap_ms: number | null;
+}
+export interface SessionEndedEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'session.ended';
+  payload: SessionEndedPayload;
+}
+export interface SessionEndedPayload {
+  reason: 'finished';
+}
+export interface SessionSubmittedEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'session.submitted';
+  payload: SessionSubmittedPayload;
+}
+export interface SessionSubmittedPayload {
+  revision: Revision;
+  sha256: Sha256;
+  run_id: Uuid | null;
+}
+export interface CodeSnapshotEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'code.snapshot';
+  payload: CodeSnapshotPayload;
+}
+/**
+ * The whole source. Sent 500 ms after typing stops, and straight away before a run, a submit, when the editor loses focus and when the session ends. At most 64 KiB in UTF-8 (the API checks bytes; the schema can only count characters).
+ */
+export interface CodeSnapshotPayload {
+  language: 'python';
+  source: string;
+  revision: Revision;
+  sha256: Sha256;
+  reason: 'start' | 'edit' | 'run' | 'submit' | 'blur' | 'end' | 'hidden';
+}
+export interface RunRequestedEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'run.requested';
+  payload: RunRequestedPayload;
+}
+export interface RunRequestedPayload {
+  run_id: Uuid;
+  kind: RunKind;
+  revision: Revision;
+  sha256: Sha256;
+  /**
+   * @maxItems 100
+   */
+  case_ids: CaseId[];
+}
+export interface RunCompletedEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'run.completed';
+  payload: RunCompletedPayload;
+}
+export interface RunCompletedPayload {
+  run_id: Uuid;
+  kind: RunKind;
+  revision: Revision;
+  status: 'pass' | 'fail' | 'error' | 'timeout';
+  passed: number;
+  total: number;
+  /**
+   * @maxItems 100
+   */
+  cases: CaseResult[];
+  stdout: string;
+  error: CodeError | null;
+  output_truncated: boolean;
+  elapsed_ms: number;
+  runner_version: string;
+}
+export interface CaseResult {
+  case_id: CaseId;
+  status: 'pass' | 'fail' | 'error' | 'timeout' | 'not_run';
+  got: string | null;
+  expected: string | null;
+  stdout: string;
+  error: CodeError | null;
+  note: string | null;
+  elapsed_ms: number;
+}
+export interface CodeError {
+  type: string;
+  message: string;
+  line: number | null;
+  traceback: string;
+}
+export interface RunFailedEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'run.failed';
+  payload: RunFailedPayload;
+}
+/**
+ * The runner itself could not run the code (for example, Python failed to load). Not a wrong answer.
+ */
+export interface RunFailedPayload {
+  run_id: Uuid;
+  message: string;
+}
+export interface CandidateNoteEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'candidate.note';
+  payload: CandidateNotePayload;
+}
+/**
+ * The whole text of a note, sent a moment after typing stops. The latest event for a note_id is its current text.
+ */
+export interface CandidateNotePayload {
+  note_id: Slug;
+  text: string;
+  source: 'typed';
+}
+export interface HintRevealedEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'hint.revealed';
+  payload: HintRevealedPayload;
+}
+export interface HintRevealedPayload {
+  hint_id: string;
+  level: number;
+}

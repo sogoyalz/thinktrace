@@ -25,7 +25,7 @@ from thinktrace_api.middleware import (
     UnhandledErrorMiddleware,
 )
 from thinktrace_api.request_context import REQUEST_ID_HEADER
-from thinktrace_api.routers import account, admin, audio, auth, catalog, health, learn, problems
+from thinktrace_api.routers import account, admin, audio, auth, catalog, health, learn, problems, sessions
 from thinktrace_api.storage import Storage, StorageError, storage_from_settings
 
 API_PREFIX = "/api/v1"
@@ -96,6 +96,7 @@ def create_app(
         problems.router,
         learn.router,
         audio.router,
+        sessions.router,
     ):
         v1.include_router(router)
     app.include_router(v1)

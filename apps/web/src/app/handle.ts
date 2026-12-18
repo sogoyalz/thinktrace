@@ -1,6 +1,8 @@
 /** What each route tells the layout: the page title, and for pages not built yet, their plan. */
 export interface RouteHandle {
   readonly title: string;
+  /** "wide": the page uses the whole window width (the practice room's panes). */
+  readonly layout?: 'wide';
   readonly placeholder?: {
     readonly summary: string;
     /** The build step (docs/WEBSITE_BUILD_PLAN.md section 10) that makes this page. */

@@ -1,4 +1,7 @@
-/** Helpers for the browser tests: accessibility checks and reading e-mails from the outbox. */
+/**
+ * Helpers for the browser tests: accessibility checks, a new account, and reading e-mails from
+ * the outbox.
+ */
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
@@ -39,4 +42,19 @@ export async function emailedLink(to: string, path: string, timeoutMs = 10_000):
     if (Date.now() > deadline) throw new Error(`No e-mail to ${to} with a ${path} link arrived`);
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
+}
+
+/** Creates a new learner account through the sign-up page, leaving the page signed in. */
+export async function signUp(page: Page, name = 'Practice Learner'): Promise<string> {
+  const email = `e2e-${String(Date.now())}-${String(Math.floor(Math.random() * 1e6))}@example.com`;
+  await page.goto('/signup');
+  await page.getByLabel('Your name').fill(name);
+  await page.getByLabel('E-mail address').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill('a long practice passphrase');
+  await page
+    .getByRole('checkbox', { name: 'I agree to the terms of use and the privacy notice' })
+    .check();
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page).toHaveURL(/\/onboarding$/);
+  return email;
 }

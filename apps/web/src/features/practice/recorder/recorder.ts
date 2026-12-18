@@ -1,0 +1,515 @@
+/**
+ * Records a practice session as events (packages/contracts/session-events.schema.json).
+ *
+ * - Every event gets the next seq (from 1) and the session time (SessionClock).
+ * - Events are written to the outbox on this device first, one at a time in seq order, then
+ *   sent by the Uploader. A failed write takes back its seq, so the server never sees a gap.
+ * - Code is saved as `code.snapshot` events: 500 ms after typing stops, and before a run, a
+ *   submission, when the editor loses focus, when the page is hidden and at the end. A snapshot
+ *   is only written when the code changed; each one has the next revision and a SHA-256.
+ * - Notes are saved 1 s after typing stops and when the box loses focus.
+ * - Opening a session that already has events (after a reload) restores the newest code, notes
+ *   and hints from the server and the outbox, and records a `session.gap`.
+ * - When the page is hidden or closed, edits not saved yet are also copied synchronously
+ *   (drafts.ts), because the outbox write may not finish; the next open records them.
+ */
+import type { components } from '../../../lib/api/schema.ts';
+import type {
+  CodeSnapshotPayload,
+  Mode,
+  RunKind,
+  SessionEvent,
+} from '../../../lib/contracts/sessionEvents.ts';
+import type { RunResult } from '../../../lib/runner/types.ts';
+import { SessionClock } from './clock.ts';
+import { browserDrafts, type Draft, type DraftStore } from './drafts.ts';
+import { runPayload } from './fitRun.ts';
+import type { Outbox } from './outbox.ts';
+import { type SendBatch, type UploadState, Uploader } from './uploader.ts';
+
+export type ResumeState = components['schemas']['ResumeOut'];
+export type SnapshotReason = CodeSnapshotPayload['reason'];
+
+/** The contract's limit on one snapshot's code, in UTF-8 bytes. */
+export const MAX_CODE_BYTES = 64 * 1024;
+export const MAX_NOTE_CHARS = 20_000;
+export const NOTES_ID = 'notes';
+
+export interface SavedCode {
+  readonly revision: number;
+  readonly source: string;
+  readonly sha256: string;
+}
+
+export interface RecorderStart {
+  readonly sessionId: string;
+  readonly mode: Mode;
+  readonly problemId: string;
+  readonly problemVersion: number;
+  /** The code a new session starts with: the starter code, or the buggy code in debug mode. */
+  readonly startingCode: string;
+  /** What the server already has (GET /sessions/{id}: resume). */
+  readonly resume: ResumeState;
+}
+
+export interface RecorderDeps {
+  readonly outbox: Outbox;
+  readonly send: SendBatch;
+  readonly onUpload?: (state: UploadState) => void;
+  /** The monotonic clock, in ms (performance.now). */
+  readonly now?: () => number;
+  /** The wall clock, in ms (Date.now): only to say how long the page was closed. */
+  readonly wallNow?: () => number;
+  readonly newId?: () => string;
+  /** Where unsaved edits are copied when the page is hidden; localStorage by default. */
+  readonly drafts?: DraftStore;
+  readonly snapshotDelayMs?: number;
+  readonly noteDelayMs?: number;
+  readonly uploadDelayMs?: number;
+  readonly baseBackoffMs?: number;
+}
+
+/** What the page shows when it opens: the newest saved code, notes and hints. */
+export interface Restored {
+  readonly code: string;
+  readonly notes: Readonly<Record<string, string>>;
+  readonly hintsRevealed: readonly string[];
+  /** True when the session was already under way (the page was reloaded or reopened). */
+  readonly resumed: boolean;
+}
+
+/** Code longer than a snapshot may be: it stays in the editor, but is not saved. */
+export class CodeTooLargeError extends Error {
+  constructor() {
+    super(
+      `Your code is longer than ${String(MAX_CODE_BYTES / 1024)} KB, so it cannot be saved. Remove some of it to save again.`,
+    );
+    this.name = 'CodeTooLargeError';
+  }
+}
+
+type PayloadOf<T extends SessionEvent['type']> = Extract<SessionEvent, { type: T }>['payload'];
+
+export async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function utf8Bytes(text: string): number {
+  return new TextEncoder().encode(text).length;
+}
+
+interface Opening {
+  readonly lastSeq: number;
+  readonly lastT: number;
+  readonly code: SavedCode | null;
+  readonly notes: Record<string, string>;
+  readonly hints: Set<string>;
+  /** session.ended is already written (an earlier try to finish did not get through). */
+  readonly ended: boolean;
+}
+
+export class SessionRecorder {
+  readonly #start: RecorderStart;
+  readonly #deps: RecorderDeps;
+  readonly #clock: SessionClock;
+  readonly #uploader: Uploader;
+  #seq: number;
+  #saved: SavedCode | null;
+  #latestSource: string;
+  readonly #savedNotes: Record<string, string>;
+  readonly #latestNotes = new Map<string, string>();
+  readonly #hints: Set<string>;
+  #queue: Promise<unknown> = Promise.resolve();
+  #codeTimer: ReturnType<typeof setTimeout> | null = null;
+  readonly #noteTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  #closed = false;
+  #ended: boolean;
+
+  private constructor(start: RecorderStart, deps: RecorderDeps, opening: Opening) {
+    this.#start = start;
+    this.#deps = deps;
+    this.#clock = new SessionClock(opening.lastT, deps.now);
+    this.#seq = opening.lastSeq;
+    this.#saved = opening.code;
+    this.#latestSource = opening.code?.source ?? start.startingCode;
+    this.#savedNotes = opening.notes;
+    this.#hints = opening.hints;
+    this.#ended = opening.ended;
+    this.#uploader = new Uploader({
+      sessionId: start.sessionId,
+      outbox: deps.outbox,
+      send: deps.send,
+      ...(deps.onUpload === undefined ? {} : { onState: deps.onUpload }),
+      ...(deps.uploadDelayMs === undefined ? {} : { delayMs: deps.uploadDelayMs }),
+      ...(deps.baseBackoffMs === undefined ? {} : { baseBackoffMs: deps.baseBackoffMs }),
+    });
+  }
+
+  /** Start recording a session, or carry on with one this device or the server has events for. */
+  static async open(
+    start: RecorderStart,
+    deps: RecorderDeps,
+  ): Promise<{ recorder: SessionRecorder; restored: Restored }> {
+    const { outbox } = deps;
+    const [rows, mark] = await Promise.all([
+      outbox.pending(start.sessionId),
+      outbox.mark(start.sessionId),
+    ]);
+    const { resume } = start;
+    const drafts = deps.drafts ?? browserDrafts;
+    const draft = drafts.read(start.sessionId);
+    let code: SavedCode | null = resume.code;
+    const notes: Record<string, string> = { ...resume.notes };
+    const hints = new Set(resume.hints_revealed);
+    let lastT = Math.max(resume.last_t_ms, mark?.last_t_ms ?? 0, draft?.t_ms ?? 0);
+    for (const { event } of rows) {
+      lastT = Math.max(lastT, event.t_ms);
+      if (
+        event.type === 'code.snapshot' &&
+        (code === null || event.payload.revision > code.revision)
+      ) {
+        code = {
+          revision: event.payload.revision,
+          source: event.payload.source,
+          sha256: event.payload.sha256,
+        };
+      } else if (event.type === 'candidate.note') {
+        notes[event.payload.note_id] = event.payload.text;
+      } else if (event.type === 'hint.revealed') {
+        hints.add(event.payload.hint_id);
+      }
+    }
+    const lastSeq = Math.max(resume.last_seq, mark?.last_seq ?? 0, rows.at(-1)?.seq ?? 0);
+    const ended = rows.some(({ event }) => event.type === 'session.ended');
+    const recorder = new SessionRecorder(start, deps, {
+      lastSeq,
+      lastT,
+      code,
+      notes,
+      hints,
+      ended,
+    });
+
+    if (lastSeq === 0) {
+      await recorder.#serial(() =>
+        recorder.#append('session.started', {
+          mode: start.mode,
+          problem_id: start.problemId,
+          problem_version: start.problemVersion,
+          language: 'python',
+        }),
+      );
+    } else {
+      const wallGap = mark === undefined ? null : Math.max(0, recorder.#wallNow() - mark.wall_ms);
+      await recorder.#serial(() =>
+        recorder.#append('session.gap', {
+          reason: 'reload',
+          previous_t_ms: lastT,
+          resumed_t_ms: lastT,
+          wall_gap_ms: wallGap,
+        }),
+      );
+    }
+    if (code === null) await recorder.saveCode('start');
+    else if (draft !== null) await recorder.#recordDraft(draft);
+    drafts.clear(start.sessionId);
+    return {
+      recorder,
+      restored: {
+        code: recorder.#latestSource,
+        notes: { ...notes },
+        hintsRevealed: [...hints],
+        resumed: lastSeq > 0,
+      },
+    };
+  }
+
+  /** Session time now, in ms. */
+  time(): number {
+    return this.#clock.read();
+  }
+
+  get lastSeq(): number {
+    return this.#seq;
+  }
+
+  get savedCode(): SavedCode | null {
+    return this.#saved;
+  }
+
+  get uploadState(): UploadState {
+    return this.#uploader.state;
+  }
+
+  /** The editor changed: save it once typing pauses. */
+  codeChanged(source: string): void {
+    if (this.#closed) return;
+    this.#latestSource = source;
+    if (this.#codeTimer !== null) clearTimeout(this.#codeTimer);
+    this.#codeTimer = setTimeout(() => {
+      this.#codeTimer = null;
+      this.saveCode('edit').catch(() => undefined);
+    }, this.#deps.snapshotDelayMs ?? 500);
+  }
+
+  /** Save the editor's code now, if it changed. Resolves with the saved code. */
+  saveCode(reason: SnapshotReason): Promise<SavedCode> {
+    if (this.#codeTimer !== null) {
+      clearTimeout(this.#codeTimer);
+      this.#codeTimer = null;
+    }
+    return this.#serial(async () => {
+      const source = this.#latestSource;
+      if (this.#saved !== null && this.#saved.source === source) return this.#saved;
+      if (utf8Bytes(source) > MAX_CODE_BYTES) throw new CodeTooLargeError();
+      const code: SavedCode = {
+        revision: (this.#saved?.revision ?? 0) + 1,
+        source,
+        sha256: await sha256Hex(source),
+      };
+      await this.#append('code.snapshot', {
+        language: 'python',
+        source: code.source,
+        revision: code.revision,
+        sha256: code.sha256,
+        reason,
+      });
+      this.#saved = code;
+      return code;
+    });
+  }
+
+  /** A note changed: save it once typing pauses. */
+  noteChanged(noteId: string, text: string): void {
+    if (this.#closed) return;
+    this.#latestNotes.set(noteId, text.slice(0, MAX_NOTE_CHARS));
+    const timer = this.#noteTimers.get(noteId);
+    if (timer !== undefined) clearTimeout(timer);
+    this.#noteTimers.set(
+      noteId,
+      setTimeout(() => {
+        this.#noteTimers.delete(noteId);
+        this.saveNote(noteId).catch(() => undefined);
+      }, this.#deps.noteDelayMs ?? 1000),
+    );
+  }
+
+  saveNote(noteId: string): Promise<void> {
+    const timer = this.#noteTimers.get(noteId);
+    if (timer !== undefined) clearTimeout(timer);
+    this.#noteTimers.delete(noteId);
+    return this.#serial(async () => {
+      const text = this.#latestNotes.get(noteId);
+      if (text === undefined || text === (this.#savedNotes[noteId] ?? '')) return;
+      await this.#append('candidate.note', { note_id: noteId, text, source: 'typed' });
+      this.#savedNotes[noteId] = text;
+    });
+  }
+
+  revealHint(hintId: string, level: number): Promise<void> {
+    return this.#serial(async () => {
+      if (this.#hints.has(hintId)) return;
+      await this.#append('hint.revealed', { hint_id: hintId, level });
+      this.#hints.add(hintId);
+    });
+  }
+
+  /** Save the code and record that a run is starting. */
+  async startRun(
+    kind: RunKind,
+    caseIds: readonly string[],
+  ): Promise<{ runId: string; code: SavedCode }> {
+    const code = await this.saveCode(kind);
+    const runId = this.#newId();
+    await this.#serial(() =>
+      this.#append('run.requested', {
+        run_id: runId,
+        kind,
+        revision: code.revision,
+        sha256: code.sha256,
+        case_ids: [...caseIds],
+      }),
+    );
+    return { runId, code };
+  }
+
+  completeRun(runId: string, kind: RunKind, revision: number, result: RunResult): Promise<void> {
+    return this.#serial(() =>
+      this.#append('run.completed', runPayload(runId, kind, revision, result)),
+    );
+  }
+
+  failRun(runId: string, message: string): Promise<void> {
+    return this.#serial(() =>
+      this.#append('run.failed', { run_id: runId, message: message.slice(0, 500) }),
+    );
+  }
+
+  /** The learner submitted this code; runId is the run that checked it. */
+  submitted(code: SavedCode, runId: string | null): Promise<void> {
+    return this.#serial(() =>
+      this.#append('session.submitted', {
+        revision: code.revision,
+        sha256: code.sha256,
+        run_id: runId,
+      }),
+    );
+  }
+
+  /**
+   * Copy the edits not saved yet to the draft store, at once (the page may be closing and the
+   * outbox write may not finish). Call it before saveAll when the page is hidden.
+   */
+  keepDraft(): void {
+    if (this.#closed) return;
+    const draft: {
+      t_ms: number;
+      code?: NonNullable<Draft['code']>;
+      notes?: Record<string, { text: string; base: string }>;
+    } = { t_ms: this.time() };
+    const saved = this.#saved;
+    if (
+      saved !== null &&
+      this.#latestSource !== saved.source &&
+      utf8Bytes(this.#latestSource) <= MAX_CODE_BYTES
+    ) {
+      draft.code = { source: this.#latestSource, base: saved.revision };
+    }
+    for (const [noteId, text] of this.#latestNotes) {
+      const base = this.#savedNotes[noteId] ?? '';
+      if (text !== base) (draft.notes ??= {})[noteId] = { text, base };
+    }
+    if (draft.code === undefined && draft.notes === undefined) this.#drafts.clear(this.#id);
+    else this.#drafts.write(this.#id, draft);
+  }
+
+  /** Record a draft's edits, unless something newer was saved since it was taken. */
+  async #recordDraft(draft: Draft): Promise<void> {
+    const code = draft.code;
+    if (code !== undefined && this.#saved?.revision === code.base) {
+      this.#latestSource = code.source;
+      await this.saveCode('hidden').catch((error: unknown) => {
+        if (!(error instanceof CodeTooLargeError)) throw error;
+      });
+    }
+    for (const [noteId, note] of Object.entries(draft.notes ?? {})) {
+      if ((this.#savedNotes[noteId] ?? '') !== note.base) continue;
+      this.#latestNotes.set(noteId, note.text.slice(0, MAX_NOTE_CHARS));
+      await this.saveNote(noteId);
+    }
+  }
+
+  /** Save the code and every note now (the editor lost focus, or the page is being hidden). */
+  async saveAll(reason: 'blur' | 'hidden' | 'end'): Promise<void> {
+    const notes = [...new Set([...this.#latestNotes.keys(), ...this.#noteTimers.keys()])];
+    await Promise.all([
+      this.saveCode(reason).catch((error: unknown) => {
+        if (!(error instanceof CodeTooLargeError)) throw error;
+      }),
+      ...notes.map((noteId) => this.saveNote(noteId)),
+    ]);
+    // Everything typed so far is in the outbox now; a copy taken on the way out is not needed.
+    if (!this.#closed) this.#drafts.clear(this.#id);
+  }
+
+  /**
+   * Record the end of the session and send everything. Resolves with the last seq. Safe to call
+   * again when sending failed: session.ended is written once.
+   */
+  async end(): Promise<number> {
+    await this.saveAll('end');
+    await this.#serial(async () => {
+      if (this.#ended) return;
+      await this.#append('session.ended', { reason: 'finished' });
+      this.#ended = true;
+    });
+    await this.#uploader.flush();
+    return this.#seq;
+  }
+
+  /** Send everything now (e.g. before finishing). */
+  flush(): Promise<void> {
+    return this.#uploader.flush();
+  }
+
+  retryUpload(): void {
+    this.#uploader.retry();
+  }
+
+  /** Stop recording: save what is waiting, try once more to send it, then let go. */
+  async close(): Promise<void> {
+    if (this.#closed) return;
+    try {
+      await this.saveAll('hidden');
+    } catch {
+      // Saving can fail (storage full): keep a copy of the edits for next time.
+      this.keepDraft();
+    }
+    this.#closed = true;
+    try {
+      await this.#uploader.flush();
+    } catch {
+      // Waiting events stay in the outbox and go when the session is next opened.
+    } finally {
+      this.#uploader.dispose();
+    }
+  }
+
+  /** Stop at once: nothing more is saved or sent. What is in the outbox stays there. */
+  stop(): void {
+    this.#closed = true;
+    if (this.#codeTimer !== null) clearTimeout(this.#codeTimer);
+    this.#codeTimer = null;
+    for (const timer of this.#noteTimers.values()) clearTimeout(timer);
+    this.#noteTimers.clear();
+    this.#uploader.dispose();
+  }
+
+  /** Forget the session on this device (after it finished or was deleted). */
+  async forget(): Promise<void> {
+    this.stop();
+    this.#drafts.clear(this.#id);
+    await this.#deps.outbox.clear(this.#id);
+  }
+
+  get #id(): string {
+    return this.#start.sessionId;
+  }
+
+  get #drafts(): DraftStore {
+    return this.#deps.drafts ?? browserDrafts;
+  }
+
+  #wallNow(): number {
+    return (this.#deps.wallNow ?? Date.now)();
+  }
+
+  #newId(): string {
+    return (this.#deps.newId ?? (() => crypto.randomUUID()))();
+  }
+
+  /** Run one change at a time, in order, so seq follows the order of writes. */
+  #serial<T>(work: () => Promise<T>): Promise<T> {
+    const run = this.#queue.then(work);
+    this.#queue = run.catch(() => undefined);
+    return run;
+  }
+
+  /** Write the next event to the outbox. Only call inside #serial. */
+  async #append<T extends SessionEvent['type']>(type: T, payload: PayloadOf<T>): Promise<void> {
+    if (this.#closed) throw new Error('This session is no longer being recorded on this page.');
+    const seq = this.#seq + 1;
+    const event = {
+      schema_version: 1,
+      event_id: this.#newId(),
+      seq,
+      t_ms: this.#clock.read(),
+      type,
+      payload,
+    } as SessionEvent;
+    await this.#deps.outbox.add({ session_id: this.#start.sessionId, seq, event }, this.#wallNow());
+    this.#seq = seq;
+    this.#uploader.kick();
+  }
+}

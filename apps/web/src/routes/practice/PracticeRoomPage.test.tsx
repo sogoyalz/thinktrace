@@ -1,0 +1,443 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { deviceOutbox } from '../../features/practice/recorder/outbox.ts';
+import { closeAllRecorders } from '../../features/practice/useSessionRecorder.ts';
+import type { SessionDetail } from '../../features/practice/api.ts';
+import { sha256Hex } from '../../features/practice/recorder/recorder.ts';
+import { apiError, type Handler, LEARNER, signedInAs } from '../../test/api.ts';
+import { axeViolations } from '../../test/axe.ts';
+import {
+  BUNDLE,
+  FakeEvents,
+  FakePython,
+  PROBLEM,
+  SESSION_ID,
+  STARTER,
+  sessionDetail,
+} from '../../test/practice.ts';
+import { renderRoutes } from '../../test/render.tsx';
+import { useToasts } from '../../stores/toasts.ts';
+import { PracticeRoomPage } from './PracticeRoomPage.tsx';
+
+const SOLUTION = 'def pair_sum(nums, target):\n    return [0, 1]\n';
+
+function setup(
+  detail: SessionDetail = sessionDetail(),
+  options: { statuses?: Record<string, 'pass' | 'fail'>; extra?: Record<string, Handler> } = {},
+) {
+  const server = new FakeEvents();
+  const api = signedInAs(LEARNER, {
+    [`GET /api/v1/sessions/${SESSION_ID}`]: () => Response.json(detail),
+    'GET /api/v1/problems/pair-sum': () => Response.json(PROBLEM),
+    'GET /api/v1/problems/pair-sum/judge-bundle': () => Response.json(BUNDLE),
+    ...server.handlers(),
+    ...options.extra,
+  });
+  const workers: FakePython[] = [];
+  const view = renderRoutes(
+    [
+      {
+        path: '/practice/session/:sessionId',
+        element: (
+          <PracticeRoomPage
+            loadEditor={null}
+            createWorker={() => {
+              const worker = new FakePython(options.statuses);
+              workers.push(worker);
+              return worker;
+            }}
+          />
+        ),
+      },
+      { path: '/history', element: <h1>History page</h1> },
+    ],
+    `/practice/session/${SESSION_ID}`,
+  );
+  return { ...view, server, api, workers, user: userEvent.setup() };
+}
+
+/**
+ * The screen width the room sees. jsdom has no layout (everything measures 0 by 0), so in the
+ * side-by-side layout the panel library takes every click for a click on a divider: most tests
+ * use the stacked layout of a narrow screen, and one checks the wide layout's controls.
+ */
+function screenIsWide(wide: boolean) {
+  vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
+    const list = {
+      matches: wide && query === '(min-width: 1024px)',
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    };
+    return list as MediaQueryList;
+  });
+}
+
+beforeEach(() => {
+  screenIsWide(false);
+});
+
+async function opened() {
+  await screen.findByRole('heading', { level: 1, name: 'Pair Sum' });
+  return screen.getByRole('textbox', { name: 'Solution in Python' });
+}
+
+afterEach(async () => {
+  await closeAllRecorders();
+  await (await deviceOutbox()).clear(SESSION_ID);
+});
+
+describe('PracticeRoomPage', () => {
+  it('opens the session with the problem, the starting code and the notes, and records the start', async () => {
+    const { container, server } = setup();
+    const editor = await opened();
+    expect(editor).toHaveValue(STARTER);
+    expect(screen.getByRole('heading', { level: 2, name: 'Problem' })).toBeVisible();
+    expect(
+      screen.getByText('def pair_sum(nums: list[int], target: int) -> list[int]:'),
+    ).toBeVisible();
+    expect(screen.getByText('Solve and explain')).toBeVisible();
+    expect(screen.getByRole('textbox', { name: 'Your notes' })).toHaveValue('');
+    // The same constraint in another case is listed once.
+    expect(screen.getAllByText(/an index may not be used twice/i)).toHaveLength(1);
+    await waitFor(() => {
+      expect(server.types()).toEqual(['session.started', 'code.snapshot']);
+    });
+    expect(server.events[0]).toMatchObject({
+      seq: 1,
+      payload: { mode: 'practice', problem_id: 'pair-sum', problem_version: 1 },
+    });
+    expect(server.events[1]?.payload).toMatchObject({
+      reason: 'start',
+      revision: 1,
+      source: STARTER,
+      sha256: await sha256Hex(STARTER),
+    });
+    expect(await screen.findByText('Saved')).toBeVisible();
+    expect(await axeViolations(container, { page: true })).toEqual([]);
+  });
+
+  it('runs the examples: saves the code first, then records the run and shows the results', async () => {
+    const { server, user, workers } = setup(sessionDetail(), {
+      statuses: { 'example-none': 'fail' },
+    });
+    const editor = await opened();
+    await user.clear(editor);
+    await user.type(editor, 'x = 1');
+    await user.click(screen.getByRole('button', { name: 'Run examples' }));
+
+    const results = await screen.findByRole('region', { name: 'Test results' });
+    expect(within(results).getByRole('status')).toHaveTextContent('1 of 2 tests passed');
+    expect(within(results).getByText('Example 1')).toBeVisible();
+    expect(within(results).getByText('Example 2')).toBeVisible();
+    expect(workers[0]?.sent[0]?.request).toMatchObject({
+      code: 'x = 1',
+      function_name: 'pair_sum',
+      check_mode: 'valid-pair',
+      cases: [{ case_id: 'example-basic' }, { case_id: 'example-none' }],
+    });
+    await waitFor(() => {
+      expect(server.types().slice(2)).toEqual(['code.snapshot', 'run.requested', 'run.completed']);
+    });
+    const requested = server.last('run.requested');
+    // Clicking the button took focus from the editor, which saved the code; the run uses that
+    // revision rather than writing the same code again.
+    expect(server.events[2]?.payload).toMatchObject({
+      reason: 'blur',
+      revision: 2,
+      source: 'x = 1',
+    });
+    expect(requested?.payload).toMatchObject({
+      kind: 'run',
+      revision: 2,
+      case_ids: ['example-basic', 'example-none'],
+    });
+    expect(server.last('run.completed')?.payload).toMatchObject({
+      run_id: requested?.payload.run_id,
+      kind: 'run',
+      status: 'fail',
+      passed: 1,
+      total: 2,
+    });
+  });
+
+  it('submits: runs every test from the judge bundle, hides the hidden ones and records the submission', async () => {
+    const { container, server, user, workers } = setup();
+    const editor = await opened();
+    await user.clear(editor);
+    await user.click(editor);
+    await user.paste(SOLUTION);
+    await user.click(screen.getByRole('button', { name: 'Submit' }));
+
+    expect(await screen.findByText('Submitted. Your solution passed all 3 tests.')).toBeVisible();
+    const results = screen.getByRole('region', { name: 'Test results' });
+    expect(within(results).getByText('Hidden test: 1 of 1')).toBeVisible();
+    expect(workers[0]?.sent[0]?.request.cases.map((testCase) => testCase.case_id)).toEqual([
+      'example-basic',
+      'example-none',
+      'late-pair',
+    ]);
+    await waitFor(() => {
+      expect(server.types().slice(-3)).toEqual([
+        'run.requested',
+        'run.completed',
+        'session.submitted',
+      ]);
+    });
+    const runId = server.last('run.requested')?.payload.run_id;
+    expect(server.last('session.submitted')?.payload).toEqual({
+      revision: 2,
+      sha256: await sha256Hex(SOLUTION),
+      run_id: runId,
+    });
+    expect(await axeViolations(container, { page: true })).toEqual([]);
+  });
+
+  it('says so when the tests cannot be loaded, and runs nothing', async () => {
+    const { server, user, workers } = setup(sessionDetail(), {
+      extra: {
+        'GET /api/v1/problems/pair-sum/judge-bundle': () =>
+          apiError(503, 'unavailable', 'ThinkTrace is not available right now.'),
+      },
+    });
+    await opened();
+    await user.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The tests could not be loaded, so nothing was submitted. ThinkTrace is not available right now.',
+    );
+    expect(workers).toHaveLength(0);
+    expect(server.types()).not.toContain('run.requested');
+  });
+
+  it('opens hints one at a time, up to the level set, and moves focus to each one', async () => {
+    const { server, user } = setup();
+    await opened();
+    await user.click(screen.getByRole('button', { name: 'Show hint 1 of 2' }));
+    const first = await screen.findByText('Which other value would complete the pair?');
+    await waitFor(() => {
+      expect(first.closest('p')).toHaveFocus();
+    });
+    await user.click(screen.getByRole('button', { name: 'Show hint 2 of 2' }));
+    expect(await screen.findByText('Store each value with its position as you go.')).toBeVisible();
+    expect(screen.getByText('You have opened every hint for this session.')).toBeVisible();
+    await waitFor(() => {
+      expect(
+        server.events.filter((event) => event.type === 'hint.revealed').map((e) => e.payload),
+      ).toEqual([
+        { hint_id: 'hint-1', level: 1 },
+        { hint_id: 'hint-2', level: 2 },
+      ]);
+    });
+  });
+
+  it('offers only the hints the session allows, or none', async () => {
+    setup(
+      sessionDetail({
+        settings: {
+          answer_mode: 'text',
+          max_hint_level: 0,
+          timer_minutes: null,
+          challenge_id: null,
+        },
+      }),
+    );
+    await opened();
+    expect(screen.getByText('Hints are turned off for this session.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Show hint/ })).not.toBeInTheDocument();
+  });
+
+  it('saves the notes when the box loses focus', async () => {
+    const { server, user } = setup();
+    await opened();
+    await user.type(
+      screen.getByRole('textbox', { name: 'Your notes' }),
+      'Use a map of seen values.',
+    );
+    await user.tab();
+    await waitFor(() => {
+      expect(server.last('candidate.note')?.payload).toEqual({
+        note_id: 'notes',
+        text: 'Use a map of seen values.',
+        source: 'typed',
+      });
+    });
+  });
+
+  it('carries on after a reload with the saved code, notes and hints, and records the gap', async () => {
+    const code = 'def pair_sum(nums, target):\n    return []\n';
+    const { server } = setup(
+      sessionDetail({
+        resume: {
+          last_seq: 6,
+          last_t_ms: 42_000,
+          code: { revision: 3, source: code, sha256: await sha256Hex(code) },
+          notes: { notes: 'My plan so far.' },
+          hints_revealed: ['hint-1'],
+        },
+      }),
+    );
+    expect(await opened()).toHaveValue(code);
+    expect(screen.getByRole('textbox', { name: 'Your notes' })).toHaveValue('My plan so far.');
+    expect(screen.getByText('Which other value would complete the pair?')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Show hint 2 of 2' })).toBeVisible();
+    await waitFor(() => {
+      expect(useToasts.getState().toasts.map((toast) => toast.message)).toContain(
+        'Welcome back. Your code and notes are as you left them.',
+      );
+    });
+    await waitFor(() => {
+      expect(server.events).toHaveLength(1);
+    });
+    expect(server.events[0]).toMatchObject({
+      seq: 7,
+      type: 'session.gap',
+      t_ms: 42_000,
+      payload: { reason: 'reload', previous_t_ms: 42_000 },
+    });
+  });
+
+  it('shows the time left, and says when time is up', async () => {
+    setup(
+      sessionDetail({
+        settings: { answer_mode: 'text', max_hint_level: 2, timer_minutes: 1, challenge_id: null },
+        resume: { last_seq: 2, last_t_ms: 61_000, code: null, notes: {}, hints_revealed: [] },
+      }),
+    );
+    await opened();
+    expect(screen.getByText('Time is up', { selector: '[aria-hidden="true"]' })).toBeVisible();
+    expect(
+      screen.getByText(/Time is up\. You can keep working, or end the session/),
+    ).toBeInTheDocument();
+  });
+
+  it('says when the server refuses the work, and lets the learner try again', async () => {
+    const { server, user } = setup();
+    server.refuse = () => apiError(422, 'invalid_event', 'An event did not match the contract.');
+    await opened();
+    expect(await screen.findByText('Not saved')).toBeVisible();
+    expect(
+      screen.getByText(/Your work could not be saved\. An event did not match the contract\./),
+    ).toBeInTheDocument();
+    server.refuse = null;
+    await user.click(screen.getByRole('button', { name: 'Try saving again' }));
+    expect(await screen.findByText('Saved')).toBeVisible();
+    expect(server.types()).toEqual(['session.started', 'code.snapshot']);
+  });
+
+  it('ends the session: sends everything, finishes it and opens the history', async () => {
+    const { server, user, router } = setup();
+    await opened();
+    await user.click(screen.getByRole('button', { name: 'End session' }));
+    const dialog = screen.getByRole('dialog', { name: 'End this session?' });
+    expect(
+      within(dialog).getByText(
+        'You have not submitted a solution. You can still end the session without one.',
+      ),
+    ).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: 'End session' }));
+    expect(await screen.findByRole('heading', { name: 'History page' })).toBeVisible();
+    expect(router.state.location.search).toBe(`?finished=${SESSION_ID}`);
+    expect(server.types().at(-1)).toBe('session.ended');
+    expect(server.finishedWith).toBe(server.events.at(-1)?.seq);
+    expect(await (await deviceOutbox()).pending(SESSION_ID)).toEqual([]);
+  });
+
+  it('keeps the learner in the room when the session cannot be ended', async () => {
+    const { user } = setup(sessionDetail(), {
+      extra: {
+        [`POST /api/v1/sessions/${SESSION_ID}/finish`]: () =>
+          apiError(409, 'events_missing', 'Some events have not arrived yet.'),
+      },
+    });
+    await opened();
+    await user.click(screen.getByRole('button', { name: 'End session' }));
+    const dialog = screen.getByRole('dialog', { name: 'End this session?' });
+    await user.click(within(dialog).getByRole('button', { name: 'End session' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'The session could not be ended. Some events have not arrived yet.',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Keep working' }));
+    expect(screen.getByRole('textbox', { name: 'Solution in Python' })).toBeVisible();
+  });
+
+  it('in explain-only mode shows the problem and the explanation, without an editor or tests', async () => {
+    const { container } = setup(sessionDetail({ mode: 'explain_only' }));
+    await screen.findByRole('heading', { level: 1, name: 'Pair Sum' });
+    expect(screen.getByRole('textbox', { name: 'Your explanation' })).toBeVisible();
+    expect(screen.queryByRole('textbox', { name: 'Solution in Python' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Run examples' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Tests' })).not.toBeInTheDocument();
+    expect(await axeViolations(container, { page: true })).toEqual([]);
+  });
+
+  it('in debug mode starts from the code with the bug, and says what to do', async () => {
+    const buggy = 'def pair_sum(nums, target):\n    return [0, 0]\n';
+    setup(
+      sessionDetail({
+        mode: 'debug',
+        starting_code: buggy,
+        settings: {
+          answer_mode: 'text',
+          max_hint_level: 2,
+          timer_minutes: null,
+          challenge_id: 'pair-sum-bug-1',
+        },
+      }),
+    );
+    expect(await opened()).toHaveValue(buggy);
+    expect(screen.getByText(/Debugging: Pairs that reuse one index\./)).toBeVisible();
+  });
+
+  it('says when another tab has the session open', async () => {
+    const request = vi.fn((_name: string, _options: unknown, callback: (lock: null) => unknown) =>
+      Promise.resolve(callback(null)),
+    );
+    Object.defineProperty(navigator, 'locks', { configurable: true, value: { request } });
+    try {
+      const { user } = setup();
+      expect(
+        await screen.findByRole('heading', { name: 'This session is open in another tab' }),
+      ).toBeVisible();
+      expect(screen.queryByRole('textbox', { name: 'Solution in Python' })).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Try again' }));
+      expect(request.mock.calls.length).toBeGreaterThan(4);
+    } finally {
+      Reflect.deleteProperty(navigator, 'locks');
+    }
+  });
+
+  it('on a wide screen, puts the panes side by side, with dividers and size buttons', async () => {
+    screenIsWide(true);
+    const { user } = setup();
+    await screen.findByRole('heading', { level: 1, name: 'Pair Sum' });
+    expect(
+      screen.getAllByRole('separator').map((separator) => separator.getAttribute('aria-label')),
+    ).toEqual([
+      'Resize the problem and code panes',
+      'Resize the code and tests panes',
+      'Resize the tests and notes panes',
+    ]);
+    const sizes = screen.getByRole('group', { name: 'Pane sizes' });
+    expect(
+      within(sizes)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Default', 'Wider code', 'Wider problem']);
+    await user.click(within(sizes).getByRole('button', { name: 'Wider code' }));
+    expect(screen.getByRole('textbox', { name: 'Solution in Python' })).toBeInTheDocument();
+  });
+
+  it('shows an ended session as saved, with no editor', async () => {
+    setup(sessionDetail({ status: 'review_ready', ended_at: '2026-12-17T10:20:00Z' }));
+    expect(await screen.findByRole('heading', { name: 'This session has ended' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'See your history' })).toHaveAttribute(
+      'href',
+      '/history',
+    );
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+});

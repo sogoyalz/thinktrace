@@ -2,6 +2,7 @@
 # The API for the browser tests (apps/web/e2e), started by Playwright:
 #   - a fresh `thinktrace_e2e` database each run, so accounts and rate limits from earlier runs
 #     never get in the way (the development database is not touched);
+#   - the practice problems from content/, imported and made active;
 #   - e-mails written to .local/e2e-outbox, where the tests read the links;
 #   - port 8766, allowing only the test web server on http://127.0.0.1:5174.
 set -euo pipefail
@@ -30,4 +31,5 @@ export AUDIO_PUBLIC=false
 
 cd apps/api
 uv run --quiet thinktrace-api db upgrade
+uv run --quiet thinktrace-api import-content --activate >/dev/null
 exec uv run thinktrace-api serve --port 8766

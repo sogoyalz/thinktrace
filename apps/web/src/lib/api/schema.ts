@@ -435,8 +435,9 @@ export interface paths {
     };
     /**
      * List Problems
-     * @description Problems from easy to hard. `topic` matches the main topic or any listed topic; `q`
-     *     matches words in the title, statement or topics, or part of the title.
+     * @description Problems from easy to hard. `topic` matches the main topic or any listed topic; `mode`
+     *     keeps problems that can be practised that way; `q` matches words in the title, statement or
+     *     topics, or part of the title.
      */
     get: operations['list_problems_api_v1_problems_get'];
     put?: never;
@@ -516,6 +517,102 @@ export interface paths {
     get: operations['search_api_v1_search_get'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Sessions
+     * @description Your sessions, newest first. status=active gives sessions still open; status=finished the
+     *     ones you ended.
+     */
+    get: operations['list_sessions_api_v1_sessions_get'];
+    put?: never;
+    /**
+     * Create Session
+     * @description Start a session on a problem of the active content release.
+     */
+    post: operations['create_session_api_v1_sessions_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/sessions/{session_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Session
+     * @description The session, the code to start the editor with, and what has been saved so far, so the
+     *     practice room can carry on after a reload.
+     */
+    get: operations['get_session_api_v1_sessions__session_id__get'];
+    put?: never;
+    post?: never;
+    /**
+     * Delete Session
+     * @description Delete the session and everything recorded in it. This cannot be undone.
+     */
+    delete: operations['delete_session_api_v1_sessions__session_id__delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/sessions/{session_id}/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Events
+     * @description The session's events in seq order, `limit` at a time.
+     */
+    get: operations['list_events_api_v1_sessions__session_id__events_get'];
+    put?: never;
+    /**
+     * Add Events
+     * @description Store a batch of up to 200 events. Sending a batch again is safe: events already stored
+     *     come back under `duplicates`. `gaps` lists seq ranges that have not arrived.
+     */
+    post: operations['add_events_api_v1_sessions__session_id__events_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/sessions/{session_id}/finish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Finish Session
+     * @description End the session once every event up to `last_seq` has arrived. Finishing a session
+     *     that has already ended returns it unchanged.
+     */
+    post: operations['finish_session_api_v1_sessions__session_id__finish_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -633,6 +730,13 @@ export interface components {
       /** Csrf Token */
       csrf_token: string;
     };
+    /** DebugChallenge */
+    DebugChallenge: {
+      /** Id */
+      id: string;
+      /** Title */
+      title: string;
+    };
     /** DeleteAccountIn */
     DeleteAccountIn: {
       /** Password */
@@ -683,6 +787,31 @@ export interface components {
       /** Title */
       title: string;
     };
+    /** EventBatch */
+    EventBatch: {
+      /** Events */
+      events: {
+        [key: string]: unknown;
+      }[];
+    };
+    /** EventBatchResult */
+    EventBatchResult: {
+      /** Duplicates */
+      duplicates: number[];
+      /** Gaps */
+      gaps: [number, number][];
+      /** Last Seq */
+      last_seq: number;
+      /** Stored */
+      stored: number[];
+    };
+    /** EventPage */
+    EventPage: {
+      /** Events */
+      events: components['schemas']['StoredEvent'][];
+      /** Next After Seq */
+      next_after_seq: number | null;
+    };
     /** ExampleTest */
     ExampleTest: {
       /** Case Id */
@@ -695,6 +824,11 @@ export interface components {
       };
       /** Position */
       position: number;
+    };
+    /** FinishRequest */
+    FinishRequest: {
+      /** Last Seq */
+      last_seq: number;
     };
     /** GroupOut */
     GroupOut: {
@@ -839,6 +973,20 @@ export interface components {
       /** Visible */
       visible: boolean;
     };
+    /** LastSubmit */
+    LastSubmit: {
+      /** Passed */
+      passed: number;
+      /** Revision */
+      revision: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'pass' | 'fail' | 'error' | 'timeout';
+      /** Total */
+      total: number;
+    };
     /** LessonOut */
     LessonOut: {
       /** Body */
@@ -959,8 +1107,12 @@ export interface components {
       check_mode: string;
       /** Constraints */
       constraints: unknown[];
+      /** Debug Challenges */
+      debug_challenges: components['schemas']['DebugChallenge'][];
       /** Difficulty */
       difficulty: string;
+      /** Estimated Minutes */
+      estimated_minutes: number;
       /** Examples */
       examples: components['schemas']['ExampleTest'][];
       /** Function Name */
@@ -977,6 +1129,8 @@ export interface components {
       };
       /** Learning Objectives */
       learning_objectives: unknown[];
+      /** Modes */
+      modes: ('practice' | 'explain_only' | 'debug')[];
       /** Output Spec */
       output_spec: string;
       /** Review Status */
@@ -1004,15 +1158,34 @@ export interface components {
       page: number;
       /** Page Size */
       page_size: number;
+      /** Topics */
+      topics: string[];
       /** Total */
       total: number;
+    };
+    /** ProblemProgress */
+    ProblemProgress: {
+      /** Active Session Id */
+      active_session_id: string | null;
+      /** Sessions */
+      sessions: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'solved' | 'attempted' | 'in_progress';
     };
     /** ProblemSummary */
     ProblemSummary: {
       /** Difficulty */
       difficulty: string;
+      /** Estimated Minutes */
+      estimated_minutes: number;
       /** Id */
       id: string;
+      /** Modes */
+      modes: ('practice' | 'explain_only' | 'debug')[];
+      progress: components['schemas']['ProblemProgress'] | null;
       /** Review Status */
       review_status: string;
       /** Title */
@@ -1062,6 +1235,35 @@ export interface components {
       /** Email */
       email: string;
     };
+    /**
+     * ResultSummary
+     * @description Filled in when the session finishes.
+     */
+    ResultSummary: {
+      /** Hints Revealed */
+      hints_revealed: number;
+      last_submit: components['schemas']['LastSubmit'] | null;
+      /** Runs */
+      runs: number;
+      /** Solved */
+      solved: boolean;
+      /** Submits */
+      submits: number;
+    };
+    /** ResumeOut */
+    ResumeOut: {
+      code: components['schemas']['SavedCodeOut'] | null;
+      /** Hints Revealed */
+      hints_revealed: string[];
+      /** Last Seq */
+      last_seq: number;
+      /** Last T Ms */
+      last_t_ms: number;
+      /** Notes */
+      notes: {
+        [key: string]: string;
+      };
+    };
     /** RubricOut */
     RubricOut: {
       /** Common Mistakes */
@@ -1078,6 +1280,15 @@ export interface components {
       review_status: string;
       /** Version */
       version: number;
+    };
+    /** SavedCodeOut */
+    SavedCodeOut: {
+      /** Revision */
+      revision: number;
+      /** Sha256 */
+      sha256: string;
+      /** Source */
+      source: string;
     };
     /** SearchHit */
     SearchHit: {
@@ -1106,6 +1317,154 @@ export interface components {
       page_size: number;
       /** Total */
       total: number;
+    };
+    /** SessionCreate */
+    SessionCreate: {
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: 'practice' | 'explain_only' | 'debug';
+      /** Problem Id */
+      problem_id: string;
+      settings?: components['schemas']['SessionSettings'];
+    };
+    /** SessionDetail */
+    SessionDetail: {
+      /** Check Mode */
+      check_mode: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Duration Ms */
+      duration_ms: number | null;
+      /** Ended At */
+      ended_at: string | null;
+      /** Function Name */
+      function_name: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: 'practice' | 'simulator' | 'explain_only' | 'debug';
+      /** Problem Id */
+      problem_id: string;
+      /** Problem Title */
+      problem_title: string;
+      /** Problem Version */
+      problem_version: number;
+      /**
+       * Release Id
+       * Format: uuid
+       */
+      release_id: string;
+      result_summary: components['schemas']['ResultSummary'] | null;
+      resume: components['schemas']['ResumeOut'];
+      settings: components['schemas']['SessionSettings'];
+      /** Started At */
+      started_at: string | null;
+      /** Starting Code */
+      starting_code: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | 'draft'
+        | 'active'
+        | 'finalizing'
+        | 'recorded'
+        | 'transcribing'
+        | 'review_ready'
+        | 'evaluating'
+        | 'complete'
+        | 'abandoned';
+      /** Submitted */
+      submitted: boolean;
+    };
+    /** SessionOut */
+    SessionOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Duration Ms */
+      duration_ms: number | null;
+      /** Ended At */
+      ended_at: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: 'practice' | 'simulator' | 'explain_only' | 'debug';
+      /** Problem Id */
+      problem_id: string;
+      /** Problem Title */
+      problem_title: string;
+      /** Problem Version */
+      problem_version: number;
+      result_summary: components['schemas']['ResultSummary'] | null;
+      settings: components['schemas']['SessionSettings'];
+      /** Started At */
+      started_at: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | 'draft'
+        | 'active'
+        | 'finalizing'
+        | 'recorded'
+        | 'transcribing'
+        | 'review_ready'
+        | 'evaluating'
+        | 'complete'
+        | 'abandoned';
+      /** Submitted */
+      submitted: boolean;
+    };
+    /** SessionPage */
+    SessionPage: {
+      /** Items */
+      items: components['schemas']['SessionOut'][];
+      /** Page */
+      page: number;
+      /** Page Size */
+      page_size: number;
+      /** Total */
+      total: number;
+    };
+    /** SessionSettings */
+    SessionSettings: {
+      /**
+       * Answer Mode
+       * @default text
+       * @constant
+       */
+      answer_mode: 'text';
+      /** Challenge Id */
+      challenge_id?: string | null;
+      /**
+       * Max Hint Level
+       * @default 3
+       */
+      max_hint_level: number;
+      /** Timer Minutes */
+      timer_minutes?: number | null;
     };
     /** SettingsOut */
     SettingsOut: {
@@ -1174,6 +1533,26 @@ export interface components {
       match: boolean;
       /** Text */
       text: string;
+    };
+    /** StoredEvent */
+    StoredEvent: {
+      /**
+       * Event Id
+       * Format: uuid
+       */
+      event_id: string;
+      /** Payload */
+      payload: {
+        [key: string]: unknown;
+      };
+      /** Schema Version */
+      schema_version: number;
+      /** Seq */
+      seq: number;
+      /** T Ms */
+      t_ms: number;
+      /** Type */
+      type: string;
     };
     /** TokenIn */
     TokenIn: {
@@ -2035,6 +2414,7 @@ export interface operations {
       query?: {
         topic?: string | null;
         difficulty?: ('easy' | 'medium' | 'hard') | null;
+        mode?: ('practice' | 'explain_only' | 'debug') | null;
         /** @description Words to look for. */
         q?: string | null;
         /** @description Page number, from 1. */
@@ -2217,6 +2597,300 @@ export interface operations {
         content: {
           'application/json': components['schemas']['SearchPage'];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_sessions_api_v1_sessions_get: {
+    parameters: {
+      query?: {
+        problem_id?: string | null;
+        status?: ('active' | 'finished') | null;
+        /** @description Page number, from 1. */
+        page?: number;
+        /** @description Items per page, at most 50. */
+        page_size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SessionPage'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  create_session_api_v1_sessions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SessionCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SessionOut'];
+        };
+      };
+      /** @description No such problem */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_session_api_v1_sessions__session_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SessionDetail'];
+        };
+      };
+      /** @description No session of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  delete_session_api_v1_sessions__session_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No session of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_events_api_v1_sessions__session_id__events_get: {
+    parameters: {
+      query?: {
+        after_seq?: number;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EventPage'];
+        };
+      };
+      /** @description No session of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  add_events_api_v1_sessions__session_id__events_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EventBatch'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EventBatchResult'];
+        };
+      };
+      /** @description No session of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description An event conflicts with a saved one, or the session has ended */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description An event, or the session, is too large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description An event breaks the event contract */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  finish_session_api_v1_sessions__session_id__finish_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FinishRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SessionOut'];
+        };
+      };
+      /** @description No session of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Events are missing, or the session cannot be finished */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

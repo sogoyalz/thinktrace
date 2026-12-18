@@ -19,6 +19,7 @@ How to run the ThinkTrace website on your own machine. The build plan is `docs/W
 | `apps/web` | React website (Vite, TypeScript) | none |
 | `apps/api` | Website backend, package `thinktrace_api` | its own: `apps/api/pyproject.toml` and `apps/api/uv.lock` |
 | `infra` | Local services (`docker-compose.yml`) | none |
+| `packages/contracts` | Formats the website and the API share: the JSON Schema for practice session events (see its `README.md`) | none |
 | `tools`, `tests`, `content` | Content files and the offline audio pipeline | the root `pyproject.toml` and `uv.lock` |
 
 The API is a separate uv project, not a workspace member of the root project:
@@ -123,9 +124,10 @@ The web app is in `apps/web/src`:
 |---|---|
 | `app/` | The route table (`routes.ts`), the layout, header and footer, error pages and the query client |
 | `routes/` | Pages. Pages not built yet use `PlaceholderPage`, which names the build step that makes them. `routes/dev/` holds tools that exist only in development builds. |
-| `features/` | Code for one area, such as sign-in (`auth/`) and settings (`settings/`) |
+| `features/` | Code for one area, such as sign-in (`auth/`), settings (`settings/`) and practice (`practice/`: the API hooks, the practice room's panes and the session recorder) |
 | `components/ui/` | The design system: buttons, form fields, dialogs, the audio player, the code editor and the rest |
 | `lib/api/` | The typed API client, its error type, and the generated `openapi.json` and `schema.ts` |
+| `lib/contracts/` | Types generated from `packages/contracts` by `pnpm gen:contracts`. Never edit them by hand. |
 | `lib/runner/` | The Python runner: `createRunner()` and `useRunner()`, the Web Worker that hosts Pyodide, and `harness.py`, which calls the learner's function and checks each answer |
 | `stores/` | Small client-side state: theme and motion preferences, toasts |
 | `styles/index.css` | Design tokens (colours, type, radii) for the light and dark themes, and the fonts |
@@ -134,9 +136,11 @@ The web app is in `apps/web/src`:
 | Command (in `apps/web`) | What it does |
 |---|---|
 | `pnpm gen:api` | Regenerate `src/lib/api/openapi.json` and `schema.ts` from the API. Run it after changing an API route or schema. |
-| `pnpm check:api` | Regenerate them and fail if they changed, so a forgotten `gen:api` shows up |
+| `pnpm check:api` | Regenerate them and fail if they changed, so a forgotten `gen:api` shows up. It compares with git, so commit a deliberate change to them first. |
+| `pnpm gen:contracts` | Regenerate `src/lib/contracts/sessionEvents.ts` from `packages/contracts/session-events.schema.json` |
+| `pnpm check:contracts` | Regenerate it and fail if it changed |
 | `pnpm test` | Vitest, once. `pnpm exec vitest` keeps watching. |
-| `pnpm test:e2e` | Playwright browser tests (`e2e/`). Needs Docker running and Google Chrome installed. It starts its own API (port 8766, a fresh `thinktrace_e2e` database each run, e-mails in `.local/e2e-outbox`) and web server (port 5174), so `pnpm dev` can keep running. The runner tests also need `uv`: they export the judge fixture to `.local/judge-fixture.json` first. In CI, run `pnpm exec playwright install chromium` and set `E2E_CHANNEL=chromium`. |
+| `pnpm test:e2e` | Playwright browser tests (`e2e/`). Needs Docker running and Google Chrome installed. It starts its own API (port 8766, a fresh `thinktrace_e2e` database each run with `content/` imported, e-mails in `.local/e2e-outbox`) and web server (port 5174), so `pnpm dev` can keep running. The runner tests also need `uv`: they export the judge fixture to `.local/judge-fixture.json` first. In CI, run `pnpm exec playwright install chromium` and set `E2E_CHANNEL=chromium`. |
 
 - **Adding a page:** create it in `routes/`, then in `app/routes.ts` replace the route's `placeholder` loader with one that imports the page. Give the route a `handle` with its `title`; it becomes the document title.
 - **Calling the API:** `await call(api.GET('/api/v1/modules'))` returns the data or throws an `ApiError`. Paths, parameters and bodies are type-checked against the schema. The client adds the CSRF token to POST, PUT, PATCH and DELETE.
@@ -148,6 +152,10 @@ The web app is in `apps/web/src`:
 - **The runner lab** at http://127.0.0.1:5173/dev/runner runs any code against any cases, or a problem's examples, and shows the whole result. It exists only in development builds. Its buttons fill in code that tests each limit.
 - **Pyodide** is the npm package `pyodide` (exact version in `package.json`), served from `/pyodide/` by `vite-plugins/pyodide.ts` in development and copied into `dist/pyodide/` by the build. Nothing is loaded from a CDN. Every run records `runner_version`, such as `1+pyodide.314.0.8`: the judge's `VERSION` in `harness.py` and the version Pyodide reports. After upgrading Pyodide, run `pnpm test:e2e`, which checks every reference solution in the real runner.
 - **Changing the judge:** `harness.py` is a copy of the check modes in `tools/problems.py`. `tests/test_runner_harness.py` (repo root) checks the two agree on every test case and many wrong answers, so change both together, and raise `VERSION` in `harness.py` when results could change.
+- **The practice room** (`routes/practice/PracticeRoomPage.tsx`, `features/practice/`) records a session as events in the format of `packages/contracts`: code snapshots, runs, opened hints and notes. `SessionRecorder` gives each event the next `seq` and the session time, writes it to an outbox in IndexedDB first, and the uploader sends the outbox in batches, retrying with a growing wait. After a reload it restores the newest code, notes and hints from the server and the outbox, and records a `session.gap`. When the page is hidden or closed, edits not saved yet are also copied to `localStorage` at once (`recorder/drafts.ts`), because an IndexedDB write may not finish during unload. Only one tab records a session (Web Locks). The outbox and the copy are cleared when the session finishes or is deleted, not yet at sign-out.
+- **Testing the practice room:** `PracticeRoomPage` takes `createWorker` (a fake Python worker: `FakePython` in `src/test/practice.ts`) and `loadEditor={null}` (the plain text box instead of Monaco). `FakeEvents` stands in for the events and finish endpoints and keeps what it was sent. jsdom has no layout, so the room's tests use the stacked layout of a narrow screen. `fake-indexeddb` provides IndexedDB in the tests.
+- **The code editor** (`components/ui/CodeEditor.tsx`) passes each edit up with `onChange`. When the page shows back an edit it was sent, the editor ignores it, because by then more may have been typed; any other `value` replaces the text. While Monaco loads, a plain text box takes typing, and it hands the focus and the cursor to the editor once it is ready. In a browser test, type into Monaco with a short delay between keys and let it indent, as `typeCode` in `e2e/practice.spec.ts` does: `keyboard.insertText` of several lines comes out indented unpredictably.
+- **Bundle size:** `vite-plugins/chunkBudget.ts` warns when one of the app's own chunks passes 500 kB, or one of the code editor's on-demand chunks passes 2,500 kB.
 - **The preview build** (`pnpm --dir apps/web preview`, port 4173) can call the API only if `WEB_ORIGIN=http://127.0.0.1:4173` is set for the API, because the API allows one web origin.
 
 ## Ports

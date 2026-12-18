@@ -3,7 +3,8 @@
     {"error": {"code": str, "message": str, "retryable": bool, "request_id": str}}
 
 Validation errors (422) also carry "fields": a list of {"location", "message"} with no input
-values, so nothing the user sent is echoed back or logged. Unexpected errors never include a
+values, so nothing the user sent is echoed back or logged. Some errors add "details", an object
+the client can act on (for example, the event numbers that conflict). Unexpected errors never include a
 traceback in the response.
 """
 
@@ -53,12 +54,14 @@ class AppError(Exception):
         *,
         retryable: bool | None = None,
         headers: dict[str, str] | None = None,
+        details: dict[str, Any] | None = None,
     ) -> None:
         self.status = status
         self.code = code or DEFAULT_CODES.get(status, "error")
         self.message = message or _default_message(status)
         self.retryable = status in RETRYABLE_STATUSES if retryable is None else retryable
         self.headers = headers
+        self.details = details
         super().__init__(f"{self.status} {self.code}: {self.message}")
 
 
@@ -75,7 +78,13 @@ def _default_message(status: int) -> str:
 
 
 def error_body(
-    status: int, code: str, message: str, *, retryable: bool, fields: Sequence[dict[str, str]] | None = None
+    status: int,
+    code: str,
+    message: str,
+    *,
+    retryable: bool,
+    fields: Sequence[dict[str, str]] | None = None,
+    details: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     error: dict[str, Any] = {
         "code": code,
@@ -85,6 +94,8 @@ def error_body(
     }
     if fields is not None:
         error["fields"] = list(fields)
+    if details is not None:
+        error["details"] = details
     return {"error": error}
 
 
@@ -96,10 +107,11 @@ def error_response(
     retryable: bool = False,
     fields: Sequence[dict[str, str]] | None = None,
     headers: dict[str, str] | None = None,
+    details: dict[str, Any] | None = None,
 ) -> JSONResponse:
     response_headers = {REQUEST_ID_HEADER: current_request_id(), **(headers or {})}
     return JSONResponse(
-        error_body(status, code, message, retryable=retryable, fields=fields),
+        error_body(status, code, message, retryable=retryable, fields=fields, details=details),
         status_code=status,
         headers=response_headers,
     )
@@ -112,7 +124,9 @@ def internal_error_response() -> JSONResponse:
 async def _handle_app_error(_request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, AppError):  # registered only for this type
         raise TypeError(type(exc).__name__)
-    return error_response(exc.status, exc.code, exc.message, retryable=exc.retryable, headers=exc.headers)
+    return error_response(
+        exc.status, exc.code, exc.message, retryable=exc.retryable, headers=exc.headers, details=exc.details
+    )
 
 
 async def _handle_http_exception(_request: Request, exc: Exception) -> JSONResponse:

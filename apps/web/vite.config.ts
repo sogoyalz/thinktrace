@@ -2,18 +2,22 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { configDefaults } from 'vitest/config';
+import { EDITOR_BUDGET, chunkBudget } from './vite-plugins/chunkBudget.ts';
 import { pyodide } from './vite-plugins/pyodide.ts';
 
 // Ports are fixed and documented in README.md. strictPort fails loudly instead of
 // silently moving to another port, which would break the API's CORS allow-list.
 export default defineConfig({
-  plugins: [react(), tailwindcss(), pyodide()],
+  plugins: [react(), tailwindcss(), pyodide(), chunkBudget()],
   // The browser tests' server uses its own cache, so it never writes over `pnpm dev`'s.
   cacheDir: process.env.VITE_CACHE_DIR ?? 'node_modules/.vite',
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
   // The Python worker loads Pyodide with import(), so it is built as an ES module.
   worker: { format: 'es' },
+  // Chunk sizes are checked by chunkBudget(), which holds the app's own chunks to 500 kB and
+  // the code editor's to more; Vite's single limit is set to the larger one.
+  build: { chunkSizeWarningLimit: EDITOR_BUDGET / 1000 },
   test: {
     environment: 'jsdom',
     globals: true,

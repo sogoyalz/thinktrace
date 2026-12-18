@@ -16,6 +16,12 @@ export function useRouteTitle(): string | undefined {
   return undefined;
 }
 
+/** True when the page asks for the whole window width. */
+export function useWideLayout(): boolean {
+  const matches = useMatches();
+  return matches.some((match) => isRouteHandle(match.handle) && match.handle.layout === 'wide');
+}
+
 export function useRouteChrome(main: React.RefObject<HTMLElement | null>): void {
   const title = useRouteTitle();
   const { pathname } = useLocation();

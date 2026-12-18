@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thinktrace.invalid/contracts/session-events.schema.json",
+  "title": "SessionEvent",
+  "description": "One event in a practice session's log (PROJECT_PLAN.md section 6.1). The browser writes events; the API checks each one against this schema and rejects unknown types. Times are milliseconds from the session's start, on the browser's monotonic clock. seq orders events and starts at 1.",
+  "oneOf": [
+    { "$ref": "#/$defs/SessionStartedEvent" },
+    { "$ref": "#/$defs/SessionGapEvent" },
+    { "$ref": "#/$defs/SessionEndedEvent" },
+    { "$ref": "#/$defs/SessionSubmittedEvent" },
+    { "$ref": "#/$defs/CodeSnapshotEvent" },
+    { "$ref": "#/$defs/RunRequestedEvent" },
+    { "$ref": "#/$defs/RunCompletedEvent" },
+    { "$ref": "#/$defs/RunFailedEvent" },
+    { "$ref": "#/$defs/CandidateNoteEvent" },
+    { "$ref": "#/$defs/HintRevealedEvent" }
+  ],
+  "$defs": {
+    "Uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "Seq": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+    "TimeMs": {
+      "description": "Milliseconds from the session's start. At most seven days.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 604800000
+    },
+    "Sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "Revision": {
+      "description": "The code's revision: 1 for the first snapshot, then one more for each change.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "Slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$", "maxLength": 120 },
+    "CaseId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "maxLength": 120 },
+    "Mode": { "enum": ["practice", "explain_only", "debug", "simulator"] },
+    "RunKind": {
+      "description": "run: the visible example tests. submit: every test, hidden ones included.",
+      "enum": ["run", "submit"]
+    },
+    "CodeError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "message", "line", "traceback"],
+      "properties": {
+        "type": { "type": "string", "maxLength": 100 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "line": { "type": ["integer", "null"], "minimum": 0 },
+        "traceback": { "type": "string", "maxLength": 4000 }
+      }
+    },
+    "CaseResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "status", "got", "expected", "stdout", "error", "note", "elapsed_ms"],
+      "properties": {
+        "case_id": { "$ref": "#/$defs/CaseId" },
+        "status": { "enum": ["pass", "fail", "error", "timeout", "not_run"] },
+        "got": { "type": ["string", "null"], "maxLength": 1000 },
+        "expected": { "type": ["string", "null"], "maxLength": 1000 },
+        "stdout": { "type": "string", "maxLength": 10240 },
+        "error": { "oneOf": [{ "$ref": "#/$defs/CodeError" }, { "type": "null" }] },
+        "note": { "type": ["string", "null"], "maxLength": 1000 },
+        "elapsed_ms": { "type": "integer", "minimum": 0 }
+      }
+    },
+
+    "SessionStartedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "problem_id", "problem_version", "language"],
+      "properties": {
+        "mode": { "$ref": "#/$defs/Mode" },
+        "problem_id": { "$ref": "#/$defs/Slug" },
+        "problem_version": { "type": "integer", "minimum": 1 },
+        "language": { "const": "python" }
+      }
+    },
+    "SessionGapPayload": {
+      "description": "The page was reloaded or reopened. Session time carries on from the last saved event (previous_t_ms); the time the page was closed is not counted. wall_gap_ms is how long that was by the wall clock, when known.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "previous_t_ms", "resumed_t_ms", "wall_gap_ms"],
+      "properties": {
+        "reason": { "enum": ["reload"] },
+        "previous_t_ms": { "$ref": "#/$defs/TimeMs" },
+        "resumed_t_ms": { "$ref": "#/$defs/TimeMs" },
+        "wall_gap_ms": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "SessionEndedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason"],
+      "properties": { "reason": { "enum": ["finished"] } }
+    },
+    "SessionSubmittedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "sha256", "run_id"],
+      "properties": {
+        "revision": { "$ref": "#/$defs/Revision" },
+        "sha256": { "$ref": "#/$defs/Sha256" },
+        "run_id": { "oneOf": [{ "$ref": "#/$defs/Uuid" }, { "type": "null" }] }
+      }
+    },
+    "CodeSnapshotPayload": {
+      "description": "The whole source. Sent 500 ms after typing stops, and straight away before a run, a submit, when the editor loses focus and when the session ends. At most 64 KiB in UTF-8 (the API checks bytes; the schema can only count characters).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language", "source", "revision", "sha256", "reason"],
+      "properties": {
+        "language": { "const": "python" },
+        "source": { "type": "string", "maxLength": 65536 },
+        "revision": { "$ref": "#/$defs/Revision" },
+        "sha256": { "$ref": "#/$defs/Sha256" },
+        "reason": { "enum": ["start", "edit", "run", "submit", "blur", "end", "hidden"] }
+      }
+    },
+    "RunRequestedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "kind", "revision", "sha256", "case_ids"],
+      "properties": {
+        "run_id": { "$ref": "#/$defs/Uuid" },
+        "kind": { "$ref": "#/$defs/RunKind" },
+        "revision": { "$ref": "#/$defs/Revision" },
+        "sha256": { "$ref": "#/$defs/Sha256" },
+        "case_ids": { "type": "array", "items": { "$ref": "#/$defs/CaseId" }, "maxItems": 100 }
+      }
+    },
+    "RunCompletedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "kind",
+        "revision",
+        "status",
+        "passed",
+        "total",
+        "cases",
+        "stdout",
+        "error",
+        "output_truncated",
+        "elapsed_ms",
+        "runner_version"
+      ],
+      "properties": {
+        "run_id": { "$ref": "#/$defs/Uuid" },
+        "kind": { "$ref": "#/$defs/RunKind" },
+        "revision": { "$ref": "#/$defs/Revision" },
+        "status": { "enum": ["pass", "fail", "error", "timeout"] },
+        "passed": { "type": "integer", "minimum": 0 },
+        "total": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "cases": { "type": "array", "items": { "$ref": "#/$defs/CaseResult" }, "maxItems": 100 },
+        "stdout": { "type": "string", "maxLength": 10240 },
+        "error": { "oneOf": [{ "$ref": "#/$defs/CodeError" }, { "type": "null" }] },
+        "output_truncated": { "type": "boolean" },
+        "elapsed_ms": { "type": "integer", "minimum": 0 },
+        "runner_version": { "type": "string", "minLength": 1, "maxLength": 60 }
+      }
+    },
+    "RunFailedPayload": {
+      "description": "The runner itself could not run the code (for example, Python failed to load). Not a wrong answer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "message"],
+      "properties": {
+        "run_id": { "$ref": "#/$defs/Uuid" },
+        "message": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "CandidateNotePayload": {
+      "description": "The whole text of a note, sent a moment after typing stops. The latest event for a note_id is its current text.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note_id", "text", "source"],
+      "properties": {
+        "note_id": { "$ref": "#/$defs/Slug" },
+        "text": { "type": "string", "maxLength": 20000 },
+        "source": { "const": "typed" }
+      }
+    },
+    "HintRevealedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hint_id", "level"],
+      "properties": {
+        "hint_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 10 }
+      }
+    },
+
+    "SessionStartedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "event_id": { "$ref": "#/$defs/Uuid" },
+        "seq": { "$ref": "#/$defs/Seq" },
+        "t_ms": { "$ref": "#/$defs/TimeMs" },
+        "type": { "const": "session.started" },
+        "payload": { "$ref": "#/$defs/SessionStartedPayload" }
+      }
+    },
+    "SessionGapEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "event_id": { "$ref": "#/$defs/Uuid" },
+        "seq": { "$ref": "#/$defs/Seq" },
+        "t_ms": { "$ref": "#/$defs/TimeMs" },
+        "type": { "const": "session.gap" },
+        "payload": { "$ref": "#/$defs/SessionGapPayload" }
+      }
+    },
+    "SessionEndedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "event_id": { "$ref": "#/$defs/Uuid" },
+        "seq": { "$ref": "#/$defs/Seq" },
+        "t_ms": { "$ref": "#/$defs/TimeMs" },
+        "type": { "const": "session.ended" },
+        "payload": { "$ref": "#/$defs/SessionEndedPayload" }
+      }
+    },
+    "SessionSubmittedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "event_id": { "$ref": "#/$defs/Uuid" },
+        "seq": { "$ref": "#/$defs/Seq" },
+        "t_ms": { "$ref": "#/$defs/TimeMs" },
+        "type": { "const": "session.submitted" },
+        "payload": { "$ref": "#/$defs/SessionSubmittedPayload" }
+      }
+    },
+    "CodeSnapshotEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "event_id": { "$ref": "#/$defs/Uuid" },
+        "seq": { "$ref": "#/$defs/Seq" },
+        "t_ms": { "$ref": "#/$defs/TimeMs" },
+        "type": { "const": "code.snapshot" },
+        "payload": { "$ref": "#/$defs/CodeSnapshotPayload" }
+      }
+    },
+    "RunRequestedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "event_id": { "$ref": "#/$defs/Uuid" },
+        "seq": { "$ref": "#/$defs/Seq" },
+        "t_ms": { "$ref": "#/$defs/TimeMs" },
+        "type": { "const": "run.requested" },
+        "payload": { "$ref": "#/$defs/RunRequestedPayload" }
+      }
+    },
+    "RunCompletedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "event_id": { "$ref": "#/$defs/Uuid" },
+        "seq": { "$ref": "#/$defs/Seq" },
+        "t_ms": { "$ref": "#/$defs/TimeMs" },
+        "type": { "const": "run.completed" },
+        "payload": { "$ref": "#/$defs/RunCompletedPayload" }
+      }
+    },
+    "RunFailedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "event_id": { "$ref": "#/$defs/Uuid" },
+        "seq": { "$ref": "#/$defs/Seq" },
+        "t_ms": { "$ref": "#/$defs/TimeMs" },
+        "type": { "const": "run.failed" },
+        "payload": { "$ref": "#/$defs/RunFailedPayload" }
+      }
+    },
+    "CandidateNoteEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "event_id": { "$ref": "#/$defs/Uuid" },
+        "seq": { "$ref": "#/$defs/Seq" },
+        "t_ms": { "$ref": "#/$defs/TimeMs" },
+        "type": { "const": "candidate.note" },
+        "payload": { "$ref": "#/$defs/CandidateNotePayload" }
+      }
+    },
+    "HintRevealedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "event_id": { "$ref": "#/$defs/Uuid" },
+        "seq": { "$ref": "#/$defs/Seq" },
+        "t_ms": { "$ref": "#/$defs/TimeMs" },
+        "type": { "const": "hint.revealed" },
+        "payload": { "$ref": "#/$defs/HintRevealedPayload" }
+      }
+    }
+  }
+}

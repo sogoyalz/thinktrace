@@ -5,12 +5,14 @@ import { VerifyEmailBanner } from '../features/auth/VerifyEmailBanner.tsx';
 import { usePreferenceSync } from '../features/settings/usePreferenceSync.ts';
 import { Footer } from './Footer.tsx';
 import { Header } from './Header.tsx';
-import { useRouteChrome } from './useRouteChrome.ts';
+import { cx } from '../lib/cx.ts';
+import { useRouteChrome, useWideLayout } from './useRouteChrome.ts';
 
 export function Layout() {
   const main = useRef<HTMLElement>(null);
   usePreferenceSync();
   useRouteChrome(main);
+  const wide = useWideLayout();
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -24,7 +26,10 @@ export function Layout() {
         ref={main}
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 focus:outline-none sm:px-6 sm:py-10"
+        className={cx(
+          'mx-auto w-full flex-1 px-4 focus:outline-none sm:px-6',
+          wide ? 'max-w-[1800px] py-4' : 'max-w-6xl py-8 sm:py-10',
+        )}
       >
         <VerifyEmailBanner />
         <Outlet />

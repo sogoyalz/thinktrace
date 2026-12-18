@@ -974,6 +974,47 @@ Sessions API (section 6) and event storage (section 5.3).
 - the outbox survives a reload (Playwright);
 - submit stores the run results.
 
+**Status:** done 2026-12-18. In Chrome a learner can pick a problem, write code, run the examples, submit, reload mid-session without losing work (a note typed just before the reload included), and finish; the session then shows on `/history`. Notes on what was built:
+- **The event contract** (`packages/contracts/`, with a `README.md`):
+  - `session-events.schema.json` (JSON Schema 2020-12) defines the envelope and the ten event types used so far: `session.started`, `session.gap`, `session.submitted`, `session.ended`, `code.snapshot`, `run.requested`, `run.completed`, `run.failed`, `hint.revealed` and `candidate.note`, from PROJECT_PLAN.md section 6.1. `fixtures/session-events.json` holds valid and invalid examples.
+  - The API checks every event against it (`jsonschema` 4.26.0) and refuses unknown types. The website's types are generated from it (`pnpm gen:contracts`; `pnpm check:contracts` catches a forgotten run). The API reads the schema from `packages/contracts`, so **the API's container image must include that folder (Step 23).**
+- **The Sessions API** (`/api/v1/sessions`):
+  - `POST` creates a session from the setup page's choices, stored in the new `practice_sessions.settings` column (migration `0005`): typing or speaking, the timer, the hint limit, and for debug sessions the challenge to start from. `GET` lists the learner's sessions, a page at a time, in progress or finished. `GET /{id}` returns the session with what a reload needs to carry on: the newest code, notes, opened hints and the last `seq`. `DELETE /{id}` removes the session and everything recorded in it.
+  - `POST /{id}/events` stores up to 200 events. Sending a batch again is safe: events already stored come back as duplicates. An event that reuses a stored `seq` or id with different content is a conflict (409), and nothing in its batch is stored. Missing `seq` numbers are reported as gaps until they arrive, never filled in. Limits: 256 KiB an event (413), 20,000 events a session. `GET /{id}/events` reads the log back.
+  - Each `code.snapshot` is also written to `code_snapshots` (the hash is checked; a revision saved again with other code is a 409), and each `run.completed` to `runs`. A submission must include every test in the judge bundle. `session.submitted` marks the session as submitted as soon as it is stored, so the room and the history see it at once.
+  - `POST /{id}/finish` ends the session once every event up to `last_seq` has arrived (409 otherwise). With no recording before Step 14, it always goes to `review_ready`; Step 14 will send sessions with audio to `recorded`. A finished session takes no new events.
+  - **Changed from the plan:** there is no `POST /runs`: runs are written from `run.completed` events, so a run is never stored apart from the log. Errors gain a `details` field (for example the conflicting `seq` numbers).
+- **The catalogue** (`/practice`): search and filters for topic, difficulty and way to practise, kept in the address; progress ("In progress" with a link to continue, "Tried" or "Solved") and the estimated time on each problem. The API adds `estimated_minutes`, `modes`, `progress` and a list of topics for the filter. **Changed from the plan:** the content has no timings yet, so the estimate comes from the difficulty (15, 25 or 40 minutes).
+- **Setup** (`/practice/:id/setup`): the way to practise (solve and explain, explain only, or debug, with a choice of bug when there are several), the timer, the hint limit and a notice of what is saved. Speaking, and the interview simulator, say "coming in a later update" (Step 14 and later). An open session on the same problem is offered to continue instead.
+- **The practice room** (`/practice/session/:id`, a wide page):
+  - Resizable panes (problem, code, tests and notes) on wide screens, stacked on narrow ones. Pane sizes are kept per browser, and "Pane sizes" buttons do the same as dragging (WCAG 2.5.7). Explain-only sessions show the problem and the explanation box only.
+  - Monaco with Python; "Run examples" and "Submit" (every test from the judge bundle; hidden tests show as "Hidden test: 1 of 6"); hints opened one at a time, with focus moved to each; notes; the timer, which announces 5 minutes left, 1 minute left and time up; a save indicator; and an end-session dialog that says when nothing was submitted.
+  - A session open in another tab says so instead of recording twice (Web Locks). An ended session shows as ended.
+- **The recorder** (`features/practice/recorder/`):
+  - Session time comes from `performance.now()`. Code is saved 500 ms after typing stops, and before a run, a submission, when the editor loses focus, when the page is hidden and at the end; notes 1 s after typing stops and when the box loses focus. Each snapshot has the next revision and a SHA-256.
+  - Events go to an IndexedDB outbox (Dexie) first, then to the API in batches, retrying with a doubling wait (up to 30 s, and at once when the browser comes back online). A refusal that retrying cannot fix stops the uploads and shows "Not saved" with a "Try saving again" button; the events stay on the device.
+  - **Added to the plan:** an IndexedDB write started while the page unloads can be cut off, and a browser check lost a note typed just before a reload. So when the page is hidden or closed, edits not saved yet are also copied to `localStorage` at once (`drafts.ts`) and recorded when the session next opens, unless something newer was saved after them.
+  - After a reload the room restores the code, notes and hints from the server and the outbox, records a `session.gap`, and says "Welcome back". `session.ended` is written only once, even when ending is tried again.
+- **History** (`/history`): every session, newest first, with its mode, time, outcome (solved, last submission, runs, hints), a filter, "Continue" or "Practise again", and delete with confirmation (which also clears what this device kept of the session). The session just finished is marked.
+- **Fixed on the way:**
+  - The code editor applied the page's copy of the code after each render, so a key typed between a render and the screen update was lost and the cursor jumped to the start. It now ignores the page showing back its own edits. The plain text box shown while Monaco loads now hands the focus and cursor over to it.
+  - The history page's delete buttons were announced as "Deletethe session on …". The space now sits outside the hidden text.
+  - The code editor's on-demand chunks set off Vite's 500 kB warning, as Step 8 expected. `vite-plugins/chunkBudget.ts` now keeps 500 kB for the app's own chunks and allows the editor's up to 2,500 kB.
+  - The generator options `declarationStyle` and `readonly` in `scripts/gen-contracts.ts` do not exist in `json-schema-to-typescript` 16 and were silently ignored; they are removed, and the output is unchanged. The `scripts` folder is now type-checked.
+- **Known limits:**
+  - The problem pane shows the active content release, while the judge bundle uses the session's own release. They differ only for a session that spans a content release.
+  - The outbox and the drafts copy stay on the device until the session finishes or is deleted. They are not cleared at sign-out yet (Step 21 should decide).
+  - If ending fails while offline and the learner keeps working, `session.ended` is already in the log, and later edits are recorded after it.
+  - Session time does not count the time between closing the page and opening it again; the `session.gap` event records that wall-clock time.
+- **Tests:**
+  - API: 77 new, among them the contract tests for duplicates, gaps, conflicts and oversized events, a submission storing its run, finishing, and deleting.
+  - Web: 62 new, for the recorder (outbox, uploads, retries, reload, drafts), the catalogue, setup, the room, history and the editor fixes.
+  - Playwright: `e2e/practice.spec.ts` runs the whole journey in Chrome with axe on every page. It also blocks the events endpoint, edits, checks the events are waiting in IndexedDB, reloads, and sees them reach the API. The test API now imports `content/`.
+- **Checks:** 350 web tests, 426 API tests and 1,235 root tests pass. All 11 Playwright tests pass in Chrome, taking 2.2 minutes; the new journey also passed 3 more times in a row.
+- **Left for later:**
+  - Clearing the outbox and the drafts copy at sign-out (Step 21).
+  - Recording out loud (Step 14), and the simulator.
+
 ### Step 10: Learn (course, AlgoHear and interviews)
 
 **Build prompt**

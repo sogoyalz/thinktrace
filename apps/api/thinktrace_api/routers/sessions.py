@@ -1,0 +1,374 @@
+"""Practice sessions (docs/WEBSITE_BUILD_PLAN.md, section 6): create, list, read, record events,
+finish and delete.
+
+Every route is for the signed-in owner only; another user's session answers 404, as if it did
+not exist. Learner code runs in the browser, never here: the browser reports each run as a
+`run.completed` event, and this API stores it.
+
+Runs are stored from `run.completed` events, not through a separate POST /sessions/{id}/runs,
+so a run reaches the server the same durable way as every other event.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Annotated, Any, Literal, cast
+
+from fastapi import APIRouter, Query, Response
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import delete, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from thinktrace_api.auth.sessions import now
+from thinktrace_api.content_release import ActiveRelease
+from thinktrace_api.db import DbSession
+from thinktrace_api.errors import AppError
+from thinktrace_api.models import PracticeSession, Problem, SessionEvent
+from thinktrace_api.pagination import Page, Paging
+from thinktrace_api.routers.common import SLUG_PATTERN, not_found
+from thinktrace_api.sessions import lifecycle
+from thinktrace_api.sessions.events import MAX_BATCH_EVENTS, check_events, store_batch
+from thinktrace_api.viewer import SignedIn, require_user_id
+
+router = APIRouter(prefix="/sessions", tags=["sessions"])
+
+# "simulator" arrives with the interview simulator (Step 13) and "mic" with recording (Step 14).
+Mode = Literal["practice", "explain_only", "debug"]
+AnswerMode = Literal["text"]
+StatusFilter = Literal["active", "finished"]
+# Every mode and status a stored session can have (models/practice.py).
+StoredMode = Literal["practice", "simulator", "explain_only", "debug"]
+SessionStatus = Literal[
+    "draft", "active", "finalizing", "recorded", "transcribing", "review_ready", "evaluating", "complete", "abandoned"
+]
+SlugText = Annotated[str, Field(pattern=SLUG_PATTERN, max_length=120)]
+
+NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"description": "No session of yours with that id"}}
+
+
+class SessionSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    answer_mode: AnswerMode = "text"
+    # None: no timer. Otherwise the learner sees the time left; nothing stops when it runs out.
+    timer_minutes: int | None = Field(default=None, ge=5, le=120)
+    # Hints with a level above this stay hidden. 0 means no hints.
+    max_hint_level: int = Field(default=3, ge=0, le=10)
+    # Debug sessions only: the challenge whose buggy code the editor starts with.
+    challenge_id: SlugText | None = None
+
+
+class SessionCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    problem_id: SlugText
+    mode: Mode
+    settings: SessionSettings = Field(default_factory=SessionSettings)
+
+
+class LastSubmit(BaseModel):
+    status: Literal["pass", "fail", "error", "timeout"]
+    passed: int
+    total: int
+    revision: int
+
+
+class ResultSummary(BaseModel):
+    """Filled in when the session finishes."""
+
+    runs: int
+    submits: int
+    # A submission passed every test.
+    solved: bool
+    last_submit: LastSubmit | None
+    hints_revealed: int
+
+
+class SessionOut(BaseModel):
+    id: uuid.UUID
+    problem_id: str
+    problem_title: str
+    problem_version: int
+    mode: StoredMode
+    status: SessionStatus
+    settings: SessionSettings
+    started_at: datetime | None
+    ended_at: datetime | None
+    duration_ms: int | None
+    submitted: bool
+    result_summary: ResultSummary | None
+    created_at: datetime
+
+
+class SessionPage(Page[SessionOut]):
+    pass
+
+
+class SavedCodeOut(BaseModel):
+    revision: int
+    source: str
+    sha256: str
+
+
+class ResumeOut(BaseModel):
+    last_seq: int
+    last_t_ms: int
+    code: SavedCodeOut | None
+    notes: dict[str, str]
+    hints_revealed: list[str]
+
+
+class SessionDetail(SessionOut):
+    release_id: uuid.UUID
+    function_name: str
+    check_mode: str
+    starting_code: str
+    resume: ResumeOut
+
+
+class EventBatch(BaseModel):
+    # Each event is checked against packages/contracts/session-events.schema.json.
+    events: list[dict[str, Any]] = Field(min_length=1, max_length=MAX_BATCH_EVENTS)
+
+
+class EventBatchResult(BaseModel):
+    stored: list[int]
+    duplicates: list[int]
+    last_seq: int
+    # Missing seq ranges below last_seq, each [first, last], at most 50.
+    gaps: list[tuple[int, int]]
+
+
+class StoredEvent(BaseModel):
+    schema_version: int
+    event_id: uuid.UUID
+    seq: int
+    t_ms: int
+    type: str
+    payload: dict[str, Any]
+
+
+class EventPage(BaseModel):
+    events: list[StoredEvent]
+    # Pass as after_seq to read on; None when there are no more.
+    next_after_seq: int | None
+
+
+class FinishRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # The seq of the browser's last event; every event up to it must have arrived.
+    last_seq: int = Field(ge=0)
+
+
+def _out(session: PracticeSession, title: str) -> SessionOut:
+    return SessionOut(
+        id=session.id,
+        problem_id=session.problem_id,
+        problem_title=title,
+        problem_version=session.problem_version,
+        mode=cast(StoredMode, session.mode),
+        status=cast(SessionStatus, session.status),
+        settings=SessionSettings.model_validate(session.settings),
+        started_at=session.started_at,
+        ended_at=session.ended_at,
+        duration_ms=session.duration_ms,
+        submitted=session.submitted,
+        result_summary=None if session.result_summary is None else ResultSummary.model_validate(session.result_summary),
+        created_at=session.created_at,
+    )
+
+
+async def _owned(db: AsyncSession, session_id: uuid.UUID, user_id: uuid.UUID, *, lock: bool = False) -> PracticeSession:
+    query = select(PracticeSession).where(PracticeSession.id == session_id, PracticeSession.user_id == user_id)
+    session = await db.scalar(query.with_for_update() if lock else query)
+    if session is None:
+        raise not_found("session", "session_not_found")
+    return session
+
+
+async def _problem(db: AsyncSession, session: PracticeSession) -> Problem:
+    problem = await db.get(Problem, (session.release_id, session.problem_id))
+    if problem is None:  # the foreign key keeps it; this would be a broken database
+        raise not_found("problem", "problem_not_found")
+    return problem
+
+
+@router.post("", status_code=201, response_model=SessionOut, responses={404: {"description": "No such problem"}})
+async def create_session(body: SessionCreate, db: DbSession, viewer: SignedIn, release_id: ActiveRelease) -> SessionOut:
+    """Start a session on a problem of the active content release."""
+    problem = await db.get(Problem, (release_id, body.problem_id))
+    if problem is None:
+        raise not_found("problem", "problem_not_found")
+    settings = body.settings.model_dump()
+    if body.mode == "debug":
+        challenges = [cid for cid, _title in await lifecycle.debug_challenges(db, release_id, problem.id)]
+        if not challenges:
+            raise AppError(422, "no_debug_version", "This problem has no debugging version yet.")
+        if settings["challenge_id"] is None:
+            settings["challenge_id"] = challenges[0]
+        elif settings["challenge_id"] not in challenges:
+            raise AppError(422, "unknown_challenge", "That debugging challenge is not for this problem.")
+    else:
+        settings["challenge_id"] = None
+    started = now()
+    session = PracticeSession(
+        user_id=require_user_id(viewer),
+        mode=body.mode,
+        release_id=release_id,
+        problem_id=problem.id,
+        problem_version=problem.version,
+        status=lifecycle.ACTIVE,
+        started_at=started,
+        settings=settings,
+    )
+    db.add(session)
+    await db.flush()
+    await db.refresh(session)
+    await db.commit()
+    return _out(session, problem.title)
+
+
+@router.get("", response_model=SessionPage)
+async def list_sessions(
+    db: DbSession,
+    viewer: SignedIn,
+    paging: Paging,
+    problem_id: Annotated[str | None, Query(pattern=SLUG_PATTERN, max_length=120)] = None,
+    status: StatusFilter | None = None,
+) -> SessionPage:
+    """Your sessions, newest first. status=active gives sessions still open; status=finished the
+    ones you ended."""
+    where = [PracticeSession.user_id == require_user_id(viewer)]
+    if problem_id is not None:
+        where.append(PracticeSession.problem_id == problem_id)
+    if status == "active":
+        where.append(PracticeSession.status == lifecycle.ACTIVE)
+    elif status == "finished":
+        where.append(PracticeSession.status.in_(lifecycle.FINISHED))
+    total = int(await db.scalar(select(func.count()).select_from(PracticeSession).where(*where)) or 0)
+    rows = (
+        await db.execute(
+            select(PracticeSession, Problem.title)
+            .join(
+                Problem,
+                (Problem.release_id == PracticeSession.release_id) & (Problem.id == PracticeSession.problem_id),
+            )
+            .where(*where)
+            .order_by(PracticeSession.created_at.desc(), PracticeSession.id.desc())
+            .offset(paging.offset)
+            .limit(paging.page_size)
+        )
+    ).all()
+    return SessionPage(
+        items=[_out(session, title) for session, title in rows],
+        page=paging.page,
+        page_size=paging.page_size,
+        total=total,
+    )
+
+
+@router.get("/{session_id}", response_model=SessionDetail, responses=NOT_FOUND)
+async def get_session(session_id: uuid.UUID, db: DbSession, viewer: SignedIn, response: Response) -> SessionDetail:
+    """The session, the code to start the editor with, and what has been saved so far, so the
+    practice room can carry on after a reload."""
+    session = await _owned(db, session_id, require_user_id(viewer))
+    problem = await _problem(db, session)
+    resume = await lifecycle.resume_state(db, session.id)
+    response.headers["Cache-Control"] = "private, no-store"
+    return SessionDetail(
+        **_out(session, problem.title).model_dump(),
+        release_id=session.release_id,
+        function_name=problem.function_name,
+        check_mode=problem.check_mode,
+        starting_code=await lifecycle.starting_code(db, session, problem.starter_code),
+        resume=ResumeOut(
+            last_seq=resume.last_seq,
+            last_t_ms=resume.last_t_ms,
+            code=None
+            if resume.code is None
+            else SavedCodeOut(revision=resume.code.revision, source=resume.code.source, sha256=resume.code.sha256),
+            notes=resume.notes,
+            hints_revealed=resume.hints_revealed,
+        ),
+    )
+
+
+@router.post(
+    "/{session_id}/events",
+    response_model=EventBatchResult,
+    responses={
+        404: {"description": "No session of yours with that id"},
+        409: {"description": "An event conflicts with a saved one, or the session has ended"},
+        413: {"description": "An event, or the session, is too large"},
+        422: {"description": "An event breaks the event contract"},
+    },
+)
+async def add_events(session_id: uuid.UUID, body: EventBatch, db: DbSession, viewer: SignedIn) -> EventBatchResult:
+    """Store a batch of up to 200 events. Sending a batch again is safe: events already stored
+    come back under `duplicates`. `gaps` lists seq ranges that have not arrived."""
+    events = check_events(body.events)
+    session = await _owned(db, session_id, require_user_id(viewer), lock=True)
+    started = next((e for e in events if e.type == "session.started"), None)
+    if started is not None and (
+        started.payload["mode"] != session.mode or started.payload["problem_id"] != session.problem_id
+    ):
+        raise AppError(422, "session_mismatch", "session.started names a different mode or problem than this session.")
+    result = await store_batch(db, session, events)
+    await db.commit()
+    return EventBatchResult(
+        stored=result.stored, duplicates=result.duplicates, last_seq=result.last_seq, gaps=result.gaps
+    )
+
+
+@router.get("/{session_id}/events", response_model=EventPage, responses=NOT_FOUND)
+async def list_events(
+    session_id: uuid.UUID,
+    db: DbSession,
+    viewer: SignedIn,
+    after_seq: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=500)] = 200,
+) -> EventPage:
+    """The session's events in seq order, `limit` at a time."""
+    await _owned(db, session_id, require_user_id(viewer))
+    rows = (
+        await db.scalars(
+            select(SessionEvent)
+            .where(SessionEvent.session_id == session_id, SessionEvent.seq > after_seq)
+            .order_by(SessionEvent.seq)
+            .limit(limit + 1)
+        )
+    ).all()
+    page = rows[:limit]
+    return EventPage(
+        events=[
+            StoredEvent(schema_version=1, event_id=e.id, seq=e.seq, t_ms=e.t_ms, type=e.type, payload=e.payload)
+            for e in page
+        ],
+        next_after_seq=page[-1].seq if len(rows) > limit else None,
+    )
+
+
+@router.post(
+    "/{session_id}/finish",
+    response_model=SessionOut,
+    responses={**NOT_FOUND, 409: {"description": "Events are missing, or the session cannot be finished"}},
+)
+async def finish_session(session_id: uuid.UUID, body: FinishRequest, db: DbSession, viewer: SignedIn) -> SessionOut:
+    """End the session once every event up to `last_seq` has arrived. Finishing a session
+    that has already ended returns it unchanged."""
+    session = await _owned(db, session_id, require_user_id(viewer), lock=True)
+    await lifecycle.finish(db, session, body.last_seq)
+    problem = await _problem(db, session)
+    await db.commit()
+    return _out(session, problem.title)
+
+
+@router.delete("/{session_id}", status_code=204, responses=NOT_FOUND)
+async def delete_session(session_id: uuid.UUID, db: DbSession, viewer: SignedIn) -> Response:
+    """Delete the session and everything recorded in it. This cannot be undone."""
+    session = await _owned(db, session_id, require_user_id(viewer), lock=True)
+    await db.execute(delete(PracticeSession).where(PracticeSession.id == session.id))
+    await db.commit()
+    return Response(status_code=204)

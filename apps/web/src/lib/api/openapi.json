@@ -204,6 +204,21 @@
         "title": "CsrfOut",
         "type": "object"
       },
+      "DebugChallenge": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": ["id", "title"],
+        "title": "DebugChallenge",
+        "type": "object"
+      },
       "DeleteAccountIn": {
         "additionalProperties": false,
         "properties": {
@@ -353,6 +368,90 @@
         "title": "DemoSummary",
         "type": "object"
       },
+      "EventBatch": {
+        "properties": {
+          "events": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Events",
+            "type": "array"
+          }
+        },
+        "required": ["events"],
+        "title": "EventBatch",
+        "type": "object"
+      },
+      "EventBatchResult": {
+        "properties": {
+          "duplicates": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Duplicates",
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "last_seq": {
+            "title": "Last Seq",
+            "type": "integer"
+          },
+          "stored": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Stored",
+            "type": "array"
+          }
+        },
+        "required": ["stored", "duplicates", "last_seq", "gaps"],
+        "title": "EventBatchResult",
+        "type": "object"
+      },
+      "EventPage": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/StoredEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "next_after_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next After Seq"
+          }
+        },
+        "required": ["events", "next_after_seq"],
+        "title": "EventPage",
+        "type": "object"
+      },
       "ExampleTest": {
         "properties": {
           "case_id": {
@@ -374,6 +473,19 @@
         },
         "required": ["case_id", "input", "expected", "position"],
         "title": "ExampleTest",
+        "type": "object"
+      },
+      "FinishRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "last_seq": {
+            "minimum": 0.0,
+            "title": "Last Seq",
+            "type": "integer"
+          }
+        },
+        "required": ["last_seq"],
+        "title": "FinishRequest",
         "type": "object"
       },
       "GroupOut": {
@@ -780,6 +892,30 @@
         "title": "JudgeTest",
         "type": "object"
       },
+      "LastSubmit": {
+        "properties": {
+          "passed": {
+            "title": "Passed",
+            "type": "integer"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "status": {
+            "enum": ["pass", "fail", "error", "timeout"],
+            "title": "Status",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": ["status", "passed", "total", "revision"],
+        "title": "LastSubmit",
+        "type": "object"
+      },
       "LessonOut": {
         "properties": {
           "body": {
@@ -1112,9 +1248,20 @@
             "title": "Constraints",
             "type": "array"
           },
+          "debug_challenges": {
+            "items": {
+              "$ref": "#/components/schemas/DebugChallenge"
+            },
+            "title": "Debug Challenges",
+            "type": "array"
+          },
           "difficulty": {
             "title": "Difficulty",
             "type": "string"
+          },
+          "estimated_minutes": {
+            "title": "Estimated Minutes",
+            "type": "integer"
           },
           "examples": {
             "items": {
@@ -1148,6 +1295,14 @@
           "learning_objectives": {
             "items": {},
             "title": "Learning Objectives",
+            "type": "array"
+          },
+          "modes": {
+            "items": {
+              "enum": ["practice", "explain_only", "debug"],
+              "type": "string"
+            },
+            "title": "Modes",
             "type": "array"
           },
           "output_spec": {
@@ -1197,6 +1352,9 @@
           "topic",
           "topics",
           "difficulty",
+          "estimated_minutes",
+          "modes",
+          "debug_challenges",
           "function_name",
           "signature",
           "statement",
@@ -1232,13 +1390,48 @@
             "title": "Page Size",
             "type": "integer"
           },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
           "total": {
             "title": "Total",
             "type": "integer"
           }
         },
-        "required": ["items", "page", "page_size", "total"],
+        "required": ["items", "page", "page_size", "total", "topics"],
         "title": "ProblemPage",
+        "type": "object"
+      },
+      "ProblemProgress": {
+        "properties": {
+          "active_session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Session Id"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          },
+          "status": {
+            "enum": ["solved", "attempted", "in_progress"],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": ["status", "active_session_id", "sessions"],
+        "title": "ProblemProgress",
         "type": "object"
       },
       "ProblemSummary": {
@@ -1247,9 +1440,31 @@
             "title": "Difficulty",
             "type": "string"
           },
+          "estimated_minutes": {
+            "title": "Estimated Minutes",
+            "type": "integer"
+          },
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "modes": {
+            "items": {
+              "enum": ["practice", "explain_only", "debug"],
+              "type": "string"
+            },
+            "title": "Modes",
+            "type": "array"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProblemProgress"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "review_status": {
             "title": "Review Status",
@@ -1271,7 +1486,17 @@
             "type": "array"
           }
         },
-        "required": ["id", "title", "topic", "topics", "difficulty", "review_status"],
+        "required": [
+          "id",
+          "title",
+          "topic",
+          "topics",
+          "difficulty",
+          "review_status",
+          "estimated_minutes",
+          "modes",
+          "progress"
+        ],
         "title": "ProblemSummary",
         "type": "object"
       },
@@ -1375,6 +1600,79 @@
         "title": "ResetRequestIn",
         "type": "object"
       },
+      "ResultSummary": {
+        "description": "Filled in when the session finishes.",
+        "properties": {
+          "hints_revealed": {
+            "title": "Hints Revealed",
+            "type": "integer"
+          },
+          "last_submit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastSubmit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "solved": {
+            "title": "Solved",
+            "type": "boolean"
+          },
+          "submits": {
+            "title": "Submits",
+            "type": "integer"
+          }
+        },
+        "required": ["runs", "submits", "solved", "last_submit", "hints_revealed"],
+        "title": "ResultSummary",
+        "type": "object"
+      },
+      "ResumeOut": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SavedCodeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hints_revealed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hints Revealed",
+            "type": "array"
+          },
+          "last_seq": {
+            "title": "Last Seq",
+            "type": "integer"
+          },
+          "last_t_ms": {
+            "title": "Last T Ms",
+            "type": "integer"
+          },
+          "notes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "object"
+          }
+        },
+        "required": ["last_seq", "last_t_ms", "code", "notes", "hints_revealed"],
+        "title": "ResumeOut",
+        "type": "object"
+      },
       "RubricOut": {
         "properties": {
           "common_mistakes": {
@@ -1414,6 +1712,25 @@
           "review_status"
         ],
         "title": "RubricOut",
+        "type": "object"
+      },
+      "SavedCodeOut": {
+        "properties": {
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": ["revision", "source", "sha256"],
+        "title": "SavedCodeOut",
         "type": "object"
       },
       "SearchHit": {
@@ -1485,6 +1802,355 @@
         },
         "required": ["items", "page", "page_size", "total"],
         "title": "SearchPage",
+        "type": "object"
+      },
+      "SessionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": ["practice", "explain_only", "debug"],
+            "title": "Mode",
+            "type": "string"
+          },
+          "problem_id": {
+            "maxLength": 120,
+            "pattern": "^[a-z0-9][a-z0-9._-]*$",
+            "title": "Problem Id",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SessionSettings"
+          }
+        },
+        "required": ["problem_id", "mode"],
+        "title": "SessionCreate",
+        "type": "object"
+      },
+      "SessionDetail": {
+        "properties": {
+          "check_mode": {
+            "title": "Check Mode",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "function_name": {
+            "title": "Function Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "enum": ["practice", "simulator", "explain_only", "debug"],
+            "title": "Mode",
+            "type": "string"
+          },
+          "problem_id": {
+            "title": "Problem Id",
+            "type": "string"
+          },
+          "problem_title": {
+            "title": "Problem Title",
+            "type": "string"
+          },
+          "problem_version": {
+            "title": "Problem Version",
+            "type": "integer"
+          },
+          "release_id": {
+            "format": "uuid",
+            "title": "Release Id",
+            "type": "string"
+          },
+          "result_summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resume": {
+            "$ref": "#/components/schemas/ResumeOut"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SessionSettings"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "starting_code": {
+            "title": "Starting Code",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "active",
+              "finalizing",
+              "recorded",
+              "transcribing",
+              "review_ready",
+              "evaluating",
+              "complete",
+              "abandoned"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted": {
+            "title": "Submitted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "problem_id",
+          "problem_title",
+          "problem_version",
+          "mode",
+          "status",
+          "settings",
+          "started_at",
+          "ended_at",
+          "duration_ms",
+          "submitted",
+          "result_summary",
+          "created_at",
+          "release_id",
+          "function_name",
+          "check_mode",
+          "starting_code",
+          "resume"
+        ],
+        "title": "SessionDetail",
+        "type": "object"
+      },
+      "SessionOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "enum": ["practice", "simulator", "explain_only", "debug"],
+            "title": "Mode",
+            "type": "string"
+          },
+          "problem_id": {
+            "title": "Problem Id",
+            "type": "string"
+          },
+          "problem_title": {
+            "title": "Problem Title",
+            "type": "string"
+          },
+          "problem_version": {
+            "title": "Problem Version",
+            "type": "integer"
+          },
+          "result_summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SessionSettings"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "active",
+              "finalizing",
+              "recorded",
+              "transcribing",
+              "review_ready",
+              "evaluating",
+              "complete",
+              "abandoned"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted": {
+            "title": "Submitted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "problem_id",
+          "problem_title",
+          "problem_version",
+          "mode",
+          "status",
+          "settings",
+          "started_at",
+          "ended_at",
+          "duration_ms",
+          "submitted",
+          "result_summary",
+          "created_at"
+        ],
+        "title": "SessionOut",
+        "type": "object"
+      },
+      "SessionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SessionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": ["items", "page", "page_size", "total"],
+        "title": "SessionPage",
+        "type": "object"
+      },
+      "SessionSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_mode": {
+            "const": "text",
+            "default": "text",
+            "title": "Answer Mode",
+            "type": "string"
+          },
+          "challenge_id": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "pattern": "^[a-z0-9][a-z0-9._-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge Id"
+          },
+          "max_hint_level": {
+            "default": 3,
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Max Hint Level",
+            "type": "integer"
+          },
+          "timer_minutes": {
+            "anyOf": [
+              {
+                "maximum": 120.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timer Minutes"
+          }
+        },
+        "title": "SessionSettings",
         "type": "object"
       },
       "SettingsOut": {
@@ -1725,6 +2391,39 @@
         },
         "required": ["text", "match"],
         "title": "SnippetPart",
+        "type": "object"
+      },
+      "StoredEvent": {
+        "properties": {
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "t_ms": {
+            "title": "T Ms",
+            "type": "integer"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+        "title": "StoredEvent",
         "type": "object"
       },
       "TokenIn": {
@@ -2958,7 +3657,7 @@
     },
     "/api/v1/problems": {
       "get": {
-        "description": "Problems from easy to hard. `topic` matches the main topic or any listed topic; `q`\nmatches words in the title, statement or topics, or part of the title.",
+        "description": "Problems from easy to hard. `topic` matches the main topic or any listed topic; `mode`\nkeeps problems that can be practised that way; `q` matches words in the title, statement or\ntopics, or part of the title.",
         "operationId": "list_problems_api_v1_problems_get",
         "parameters": [
           {
@@ -2994,6 +3693,23 @@
                 }
               ],
               "title": "Difficulty"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": ["practice", "explain_only", "debug"],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
             }
           },
           {
@@ -3311,6 +4027,401 @@
         },
         "summary": "Search",
         "tags": ["catalog"]
+      }
+    },
+    "/api/v1/sessions": {
+      "get": {
+        "description": "Your sessions, newest first. status=active gives sessions still open; status=finished the\nones you ended.",
+        "operationId": "list_sessions_api_v1_sessions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "problem_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "pattern": "^[a-z0-9][a-z0-9._-]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Problem Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": ["active", "finished"],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Page number, from 1.",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "Page number, from 1.",
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page, at most 50.",
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page, at most 50.",
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Sessions",
+        "tags": ["sessions"]
+      },
+      "post": {
+        "description": "Start a session on a problem of the active content release.",
+        "operationId": "create_session_api_v1_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such problem"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Session",
+        "tags": ["sessions"]
+      }
+    },
+    "/api/v1/sessions/{session_id}": {
+      "delete": {
+        "description": "Delete the session and everything recorded in it. This cannot be undone.",
+        "operationId": "delete_session_api_v1_sessions__session_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No session of yours with that id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Session",
+        "tags": ["sessions"]
+      },
+      "get": {
+        "description": "The session, the code to start the editor with, and what has been saved so far, so the\npractice room can carry on after a reload.",
+        "operationId": "get_session_api_v1_sessions__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No session of yours with that id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Session",
+        "tags": ["sessions"]
+      }
+    },
+    "/api/v1/sessions/{session_id}/events": {
+      "get": {
+        "description": "The session's events in seq order, `limit` at a time.",
+        "operationId": "list_events_api_v1_sessions__session_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_seq",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "After Seq",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No session of yours with that id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Events",
+        "tags": ["sessions"]
+      },
+      "post": {
+        "description": "Store a batch of up to 200 events. Sending a batch again is safe: events already stored\ncome back under `duplicates`. `gaps` lists seq ranges that have not arrived.",
+        "operationId": "add_events_api_v1_sessions__session_id__events_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventBatchResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No session of yours with that id"
+          },
+          "409": {
+            "description": "An event conflicts with a saved one, or the session has ended"
+          },
+          "413": {
+            "description": "An event, or the session, is too large"
+          },
+          "422": {
+            "description": "An event breaks the event contract"
+          }
+        },
+        "summary": "Add Events",
+        "tags": ["sessions"]
+      }
+    },
+    "/api/v1/sessions/{session_id}/finish": {
+      "post": {
+        "description": "End the session once every event up to `last_seq` has arrived. Finishing a session\nthat has already ended returns it unchanged.",
+        "operationId": "finish_session_api_v1_sessions__session_id__finish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No session of yours with that id"
+          },
+          "409": {
+            "description": "Events are missing, or the session cannot be finished"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Finish Session",
+        "tags": ["sessions"]
       }
     },
     "/health": {

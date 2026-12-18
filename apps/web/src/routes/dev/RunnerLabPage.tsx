@@ -9,13 +9,12 @@ import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { CodeEditor } from '../../components/ui/CodeEditor.tsx';
 import { Input, Select, Textarea } from '../../components/ui/FormField.tsx';
-import { type TestResult, TestResults } from '../../components/ui/TestResults.tsx';
+import { TestResults } from '../../components/ui/TestResults.tsx';
+import { asTestResult, describeError } from '../../features/practice/results.ts';
 import { api, call } from '../../lib/api/client.ts';
 import { messageFor } from '../../lib/api/errors.ts';
 import {
   CHECK_MODES,
-  type CaseResult,
-  type CodeError,
   type RunCase,
   type RunResult,
   type RunnerOptions,
@@ -58,33 +57,6 @@ const STATUS_WORDS: Readonly<Record<RunResult['status'], string>> = {
   error: 'Error',
   timeout: 'Timed out',
 };
-
-const TEST_STATUS = {
-  pass: 'passed',
-  fail: 'failed',
-  error: 'error',
-  timeout: 'timeout',
-  not_run: 'not_run',
-} as const;
-
-function describeError(error: CodeError): string {
-  const where = error.line === null ? '' : ` (line ${String(error.line)})`;
-  const head = `${error.type}: ${error.message}${where}`;
-  return error.traceback ? `${head}\n\n${error.traceback}` : head;
-}
-
-function asTestResult(result: CaseResult): TestResult {
-  const message = result.error ? describeError(result.error) : result.note;
-  return {
-    id: result.case_id,
-    name: result.case_id,
-    status: TEST_STATUS[result.status],
-    ...(result.expected === null ? {} : { expected: result.expected }),
-    ...(result.got === null ? {} : { actual: result.got }),
-    ...(message === null ? {} : { message }),
-    ...(result.stdout ? { output: result.stdout } : {}),
-  };
-}
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -349,7 +321,9 @@ function RunReport({ result }: { readonly result: RunResult }) {
       {result.output_truncated && (
         <p>The printed output was cut off: a run keeps only the first part of what it prints.</p>
       )}
-      {result.cases.length > 0 && <TestResults results={result.cases.map(asTestResult)} />}
+      {result.cases.length > 0 && (
+        <TestResults results={result.cases.map((c) => asTestResult(c))} />
+      )}
     </section>
   );
 }

@@ -5,11 +5,23 @@ import type { MonacoApi } from '../../lib/monaco/load.ts';
 import { axeViolations } from '../../test/axe.ts';
 import { CodeEditor } from './CodeEditor.tsx';
 
-function Editor({ loader }: { readonly loader: (() => Promise<MonacoApi>) | null }) {
+function Editor({
+  loader,
+  onBlur,
+}: {
+  readonly loader: (() => Promise<MonacoApi>) | null;
+  readonly onBlur?: () => void;
+}) {
   const [code, setCode] = useState('def solve():\n    pass\n');
   return (
     <div>
-      <CodeEditor label="Your solution" value={code} onChange={setCode} loader={loader} />
+      <CodeEditor
+        label="Your solution"
+        value={code}
+        onChange={setCode}
+        loader={loader}
+        {...(onBlur ? { onBlur } : {})}
+      />
       <output aria-label="Saved code">{code}</output>
     </div>
   );
@@ -18,6 +30,7 @@ function Editor({ loader }: { readonly loader: (() => Promise<MonacoApi>) | null
 /** Just enough of Monaco to see what the wrapper asks of it. */
 function fakeMonaco() {
   let listener: () => void = () => undefined;
+  let blurListener: () => void = () => undefined;
   let value = '';
   const editor = {
     getValue: () => value,
@@ -27,8 +40,14 @@ function fakeMonaco() {
     onDidChangeModelContent: (callback: () => void) => {
       listener = callback;
     },
+    onDidBlurEditorText: (callback: () => void) => {
+      blurListener = callback;
+    },
     updateOptions: vi.fn(),
     dispose: vi.fn(),
+    getModel: () => ({ getPositionAt: (offset: number) => ({ offset }) }),
+    setPosition: vi.fn(),
+    focus: vi.fn(),
   };
   const create = vi.fn((_host: HTMLElement, options: { value: string }) => {
     value = options.value;
@@ -41,7 +60,10 @@ function fakeMonaco() {
     value = next;
     listener();
   };
-  return { api, create, editor, typeInEditor };
+  const leaveEditor = () => {
+    blurListener();
+  };
+  return { api, create, editor, typeInEditor, leaveEditor };
 }
 
 describe('CodeEditor', () => {
@@ -70,7 +92,10 @@ describe('CodeEditor', () => {
 
   it('creates the editor with the label, value and a keyboard hint, and passes edits back', async () => {
     const monaco = fakeMonaco();
-    const { unmount } = render(<Editor loader={() => Promise.resolve(monaco.api)} />);
+    const onBlur = vi.fn();
+    const { unmount } = render(
+      <Editor loader={() => Promise.resolve(monaco.api)} onBlur={onBlur} />,
+    );
     await waitFor(() => {
       expect(monaco.create).toHaveBeenCalledOnce();
     });
@@ -80,6 +105,8 @@ describe('CodeEditor', () => {
       language: 'python',
       readOnly: false,
       quickSuggestions: false,
+      fontSize: 15,
+      lineHeight: 22,
     });
     expect(options.ariaLabel).toMatch(/^Your solution\. Tab indents\..*Ctrl\+M/);
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
@@ -89,7 +116,64 @@ describe('CodeEditor', () => {
     await waitFor(() => {
       expect(screen.getByRole('status', { name: 'Saved code' })).toHaveTextContent('print("hi")');
     });
+    monaco.leaveEditor();
+    expect(onBlur).toHaveBeenCalledOnce();
     unmount();
     expect(monaco.editor.dispose).toHaveBeenCalled();
+  });
+
+  it('moves someone typing while the editor loads into the editor, at the same place', async () => {
+    const monaco = fakeMonaco();
+    let ready: (api: MonacoApi) => void = () => undefined;
+    const user = userEvent.setup();
+    render(<Editor loader={() => new Promise<MonacoApi>((resolve) => (ready = resolve))} />);
+    const box = screen.getByRole('textbox', { name: 'Your solution' });
+    await user.click(box);
+    await user.keyboard('{Control>}{End}{/Control}x');
+    expect(box).toHaveFocus();
+    ready(monaco.api);
+    await waitFor(() => {
+      expect(monaco.editor.focus).toHaveBeenCalledOnce();
+    });
+    expect(monaco.create.mock.calls[0]?.[1]).toMatchObject({ value: 'def solve():\n    pass\nx' });
+    expect(monaco.editor.setPosition).toHaveBeenCalledExactlyOnceWith({ offset: 23 });
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('leaves the focus alone when nobody was typing while the editor loaded', async () => {
+    const monaco = fakeMonaco();
+    render(<Editor loader={() => Promise.resolve(monaco.api)} />);
+    await waitFor(() => {
+      expect(monaco.create).toHaveBeenCalledOnce();
+    });
+    expect(monaco.editor.focus).not.toHaveBeenCalled();
+  });
+
+  it('keeps keys typed while the page catches up, and still takes code from the page', async () => {
+    const monaco = fakeMonaco();
+    const onChange = vi.fn();
+    const loader = () => Promise.resolve(monaco.api);
+    const show = (value: string) => (
+      <CodeEditor label="Your solution" value={value} onChange={onChange} loader={loader} />
+    );
+    const { rerender } = render(show('a'));
+    await waitFor(() => {
+      expect(monaco.create).toHaveBeenCalledOnce();
+    });
+
+    // Two keys, and the page shows the first only after the second was typed.
+    monaco.typeInEditor('ab');
+    monaco.typeInEditor('abc');
+    expect(onChange.mock.calls).toEqual([['ab'], ['abc']]);
+    rerender(show('ab'));
+    rerender(show('abc'));
+    expect(monaco.editor.setValue).not.toHaveBeenCalled();
+    expect(monaco.editor.getValue()).toBe('abc');
+
+    // New code from the page (another problem, a reset) replaces what is there.
+    rerender(show('x = 1'));
+    expect(monaco.editor.setValue).toHaveBeenCalledExactlyOnceWith('x = 1');
+    expect(monaco.editor.getValue()).toBe('x = 1');
+    expect(onChange).toHaveBeenCalledTimes(2);
   });
 });

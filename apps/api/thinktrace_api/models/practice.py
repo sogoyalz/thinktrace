@@ -2,8 +2,8 @@
 
 A session's event log is append-only: `session_events` is the record, and `code_snapshots`
 and `runs` are materialised from it for fast replay. Event types are checked by the API
-against the shared JSON Schemas (Step 9), not by a database CHECK, so a new event type does
-not need a migration.
+against packages/contracts/session-events.schema.json (Step 9), not by a database CHECK, so a
+new event type does not need a migration.
 """
 
 from __future__ import annotations
@@ -73,6 +73,8 @@ class PracticeSession(Base):
     final_revision: Mapped[int | None]
     final_sha256: Mapped[str | None]
     submitted: Mapped[bool] = mapped_column(server_default=text("false"))
+    # The setup page's choices (answer mode, timer, hint level, debug challenge); see routers/sessions.py.
+    settings: Mapped[JsonObject] = mapped_column(server_default=text("'{}'::jsonb"))
     result_summary: Mapped[JsonObject | None]
     client_info: Mapped[JsonObject | None]
     created_at: Mapped[datetime] = created_at()

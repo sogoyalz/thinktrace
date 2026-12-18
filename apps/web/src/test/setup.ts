@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom/vitest';
+// IndexedDB for the practice room's outbox (Dexie).
+import 'fake-indexeddb/auto';
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { forgetCsrfToken } from '../lib/api/client.ts';
@@ -53,6 +55,21 @@ if (typeof window.matchMedia !== 'function') {
 
 // jsdom does not scroll.
 window.scrollTo = () => undefined;
+
+// jsdom has no ResizeObserver (the practice room's resizable panes use it): one that never fires.
+if (typeof globalThis.ResizeObserver !== 'function') {
+  globalThis.ResizeObserver = class ResizeObserver {
+    observe() {
+      return undefined;
+    }
+    unobserve() {
+      return undefined;
+    }
+    disconnect() {
+      return undefined;
+    }
+  };
+}
 
 const initialPreferences = usePreferences.getState();
 

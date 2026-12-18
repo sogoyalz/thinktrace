@@ -25,8 +25,9 @@ function page(
   path: string,
   title: string,
   load: () => Promise<{ Component: ComponentType }>,
+  layout?: RouteHandle['layout'],
 ): RouteObject {
-  const handle: RouteHandle = { title };
+  const handle: RouteHandle = layout === undefined ? { title } : { title, layout };
   return { path, handle, lazy: load };
 }
 
@@ -87,12 +88,9 @@ const publicPages: RouteObject[] = [
     10,
     'A full interview to read or listen to, with notes.',
   ),
-  soon(
-    'practice',
-    'Practice problems',
-    9,
-    'Coding problems to solve while you explain your thinking.',
-  ),
+  page('practice', 'Practice problems', async () => ({
+    Component: (await import('../routes/practice/PracticeCatalogPage.tsx')).PracticeCatalogPage,
+  })),
   soon('questions', 'Questions', 11, 'Knowledge, resume, behavioural and system design questions.'),
   soon('questions/:moduleId', 'Question set', 11, 'The questions in one set, with your progress.'),
   soon('drills', 'Drills', 12, 'Short exercises for one skill at a time.'),
@@ -113,17 +111,16 @@ const signedInPages: RouteObject[] = [
   page('settings', 'Settings', async () => ({
     Component: (await import('../routes/SettingsPage.tsx')).SettingsPage,
   })),
-  soon(
-    'practice/:problemId/setup',
-    'Set up a practice session',
-    9,
-    'Choose how to practise this problem.',
-  ),
-  soon(
+  page('practice/:problemId/setup', 'Set up a practice session', async () => ({
+    Component: (await import('../routes/practice/PracticeSetupPage.tsx')).PracticeSetupPage,
+  })),
+  page(
     'practice/session/:sessionId',
     'Practice session',
-    9,
-    'Solve the problem in the editor and explain as you go.',
+    async () => ({
+      Component: (await import('../routes/practice/PracticeRoomPage.tsx')).PracticeRoomPage,
+    }),
+    'wide',
   ),
   soon(
     'practice/session/:sessionId/processing',
@@ -140,7 +137,9 @@ const signedInPages: RouteObject[] = [
   ),
   soon('drills/:moduleId/:itemId', 'Drill', 12, 'One drill, then the model answer.'),
   soon('simulator', 'Interview simulator', 13, 'A full mock interview, stage by stage.'),
-  soon('history', 'History', 9, 'Your past sessions and answers.'),
+  page('history', 'History', async () => ({
+    Component: (await import('../routes/HistoryPage.tsx')).HistoryPage,
+  })),
 ];
 
 /** Tools for development. The routes exist only in development builds, so production has none of them. */
