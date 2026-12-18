@@ -34,4 +34,4 @@ select = ["E", "F", "W", "I", "B", "UP"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["tools"]
+files = ["tools", "apps/web/src/lib/runner/harness.py"]

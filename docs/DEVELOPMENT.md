@@ -73,7 +73,7 @@ The API is a separate uv project, not a workspace member of the root project:
 | `docker compose --project-directory . -f infra/docker-compose.yml down -v` | Stop Postgres **and delete its data** |
 | `pnpm check` | Prettier, ESLint, TypeScript, Vitest and the web build |
 | `cd apps/api && uv run ruff check && uv run mypy && uv run pytest` | API lint, types and tests |
-| `uv run ruff check tools tests && uv run mypy && uv run pytest` (repo root, as in `AGENTS.md`) | Audio tooling and content checks |
+| `uv run ruff check tools tests apps/web/src/lib/runner/harness.py && uv run mypy && uv run pytest` (repo root, as in `AGENTS.md`) | Audio tooling and content checks, and the browser runner's Python judge (`harness.py`), which must run on Python 3.12 here and 3.14 in the browser |
 
 ## The API
 
@@ -90,6 +90,7 @@ The API is a separate uv project, not a workspace member of the root project:
 | `uv run thinktrace-api upload-audio` | Copy the clips in `content/audio/manifest.json` from `private/audio` to storage. It checks each file's sha256 and skips clips already stored. It never runs in CI. |
 | `uv run thinktrace-api create-admin --email you@example.com` | Make an admin account; it asks for the password twice. An existing account is promoted and keeps its password. Admins can only be made this way. |
 | `uv run thinktrace-api create-invite --uses 1 --days 14` | Make an invite code for `SIGNUP_MODE=invite`. The code is shown once. |
+| `uv run thinktrace-api export-judge-fixture --out ../../.local/judge-fixture.json` | Write every problem's tests with its reference solution, for the browser runner's tests (`pnpm test:e2e` runs it for you). It refuses any place inside the repository except `.local/`, because reference solutions must never be committed or shipped. Needs no database. |
 
 - **Interactive API docs:** http://127.0.0.1:8765/api/docs (not served in production).
 - **Content routes:** `/api/v1/modules`, `/api/v1/search?q=`, `/api/v1/problems`, `/api/v1/lessons/{id}`, `/api/v1/demos` and `/api/v1/audio/{asset_id}`. They need an active content release (`import-content --activate`), and answer 503 with `no_active_release` until there is one.
@@ -121,10 +122,11 @@ The web app is in `apps/web/src`:
 | Folder | What it holds |
 |---|---|
 | `app/` | The route table (`routes.ts`), the layout, header and footer, error pages and the query client |
-| `routes/` | Pages. Pages not built yet use `PlaceholderPage`, which names the build step that makes them. |
+| `routes/` | Pages. Pages not built yet use `PlaceholderPage`, which names the build step that makes them. `routes/dev/` holds tools that exist only in development builds. |
 | `features/` | Code for one area, such as sign-in (`auth/`) and settings (`settings/`) |
 | `components/ui/` | The design system: buttons, form fields, dialogs, the audio player, the code editor and the rest |
 | `lib/api/` | The typed API client, its error type, and the generated `openapi.json` and `schema.ts` |
+| `lib/runner/` | The Python runner: `createRunner()` and `useRunner()`, the Web Worker that hosts Pyodide, and `harness.py`, which calls the learner's function and checks each answer |
 | `stores/` | Small client-side state: theme and motion preferences, toasts |
 | `styles/index.css` | Design tokens (colours, type, radii) for the light and dark themes, and the fonts |
 | `test/` | Test setup and helpers: a fake API, render helpers and an axe-core check |
@@ -134,7 +136,7 @@ The web app is in `apps/web/src`:
 | `pnpm gen:api` | Regenerate `src/lib/api/openapi.json` and `schema.ts` from the API. Run it after changing an API route or schema. |
 | `pnpm check:api` | Regenerate them and fail if they changed, so a forgotten `gen:api` shows up |
 | `pnpm test` | Vitest, once. `pnpm exec vitest` keeps watching. |
-| `pnpm test:e2e` | Playwright browser tests (`e2e/`). Needs Docker running and Google Chrome installed. It starts its own API (port 8766, a fresh `thinktrace_e2e` database each run, e-mails in `.local/e2e-outbox`) and web server (port 5174), so `pnpm dev` can keep running. In CI, run `pnpm exec playwright install chromium` and set `E2E_CHANNEL=chromium`. |
+| `pnpm test:e2e` | Playwright browser tests (`e2e/`). Needs Docker running and Google Chrome installed. It starts its own API (port 8766, a fresh `thinktrace_e2e` database each run, e-mails in `.local/e2e-outbox`) and web server (port 5174), so `pnpm dev` can keep running. The runner tests also need `uv`: they export the judge fixture to `.local/judge-fixture.json` first. In CI, run `pnpm exec playwright install chromium` and set `E2E_CHANNEL=chromium`. |
 
 - **Adding a page:** create it in `routes/`, then in `app/routes.ts` replace the route's `placeholder` loader with one that imports the page. Give the route a `handle` with its `title`; it becomes the document title.
 - **Calling the API:** `await call(api.GET('/api/v1/modules'))` returns the data or throws an `ApiError`. Paths, parameters and bodies are type-checked against the schema. The client adds the CSRF token to POST, PUT, PATCH and DELETE.
@@ -142,6 +144,10 @@ The web app is in `apps/web/src`:
 - **Forms:** `src/lib/forms.ts` holds the shared checks (e-mail, new password), `useFormValidation` (errors show after a field loses focus or on submit) and `serverProblems`, which puts the API's field errors on the right field. Show problems in an `ErrorSummary` above the form.
 - **New accounts** go to `/onboarding` after sign-up, and after sign-in until onboarding is done (`onboarded_at` is set). The answers can be changed later in `/settings`.
 - **Information pages** (`routes/info/`: About, Privacy, Terms, Accessibility) are drafts. Each shows a "Draft" notice and lists what the owner must decide in `OwnerTodo` boxes. The terms and recording-notice version is in `src/lib/legal.ts`; change it when the wording changes, because consents are stored with the version.
+- **Running learner code:** `useRunner()` gives `run({ code, function_name, check_mode, cases, limits })`, which resolves to a result with a status (`pass`, `fail`, `error` or `timeout`), one entry per case, `elapsed_ms` and `runner_version`. Code runs only in the browser, never on the server. Each run gets a fresh Web Worker, which is stopped afterwards; the next one starts loading straight away, so a run usually waits only a moment. The time limit (5 s by default) starts once Python has loaded and stops the worker when it runs out.
+- **The runner lab** at http://127.0.0.1:5173/dev/runner runs any code against any cases, or a problem's examples, and shows the whole result. It exists only in development builds. Its buttons fill in code that tests each limit.
+- **Pyodide** is the npm package `pyodide` (exact version in `package.json`), served from `/pyodide/` by `vite-plugins/pyodide.ts` in development and copied into `dist/pyodide/` by the build. Nothing is loaded from a CDN. Every run records `runner_version`, such as `1+pyodide.314.0.8`: the judge's `VERSION` in `harness.py` and the version Pyodide reports. After upgrading Pyodide, run `pnpm test:e2e`, which checks every reference solution in the real runner.
+- **Changing the judge:** `harness.py` is a copy of the check modes in `tools/problems.py`. `tests/test_runner_harness.py` (repo root) checks the two agree on every test case and many wrong answers, so change both together, and raise `VERSION` in `harness.py` when results could change.
 - **The preview build** (`pnpm --dir apps/web preview`, port 4173) can call the API only if `WEB_ORIGIN=http://127.0.0.1:4173` is set for the API, because the API allows one web origin.
 
 ## Ports

@@ -1,5 +1,5 @@
-"""The `thinktrace-api` command: serve, settings, migrations, content import, audio upload, admins
-and invites."""
+"""The `thinktrace-api` command: serve, settings, migrations, content import, audio upload, admins,
+invites, and the browser runner's test fixture."""
 
 from __future__ import annotations
 
@@ -213,6 +213,31 @@ def import_content(
     _print_counts(result.counts, result.previous_counts if result.previous_active != result.release_id else None)
     if result.status != "active":
         typer.echo("Run again with --activate to make it the active release.")
+
+
+@cli.command("export-judge-fixture")
+def export_judge_fixture(
+    out: Annotated[
+        Path, typer.Option("--out", help="Where to write the fixture: under .local/, or outside the repository.")
+    ],
+    repo_root: RepoRoot = REPO_ROOT,
+) -> None:
+    """Write every problem's tests with its reference solution, for the browser runner's tests.
+
+    For tests only: learners never get reference solutions. Needs no database.
+    """
+    from thinktrace_api.judge_fixture import FixtureLocationError, check_location, judge_fixture
+
+    try:
+        target = check_location(out, repo_root)
+    except FixtureLocationError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from None
+    fixture = judge_fixture(_load_or_exit(repo_root), repo_root)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(fixture, indent=1) + "\n")
+    tests = sum(len(problem["tests"]) for problem in fixture["problems"])
+    typer.echo(f"Wrote {len(fixture['problems'])} problems and {tests} tests to {target}")
 
 
 @cli.command("upload-audio")

@@ -1,0 +1,299 @@
+"""The judge that runs inside the browser's Python worker (Pyodide).
+
+The worker (worker.ts) calls `run(request_json, report)`. It runs a learner's solution against
+test cases and checks each answer exactly as tools/problems.py does;
+tests/test_runner_harness.py checks that the two agree on every problem. JSON goes in and out,
+so the same file also runs under ordinary Python in those tests.
+
+This file adds three limits: a cap on printed output, a recursion limit, and refusing imports
+of the modules that reach outside Python. The time limit and the removal of the browser's
+network functions need the browser, so they live in runner.ts and worker.ts.
+"""
+
+from __future__ import annotations
+
+import builtins
+import json
+import linecache
+import sys
+import time
+import traceback
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from typing import Any
+
+VERSION = "1"
+SOLUTION_FILE = "solution.py"
+CHECK_MODES = ("exact", "valid-pair", "sorted-groups", "unordered", "valid-topo")
+# Modules that reach the page, the network or package downloads.
+BLOCKED_MODULES = frozenset({"js", "pyodide", "pyodide_js", "_pyodide", "micropip"})
+DEFAULT_OUTPUT_CHARS = 10_240
+DEFAULT_RECURSION_LIMIT = 1000
+SHOW_CHARS = 1000
+NO_RETURN_NOTE = (
+    "Your function returned None. Check that every path through it ends with a return statement."  # of a value or an error message
+)
+TRACEBACK_CHARS = 4000
+
+
+# --- The checks: a port of tools/problems.py. Change both together. ----------------------------
+
+
+def valid_pair(nums: list[int], target: int, got: list[int]) -> bool:
+    if got == []:
+        return not any(nums[i] + nums[j] == target for i in range(len(nums)) for j in range(i + 1, len(nums)))
+    return len(got) == 2 and 0 <= got[0] < got[1] < len(nums) and nums[got[0]] + nums[got[1]] == target
+
+
+def normalize(got: Any, check: str) -> Any:
+    """Compare answers whose order the problem leaves open."""
+    if check == "unordered":
+        return sorted(got)
+    if check == "sorted-groups":
+        return sorted(sorted(g) for g in got)
+    if check in ("valid-topo", "valid-pair"):  # any valid answer is accepted; compare only feasibility
+        return bool(got)
+    return got
+
+
+def valid_topo(n: int, prereqs: list[list[int]], got: list[int], expected: list[int]) -> bool:
+    if not expected:
+        return got == []
+    pos = {c: i for i, c in enumerate(got)}
+    return sorted(got) == list(range(n)) and all(pos[b] < pos[a] for a, b in prereqs)
+
+
+def passes(case_input: dict[str, Any], expected: Any, got: Any, check: str) -> bool:
+    """Whether `got` answers the case. `case_input` is the case's own input, not the copy the
+    solution was given, which the solution may have changed."""
+    if check == "valid-pair":
+        return valid_pair(case_input["nums"], case_input["target"], got)
+    if check == "valid-topo":
+        return valid_topo(case_input["n"], case_input["prereqs"], got, expected)
+    return bool(normalize(got, check) == normalize(expected, check))
+
+
+# --- Running the solution ---------------------------------------------------------------------
+
+
+class Output:
+    """Stands in for sys.stdout and sys.stderr while the solution runs. It keeps the first
+    `limit` characters of the whole run, so a loop that prints forever cannot fill the memory."""
+
+    encoding = "utf-8"
+
+    def __init__(self, limit: int) -> None:
+        self.limit = limit
+        self.kept = 0
+        self.truncated = False
+        self._parts: list[str] = []
+
+    def write(self, text: str) -> int:
+        if not isinstance(text, str):
+            raise TypeError(f"write() argument must be str, not {type(text).__name__}")
+        room = max(self.limit - self.kept, 0)
+        kept = text[:room]
+        if len(kept) < len(text):
+            self.truncated = True
+        if kept:
+            self._parts.append(kept)
+            self.kept += len(kept)
+        return len(text)
+
+    def flush(self) -> None:
+        return None
+
+    def isatty(self) -> bool:
+        return False
+
+    def writable(self) -> bool:
+        return True
+
+    def take(self) -> str:
+        """The output since the last call."""
+        text = "".join(self._parts)
+        self._parts.clear()
+        return text
+
+
+def shorten(text: str, limit: int = SHOW_CHARS) -> str:
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def show(value: Any) -> str:
+    """A value as Python would print it in a list, shortened."""
+    try:
+        return shorten(repr(value))
+    except Exception:  # a broken __repr__ in the learner's own class
+        return "(a value that cannot be shown)"
+
+
+def describe(error: BaseException) -> dict[str, Any]:
+    """An error in the solution: its type, message, line and traceback, keeping only the
+    solution's own lines (not the judge's)."""
+    frames = [frame for frame in traceback.extract_tb(error.__traceback__) if frame.filename == SOLUTION_FILE]
+    line = frames[-1].lineno if frames else None
+    if isinstance(error, SyntaxError) and error.filename == SOLUTION_FILE:
+        line = error.lineno
+    message = "Your code called exit()." if isinstance(error, SystemExit) else str(error)
+    text = "".join(traceback.format_exception_only(type(error), error))
+    if frames:
+        text = "Traceback (most recent call last):\n" + "".join(traceback.StackSummary.from_list(frames).format()) + text
+    return {
+        "type": type(error).__name__,
+        "message": shorten(message),
+        "line": line,
+        "traceback": shorten(text, TRACEBACK_CHARS),
+    }
+
+
+def _learner_builtins() -> dict[str, Any]:
+    """The built-ins the solution sees: the normal ones, with imports of BLOCKED_MODULES refused
+    and input() turned off (the tests call the function directly)."""
+    names = dict(vars(builtins))
+    real_import = builtins.__import__
+
+    def guarded_import(
+        name: str,
+        globals: dict[str, Any] | None = None,  # noqa: A002 - the signature of __import__
+        locals: dict[str, Any] | None = None,  # noqa: A002
+        fromlist: tuple[str, ...] | list[str] = (),
+        level: int = 0,
+    ) -> Any:
+        top = name.partition(".")[0]
+        if level == 0 and top in BLOCKED_MODULES:
+            raise ImportError(
+                f"The {top} module is not available: your code runs without access to the network or the page.",
+                name=top,
+            )
+        return real_import(name, globals, locals, fromlist, level)
+
+    def no_input(prompt: object = "") -> str:
+        raise EOFError("input() is not available here: the tests call your function with its arguments.")
+
+    names["__import__"] = guarded_import
+    names["input"] = no_input
+    return names
+
+
+@contextmanager
+def _captured(output: Output) -> Iterator[None]:
+    saved = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = output
+    try:
+        yield
+    finally:
+        sys.stdout, sys.stderr = saved
+
+
+@contextmanager
+def _recursion_limit(limit: int) -> Iterator[None]:
+    saved = sys.getrecursionlimit()
+    sys.setrecursionlimit(limit)
+    try:
+        yield
+    finally:
+        sys.setrecursionlimit(saved)
+
+
+def _run_case(fn: Callable[..., Any], case: dict[str, Any], check: str, output: Output) -> dict[str, Any]:
+    raw_input = json.dumps(case["input"])
+    expected = case["expected"]
+    result: dict[str, Any] = {
+        "case_id": case["case_id"],
+        "status": "pass",
+        "got": None,
+        "expected": show(expected),
+        "stdout": "",
+        "error": None,
+        "note": None,
+        "elapsed_ms": 0,
+    }
+    started = time.perf_counter()
+    try:
+        got = fn(**json.loads(raw_input))  # a fresh copy for each call
+    except (Exception, SystemExit) as error:
+        result["status"] = "error"
+        result["error"] = describe(error)
+    else:
+        result["got"] = show(got)
+        try:
+            ok = passes(json.loads(raw_input), expected, got, check)
+        except Exception as error:  # the answer has the wrong shape, e.g. None instead of a list
+            ok = False
+            result["note"] = shorten(f"The answer could not be checked ({type(error).__name__}: {error}).")
+        if not ok and got is None and expected is not None:
+            result["note"] = NO_RETURN_NOTE
+        result["status"] = "pass" if ok else "fail"
+    result["elapsed_ms"] = round((time.perf_counter() - started) * 1000)
+    result["stdout"] = output.take()
+    return result
+
+
+def run(request_json: str, report: Callable[[str], object] | None = None) -> str:
+    """Run a solution against cases and check each answer.
+
+    `request_json` holds code, function_name, check_mode, cases (case_id, input, expected) and
+    optional limits (output_chars, recursion_limit). `report`, if given, is called with JSON
+    for each event as it happens: {"event": "loaded", "stdout"} once the code has run and the
+    function exists, then {"event": "case", "case"} after each case. Returns the whole result
+    as JSON.
+    """
+    request = json.loads(request_json)
+    code: str = request["code"]
+    function_name: str = request["function_name"]
+    check: str = request["check_mode"]
+    cases: list[dict[str, Any]] = request["cases"]
+    limits: dict[str, Any] = request.get("limits") or {}
+    if check not in CHECK_MODES:
+        raise ValueError(f"unknown check mode {check!r}")
+
+    output = Output(int(limits.get("output_chars", DEFAULT_OUTPUT_CHARS)))
+    namespace: dict[str, Any] = {"__name__": "solution", "__builtins__": _learner_builtins()}
+    # Lets tracebacks show the solution's own lines.
+    linecache.cache[SOLUTION_FILE] = (len(code), None, code.splitlines(True), SOLUTION_FILE)
+    error: dict[str, Any] | None = None
+    results: list[dict[str, Any]] = []
+    started = time.perf_counter()
+
+    with _captured(output), _recursion_limit(int(limits.get("recursion_limit", DEFAULT_RECURSION_LIMIT))):
+        try:
+            exec(compile(code, SOLUTION_FILE, "exec"), namespace)
+        except (Exception, SystemExit) as caught:
+            error = describe(caught)
+        stdout = output.take()
+        fn = namespace.get(function_name)
+        if error is None and not callable(fn):
+            error = {
+                "type": "MissingFunction",
+                "message": f"Define a function named {function_name}.",
+                "line": None,
+                "traceback": "",
+            }
+        if error is None and fn is not None:
+            if report is not None:
+                report(json.dumps({"event": "loaded", "stdout": stdout}))
+            for case in cases:
+                result = _run_case(fn, case, check, output)
+                results.append(result)
+                if report is not None:
+                    report(json.dumps({"event": "case", "case": result}))
+
+    passed = sum(1 for result in results if result["status"] == "pass")
+    if error is not None or any(result["status"] == "error" for result in results):
+        status = "error"
+    else:
+        status = "pass" if passed == len(cases) else "fail"
+    return json.dumps(
+        {
+            "status": status,
+            "passed": passed,
+            "total": len(cases),
+            "cases": results,
+            "stdout": stdout,
+            "error": error,
+            "output_truncated": output.truncated,
+            "elapsed_ms": round((time.perf_counter() - started) * 1000),
+            "harness_version": VERSION,
+        }
+    )

@@ -52,8 +52,12 @@ describe('route table', () => {
     ]) {
       expect(PATHS).toContain(path);
     }
-    // 21 public pages (with /status), 11 signed-in pages and 10 admin pages.
-    expect(PATHS).toHaveLength(42);
+    // 21 public pages (with /status), 11 signed-in pages and 10 admin pages, plus the
+    // development tools (only in development builds, which tests are).
+    expect(PATHS.filter((path) => !path.startsWith('/dev/'))).toHaveLength(42);
+    expect(PATHS.filter((path) => path.startsWith('/dev/'))).toEqual(
+      import.meta.env.DEV ? ['/dev/runner'] : [],
+    );
     expect(new Set(PATHS).size).toBe(PATHS.length);
   });
 

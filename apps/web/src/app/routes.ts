@@ -143,6 +143,15 @@ const signedInPages: RouteObject[] = [
   soon('history', 'History', 9, 'Your past sessions and answers.'),
 ];
 
+/** Tools for development. The routes exist only in development builds, so production has none of them. */
+const devPages: RouteObject[] = import.meta.env.DEV
+  ? [
+      page('dev/runner', 'Runner lab', async () => ({
+        Component: (await import('../routes/dev/RunnerLabPage.tsx')).RunnerLabPage,
+      })),
+    ]
+  : [];
+
 const adminPages: RouteObject[] = [
   {
     index: true,
@@ -179,6 +188,7 @@ export const routes: RouteObject[] = [
         ErrorBoundary: RouteError,
         children: [
           ...publicPages,
+          ...devPages,
           { Component: RequireAuth, children: signedInPages },
           { path: 'admin', Component: RequireAdmin, children: adminPages },
           {

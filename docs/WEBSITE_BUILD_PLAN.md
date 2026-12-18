@@ -150,7 +150,7 @@ flowchart LR
 | Layer | Choice | Notes |
 |---|---|---|
 | Frontend | React 19, TypeScript strict, Vite, React Router, TanStack Query, Zustand for UI state, Tailwind CSS, Monaco editor | Keeps the stack already in `apps/web`. No server-side rendering; landing pages are pre-rendered static routes. |
-| In-browser runner | Pyodide in a dedicated Web Worker, with time and memory limits, killed and recreated after each run | ADR-007 |
+| In-browser runner | Pyodide in a dedicated Web Worker, with a time limit, killed and recreated after each run (no separate memory cap: see Step 8) | ADR-007 |
 | Backend | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 (typed ORM), Alembic, psycopg 3 | The same language as the existing tooling. |
 | Database | Postgres 18 everywhere: local Docker (port 5433) for development, managed Postgres for staging and production | Uses JSONB for content bodies and event payloads, and full-text search through tsvector. |
 | Files | S3-compatible private bucket (local folder in development), served only through the API with short-lived signed URLs | Audio and user recordings |
@@ -916,6 +916,36 @@ exported by the importer; never ship reference.py to users).
 - An infinite loop times out and the next run still works.
 
 **Tests:** each check mode, a timeout, an exception, output truncation, and blocked network access.
+
+**Status:** done 2026-12-17. All 30 reference solutions pass all 209 of their tests in the runner in Chrome. An infinite loop times out, and the next run passes. Notes on what was built:
+- **The runner** (`apps/web/src/lib/runner/`):
+  - `createRunner()` and the `useRunner()` hook expose `run({ code, function_name, check_mode, cases, limits })`. The result has a status (`pass`, `fail`, `error`, `timeout`), one entry per case (status, answer, expected value, printed output, error, note, time), `elapsed_ms` and `runner_version` (`1+pyodide.314.0.8`). Field names match the `runs` table.
+  - Each run gets a fresh Web Worker, which is stopped afterwards (ADR-007). The next worker starts loading straight away, so a run on it waits only for the code: 4 ms for a small problem. The first run of a visit takes about 1.4 s while Python loads. Two runs straight after each other cost 1.2 to 2 s each, because the second waits for its new worker.
+  - The time limit (5 s by default) starts once Python has loaded, so a slow download never counts against the learner. Cases are reported as they finish, so a timeout keeps the finished cases, marks the stuck one "timeout" and the rest "not run".
+- **The judge** (`harness.py`, run inside Pyodide):
+  - The five check modes are copied from `tools/problems.py`. `tests/test_runner_harness.py` (93 tests, repo root) checks that both give the same answer for every test case and for many wrong answers: other orders, every index pair for valid-pair, and every order of small graphs for valid-topo. Breaking two of the copied checks on purpose made these tests fail, as they should.
+  - It calls the function with a fresh copy of the input, so changing the input cannot change the check. Errors give the type, message, line and a traceback that shows only the learner's code. Printed output is kept per case, up to 10,240 characters per run.
+  - An answer of `None` says the function returned nothing and points to the missing `return`. `input()` and `exit()` give plain messages. An `if __name__ == "__main__":` block does not run.
+- **Limits and isolation:**
+  - The recursion limit is 1,000 by default. Infinite recursion stops with a RecursionError at the right line, not a crash.
+  - Importing `js`, `pyodide` (and so `pyodide.http`), `pyodide_js` or `micropip` fails with "your code runs without access to the network or the page". `urllib` and `socket` cannot reach any host.
+  - The worker deletes `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `WebTransport`, `importScripts` and `Worker` before any learner code runs. Code that reaches JavaScript some other way finds them all undefined; a browser test checks this.
+  - **Gap, for Step 21:** a module worker cannot remove dynamic `import()`. The Content-Security-Policy must close it. The worker script needs its own policy header, with `script-src 'self' 'wasm-unsafe-eval'` and `connect-src 'self'`. Then add a browser test showing that `import()` of another origin fails.
+  - There is no separate memory cap. A run that uses too much memory crashes its own worker, which reports "Python stopped" and is replaced. This was not tested with a real out-of-memory case.
+- **Pyodide 314.0.8** (Python 3.14) comes from npm and is served from `/pyodide/`, with no CDN. In development a Vite plugin serves it; the build copies 13.4 MB into `dist/pyodide/` (6.3 MB with gzip). The judge also runs on Python 3.12 for the root tests.
+- **The runner lab** (`/dev/runner`, development builds only):
+  - It runs any code against any cases, or fills in a problem's function, check and examples from the API. It shows the whole result, including tracebacks and printed output.
+  - Buttons fill in code that tests each limit. The production build contains neither the lab nor the runner yet; the practice room (Step 9) will be the first page to use it.
+- **The reference check:**
+  - `thinktrace-api export-judge-fixture` writes every problem's tests, in the importer's order, with the problem's `reference.py`. It refuses any place inside the repository except `.local/`. The importer itself still never reads `reference.py`, and nothing in `dist/` contains it.
+  - `e2e/runner.spec.ts` exports the fixture and runs every reference in the browser. It also checks the timeout and the next run, errors, truncation, recursion, network blocking, a wrong answer for each check mode, and the lab page with axe.
+- **Other changes:**
+  - `TestResults` gains a "Not run" status and shows printed output.
+  - The Playwright web server passes `--bypass-lock` and uses its own Vite cache, because Vite 8 refuses a second dev server for the same project.
+- **Checks:** 288 web tests, 349 API tests (9 new, for the fixture export) and 1,235 root tests (93 new) pass. All 10 Playwright tests pass in Chrome, the runner's 9 among them, taking 1.6 minutes in all.
+- **Left for later:**
+  - The Content-Security-Policy described above (Step 21).
+  - The two-runs-in-a-row wait: if it bothers learners in the practice room, keep two workers warm.
 
 ### Step 9: Problem catalog and practice room
 

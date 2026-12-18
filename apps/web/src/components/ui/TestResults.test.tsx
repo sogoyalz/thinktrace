@@ -39,4 +39,26 @@ describe('TestResults', () => {
     expect(screen.getByText('Hidden test: case 4')).toBeInTheDocument();
     expect(screen.queryByText('secret')).not.toBeInTheDocument();
   });
+
+  it('shows what a test printed, even when it passed, and marks tests that did not run', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <TestResults
+        results={[
+          { id: 'a', name: 'example 1', status: 'passed', output: 'checking 3\n' },
+          { id: 'b', name: 'example 2', status: 'not_run' },
+          { id: 'c', name: 'case 3', status: 'passed', hidden: true, output: 'secret print' },
+        ]}
+      />,
+    );
+    const items = screen.getAllByRole('listitem');
+    expect(within(defined(items[1])).getByText('Not run')).toBeInTheDocument();
+    expect(within(defined(items[1])).queryByText('Show details')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Show details')).toHaveLength(1);
+    await user.click(screen.getByText('Show details'));
+    expect(screen.getByText('Printed')).toBeVisible();
+    expect(screen.getByText('checking 3')).toBeVisible();
+    expect(screen.queryByText('secret print')).not.toBeInTheDocument();
+    expect(await axeViolations(container)).toEqual([]);
+  });
 });

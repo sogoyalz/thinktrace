@@ -1,13 +1,14 @@
 /**
  * The results of running a solution against test cases. Each result says passed or failed in
  * words and with an icon (never colour alone); failures open to show expected and actual
- * values. Hidden tests show only whether they passed.
+ * values. Hidden tests show only whether they passed. A test can open to show what the code
+ * printed, even when it passed.
  */
 import { useId } from 'react';
 import { Badge } from './Badge.tsx';
 import { Icon } from './Icon.tsx';
 
-export type TestStatus = 'passed' | 'failed' | 'error' | 'timeout';
+export type TestStatus = 'passed' | 'failed' | 'error' | 'timeout' | 'not_run';
 
 export interface TestResult {
   readonly id: string;
@@ -19,6 +20,8 @@ export interface TestResult {
   readonly actual?: string;
   /** An error message or the reason it timed out. */
   readonly message?: string;
+  /** What the code printed while running this test. */
+  readonly output?: string;
 }
 
 const STATUS = {
@@ -26,6 +29,7 @@ const STATUS = {
   failed: { word: 'Failed', tone: 'danger', icon: 'cross' },
   error: { word: 'Error', tone: 'danger', icon: 'alert' },
   timeout: { word: 'Took too long', tone: 'warning', icon: 'clock' },
+  not_run: { word: 'Not run', tone: 'neutral', icon: 'info' },
 } as const;
 
 interface TestResultsProps {
@@ -51,15 +55,23 @@ export function TestResults({ results, headingLevel = 3 }: TestResultsProps) {
         {results.map((result) => {
           const status = STATUS[result.status];
           const showDetail =
-            result.status !== 'passed' &&
             result.hidden !== true &&
-            (result.expected ?? result.actual ?? result.message);
+            (result.output !== undefined && result.output !== ''
+              ? true
+              : result.status !== 'passed' &&
+                (result.expected ?? result.actual ?? result.message) !== undefined);
           return (
             <li key={result.id} className="flex flex-col gap-2 p-3">
               <div className="flex items-center gap-3">
                 <Icon
                   name={status.icon}
-                  className={result.status === 'passed' ? 'text-ok' : 'text-bad'}
+                  className={
+                    result.status === 'passed'
+                      ? 'text-ok'
+                      : result.status === 'not_run'
+                        ? 'text-graphite'
+                        : 'text-bad'
+                  }
                 />
                 <span className="flex-1 font-mono text-sm">
                   {result.hidden ? `Hidden test: ${result.name}` : result.name}
@@ -96,6 +108,12 @@ export function TestResults({ results, headingLevel = 3 }: TestResultsProps) {
                         <dd className="font-mono break-all whitespace-pre-wrap">
                           {result.message}
                         </dd>
+                      </>
+                    )}
+                    {result.output !== undefined && result.output !== '' && (
+                      <>
+                        <dt className="text-graphite">Printed</dt>
+                        <dd className="font-mono break-all whitespace-pre-wrap">{result.output}</dd>
                       </>
                     )}
                   </dl>

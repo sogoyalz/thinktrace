@@ -34,11 +34,13 @@ export default defineConfig({
       stderr: 'pipe',
     },
     {
-      command: 'pnpm exec vite --port 5174 --strictPort',
+      // Its own port and dependency cache, so it can run next to `pnpm dev`; --bypass-lock
+      // lets Vite start a second dev server for the project.
+      command: 'pnpm exec vite --port 5174 --strictPort --bypass-lock',
       url: WEB,
       reuseExistingServer: false,
       timeout: 60_000,
-      env: { VITE_API_BASE_URL: API },
+      env: { VITE_API_BASE_URL: API, VITE_CACHE_DIR: 'node_modules/.vite-e2e' },
     },
   ],
 });
