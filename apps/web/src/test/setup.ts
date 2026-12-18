@@ -55,6 +55,7 @@ if (typeof window.matchMedia !== 'function') {
 
 // jsdom does not scroll.
 window.scrollTo = () => undefined;
+Element.prototype.scrollIntoView = () => undefined;
 
 // jsdom has no ResizeObserver (the practice room's resizable panes use it): one that never fires.
 if (typeof globalThis.ResizeObserver !== 'function') {

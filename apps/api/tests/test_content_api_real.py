@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+from collections import Counter
 from collections.abc import AsyncIterator, Iterator
 from typing import Any
 
@@ -108,6 +109,28 @@ async def test_every_lesson_opens_with_captions_for_each_clip(api: AsyncClient) 
             assert len(lesson["body"]["turns"]) >= len(lesson["clips"])
             count += 1
     assert count == 16 + 30 + 90
+
+
+async def test_the_lesson_list_matches_the_lessons(api: AsyncClient) -> None:
+    listed = await get_json(api, "/lessons")
+    assert Counter(entry["module_kind"] for entry in listed) == {"course": 16, "algohear": 30, "interviews": 90}
+    reused = 0
+    for entry in listed:
+        lesson = await get_json(api, f"/lessons/{entry['id']}")
+        turns = lesson["turns"]
+        assert len(turns) == entry["turn_count"], entry["id"]
+        # Every turn can be read and played, also those that reuse another lesson's clip.
+        assert all(t["text"].strip() and t["has_audio"] and t["duration_ms"] for t in turns), entry["id"]
+        assert sum(t["duration_ms"] for t in turns) == entry["duration_ms"], entry["id"]
+        assert bool(lesson["code"]) == entry["has_code"], entry["id"]
+        turn_ids = {t["id"] for t in turns}
+        assert {c["turn_id"] for c in lesson["code"] + lesson["runs"]} <= turn_ids, entry["id"]
+        if lesson["compare_with"] is not None:
+            assert lesson["compare_with"] in {other["id"] for other in listed}
+        own = {c["asset_id"] for c in lesson["clips"]}
+        reused += sum(t["clip_id"] not in own for t in turns)
+    assert sum(entry["has_code"] for entry in listed) == 35
+    assert reused == 25
 
 
 async def test_every_problem_brief_hides_hidden_tests_and_reference_code(api: AsyncClient) -> None:

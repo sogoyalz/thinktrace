@@ -916,6 +916,58 @@
         "title": "LastSubmit",
         "type": "object"
       },
+      "LessonCodeOut": {
+        "description": "The code on screen from this turn on.",
+        "properties": {
+          "approach": {
+            "title": "Approach",
+            "type": "string"
+          },
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "turn_id": {
+            "title": "Turn Id",
+            "type": "string"
+          }
+        },
+        "required": ["turn_id", "approach", "code", "basis"],
+        "title": "LessonCodeOut",
+        "type": "object"
+      },
+      "LessonListProgress": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "last_turn_index": {
+            "title": "Last Turn Index",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": ["last_turn_index", "completed_at", "updated_at"],
+        "title": "LessonListProgress",
+        "type": "object"
+      },
       "LessonOut": {
         "properties": {
           "body": {
@@ -929,6 +981,24 @@
             },
             "title": "Clips",
             "type": "array"
+          },
+          "code": {
+            "items": {
+              "$ref": "#/components/schemas/LessonCodeOut"
+            },
+            "title": "Code",
+            "type": "array"
+          },
+          "compare_with": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compare With"
           },
           "group": {
             "$ref": "#/components/schemas/GroupOut"
@@ -956,6 +1026,11 @@
             "title": "Module Id",
             "type": "string"
           },
+          "module_kind": {
+            "enum": ["course", "algohear", "interviews"],
+            "title": "Module Kind",
+            "type": "string"
+          },
           "position": {
             "title": "Position",
             "type": "integer"
@@ -971,6 +1046,17 @@
             ],
             "title": "Problem Id"
           },
+          "problem_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem Title"
+          },
           "progress": {
             "anyOf": [
               {
@@ -981,24 +1067,69 @@
               }
             ]
           },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/LessonRunOut"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/TurnOut"
+            },
+            "title": "Turns",
+            "type": "array"
           }
         },
         "required": [
           "module_id",
+          "module_kind",
           "id",
           "kind",
           "title",
           "level",
           "position",
           "problem_id",
+          "problem_title",
+          "compare_with",
+          "turns",
+          "code",
+          "runs",
           "body",
           "group",
           "clips"
         ],
         "title": "LessonOut",
+        "type": "object"
+      },
+      "LessonProgressIn": {
+        "additionalProperties": false,
+        "properties": {
+          "completed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed"
+          },
+          "last_turn_index": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Last Turn Index",
+            "type": "integer"
+          }
+        },
+        "required": ["last_turn_index"],
+        "title": "LessonProgressIn",
         "type": "object"
       },
       "LessonProgressOut": {
@@ -1022,6 +1153,114 @@
         },
         "required": ["last_turn_index", "completed_at"],
         "title": "LessonProgressOut",
+        "type": "object"
+      },
+      "LessonRunOut": {
+        "description": "The recorded result of running the problem's tests, shown from this turn on.",
+        "properties": {
+          "passed": {
+            "title": "Passed",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "turn_id": {
+            "title": "Turn Id",
+            "type": "string"
+          }
+        },
+        "required": ["turn_id", "passed", "total"],
+        "title": "LessonRunOut",
+        "type": "object"
+      },
+      "LessonSummary": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "has_code": {
+            "title": "Has Code",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "module_id": {
+            "title": "Module Id",
+            "type": "string"
+          },
+          "module_kind": {
+            "enum": ["course", "algohear", "interviews"],
+            "title": "Module Kind",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "problem_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem Id"
+          },
+          "problem_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem Title"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LessonListProgress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "turn_count": {
+            "title": "Turn Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "module_id",
+          "module_kind",
+          "id",
+          "title",
+          "category",
+          "position",
+          "problem_id",
+          "problem_title",
+          "turn_count",
+          "duration_ms",
+          "has_code"
+        ],
+        "title": "LessonSummary",
         "type": "object"
       },
       "LevelCount": {
@@ -2440,6 +2679,56 @@
         "title": "TokenIn",
         "type": "object"
       },
+      "TurnOut": {
+        "description": "One turn of the script: what is said, by whom, and the clip to play for it.",
+        "properties": {
+          "clip_id": {
+            "title": "Clip Id",
+            "type": "string"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "has_audio": {
+            "title": "Has Audio",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "speaker_role": {
+            "title": "Speaker Role",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": ["id", "clip_id", "speaker_role", "text", "note", "duration_ms", "has_audio"],
+        "title": "TurnOut",
+        "type": "object"
+      },
       "UserOut": {
         "properties": {
           "can_play_audio": {
@@ -3149,6 +3438,30 @@
         "tags": ["learn"]
       }
     },
+    "/api/v1/lessons": {
+      "get": {
+        "description": "Every lesson, in module and lesson order. The list is short, so it is not paged.",
+        "operationId": "list_lessons_api_v1_lessons_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LessonSummary"
+                  },
+                  "title": "Response List Lessons Api V1 Lessons Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Lessons",
+        "tags": ["learn"]
+      }
+    },
     "/api/v1/lessons/{lesson_id}": {
       "get": {
         "operationId": "get_lesson_api_v1_lessons__lesson_id__get",
@@ -3191,6 +3504,58 @@
           }
         },
         "summary": "Get Lesson",
+        "tags": ["learn"]
+      }
+    },
+    "/api/v1/lessons/{lesson_id}/progress": {
+      "post": {
+        "description": "Save the learner's place in a lesson, and whether they have finished it. Saving a place\nnever changes whether the lesson is complete, and marking it complete twice keeps the first\ndate.",
+        "operationId": "save_progress_api_v1_lessons__lesson_id__progress_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "pattern": "^[a-z0-9][a-z0-9._-]*$",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonProgressIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonProgressOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sign in to save your place."
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Not a turn of this lesson (code turn_out_of_range), or a bad request."
+          }
+        },
+        "summary": "Save Progress",
         "tags": ["learn"]
       }
     },

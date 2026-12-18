@@ -345,7 +345,7 @@ All routes are under `/api/v1`, except `/health`.
 | Account | GET/PATCH `/me/settings`; GET/POST `/me/consents`; POST `/me/export` (starts a job); GET `/me/exports/{id}`; DELETE `/me` (asks for the password again) | Export arrives with the job runner in Step 21 |
 | Catalog | GET `/modules`; GET `/modules/{id}`; GET `/modules/{id}/items?level=&q=&page=`; GET `/modules/{id}/items/{item_id}`; GET `/search?q=&module=` | Includes the user's progress on each item when signed in. Items are addressed through their module, because slugs repeat across modules (Step 3). |
 | Problems | GET `/problems?topic=&difficulty=&q=`; GET `/problems/{id}` (statement, starter code, visible tests, hints); GET `/problems/{id}/judge-bundle?session_id=` (all tests, for the runner, only during the caller's active session); GET `/problems/{id}/rubric` | |
-| Learn | GET `/lessons/{id}` (turns, captions, clip IDs, code timeline); POST `/lessons/{id}/progress` | Course, AlgoHear and interviews |
+| Learn | GET `/lessons` (all, with progress); GET `/lessons/{id}` (turns, captions, clip IDs, code timeline); POST `/lessons/{id}/progress` | Course, AlgoHear and interviews |
 | Audio | GET `/audio/{asset_id}` returns a 302 redirect to a signed URL valid for 5 minutes, or 403 if audio is not allowed for this user (D1) | Supports range requests through storage. Testers are listed in the `AUDIO_TESTERS` flag. |
 | Replay demos | GET `/demos`; GET `/demos/{id}` | |
 | Sessions | POST `/sessions`; GET `/sessions?page=`; GET `/sessions/{id}`; POST `/sessions/{id}/events` (batch of up to 200; returns the stored seqs and any gaps); GET `/sessions/{id}/events?after_seq=`; POST `/sessions/{id}/runs`; POST `/sessions/{id}/finish`; DELETE `/sessions/{id}` | Duplicate identical events count as success; conflicting ones return 409. |
@@ -1033,6 +1033,37 @@ Follow section 2. Build /learn and the lesson player for the course (16 chapters
 **Done when:** every lesson opens and plays in text mode, plays audio when allowed, and saves progress.
 
 **Tests:** player keyboard controls, the text fallback, progress saving, and an axe check.
+
+**Status:** done 2026-12-18. All 136 lessons open in Chrome with all of their words and step through as text; audio plays clip by clip when it is allowed; and a signed-in learner's place is saved. Notes on what was built:
+- **The API** (`routers/learn.py`):
+  - `GET /lessons` is new: every lesson with its kind, problem, number of turns, length, whether it has code, and the learner's place. The list is short (136), so it has no pages.
+  - `GET /lessons/{id}` gains `turns` (speaker, words, clip, length, whether it has audio), `code` and `runs` from the lesson's replay demo, `compare_with`, `module_kind` and `problem_title`. 25 weak interviews reuse a clip from the strong version for their first turn. The old `clips` list leaves those out; `turns` includes them.
+  - `POST /lessons/{id}/progress` saves the turn the learner is on and, when asked, marks the lesson complete or takes that back. It needs sign-in and a CSRF token, and refuses a turn the lesson does not have. Marking a lesson complete twice keeps the first date. The `lesson_progress` table needed no change.
+- **The Learn page** (`/learn`): three tabs, kept in the address. The course is a numbered list, AlgoHear is alphabetical, and the interviews have one row for each problem with its three versions side by side (strong answer, mistake and recovery, weak explanation) and a search. Unfinished lessons come first.
+- **The lesson player** (one page for all three kinds):
+  - Every turn is on the page with its speaker, and the current one is marked. The bar (previous, play, next, repeat, speed, sound, captions) sits above the turns, so the keyboard reaches it first, and stays in view while scrolling. Weak, strong and deliberately wrong examples are labelled.
+  - K, J, L and R work only while focus is inside the player, and never with a modifier key or in the speed list (WCAG 2.1.4).
+  - **Sound:** no clip is requested before Play. If a clip is refused or fails, the lesson says so and carries on as text from the same turn, with a button to try the audio again. When the learner cannot have audio at all, the page says so and asks for no clips.
+  - **Text mode:** Play moves through the turns at speaking pace, using each clip's recorded length and the chosen speed. Each new turn is announced to screen readers, but not while a clip is playing.
+  - **Settings:** speed, captions and "play audio in lessons" come from Settings. A change made in the player lasts until the page is reloaded. Captions can be hidden only while there is sound.
+  - **Place:** saved 0.8 s after the learner moves to another turn, and at once when they leave. A lesson opens where they left off; a completed one opens at the start.
+  - **Code panel:** the 35 interviews with a replay demo show their code from the turn it belongs to, with the recorded test result. It says that this is the finished code, not what the candidate typed.
+- **Changed from the plan:** the drills do not exist until Step 12, so each chapter's exercise has an answer box now. The answer stays in this browser (`localStorage`, kept apart for each account) and is never sent.
+- **Fixed on the way:**
+  - On phones, the signed-out header was wider than the screen, so every page scrolled sideways: "Create account" was meant to be hidden there and was not.
+  - Tabs showed a stray vertical scrollbar.
+  - A practice room test assumed that no time passes between opening the page and recording the first event, and failed now and then. It now allows for the running clock.
+- **Known limits:**
+  - There is a short silence between clips, because each clip needs its own five-minute link.
+  - Learning does not count towards `daily_activity`, which has no column for lessons (Step 17 should decide).
+  - Exercise answers stay in the browser after signing out, like the practice drafts (Step 21).
+  - No one has listened to the clips in the player yet; playback was checked by machine only.
+- **Tests:**
+  - API: 15 new, including every real lesson's turns, lengths and code.
+  - Web: 31 new, for the keyboard, sound and its failures, text mode, the saved place, the exercise box and the Learn page, with axe checks.
+  - Playwright: `e2e/learn.spec.ts` has five journeys, with axe on the pages. They use a generated tone instead of the real recordings. Only one of them signs up, because the API allows three new accounts an hour from one address and the other journeys need two.
+- **Checks:** 381 web tests, 441 API tests and 1,236 root tests pass, and so do all 16 Playwright tests (3.1 minutes). One real chapter was also played to the end, muted, through a temporary local API with audio switched on.
+- **Left for later:** linking each exercise to its matching drill (Step 12).
 
 ### Step 11: Question modules
 

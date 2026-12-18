@@ -162,7 +162,7 @@ describe('layout', () => {
 
   it('has no accessibility violations on a placeholder page, signed out', async () => {
     signedInAs(null);
-    const { container } = renderRoutes(routes, '/learn');
+    const { container } = renderRoutes(routes, '/questions');
     await screen.findByRole('link', { name: 'Sign in' });
     expect(await axeViolations(container, { page: true })).toEqual([]);
   });

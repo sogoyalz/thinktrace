@@ -1,10 +1,11 @@
 /**
- * After each page change: set the document title from the route, and move keyboard focus to
+ * After each page change: set the document title (the page's own, or the route's), and move keyboard focus to
  * the new page's heading so screen-reader users hear where they are (the first load is left
  * alone, so the skip link stays first).
  */
 import { useEffect, useRef } from 'react';
 import { useLocation, useMatches } from 'react-router';
+import { usePageTitleStore } from '../stores/pageTitle.ts';
 import { documentTitle, isRouteHandle } from './handle.ts';
 
 export function useRouteTitle(): string | undefined {
@@ -23,7 +24,9 @@ export function useWideLayout(): boolean {
 }
 
 export function useRouteChrome(main: React.RefObject<HTMLElement | null>): void {
-  const title = useRouteTitle();
+  const routeTitle = useRouteTitle();
+  const pageTitle = usePageTitleStore((state) => state.title);
+  const title = pageTitle ?? routeTitle;
   const { pathname } = useLocation();
   const firstLoad = useRef(true);
 

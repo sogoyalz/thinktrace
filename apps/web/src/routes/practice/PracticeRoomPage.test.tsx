@@ -295,9 +295,13 @@ describe('PracticeRoomPage', () => {
     expect(server.events[0]).toMatchObject({
       seq: 7,
       type: 'session.gap',
-      t_ms: 42_000,
       payload: { reason: 'reload', previous_t_ms: 42_000 },
     });
+    // The session clock carries on from where it stopped, and it is a real clock: the event can
+    // be recorded some milliseconds after the page opened.
+    const resumedAt = server.events[0]?.t_ms ?? 0;
+    expect(resumedAt).toBeGreaterThanOrEqual(42_000);
+    expect(resumedAt).toBeLessThan(47_000);
   });
 
   it('shows the time left, and says when time is up', async () => {

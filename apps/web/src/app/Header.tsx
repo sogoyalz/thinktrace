@@ -152,7 +152,7 @@ function UserArea() {
         >
           Sign in
         </Link>
-        <ButtonLink to="/signup" size="sm" className="hidden sm:inline-flex">
+        <ButtonLink to="/signup" size="sm" className="max-sm:hidden">
           Create account
         </ButtonLink>
       </div>

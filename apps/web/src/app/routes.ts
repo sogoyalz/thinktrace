@@ -31,6 +31,10 @@ function page(
   return { path, handle, lazy: load };
 }
 
+const lessonPage = async () => ({
+  Component: (await import('../routes/learn/LessonPage.tsx')).LessonPage,
+});
+
 const publicPages: RouteObject[] = [
   {
     index: true,
@@ -69,25 +73,12 @@ const publicPages: RouteObject[] = [
     handle: { title: 'System status' } satisfies RouteHandle,
     lazy: async () => ({ Component: (await import('../routes/StatusPage.tsx')).StatusPage }),
   },
-  soon('learn', 'Learn', 10, 'Course chapters, listening lessons and worked interviews.'),
-  soon(
-    'learn/course/:lessonId',
-    'Lesson',
-    10,
-    'A course lesson, turn by turn, with captions and a code panel.',
-  ),
-  soon(
-    'learn/algohear/:lessonId',
-    'Listening lesson',
-    10,
-    'An algorithm explained out loud, with captions and code.',
-  ),
-  soon(
-    'learn/interviews/:lessonId',
-    'Worked interview',
-    10,
-    'A full interview to read or listen to, with notes.',
-  ),
+  page('learn', 'Learn', async () => ({
+    Component: (await import('../routes/learn/LearnPage.tsx')).LearnPage,
+  })),
+  page('learn/course/:lessonId', 'Course chapter', lessonPage),
+  page('learn/algohear/:lessonId', 'Listening lesson', lessonPage),
+  page('learn/interviews/:lessonId', 'Example interview', lessonPage),
   page('practice', 'Practice problems', async () => ({
     Component: (await import('../routes/practice/PracticeCatalogPage.tsx')).PracticeCatalogPage,
   })),

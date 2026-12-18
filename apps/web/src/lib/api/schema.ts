@@ -254,6 +254,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/lessons': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Lessons
+     * @description Every lesson, in module and lesson order. The list is short, so it is not paged.
+     */
+    get: operations['list_lessons_api_v1_lessons_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/lessons/{lesson_id}': {
     parameters: {
       query?: never;
@@ -265,6 +285,28 @@ export interface paths {
     get: operations['get_lesson_api_v1_lessons__lesson_id__get'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/lessons/{lesson_id}/progress': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Save Progress
+     * @description Save the learner's place in a lesson, and whether they have finished it. Saving a place
+     *     never changes whether the lesson is complete, and marking it complete twice keeps the first
+     *     date.
+     */
+    post: operations['save_progress_api_v1_lessons__lesson_id__progress_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -987,6 +1029,32 @@ export interface components {
       /** Total */
       total: number;
     };
+    /**
+     * LessonCodeOut
+     * @description The code on screen from this turn on.
+     */
+    LessonCodeOut: {
+      /** Approach */
+      approach: string;
+      /** Basis */
+      basis: string;
+      /** Code */
+      code: string;
+      /** Turn Id */
+      turn_id: string;
+    };
+    /** LessonListProgress */
+    LessonListProgress: {
+      /** Completed At */
+      completed_at: string | null;
+      /** Last Turn Index */
+      last_turn_index: number;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
     /** LessonOut */
     LessonOut: {
       /** Body */
@@ -995,6 +1063,10 @@ export interface components {
       };
       /** Clips */
       clips: components['schemas']['ClipOut'][];
+      /** Code */
+      code: components['schemas']['LessonCodeOut'][];
+      /** Compare With */
+      compare_with: string | null;
       group: components['schemas']['GroupOut'];
       /** Id */
       id: string;
@@ -1004,13 +1076,31 @@ export interface components {
       level: string | null;
       /** Module Id */
       module_id: string;
+      /**
+       * Module Kind
+       * @enum {string}
+       */
+      module_kind: 'course' | 'algohear' | 'interviews';
       /** Position */
       position: number;
       /** Problem Id */
       problem_id: string | null;
+      /** Problem Title */
+      problem_title: string | null;
       progress?: components['schemas']['LessonProgressOut'] | null;
+      /** Runs */
+      runs: components['schemas']['LessonRunOut'][];
       /** Title */
       title: string;
+      /** Turns */
+      turns: components['schemas']['TurnOut'][];
+    };
+    /** LessonProgressIn */
+    LessonProgressIn: {
+      /** Completed */
+      completed?: boolean | null;
+      /** Last Turn Index */
+      last_turn_index: number;
     };
     /** LessonProgressOut */
     LessonProgressOut: {
@@ -1018,6 +1108,47 @@ export interface components {
       completed_at: string | null;
       /** Last Turn Index */
       last_turn_index: number;
+    };
+    /**
+     * LessonRunOut
+     * @description The recorded result of running the problem's tests, shown from this turn on.
+     */
+    LessonRunOut: {
+      /** Passed */
+      passed: number;
+      /** Total */
+      total: number;
+      /** Turn Id */
+      turn_id: string;
+    };
+    /** LessonSummary */
+    LessonSummary: {
+      /** Category */
+      category: string;
+      /** Duration Ms */
+      duration_ms: number;
+      /** Has Code */
+      has_code: boolean;
+      /** Id */
+      id: string;
+      /** Module Id */
+      module_id: string;
+      /**
+       * Module Kind
+       * @enum {string}
+       */
+      module_kind: 'course' | 'algohear' | 'interviews';
+      /** Position */
+      position: number;
+      /** Problem Id */
+      problem_id: string | null;
+      /** Problem Title */
+      problem_title: string | null;
+      progress?: components['schemas']['LessonListProgress'] | null;
+      /** Title */
+      title: string;
+      /** Turn Count */
+      turn_count: number;
     };
     /** LevelCount */
     LevelCount: {
@@ -1559,6 +1690,26 @@ export interface components {
       /** Token */
       token: string;
     };
+    /**
+     * TurnOut
+     * @description One turn of the script: what is said, by whom, and the clip to play for it.
+     */
+    TurnOut: {
+      /** Clip Id */
+      clip_id: string;
+      /** Duration Ms */
+      duration_ms: number | null;
+      /** Has Audio */
+      has_audio: boolean;
+      /** Id */
+      id: string;
+      /** Note */
+      note: string | null;
+      /** Speaker Role */
+      speaker_role: string;
+      /** Text */
+      text: string;
+    };
     /** UserOut */
     UserOut: {
       /** Can Play Audio */
@@ -2047,6 +2198,26 @@ export interface operations {
       };
     };
   };
+  list_lessons_api_v1_lessons_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LessonSummary'][];
+        };
+      };
+    };
+  };
   get_lesson_api_v1_lessons__lesson_id__get: {
     parameters: {
       query?: never;
@@ -2082,6 +2253,53 @@ export interface operations {
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
         };
+      };
+    };
+  };
+  save_progress_api_v1_lessons__lesson_id__progress_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lesson_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LessonProgressIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LessonProgressOut'];
+        };
+      };
+      /** @description Sign in to save your place. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not a turn of this lesson (code turn_out_of_range), or a bad request. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

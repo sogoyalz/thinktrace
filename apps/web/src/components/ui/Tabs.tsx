@@ -50,7 +50,7 @@ export function Tabs({ label, items, selectedId, defaultSelectedId, onSelect }: 
       <div
         role="tablist"
         aria-label={label}
-        className="flex gap-1 overflow-x-auto border-b border-rule"
+        className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-rule"
       >
         {items.map((item) => {
           const selected = item.id === current;
