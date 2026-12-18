@@ -82,8 +82,12 @@ const publicPages: RouteObject[] = [
   page('practice', 'Practice problems', async () => ({
     Component: (await import('../routes/practice/PracticeCatalogPage.tsx')).PracticeCatalogPage,
   })),
-  soon('questions', 'Questions', 11, 'Knowledge, resume, behavioural and system design questions.'),
-  soon('questions/:moduleId', 'Question set', 11, 'The questions in one set, with your progress.'),
+  page('questions', 'Questions', async () => ({
+    Component: (await import('../routes/questions/QuestionsPage.tsx')).QuestionsPage,
+  })),
+  page('questions/:moduleId', 'Question set', async () => ({
+    Component: (await import('../routes/questions/QuestionListPage.tsx')).QuestionListPage,
+  })),
   soon('drills', 'Drills', 12, 'Short exercises for one skill at a time.'),
   soon('demos', 'Replay library', 16, 'Example sessions to replay and learn from.'),
   soon('demos/:demoId', 'Replay', 16, 'An example session, replayed step by step.'),
@@ -120,12 +124,9 @@ const signedInPages: RouteObject[] = [
     'Saving your session and preparing feedback.',
   ),
   soon('review/:sessionId', 'Review', 16, 'Replay your session with feedback on each part.'),
-  soon(
-    'questions/item/:itemId',
-    'Answer a question',
-    11,
-    'Answer by typing or speaking, then compare with the key points.',
-  ),
+  page('questions/item/:itemId', 'Answer a question', async () => ({
+    Component: (await import('../routes/questions/QuestionPage.tsx')).QuestionPage,
+  })),
   soon('drills/:moduleId/:itemId', 'Drill', 12, 'One drill, then the model answer.'),
   soon('simulator', 'Interview simulator', 13, 'A full mock interview, stage by stage.'),
   page('history', 'History', async () => ({

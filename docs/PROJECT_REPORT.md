@@ -5,8 +5,8 @@
 ## In short
 
 - The content and its recordings are finished for now.
-- The website is at step 10 of 23. A learner can sign up, solve problems in the browser, and use every lesson.
-- The question pages, drills, interview simulator, feedback, review and dashboards are not built yet.
+- The website is at step 11 of 23. A learner can sign up, solve problems in the browser, use every lesson, and answer every question with review dates.
+- The drills, interview simulator, feedback, review and dashboards are not built yet.
 - The site runs on a developer's computer only. Nothing is deployed, and the audio is private.
 
 ## What is done
@@ -34,6 +34,7 @@
 | 8 | Python that runs safely inside the browser |
 | 9 | Problem catalogue, practice room and session history |
 | 10 | Learn page and lesson player, with sound, text mode and saved progress |
+| 11 | Question pages: answer, check against the key points, rate, and review later |
 
 `WEBSITE_BUILD_PLAN.md` has the details and known limits of each step.
 
@@ -41,12 +42,12 @@
 
 | Check | Result |
 |---|---|
-| Content and audio tool tests | 1,236 pass |
-| API tests, with a real database | 441 pass |
-| Website tests | 381 pass |
-| Browser journeys in Chrome | 16 pass |
+| Content and audio tool tests | 1,238 pass |
+| API tests, with a real database | 485 pass |
+| Website tests | 423 pass |
+| Browser journeys in Chrome | 21 pass |
 | Lint and type checks | clean |
-| Fresh clone: install, build, and the first three test sets | pass |
+| Fresh clone: install, build, and the first three test sets | pass (checked at step 10) |
 
 These checks ran on one Mac. GitHub does not run any checks yet.
 
@@ -56,8 +57,7 @@ These checks ran on one Mac. GitHub does not run any checks yet.
 
 | Step | What it adds |
 |---|---|
-| 11 | Question pages, with spaced review (**next**) |
-| 12 | All the drills |
+| 12 | All the drills (**next**) |
 | 13 | Interview simulator |
 | 14 | Recording spoken answers |
 | 15 | Feedback based on fixed rules |
@@ -80,6 +80,6 @@ These checks ran on one Mac. GitHub does not run any checks yet.
 
 - There is no `README.md`. Setup is described in `DEVELOPMENT.md`.
 - The JavaScript lockfile is not in the repository. Direct packages have exact versions, but packages they depend on can change between installs. Commit the lockfile by step 22 at the latest.
-- Practice drafts and exercise answers stay in the browser after signing out (step 21).
+- Practice drafts, exercise answers and unsaved question answers stay in the browser after signing out (step 21).
 - Lessons do not count towards daily activity yet (step 17).
 - The recordings are not in this repository. A fresh clone works in text mode only.

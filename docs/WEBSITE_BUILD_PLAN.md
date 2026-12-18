@@ -343,7 +343,7 @@ All routes are under `/api/v1`, except `/health`.
 | Health | GET `/health` | version, database reachable, feature flags that are safe to show |
 | Auth | POST `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/verify-email`, `/auth/request-verification`, `/auth/request-reset`, `/auth/reset-password`; GET `/auth/me`; GET `/auth/csrf` | Rate-limited by IP and email (Step 5) |
 | Account | GET/PATCH `/me/settings`; GET/POST `/me/consents`; POST `/me/export` (starts a job); GET `/me/exports/{id}`; DELETE `/me` (asks for the password again) | Export arrives with the job runner in Step 21 |
-| Catalog | GET `/modules`; GET `/modules/{id}`; GET `/modules/{id}/items?level=&q=&page=`; GET `/modules/{id}/items/{item_id}`; GET `/search?q=&module=` | Includes the user's progress on each item when signed in. Items are addressed through their module, because slugs repeat across modules (Step 3). |
+| Catalog | GET `/modules`; GET `/modules/{id}`; GET `/modules/{id}/items?level=&q=&show=&page=`; GET `/modules/{id}/items/{item_id}`; PUT/DELETE `/modules/{id}/items/{item_id}/bookmark`; GET `/progress/modules`; GET `/search?q=&module=` | Includes the user's progress on each item when signed in. Items are addressed through their module, because slugs repeat across modules (Step 3). |
 | Problems | GET `/problems?topic=&difficulty=&q=`; GET `/problems/{id}` (statement, starter code, visible tests, hints); GET `/problems/{id}/judge-bundle?session_id=` (all tests, for the runner, only during the caller's active session); GET `/problems/{id}/rubric` | |
 | Learn | GET `/lessons` (all, with progress); GET `/lessons/{id}` (turns, captions, clip IDs, code timeline); POST `/lessons/{id}/progress` | Course, AlgoHear and interviews |
 | Audio | GET `/audio/{asset_id}` returns a 302 redirect to a signed URL valid for 5 minutes, or 403 if audio is not allowed for this user (D1) | Supports range requests through storage. Testers are listed in the `AUDIO_TESTERS` flag. |
@@ -351,7 +351,8 @@ All routes are under `/api/v1`, except `/health`.
 | Sessions | POST `/sessions`; GET `/sessions?page=`; GET `/sessions/{id}`; POST `/sessions/{id}/events` (batch of up to 200; returns the stored seqs and any gaps); GET `/sessions/{id}/events?after_seq=`; POST `/sessions/{id}/runs`; POST `/sessions/{id}/finish`; DELETE `/sessions/{id}` | Duplicate identical events count as success; conflicting ones return 409. |
 | Recording | POST `/recordings` (for a session or attempt); PUT `/recordings/{id}/chunks/{idx}`; POST `/recordings/{id}/finalize`; GET `/recordings/{id}` (owner only, signed URL) | Each chunk is at most 2 MB; each recording at most 30 minutes |
 | Transcripts | POST `/recordings/{id}/transcribe` (202 Accepted, starts a job); GET `/recordings/{id}/transcript`; PATCH `/transcript-segments/{id}` | Behind the `TRANSCRIPTION` flag (D4) |
-| Attempts | POST `/modules/{id}/items/{item_id}/attempts`; GET `/modules/{id}/items/{item_id}/attempts`; GET `/attempts/{id}` | Checked and rated by the rule engine as soon as it is saved |
+| Questions | GET `/questions/{item_id}`; GET `/question-sets?pick=&count=&module=&level=` | One question by its id, and a short set to work through (Step 11) |
+| Attempts | POST `/modules/{id}/items/{item_id}/attempts`; GET `/modules/{id}/items/{item_id}/attempts`; GET `/attempts/{id}` | The learner rates it and ticks the points covered; from Step 15 the rule engine also checks it as soon as it is saved |
 | Review | POST `/sessions/{id}/evaluate` (202 Accepted); GET `/sessions/{id}/review`; POST `/findings/{id}/dispute` | |
 | Jobs | GET `/jobs/{id}` | Only the owner of the job can see it |
 | Dashboard | GET `/dashboard/summary`; GET `/dashboard/activity?from=&to=`; GET `/dashboard/skills`; GET `/dashboard/review-queue`; GET `/dashboard/recommendations` | |
@@ -1084,6 +1085,44 @@ knowledge subjects, resume, behavioural and system design, plus the Attempts API
 **Done when:** a user can work through any of the 379 questions (287 knowledge, 40 resume, 32 behavioural and 20 system design), and their progress and review dates update.
 
 **Tests:** the spaced-review intervals, saving an attempt, resume pages never showing a model answer, and running a runnable example.
+
+**Status:** done 2026-12-18. All 379 questions open in Chrome and can be answered, checked, rated and saved; progress and review dates move with each answer. Notes on what was built:
+- **The API** (`routers/questions.py`, `routers/attempts.py`, `routers/catalog.py`). No table changed.
+  - `POST /modules/{id}/items/{item_id}/attempts` saves an answer, the points ticked and a rating from 0 to 3. The browser makes the attempt's id, so a request repeated after a lost reply is stored once. Saving also updates `item_progress` and `daily_activity`, in one transaction. `GET` on the same path lists your answers, and `GET /attempts/{id}` gives one; both are only for their owner.
+  - `GET /questions/{item_id}` finds a question by its id alone, with its module's advice and the clips that have a file. Ids are unique across the nine question modules, and a test on the real content checks it.
+  - `GET /question-sets?pick=random|due` picks up to 20 questions, from one module or all of them.
+  - `PUT` and `DELETE /modules/{id}/items/{item_id}/bookmark`; `show=new|due|bookmarked` on the item list; and `GET /progress/modules` with each module's counts.
+- **Spaced review** (`spaced_review.py`), a simple variant of SM-2:
+
+  | Rating | Next review |
+  |---|---|
+  | 0, could not answer | Tomorrow, and later gaps grow more slowly |
+  | 1, got part of it | The same gap as last time, at least 1 day |
+  | 2, got most of it | 1 day, then 6, then the last gap times the item's ease (starts at 2.5) |
+  | 3, could explain it well | 4 days the first time, then as for 2, with later gaps growing faster |
+
+  No gap is longer than 180 days. Answering again before the review is due is extra practice and does not move the date, unless the rating is 0. A question is due from midnight in the learner's own time zone.
+- **The pages:**
+  - `/questions` lists the modules with your progress, and starts a review or five random questions. `/questions/:moduleId` has the search, the level and progress filters (kept in the address) and bookmarks. Both are open to visitors; answering needs an account.
+  - The answer page takes a typed answer or one said out loud, with an optional timer that never stops the learner. "Check my answer" then shows the points to tick, common mistakes and follow-up questions, and the example. A typed answer is kept in the browser until it is saved.
+  - A set of questions lives in the address (`?set=`), so a reload or the Back button keeps it.
+  - Resume and behavioural questions show a clear order to answer in, what to include and what to avoid. Only system design shows one way to answer. The page leaves out an answer even if one were added to a resume question by mistake.
+- **Examples:** of the 52 Python examples, 45 run in the browser. The other 7 say why they cannot: 5 start threads, 1 runs an event loop and 1 makes links between files. SQL examples show the statements and the expected rows.
+- **Changed from the plan:**
+  - Answers given out loud are stored as `spoken` with no text. Nothing is recorded until Step 14.
+  - Drills cannot be saved as attempts yet; Step 12 adds their kinds to `CHECKLISTS` in `routers/attempts.py`.
+- **Fixed on the way:** the Python runner (Step 8) failed on any code that used `@dataclass`, a learner's own solution included, because it ran the code in a module Python could not look up. The judge's version is now 2.
+- **Known limits:**
+  - An unsaved typed answer stays in the browser after signing out, like the practice drafts (Step 21).
+  - The time kept for an answer is the time the page was in view, up to an hour, not the time spent speaking.
+  - Playing a question's audio was tested only with a stand-in for the browser's player. No one has listened to the clips on these pages.
+- **Tests:**
+  - API: 44 new, including the intervals, midnight across time zones and clock changes, repeated and refused attempts, and every real question.
+  - Web: 42 new, with axe checks on the pages.
+  - Runner: 2 new, for dataclasses and for names not leaking between solutions.
+  - Playwright: `e2e/questions.spec.ts` has five journeys, including all 379 questions and all 52 examples. It shares one account with the Learn journey, because the API allows three new accounts an hour from one address.
+- **Checks:** 423 web tests, 485 API tests and 1,238 root tests pass, and so do all 21 Playwright tests.
+- **Left for later:** recording an answer (Step 14) and the automatic check (Step 15; `auto_check` is stored as null).
 
 ### Step 12: Drill modules
 

@@ -25,6 +25,8 @@ from thinktrace_api.content_import import import_bundle, load_content
 from thinktrace_api.content_import.loaders import MODULES
 from thinktrace_api.db import normalise_url
 from thinktrace_api.models import ContentRelease
+from thinktrace_api.routers.attempts import CHECKLISTS
+from thinktrace_api.routers.questions import QUESTION_MODULE_KINDS
 
 pytestmark = pytest.mark.anyio
 
@@ -131,6 +133,33 @@ async def test_the_lesson_list_matches_the_lessons(api: AsyncClient) -> None:
         reused += sum(t["clip_id"] not in own for t in turns)
     assert sum(entry["has_code"] for entry in listed) == 35
     assert reused == 25
+
+
+async def test_every_question_is_found_by_its_id(api: AsyncClient) -> None:
+    found: Counter[str] = Counter()
+    for module in await get_json(api, "/modules"):
+        if module["kind"] not in QUESTION_MODULE_KINDS:
+            continue
+        for page in range(1, module["item_count"] // 50 + 2):
+            for item in (await get_json(api, f"/modules/{module['id']}/items?page_size=50&page={page}"))["items"]:
+                question = await get_json(api, f"/questions/{item['id']}")
+                # Ids are unique across the question modules, so the id alone finds this one.
+                assert question["module_id"] == module["id"], item["id"]
+                assert question["question_clip"] == question["body"]["audio"], item["id"]
+                assert bool(question["walkthrough_clip"]) == (module["kind"] == "system_design"), item["id"]
+                assert bool(question["structure"]) == (module["kind"] in ("resume", "behavioral")), item["id"]
+                # Every list the learner checks an answer against is there.
+                lists = [question["body"][name] for name in CHECKLISTS[question["kind"]]]
+                assert all(points and all(isinstance(point, str) for point in points) for points in lists)
+                found[module["kind"]] += 1
+    assert found == {"knowledge": 287, "resume": 40, "behavioral": 32, "system_design": 20}
+
+
+async def test_prompts_about_the_learner_never_have_an_example_answer(api: AsyncClient) -> None:
+    allowed = {"id", "prompt", "assesses", "include", "avoid", "structure", "audio"}
+    for module in ("resume", "behavioral"):
+        for item in (await get_json(api, f"/modules/{module}/items?page_size=50"))["items"]:
+            assert set((await get_json(api, f"/questions/{item['id']}"))["body"]) <= allowed, item["id"]
 
 
 async def test_every_problem_brief_hides_hidden_tests_and_reference_code(api: AsyncClient) -> None:

@@ -44,17 +44,43 @@ export async function emailedLink(to: string, path: string, timeoutMs = 10_000):
   }
 }
 
+const API = 'http://127.0.0.1:8766';
+const PASSWORD = 'a long practice passphrase';
+
+function newAddress(): string {
+  return `e2e-${String(Date.now())}-${String(Math.floor(Math.random() * 1e6))}@example.com`;
+}
+
 /** Creates a new learner account through the sign-up page, leaving the page signed in. */
-export async function signUp(page: Page, name = 'Practice Learner'): Promise<string> {
-  const email = `e2e-${String(Date.now())}-${String(Math.floor(Math.random() * 1e6))}@example.com`;
+export async function signUp(
+  page: Page,
+  name = 'Practice Learner',
+  email = newAddress(),
+): Promise<string> {
   await page.goto('/signup');
   await page.getByLabel('Your name').fill(name);
   await page.getByLabel('E-mail address').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('a long practice passphrase');
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page
     .getByRole('checkbox', { name: 'I agree to the terms of use and the privacy notice' })
     .check();
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
   return email;
+}
+
+/**
+ * Signs in as one account that several journeys share, creating it the first time. The API
+ * allows three new accounts an hour from one address, fewer than there are journeys.
+ */
+export async function signInAsSharedLearner(page: Page): Promise<void> {
+  const email = 'e2e-shared@example.com';
+  const token = (await (await page.request.get(`${API}/api/v1/auth/csrf`)).json()) as {
+    csrf_token: string;
+  };
+  const login = await page.request.post(`${API}/api/v1/auth/login`, {
+    data: { email, password: PASSWORD },
+    headers: { 'X-CSRF-Token': token.csrf_token, Origin: 'http://127.0.0.1:5174' },
+  });
+  if (!login.ok()) await signUp(page, 'Shared Learner', email);
 }

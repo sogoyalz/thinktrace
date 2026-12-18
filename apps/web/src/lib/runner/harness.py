@@ -20,10 +20,12 @@ import time
 import traceback
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from types import ModuleType
 from typing import Any
 
-VERSION = "1"
+VERSION = "2"
 SOLUTION_FILE = "solution.py"
+SOLUTION_MODULE = "solution"
 CHECK_MODES = ("exact", "valid-pair", "sorted-groups", "unordered", "valid-topo")
 # Modules that reach the page, the network or package downloads.
 BLOCKED_MODULES = frozenset({"js", "pyodide", "pyodide_js", "_pyodide", "micropip"})
@@ -196,6 +198,23 @@ def _recursion_limit(limit: int) -> Iterator[None]:
         sys.setrecursionlimit(saved)
 
 
+@contextmanager
+def _solution_module() -> Iterator[dict[str, Any]]:
+    """A new module for the learner's code, findable by name while it runs: dataclasses and
+    typing look a class's module up in sys.modules."""
+    module = ModuleType(SOLUTION_MODULE)
+    module.__dict__["__builtins__"] = _learner_builtins()
+    before = sys.modules.get(SOLUTION_MODULE)
+    sys.modules[SOLUTION_MODULE] = module
+    try:
+        yield module.__dict__
+    finally:
+        if before is None:
+            sys.modules.pop(SOLUTION_MODULE, None)
+        else:
+            sys.modules[SOLUTION_MODULE] = before
+
+
 def _run_case(fn: Callable[..., Any], case: dict[str, Any], check: str, output: Output) -> dict[str, Any]:
     raw_input = json.dumps(case["input"])
     expected = case["expected"]
@@ -249,14 +268,14 @@ def run(request_json: str, report: Callable[[str], object] | None = None) -> str
         raise ValueError(f"unknown check mode {check!r}")
 
     output = Output(int(limits.get("output_chars", DEFAULT_OUTPUT_CHARS)))
-    namespace: dict[str, Any] = {"__name__": "solution", "__builtins__": _learner_builtins()}
     # Lets tracebacks show the solution's own lines.
     linecache.cache[SOLUTION_FILE] = (len(code), None, code.splitlines(True), SOLUTION_FILE)
     error: dict[str, Any] | None = None
     results: list[dict[str, Any]] = []
     started = time.perf_counter()
 
-    with _captured(output), _recursion_limit(int(limits.get("recursion_limit", DEFAULT_RECURSION_LIMIT))):
+    recursion_limit = int(limits.get("recursion_limit", DEFAULT_RECURSION_LIMIT))
+    with _captured(output), _solution_module() as namespace, _recursion_limit(recursion_limit):
         try:
             exec(compile(code, SOLUTION_FILE, "exec"), namespace)
         except (Exception, SystemExit) as caught:

@@ -363,3 +363,21 @@ def test_each_run_starts_with_fresh_names() -> None:
 def test_an_unknown_check_mode_is_a_bug_in_the_caller() -> None:
     with pytest.raises(ValueError, match="unknown check mode"):
         _run("def solve(x):\n    return x\n", check="close-enough")
+
+
+def test_code_can_use_dataclasses_and_leaves_no_module_behind() -> None:
+    code = (
+        "from __future__ import annotations\n"
+        "from dataclasses import dataclass, replace\n\n"
+        "@dataclass(frozen=True)\nclass Step:\n    size: int\n\n"
+        "def solve(x):\n    return replace(Step(x), size=x + 1).size\n"
+    )
+    before = sys.modules.get("solution")
+    assert _run(code)["status"] == "pass"
+    assert sys.modules.get("solution") is before
+
+
+def test_names_from_one_solution_do_not_reach_the_next() -> None:
+    _run("secret = 1\n\ndef solve(x):\n    return x + 1\n")
+    result = _run("def solve(x):\n    return secret + 1\n")
+    assert result["cases"][0]["error"]["type"] == "NameError"

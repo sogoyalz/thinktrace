@@ -137,7 +137,7 @@ test('an infinite loop times out and the next run still works', async ({ page })
 
   const next = await run(page, solve('def solve(x):\n    return x + 1\n'));
   expect(next.status).toBe('pass');
-  expect(next.runner_version).toBe('1+pyodide.314.0.8');
+  expect(next.runner_version).toBe('2+pyodide.314.0.8');
 });
 
 test('state from one run never reaches the next', async ({ page }) => {

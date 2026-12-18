@@ -9,26 +9,23 @@ audio to "recorded" instead.
 from __future__ import annotations
 
 import uuid
-import zoneinfo
 from dataclasses import dataclass
-from datetime import datetime
 from typing import Any
 
-from sqlalchemy import func, literal_column, select
-from sqlalchemy.dialects.postgresql import distinct_on, insert
+from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from thinktrace_api.activity import add_activity, local_day, user_zone
 from thinktrace_api.auth.sessions import now
 from thinktrace_api.errors import AppError
 from thinktrace_api.models import (
     CodeSnapshot,
     ContentItem,
-    DailyActivity,
     Module,
     PracticeSession,
     Run,
     SessionEvent,
-    UserSettings,
 )
 from thinktrace_api.sessions.events import gaps
 
@@ -164,13 +161,6 @@ async def _summary(db: AsyncSession, session_id: uuid.UUID) -> dict[str, Any]:
     }
 
 
-def _local_day(moment: datetime, zone: str | None) -> Any:
-    try:
-        return moment.astimezone(zoneinfo.ZoneInfo(zone or "UTC")).date()
-    except (zoneinfo.ZoneInfoNotFoundError, ValueError):
-        return moment.date()
-
-
 async def finish(db: AsyncSession, session: PracticeSession, last_seq: int) -> None:
     """End an active session whose events have all arrived. Finishing again does nothing."""
     if session.status in FINISHED:
@@ -211,17 +201,5 @@ async def finish(db: AsyncSession, session: PracticeSession, last_seq: int) -> N
     session.submitted = bool(submitted)
     session.result_summary = await _summary(db, session.id)
 
-    zone = await db.scalar(select(UserSettings.timezone).where(UserSettings.user_id == session.user_id))
-    minutes = round(duration / 60_000)
-    statement = insert(DailyActivity).values(
-        user_id=session.user_id, day=_local_day(ended, zone), minutes=minutes, attempts=0, sessions=1
-    )
-    await db.execute(
-        statement.on_conflict_do_update(
-            index_elements=[DailyActivity.user_id, DailyActivity.day],
-            set_={
-                "minutes": DailyActivity.minutes + statement.excluded.minutes,
-                "sessions": DailyActivity.sessions + literal_column("1"),
-            },
-        )
-    )
+    day = local_day(ended, await user_zone(db, session.user_id))
+    await add_activity(db, session.user_id, day, minutes=round(duration / 60_000), sessions=1)

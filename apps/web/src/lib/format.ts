@@ -39,3 +39,20 @@ export function formatMinutes(ms: number): string {
   const minutes = Math.round(ms / 60_000);
   return minutes < 1 ? 'under 1 min' : `${String(minutes)} min`;
 }
+
+/**
+ * "2026-12-20T18:30:00Z" -> "Monday 21 December", as a day in the given time zone (a review is
+ * due from midnight where the learner is). An unknown zone falls back to the browser's own.
+ */
+export function formatDay(iso: string, timeZone?: string): string {
+  const parts = { weekday: 'long', day: 'numeric', month: 'long' } as const;
+  const date = new Date(iso);
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      ...parts,
+      ...(timeZone === undefined ? {} : { timeZone }),
+    }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat('en-GB', parts).format(date);
+  }
+}

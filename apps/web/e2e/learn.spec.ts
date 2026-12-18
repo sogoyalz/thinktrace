@@ -4,13 +4,12 @@
  * are not, and finds their place again after a reload. Runs against a real API and database
  * (see playwright.config.ts), where audio is not public.
  *
- * Only one test here signs up: the API allows three new accounts an hour from one address, and
- * the practice and sign-up journeys need one each.
+ * Only one test here signs in, as the account it shares with the questions journey.
  *
  * The clips the browser plays here are short tones made below, never the real recordings.
  */
 import { type Page, expect, test } from '@playwright/test';
-import { expectNoAxeViolations, signUp } from './support.ts';
+import { expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
 
 const API = 'http://127.0.0.1:8766';
 const INTERVIEW = '/learn/interviews/pair-sum-good';
@@ -60,7 +59,7 @@ const currentTurn = (page: Page) =>
   page.getByRole('list', { name: 'Turns' }).locator('[aria-current]');
 
 test('reads a chapter, keeps the place over a reload, and completes it', async ({ page }) => {
-  await signUp(page);
+  await signInAsSharedLearner(page);
   await page.goto('/learn');
   await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible();
   await expect(page.getByRole('tabpanel', { name: 'Course' }).getByRole('listitem')).toHaveCount(

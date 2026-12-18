@@ -20,6 +20,7 @@ export type IconName =
   | 'search'
   | 'clock'
   | 'captions'
+  | 'bookmark'
   | 'repeat'
   | 'sound';
 
@@ -39,6 +40,7 @@ const PATHS: Record<IconName, string> = {
   search: 'M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L20 20',
   clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7.5V12l3 2',
   captions: 'M3.5 6.5h17v11h-17zM7 11h4M13 11h4M7 14h7',
+  bookmark: 'M6.5 4h11v16L12 15.5 6.5 20V4z',
   repeat: 'M5 12a7 7 0 107-7H7M10 2L7 5l3 3',
   sound: 'M4 9.5v5h3.5L12 19V5L7.5 9.5H4zM15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11',
 };

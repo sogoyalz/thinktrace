@@ -14,7 +14,7 @@ import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
 import { loginPath } from '../../features/auth/paths.ts';
 import { useSession } from '../../features/auth/session.ts';
-import { useSiteFlags } from '../../features/auth/siteFlags.ts';
+import { useMayPlayAudio } from '../../features/auth/useMayPlayAudio.ts';
 import { LessonCode } from '../../features/learn/LessonCode.tsx';
 import { LessonExercise } from '../../features/learn/LessonExercise.tsx';
 import { PlayerControls } from '../../features/learn/PlayerControls.tsx';
@@ -40,15 +40,6 @@ import { usePageTitle } from '../../stores/pageTitle.ts';
 
 const FICTIONAL =
   'The people in this lesson are made up, and their voices are synthetic. It is not a recording of a real interview.';
-
-/** Whether this learner may hear audio: yes, no, or not known yet. */
-function useMayPlayAudio(): boolean | null {
-  const { user, status } = useSession();
-  const flags = useSiteFlags();
-  if (status === 'pending') return null;
-  if (user) return user.can_play_audio;
-  return flags.isPending ? null : (flags.data?.audio_public ?? false);
-}
 
 /** What else to open: the next lesson, or the same problem told another way. */
 function KeepGoing({ lesson }: { readonly lesson: Lesson }) {

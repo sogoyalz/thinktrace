@@ -38,6 +38,23 @@ export interface paths {
     patch: operations['change_user_api_v1_admin_users__user_id__patch'];
     trace?: never;
   };
+  '/api/v1/attempts/{attempt_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Attempt */
+    get: operations['get_attempt_api_v1_attempts__attempt_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/audio/{asset_id}': {
     parameters: {
       query?: never;
@@ -441,6 +458,7 @@ export interface paths {
     /**
      * List Items
      * @description A module's items in order. `q` matches the indexed text (whole words) or part of the title.
+     *     `show` keeps the signed-in learner's new, due or bookmarked items.
      */
     get: operations['list_items_api_v1_modules__module_id__items_get'];
     put?: never;
@@ -463,6 +481,48 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/modules/{module_id}/items/{item_id}/attempts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Attempts
+     * @description Your answers to one item, newest first.
+     */
+    get: operations['list_attempts_api_v1_modules__module_id__items__item_id__attempts_get'];
+    put?: never;
+    /** Save Attempt */
+    post: operations['save_attempt_api_v1_modules__module_id__items__item_id__attempts_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/modules/{module_id}/items/{item_id}/bookmark': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Add Bookmark */
+    put: operations['add_bookmark_api_v1_modules__module_id__items__item_id__bookmark_put'];
+    post?: never;
+    /**
+     * Remove Bookmark
+     * @description Also works for an item that is no longer in the content. Removing it twice is fine.
+     */
+    delete: operations['remove_bookmark_api_v1_modules__module_id__items__item_id__bookmark_delete'];
     options?: never;
     head?: never;
     patch?: never;
@@ -536,6 +596,65 @@ export interface paths {
     };
     /** Get Rubric */
     get: operations['get_rubric_api_v1_problems__problem_id__rubric_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/progress/modules': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Modules Progress
+     * @description The learner's progress in each module they have started or bookmarked something in.
+     *     Items no longer in the content are not counted.
+     */
+    get: operations['modules_progress_api_v1_progress_modules_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/question-sets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Question Set
+     * @description Question ids to work through: any at random, or the reviews that are due, longest wait
+     *     first. From one module, or from all of them. Fewer than `count` when there are not enough.
+     */
+    get: operations['question_set_api_v1_question_sets_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/questions/{item_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Question */
+    get: operations['get_question_api_v1_questions__item_id__get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -721,6 +840,66 @@ export interface components {
       role?: ('learner' | 'admin') | null;
       /** Status */
       status?: ('active' | 'suspended') | null;
+    };
+    /** AttemptIn */
+    AttemptIn: {
+      /** Answer Text */
+      answer_text?: string | null;
+      /** Covered */
+      covered?: {
+        [key: string]: number[];
+      };
+      /** Duration Ms */
+      duration_ms?: number | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Rating */
+      rating: number;
+    };
+    /** AttemptOut */
+    AttemptOut: {
+      /** Answer Mode */
+      answer_mode: string;
+      /** Answer Text */
+      answer_text: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Duration Ms */
+      duration_ms: number | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Item Id */
+      item_id: string;
+      /** Module Id */
+      module_id: string;
+      /** Rating */
+      rating: number | null;
+      self_check: components['schemas']['SelfCheckOut'] | null;
+    };
+    /** AttemptPage */
+    AttemptPage: {
+      /** Items */
+      items: components['schemas']['AttemptOut'][];
+      /** Page */
+      page: number;
+      /** Page Size */
+      page_size: number;
+      /** Total */
+      total: number;
+    };
+    /** AttemptSaved */
+    AttemptSaved: {
+      attempt: components['schemas']['AttemptOut'];
+      progress: components['schemas']['ItemProgressOut'];
     };
     /** ClipOut */
     ClipOut: {
@@ -918,6 +1097,11 @@ export interface components {
       body: {
         [key: string]: unknown;
       };
+      /**
+       * Bookmarked
+       * @default false
+       */
+      bookmarked: boolean;
       /** Has Audio */
       has_audio: boolean;
       /** Id */
@@ -962,6 +1146,11 @@ export interface components {
     };
     /** ItemSummary */
     ItemSummary: {
+      /**
+       * Bookmarked
+       * @default false
+       */
+      bookmarked: boolean;
       /** Has Audio */
       has_audio: boolean;
       /** Id */
@@ -1185,6 +1374,19 @@ export interface components {
       /** Title */
       title: string;
     };
+    /** ModuleProgress */
+    ModuleProgress: {
+      /** Answered */
+      answered: number;
+      /** Bookmarked */
+      bookmarked: number;
+      /** Confident */
+      confident: number;
+      /** Due */
+      due: number;
+      /** Module Id */
+      module_id: string;
+    };
     /** ModuleSummary */
     ModuleSummary: {
       /** About */
@@ -1338,6 +1540,57 @@ export interface components {
       /** Transcription Enabled */
       transcription_enabled: boolean;
     };
+    /** QuestionDetail */
+    QuestionDetail: {
+      /** Audio Group Id */
+      audio_group_id: string | null;
+      /** Body */
+      body: {
+        [key: string]: unknown;
+      };
+      /**
+       * Bookmarked
+       * @default false
+       */
+      bookmarked: boolean;
+      /** Framing */
+      framing: string | null;
+      /** Has Audio */
+      has_audio: boolean;
+      /** Id */
+      id: string;
+      /** Kind */
+      kind: string;
+      /** Level */
+      level: string | null;
+      /** Module Id */
+      module_id: string;
+      /**
+       * Module Kind
+       * @enum {string}
+       */
+      module_kind: 'knowledge' | 'resume' | 'behavioral' | 'system_design';
+      /** Module Title */
+      module_title: string;
+      /** Position */
+      position: number;
+      /** Problem Id */
+      problem_id: string | null;
+      progress?: components['schemas']['ItemProgressOut'] | null;
+      /** Question Clip */
+      question_clip: string | null;
+      /** Structure */
+      structure: string[];
+      /** Title */
+      title: string;
+      /** Walkthrough Clip */
+      walkthrough_clip: string | null;
+    };
+    /** QuestionSet */
+    QuestionSet: {
+      /** Ids */
+      ids: string[];
+    };
     /** RegisterIn */
     RegisterIn: {
       /** Display Name */
@@ -1446,6 +1699,15 @@ export interface components {
       page: number;
       /** Page Size */
       page_size: number;
+      /** Total */
+      total: number;
+    };
+    /** SelfCheckOut */
+    SelfCheckOut: {
+      /** Covered */
+      covered: {
+        [key: string]: number[];
+      };
       /** Total */
       total: number;
     };
@@ -1821,6 +2083,51 @@ export interface operations {
         content: {
           'application/json': components['schemas']['AdminUserOut'];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_attempt_api_v1_attempts__attempt_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AttemptOut'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {
@@ -2548,6 +2855,7 @@ export interface operations {
         level?: string | null;
         /** @description Words to look for. */
         q?: string | null;
+        show?: ('new' | 'due' | 'bookmarked') | null;
         /** @description Page number, from 1. */
         page?: number;
         /** @description Items per page, at most 50. */
@@ -2608,6 +2916,204 @@ export interface operations {
         content: {
           'application/json': components['schemas']['ItemDetail'];
         };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_attempts_api_v1_modules__module_id__items__item_id__attempts_get: {
+    parameters: {
+      query?: {
+        /** @description Page number, from 1. */
+        page?: number;
+        /** @description Items per page, at most 50. */
+        page_size?: number;
+      };
+      header?: never;
+      path: {
+        module_id: string;
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AttemptPage'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  save_attempt_api_v1_modules__module_id__items__item_id__attempts_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        module_id: string;
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AttemptIn'];
+      };
+    };
+    responses: {
+      /** @description This attempt was already saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AttemptSaved'];
+        };
+      };
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AttemptSaved'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Another attempt has this id */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  add_bookmark_api_v1_modules__module_id__items__item_id__bookmark_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        module_id: string;
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  remove_bookmark_api_v1_modules__module_id__items__item_id__bookmark_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        module_id: string;
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Not found */
       404: {
@@ -2770,6 +3276,98 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['RubricOut'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  modules_progress_api_v1_progress_modules_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ModuleProgress'][];
+        };
+      };
+    };
+  };
+  question_set_api_v1_question_sets_get: {
+    parameters: {
+      query: {
+        pick: 'random' | 'due';
+        count?: number;
+        module?: string | null;
+        level?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['QuestionSet'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_question_api_v1_questions__item_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['QuestionDetail'];
         };
       };
       /** @description Not found */
