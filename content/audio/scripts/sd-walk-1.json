@@ -1,0 +1,77 @@
+{
+ "schema_version": 1,
+ "group_id": "sd-walk-1",
+ "title": "System design walkthroughs, part 1",
+ "priority": "P2",
+ "sequence": 1044,
+ "category": "system-design",
+ "problem_id": null,
+ "objective": "A spoken walkthrough of one strong approach for each system design topic, played after the learner answers.",
+ "integration": "Advanced module H, system design; walkthrough text in content/system_design/topics.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; draft for ThinkTrace; needs owner review; recorded after the owner asked in chat on 2026-12-18 to use all the remaining credits on new audio (\"use all the credits\", \"get the audio..build more\"); approval to record, not a record of listening to or reviewing each line",
+ "disclosure": "Teaching audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "sd-url-shortener-walkthrough",
+   "speaker": "instructor",
+   "text": "Here is one way to work through it. Start with the numbers. Suppose people create a hundred million links a month and each link is visited many times: reads dominate, so redirects must be fast. Next, agree the interface: one call turns a long address into a short code, and visiting the code redirects to the original. The heart of the design is how codes are made. A counter encoded in base sixty-two gives short codes with no collisions, but they are easy to guess. Random codes hide the pattern, but each new one must be checked against the store. Keep the mapping in a key-value store with a cache in front, because a small share of links gets most of the traffic. Then cover what an interviewer will probe: expiry, custom names, and click statistics, which decide whether browsers may cache the redirect. Finish with what you would monitor in production, such as cache hit rate and redirect speed.",
+   "note": "Design a URL shortener"
+  },
+  {
+   "id": "sd-rate-limiter-walkthrough",
+   "speaker": "instructor",
+   "text": "Start by asking what the limit applies to: a user, an address or an access key, and whether short bursts are acceptable. Then choose an algorithm and say why. A fixed window counts requests per minute. It is simple, but a client can send twice the limit across the boundary between two windows. A sliding window log keeps the time of each recent request and is exact, but uses more memory. A token bucket refills at a steady rate and allows a controlled burst, which suits most services. Next, deal with scale. If many servers handle requests, they must share the counts, so keep them in a fast shared store and change them with one atomic operation, so two servers cannot both let the last request through. Finally, decide what a rejected client sees: a clear error that says when to retry. Also return how many requests remain in the current window, so well-behaved clients can slow down early.",
+   "note": "Design a rate limiter"
+  },
+  {
+   "id": "sd-chat-walkthrough",
+   "speaker": "instructor",
+   "text": "Begin with scale and guarantees: how many people are online at once, whether messages must arrive in order, and how long history is kept. Then follow one message. Each client keeps a long-lived connection to a gateway server. When someone sends a message, the gateway writes it to a store partitioned by conversation, gives it the next sequence number in that conversation, and then delivers it. To deliver, the system must know which gateway the recipient is connected to, so keep a presence registry that maps each online user to a gateway. If the recipient is offline, the message waits in the store, and their client asks for everything after its last sequence number when it reconnects. The same number makes ordering and duplicate detection simple. Close with receipts, which are small messages going the other way. Store before delivering when safety matters most, and explain why ordering across all chats is rarely needed.",
+   "note": "Design a one-to-one chat service"
+  },
+  {
+   "id": "sd-news-feed-walkthrough",
+   "speaker": "instructor",
+   "text": "Clarify three things first: how many followers the largest accounts have, whether the feed is ranked or newest first, and how fresh it must be. Then explain the two basic approaches. With push, each new post is written into every follower's feed when it is published, so reading is just fetching a ready list. With pull, nothing is written ahead; when someone opens the app, you gather recent posts from everyone they follow and merge them. Push makes reads fast but is very expensive for an account with millions of followers. Pull is cheap to write but slow for someone who follows thousands of accounts. A strong answer mixes them: push for ordinary accounts, and pull for very popular ones, merged in at read time. Cache each user's feed as a list of post identifiers, and treat ranking as a separate step. Whichever approach you use, filter out deleted posts and blocked accounts at read time.",
+   "note": "Design a news feed"
+  },
+  {
+   "id": "sd-autocomplete-walkthrough",
+   "speaker": "instructor",
+   "text": "Start with the requirements: how many suggestions to show, how quickly they must appear, and whether new trends should show up within minutes or within a day. Speed is the hard constraint, because a suggestion must arrive between keystrokes, so searching all past queries on every keypress is out. Instead, build a prefix tree from past searches, and at each node store the few most popular completions for that prefix, so a lookup is a short walk down the tree. The lists are built offline: a batch job counts recent searches and produces a fresh tree that replaces the old one. Short, popular prefixes can be cached, or even sent to the browser ahead of time. The main trade-off is freshness against cost. Finish with filtering unwanted suggestions, and mixing in the user's own history. A common mistake is walking the whole tree below a prefix on every keystroke, instead of storing the top results at each node.",
+   "note": "Design search autocomplete"
+  },
+  {
+   "id": "sd-file-storage-walkthrough",
+   "speaker": "instructor",
+   "text": "Begin with limits and features: the largest file, syncing between devices, sharing, and old versions. Then separate two kinds of data. Metadata, such as names, folders, owners and versions, is small and must be consistent, so it lives in a database. File contents are large and go to blob storage. Split each file into chunks of a few megabytes, and name each chunk by a hash of its contents. That gives three benefits: an interrupted upload resumes from the last finished chunk, an edited file only uploads the chunks that changed, and identical chunks are stored once. A version is then an ordered list of chunk hashes. To sync, each device asks for changes since its last known version and downloads only the chunks it lacks. Finish with conflicts: when two devices edit offline, keep both copies and let the user choose.",
+   "note": "Design a file storage service"
+  },
+  {
+   "id": "sd-notification-walkthrough",
+   "speaker": "instructor",
+   "text": "Start by asking about volume, urgency, and what happens when a provider fails. Then describe a pipeline. Other services call one notification API with a user, a message type and the content. The service checks the user's preferences, chooses channels, and puts one job per channel on its own queue, so a slow email provider never delays urgent app alerts. Workers take jobs and call the provider. When a call fails, the worker retries with growing delays, and after several failures moves the job to a dead-letter queue for someone to inspect. Because retries can send a message twice, give each notification a unique key and let workers skip keys already sent. Add a limit per user, so a bug elsewhere cannot flood someone's phone, and record whether each notification was sent and delivered.",
+   "note": "Design a notification service"
+  },
+  {
+   "id": "sd-parking-lot-walkthrough",
+   "speaker": "instructor",
+   "text": "This is an object design question more than a scale question, so begin with the rules: how many levels, which vehicle and space sizes exist, how pricing works, and whether spaces can be reserved. Then name the main objects and what each is responsible for. A garage has levels, a level has spaces, and each space has a size and knows whether it is free. A ticket records the vehicle, the space and the entry time. A separate pricing component turns a ticket into a fee, so price rules can change without touching the other classes. To find a space, keep the free spaces of each size ordered by distance from the entrance, so the nearest one is found quickly. Then walk through entry and exit as a sequence of calls, and say what happens when two cars arrive at once and are offered the same space. Keep each class small and focused, and explain who calls whom, because clarity matters more than scale here.",
+   "note": "Design a parking lot system"
+  },
+  {
+   "id": "sd-web-crawler-walkthrough",
+   "speaker": "instructor",
+   "text": "Clarify the scale and the rules first: how many pages, how often to revisit them, and whether the crawler must follow each site's published crawling rules. Then describe the loop. A frontier holds addresses waiting to be visited. Fetcher workers take addresses, download the pages, and pass them to a parser that extracts links. Each link is cleaned into a standard form, checked against the set of addresses already seen, and, if new, added to the frontier. At its core this is breadth-first search over a graph far too large for one machine, so split the frontier by site across many workers. Be polite: keep a queue per site and limit how often each site is contacted. Store each page with a content hash, so duplicates are kept once, and defend against endless link traps with depth limits. Finally, say how often pages are revisited: pages that change often deserve more frequent visits.",
+   "note": "Design a web crawler"
+  },
+  {
+   "id": "sd-distributed-cache-walkthrough",
+   "speaker": "instructor",
+   "text": "Begin with size and patterns: how much data, how many reads per second, and how stale a value may be. Then split the problem in two: where each key lives, and what each machine does. For placement, use consistent hashing. Machines and keys sit on a ring, and each key belongs to the next machine clockwise. When a machine joins or leaves, only nearby keys move, whereas key modulo machine count would move almost everything and flood the database. Each machine is a least recently used cache with a memory limit, and entries expire. On a miss, the application reads the database and fills the cache. Then cover the hard cases. When a popular key expires, many requests miss at once, so let one request refill it while the others wait. Copy very hot keys to several machines, and add replicas for failures. Name the measures you would watch: hit rate, memory use, and how often keys are evicted before anyone reads them.",
+   "note": "Design a distributed cache"
+  }
+ ]
+}

@@ -10,10 +10,10 @@ AI-assisted draft for ThinkTrace and still needs the owner's review. Audio for t
 | B Multiple Solution Studio | `content/studio/comparisons.json`: 30 comparisons, every approach in every pack | every approach runs against all its tests and is cross-checked on 100 random inputs | 30 summaries, `studio-1..2`, about 1,409 | 1,500 |
 | C Branching simulator | `content/simulator/policy.json`, `tools/simulator.py`, 60 golden fixtures in 10 learner paths | `tests/test_simulator.py` | 2 missing branches, `sim-1`, about 92; everything else reuses the 292-clip bank | 1,500 |
 | D Communication Gym | `content/gym/exercises.json`: 30 timed drills, 10 kinds, 5 criteria | `tests/test_modules.py` | 30 prompts, `gym-1..2`, about 936 | 1,500 |
-| E Speech–code consistency | `content/consistency/scenarios.json`: 60 scenarios, one matched pair per debugging challenge | each label confirmed by running the code snapshot | none: reveals reuse the debugging explanation clips | 1,000 |
-| F Behavioural communication | `content/behavioral/prompts.json`: 10 questions with a structure, what to include and what to avoid | no example answers, by design | 11 clips, `behave-1`, about 388 | 750 |
+| E Speech–code consistency | `content/consistency/scenarios.json`: 60 scenarios, one matched pair per debugging challenge | each label confirmed by running the code snapshot | none: reveals reuse the debugging explanation clips | none (removed 2026-12-18: the module needs no audio) |
+| F Behavioural communication | `content/behavioral/prompts.json`: 32 questions with a structure, what to include and what to avoid | no example answers, by design | 33 clips, `behave-1` and `behave-2` (22 added 2026-12-18) | 1,238 |
 | G Interruptions and recovery | `content/interruptions/drills.json`: 15 drills | triggers must be observable actions, never feelings | 15 clips, `intr-1`, about 351 | 750 |
-| H System design | `content/system_design/topics.json`: 8 text-first topics | `tests/test_modules.py` | 8 openers, `sd-1`, about 350 | 500 |
+| H System design | `content/system_design/topics.json`: 20 topics, each with a short opener and a spoken walkthrough, and one framing clip | `tests/test_modules.py` | 41 clips, `sd-1`, `sd-2`, `sd-3`, `sd-walk-1` and `sd-walk-2` (33 added 2026-12-18) | 10,094 |
 
 All new audio comes to about 5,390 credits. Every module's spoken text passes the same symbol and
 bracket checks as the rest of the scripts, and each item's text must equal its script turn.

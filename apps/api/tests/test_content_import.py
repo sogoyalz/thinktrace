@@ -38,8 +38,8 @@ async def test_import_writes_every_row(session: AsyncSession, bundle: ContentBun
     assert not result.activated
     assert await _count(session, Problem, result.release_id) == 30
     assert await _count(session, ProblemTest, result.release_id) == 209
-    assert await _count(session, ContentItem, result.release_id) == 856
-    assert await _count(session, AudioClip, result.release_id) == 2227
+    assert await _count(session, ContentItem, result.release_id) == 890
+    assert await _count(session, AudioClip, result.release_id) == 2282
     release = await session.get(ContentRelease, result.release_id)
     assert release is not None
     assert release.counts == bundle.counts()

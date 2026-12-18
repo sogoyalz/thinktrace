@@ -472,7 +472,13 @@ class _Loader:
     def _system_design_items(self, spec: _ModuleSpec, parsed: s.SystemDesignFile, raw: dict[str, Any]) -> None:
         for t, body in zip(parsed.topics, raw["topics"], strict=True):
             self._add_item(
-                spec, "topic", body, item_id=t.id, title=t.title, search=_text(t.intro, t.components), audio=t.audio
+                spec,
+                "topic",
+                body,
+                item_id=t.id,
+                title=t.title,
+                search=_text(t.intro, t.components),
+                audio=(t.audio, t.walkthrough_audio),
             )
 
     def _exercises_items(self, spec: _ModuleSpec, parsed: s.ExerciseBank, raw: dict[str, Any]) -> None:

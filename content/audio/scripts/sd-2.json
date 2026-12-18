@@ -1,0 +1,89 @@
+{
+ "schema_version": 1,
+ "group_id": "sd-2",
+ "title": "System design openers, set 2",
+ "priority": "P2",
+ "sequence": 1043,
+ "category": "system-design",
+ "problem_id": null,
+ "objective": "Voiced openings for twelve new text-first system design topics.",
+ "integration": "Advanced module H, system design; text in content/system_design/topics.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; draft for ThinkTrace; needs owner review; recorded after the owner asked in chat on 2026-12-18 to use all the remaining credits on new audio (\"use all the credits\", \"get the audio..build more\"); approval to record, not a record of listening to or reviewing each line",
+ "disclosure": "Teaching audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "sd-web-crawler",
+   "speaker": "instructor",
+   "text": "Let's design a crawler that visits web pages, saves them, and follows their links to find more pages.",
+   "note": "Design a web crawler"
+  },
+  {
+   "id": "sd-distributed-cache",
+   "speaker": "instructor",
+   "text": "Let's design a cache that spreads data across many machines, so applications can read popular data quickly.",
+   "note": "Design a distributed cache"
+  },
+  {
+   "id": "sd-unique-ids",
+   "speaker": "instructor",
+   "text": "Let's design a service that hands out unique identifiers to many servers, quickly and without a central bottleneck.",
+   "note": "Design a unique identifier generator"
+  },
+  {
+   "id": "sd-ride-matching",
+   "speaker": "instructor",
+   "text": "Let's design the part of a ride app that matches each rider with a nearby available driver.",
+   "note": "Design ride matching for a taxi app"
+  },
+  {
+   "id": "sd-video-streaming",
+   "speaker": "instructor",
+   "text": "Let's design a service where people upload videos and others watch them smoothly on any connection.",
+   "note": "Design a video streaming service"
+  },
+  {
+   "id": "sd-ticket-booking",
+   "speaker": "instructor",
+   "text": "Let's design a system for booking seats at popular events, where many people try to buy the same seats at once.",
+   "note": "Design a ticket booking system"
+  },
+  {
+   "id": "sd-leaderboard",
+   "speaker": "instructor",
+   "text": "Let's design a leaderboard that shows the top players and each player's rank, updating as scores change.",
+   "note": "Design a game leaderboard"
+  },
+  {
+   "id": "sd-job-scheduler",
+   "speaker": "instructor",
+   "text": "Let's design a service that runs jobs at set times or on repeating schedules, across many worker machines.",
+   "note": "Design a job scheduler"
+  },
+  {
+   "id": "sd-product-search",
+   "speaker": "instructor",
+   "text": "Let's design the search box for an online shop, so customers find the right products from a few words.",
+   "note": "Design search for an online shop"
+  },
+  {
+   "id": "sd-metrics",
+   "speaker": "instructor",
+   "text": "Let's design a system that collects measurements from thousands of servers, stores them, and raises alerts.",
+   "note": "Design a metrics monitoring system"
+  },
+  {
+   "id": "sd-payments",
+   "speaker": "instructor",
+   "text": "Let's design the service that takes payments for an online shop, where every charge must happen exactly once.",
+   "note": "Design a payment system"
+  },
+  {
+   "id": "sd-code-judge",
+   "speaker": "instructor",
+   "text": "Let's design a service that runs code submitted by users against hidden tests and reports the results.",
+   "note": "Design an online code judge"
+  }
+ ]
+}

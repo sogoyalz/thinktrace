@@ -225,6 +225,490 @@
     "reflection: what you learned or would change"
    ],
    "audio": "behave-failure"
+  },
+  {
+   "id": "behave-different-styles",
+   "prompt": "Tell me about a time you worked with someone whose way of working was very different from yours.",
+   "assesses": "collaboration across working styles",
+   "include": [
+    "what the difference was and how it affected the work",
+    "what you changed or agreed on",
+    "how working together went afterwards"
+   ],
+   "avoid": [
+    "blaming the other person",
+    "a story where you changed nothing"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-different-styles"
+  },
+  {
+   "id": "behave-gave-feedback",
+   "prompt": "Tell me about a time you gave someone feedback that was difficult to give.",
+   "assesses": "giving honest, useful feedback",
+   "include": [
+    "what the issue was and why it mattered",
+    "how and when you said it",
+    "how the person responded and what changed"
+   ],
+   "avoid": [
+    "feedback about personality instead of behaviour",
+    "a story where you avoided saying it"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-gave-feedback"
+  },
+  {
+   "id": "behave-explain-simply",
+   "prompt": "Tell me about a time you explained something technical to someone without a technical background.",
+   "assesses": "explaining to a non-specialist",
+   "include": [
+    "who the listener was and what they needed",
+    "how you adjusted your explanation",
+    "how you checked they understood"
+   ],
+   "avoid": [
+    "jargon in the answer itself",
+    "talking down about the listener"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-explain-simply"
+  },
+  {
+   "id": "behave-changed-mind",
+   "prompt": "Tell me about a time you changed your mind about a technical decision.",
+   "assesses": "openness to evidence",
+   "include": [
+    "your first view and why you held it",
+    "what new evidence changed it",
+    "what you did next"
+   ],
+   "avoid": [
+    "a story where you were secretly right all along",
+    "vague evidence"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-changed-mind"
+  },
+  {
+   "id": "behave-initiative",
+   "prompt": "Tell me about something you improved without being asked to.",
+   "assesses": "initiative",
+   "include": [
+    "the problem you noticed",
+    "why it was worth fixing",
+    "the result, and who else helped"
+   ],
+   "avoid": [
+    "overstating the impact",
+    "leaving out the people who helped"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-initiative"
+  },
+  {
+   "id": "behave-did-not-know",
+   "prompt": "Tell me about a time someone asked you something you did not know. What did you do?",
+   "assesses": "honesty about the limits of your knowledge",
+   "include": [
+    "what you said in the moment",
+    "how you found the answer",
+    "how you followed up"
+   ],
+   "avoid": [
+    "pretending you knew",
+    "no follow-up"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-did-not-know"
+  },
+  {
+   "id": "behave-pushed-back",
+   "prompt": "Tell me about a time you pushed back on a request.",
+   "assesses": "raising concerns constructively",
+   "include": [
+    "what was asked and why you had concerns",
+    "how you raised them and what you offered instead",
+    "what was decided"
+   ],
+   "avoid": [
+    "describing it as winning against someone",
+    "objecting without an alternative"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-pushed-back"
+  },
+  {
+   "id": "behave-team-part",
+   "prompt": "Tell me about a group project. What was your part in it?",
+   "assesses": "individual contribution within a team",
+   "include": [
+    "the team's goal",
+    "your specific contribution",
+    "how you coordinated with the others"
+   ],
+   "avoid": [
+    "saying we for everything",
+    "taking credit for other people's work"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-team-part"
+  },
+  {
+   "id": "behave-quick-or-thorough",
+   "prompt": "Tell me about a time you had to choose between doing something quickly and doing it thoroughly.",
+   "assesses": "judging speed against quality",
+   "include": [
+    "the two options and what each would cost",
+    "how you decided",
+    "whether you would decide the same way again"
+   ],
+   "avoid": [
+    "claiming the thorough option is always right",
+    "ignoring who was affected"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-quick-or-thorough"
+  },
+  {
+   "id": "behave-unfamiliar-code",
+   "prompt": "Tell me about a time you had to work in a large codebase you did not know.",
+   "assesses": "finding your way in unfamiliar code",
+   "include": [
+    "how you found where to start",
+    "what or who you used for help",
+    "the first change you made and how you checked it"
+   ],
+   "avoid": [
+    "saying you read all of the code",
+    "no concrete steps"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-unfamiliar-code"
+  },
+  {
+   "id": "behave-root-cause",
+   "prompt": "Tell me about a time you fixed the cause of a problem rather than just its symptom.",
+   "assesses": "root-cause thinking",
+   "include": [
+    "how you noticed the problem kept coming back",
+    "how you found the cause",
+    "how you checked it stayed fixed"
+   ],
+   "avoid": [
+    "calling a workaround a fix",
+    "skipping how you checked the result"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-root-cause"
+  },
+  {
+   "id": "behave-balanced-commitments",
+   "prompt": "Tell me about a time you balanced a demanding project with other commitments.",
+   "assesses": "planning and managing time",
+   "include": [
+    "what the commitments were",
+    "how you planned your time",
+    "what you gave up or postponed"
+   ],
+   "avoid": [
+    "claiming nothing had to give",
+    "no concrete plan"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-balanced-commitments"
+  },
+  {
+   "id": "behave-misunderstanding",
+   "prompt": "Tell me about a time a misunderstanding caused a problem in a project.",
+   "assesses": "communication and repair",
+   "include": [
+    "what was misunderstood and how it showed up",
+    "how you sorted it out",
+    "what you do now to prevent it"
+   ],
+   "avoid": [
+    "blaming one person",
+    "no lesson"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-misunderstanding"
+  },
+  {
+   "id": "behave-fewer-resources",
+   "prompt": "Tell me about a time you had to deliver something with less time, help or equipment than you wanted.",
+   "assesses": "adapting to constraints",
+   "include": [
+    "what was missing",
+    "how you changed the plan",
+    "what you delivered and what you left out"
+   ],
+   "avoid": [
+    "complaining about the constraint",
+    "skipping the trade-offs"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-fewer-resources"
+  },
+  {
+   "id": "behave-used-data",
+   "prompt": "Tell me about a decision you made using data or measurements.",
+   "assesses": "evidence-based decisions",
+   "include": [
+    "the question you were trying to answer",
+    "what you measured and how",
+    "what you decided because of it"
+   ],
+   "avoid": [
+    "numbers with no source",
+    "ignoring what the data could not tell you"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-used-data"
+  },
+  {
+   "id": "behave-owned-it",
+   "prompt": "Tell me about something you were responsible for from start to finish.",
+   "assesses": "ownership",
+   "include": [
+    "why it was yours",
+    "the hardest part",
+    "how you knew it was finished"
+   ],
+   "avoid": [
+    "describing only the start",
+    "hiding the problems along the way"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-owned-it"
+  },
+  {
+   "id": "behave-cut-corner",
+   "prompt": "Tell me about a time you were asked to cut a corner you were not comfortable with.",
+   "assesses": "integrity under pressure",
+   "include": [
+    "what was asked and what the risk was",
+    "how you raised it",
+    "what happened in the end"
+   ],
+   "avoid": [
+    "naming or shaming people",
+    "exaggerating the stakes"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-cut-corner"
+  },
+  {
+   "id": "behave-handover",
+   "prompt": "Tell me about a time you made it easier for someone else to pick up your work.",
+   "assesses": "handover and documentation",
+   "include": [
+    "what you handed over",
+    "what you wrote down or showed them",
+    "how you checked they could carry on"
+   ],
+   "avoid": [
+    "saying the code explains itself",
+    "no check that the handover worked"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-handover"
+  },
+  {
+   "id": "behave-changing-requirements",
+   "prompt": "Tell me about a time the requirements changed part way through your work.",
+   "assesses": "adapting to change",
+   "include": [
+    "what changed and when",
+    "how you adjusted the plan",
+    "what you would ask earlier next time"
+   ],
+   "avoid": [
+    "blaming whoever changed them",
+    "no change to how you worked"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-changing-requirements"
+  },
+  {
+   "id": "behave-slow-progress",
+   "prompt": "Tell me about a long piece of work where progress was slow. How did you keep it moving?",
+   "assesses": "persistence on long work",
+   "include": [
+    "why progress was slow",
+    "what you did to keep it moving",
+    "what finally got it done"
+   ],
+   "avoid": [
+    "describing only how you felt, not what you did",
+    "a story with no ending"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-slow-progress"
+  },
+  {
+   "id": "behave-wrong-estimate",
+   "prompt": "Tell me about a time your estimate for a piece of work turned out to be wrong.",
+   "assesses": "estimating and communicating early",
+   "include": [
+    "what you estimated and what actually happened",
+    "when you noticed and who you told",
+    "how you estimate differently now"
+   ],
+   "avoid": [
+    "blaming others for the miss",
+    "no change in how you estimate"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-wrong-estimate"
+  },
+  {
+   "id": "behave-made-simpler",
+   "prompt": "Tell me about a time you made something simpler, such as code, a process or a document.",
+   "assesses": "simplifying for others",
+   "include": [
+    "what was complicated and who it affected",
+    "what you removed or changed",
+    "how you knew it was better"
+   ],
+   "avoid": [
+    "simplifying something nobody used",
+    "no evidence that it helped"
+   ],
+   "structure": [
+    "situation: one or two sentences of context",
+    "task: what you were responsible for",
+    "action: what you did, in the first person, with the reasons",
+    "result: what happened, measured if you can",
+    "reflection: what you learned or would change"
+   ],
+   "audio": "behave-made-simpler"
   }
  ]
 }

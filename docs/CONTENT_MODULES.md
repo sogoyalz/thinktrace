@@ -102,6 +102,26 @@ has not been re-recorded. To make room under the 124,090 cap, the unused
 headroom of ten fully recorded categories was lowered by 1,950 credits in all (see `ceiling_changes`
 in `content/audio/expansion/inventory.json`); the reserve is unchanged.
 
+## System design walkthroughs and more behavioural questions
+
+On 2026-12-18 the owner asked in chat to use all the remaining ElevenLabs credits on new audio. The
+system design module grew from 8 to 20 topics (web crawler, distributed cache, unique ids, ride
+matching, video streaming, ticket booking, leaderboard, job scheduler, product search, metrics,
+payments and a code judge were added). Every topic now has a spoken walkthrough of about 800 to 950
+characters (`walkthrough`, voiced as `<id>-walkthrough`), and the file has a short framing paragraph
+(`framing`, voiced as `sd-intro`). The behavioural module grew from 10 to 32 questions; like the
+first ten, they have a structure and what to include or avoid, and no example answers. Before
+writing, each new question was compared with the existing ones, and three drafts that overlapped
+were replaced.
+
+The audio scripts are `sd-2`, `sd-walk-1`, `sd-walk-2`, `sd-3` and `behave-2`: 55 clips, recorded
+in batches b133 to b136 for 10,579 credits. To fit them, categories that were fully recorded are now
+judged by what their clips actually cost rather than by the estimate (the owner's choice), the
+reserve was reduced to what retakes had already used, and the cap was raised to the account limit
+of 131,000 (see `ceiling_changes` in `content/audio/expansion/inventory.json`). 48 of the 55
+transcripts matched the script exactly, 6 differ by one word, and `sd-leaderboard-walkthrough` may
+have dropped the word "update"; none has been re-recorded, and no one has listened to them yet.
+
 ## Still to write
 
 These modules do not have content yet:

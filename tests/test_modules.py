@@ -143,3 +143,6 @@ def test_system_design_topics() -> None:
     for t in ts:
         assert len(t["clarify"]) >= 3 and len(t["components"]) >= 3 and t["trade_offs"] and t["common_mistakes"]
         voiced(t["audio"], t["intro"])
+        voiced(t["walkthrough_audio"], t["walkthrough"])
+        assert t["walkthrough_audio"] == f"{t['id']}-walkthrough"
+    voiced(SD["framing_audio"], SD["framing"])

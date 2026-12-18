@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "group_id": "sd-3",
+ "title": "System design framing",
+ "priority": "P2",
+ "sequence": 1047,
+ "category": "system-design",
+ "problem_id": null,
+ "objective": "A short spoken framing of how to approach any system design question.",
+ "integration": "Advanced module H, system design; framing text in content/system_design/topics.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; draft for ThinkTrace; needs owner review; recorded after the owner asked in chat on 2026-12-18 to use all the remaining credits on new audio (\"use all the credits\", \"get the audio..build more\"); approval to record, not a record of listening to or reviewing each line",
+ "disclosure": "Teaching audio voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "sd-intro",
+   "speaker": "instructor",
+   "text": "System design questions have no single right answer; the interviewer wants to see how you think. Clarify what the system must do and how big it is, then estimate the load. Sketch the main parts and how a request flows through them. Go deeper where it matters most, and say the trade-offs out loud: what each choice gains and what it costs.",
+   "note": "framing"
+  }
+ ]
+}

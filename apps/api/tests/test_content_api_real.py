@@ -82,7 +82,7 @@ async def all_pages(client: AsyncClient, path: str) -> list[dict[str, Any]]:
 async def test_every_module_and_item_is_listed(api: AsyncClient) -> None:
     modules = await get_json(api, "/modules")
     assert [m["id"] for m in modules] == VISIBLE_MODULES
-    assert sum(m["item_count"] for m in modules) == 856 - 25  # all items but the 25 coaching lines
+    assert sum(m["item_count"] for m in modules) == 890 - 25  # all items but the 25 coaching lines
     for module in modules:
         items = await all_pages(api, f"/modules/{module['id']}/items")
         assert len(items) == module["item_count"], module["id"]

@@ -13,6 +13,8 @@ from tools.audio import expansion
 from tools.audio.ledger import Ledger
 from tools.audio.scripts import ScriptError, canonical_digest, load_config, load_groups, request_payload
 
+MANIFEST = Path(__file__).resolve().parents[1] / "content" / "audio" / "manifest.json"
+
 
 def inv_base(approved: bool = True) -> dict[str, Any]:
     return {
@@ -52,11 +54,27 @@ def mark_generated(ledger: Ledger, groups: list[Any], aid: str, credits: float) 
 
 
 def test_repo_inventory_is_valid_and_fits_its_ceilings() -> None:
+    """Each category fits its ceiling: recorded clips at what they actually cost (the committed manifest's credits
+    for the file each asset generated itself; reused audio costs nothing more), unrecorded clips at the plan rate.
+    Owner decision 2026-12-18: fully recorded categories are judged by actual cost, not by the estimate."""
     inv = expansion.load_inventory()
-    rows = expansion.category_rows(inv, [], Ledger(Path("/nonexistent/ledger.jsonl")))
-    for r in rows:
-        assert r.planned_credits <= r.ceiling, r.category
-    assert sum(r.ceiling for r in rows) + inv["reserve_credits"] <= inv["verified"]["balance_credits"]
+    groups = {g.group_id: g for g in load_groups()}
+    manifest = {a["asset_id"]: a for a in json.loads(MANIFEST.read_text(encoding="utf-8"))["assets"]}
+    cost: dict[str, float] = {cat: 0.0 for cat in inv["ceilings"]}
+    for item in inv["groups"]:
+        script = groups.get(item["group_id"])
+        if script is None:
+            cost[item["category"]] += expansion.credits_for(int(item["target_chars"]), inv)
+            continue
+        for a in script.assets:
+            m = manifest.get(a.asset_id)
+            if m is None:
+                cost[item["category"]] += expansion.credits_for(a.chars, inv)
+            elif Path(m["path"]).name.split(".")[0] == a.asset_id:
+                cost[item["category"]] += float(m.get("actual_credits") or 0)
+    for cat, spent in cost.items():
+        assert spent <= inv["ceilings"][cat], cat
+    assert sum(inv["ceilings"].values()) + inv["reserve_credits"] <= inv["verified"]["balance_credits"]
     ids = [g["group_id"] for g in inv["groups"]]
     assert len(ids) == len(set(ids))
 
@@ -95,6 +113,17 @@ def test_report_compares_only_what_is_left_with_the_balance(tmp_path: Path) -> N
     assert part["exercise"].remaining_credits == part["exercise"].planned_credits  # not written: all left
     text = "\n".join(expansion.report(inv_base(), groups, ledger, balance=1000, generated=set(ids)))
     assert "not generated yet:" in text and "still to generate" in text
+
+
+def test_report_holds_back_only_the_unspent_reserve(tmp_path: Path) -> None:
+    write_group(tmp_path, "c1", "course", [100, 50])
+    groups = load_groups(tmp_path)
+    ledger = Ledger(tmp_path / "l.jsonl")
+    mark_generated(ledger, groups, "c1-0", 50)
+    mark_generated(ledger, groups, "c1-0", 30)  # a retake: 30 of the 100-credit reserve is spent
+    text = "\n".join(expansion.report(inv_base(), groups, ledger, balance=195, generated={"c1-0"}))
+    assert "100 credits (30 spent by the ledger, 70 unspent)" in text
+    assert "still to generate 125 + unspent reserve 70 = 195 -> fits"  # 25 left in c1, 100 in unwritten e1 in text
 
 
 def test_takes_double_the_cost() -> None:

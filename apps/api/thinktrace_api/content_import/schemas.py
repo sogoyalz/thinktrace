@@ -119,6 +119,8 @@ class SystemDesignTopic(Open):
     trade_offs: TextList
     common_mistakes: TextList
     audio: Slug
+    walkthrough: Text
+    walkthrough_audio: Slug
 
 
 class SystemDesignFile(ModuleFile):

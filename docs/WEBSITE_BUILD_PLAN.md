@@ -102,8 +102,8 @@ All content is original, versioned JSON in `content/`, and is checked by the Pyt
 | Coding problems: statement, signature, starter code, hints, approaches, edge cases, follow-ups | `content/problems/<id>/problem.json`, `tests.json`, `rubric.json`, `reference.py` | 30 problems |
 | Knowledge questions: question, level, key points, follow-ups, common mistakes, some runnable examples | `content/knowledge/{os,concurrency,databases,networking,oop,testing}.json` | 287 questions in 6 subjects |
 | Resume and project questions | `content/resume/prompts.json` | 40 prompts |
-| Behavioural questions | `content/behavioral/prompts.json` | 10 prompts |
-| System design topics | `content/system_design/topics.json` | 8 topics |
+| Behavioural questions | `content/behavioral/prompts.json` | 32 prompts |
+| System design topics | `content/system_design/topics.json` | 20 topics, each with a spoken walkthrough |
 | Communication course chapters | `content/audio/scripts/course-*.json` (the lesson text is in the script turns) | 16 chapters |
 | AlgoHear lessons | `content/audio/scripts/ah-*.json` | 30 lessons |
 | Worked, contrast, full, recovery and weak-variant interviews | `content/audio/scripts/*` (category field) | 5, 5, 25, 25 and 30 |
@@ -118,7 +118,7 @@ All content is original, versioned JSON in `content/`, and is checked by the Pyt
 | Solution studio comparisons | `content/studio/comparisons.json` | 30 |
 | Coaching feedback lines | `content/coaching/feedback.json` | 25 |
 | Interview simulator policy (stages, events, hint ladder, rules) | `content/simulator/policy.json`, `fixtures.json` | 1 policy |
-| Audio clips | `content/audio/manifest.json`; the MP3s are in `private/audio/` (gitignored) | 2,227 clips in 267 groups |
+| Audio clips | `content/audio/manifest.json`; the MP3s are in `private/audio/` (gitignored) | 2,282 clips in 272 groups |
 
 **Code that exists:**
 - `apps/web`: a Vite, React 19 and TypeScript placeholder page with a health check.
@@ -444,7 +444,7 @@ Rules:
 |---|---|
 | Overview | Users (total, new in the last 7 days, active), sessions and attempts per day, failed jobs, open clip reports, the active content release, feature flags |
 | Content | Releases (stage, diff the counts, activate, roll back); browse modules and items with their JSON; problems with tests and rubrics; review status from the content files |
-| Audio clips | Browse all 2,227 clips by category, group, speaker and status. Play a clip (admins always can), with the script text beside it. Set `owner_review` to `ok` or `retake_wanted` and add a note. The "Needs listening" filter starts with the five flagged clips. The flagged list can be exported as JSON for the audio pipeline. The website never calls ElevenLabs. |
+| Audio clips | Browse all 2,282 clips by category, group, speaker and status. Play a clip (admins always can), with the script text beside it. Set `owner_review` to `ok` or `retake_wanted` and add a note. The "Needs listening" filter starts with the five flagged clips. The flagged list can be exported as JSON for the audio pipeline. The website never calls ElevenLabs. |
 | Clip reports | Learner reports, grouped by clip, with resolve or dismiss |
 | Budget (read-only) | Imported from `content/audio/expansion/inventory.json` and `AUDIO_EXPANSION_STATUS.md` at release time: cap, used, reserve, credits per category. Never calls the provider. |
 | Users | Search, view (no answers or recordings unless the user shared them), suspend, change role, resend verification |
@@ -648,7 +648,7 @@ creates a content release (section 5.1, 5.1.1).
 - Separate command thinktrace-api upload-audio --from private/audio that uploads MP3s to
   the bucket (private ACL), skipping ones whose sha256 already exists. It must never run in CI.
 ```
-**Status:** done 2026-12-17. The real import gives every count in section 3: 30 problems, 209 tests (49 visible, 160 hidden), 21 modules, 856 items, 267 audio groups, 2,227 clips and 35 replay demos. Notes on what was built:
+**Status:** done 2026-12-17. The real import gives every count in section 3: 30 problems, 209 tests (49 visible, 160 hidden), 21 modules, 856 items, 267 audio groups, 2,227 clips and 35 replay demos. On 2026-12-18 the system design and behavioural modules grew, and the import now gives 890 items, 272 audio groups and 2,282 clips; `apps/api/tests/test_content_loaders.py` pins the new counts. Notes on what was built:
 - **Commands:**
   - `import-content` validates every file first and lists every problem with its file and item, then writes nothing.
   - `--dry-run` validates and prints counts without a database, so CI can run it.
@@ -1050,7 +1050,7 @@ knowledge subjects, resume, behavioural and system design, plus the Attempts API
 - Self-rating (0-3) plus auto-check from Step 15 when available; save the attempt; update
   item_progress with a simple SM-2 interval; update daily_activity.
 ```
-**Done when:** a user can work through any of the 345 questions (287 knowledge, 40 resume, 10 behavioural and 8 system design), and their progress and review dates update.
+**Done when:** a user can work through any of the 379 questions (287 knowledge, 40 resume, 32 behavioural and 20 system design), and their progress and review dates update.
 
 **Tests:** the spaced-review intervals, saving an attempt, resume pages never showing a model answer, and running a runnable example.
 

@@ -127,7 +127,7 @@ def test_import_dry_run_needs_no_database(monkeypatch: pytest.MonkeyPatch) -> No
     result = runner.invoke(cli, ["import-content", "--dry-run"])
     assert result.exit_code == 0, result.output
     assert "Content is valid" in result.output
-    assert "clips 2227" in result.output
+    assert "clips 2282" in result.output
 
 
 def test_import_stops_on_invalid_content(tmp_path: Path) -> None:

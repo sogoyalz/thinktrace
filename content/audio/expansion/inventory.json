@@ -6,14 +6,14 @@
     "credits_reset_utc": "2026-12-20T05:24:17Z",
     "rate_per_char_per_take": 0.5,
     "model_id": "eleven_v4",
-    "source": "account_get_usage; creative_generate_speech estimate_only: 0.495 credits/char/take for eleven_v4, flash_v2_5, turbo_v2_5 and multilingual_v2 (MCP 50% discount); re-checked 2026-12-14 after the continuation directive: 20,531 of 131,000 used, overage 0, status active. The API reports the credit reset only, not a subscription end date, so the reset is treated as the deadline.",
+    "source": "account_get_usage; creative_generate_speech estimate_only: 0.495 credits/char/take for eleven_v4, flash_v2_5, turbo_v2_5 and multilingual_v2 (MCP 50% discount); re-checked 2026-12-14 after the continuation directive: 20,531 of 131,000 used, overage 0, status active. The API reports the credit reset only, not a subscription end date, so the reset is treated as the deadline. Recorded clips are charged half a credit per character, rounded down (checked again on 2026-12-18: a 902-character clip cost 451), so planning keeps the 0.5 rate.",
     "account_credit_limit": 131000,
     "account_credit_limit_source": "account_get_usage character_limit, read 2026-12-15 (110,066 used, overage 0, status active); the approved cap is compared with live credits used this period, so it must stay at or below this limit"
   },
   "takes_per_clip": 1,
   "approval": {
     "approved": true,
-    "max_credits": 124090,
+    "max_credits": 131000,
     "approved_by": "owner, in chat 2026-12-14 (continuation directive section 1: up to about 109,500 prepaid credits, one take per clip)",
     "date": "2026-12-14",
     "conditions": [
@@ -24,34 +24,34 @@
       "2026-12-15, owner directive sections 9 and 10: advanced modules A to H get ceilings of 2,500, 1,500, 1,500, 1,500, 1,000, 750, 750 and 500 (10,000 in all); the unused headroom of the written categories was lowered so every ceiling still covers its planned credits, and ceilings plus reserve stay within the approved cap",
       "2026-12-15, owner in chat: \"Yes, approve them\", in reply to approving the 64 module draft clips (cr-1, know-*-1, resume-1; 4,079 characters, about 2,040 credits) and raising the session stop line above 109,500 live credits used. New categories code-review 360, knowledge 1,500 and resume 290 (2,150 in all); ceilings plus reserve stay within the approved cap; reserve unchanged",
       "2026-12-15, owner in chat (\"Yes, approve them\"): approved cap raised from 109,500 to 111,650 so the 64 module draft clips (about 2,040 credits) can be recorded from prepaid credits; live account read 109,484 used before this change; still no overage, purchases, renewal or plan changes",
-      "2026-12-16, owner in chat: raise the cap to 124,090 (account limit 131,000 minus the 6,910 reserve); new content: a second set of 8 knowledge questions per module (48 clips, drafts until the owner approves them); the reserve itself stays unspent unless the owner says otherwise"
+      "2026-12-16, owner in chat: raise the cap to 124,090 (account limit 131,000 minus the 6,910 reserve); new content: a second set of 8 knowledge questions per module (48 clips, drafts until the owner approves them); the reserve itself stays unspent unless the owner says otherwise",
+      "2026-12-18, owner in chat: \"use all the credits\" and \"get the audio..build more\", after being told that nothing approved was left to record, that 10,661 credits remained before the 2026-12-20 reset, and that spending past 3,751 meant raising the cap or using the reserve. The cap is raised to the account limit of 131,000; the unspent reserve is released for new content (system design walkthroughs and openers, a second behavioural set); still no overage, purchases, renewal or plan changes. Further retakes need new credits."
     ]
   },
   "ceilings": {
-    "full-interview": 18815,
-    "weak-variant": 8730,
-    "recovery-interview": 15450,
-    "comparison": 3273,
-    "interviewer-bank": 9600,
-    "course": 6691,
-    "algohear": 8231,
-    "exercise": 5060,
-    "debugging": 6200,
-    "coaching": 2500,
-    "voice-sample": 600,
-    "pressure": 1920,
-    "solution-studio": 1500,
-    "branching": 150,
-    "communication-gym": 1010,
-    "speech-code": 1000,
-    "behavioral": 550,
-    "interruptions": 410,
-    "system-design": 500,
-    "code-review": 360,
-    "knowledge": 9400,
-    "resume": 1600
+    "full-interview": 18411,
+    "weak-variant": 8591,
+    "recovery-interview": 15076,
+    "comparison": 3111,
+    "interviewer-bank": 9443,
+    "course": 6617,
+    "algohear": 8161,
+    "exercise": 4973,
+    "debugging": 5484,
+    "coaching": 2449,
+    "voice-sample": 581,
+    "pressure": 1849,
+    "solution-studio": 1443,
+    "branching": 92,
+    "communication-gym": 928,
+    "behavioral": 1238,
+    "interruptions": 346,
+    "system-design": 10094,
+    "code-review": 341,
+    "knowledge": 9089,
+    "resume": 1426
   },
-  "reserve_credits": 6910,
+  "reserve_credits": 726,
   "existing_problems": [
     "pair-sum",
     "sorted-first-match",
@@ -526,7 +526,7 @@
         "interviewer"
       ],
       "target_clips": 16,
-      "target_chars": 1651,
+      "target_chars": 1677,
       "purpose": "variant A anchor: clarify, brute force, optimize (sets), implement, test, complexity, summary",
       "module": "interview library / replay"
     },
@@ -1771,7 +1771,7 @@
         "instructor"
       ],
       "target_clips": 3,
-      "target_chars": 361,
+      "target_chars": 391,
       "purpose": "weak line, strong line (same voice), instructor commentary",
       "module": "compare"
     },
@@ -2041,7 +2041,7 @@
         "candidate-b"
       ],
       "target_clips": 5,
-      "target_chars": 794,
+      "target_chars": 850,
       "purpose": "lesson narration, weak and strong demo, exercise prompt, summary",
       "module": "course"
     },
@@ -2913,7 +2913,7 @@
         "instructor"
       ],
       "target_clips": 2,
-      "target_chars": 562,
+      "target_chars": 580,
       "purpose": "what, why, when, how, how to say it in an interview, mistakes, complexity, example",
       "module": "algohear"
     },
@@ -2941,7 +2941,7 @@
         "instructor"
       ],
       "target_clips": 30,
-      "target_chars": 4110,
+      "target_chars": 3795,
       "purpose": "10 challenges x (question, hint, explanation); buggy and fixed code are executed in tests",
       "module": "exercises"
     },
@@ -2955,7 +2955,7 @@
         "instructor"
       ],
       "target_clips": 30,
-      "target_chars": 4110,
+      "target_chars": 3683,
       "purpose": "10 challenges x (question, hint, explanation); buggy and fixed code are executed in tests",
       "module": "exercises"
     },
@@ -2969,7 +2969,7 @@
         "instructor"
       ],
       "target_clips": 30,
-      "target_chars": 4110,
+      "target_chars": 3535,
       "purpose": "10 challenges x (question, hint, explanation); buggy and fixed code are executed in tests",
       "module": "exercises"
     },
@@ -3137,7 +3137,7 @@
         "instructor"
       ],
       "target_clips": 10,
-      "target_chars": 610,
+      "target_chars": 651,
       "purpose": "spoken question; expected concepts, rubric, hints and example answer stay text",
       "module": "exercises"
     },
@@ -3151,7 +3151,7 @@
         "instructor"
       ],
       "target_clips": 8,
-      "target_chars": 1600,
+      "target_chars": 1664,
       "purpose": "evidence-linked feedback lines tied to fictional transcript segments",
       "module": "review / feedback"
     },
@@ -3165,7 +3165,7 @@
         "instructor"
       ],
       "target_clips": 8,
-      "target_chars": 1600,
+      "target_chars": 1554,
       "purpose": "evidence-linked feedback lines tied to fictional transcript segments",
       "module": "review / feedback"
     },
@@ -3179,7 +3179,7 @@
         "instructor"
       ],
       "target_clips": 9,
-      "target_chars": 1800,
+      "target_chars": 1693,
       "purpose": "evidence-linked feedback lines tied to fictional transcript segments",
       "module": "review / feedback"
     },
@@ -3348,7 +3348,7 @@
         "instructor"
       ],
       "target_clips": 15,
-      "target_chars": 1424,
+      "target_chars": 1503,
       "purpose": "one spoken comparison of approaches per problem",
       "module": "B: Multiple Solution Studio"
     },
@@ -3953,6 +3953,76 @@
       "target_chars": 610,
       "purpose": "interviewer questions about the candidate resume, fifth set",
       "module": "Resume practice"
+    },
+    {
+      "group_id": "sd-2",
+      "title": "System design openers, set 2",
+      "category": "system-design",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "instructor"
+      ],
+      "target_clips": 12,
+      "target_chars": 1254,
+      "purpose": "openers for twelve new text-first topics",
+      "module": "H: System design"
+    },
+    {
+      "group_id": "sd-walk-1",
+      "title": "System design walkthroughs, part 1",
+      "category": "system-design",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "instructor"
+      ],
+      "target_clips": 10,
+      "target_chars": 8877,
+      "purpose": "spoken walkthroughs of one strong approach, topics 1 to 10",
+      "module": "H: System design"
+    },
+    {
+      "group_id": "sd-walk-2",
+      "title": "System design walkthroughs, part 2",
+      "category": "system-design",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "instructor"
+      ],
+      "target_clips": 10,
+      "target_chars": 9015,
+      "purpose": "spoken walkthroughs of one strong approach, topics 11 to 20",
+      "module": "H: System design"
+    },
+    {
+      "group_id": "behave-2",
+      "title": "Behavioural questions, set 2",
+      "category": "behavioral",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "interviewer"
+      ],
+      "target_clips": 22,
+      "target_chars": 1701,
+      "purpose": "behavioural questions, second set",
+      "module": "F: Behavioural communication"
+    },
+    {
+      "group_id": "sd-3",
+      "title": "System design framing",
+      "category": "system-design",
+      "priority": "P2",
+      "problem_id": null,
+      "roles": [
+        "instructor"
+      ],
+      "target_clips": 1,
+      "target_chars": 339,
+      "purpose": "how to approach any system design question",
+      "module": "H: System design"
     }
   ],
   "ceiling_changes": [
@@ -4058,6 +4128,57 @@
         "weak-variant": 8730
       },
       "reason": "sixth knowledge set (know-*-6, 3236 spoken characters) and resume-5 (610 characters), drafts, under the 124,090 cap the owner set in chat; unused headroom of fully recorded categories lowered (recovery-interview 16,000 to 15,450, full-interview 19,095 to 18,815, pressure 2,100 to 1,920, weak-variant 8,900 to 8,730, branching 300 to 150, interruptions 550 to 410, exercise 5,200 to 5,060, algohear 8,361 to 8,231, course 6,811 to 6,691, communication-gym 1,100 to 1,010), each keeping at least 50 credits above its planned or spent credits (every clip in those categories is already recorded, and retakes come from the reserve only with owner approval), so ceilings plus reserve stay within the verified balance; reserve unchanged"
+    },
+    {
+      "date": "2026-12-18",
+      "from": {
+        "algohear": 8231,
+        "behavioral": 550,
+        "branching": 150,
+        "coaching": 2500,
+        "code-review": 360,
+        "communication-gym": 1010,
+        "comparison": 3273,
+        "course": 6691,
+        "debugging": 6200,
+        "exercise": 5060,
+        "full-interview": 18815,
+        "interruptions": 410,
+        "interviewer-bank": 9600,
+        "knowledge": 9400,
+        "pressure": 1920,
+        "recovery-interview": 15450,
+        "resume": 1600,
+        "solution-studio": 1500,
+        "speech-code": 1000,
+        "system-design": 500,
+        "voice-sample": 600,
+        "weak-variant": 8730
+      },
+      "to": {
+        "algohear": 8161,
+        "behavioral": 1238,
+        "branching": 92,
+        "coaching": 2449,
+        "code-review": 341,
+        "communication-gym": 928,
+        "comparison": 3111,
+        "course": 6617,
+        "debugging": 5484,
+        "exercise": 4973,
+        "full-interview": 18411,
+        "interruptions": 346,
+        "interviewer-bank": 9443,
+        "knowledge": 9089,
+        "pressure": 1849,
+        "recovery-interview": 15076,
+        "resume": 1426,
+        "solution-studio": 1443,
+        "system-design": 10094,
+        "voice-sample": 581,
+        "weak-variant": 8591
+      },
+      "reason": "owner asked to use all remaining credits (live 120,339 of 131,000 used, 10,661 left) and chose, in chat, to judge fully recorded categories by what they actually cost. Each category's ceiling is now what its recorded clips cost (the larger of the ledger's first takes and the committed manifest's own-file credits) plus the planned cost of clips not recorded yet; the old estimates counted clips that reuse existing audio and rounded every clip up. target_chars of written groups set to their real script length (ah-priority-queues 562 to 580, cmp-trade-offs 361 to 391, coach-1 1600 to 1664, coach-2 1600 to 1554, coach-3 1800 to 1693, course-15-defending 794 to 850, dbg-1 4110 to 3795, dbg-2 4110 to 3683, dbg-3 4110 to 3535, duplicate-check-strong 1651 to 1677, ex-edge-2 610 to 651, studio-1 1424 to 1503); speech-code removed (module E reuses the debugging clips); reserve lowered from 6,910 to 726, the retake and failed-call spend the live account actually shows (live expansion use 99,808 minus first takes 99,082; the ledger counts 1,494 because it keeps uncharged failed calls at their estimate). New groups sd-2, sd-3, sd-walk-1, sd-walk-2 and behave-2. Ceilings plus reserve equal the verified balance."
     }
   ]
 }

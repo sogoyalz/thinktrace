@@ -1,0 +1,149 @@
+{
+ "schema_version": 1,
+ "group_id": "behave-2",
+ "title": "Behavioural questions, set 2",
+ "priority": "P2",
+ "sequence": 1046,
+ "category": "behavioral",
+ "problem_id": null,
+ "objective": "Voiced behavioural questions, second set; learners answer from their own experience.",
+ "integration": "Advanced module F, behavioural communication; text in content/behavioral/prompts.json.",
+ "allow_partial": true,
+ "review_status": "approved",
+ "source": "original; draft for ThinkTrace; needs owner review; recorded after the owner asked in chat on 2026-12-18 to use all the remaining credits on new audio (\"use all the credits\", \"get the audio..build more\"); approval to record, not a record of listening to or reviewing each line",
+ "disclosure": "Interviewer questions voiced with synthetic speech.",
+ "turns": [
+  {
+   "id": "behave-different-styles",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you worked with someone whose way of working was very different from yours.",
+   "note": "collaboration across working styles"
+  },
+  {
+   "id": "behave-gave-feedback",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you gave someone feedback that was difficult to give.",
+   "note": "giving honest, useful feedback"
+  },
+  {
+   "id": "behave-explain-simply",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you explained something technical to someone without a technical background.",
+   "note": "explaining to a non-specialist"
+  },
+  {
+   "id": "behave-changed-mind",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you changed your mind about a technical decision.",
+   "note": "openness to evidence"
+  },
+  {
+   "id": "behave-initiative",
+   "speaker": "interviewer",
+   "text": "Tell me about something you improved without being asked to.",
+   "note": "initiative"
+  },
+  {
+   "id": "behave-did-not-know",
+   "speaker": "interviewer",
+   "text": "Tell me about a time someone asked you something you did not know. What did you do?",
+   "note": "honesty about the limits of your knowledge"
+  },
+  {
+   "id": "behave-pushed-back",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you pushed back on a request.",
+   "note": "raising concerns constructively"
+  },
+  {
+   "id": "behave-team-part",
+   "speaker": "interviewer",
+   "text": "Tell me about a group project. What was your part in it?",
+   "note": "individual contribution within a team"
+  },
+  {
+   "id": "behave-quick-or-thorough",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you had to choose between doing something quickly and doing it thoroughly.",
+   "note": "judging speed against quality"
+  },
+  {
+   "id": "behave-unfamiliar-code",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you had to work in a large codebase you did not know.",
+   "note": "finding your way in unfamiliar code"
+  },
+  {
+   "id": "behave-root-cause",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you fixed the cause of a problem rather than just its symptom.",
+   "note": "root-cause thinking"
+  },
+  {
+   "id": "behave-balanced-commitments",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you balanced a demanding project with other commitments.",
+   "note": "planning and managing time"
+  },
+  {
+   "id": "behave-misunderstanding",
+   "speaker": "interviewer",
+   "text": "Tell me about a time a misunderstanding caused a problem in a project.",
+   "note": "communication and repair"
+  },
+  {
+   "id": "behave-fewer-resources",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you had to deliver something with less time, help or equipment than you wanted.",
+   "note": "adapting to constraints"
+  },
+  {
+   "id": "behave-used-data",
+   "speaker": "interviewer",
+   "text": "Tell me about a decision you made using data or measurements.",
+   "note": "evidence-based decisions"
+  },
+  {
+   "id": "behave-owned-it",
+   "speaker": "interviewer",
+   "text": "Tell me about something you were responsible for from start to finish.",
+   "note": "ownership"
+  },
+  {
+   "id": "behave-cut-corner",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you were asked to cut a corner you were not comfortable with.",
+   "note": "integrity under pressure"
+  },
+  {
+   "id": "behave-handover",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you made it easier for someone else to pick up your work.",
+   "note": "handover and documentation"
+  },
+  {
+   "id": "behave-changing-requirements",
+   "speaker": "interviewer",
+   "text": "Tell me about a time the requirements changed part way through your work.",
+   "note": "adapting to change"
+  },
+  {
+   "id": "behave-slow-progress",
+   "speaker": "interviewer",
+   "text": "Tell me about a long piece of work where progress was slow. How did you keep it moving?",
+   "note": "persistence on long work"
+  },
+  {
+   "id": "behave-wrong-estimate",
+   "speaker": "interviewer",
+   "text": "Tell me about a time your estimate for a piece of work turned out to be wrong.",
+   "note": "estimating and communicating early"
+  },
+  {
+   "id": "behave-made-simpler",
+   "speaker": "interviewer",
+   "text": "Tell me about a time you made something simpler, such as code, a process or a document.",
+   "note": "simplifying for others"
+  }
+ ]
+}

@@ -300,7 +300,7 @@ def report(inv: dict[str, Any], groups: list[Group], ledger: Ledger, balance: fl
              f"{'credits':>9}{'ceiling':>9}{'spent':>8}  fits"]
     over = []
     for r in rows:
-        fits = r.planned_credits <= r.ceiling
+        fits = r.spent + r.remaining_credits <= r.ceiling  # recorded clips at what they cost, the rest at plan
         if not fits:
             over.append(r.category)
         lines.append(f"{r.category:<20}{r.groups:>7}{r.written:>8}{r.approved:>9}{r.clips:>7}{r.chars:>9}"
@@ -313,16 +313,20 @@ def report(inv: dict[str, Any], groups: list[Group], ledger: Ledger, balance: fl
                  f"{sum(r.approved for r in rows):>9}{clips:>7}{chars:>9}{planned:>9.0f}{ceilings:>9.0f}"
                  f"{sum(r.spent for r in rows):>8.0f}")
     reserve = float(inv.get("reserve_credits", 0))
-    lines.append(f"reserve for retakes and fixes: {reserve:.0f} credits")
+    known = expansion_assets(inv, groups)
+    retakes_used = sum(s.retakes for a, s in spend_by_asset(ledger).items() if a in known)
+    unspent = max(reserve - retakes_used, 0.0)  # spent retakes are already gone from the live balance
+    lines.append(f"reserve for retakes and fixes: {reserve:.0f} credits ({retakes_used:.0f} spent by the ledger, "
+                 f"{unspent:.0f} unspent)")
     lines.append(f"audio estimate: ~{chars / CHARS_PER_MINUTE / 60:.1f} hours ({chars / CHARS_PER_MINUTE:.0f} min); "
                  f"MCP calls: {clips} generations + {math.ceil(clips / 4)} download lookups")
     remaining = sum(r.remaining_credits for r in rows)
     lines.append(f"not generated yet: {remaining:.0f} credits of the plan")
     if balance is not None:
-        need = remaining + reserve
+        need = remaining + unspent
         verdict = "fits" if need <= balance else f"SHORT by {need - balance:.0f}"
-        lines.append(f"balance {balance:.0f}: still to generate {remaining:.0f} + reserve {reserve:.0f} = {need:.0f} "
-                     f"-> {verdict}; left unspent after plan and reserve: {max(balance - need, 0):.0f}")
+        lines.append(f"balance {balance:.0f}: still to generate {remaining:.0f} + unspent reserve {unspent:.0f} = "
+                     f"{need:.0f} -> {verdict}; left unspent after plan and reserve: {max(balance - need, 0):.0f}")
     if over:
         lines.append("over ceiling: " + ", ".join(over))
     approval = inv.get("approval") or {}
