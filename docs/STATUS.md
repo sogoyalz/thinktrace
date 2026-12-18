@@ -11,8 +11,8 @@ Plans: `PROJECT_PLAN.md` (phases §10, gates are quoted from there) and `AUDIO_G
 | 1 | Emergency speech asset authoring | done | all 13 groups approved 2026-12-14 |
 | 2 | Audio generation pipeline and export | in-progress | owner: listening review, two backup copies, rights confirmation |
 | 2A–2I | Audio expansion (parallel, deadline 2026-12-20 05:24 UTC) | done (recording) | approved 2026-12-14. 2,282 clips recorded, the last 55 on 2026-12-18 after the owner asked to use all the credits; the account shows 130,918 of 131,000 used. Owner listening is still open. See `AUDIO_EXPANSION_STATUS.md` and `docs/CONTENT_INVENTORY.md` |
-| 3 | Repository bootstrap | in-progress (paused 2026-12-14) | paused for audio expansion; owner: initial commit and push |
-| 4–30 | App build and later phases | not-started | phase order |
+| 3 | Repository bootstrap | done, except automatic checks on GitHub | website step 22 |
+| 4–30 | App build and later phases | in-progress | followed as the 23 steps of `WEBSITE_BUILD_PLAN.md`; steps 0 to 10 are done. See `PROJECT_REPORT.md` |
 
 ## Phase 0: Project audit and requirements
 
@@ -22,7 +22,7 @@ Done (verified 2026-12-14):
 - Both plans read in full (from the copies in the repo; the `~/Downloads` copies are blocked by macOS privacy settings for this app).
 - Repo origin decision recorded: `docs/adr/0000-reuse.md`. Audio tooling decisions: `docs/adr/0001-audio-tooling.md`.
 - Environment: Apple M5, 16 GB RAM, ~528 GB free. Installed: Python 3.12.13 (via uv 0.11.3), Node 26.15.0, pnpm 10.18.3, git 2.56.1.
-  **Missing:** ffmpeg/ffprobe (needed for Phase 2 duration checks and Phase 8), whisper.cpp (Phase 11), Ollama (Phase 14, optional).
+  **Missing:** ffmpeg/ffprobe (needed for Phase 2 duration checks and Phase 8), whisper.cpp (Phase 11), a local model runner (Phase 14, optional).
 - Python dev tools pinned in `uv.lock`: pytest 9.2.0, ruff 0.17.7, mypy 2.4.1.
 - `.gitignore` excludes `private/`, audio, zips and `.env`. `.env.example` lists variable names only. `AGENTS.md` added.
 - No API calls, no spending, no commits, no pushes.
@@ -146,6 +146,8 @@ State when paused:
 Each phase gets a written plan (steps, files, tests, edge cases, gate) in this file before coding starts, per AGENTS.md.
 The gates are the ones in PROJECT_PLAN §10.
 
+**Since 2026-12-17 the app follows `WEBSITE_BUILD_PLAN.md` instead.** The states below are from before that and are not updated; `PROJECT_REPORT.md` has the current ones.
+
 | Phase | Name | Main files / areas | Key tests | State |
 |---:|---|---|---|---|
 | 3 | Repository bootstrap | pnpm workspace, `apps/web` (Vite/React/TS strict), `apps/api` (FastAPI), CI | fresh-clone build/lint/test, `/health` | not-started |
@@ -159,7 +161,7 @@ The gates are the ones in PROJECT_PLAN §10.
 | 11 | Local transcription | whisper.cpp adapter, job runner | missing model fallback, no network | not-started |
 | 12 | Evidence and rule-based coaching (MVP, v0.1) | evidence builder, rubric scoring, findings UI | invalid quotes rejected, score math, silence not penalized | not-started |
 | 13 | Learn module | lesson player using generated audio + transcripts | offline playback, missing-audio fallback | not-started |
-| 14 | Optional LLM evaluation | Ollama adapter, structured output | injection and invalid JSON fallback | not-started |
+| 14 | Optional language model evaluation | local model adapter, structured output | injection and invalid JSON fallback | not-started |
 | 15 | Speech/code consistency | AST signals, claim-to-snapshot mapping | false-positive measurement | not-started |
 | 16 | Adaptive interviewer | gap-based prompt choice, caps | no hint leaks, no default interruptions | not-started |
 | 17 | Communication drills | explain-only, debug, trade-off modes | with/without mic | not-started |

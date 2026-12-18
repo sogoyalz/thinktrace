@@ -57,7 +57,7 @@ Turn metadata is optional and extra. The loader ignores keys it does not know, s
   - `triggers` holds rubric signals such as `no-brute-force-mentioned`, `complexity-claimed` or `silent-90s`.
   - `follows` lists the situations it may come after.
 
-  A deterministic state machine picks a clip by (state, rubric signal, problem_id). An optional local LLM can only choose among those same ids, so the audio never needs a new generation.
+  A deterministic state machine picks a clip by (state, rubric signal, problem_id). An optional local language model can only choose among those same ids, so the audio never needs a new generation.
 - `mistake` (contrast pairs): which weakness the weak side shows. `commentary` turns hold the coach's explanation.
 
 Duplicate prevention works on three levels:
