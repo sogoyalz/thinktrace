@@ -291,7 +291,7 @@ The tables are grouped by area. Rules for all of them:
 | `session_events` | id, session_id, seq, t_ms, type, payload JSONB, digest | Unique (session_id, seq) and unique (id). The event types come from `PROJECT_PLAN.md` §6.1. Indexed on (session_id, t_ms, seq). |
 | `code_snapshots` | session_id, revision, t_ms, sha256, source | Materialised from `code.snapshot` events for fast replay. Each source is at most 64 KiB. |
 | `runs` | id, session_id, client_run_id, revision, kind (`run`, `submit`), status, passed, total, results JSONB, elapsed_ms, runner_version, t_ms | Reported by the browser runner. Submitted results are re-checked against hidden tests in the browser and the case IDs are stored. |
-| `recordings` | id, session_id NULL, attempt_id NULL, segment_no, storage_key, mime, bytes, sha256, duration_ms, status (`uploading`, `final`, `failed`) | Belongs to a session or to an attempt |
+| `recordings` | id, session_id NULL, attempt_id NULL, segment_no, storage_key, mime, bytes, sha256, duration_ms, status (`uploading`, `processing`, `final`, `failed`), failure | Belongs to a session or to an attempt |
 | `recording_chunks` | recording_id, idx, bytes, sha256 | Idempotent chunk upload |
 | `transcripts` | id, recording_id, revision, source (`asr`, `typed`, `corrected`), engine, engine_version | |
 | `transcript_segments` | id, transcript_id, start_ms, end_ms, text, corrected_text NULL, confidence | |
@@ -349,14 +349,14 @@ All routes are under `/api/v1`, except `/health`.
 | Audio | GET `/audio/{asset_id}` returns a 302 redirect to a signed URL valid for 5 minutes, or 403 if audio is not allowed for this user (D1) | Supports range requests through storage. Testers are listed in the `AUDIO_TESTERS` flag. |
 | Replay demos | GET `/demos`; GET `/demos/{id}` | |
 | Sessions | POST `/sessions`; GET `/sessions?page=`; GET `/sessions/{id}`; POST `/sessions/{id}/events` (batch of up to 200; returns the stored seqs and any gaps); GET `/sessions/{id}/events?after_seq=`; POST `/sessions/{id}/runs`; POST `/sessions/{id}/finish`; DELETE `/sessions/{id}` | Duplicate identical events count as success; conflicting ones return 409. |
-| Recording | POST `/recordings` (for a session or attempt); PUT `/recordings/{id}/chunks/{idx}`; POST `/recordings/{id}/finalize`; GET `/recordings/{id}` (owner only, signed URL) | Each chunk is at most 2 MB; each recording at most 30 minutes |
+| Recording | POST `/recordings` (for a session or attempt); PUT `/recordings/{id}/chunks/{idx}`; POST `/recordings/{id}/finalize`; GET `/recordings/{id}`; GET `/recordings/{id}/audio` (redirects to a short-lived signed URL); DELETE `/recordings/{id}`; GET `/recordings/usage`; GET `/sessions/{id}/recordings`. All owner only | Each chunk is at most 2 MB; each recording at most 30 minutes |
 | Transcripts | POST `/recordings/{id}/transcribe` (202 Accepted, starts a job); GET `/recordings/{id}/transcript`; PATCH `/transcript-segments/{id}` | Behind the `TRANSCRIPTION` flag (D4) |
 | Questions | GET `/questions/{item_id}`; GET `/question-sets?pick=&count=&module=&level=` | One question by its id, and a short set to work through (Step 11) |
 | Drills | GET `/drills/{module_id}/{ref}`; GET `/drill-sets?module=&pick=&count=&level=` | One drill by its id or number, and a short set from one module (Step 12) |
 | Attempts | POST `/modules/{id}/items/{item_id}/attempts`; GET `/modules/{id}/items/{item_id}/attempts`; GET `/attempts/{id}` | The learner rates it and ticks the points covered; from Step 15 the rule engine also checks it as soon as it is saved |
 | Interview simulator | GET `/sessions/{id}/interview` | The rules, the interviewer's lines and the key idea for a session with mode `simulator` (Step 13) |
 | Review | POST `/sessions/{id}/evaluate` (202 Accepted); GET `/sessions/{id}/review`; POST `/findings/{id}/dispute` | |
-| Jobs | GET `/jobs/{id}` | Only the owner of the job can see it |
+| Jobs | GET `/jobs/{id}` | Only the owner of the job can see it. Not built in Step 14: a recording's own `status` says how far its job is |
 | Dashboard | GET `/dashboard/summary`; GET `/dashboard/activity?from=&to=`; GET `/dashboard/skills`; GET `/dashboard/review-queue`; GET `/dashboard/recommendations` | |
 | Reports | POST `/audio/{asset_id}/report` | |
 | Admin (role `admin`) | GET `/admin/overview`; GET `/admin/content/releases`; POST `/admin/content/releases/{id}/activate`; GET `/admin/clips?status=&category=&q=`; PATCH `/admin/clips/{id}` (owner_review, note); GET `/admin/clip-reports`; GET `/admin/users`; PATCH `/admin/users/{id}` (suspend, role); GET `/admin/sessions/stats`; GET `/admin/jobs`; POST `/admin/jobs/{id}/retry`; GET/PATCH `/admin/flags`; GET `/admin/audit`; GET `/admin/budget` | Every change writes to `audit_log`. |
@@ -1017,7 +1017,7 @@ Sessions API (section 6) and event storage (section 5.3).
 - **Checks:** 350 web tests, 426 API tests and 1,235 root tests pass. All 11 Playwright tests pass in Chrome, taking 2.2 minutes; the new journey also passed 3 more times in a row.
 - **Left for later:**
   - Clearing the outbox and the drafts copy at sign-out (Step 21).
-  - Recording out loud (Step 14), and the simulator (done in Step 13).
+  - Recording out loud (done in Step 14), and the simulator (done in Step 13).
 
 ### Step 10: Learn (course, AlgoHear and interviews)
 
@@ -1245,6 +1245,38 @@ Follow section 2. Build lib/recorder and the Recording API.
 - Spoken answers can be saved on question and drill pages.
 
 **Tests:** chunk idempotency, a hash mismatch, quota limits, finalisation, and a browser test with a fake media stream.
+
+**Status:** done 2026-12-18. In Chrome, a recording cut off by a reload is kept, sent and playable after the session, and spoken answers are saved on question and drill pages. Notes on what was built:
+- **In the browser** (`apps/web/src/lib/recorder/`):
+  - `capture.ts` makes one recording. Every five seconds a part goes into IndexedDB, and only then is it sent. It also stops when the microphone goes away, the device is full, or after 30 minutes.
+  - `upload.ts` sends recordings in the background on every page: start, parts in order, finish. Each request can be repeated safely. It waits and tries again when the connection or server is down. A refusal that waiting cannot fix keeps the recording on the device, with "Try again" and "Delete it".
+  - A recording that a reload or crash cut off is closed and sent when the site is next open. At most the last few seconds are lost.
+- **The API** (`thinktrace_api/recordings/`, `routers/recordings.py`, migration `0007`):
+  - Parts are checked against their sha256. The same part twice is fine; a different one with the same number is refused.
+  - Finishing starts a job that joins the parts, checks them with `ffprobe`, and rewrites the file with `ffmpeg` without re-encoding, so players know its length and can seek.
+  - Playing goes through a short-lived signed link, for the owner only.
+  - Each account may keep 500 MB by default (`RECORDING_QUOTA_MB`).
+- **Background jobs** (`thinktrace_api/jobs/`): a queue in Postgres, with retries and recovery of jobs whose worker died. Development runs it inside the API. Elsewhere `thinktrace-api worker` must run as well, with ffmpeg installed.
+- **Three new events:** `mic.segment.started`, `mic.segment.ended` (with the reason) and `mic.chunk.stored`. The start event places the sound on the session's timeline for the replay (Step 16).
+- **The pages:**
+  - Practice and simulator setup ask how the learner answers: typing (the default) or microphone.
+  - The room has a recording bar with the state in words, the time and the sound level. It stays in view while recording.
+  - Question and drill pages can record an answer, play it back, record it again or delete it. It stays on the device until the answer is saved, and for a week at most.
+  - History lists a session's recordings, to play or delete. Earlier answers show theirs. Settings shows the space used.
+- **Deletion:** deleting a recording, a session or the account deletes the files too.
+- **Choices to know about:**
+  - Consent is asked where recording first happens, not on the setup page. The API refuses a recording without it.
+  - Withdrawing consent stops new recordings. Recordings already made stay until the learner deletes them.
+  - Recording never starts again by itself after a reload.
+- **Known limits:**
+  - Tested only in Chrome with a fake microphone. MP4 is covered by unit and API tests, but Safari and Firefox have not been tried, nor has a real microphone.
+  - Recordings have no captions until transcripts exist (Step 19).
+  - Nothing judges what was said; the interviewer still goes by the buttons.
+  - Leaving an unfinished recording on one device and opening another does not move it. It is sent when the first device is used again.
+- **Also fixed:** the recorder's clock was inside a live region, so a screen reader would have read it out every second.
+- **Tests:** the job queue, every recording route and limit, and real WebM and MP4 files through ffmpeg; the capture, the device store, the uploader (lost connection, refusals, two accounts on one device); the pages with a fake microphone; and four Playwright journeys in `e2e/recording.spec.ts` that really play the sound.
+- **Checks:** 591 web tests, 636 API tests and 1,238 root tests pass, and so do all 40 Playwright tests.
+- **Left for later:** feedback on recordings (Step 15), replay with the code (Step 16), transcripts (Step 19), and a worker process in the deployment (Step 23).
 
 ### Step 15: Rule-based feedback engine
 

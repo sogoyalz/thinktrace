@@ -27,6 +27,8 @@ import {
 import { useChangeConsent, useConsents } from '../features/settings/consents.ts';
 import { type Settings, useSettings, useUpdateSettings } from '../features/settings/settings.ts';
 import { messageFor } from '../lib/api/errors.ts';
+import { formatMegabytes } from '../lib/format.ts';
+import { useRecordingUsage } from '../features/recordings/api.ts';
 import { RECORDING_NOTICE, RECORDING_NOTICE_VERSION } from '../lib/legal.ts';
 import { usePreferences } from '../stores/preferences.ts';
 
@@ -265,11 +267,21 @@ function SettingsForm({ user, settings }: SettingsFormProps) {
 function RecordingConsent() {
   const consents = useConsents();
   const change = useChangeConsent();
+  const usage = useRecordingUsage().data;
   const recording = consents.data?.find((consent) => consent.kind === 'recording');
 
   return (
     <Card title="Recordings">
       <p className="text-graphite">{RECORDING_NOTICE}</p>
+      {usage !== undefined && usage.recordings > 0 && (
+        <p>
+          You have{' '}
+          {usage.recordings === 1 ? '1 recording' : `${String(usage.recordings)} recordings`}, using{' '}
+          {formatMegabytes(usage.used_bytes)} of {formatMegabytes(usage.limit_bytes)}. Delete
+          recordings from your <TextLink to="/history">history</TextLink>, or under your earlier
+          answers to a question or drill.
+        </p>
+      )}
       {consents.isPending ? (
         <Skeleton label="Loading your choices" lines={1} />
       ) : consents.isError ? (
@@ -292,7 +304,8 @@ function RecordingConsent() {
             Stop keeping recordings
           </Button>
           <p className="text-sm text-graphite">
-            ThinkTrace will then ask again before your next recording.
+            ThinkTrace will then ask again before your next recording. Recordings you already have
+            stay until you delete them.
           </p>
         </div>
       ) : (

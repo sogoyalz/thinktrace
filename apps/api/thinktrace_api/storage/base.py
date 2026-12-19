@@ -24,6 +24,14 @@ def validate_key(key: str) -> str:
     return key
 
 
+def validate_prefix(prefix: str) -> str:
+    """A folder of keys, such as "recordings/<user>/". Never the whole store."""
+    if not prefix.endswith("/"):
+        raise StorageError(f"invalid storage prefix: {prefix!r}")
+    validate_key(prefix.removesuffix("/"))
+    return prefix
+
+
 class Storage(Protocol):
     name: str
 
@@ -47,4 +55,8 @@ class Storage(Protocol):
 
     def delete(self, key: str) -> None:
         """Remove the object; a missing object is not an error."""
+        ...
+
+    def delete_prefix(self, prefix: str) -> None:
+        """Remove every object whose key starts with `prefix`, which must end with "/"."""
         ...

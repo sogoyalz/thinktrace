@@ -52,7 +52,7 @@ You find an input that fails, fix your own copy, run it in the browser and expla
 
 ### The bigger idea
 
-The goal is to connect what you said, what you wrote and which tests you ran on one timeline. Feedback can then point to the exact moment it is about. You can already take a full mock interview, with an interviewer who responds to what you do. Recording, replay and feedback are part of the design and still being built; [the project report](docs/PROJECT_REPORT.md) says what is ready.
+The goal is to connect what you said, what you wrote and which tests you ran on one timeline. Feedback can then point to the exact moment it is about. You can already take a full mock interview, with an interviewer who responds to what you do, and record yourself while you talk. Replay and feedback are part of the design and still being built; [the project report](docs/PROJECT_REPORT.md) says what is ready.
 
 ## What is inside
 
@@ -100,6 +100,7 @@ Everything also works as text, so sound and a microphone are never required. The
 | Python | 3.12 |
 | uv | 0.11 or newer |
 | Docker with Compose | any recent version; Colima works |
+| ffmpeg | tested with 9.1; prepares spoken answers for playing |
 
 ### First time
 
@@ -182,7 +183,7 @@ pnpm check
 # Content and audio tools
 uv run ruff check tools tests && uv run mypy && uv run pytest
 
-# The whole site in Chrome, about 9 minutes (needs Docker and Google Chrome)
+# The whole site in Chrome, about 10 minutes (needs Docker and Google Chrome)
 pnpm test:e2e
 ```
 

@@ -32,7 +32,7 @@ export function EndSessionDialog({
       open={open}
       onClose={onClose}
       title="End this session?"
-      description="Your code, notes and runs are saved to your history. You cannot change them after the session ends."
+      description="Your code, notes, runs and any recordings are saved to your history. You cannot change them after the session ends."
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>

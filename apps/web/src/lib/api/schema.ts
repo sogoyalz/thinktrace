@@ -704,6 +704,121 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/recordings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Start Recording */
+    post: operations['start_recording_api_v1_recordings_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/recordings/usage': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Recording Usage
+     * @description How much of your space for recordings is used.
+     */
+    get: operations['recording_usage_api_v1_recordings_usage_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/recordings/{recording_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Recording */
+    get: operations['get_recording_api_v1_recordings__recording_id__get'];
+    put?: never;
+    post?: never;
+    /**
+     * Delete Recording
+     * @description Delete the recording and its files. This cannot be undone.
+     */
+    delete: operations['delete_recording_api_v1_recordings__recording_id__delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/recordings/{recording_id}/audio': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Recording Audio */
+    get: operations['get_recording_audio_api_v1_recordings__recording_id__audio_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/recordings/{recording_id}/chunks/{idx}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Put Chunk
+     * @description Store one chunk. Chunks may arrive in any order and more than once.
+     */
+    put: operations['put_chunk_api_v1_recordings__recording_id__chunks__idx__put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/recordings/{recording_id}/finalize': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Finalize
+     * @description Every chunk has been sent: join and check them in the background. Asking again is safe.
+     */
+    post: operations['finalize_api_v1_recordings__recording_id__finalize_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/search': {
     parameters: {
       query?: never;
@@ -842,6 +957,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/sessions/{session_id}/recordings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Session Recordings
+     * @description The session's recordings, in the order they were made.
+     */
+    get: operations['list_session_recordings_api_v1_sessions__session_id__recordings_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -947,6 +1082,7 @@ export interface components {
       module_id: string;
       /** Rating */
       rating: number | null;
+      recording: components['schemas']['RecordingOut'] | null;
       response: components['schemas']['DrillResponse'] | null;
       self_check: components['schemas']['SelfCheckOut'] | null;
     };
@@ -976,6 +1112,13 @@ export interface components {
       correct: boolean;
       /** Expected */
       expected: string;
+    };
+    /** ChunkOut */
+    ChunkOut: {
+      /** Idx */
+      idx: number;
+      /** Stored */
+      stored: boolean;
     };
     /** ClipOut */
     ClipOut: {
@@ -1227,6 +1370,11 @@ export interface components {
       };
       /** Position */
       position: number;
+    };
+    /** FinalizeRequest */
+    FinalizeRequest: {
+      /** Chunks */
+      chunks: number;
     };
     /**
      * FindingIn
@@ -1620,6 +1768,12 @@ export interface components {
       /** Password */
       password: string;
     };
+    /** MicOut */
+    MicOut: {
+      /** Last Segment No */
+      last_segment_no: number;
+      open: components['schemas']['OpenSegmentOut'] | null;
+    };
     /** ModuleDetail */
     ModuleDetail: {
       /** About */
@@ -1687,6 +1841,16 @@ export interface components {
       text_only_mode: boolean;
       /** Timezone */
       timezone?: string | null;
+    };
+    /** OpenSegmentOut */
+    OpenSegmentOut: {
+      /**
+       * Recording Id
+       * Format: uuid
+       */
+      recording_id: string;
+      /** Segment No */
+      segment_no: number;
     };
     /** Page[AdminUserOut] */
     Page_AdminUserOut_: {
@@ -1873,6 +2037,60 @@ export interface components {
       /** Ids */
       ids: string[];
     };
+    /** RecordingCreate */
+    RecordingCreate: {
+      /** Attempt Id */
+      attempt_id?: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Mime
+       * @enum {string}
+       */
+      mime: 'audio/webm' | 'audio/mp4';
+      /**
+       * Segment No
+       * @default 1
+       */
+      segment_no: number;
+      /** Session Id */
+      session_id?: string | null;
+    };
+    /** RecordingOut */
+    RecordingOut: {
+      /** Attempt Id */
+      attempt_id: string | null;
+      /** Bytes */
+      bytes: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Duration Ms */
+      duration_ms: number | null;
+      /** Failure */
+      failure: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Mime */
+      mime: string;
+      /** Segment No */
+      segment_no: number;
+      /** Session Id */
+      session_id: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'uploading' | 'processing' | 'final' | 'failed';
+    };
     /** RegisterIn */
     RegisterIn: {
       /** Display Name */
@@ -1928,6 +2146,7 @@ export interface components {
       last_seq: number;
       /** Last T Ms */
       last_t_ms: number;
+      mic: components['schemas']['MicOut'];
       /** Notes */
       notes: {
         [key: string]: string;
@@ -2049,6 +2268,8 @@ export interface components {
       problem_title: string;
       /** Problem Version */
       problem_version: number;
+      /** Recording Count */
+      recording_count: number;
       /**
        * Release Id
        * Format: uuid
@@ -2105,6 +2326,8 @@ export interface components {
       problem_title: string;
       /** Problem Version */
       problem_version: number;
+      /** Recording Count */
+      recording_count: number;
       result_summary: components['schemas']['ResultSummary'] | null;
       settings: components['schemas']['SessionSettings'];
       /** Started At */
@@ -2142,9 +2365,9 @@ export interface components {
       /**
        * Answer Mode
        * @default text
-       * @constant
+       * @enum {string}
        */
-      answer_mode: 'text';
+      answer_mode: 'text' | 'mic';
       /** Challenge Id */
       challenge_id?: string | null;
       /**
@@ -2222,6 +2445,15 @@ export interface components {
       match: boolean;
       /** Text */
       text: string;
+    };
+    /** StorageUsage */
+    StorageUsage: {
+      /** Limit Bytes */
+      limit_bytes: number;
+      /** Recordings */
+      recordings: number;
+      /** Used Bytes */
+      used_bytes: number;
     };
     /** StoredEvent */
     StoredEvent: {
@@ -3768,6 +4000,319 @@ export interface operations {
       };
     };
   };
+  start_recording_api_v1_recordings_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RecordingCreate'];
+      };
+    };
+    responses: {
+      /** @description This recording was already started */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordingOut'];
+        };
+      };
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordingOut'];
+        };
+      };
+      /** @description No recording consent (code recording_consent_required) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No session or answer of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The id is taken, or the answer already has a recording */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No space left (code recording_quota_reached) */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  recording_usage_api_v1_recordings_usage_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StorageUsage'];
+        };
+      };
+    };
+  };
+  get_recording_api_v1_recordings__recording_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recording_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordingOut'];
+        };
+      };
+      /** @description No recording of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  delete_recording_api_v1_recordings__recording_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recording_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No recording of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_recording_audio_api_v1_recordings__recording_id__audio_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recording_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Redirects to a link to the sound that soon stops working. */
+      302: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No recording of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The recording is not ready to play (code recording_not_ready) */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  put_chunk_api_v1_recordings__recording_id__chunks__idx__put: {
+    parameters: {
+      query?: never;
+      header: {
+        'X-Chunk-SHA256': string;
+      };
+      path: {
+        recording_id: string;
+        idx: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/octet-stream': string;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChunkOut'];
+        };
+      };
+      /** @description No recording of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Another chunk has this number, or the recording is already finished */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The chunk is over 2 MB, or there is no space left */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The chunk is empty or does not match its sha256 */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  finalize_api_v1_recordings__recording_id__finalize_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recording_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FinalizeRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordingOut'];
+        };
+      };
+      /** @description No recording of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Some chunks have not arrived (code chunks_missing) */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   search_api_v1_search_get: {
     parameters: {
       query: {
@@ -4128,6 +4673,44 @@ export interface operations {
       };
       /** @description The session is not an interview */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_session_recordings_api_v1_sessions__session_id__recordings_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordingOut'][];
+        };
+      };
+      /** @description No session of yours with that id */
+      404: {
         headers: {
           [name: string]: unknown;
         };

@@ -191,7 +191,7 @@ describe('HistoryPage', () => {
     await user.click(screen.getByRole('button', { name: 'Delete the session on Pair Sum' }));
     const dialog = screen.getByRole('dialog', { name: 'Delete this session?' });
     expect(dialog).toHaveAccessibleDescription(
-      'This deletes your session on Pair Sum: its code, notes and test results. It cannot be undone.',
+      'This deletes your session on Pair Sum: its code, notes, test results and recordings. It cannot be undone.',
     );
     await user.click(within(dialog).getByRole('button', { name: 'Delete session' }));
     await waitFor(() => {

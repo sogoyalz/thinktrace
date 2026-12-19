@@ -107,6 +107,7 @@ export function sessionDetail(changes: Partial<SessionDetail> = {}): SessionDeta
     duration_ms: null,
     submitted: false,
     result_summary: null,
+    recording_count: 0,
     function_name: 'pair_sum',
     check_mode: 'valid-pair',
     starting_code: STARTER,
@@ -117,6 +118,7 @@ export function sessionDetail(changes: Partial<SessionDetail> = {}): SessionDeta
       notes: {},
       hints_revealed: [],
       interview_steps: [],
+      mic: { last_segment_no: 0, open: null },
     },
     ...changes,
   };
@@ -139,6 +141,7 @@ export function sessionOut(changes: Partial<SessionOut> = {}): SessionOut {
     duration_ms: detail.duration_ms,
     submitted: detail.submitted,
     result_summary: detail.result_summary,
+    recording_count: detail.recording_count,
     ...changes,
   };
 }

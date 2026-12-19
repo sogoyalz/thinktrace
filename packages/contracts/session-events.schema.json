@@ -16,7 +16,10 @@
     { "$ref": "#/$defs/HintRevealedEvent" },
     { "$ref": "#/$defs/SimulatorStepEvent" },
     { "$ref": "#/$defs/InterviewerPromptStartedEvent" },
-    { "$ref": "#/$defs/InterviewerPromptEndedEvent" }
+    { "$ref": "#/$defs/InterviewerPromptEndedEvent" },
+    { "$ref": "#/$defs/MicSegmentStartedEvent" },
+    { "$ref": "#/$defs/MicSegmentEndedEvent" },
+    { "$ref": "#/$defs/MicChunkStoredEvent" }
   ],
   "$defs": {
     "Uuid": {
@@ -481,6 +484,146 @@
         },
         "payload": {
           "$ref": "#/$defs/InterviewerPromptEndedPayload"
+        }
+      }
+    },
+    "SegmentNo": {
+      "description": "The session's recordings are numbered from 1 in the order they were made.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "MicSegmentStartedPayload": {
+      "description": "The microphone started recording. The event's t_ms is where the recording starts on the session's timeline.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recording_id", "segment_no", "mime"],
+      "properties": {
+        "recording_id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "segment_no": {
+          "$ref": "#/$defs/SegmentNo"
+        },
+        "mime": {
+          "enum": ["audio/webm", "audio/mp4"]
+        }
+      }
+    },
+    "MicSegmentStartedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "event_id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "t_ms": {
+          "$ref": "#/$defs/TimeMs"
+        },
+        "type": {
+          "const": "mic.segment.started"
+        },
+        "payload": {
+          "$ref": "#/$defs/MicSegmentStartedPayload"
+        }
+      }
+    },
+    "MicSegmentEndedPayload": {
+      "description": "The recording is over; nothing more is added to it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recording_id", "segment_no", "reason"],
+      "properties": {
+        "recording_id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "segment_no": {
+          "$ref": "#/$defs/SegmentNo"
+        },
+        "reason": {
+          "description": "stopped: by the learner. session_ended: the session ended. limit: it reached the longest allowed. interrupted: the microphone went away. page_closed: the page was closed or reloaded; the last seconds may be missing.",
+          "enum": ["stopped", "session_ended", "limit", "interrupted", "page_closed"]
+        }
+      }
+    },
+    "MicSegmentEndedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "event_id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "t_ms": {
+          "$ref": "#/$defs/TimeMs"
+        },
+        "type": {
+          "const": "mic.segment.ended"
+        },
+        "payload": {
+          "$ref": "#/$defs/MicSegmentEndedPayload"
+        }
+      }
+    },
+    "MicChunkStoredPayload": {
+      "description": "A part of the recording reached the server. t_ms is when it arrived, not where its sound belongs.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recording_id", "idx", "bytes", "sha256"],
+      "properties": {
+        "recording_id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "idx": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1999
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2097152
+        },
+        "sha256": {
+          "$ref": "#/$defs/Sha256"
+        }
+      }
+    },
+    "MicChunkStoredEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "event_id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "t_ms": {
+          "$ref": "#/$defs/TimeMs"
+        },
+        "type": {
+          "const": "mic.chunk.stored"
+        },
+        "payload": {
+          "$ref": "#/$defs/MicChunkStoredPayload"
         }
       }
     }

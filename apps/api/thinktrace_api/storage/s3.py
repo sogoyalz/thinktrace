@@ -15,10 +15,11 @@ from boto3.exceptions import S3UploadFailedError
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
-from thinktrace_api.storage.base import MAX_LINK_SECONDS, StorageError, validate_key
+from thinktrace_api.storage.base import MAX_LINK_SECONDS, StorageError, validate_key, validate_prefix
 
 if TYPE_CHECKING:
     from mypy_boto3_s3 import S3Client
+    from mypy_boto3_s3.type_defs import ObjectIdentifierTypeDef
 
 _NOT_FOUND = {"404", "NoSuchKey", "NotFound"}
 
@@ -78,6 +79,20 @@ class S3Storage:
             self.client.delete_object(Bucket=self.bucket, Key=validate_key(key))
         except ClientError as error:
             raise StorageError(f"could not delete {key!r}: {_code(error)}") from None
+
+    def delete_prefix(self, prefix: str) -> None:
+        pages = self.client.get_paginator("list_objects_v2")
+        try:
+            for page in pages.paginate(Bucket=self.bucket, Prefix=validate_prefix(prefix)):
+                # At most 1,000 keys a page, which is also the most one request may delete.
+                keys: list[ObjectIdentifierTypeDef] = [{"Key": item["Key"]} for item in page.get("Contents", [])]
+                if not keys:
+                    continue
+                answer = self.client.delete_objects(Bucket=self.bucket, Delete={"Objects": keys, "Quiet": True})
+                if answer.get("Errors"):
+                    raise StorageError(f"could not delete everything under {prefix!r}")
+        except (ClientError, BotoCoreError) as error:
+            raise StorageError(f"could not delete {prefix!r}: {_code(error)}") from None
 
     def signed_url(self, key: str, *, expires_in: int) -> str:
         """A presigned GET link. Signing happens locally; nothing is sent to the bucket."""

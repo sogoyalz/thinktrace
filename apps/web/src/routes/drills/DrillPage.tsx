@@ -39,6 +39,8 @@ import { HearClip } from '../../features/questions/HearClip.tsx';
 import { findingText, levelLabel, progressLabel } from '../../features/questions/labels.ts';
 import { type SetPlace, placeInSet } from '../../features/questions/questionSet.ts';
 import { useTimeOnPage } from '../../features/questions/useTimeOnPage.ts';
+import { RecordedAnswer, SpokenAnswer } from '../../features/recordings/SpokenAnswer.tsx';
+import { useSpokenAnswer } from '../../features/recordings/useSpokenAnswer.ts';
 import { isApiError } from '../../lib/api/errors.ts';
 import { cx } from '../../lib/cx.ts';
 import type { RunnerOptions } from '../../lib/runner/runner.ts';
@@ -174,6 +176,7 @@ function Answer({ drill, content, place, owner, onAgain, createWorker }: AnswerP
   const [covered, setCovered] = useState<Covered>({});
   const timeSoFar = useTimeOnPage();
   const save = useSaveAttempt(drill);
+  const spoken = useSpokenAnswer(owner, `drill.${drill.module_id}.${drill.id}`);
   const choiceName = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const revealed = tookMs !== null;
@@ -205,26 +208,29 @@ function Answer({ drill, content, place, owner, onAgain, createWorker }: AnswerP
       }
       change({ findings: [...draft.findings, read.finding] });
     }
-    setTookMs(timeSoFar());
+    const took = timeSoFar();
+    void spoken.finish().then(() => {
+      setTookMs(took);
+    });
   };
 
   const submit = (rating: number) => {
     const response = responseOf(content, draft, tested);
-    save.mutate(
-      {
+    save
+      .mutateAsync({
         id: attemptId,
         rating,
         covered: coveredInput(covered),
         ...(draft.text.trim() === '' ? {} : { answer_text: draft.text }),
         ...(tookMs === null ? {} : { duration_ms: tookMs }),
         ...(response === null ? {} : { response }),
-      },
-      {
-        onSuccess: () => {
-          writeDraft(owner, drill, EMPTY_DRAFT);
-        },
-      },
-    );
+      })
+      // Also when the learner has left the page meanwhile.
+      .then(() => {
+        writeDraft(owner, drill, EMPTY_DRAFT);
+        return spoken.attach(attemptId);
+      })
+      .catch(() => undefined);
   };
 
   const points =
@@ -249,7 +255,10 @@ function Answer({ drill, content, place, owner, onAgain, createWorker }: AnswerP
     <div className="flex flex-col gap-8">
       <section aria-label="Your answer" className="flex flex-col gap-5">
         {revealed ? (
-          <GivenAnswer content={content} draft={draft} tested={tested} />
+          <>
+            <GivenAnswer content={content} draft={draft} tested={tested} />
+            <RecordedAnswer answer={spoken} />
+          </>
         ) : (
           <>
             {content.kind === 'debugging' && (
@@ -266,9 +275,7 @@ function Answer({ drill, content, place, owner, onAgain, createWorker }: AnswerP
             )}
             {content.kind === 'code_review' && (
               <>
-                <p className="max-w-prose">
-                  List what you would raise, or say it out loud. Nothing is recorded.
-                </p>
+                <p className="max-w-prose">List what you would raise, or say it out loud.</p>
                 <FindingsEditor
                   kinds={drill.finding_kinds}
                   lines={content.submission.trimEnd().split('\n').length}
@@ -303,7 +310,7 @@ function Answer({ drill, content, place, owner, onAgain, createWorker }: AnswerP
                   optional
                   rows={6}
                   maxLength={MAX_ANSWER}
-                  hint="Say it out loud, write it down, or both. Nothing is recorded."
+                  hint="Say it out loud, write it down, or both."
                   value={draft.text}
                   onChange={(event) => {
                     change({ text: event.target.value });
@@ -311,6 +318,7 @@ function Answer({ drill, content, place, owner, onAgain, createWorker }: AnswerP
                 />
               </div>
             )}
+            <SpokenAnswer answer={spoken} />
             {!kept && (
               <p role="alert" className="font-semibold text-bad">
                 This browser would not keep a draft. Save before you leave.

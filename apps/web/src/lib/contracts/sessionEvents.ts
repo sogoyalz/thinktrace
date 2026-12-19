@@ -19,7 +19,10 @@ export type SessionEvent =
   | HintRevealedEvent
   | SimulatorStepEvent
   | InterviewerPromptStartedEvent
-  | InterviewerPromptEndedEvent;
+  | InterviewerPromptEndedEvent
+  | MicSegmentStartedEvent
+  | MicSegmentEndedEvent
+  | MicChunkStoredEvent;
 export type Uuid = string;
 export type Seq = number;
 /**
@@ -38,6 +41,10 @@ export type Sha256 = string;
  */
 export type RunKind = 'run' | 'submit';
 export type CaseId = string;
+/**
+ * The session's recordings are numbered from 1 in the order they were made.
+ */
+export type SegmentNo = number;
 
 export interface SessionStartedEvent {
   schema_version: 1;
@@ -278,4 +285,56 @@ export interface InterviewerPromptEndedPayload {
    * played: heard to the end. shown: a caption alone. stopped: cut short. failed: the audio could not be played.
    */
   outcome: 'played' | 'shown' | 'stopped' | 'failed';
+}
+export interface MicSegmentStartedEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'mic.segment.started';
+  payload: MicSegmentStartedPayload;
+}
+/**
+ * The microphone started recording. The event's t_ms is where the recording starts on the session's timeline.
+ */
+export interface MicSegmentStartedPayload {
+  recording_id: Uuid;
+  segment_no: SegmentNo;
+  mime: 'audio/webm' | 'audio/mp4';
+}
+export interface MicSegmentEndedEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'mic.segment.ended';
+  payload: MicSegmentEndedPayload;
+}
+/**
+ * The recording is over; nothing more is added to it.
+ */
+export interface MicSegmentEndedPayload {
+  recording_id: Uuid;
+  segment_no: SegmentNo;
+  /**
+   * stopped: by the learner. session_ended: the session ended. limit: it reached the longest allowed. interrupted: the microphone went away. page_closed: the page was closed or reloaded; the last seconds may be missing.
+   */
+  reason: 'stopped' | 'session_ended' | 'limit' | 'interrupted' | 'page_closed';
+}
+export interface MicChunkStoredEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'mic.chunk.stored';
+  payload: MicChunkStoredPayload;
+}
+/**
+ * A part of the recording reached the server. t_ms is when it arrived, not where its sound belongs.
+ */
+export interface MicChunkStoredPayload {
+  recording_id: Uuid;
+  idx: number;
+  bytes: number;
+  sha256: Sha256;
 }

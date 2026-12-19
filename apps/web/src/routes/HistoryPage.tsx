@@ -19,6 +19,9 @@ import { type SessionOut, useDeleteSession, useSessions } from '../features/prac
 import { againPath, MODE_LABELS, STATUS_LABELS } from '../features/practice/labels.ts';
 import { browserDrafts } from '../features/practice/recorder/drafts.ts';
 import { deviceOutbox } from '../features/practice/recorder/outbox.ts';
+import { PendingNotice } from '../features/recordings/PendingNotice.tsx';
+import { SessionRecordings } from '../features/recordings/SessionRecordings.tsx';
+import { recordingUploads } from '../features/recordings/uploads.ts';
 import { STAGE_LABELS } from '../features/simulator/labels.ts';
 import { messageFor } from '../lib/api/errors.ts';
 import { cx } from '../lib/cx.ts';
@@ -112,6 +115,13 @@ function SessionRow({
           Delete <span className="sr-only">the session on {session.problem_title}</span>
         </Button>
       </div>
+      {!active && (
+        <SessionRecordings
+          sessionId={session.id}
+          count={session.recording_count}
+          title={session.problem_title}
+        />
+      )}
     </li>
   );
 }
@@ -151,6 +161,7 @@ export function HistoryPage() {
         deviceOutbox()
           .then((outbox) => outbox.clear(target.id))
           .catch(() => undefined);
+        recordingUploads.forgetSession(target.id).catch(() => undefined);
         if (finished === target.id) update({ finished: null });
         toast.success(`Deleted the session on ${target.problem_title}.`);
       },
@@ -179,6 +190,8 @@ export function HistoryPage() {
           </span>
         </p>
       )}
+
+      <PendingNotice />
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="w-full sm:w-64">
@@ -270,7 +283,7 @@ export function HistoryPage() {
         {...(deleting === null
           ? {}
           : {
-              description: `This deletes your session on ${deleting.problem_title}: its code, notes and test results. It cannot be undone.`,
+              description: `This deletes your session on ${deleting.problem_title}: its code, notes, test results and recordings. It cannot be undone.`,
             })}
         footer={
           <>

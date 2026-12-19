@@ -12,6 +12,7 @@ and UnhandledError sits innermost so a 500 still gets CORS and security headers.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections.abc import Iterable
 
@@ -147,27 +148,33 @@ class HostCheckMiddleware:
 
 class BodySizeLimitMiddleware:
     """Refuse bodies over the limit: at once when Content-Length says so, and while reading
-    when the body is streamed without a length (raises PayloadTooLarge -> 413)."""
+    when the body is streamed without a length (raises PayloadTooLarge -> 413). Paths that match
+    a pattern in `larger` have their own limit."""
 
-    def __init__(self, app: ASGIApp, *, max_bytes: int) -> None:
+    def __init__(self, app: ASGIApp, *, max_bytes: int, larger: Iterable[tuple[re.Pattern[str], int]] = ()) -> None:
         self.app = app
         self.max_bytes = max_bytes
+        self.larger = tuple(larger)
+
+    def _limit(self, path: str) -> int:
+        return max([self.max_bytes, *(limit for pattern, limit in self.larger if pattern.fullmatch(path))])
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
 
+        max_bytes = self._limit(scope["path"])
         declared = Headers(scope=scope).get("content-length")
         if declared is not None:
             try:
-                too_large = int(declared) > self.max_bytes
+                too_large = int(declared) > max_bytes
             except ValueError:
                 response = error_response(400, DEFAULT_CODES[400], "The Content-Length header is not a number.")
                 await response(scope, receive, send)
                 return
             if too_large:
-                error = PayloadTooLarge(self.max_bytes)
+                error = PayloadTooLarge(max_bytes)
                 await error_response(error.status, error.code, error.message)(scope, receive, send)
                 return
 
@@ -178,8 +185,8 @@ class BodySizeLimitMiddleware:
             message = await receive()
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > self.max_bytes:
-                    raise PayloadTooLarge(self.max_bytes)
+                if received > max_bytes:
+                    raise PayloadTooLarge(max_bytes)
             return message
 
         await self.app(scope, limited_receive, send)

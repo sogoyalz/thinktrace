@@ -23,10 +23,11 @@ from thinktrace_api.auth.sessions import now
 from thinktrace_api.content_release import ActiveRelease
 from thinktrace_api.db import DbSession
 from thinktrace_api.errors import AppError
-from thinktrace_api.models import Attempt, ContentItem, ItemProgress, Module, User
+from thinktrace_api.models import Attempt, ContentItem, ItemProgress, Module, Recording, User
 from thinktrace_api.pagination import Page, Paging
 from thinktrace_api.routers.catalog import find_item
 from thinktrace_api.routers.common import NOT_FOUND_ERRORS, ItemProgressOut, Slug, not_found
+from thinktrace_api.routers.recordings import RecordingOut, recording_out
 from thinktrace_api.spaced_review import NEW, STATUS_FOR_RATING, Schedule, next_schedule
 from thinktrace_api.viewer import SignedIn, require_user_id
 
@@ -126,7 +127,7 @@ class AttemptOut(BaseModel):
     id: uuid.UUID
     module_id: str
     item_id: str
-    # "typed", or "spoken" for an answer given out loud (nothing is recorded before Step 14).
+    # "typed", "spoken" (out loud, recorded or not) or "both" (typed, with a recording).
     answer_mode: str
     answer_text: str | None
     duration_ms: int | None
@@ -134,6 +135,8 @@ class AttemptOut(BaseModel):
     self_check: SelfCheckOut | None
     auto_check: AutoCheck | None
     rating: int | None
+    # Sent after the attempt is saved (POST /recordings).
+    recording: RecordingOut | None
     created_at: datetime
 
 
@@ -146,7 +149,7 @@ class AttemptPage(Page[AttemptOut]):
     pass
 
 
-def _attempt_out(attempt: Attempt) -> AttemptOut:
+def _attempt_out(attempt: Attempt, recording: Recording | None) -> AttemptOut:
     return AttemptOut(
         id=attempt.id,
         module_id=attempt.module_id,
@@ -158,8 +161,14 @@ def _attempt_out(attempt: Attempt) -> AttemptOut:
         self_check=SelfCheckOut(**attempt.self_check) if attempt.self_check else None,
         auto_check=AutoCheck(**attempt.auto_check) if attempt.auto_check else None,
         rating=attempt.rating,
+        recording=recording_out(recording) if recording else None,
         created_at=attempt.created_at,
     )
+
+
+async def _recordings(db: AsyncSession, attempt_ids: list[uuid.UUID]) -> dict[uuid.UUID | None, Recording]:
+    rows = await db.scalars(select(Recording).where(Recording.attempt_id.in_(attempt_ids)))
+    return {row.attempt_id: row for row in rows}
 
 
 def _progress_out(progress: ItemProgress) -> ItemProgressOut:
@@ -292,7 +301,10 @@ async def save_attempt(
         if (saved.user_id, saved.module_id, saved.item_id) != (user_id, module_id, item_id) or progress is None:
             raise AppError(409, "attempt_id_in_use", "This attempt could not be saved. Try again.")
         response.status_code = 200
-        return AttemptSaved(attempt=_attempt_out(saved), progress=_progress_out(progress))
+        return AttemptSaved(
+            attempt=_attempt_out(saved, (await _recordings(db, [saved.id])).get(saved.id)),
+            progress=_progress_out(progress),
+        )
 
     moment = now()
     zone = await user_zone(db, user_id)
@@ -315,7 +327,7 @@ async def save_attempt(
     db.add(attempt)
     progress = await _update_progress(db, user_id, item, body.rating, moment, zone)
     await db.commit()
-    return AttemptSaved(attempt=_attempt_out(attempt), progress=_progress_out(progress))
+    return AttemptSaved(attempt=_attempt_out(attempt, None), progress=_progress_out(progress))
 
 
 @router.get(
@@ -334,15 +346,21 @@ async def list_attempts(
         Attempt.item_id == item_id,
     )
     total = int(await db.scalar(select(func.count()).select_from(Attempt).where(*where)) or 0)
-    rows = await db.scalars(
-        select(Attempt)
-        .where(*where)
-        .order_by(Attempt.created_at.desc(), Attempt.id.desc())
-        .offset(paging.offset)
-        .limit(paging.page_size)
-    )
+    rows = (
+        await db.scalars(
+            select(Attempt)
+            .where(*where)
+            .order_by(Attempt.created_at.desc(), Attempt.id.desc())
+            .offset(paging.offset)
+            .limit(paging.page_size)
+        )
+    ).all()
+    recordings = await _recordings(db, [row.id for row in rows])
     return AttemptPage(
-        items=[_attempt_out(row) for row in rows], page=paging.page, page_size=paging.page_size, total=total
+        items=[_attempt_out(row, recordings.get(row.id)) for row in rows],
+        page=paging.page,
+        page_size=paging.page_size,
+        total=total,
     )
 
 
@@ -356,4 +374,4 @@ async def get_attempt(attempt_id: uuid.UUID, response: Response, db: DbSession, 
     if attempt is None or attempt.user_id != require_user_id(viewer):
         raise not_found("attempt", "attempt_not_found")
     response.headers["Cache-Control"] = "private, no-store"
-    return _attempt_out(attempt)
+    return _attempt_out(attempt, (await _recordings(db, [attempt_id])).get(attempt_id))

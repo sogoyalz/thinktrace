@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlencode
 
-from thinktrace_api.storage.base import MAX_LINK_SECONDS, StorageError, validate_key
+from thinktrace_api.storage.base import MAX_LINK_SECONDS, StorageError, validate_key, validate_prefix
 
 LINK_PREFIX = "/api/v1/storage"
 
@@ -68,6 +68,11 @@ class LocalStorage:
     def delete(self, key: str) -> None:
         with contextlib.suppress(FileNotFoundError):
             self.path_for(key).unlink()
+
+    def delete_prefix(self, prefix: str) -> None:
+        folder = self.path_for(validate_prefix(prefix).removesuffix("/"))
+        with contextlib.suppress(FileNotFoundError):
+            shutil.rmtree(folder)
 
     def signed_url(self, key: str, *, expires_in: int, now: float | None = None) -> str:
         if not 0 < expires_in <= MAX_LINK_SECONDS:

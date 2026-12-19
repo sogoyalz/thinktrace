@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ErrorState } from '../../components/ui/ErrorState.tsx';
 import { Pagination } from '../../components/ui/Pagination.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
+import { SavedRecording } from '../recordings/SavedRecording.tsx';
 import { formatWhen } from '../../lib/format.ts';
 import {
   ATTEMPT_PAGE_SIZE,
@@ -72,11 +73,18 @@ function Answer({
       <Response attempt={attempt} choiceName={choiceName} />
       {attempt.answer_text === null ? (
         attempt.answer_mode === 'spoken' &&
+        attempt.recording === null &&
         attempt.response?.choice == null && (
           <p className="text-graphite">Answered out loud, so there is no text.</p>
         )
       ) : (
         <p className="[overflow-wrap:anywhere] whitespace-pre-wrap">{attempt.answer_text}</p>
+      )}
+      {attempt.recording !== null && (
+        <SavedRecording
+          recording={attempt.recording}
+          label={`Your spoken answer, ${formatWhen(attempt.created_at)}`}
+        />
       )}
     </li>
   );

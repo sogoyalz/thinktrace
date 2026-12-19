@@ -56,3 +56,9 @@ export function formatDay(iso: string, timeZone?: string): string {
     return new Intl.DateTimeFormat('en-GB', parts).format(date);
   }
 }
+
+/** 12_900_000 -> "12 MB"; anything smaller than one is "under 1 MB". */
+export function formatMegabytes(bytes: number): string {
+  const megabytes = Math.round(bytes / (1024 * 1024));
+  return megabytes < 1 ? 'under 1 MB' : `${String(megabytes)} MB`;
+}

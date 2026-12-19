@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { SessionOut } from '../../features/practice/api.ts';
 import { apiError, type Handler, LEARNER, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
+import { fakeMicrophone, removeMicrophone } from '../../test/media.ts';
 import { PROBLEM, SESSION_ID, sessionOut } from '../../test/practice.ts';
 import { renderRoutes } from '../../test/render.tsx';
 import { PracticeSetupPage } from './PracticeSetupPage.tsx';
@@ -36,6 +37,8 @@ function setup(
   return { ...view, api, created, user: userEvent.setup() };
 }
 
+afterEach(removeMicrophone);
+
 describe('PracticeSetupPage', () => {
   it('describes the problem and starts a session with the default choices', async () => {
     const { container, created, router, user } = setup();
@@ -49,7 +52,8 @@ describe('PracticeSetupPage', () => {
       screen.getByText(/2 example tests to run as you go, and 1 more test when you submit\./),
     ).toBeVisible();
     expect(screen.getByRole('radio', { name: 'Solve and explain' })).toBeChecked();
-    expect(screen.getByText(/microphone is coming in a later update/)).toBeVisible();
+    // jsdom has no microphone, like a browser that cannot record.
+    expect(screen.getByText(/This browser cannot record a microphone/)).toBeVisible();
     expect(screen.getByRole('combobox', { name: 'Hints' })).toHaveValue('2');
     expect(await axeViolations(container, { page: true })).toEqual([]);
 
@@ -68,6 +72,18 @@ describe('PracticeSetupPage', () => {
         },
       },
     ]);
+  });
+
+  it('offers the microphone where the browser can record, and nothing is recorded unless chosen', async () => {
+    fakeMicrophone();
+    const { container, created, user } = setup();
+    await screen.findByRole('heading', { level: 1, name: 'Pair Sum' });
+    expect(screen.getByRole('radio', { name: 'By typing' })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: 'Out loud, with your microphone' }));
+    expect(await axeViolations(container, { page: true })).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'Start the session' }));
+    await screen.findByRole('heading', { name: 'Practice room' });
+    expect(created).toMatchObject([{ settings: { answer_mode: 'mic' } }]);
   });
 
   it('sends the chosen mode, timer and hints', async () => {

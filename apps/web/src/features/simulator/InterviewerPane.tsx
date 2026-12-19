@@ -259,8 +259,8 @@ export function InterviewerPane({ interview, headingId, onFinish }: InterviewerP
         {startedAt === null ? (
           <>
             <p>
-              Answer out loud, as you would in a real interview, or in your notes. Nothing listens
-              to you: press a button to say what you did, and the interviewer carries on from there.
+              Answer out loud, as you would in a real interview, or in your notes. The interviewer
+              cannot hear you: press a button to say what you did, and they carry on from there.
             </p>
             <div>
               <Button

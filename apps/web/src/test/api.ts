@@ -78,7 +78,10 @@ export const HEALTH = {
   flags: { audio_public: false, signup_mode: 'open', transcription_enabled: false },
 } as const;
 
-export function mockApi(handlers: Record<string, Handler>): ApiMock {
+/** Answers requests whose path is not known beforehand; null for the ones it does not know. */
+export type Fallback = (request: Request) => Promise<Response | null>;
+
+export function mockApi(handlers: Record<string, Handler>, fallback?: Fallback): ApiMock {
   const mock: ApiMock = { calls: [] };
   vi.spyOn(globalThis, 'fetch').mockImplementation(
     async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -92,6 +95,8 @@ export function mockApi(handlers: Record<string, Handler>): ApiMock {
         body: await request.clone().text(),
       });
       const handler = handlers[key];
+      const other = handler === undefined ? await fallback?.(request) : null;
+      if (other) return other;
       if (handler === undefined) throw new Error(`No fake API handler for ${key}`);
       return handler(request);
     },
@@ -103,13 +108,17 @@ export function mockApi(handlers: Record<string, Handler>): ApiMock {
 export function signedInAs(
   user: components['schemas']['UserOut'] | null,
   extra: Record<string, Handler> = {},
+  fallback?: Fallback,
 ): ApiMock {
-  return mockApi({
-    'GET /api/v1/auth/me': () =>
-      user ? Response.json(user) : apiError(401, 'not_signed_in', 'Sign in to use this.'),
-    'GET /api/v1/me/settings': () => Response.json(SETTINGS),
-    'GET /api/v1/auth/csrf': () => Response.json({ csrf_token: 'nonce.signature' }),
-    'GET /health': () => Response.json(HEALTH),
-    ...extra,
-  });
+  return mockApi(
+    {
+      'GET /api/v1/auth/me': () =>
+        user ? Response.json(user) : apiError(401, 'not_signed_in', 'Sign in to use this.'),
+      'GET /api/v1/me/settings': () => Response.json(SETTINGS),
+      'GET /api/v1/auth/csrf': () => Response.json({ csrf_token: 'nonce.signature' }),
+      'GET /health': () => Response.json(HEALTH),
+      ...extra,
+    },
+    fallback,
+  );
 }

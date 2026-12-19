@@ -4,6 +4,7 @@
 #     never get in the way (the development database is not touched);
 #   - the practice problems from content/, imported and made active;
 #   - e-mails written to .local/e2e-outbox, where the tests read the links;
+#   - recordings kept in .local/e2e-storage, away from the development ones;
 #   - port 8766, allowing only the test web server on http://127.0.0.1:5174.
 set -euo pipefail
 
@@ -26,6 +27,7 @@ export DATABASE_URL="postgresql://thinktrace:${POSTGRES_PASSWORD:-thinktrace_dev
 export WEB_ORIGIN="http://127.0.0.1:5174"
 export EMAIL_BACKEND=console
 export EMAIL_OUTBOX_DIR="$ROOT/.local/e2e-outbox"
+export STORAGE_LOCAL_DIR="$ROOT/.local/e2e-storage"
 export SIGNUP_MODE=open
 export AUDIO_PUBLIC=false
 

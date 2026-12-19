@@ -84,9 +84,11 @@ def get_stored_file(
     path = storage.path_for(key)
     if not path.is_file():
         raise AppError(404, "file_not_found", "The file for this link is missing.")
+    # A browser must not keep a copy of a recording that its owner may delete.
+    private = key.startswith("recordings/")
     remaining = max(0, expires - int(time.time()))
     return FileResponse(
         path,
         media_type=MEDIA_TYPES.get(path.suffix, "application/octet-stream"),
-        headers={"Cache-Control": f"private, max-age={remaining}"},
+        headers={"Cache-Control": "private, no-store" if private else f"private, max-age={remaining}"},
     )

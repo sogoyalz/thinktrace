@@ -25,6 +25,7 @@ import {
 } from '../../features/practice/api.ts';
 import { MODE_LABELS, difficultyLabel } from '../../features/practice/labels.ts';
 import { parseHints } from '../../features/practice/problem.ts';
+import { type AnswerMode, AnswerModeChoice } from '../../features/recordings/AnswerModeChoice.tsx';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatWhen } from '../../lib/format.ts';
 
@@ -37,6 +38,7 @@ function SetupForm({ problem }: { readonly problem: ProblemDetail }) {
   const hintLevels = [...new Set(hints.map((hint) => hint.level))].sort((a, b) => a - b);
   const [mode, setMode] = useState<PracticeMode>('practice');
   const [challenge, setChallenge] = useState(problem.debug_challenges[0]?.id ?? '');
+  const [answerMode, setAnswerMode] = useState<AnswerMode>('text');
   const [timerOn, setTimerOn] = useState(false);
   const [minutes, setMinutes] = useState(
     String(TIMER_CHOICES.includes(problem.estimated_minutes) ? problem.estimated_minutes : 25),
@@ -51,7 +53,7 @@ function SetupForm({ problem }: { readonly problem: ProblemDetail }) {
         problem_id: problem.id,
         mode,
         settings: {
-          answer_mode: 'text',
+          answer_mode: answerMode,
           timer_minutes: timerOn ? Number(minutes) : null,
           max_hint_level: Number(hintLevel),
           challenge_id: mode === 'debug' && challenge !== '' ? challenge : null,
@@ -118,11 +120,7 @@ function SetupForm({ problem }: { readonly problem: ProblemDetail }) {
         />
       )}
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 font-semibold">How you answer</legend>
-        <p>By typing: explain your thinking in the notes box next to the code.</p>
-        <p className={HINT}>Answering out loud with your microphone is coming in a later update.</p>
-      </fieldset>
+      <AnswerModeChoice value={answerMode} onChange={setAnswerMode} />
 
       <div className="flex flex-col gap-3">
         <Checkbox
@@ -168,7 +166,9 @@ function SetupForm({ problem }: { readonly problem: ProblemDetail }) {
         <div className="flex flex-col gap-2">
           <p>
             While you work, ThinkTrace saves your code, your notes, your test runs and the hints you
-            open, each with the time it happened, so you can look back at the session later.
+            open, each with the time it happened, so you can look back at the session later. If you
+            record yourself, the recordings are kept with the session. Nothing is recorded until you
+            press Start recording.
           </p>
           <p>
             Your code runs only in this browser. Work is kept on this device until it reaches

@@ -157,6 +157,7 @@ export function attempt(changes: Partial<Attempt> = {}): Attempt {
     auto_check: null,
     self_check: { covered: { key_points: [0] }, total: 2 },
     rating: 2,
+    recording: null,
     created_at: '2026-12-10T10:00:00Z',
     ...changes,
   };

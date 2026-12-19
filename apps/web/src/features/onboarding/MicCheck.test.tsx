@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axeViolations } from '../../test/axe.ts';
 import { MicCheck } from './MicCheck.tsx';
-import { MicError, type MicSource, levelFromSamples } from './microphone.ts';
+import { MicError, type MicSource, levelFromSamples } from '../../lib/recorder/microphone.ts';
 
 function fakeMicrophone(levels: readonly number[]) {
   let index = 0;

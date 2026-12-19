@@ -191,6 +191,7 @@ async def test_an_attempt_is_saved_with_its_check_and_next_review(
         "self_check": {"covered": {"key_points": [0, 2]}, "total": 3},
         "auto_check": None,
         "rating": 3,
+        "recording": None,
         "created_at": saved["attempt"]["created_at"],
     }
     progress = saved["progress"]

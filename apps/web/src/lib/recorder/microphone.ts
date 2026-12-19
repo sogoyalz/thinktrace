@@ -1,6 +1,6 @@
 /**
- * A live microphone level for the onboarding check. The sound is measured in the browser and
- * thrown away: nothing is recorded, stored or sent.
+ * The microphone: its sound, and how loud it is now. Opening it only listens; recording is
+ * capture.ts. The onboarding check uses the loudness alone, so nothing is kept there.
  */
 export interface MicSource {
   /** The current loudness, from 0 (silence) to 1. */
@@ -9,7 +9,23 @@ export interface MicSource {
   stop(): void;
 }
 
+/** An open microphone whose sound can also be recorded. */
+export interface OpenMic extends MicSource {
+  readonly stream: MediaStream;
+}
+
 export type MicProblem = 'unsupported' | 'blocked' | 'missing' | 'failed';
+
+/** What to tell the learner, in words. */
+export const MIC_PROBLEMS: Record<MicProblem, string> = {
+  unsupported:
+    'This browser cannot use a microphone here. You can still type your answers everywhere.',
+  blocked:
+    'The microphone is blocked for this site. Allow it in your browser’s site settings (often the icon next to the address), then try again.',
+  missing: 'No microphone was found. Connect one and try again, or type your answers instead.',
+  failed:
+    'The microphone could not be started. Close other apps that are using it, then try again.',
+};
 
 export class MicError extends Error {
   readonly problem: MicProblem;
@@ -39,7 +55,7 @@ export function levelFromSamples(samples: Float32Array): number {
   return Math.min(1, Math.max(0, (decibels + 60) / 60));
 }
 
-export async function openMicrophone(): Promise<MicSource> {
+export async function openMicrophone(): Promise<OpenMic> {
   if (!('mediaDevices' in navigator) || !('AudioContext' in globalThis)) {
     throw new MicError('unsupported');
   }
@@ -55,6 +71,7 @@ export async function openMicrophone(): Promise<MicSource> {
   context.createMediaStreamSource(stream).connect(analyser);
   const samples = new Float32Array(analyser.fftSize);
   return {
+    stream,
     level() {
       analyser.getFloatTimeDomainData(samples);
       return levelFromSamples(samples);

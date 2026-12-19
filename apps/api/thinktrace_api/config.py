@@ -75,6 +75,12 @@ class Settings(BaseSettings):
     s3_access_key: SecretStr | None = None
     s3_secret_key: SecretStr | None = None
 
+    # Recordings: how much audio each learner may keep, in MB.
+    recording_quota_mb: int = Field(default=500, ge=1)
+    # Run background jobs inside the API process. None: yes in development, so nothing else has
+    # to be started; elsewhere `thinktrace-api worker` runs on its own.
+    worker_in_api: bool | None = None
+
     # Email
     email_backend: Literal["console", "provider"] = "console"
     email_from: str = "ThinkTrace <no-reply@thinktrace.invalid>"
@@ -110,6 +116,7 @@ class Settings(BaseSettings):
         "s3_secret_key",
         "log_tracebacks",
         "cookie_secure",
+        "worker_in_api",
         mode="before",
     )
     @classmethod
@@ -151,6 +158,10 @@ class Settings(BaseSettings):
     @property
     def secure_cookies(self) -> bool:
         return self.cookie_secure if self.cookie_secure is not None else self.is_deployed
+
+    @property
+    def runs_worker(self) -> bool:
+        return self.worker_in_api if self.worker_in_api is not None else self.app_env is Environment.DEVELOPMENT
 
     @property
     def docs_enabled(self) -> bool:

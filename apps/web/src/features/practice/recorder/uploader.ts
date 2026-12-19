@@ -6,7 +6,7 @@
  * seconds) and trying at once when the browser comes back online. A refusal that retrying cannot
  * fix (a conflict, an invalid event, a finished session) stops it; the events stay on the device.
  */
-import { ApiError, isApiError } from '../../../lib/api/errors.ts';
+import { ApiError, isApiError, isRetryable } from '../../../lib/api/errors.ts';
 import type { SessionEvent } from '../../../lib/contracts/sessionEvents.ts';
 import type { Outbox, OutboxRow } from './outbox.ts';
 
@@ -43,12 +43,6 @@ export interface UploaderOptions {
   readonly baseBackoffMs?: number;
   readonly maxBackoffMs?: number;
   readonly random?: () => number;
-}
-
-const RETRY_KINDS = new Set(['network', 'unavailable', 'server', 'rate_limited']);
-
-export function isRetryable(error: unknown): boolean {
-  return isApiError(error) && (RETRY_KINDS.has(error.kind) || error.retryable);
 }
 
 function asApiError(error: unknown): ApiError {

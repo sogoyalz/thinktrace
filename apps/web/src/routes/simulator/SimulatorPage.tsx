@@ -18,6 +18,7 @@ import { HINT } from '../../components/ui/styles.ts';
 import { useMayPlayAudio } from '../../features/auth/useMayPlayAudio.ts';
 import { type ProblemSummary, useCreateSession, useSessions } from '../../features/practice/api.ts';
 import { difficultyLabel } from '../../features/practice/labels.ts';
+import { type AnswerMode, AnswerModeChoice } from '../../features/recordings/AnswerModeChoice.tsx';
 import { api, call } from '../../lib/api/client.ts';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatWhen } from '../../lib/format.ts';
@@ -51,6 +52,8 @@ function StartForm({ problems }: { readonly problems: readonly ProblemSummary[] 
     problems.some((problem) => problem.id === asked) ? (asked ?? '') : '',
   );
   const [timed, setTimed] = useState(true);
+  const [answerMode, setAnswerMode] = useState<AnswerMode>('text');
+  const mayPlay = useMayPlayAudio();
   const [failures, setFailures] = useState(0);
 
   function start(event: SubmitEvent<HTMLFormElement>) {
@@ -63,7 +66,7 @@ function StartForm({ problems }: { readonly problems: readonly ProblemSummary[] 
         problem_id: problemId,
         mode: 'simulator',
         settings: {
-          answer_mode: 'text',
+          answer_mode: answerMode,
           timer_minutes: timed ? INTERVIEW_MINUTES : null,
           max_hint_level: 3,
         },
@@ -106,6 +109,7 @@ function StartForm({ problems }: { readonly problems: readonly ProblemSummary[] 
           }}
         />
       </div>
+      <AnswerModeChoice value={answerMode} onChange={setAnswerMode} speakerOn={mayPlay === true} />
       <Checkbox
         label={`Keep to ${String(INTERVIEW_MINUTES)} minutes`}
         hint="The interviewer moves you on near the end and closes when time is up. Your code and notes stay open. Without it, take as long as you like."
@@ -157,7 +161,8 @@ export function SimulatorPage() {
         <ul className="flex max-w-prose list-disc flex-col gap-2 pl-5">
           <li>
             Answer out loud or in your notes, then press a button to say what you did, such as “I
-            described an efficient approach”. Nothing listens to you, and no microphone is used.
+            described an efficient approach”. The interviewer goes by the buttons, not by what you
+            say, even when you record yourself.
           </li>
           <li>
             The interviewer also responds when you start to code, when you run your tests and when
@@ -175,7 +180,7 @@ export function SimulatorPage() {
             : 'The interviewer’s lines are shown as text. Their recorded voice is not available yet.'}
         </p>
         <p className={HINT}>
-          Your code, notes, runs and the conversation are saved to your{' '}
+          Your code, notes, runs, the conversation and any recordings are saved to your{' '}
           <TextLink to="/history">history</TextLink>, where you can delete them.
         </p>
       </Card>

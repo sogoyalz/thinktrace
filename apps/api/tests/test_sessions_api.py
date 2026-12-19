@@ -212,6 +212,7 @@ async def test_a_new_session_is_active_with_its_settings(ada: Learner) -> None:
         "notes": {},
         "hints_revealed": [],
         "interview_steps": [],
+        "mic": {"last_segment_no": 0, "open": None},
     }
 
 
@@ -220,7 +221,7 @@ async def test_a_new_session_is_active_with_its_settings(ada: Learner) -> None:
     [
         ({"problem_id": "no-such-problem", "mode": "practice"}, 404, "problem_not_found"),
         ({"problem_id": "pair-sum", "mode": "simulator"}, 422, "no_simulator"),
-        ({"problem_id": "pair-sum", "mode": "practice", "settings": {"answer_mode": "mic"}}, 422, "validation_error"),
+        ({"problem_id": "pair-sum", "mode": "practice", "settings": {"answer_mode": "video"}}, 422, "validation_error"),
         ({"problem_id": "pair-sum", "mode": "practice", "settings": {"timer_minutes": 2}}, 422, "validation_error"),
         ({"problem_id": "pair-sum", "mode": "practice", "settings": {"surprise": True}}, 422, "validation_error"),
         ({"problem_id": "pair-sum", "mode": "debug"}, 422, "no_debug_version"),
@@ -464,6 +465,7 @@ async def test_the_session_detail_has_what_a_reloaded_page_needs(ada: Learner) -
         "notes": {"notes": "second idea", "aside": "a side note"},
         "hints_revealed": ["hint-1"],
         "interview_steps": [],
+        "mic": {"last_segment_no": 0, "open": None},
     }
 
 

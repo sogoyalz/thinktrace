@@ -23,7 +23,7 @@ export function PrivacyPage() {
         <li>Your practice: the code you write, your typed answers and your progress.</li>
         <li>
           Recordings of your voice, only if you agree to keep them. You can stop at any time in
-          Settings.
+          Settings. Until a recording has been sent, it is kept in your browser on this device.
         </li>
         <li>
           A security log of sign-ins and account changes. It never contains passwords or the

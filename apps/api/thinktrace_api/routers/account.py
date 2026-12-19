@@ -1,9 +1,8 @@
 """The signed-in user's own account: settings, onboarding, consents and deleting the account
 (section 6).
 
-Data export (POST /me/export, GET /me/exports/{id}) runs as a background job and arrives with
-the job runner in Step 21, together with the storage clean-up that account deletion will need
-once recordings exist.
+Deleting the account also deletes its recordings' files, in a background job. Data export
+(POST /me/export, GET /me/exports/{id}) arrives in Step 21.
 """
 
 from __future__ import annotations
@@ -26,7 +25,9 @@ from thinktrace_api.auth.sessions import clear_session_cookie, now
 from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppSettings
 from thinktrace_api.errors import AppError
+from thinktrace_api.jobs.queue import delete_files
 from thinktrace_api.models import AuditEntry, Consent, User, UserSettings
+from thinktrace_api.recordings import user_prefix
 from thinktrace_api.viewer import SignedIn, require_user_id
 
 router = APIRouter(prefix="/me", tags=["account"])
@@ -275,6 +276,7 @@ async def delete_account(
         .values(target_id=None)
     )
     await db.execute(delete(User).where(User.id == user_id))
+    delete_files(db, user_prefix(user_id))
     audit.record(db, "account.deleted")
     await db.commit()
     clear_session_cookie(response, settings)

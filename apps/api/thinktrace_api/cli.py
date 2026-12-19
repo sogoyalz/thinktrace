@@ -7,6 +7,7 @@ import asyncio
 import json
 import os
 import shutil
+import signal
 import subprocess  # noqa: S404  (runs git with fixed arguments)
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -25,6 +26,9 @@ from thinktrace_api.config import REPO_ROOT, Settings, get_settings
 from thinktrace_api.content_import import ContentBundle, ContentError, ImportResult, import_bundle, load_content
 from thinktrace_api.content_import.audio_upload import upload_audio as run_audio_upload
 from thinktrace_api.db import Database
+from thinktrace_api.jobs.queue import JobContext
+from thinktrace_api.jobs.worker import Worker
+from thinktrace_api.logging_setup import configure_logging
 from thinktrace_api.models import Invite, User, UserSettings
 from thinktrace_api.security import new_token, sha256_hex
 from thinktrace_api.storage import StorageError, storage_from_settings
@@ -62,6 +66,34 @@ def serve(
         access_log=False,  # RequestContextMiddleware logs each request once
         server_header=False,
     )
+
+
+async def _work(settings: Settings, url: str) -> None:
+    database = Database.from_url(url)
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for name in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(name, stop.set)
+    try:
+        await Worker(JobContext(database, storage_from_settings(settings))).run(stop)
+    finally:
+        await database.dispose()
+
+
+@cli.command()
+def worker() -> None:
+    """Run background jobs (joining and checking recordings, deleting files) until stopped.
+
+    In development the API runs them itself, unless WORKER_IN_API=false.
+    """
+    settings = get_settings()
+    url = _database_url(settings)
+    configure_logging(settings.log_level, include_tracebacks=settings.tracebacks_in_logs)
+    try:
+        asyncio.run(_work(settings, url))
+    except StorageError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=2) from None
 
 
 @cli.command("show-config")

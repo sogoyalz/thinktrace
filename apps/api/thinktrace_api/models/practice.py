@@ -41,7 +41,9 @@ SESSION_STATUSES = (
 )
 RUN_KINDS = ("run", "submit")
 RUN_STATUSES = ("pass", "fail", "error", "timeout")
-RECORDING_STATUSES = ("uploading", "final", "failed")
+# uploading: chunks are arriving; processing: a job is joining and checking them; final: ready to
+# play; failed: `failure` says why.
+RECORDING_STATUSES = ("uploading", "processing", "final", "failed")
 TRANSCRIPT_SOURCES = ("asr", "typed", "corrected")
 DISPUTE_STATUSES = ("none", "open", "accepted", "rejected")
 
@@ -161,6 +163,8 @@ class Recording(Base):
     sha256: Mapped[str | None]
     duration_ms: Mapped[int | None]
     status: Mapped[str] = mapped_column(server_default="uploading")
+    # A short code, when status is "failed": see recordings/finalize.py.
+    failure: Mapped[str | None]
     created_at: Mapped[datetime] = created_at()
     updated_at: Mapped[datetime] = updated_at()
 

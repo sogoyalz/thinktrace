@@ -36,6 +36,8 @@ import { PythonExample } from '../../features/questions/PythonExample.tsx';
 import { type SetPlace, placeInSet, questionPath } from '../../features/questions/questionSet.ts';
 import { SqlExample } from '../../features/questions/SqlExample.tsx';
 import { useTimeOnPage } from '../../features/questions/useTimeOnPage.ts';
+import { RecordedAnswer, SpokenAnswer } from '../../features/recordings/SpokenAnswer.tsx';
+import { useSpokenAnswer } from '../../features/recordings/useSpokenAnswer.ts';
 import { isApiError } from '../../lib/api/errors.ts';
 import { cx } from '../../lib/cx.ts';
 import type { RunnerOptions } from '../../lib/runner/runner.ts';
@@ -96,6 +98,7 @@ function Answer({ question, content, place, owner, onAgain, createWorker }: Answ
   const [covered, setCovered] = useState<Covered>({});
   const timeSoFar = useTimeOnPage();
   const save = useSaveAttempt(question);
+  const spoken = useSpokenAnswer(owner, draftId);
   const heading = useRef<HTMLHeadingElement>(null);
   const revealed = tookMs !== null;
 
@@ -104,20 +107,20 @@ function Answer({ question, content, place, owner, onAgain, createWorker }: Answ
   }, [revealed]);
 
   const submit = (rating: number) => {
-    save.mutate(
-      {
+    save
+      .mutateAsync({
         id: attemptId,
         rating,
         covered: coveredInput(covered),
         ...(text.trim() === '' ? {} : { answer_text: text }),
         ...(tookMs === null ? {} : { duration_ms: tookMs }),
-      },
-      {
-        onSuccess: () => {
-          writeNote(owner, draftId, '');
-        },
-      },
-    );
+      })
+      // Also when the learner has left the page meanwhile.
+      .then(() => {
+        writeNote(owner, draftId, '');
+        return spoken.attach(attemptId);
+      })
+      .catch(() => undefined);
   };
 
   const total = content.checklists.reduce((sum, list) => sum + list.points.length, 0);
@@ -127,13 +130,14 @@ function Answer({ question, content, place, owner, onAgain, createWorker }: Answ
     <div className="flex max-w-prose flex-col gap-8">
       <section aria-label="Your answer" className="flex flex-col items-start gap-5">
         {revealed ? (
-          <div className="flex flex-col gap-1">
+          <div className="flex w-full flex-col gap-1">
             <h2 className="text-xl">Your answer</h2>
             {text.trim() === '' ? (
               <p className="text-graphite">You answered out loud.</p>
             ) : (
               <p className="[overflow-wrap:anywhere] whitespace-pre-wrap">{text}</p>
             )}
+            <RecordedAnswer answer={spoken} />
           </div>
         ) : (
           <>
@@ -143,7 +147,7 @@ function Answer({ question, content, place, owner, onAgain, createWorker }: Answ
                 optional
                 rows={8}
                 maxLength={MAX_ANSWER}
-                hint="Say it out loud, write it down, or both. Nothing is recorded."
+                hint="Say it out loud, write it down, or both."
                 error={
                   kept ? undefined : 'This browser would not keep a draft. Save before you leave.'
                 }
@@ -154,10 +158,14 @@ function Answer({ question, content, place, owner, onAgain, createWorker }: Answ
                 }}
               />
             </div>
+            <SpokenAnswer answer={spoken} />
             <AnswerTimer />
             <Button
               onClick={() => {
-                setTookMs(timeSoFar());
+                const took = timeSoFar();
+                void spoken.finish().then(() => {
+                  setTookMs(took);
+                });
               }}
             >
               Check my answer

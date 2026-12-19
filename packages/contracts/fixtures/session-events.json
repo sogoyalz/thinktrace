@@ -210,6 +210,43 @@
         "prompt_id": "ivb-reason-02",
         "outcome": "played"
       }
+    },
+    {
+      "schema_version": 1,
+      "event_id": "0193b3a0-0000-7000-8000-000000000115",
+      "seq": 15,
+      "t_ms": 15000,
+      "type": "mic.segment.started",
+      "payload": {
+        "recording_id": "0193b3a0-0000-7000-8000-0000000000c1",
+        "segment_no": 1,
+        "mime": "audio/webm"
+      }
+    },
+    {
+      "schema_version": 1,
+      "event_id": "0193b3a0-0000-7000-8000-000000000116",
+      "seq": 16,
+      "t_ms": 20400,
+      "type": "mic.chunk.stored",
+      "payload": {
+        "recording_id": "0193b3a0-0000-7000-8000-0000000000c1",
+        "idx": 0,
+        "bytes": 20480,
+        "sha256": "392c9353cc3b09623f83ae154b88ea47ed6827bff10ee6b0ad55835bbe6a5448"
+      }
+    },
+    {
+      "schema_version": 1,
+      "event_id": "0193b3a0-0000-7000-8000-000000000117",
+      "seq": 17,
+      "t_ms": 31000,
+      "type": "mic.segment.ended",
+      "payload": {
+        "recording_id": "0193b3a0-0000-7000-8000-0000000000c1",
+        "segment_no": 1,
+        "reason": "stopped"
+      }
     }
   ],
   "invalid": [
@@ -563,6 +600,39 @@
           "playback_id": "0193b3a0-0000-7000-8000-0000000000a1",
           "prompt_id": "ivb-reason-02",
           "outcome": "ignored"
+        }
+      }
+    },
+    {
+      "why": "a recording in a format the site does not use",
+      "expect": "payload.mime must be one of",
+      "event": {
+        "schema_version": 1,
+        "event_id": "0193b3a0-0000-7000-8000-000000000115",
+        "seq": 15,
+        "t_ms": 15000,
+        "type": "mic.segment.started",
+        "payload": {
+          "recording_id": "0193b3a0-0000-7000-8000-0000000000c1",
+          "segment_no": 1,
+          "mime": "audio/wav"
+        }
+      }
+    },
+    {
+      "why": "a part of a recording over 2 MB",
+      "expect": "payload.bytes must be at most 2097152",
+      "event": {
+        "schema_version": 1,
+        "event_id": "0193b3a0-0000-7000-8000-000000000116",
+        "seq": 16,
+        "t_ms": 20400,
+        "type": "mic.chunk.stored",
+        "payload": {
+          "recording_id": "0193b3a0-0000-7000-8000-0000000000c1",
+          "idx": 0,
+          "bytes": 2097153,
+          "sha256": "392c9353cc3b09623f83ae154b88ea47ed6827bff10ee6b0ad55835bbe6a5448"
         }
       }
     }

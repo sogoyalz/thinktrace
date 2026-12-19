@@ -25,6 +25,7 @@ const EMPTY_RESUME: ResumeState = {
   notes: {},
   hints_revealed: [],
   interview_steps: [],
+  mic: { last_segment_no: 0, open: null },
 };
 
 let counter = 0;
@@ -323,6 +324,38 @@ describe('SessionRecorder', () => {
     expect(server.events()).toHaveLength(before);
   });
 
+  it('closes a recording that a reload cut off, also when nothing had been sent yet', async () => {
+    const server = new FakeServer();
+    const id = sessionId();
+    const outbox = new MemoryOutbox();
+    const segment = { recording_id: crypto.randomUUID(), segment_no: 1 };
+    server.failures = Array.from({ length: 1000 }, offline);
+    const first = await SessionRecorder.open(start(id), deps(outbox, server));
+    await first.recorder.micStarted({ ...segment, mime: 'audio/webm' });
+    expect(first.recorder.lastSegmentNo).toBe(1);
+    first.recorder.stop();
+
+    server.failures = [];
+    const second = await SessionRecorder.open(start(id), deps(outbox, server));
+    expect(second.recorder.lastSegmentNo).toBe(1);
+    await second.recorder.flush();
+    expect(server.events().slice(-2)).toMatchObject([
+      { type: 'session.gap' },
+      { type: 'mic.segment.ended', payload: { ...segment, reason: 'page_closed' } },
+    ]);
+    // Nothing is noted once the session has ended, even if a part arrives later.
+    await second.recorder.end();
+    const before = server.events().length;
+    await second.recorder.micChunkStored({
+      recording_id: segment.recording_id,
+      idx: 0,
+      bytes: 10,
+      sha256: 'a'.repeat(64),
+    });
+    await second.recorder.flush();
+    expect(server.events()).toHaveLength(before);
+  });
+
   it('keeps work on the device while offline, and carries on after a reload', async () => {
     const server = new FakeServer();
     const id = sessionId();
@@ -463,6 +496,7 @@ describe('SessionRecorder', () => {
       notes: { notes: 'newer note' },
       hints_revealed: [],
       interview_steps: [],
+      mic: { last_segment_no: 0, open: null },
     };
     const second = await SessionRecorder.open(start(id, resume), deps(outbox, server, { drafts }));
     expect(second.restored).toMatchObject({
@@ -552,6 +586,7 @@ describe('SessionRecorder', () => {
       notes: { notes: 'saved note' },
       hints_revealed: ['hint-1'],
       interview_steps: [],
+      mic: { last_segment_no: 0, open: null },
     };
     const { recorder, restored } = await SessionRecorder.open(
       start(id, resume),

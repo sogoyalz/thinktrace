@@ -1,0 +1,64 @@
+"""Adding jobs, and what a job handler is given and may raise."""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from typing import Any
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from thinktrace_api.db import Database
+from thinktrace_api.models import Job
+from thinktrace_api.storage import Storage, StorageError
+
+FINALIZE_RECORDING = "recording.finalize"
+DELETE_FILES = "storage.delete"
+
+
+class JobError(Exception):
+    """A job failed for a known reason. `code` and `detail` are stored with the job and may be
+    shown: never user content, a path or a secret."""
+
+    def __init__(self, code: str, detail: str, *, retry: bool = True) -> None:
+        self.code = code
+        self.detail = detail
+        self.retry = retry
+        super().__init__(f"{code}: {detail}")
+
+
+@dataclass(frozen=True)
+class JobContext:
+    database: Database
+    storage: Storage | None
+
+    def need_storage(self) -> Storage:
+        if self.storage is None:
+            raise StorageError("file storage is not configured")
+        return self.storage
+
+
+Payload = dict[str, Any]
+
+
+@dataclass(frozen=True)
+class JobKind:
+    run: Callable[[JobContext, Payload], Awaitable[Payload | None]]
+    # Called once, after the last try has failed: (context, payload, error code).
+    gave_up: Callable[[JobContext, Payload, str], Awaitable[None]] | None = None
+
+
+def enqueue(
+    db: AsyncSession, kind: str, payload: Payload, *, user_id: uuid.UUID | None = None, max_attempts: int = 5
+) -> Job:
+    """Add a job to the caller's transaction."""
+    job = Job(kind=kind, payload=payload, user_id=user_id, max_attempts=max_attempts)
+    db.add(job)
+    return job
+
+
+def delete_files(db: AsyncSession, prefix: str) -> None:
+    """Remove every stored file under `prefix`, after the caller's transaction commits. The job
+    belongs to no user, so that deleting the account does not delete it as well."""
+    enqueue(db, DELETE_FILES, {"prefix": prefix}, max_attempts=100)

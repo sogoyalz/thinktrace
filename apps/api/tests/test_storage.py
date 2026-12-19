@@ -90,6 +90,21 @@ def test_every_backend_replaces_an_object(storage: Storage, source: Path, tmp_pa
     assert storage.read_bytes("audio/clip.mp3") == b"second version"
 
 
+def test_every_backend_deletes_one_folder_and_nothing_beside_it(storage: Storage, source: Path) -> None:
+    keys = ["recordings/a/1/chunks/00000", "recordings/a/1/audio.webm", "recordings/a/10/audio.webm"]
+    for key in keys:
+        storage.put_file(key, source, content_type="audio/webm", sha256=SHA)
+    storage.delete_prefix("recordings/a/1/")
+    assert [storage.exists(key) for key in keys] == [False, False, True]
+    storage.delete_prefix("recordings/a/1/")  # deleting twice is fine
+
+
+@pytest.mark.parametrize("prefix", ["", "/", "recordings", "recordings/../", "../"])
+def test_a_folder_to_delete_must_be_named_exactly(storage: Storage, prefix: str) -> None:
+    with pytest.raises(StorageError, match="invalid storage"):
+        storage.delete_prefix(prefix)
+
+
 def test_reading_a_missing_object_fails(storage: Storage) -> None:
     with pytest.raises(StorageError):
         storage.read_bytes("audio/none.mp3")

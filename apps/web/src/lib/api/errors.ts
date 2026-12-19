@@ -60,6 +60,18 @@ export function isApiError(value: unknown): value is ApiError {
   return value instanceof ApiError;
 }
 
+const RETRY_KINDS: ReadonlySet<ApiErrorKind> = new Set([
+  'network',
+  'unavailable',
+  'server',
+  'rate_limited',
+]);
+
+/** Whether the same request may work later, without anyone changing anything. */
+export function isRetryable(error: unknown): boolean {
+  return isApiError(error) && (RETRY_KINDS.has(error.kind) || error.retryable);
+}
+
 export function kindForStatus(status: number): ApiErrorKind {
   if (status === 401) return 'not_signed_in';
   if (status === 403) return 'forbidden';

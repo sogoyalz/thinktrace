@@ -112,6 +112,7 @@ interface Opening {
   readonly hints: Set<string>;
   /** session.ended is already written (an earlier try to finish did not get through). */
   readonly ended: boolean;
+  readonly lastSegmentNo: number;
 }
 
 export class SessionRecorder {
@@ -130,6 +131,7 @@ export class SessionRecorder {
   readonly #noteTimers = new Map<string, ReturnType<typeof setTimeout>>();
   #closed = false;
   #ended: boolean;
+  #lastSegmentNo: number;
 
   private constructor(start: RecorderStart, deps: RecorderDeps, opening: Opening) {
     this.#start = start;
@@ -141,6 +143,7 @@ export class SessionRecorder {
     this.#savedNotes = opening.notes;
     this.#hints = opening.hints;
     this.#ended = opening.ended;
+    this.#lastSegmentNo = opening.lastSegmentNo;
     this.#uploader = new Uploader({
       sessionId: start.sessionId,
       outbox: deps.outbox,
@@ -176,6 +179,9 @@ export class SessionRecorder {
     const steps = new Map<number, TimedStep>(
       resume.interview_steps.map(({ seq, ...step }) => [seq, step]),
     );
+    let lastSegmentNo = resume.mic.last_segment_no;
+    // A recording that was going when the page closed: nothing has said yet that it is over.
+    let openSegment = resume.mic.open;
     let lastT = Math.max(resume.last_t_ms, mark?.last_t_ms ?? 0, draft?.t_ms ?? 0);
     for (const { event, seq } of rows) {
       lastT = Math.max(lastT, event.t_ms);
@@ -194,6 +200,15 @@ export class SessionRecorder {
         hints.add(event.payload.hint_id);
       } else if (event.type === 'simulator.step') {
         steps.set(seq, { ...event.payload, t_ms: event.t_ms });
+      } else if (event.type === 'mic.segment.started') {
+        const { recording_id, segment_no } = event.payload;
+        lastSegmentNo = Math.max(lastSegmentNo, segment_no);
+        openSegment = { recording_id, segment_no };
+      } else if (
+        event.type === 'mic.segment.ended' &&
+        openSegment?.recording_id === event.payload.recording_id
+      ) {
+        openSegment = null;
       }
     }
     const lastSeq = Math.max(resume.last_seq, mark?.last_seq ?? 0, rows.at(-1)?.seq ?? 0);
@@ -205,6 +220,7 @@ export class SessionRecorder {
       notes,
       hints,
       ended,
+      lastSegmentNo,
     });
 
     if (lastSeq === 0) {
@@ -227,6 +243,7 @@ export class SessionRecorder {
         }),
       );
     }
+    if (openSegment !== null) await recorder.micEnded({ ...openSegment, reason: 'page_closed' });
     if (code === null) await recorder.saveCode('start');
     else if (draft !== null) await recorder.#recordDraft(draft);
     drafts.clear(start.sessionId);
@@ -249,6 +266,11 @@ export class SessionRecorder {
 
   get lastSeq(): number {
     return this.#seq;
+  }
+
+  /** The number of the last recording made in this session; 0 before the first. */
+  get lastSegmentNo(): number {
+    return this.#lastSegmentNo;
   }
 
   get savedCode(): SavedCode | null {
@@ -345,6 +367,23 @@ export class SessionRecorder {
 
   promptEnded(prompt: PayloadOf<'interviewer.prompt.ended'>): Promise<void> {
     return this.#serial(() => this.#append('interviewer.prompt.ended', prompt));
+  }
+
+  micStarted(segment: PayloadOf<'mic.segment.started'>): Promise<void> {
+    this.#lastSegmentNo = Math.max(this.#lastSegmentNo, segment.segment_no);
+    return this.#serial(() => this.#append('mic.segment.started', segment));
+  }
+
+  micEnded(segment: PayloadOf<'mic.segment.ended'>): Promise<void> {
+    return this.#serial(() => this.#append('mic.segment.ended', segment));
+  }
+
+  /** The server has a part of the recording. Parts that arrive after the end are not noted. */
+  micChunkStored(chunk: PayloadOf<'mic.chunk.stored'>): Promise<void> {
+    return this.#serial(async () => {
+      if (this.#ended || this.#closed) return;
+      await this.#append('mic.chunk.stored', chunk);
+    });
   }
 
   /** Save the code and record that a run is starting. */

@@ -5,8 +5,8 @@
 ## In short
 
 - The content and its recordings are finished for now.
-- The website is at step 13 of 23. A learner can sign up, solve problems in the browser, take a full mock interview, use every lesson, and answer every question and drill with review dates.
-- Voice recording, feedback, review and dashboards are not built yet.
+- The website is at step 14 of 23. A learner can sign up, solve problems in the browser, take a full mock interview, record their answers and play them back, use every lesson, and answer every question and drill with review dates.
+- Feedback, review and dashboards are not built yet.
 - The site runs on a developer's computer only. Nothing is deployed, and the audio is private.
 
 ## What is done
@@ -37,6 +37,7 @@
 | 11 | Question pages: answer, check against the key points, rate, and review later |
 | 12 | Drill pages for all eight kinds, including debugging code that runs in the browser |
 | 13 | Interview simulator: an interviewer who responds to what you do, stage by stage |
+| 14 | Recording spoken answers: kept through a reload, played back and deleted by the learner |
 
 `WEBSITE_BUILD_PLAN.md` has the details and known limits of each step.
 
@@ -45,8 +46,8 @@
 | Check | Result |
 |---|---|
 | Content and audio tool tests | 1,238 pass |
-| API tests, with a real database | 593 pass |
-| Website tests | 554 pass |
+| API tests, with a real database | 640 pass |
+| Website tests | 591 pass |
 | Browser journeys in Chrome | 36 pass |
 | Lint and type checks | clean |
 | Fresh clone: install, build, and the first three test sets | pass (checked at step 10) |
@@ -59,8 +60,7 @@ These checks ran on one Mac. GitHub does not run any checks yet.
 
 | Step | What it adds |
 |---|---|
-| 14 | Recording spoken answers (**next**) |
-| 15 | Feedback based on fixed rules |
+| 15 | Feedback based on fixed rules (**next**) |
 | 16 | Review and replay of a session |
 | 17 | Learner dashboard and recommendations |
 | 18 | Admin dashboard |

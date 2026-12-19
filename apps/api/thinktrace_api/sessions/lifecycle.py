@@ -2,8 +2,7 @@
 
 POST /sessions creates a session as "active". Finishing checks that every event up to the
 browser's last one has arrived, fills in the session's summary columns, and moves it to
-"review_ready": there is no recording to process until Step 14, which will send sessions with
-audio to "recorded" instead.
+"review_ready", or to "recorded" when the learner recorded themself.
 """
 
 from __future__ import annotations
@@ -24,6 +23,7 @@ from thinktrace_api.models import (
     ContentItem,
     Module,
     PracticeSession,
+    Recording,
     Run,
     SessionEvent,
 )
@@ -31,7 +31,7 @@ from thinktrace_api.sessions.events import gaps
 from thinktrace_api.simulator import script
 
 ACTIVE = "active"
-# After finishing: Step 9 uses review_ready; later steps move sessions through the others.
+# After finishing; later steps move sessions through the others.
 FINISHED = ("recorded", "transcribing", "review_ready", "evaluating", "complete")
 DEBUG_MODULE_KIND = "debugging"
 NOTES_ID = "notes"
@@ -53,6 +53,25 @@ class ResumeState:
     code: SavedCode | None
     notes: dict[str, str]
     hints_revealed: list[str]
+    last_segment_no: int
+    # recording_id and segment_no of a recording with no mic.segment.ended event.
+    open_segment: dict[str, Any] | None
+
+
+async def _mic_state(db: AsyncSession, session_id: uuid.UUID) -> tuple[int, dict[str, Any] | None]:
+    """The last recording's number, and that recording if nothing says that it ended."""
+    last = await db.scalar(
+        select(SessionEvent)
+        .where(
+            SessionEvent.session_id == session_id, SessionEvent.type.in_(("mic.segment.started", "mic.segment.ended"))
+        )
+        .order_by(SessionEvent.seq.desc())
+        .limit(1)
+    )
+    if last is None:
+        return 0, None
+    segment = {"recording_id": last.payload["recording_id"], "segment_no": last.payload["segment_no"]}
+    return int(segment["segment_no"]), segment if last.type == "mic.segment.started" else None
 
 
 async def resume_state(db: AsyncSession, session_id: uuid.UUID) -> ResumeState:
@@ -85,12 +104,15 @@ async def resume_state(db: AsyncSession, session_id: uuid.UUID) -> ResumeState:
             .order_by(SessionEvent.seq)
         )
     ).all()
+    last_segment_no, open_segment = await _mic_state(db, session_id)
     return ResumeState(
         last_seq=int(last_seq),
         last_t_ms=int(last_t_ms),
         code=SavedCode(snapshot.revision, snapshot.source, snapshot.sha256) if snapshot else None,
         notes={str(n): str(text) for n, text in notes},
         hints_revealed=list(dict.fromkeys(str(h) for h in hints)),
+        last_segment_no=last_segment_no,
+        open_segment=open_segment,
     )
 
 
@@ -194,7 +216,12 @@ async def finish(db: AsyncSession, session: PracticeSession, last_seq: int) -> N
         select(func.count()).where(SessionEvent.session_id == session.id, SessionEvent.type == "session.submitted")
     )
     ended = now()
-    session.status = "review_ready"
+    recorded = await db.scalar(
+        select(func.count())
+        .select_from(Recording)
+        .where(Recording.session_id == session.id, Recording.status != "failed")
+    )
+    session.status = "recorded" if recorded else "review_ready"
     session.ended_at = ended
     session.duration_ms = duration
     session.final_revision = final.revision if final else None

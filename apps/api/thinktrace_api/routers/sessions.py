@@ -24,8 +24,10 @@ from thinktrace_api.auth.sessions import now
 from thinktrace_api.content_release import ActiveRelease
 from thinktrace_api.db import DbSession
 from thinktrace_api.errors import AppError
-from thinktrace_api.models import PracticeSession, Problem, SessionEvent
+from thinktrace_api.jobs.queue import delete_files
+from thinktrace_api.models import PracticeSession, Problem, Recording, SessionEvent
 from thinktrace_api.pagination import Page, Paging
+from thinktrace_api.recordings import recording_prefix
 from thinktrace_api.routers.common import SLUG_PATTERN, not_found
 from thinktrace_api.sessions import lifecycle
 from thinktrace_api.sessions.events import MAX_BATCH_EVENTS, check_events, store_batch
@@ -36,8 +38,8 @@ router = APIRouter(prefix="/sessions", tags=["sessions"])
 
 # "simulator" is a mock interview (routers/simulator.py).
 Mode = Literal["practice", "explain_only", "debug", "simulator"]
-# "mic" arrives with recording (Step 14).
-AnswerMode = Literal["text"]
+# How the learner explains: in the notes, or also out loud with the microphone.
+AnswerMode = Literal["text", "mic"]
 StatusFilter = Literal["active", "finished"]
 # Every status a stored session can have (models/practice.py).
 SessionStatus = Literal[
@@ -111,6 +113,7 @@ class SessionOut(BaseModel):
     duration_ms: int | None
     submitted: bool
     result_summary: ResultSummary | None
+    recording_count: int
     created_at: datetime
 
 
@@ -135,6 +138,18 @@ class InterviewStepOut(BaseModel):
     hint_level: int
 
 
+class OpenSegmentOut(BaseModel):
+    recording_id: uuid.UUID
+    segment_no: int
+
+
+class MicOut(BaseModel):
+    # The highest segment number used so far; 0 before the first recording.
+    last_segment_no: int
+    # A recording that started and was never said to have ended: the page was closed during it.
+    open: OpenSegmentOut | None
+
+
 class ResumeOut(BaseModel):
     last_seq: int
     last_t_ms: int
@@ -143,6 +158,7 @@ class ResumeOut(BaseModel):
     hints_revealed: list[str]
     # Simulator sessions: the interview so far, in order.
     interview_steps: list[InterviewStepOut]
+    mic: MicOut
 
 
 class SessionDetail(SessionOut):
@@ -188,7 +204,7 @@ class FinishRequest(BaseModel):
     last_seq: int = Field(ge=0)
 
 
-def _out(session: PracticeSession, title: str) -> SessionOut:
+def _out(session: PracticeSession, title: str, recordings: int) -> SessionOut:
     return SessionOut(
         id=session.id,
         problem_id=session.problem_id,
@@ -202,6 +218,7 @@ def _out(session: PracticeSession, title: str) -> SessionOut:
         duration_ms=session.duration_ms,
         submitted=session.submitted,
         result_summary=None if session.result_summary is None else ResultSummary.model_validate(session.result_summary),
+        recording_count=recordings,
         created_at=session.created_at,
     )
 
@@ -212,6 +229,23 @@ async def _owned(db: AsyncSession, session_id: uuid.UUID, user_id: uuid.UUID, *,
     if session is None:
         raise not_found("session", "session_not_found")
     return session
+
+
+def _recording_count() -> Any:
+    """How many recordings a session has, as a column of a query on practice_sessions."""
+    return (
+        select(func.count())
+        .select_from(Recording)
+        .where(Recording.session_id == PracticeSession.id)
+        .correlate(PracticeSession)
+        .scalar_subquery()
+    )
+
+
+async def _count_recordings(db: AsyncSession, session_id: uuid.UUID) -> int:
+    return int(
+        await db.scalar(select(func.count()).select_from(Recording).where(Recording.session_id == session_id)) or 0
+    )
 
 
 async def _problem(db: AsyncSession, session: PracticeSession) -> Problem:
@@ -255,7 +289,7 @@ async def create_session(body: SessionCreate, db: DbSession, viewer: SignedIn, r
     await db.flush()
     await db.refresh(session)
     await db.commit()
-    return _out(session, problem.title)
+    return _out(session, problem.title, 0)
 
 
 @router.get("", response_model=SessionPage)
@@ -278,7 +312,7 @@ async def list_sessions(
     total = int(await db.scalar(select(func.count()).select_from(PracticeSession).where(*where)) or 0)
     rows = (
         await db.execute(
-            select(PracticeSession, Problem.title)
+            select(PracticeSession, Problem.title, _recording_count())
             .join(
                 Problem,
                 (Problem.release_id == PracticeSession.release_id) & (Problem.id == PracticeSession.problem_id),
@@ -290,7 +324,7 @@ async def list_sessions(
         )
     ).all()
     return SessionPage(
-        items=[_out(session, title) for session, title in rows],
+        items=[_out(session, title, recordings) for session, title, recordings in rows],
         page=paging.page,
         page_size=paging.page_size,
         total=total,
@@ -307,7 +341,7 @@ async def get_session(session_id: uuid.UUID, db: DbSession, viewer: SignedIn, re
     steps = await script.recorded_steps(db, session.id) if session.mode == script.SIMULATOR else []
     response.headers["Cache-Control"] = "private, no-store"
     return SessionDetail(
-        **_out(session, problem.title).model_dump(),
+        **_out(session, problem.title, await _count_recordings(db, session.id)).model_dump(),
         release_id=session.release_id,
         function_name=problem.function_name,
         check_mode=problem.check_mode,
@@ -331,6 +365,10 @@ async def get_session(session_id: uuid.UUID, db: DbSession, viewer: SignedIn, re
                 )
                 for s in steps
             ],
+            mic=MicOut(
+                last_segment_no=resume.last_segment_no,
+                open=None if resume.open_segment is None else OpenSegmentOut.model_validate(resume.open_segment),
+            ),
         ),
     )
 
@@ -404,13 +442,16 @@ async def finish_session(session_id: uuid.UUID, body: FinishRequest, db: DbSessi
     await lifecycle.finish(db, session, body.last_seq)
     problem = await _problem(db, session)
     await db.commit()
-    return _out(session, problem.title)
+    return _out(session, problem.title, await _count_recordings(db, session.id))
 
 
 @router.delete("/{session_id}", status_code=204, responses=NOT_FOUND)
 async def delete_session(session_id: uuid.UUID, db: DbSession, viewer: SignedIn) -> Response:
     """Delete the session and everything recorded in it. This cannot be undone."""
-    session = await _owned(db, session_id, require_user_id(viewer), lock=True)
+    user_id = require_user_id(viewer)
+    session = await _owned(db, session_id, user_id, lock=True)
+    for recording_id in (await db.scalars(select(Recording.id).where(Recording.session_id == session.id))).all():
+        delete_files(db, recording_prefix(user_id, recording_id))
     await db.execute(delete(PracticeSession).where(PracticeSession.id == session.id))
     await db.commit()
     return Response(status_code=204)

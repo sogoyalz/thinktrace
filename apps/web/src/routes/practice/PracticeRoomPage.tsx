@@ -57,6 +57,9 @@ import { InterviewerPane } from '../../features/simulator/InterviewerPane.tsx';
 import { InterviewTimer } from '../../features/simulator/InterviewTimer.tsx';
 import { useInterview } from '../../features/simulator/useInterview.ts';
 import { useSettings } from '../../features/settings/settings.ts';
+import { useSession } from '../../features/auth/session.ts';
+import { SessionMicBar } from '../../features/recordings/SessionMicBar.tsx';
+import { useSessionMic } from '../../features/recordings/useSessionMic.ts';
 import { isApiError, messageFor } from '../../lib/api/errors.ts';
 import type { MonacoApi } from '../../lib/monaco/load.ts';
 import type { RunKind } from '../../lib/contracts/sessionEvents.ts';
@@ -142,6 +145,8 @@ function Room({
   const [ending, setEnding] = useState(false);
   const [endError, setEndError] = useState<string | null>(null);
   const endTry = useRef(0);
+  const userId = useSession().user?.id ?? '';
+  const mic = useSessionMic(recorder, detail.id, userId);
   const welcomed = useRef(false);
 
   const explainOnly = detail.mode === 'explain_only';
@@ -310,6 +315,7 @@ function Room({
     setEndError(null);
     interview?.stopSpeaking();
     try {
+      await mic.end();
       const lastSeq = await recorder.end();
       // The learner went back to work while this waited for the connection.
       if (attempt !== endTry.current) return;
@@ -512,6 +518,10 @@ function Room({
         </p>
       )}
 
+      {detail.settings.answer_mode === 'mic' && userId !== '' && (
+        <SessionMicBar mic={mic} sessionId={detail.id} resumed={restored.resumed} />
+      )}
+
       <RoomPanes
         interviewer={interviewerPane}
         problem={problemPane}
@@ -569,7 +579,7 @@ function SessionClosed({ detail }: { readonly detail: SessionDetail }) {
     <div className="flex max-w-3xl flex-col gap-6">
       <h1 className="text-3xl">{detail.problem_title}</h1>
       <Card title="This session has ended">
-        <p>It is saved in your history with its code, notes and runs.</p>
+        <p>It is saved in your history with its code, notes, runs and any recordings.</p>
         <div className="flex flex-wrap gap-3">
           <ButtonLink to="/history">See your history</ButtonLink>
           <ButtonLink to={againPath(detail)} variant="secondary">

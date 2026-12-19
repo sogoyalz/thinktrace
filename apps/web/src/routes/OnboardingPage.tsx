@@ -14,7 +14,7 @@ import { RadioGroup, type RadioOption } from '../components/ui/RadioGroup.tsx';
 import { Skeleton } from '../components/ui/Skeleton.tsx';
 import { MicCheck } from '../features/onboarding/MicCheck.tsx';
 import { GOALS, type Goal } from '../features/settings/choices.ts';
-import type { MicSource } from '../features/onboarding/microphone.ts';
+import type { MicSource } from '../lib/recorder/microphone.ts';
 import {
   type Settings,
   browserTimeZone,

@@ -236,6 +236,16 @@
             ],
             "title": "Rating"
           },
+          "recording": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "response": {
             "anyOf": [
               {
@@ -268,6 +278,7 @@
           "self_check",
           "auto_check",
           "rating",
+          "recording",
           "created_at"
         ],
         "title": "AttemptOut",
@@ -341,6 +352,21 @@
         },
         "required": ["expected", "correct"],
         "title": "ChoiceCheck",
+        "type": "object"
+      },
+      "ChunkOut": {
+        "properties": {
+          "idx": {
+            "title": "Idx",
+            "type": "integer"
+          },
+          "stored": {
+            "title": "Stored",
+            "type": "boolean"
+          }
+        },
+        "required": ["idx", "stored"],
+        "title": "ChunkOut",
         "type": "object"
       },
       "ClipOut": {
@@ -1033,6 +1059,20 @@
         },
         "required": ["case_id", "input", "expected", "position"],
         "title": "ExampleTest",
+        "type": "object"
+      },
+      "FinalizeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "chunks": {
+            "maximum": 2000.0,
+            "minimum": 1.0,
+            "title": "Chunks",
+            "type": "integer"
+          }
+        },
+        "required": ["chunks"],
+        "title": "FinalizeRequest",
         "type": "object"
       },
       "FindingIn": {
@@ -2090,6 +2130,27 @@
         "title": "LoginIn",
         "type": "object"
       },
+      "MicOut": {
+        "properties": {
+          "last_segment_no": {
+            "title": "Last Segment No",
+            "type": "integer"
+          },
+          "open": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpenSegmentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["last_segment_no", "open"],
+        "title": "MicOut",
+        "type": "object"
+      },
       "ModuleDetail": {
         "properties": {
           "about": {
@@ -2262,6 +2323,22 @@
         },
         "required": ["goal", "daily_goal_minutes", "text_only_mode"],
         "title": "OnboardingIn",
+        "type": "object"
+      },
+      "OpenSegmentOut": {
+        "properties": {
+          "recording_id": {
+            "format": "uuid",
+            "title": "Recording Id",
+            "type": "string"
+          },
+          "segment_no": {
+            "title": "Segment No",
+            "type": "integer"
+          }
+        },
+        "required": ["recording_id", "segment_no"],
+        "title": "OpenSegmentOut",
         "type": "object"
       },
       "Page_AdminUserOut_": {
@@ -2785,6 +2862,146 @@
         "title": "QuestionSet",
         "type": "object"
       },
+      "RecordingCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mime": {
+            "enum": ["audio/webm", "audio/mp4"],
+            "title": "Mime",
+            "type": "string"
+          },
+          "segment_no": {
+            "default": 1,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Segment No",
+            "type": "integer"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          }
+        },
+        "required": ["id", "mime"],
+        "title": "RecordingCreate",
+        "type": "object"
+      },
+      "RecordingOut": {
+        "properties": {
+          "attempt_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt Id"
+          },
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "segment_no": {
+            "title": "Segment No",
+            "type": "integer"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "status": {
+            "enum": ["uploading", "processing", "final", "failed"],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "session_id",
+          "attempt_id",
+          "segment_no",
+          "mime",
+          "status",
+          "failure",
+          "bytes",
+          "duration_ms",
+          "created_at"
+        ],
+        "title": "RecordingOut",
+        "type": "object"
+      },
       "RegisterIn": {
         "additionalProperties": false,
         "properties": {
@@ -2943,6 +3160,9 @@
             "title": "Last T Ms",
             "type": "integer"
           },
+          "mic": {
+            "$ref": "#/components/schemas/MicOut"
+          },
           "notes": {
             "additionalProperties": {
               "type": "string"
@@ -2951,7 +3171,15 @@
             "type": "object"
           }
         },
-        "required": ["last_seq", "last_t_ms", "code", "notes", "hints_revealed", "interview_steps"],
+        "required": [
+          "last_seq",
+          "last_t_ms",
+          "code",
+          "notes",
+          "hints_revealed",
+          "interview_steps",
+          "mic"
+        ],
         "title": "ResumeOut",
         "type": "object"
       },
@@ -3222,6 +3450,10 @@
             "title": "Problem Version",
             "type": "integer"
           },
+          "recording_count": {
+            "title": "Recording Count",
+            "type": "integer"
+          },
           "release_id": {
             "format": "uuid",
             "title": "Release Id",
@@ -3292,6 +3524,7 @@
           "duration_ms",
           "submitted",
           "result_summary",
+          "recording_count",
           "created_at",
           "release_id",
           "function_name",
@@ -3354,6 +3587,10 @@
             "title": "Problem Version",
             "type": "integer"
           },
+          "recording_count": {
+            "title": "Recording Count",
+            "type": "integer"
+          },
           "result_summary": {
             "anyOf": [
               {
@@ -3412,6 +3649,7 @@
           "duration_ms",
           "submitted",
           "result_summary",
+          "recording_count",
           "created_at"
         ],
         "title": "SessionOut",
@@ -3447,8 +3685,8 @@
         "additionalProperties": false,
         "properties": {
           "answer_mode": {
-            "const": "text",
             "default": "text",
+            "enum": ["text", "mic"],
             "title": "Answer Mode",
             "type": "string"
           },
@@ -3727,6 +3965,25 @@
         },
         "required": ["text", "match"],
         "title": "SnippetPart",
+        "type": "object"
+      },
+      "StorageUsage": {
+        "properties": {
+          "limit_bytes": {
+            "title": "Limit Bytes",
+            "type": "integer"
+          },
+          "recordings": {
+            "title": "Recordings",
+            "type": "integer"
+          },
+          "used_bytes": {
+            "title": "Used Bytes",
+            "type": "integer"
+          }
+        },
+        "required": ["recordings", "used_bytes", "limit_bytes"],
+        "title": "StorageUsage",
         "type": "object"
       },
       "StoredEvent": {
@@ -6052,6 +6309,341 @@
         "tags": ["questions"]
       }
     },
+    "/api/v1/recordings": {
+      "post": {
+        "operationId": "start_recording_api_v1_recordings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordingCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingOut"
+                }
+              }
+            },
+            "description": "This recording was already started"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "No recording consent (code recording_consent_required)"
+          },
+          "404": {
+            "description": "No session or answer of yours with that id"
+          },
+          "409": {
+            "description": "The id is taken, or the answer already has a recording"
+          },
+          "413": {
+            "description": "No space left (code recording_quota_reached)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Recording",
+        "tags": ["recordings"]
+      }
+    },
+    "/api/v1/recordings/usage": {
+      "get": {
+        "description": "How much of your space for recordings is used.",
+        "operationId": "recording_usage_api_v1_recordings_usage_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageUsage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Recording Usage",
+        "tags": ["recordings"]
+      }
+    },
+    "/api/v1/recordings/{recording_id}": {
+      "delete": {
+        "description": "Delete the recording and its files. This cannot be undone.",
+        "operationId": "delete_recording_api_v1_recordings__recording_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No recording of yours with that id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Recording",
+        "tags": ["recordings"]
+      },
+      "get": {
+        "operationId": "get_recording_api_v1_recordings__recording_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No recording of yours with that id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Recording",
+        "tags": ["recordings"]
+      }
+    },
+    "/api/v1/recordings/{recording_id}/audio": {
+      "get": {
+        "operationId": "get_recording_audio_api_v1_recordings__recording_id__audio_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirects to a link to the sound that soon stops working."
+          },
+          "404": {
+            "description": "No recording of yours with that id"
+          },
+          "409": {
+            "description": "The recording is not ready to play (code recording_not_ready)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Recording Audio",
+        "tags": ["recordings"]
+      }
+    },
+    "/api/v1/recordings/{recording_id}/chunks/{idx}": {
+      "put": {
+        "description": "Store one chunk. Chunks may arrive in any order and more than once.",
+        "operationId": "put_chunk_api_v1_recordings__recording_id__chunks__idx__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "idx",
+            "required": true,
+            "schema": {
+              "exclusiveMaximum": 2000,
+              "minimum": 0,
+              "title": "Idx",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Chunk-SHA256",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "X-Chunk-Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChunkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No recording of yours with that id"
+          },
+          "409": {
+            "description": "Another chunk has this number, or the recording is already finished"
+          },
+          "413": {
+            "description": "The chunk is over 2 MB, or there is no space left"
+          },
+          "422": {
+            "description": "The chunk is empty or does not match its sha256"
+          }
+        },
+        "summary": "Put Chunk",
+        "tags": ["recordings"]
+      }
+    },
+    "/api/v1/recordings/{recording_id}/finalize": {
+      "post": {
+        "description": "Every chunk has been sent: join and check them in the background. Asking again is safe.",
+        "operationId": "finalize_api_v1_recordings__recording_id__finalize_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No recording of yours with that id"
+          },
+          "409": {
+            "description": "Some chunks have not arrived (code chunks_missing)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Finalize",
+        "tags": ["recordings"]
+      }
+    },
     "/api/v1/search": {
       "get": {
         "description": "Full-text search over every item learners can see, best matches first, each with a\nshort snippet in which the matching words are marked.",
@@ -6584,6 +7176,55 @@
         },
         "summary": "Get Interview",
         "tags": ["sessions"]
+      }
+    },
+    "/api/v1/sessions/{session_id}/recordings": {
+      "get": {
+        "description": "The session's recordings, in the order they were made.",
+        "operationId": "list_session_recordings_api_v1_sessions__session_id__recordings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecordingOut"
+                  },
+                  "title": "Response List Session Recordings Api V1 Sessions  Session Id  Recordings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No session of yours with that id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Session Recordings",
+        "tags": ["recordings"]
       }
     },
     "/health": {

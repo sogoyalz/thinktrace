@@ -10,6 +10,7 @@ How to run the ThinkTrace website on your own machine. The build plan is `docs/W
 | pnpm | 10.18.3 (`packageManager` in `package.json`) | JavaScript packages |
 | Python | 3.12 | the API and the audio tooling |
 | uv | 0.11 or newer | Python packages and virtual environments |
+| ffmpeg (with ffprobe) | tested with 9.1 | preparing recordings for playing (`brew install ffmpeg`) |
 | Docker with Compose | any recent version; Colima works | the local Postgres database |
 
 ## Repository layout
@@ -89,6 +90,7 @@ The API is a separate uv project, not a workspace member of the root project:
 | `uv run thinktrace-api import-content --dry-run` | Check every content file and print counts. Needs no database. |
 | `uv run thinktrace-api import-content --activate` | Import `content/` as a release and make it the one the website shows. The same content imported again reuses its release. |
 | `uv run thinktrace-api upload-audio` | Copy the clips in `content/audio/manifest.json` from `private/audio` to storage. It checks each file's sha256 and skips clips already stored. It never runs in CI. |
+| `uv run thinktrace-api worker` | Run the background jobs: preparing recordings and deleting files. Not needed in development, where the API runs them itself (`WORKER_IN_API`). |
 | `uv run thinktrace-api create-admin --email you@example.com` | Make an admin account; it asks for the password twice. An existing account is promoted and keeps its password. Admins can only be made this way. |
 | `uv run thinktrace-api create-invite --uses 1 --days 14` | Make an invite code for `SIGNUP_MODE=invite`. The code is shown once. |
 | `uv run thinktrace-api export-judge-fixture --out ../../.local/judge-fixture.json` | Write every problem's tests with its reference solution, for the browser runner's tests (`pnpm test:e2e` runs it for you). It refuses any place inside the repository except `.local/`, because reference solutions must never be committed or shipped. Needs no database. |
@@ -107,6 +109,12 @@ The `thinktrace-api db` commands and Alembic read `DATABASE_URL`. For the local 
 - **E-mails:** with `EMAIL_BACKEND=console`, each e-mail is a text file in `.local/outbox/`. Open the newest one and follow its link to verify an address or reset a password.
 - **Sessions:** the `tt_session` cookie lasts 30 days from its last use. Without `SESSION_SECRET` the server makes a random secret on each start; that does not sign you out (sessions are looked up by token hash), but storage links and CSRF tokens from before the restart stop working.
 - **Rate limits:** five sign-in attempts a minute from one address. If you hit one while testing, wait for the time in `Retry-After`.
+
+### Recordings locally
+
+- Recordings are files under `.local/storage/recordings/`, outside git. Deleting a recording, a session or the account deletes them.
+- Without ffmpeg a recording arrives but cannot be prepared, and the page says so.
+- Browsers allow the microphone only on `https://`, `localhost` and `127.0.0.1`.
 
 ### Database tests
 
@@ -128,6 +136,7 @@ The web app is in `apps/web/src`:
 | `components/ui/` | The design system: buttons, form fields, dialogs, the audio player, the code editor and the rest |
 | `lib/api/` | The typed API client, its error type, and the generated `openapi.json` and `schema.ts` |
 | `lib/contracts/` | Types generated from `packages/contracts` by `pnpm gen:contracts`. Never edit them by hand. |
+| `lib/recorder/` | Recording with the microphone: formats, the store on the device, and the uploader |
 | `lib/runner/` | The Python runner: `createRunner()` and `useRunner()`, the Web Worker that hosts Pyodide, and `harness.py`, which calls the learner's function and checks each answer |
 | `stores/` | Small client-side state: theme and motion preferences, toasts |
 | `styles/index.css` | Design tokens (colours, type, radii) for the light and dark themes, and the fonts |
@@ -140,8 +149,9 @@ The web app is in `apps/web/src`:
 | `pnpm gen:contracts` | Regenerate `src/lib/contracts/sessionEvents.ts` from `packages/contracts/session-events.schema.json` |
 | `pnpm check:contracts` | Regenerate it and fail if it changed |
 | `pnpm test` | Vitest, once. `pnpm exec vitest` keeps watching. |
-| `pnpm test:e2e` | Playwright browser tests (`e2e/`). Needs Docker running and Google Chrome installed. It starts its own API (port 8766, a fresh `thinktrace_e2e` database each run with `content/` imported, e-mails in `.local/e2e-outbox`) and web server (port 5174), so `pnpm dev` can keep running. The runner tests also need `uv`: they export the judge fixture to `.local/judge-fixture.json` first. In CI, run `pnpm exec playwright install chromium` and set `E2E_CHANNEL=chromium`. |
+| `pnpm test:e2e` | Playwright browser tests (`e2e/`). Needs Docker running and Google Chrome installed. It starts its own API (port 8766, a fresh `thinktrace_e2e` database each run with `content/` imported, e-mails in `.local/e2e-outbox`, recordings in `.local/e2e-storage`) and web server (port 5174), so `pnpm dev` can keep running. The runner tests also need `uv`: they export the judge fixture to `.local/judge-fixture.json` first. In CI, run `pnpm exec playwright install chromium` and set `E2E_CHANNEL=chromium`. |
 
+- **Recording** (`lib/recorder/`, `features/recordings/`): `capture.ts` keeps sound in IndexedDB, `upload.ts` sends it, and `RecorderPanel` is the control to put on a page. `test/media.ts` has a fake microphone for tests; Playwright uses Chrome's own fake one.
 - **Adding a page:** create it in `routes/`, then in `app/routes.ts` replace the route's `placeholder` loader with one that imports the page. Give the route a `handle` with its `title`; it becomes the document title.
 - **Calling the API:** `await call(api.GET('/api/v1/modules'))` returns the data or throws an `ApiError`. Paths, parameters and bodies are type-checked against the schema. The client adds the CSRF token to POST, PUT, PATCH and DELETE.
 - **Tests:** `src/test/api.ts` fakes the API by "METHOD /path" (`signedInAs(LEARNER)` covers sign-in, settings and the CSRF token). `renderRoutes(routes, '/practice')` renders the real app at an address.

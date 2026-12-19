@@ -1,0 +1,197 @@
+/**
+ * Recording with the microphone (docs/WEBSITE_BUILD_PLAN.md, Step 14). Chrome plays a beeping
+ * test sound in place of a real microphone and allows its use. A recording made in a session
+ * survives a reload and can be played after finishing; spoken answers are saved on question and
+ * drill pages.
+ */
+import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
+
+const API = 'http://127.0.0.1:8766/api/v1';
+
+test.use({
+  launchOptions: {
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+  },
+});
+
+/** The part of an audio element used here (these tests are compiled without the DOM types). */
+interface Player {
+  muted: boolean;
+  readonly currentTime: number;
+  play(): Promise<void>;
+  pause(): void;
+}
+
+interface Recording {
+  readonly id: string;
+  readonly status: string;
+  readonly duration_ms: number | null;
+  readonly segment_no: number;
+}
+
+const recorder = (page: Page) => page.getByRole('region', { name: 'Recorder' });
+
+/** Agrees to recording the first time it is asked, then starts. */
+async function startRecording(page: Page, name: string) {
+  const start = recorder(page).getByRole('button', { name, exact: true });
+  await expect(start).toBeVisible();
+  const consent = page.getByRole('checkbox', { name: /records my voice/ });
+  // The box is there only until the learner has agreed once.
+  await page.waitForLoadState('networkidle');
+  if (await consent.isVisible()) {
+    await expect(start).toBeDisabled();
+    await expectNoAxeViolations(page);
+    await consent.check();
+  }
+  await start.click();
+  await expect(recorder(page).getByRole('status')).toHaveText('Recording');
+}
+
+async function stopRecording(page: Page) {
+  await recorder(page).getByRole('button', { name: 'Stop recording' }).click();
+  await expect(recorder(page).getByRole('status')).toHaveText('Recording stopped');
+}
+
+/** Plays it from the page's own player and checks that the sound really moves on. */
+async function expectPlays(player: Locator) {
+  await expect.poll(async () => (await player.boundingBox())?.width).toBeGreaterThan(200);
+  await player.evaluate(async (element) => {
+    const audio = element as unknown as Player;
+    audio.muted = true;
+    await audio.play();
+  });
+  await expect
+    .poll(() => player.evaluate((element) => (element as unknown as Player).currentTime), {
+      timeout: 15_000,
+    })
+    .toBeGreaterThan(0.3);
+  await player.evaluate((element) => {
+    (element as unknown as Player).pause();
+  });
+}
+
+test('a session recording survives a reload and plays after finishing', async ({ page }) => {
+  test.setTimeout(180_000);
+  await signInAsSharedLearner(page);
+  await page.goto('/practice/pair-sum/setup');
+  await page.getByRole('radio', { name: 'Out loud, with your microphone' }).check();
+  await expectNoAxeViolations(page);
+  await page.getByRole('button', { name: 'Start the session' }).click();
+  await expect(page).toHaveURL(/\/practice\/session\/[0-9a-f-]{36}$/);
+  const id = page.url().split('/').at(-1) ?? '';
+  const recordings = async () =>
+    (await (await page.request.get(`${API}/sessions/${id}/recordings`)).json()) as Recording[];
+
+  await startRecording(page, 'Start recording');
+  await expect(recorder(page).getByRole('meter')).not.toHaveAttribute('aria-valuenow', '0');
+  await expectNoAxeViolations(page);
+  // Long enough for one five-second part, then reload in the middle of the next.
+  await expect(recorder(page).getByRole('timer')).toContainText('0:07', { timeout: 15_000 });
+  await page.reload();
+
+  await expect(page.getByText(/What you recorded before is kept/)).toBeVisible({ timeout: 30_000 });
+  await expect(recorder(page).getByRole('status')).toHaveText('Not recording');
+  await expect
+    .poll(async () => (await recordings()).map((item) => item.status), { timeout: 30_000 })
+    .toEqual(['final']);
+  const [first] = await recordings();
+  expect(first.duration_ms).toBeGreaterThan(4000);
+
+  // A second recording is going when the learner ends the session.
+  await startRecording(page, 'Record more');
+  await expect(recorder(page).getByRole('timer')).toContainText('0:02');
+  await page.getByRole('button', { name: 'End session' }).click();
+  await page
+    .getByRole('dialog', { name: 'End this session?' })
+    .getByRole('button', { name: 'End session' })
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/history\\?finished=${id}$`));
+
+  const row = page.getByRole('listitem').filter({ hasText: 'You just finished this session.' });
+  await row.getByText('2 recordings').click({ timeout: 30_000 });
+  await expectPlays(row.getByLabel('Recording 1', { exact: true }));
+  await expect(row.getByLabel('Recording 2', { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expectPlays(row.getByLabel('Recording 2', { exact: true }));
+  await expectNoAxeViolations(page);
+
+  const events = (await (
+    await page.request.get(`${API}/sessions/${id}/events?limit=500`)
+  ).json()) as { events: { type: string; payload: { reason?: string } }[] };
+  const ended = events.events.filter((event) => event.type === 'mic.segment.ended');
+  expect(ended.map((event) => event.payload.reason)).toEqual(['page_closed', 'session_ended']);
+
+  await row.getByRole('button', { name: 'Delete Recording 1' }).click();
+  await page.getByRole('button', { name: 'Delete recording', exact: true }).click();
+  await expect(row.getByText('1 recording', { exact: false })).toBeVisible();
+  expect(await recordings()).toHaveLength(1);
+});
+
+test('a spoken answer to a question is kept, recorded again, saved and played', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await signInAsSharedLearner(page);
+  const items = (await (
+    await page.request.get(`${API}/modules/networking/items?page_size=50`)
+  ).json()) as { items: { id: string }[] };
+  await page.goto(`/questions/item/${items.items.at(-1)?.id ?? ''}`);
+  const mine = page.getByLabel('Your recorded answer');
+
+  await startRecording(page, 'Record my answer');
+  await expect(recorder(page).getByRole('timer')).toContainText('0:02');
+  await stopRecording(page);
+  await expectPlays(mine);
+  await expectNoAxeViolations(page);
+
+  // Not saved yet, and still here after a reload.
+  await page.reload();
+  await expectPlays(mine);
+  await startRecording(page, 'Record it again');
+  await expect(recorder(page).getByRole('timer')).toContainText('0:02');
+  await page.getByRole('button', { name: 'Check my answer' }).click();
+  await expect(page.getByRole('heading', { name: 'Check your answer' })).toBeFocused();
+  await expectPlays(mine);
+  await page.getByRole('radio', { name: 'I got most of it' }).check();
+  await page.getByRole('button', { name: 'Save my answer' }).click();
+  await expect(page.getByRole('heading', { name: 'Answer saved' })).toBeFocused();
+
+  await page.getByText('Your earlier answers (1)').click();
+  const saved = page.getByLabel(/^Your spoken answer/);
+  await expect(saved).toBeVisible({ timeout: 30_000 });
+  await expectPlays(saved);
+  await expectNoAxeViolations(page);
+});
+
+test('a spoken answer to a drill is saved with it', async ({ page }) => {
+  test.setTimeout(120_000);
+  await signInAsSharedLearner(page);
+  await page.goto('/drills/interruptions/intr-challenge-claim');
+  await startRecording(page, 'Record my answer');
+  await expect(recorder(page).getByRole('timer')).toContainText('0:02');
+  await stopRecording(page);
+  await page.getByRole('button', { name: 'Check my answer' }).click();
+  await page.getByRole('radio', { name: 'I got most of it' }).check();
+  await page.getByRole('button', { name: 'Save my answer' }).click();
+  await expect(page.getByRole('heading', { name: 'Answer saved' })).toBeFocused();
+  await page.getByText(/^Your earlier answers/).click();
+  const saved = page.getByLabel(/^Your spoken answer/).first();
+  await expect(saved).toBeVisible({ timeout: 30_000 });
+  await expectPlays(saved);
+});
+
+test('on a phone, the recorder fits without side scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signInAsSharedLearner(page);
+  await page.goto('/practice/pair-sum/setup');
+  await page.getByRole('radio', { name: 'Out loud, with your microphone' }).check();
+  await page.getByRole('button', { name: 'Start the session' }).click();
+  await startRecording(page, 'Start recording');
+  const extra = await page.evaluate('document.documentElement.scrollWidth - window.innerWidth');
+  expect(extra).toBeLessThanOrEqual(0);
+  // However far the learner scrolls, it stays plain that the microphone is on.
+  await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight / 2)');
+  await expect(recorder(page)).toBeInViewport({ ratio: 0.9 });
+  await expectNoAxeViolations(page);
+  await stopRecording(page);
+});

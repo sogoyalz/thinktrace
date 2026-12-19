@@ -6,20 +6,16 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../components/ui/Button.tsx';
 import { Icon } from '../../components/ui/Icon.tsx';
-import { type MicProblem, type MicSource, MicError, openMicrophone } from './microphone.ts';
+import {
+  MIC_PROBLEMS,
+  type MicProblem,
+  type MicSource,
+  MicError,
+  openMicrophone,
+} from '../../lib/recorder/microphone.ts';
 
 const HEARD_LEVEL = 0.4;
 const FRAME_MS = 66; // about 15 updates a second is smooth enough and keeps rendering cheap
-
-const PROBLEMS: Record<MicProblem, string> = {
-  unsupported:
-    'This browser cannot use a microphone here. You can still type your answers everywhere.',
-  blocked:
-    'The microphone is blocked for this site. Allow it in your browser’s site settings (often the icon next to the address), then try again.',
-  missing: 'No microphone was found. Connect one and try again, or type your answers instead.',
-  failed:
-    'The microphone could not be started. Close other apps that are using it, then try again.',
-};
 
 type Status = 'idle' | 'asking' | 'listening' | MicProblem;
 
@@ -88,7 +84,7 @@ export function MicCheck({ open = openMicrophone }: MicCheckProps) {
 
   const percent = Math.round(level * 100);
   const listening = status === 'listening';
-  const problem = status in PROBLEMS ? PROBLEMS[status as MicProblem] : null;
+  const problem = status in MIC_PROBLEMS ? MIC_PROBLEMS[status as MicProblem] : null;
 
   return (
     <div className="flex flex-col gap-3 rounded-panel border border-rule bg-surface p-4">

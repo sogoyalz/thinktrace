@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -15,6 +17,8 @@ from thinktrace_api.config import Settings, get_settings
 from thinktrace_api.content_release import RELEASE_HEADER, NotModified, not_modified_handler
 from thinktrace_api.db import Database
 from thinktrace_api.errors import install_error_handlers
+from thinktrace_api.jobs.queue import JobContext
+from thinktrace_api.jobs.worker import Worker
 from thinktrace_api.logging_setup import configure_logging
 from thinktrace_api.mailer import Mailer, mailer_from_settings
 from thinktrace_api.middleware import (
@@ -24,6 +28,7 @@ from thinktrace_api.middleware import (
     SecurityHeadersMiddleware,
     UnhandledErrorMiddleware,
 )
+from thinktrace_api.recordings import MAX_CHUNK_BYTES
 from thinktrace_api.request_context import REQUEST_ID_HEADER
 from thinktrace_api.routers import (
     account,
@@ -37,6 +42,7 @@ from thinktrace_api.routers import (
     learn,
     problems,
     questions,
+    recordings,
     sessions,
     simulator,
 )
@@ -48,13 +54,22 @@ logger = logging.getLogger("thinktrace_api.main")
 
 CORS_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"]
 # X-CSRF-Token goes with every state-changing request (auth/csrf.py).
-CORS_HEADERS = ["Content-Type", CSRF_HEADER, REQUEST_ID_HEADER]
+CORS_HEADERS = ["Content-Type", CSRF_HEADER, REQUEST_ID_HEADER, recordings.CHUNK_SHA_HEADER]
+# Uploads that may be larger than MAX_BODY_BYTES.
+LARGER_BODIES = ((re.compile(rf"{API_PREFIX}/recordings/[^/]+/chunks/[^/]+"), MAX_CHUNK_BYTES),)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    yield
     database = getattr(app.state, "database", None)
+    stop = asyncio.Event()
+    worker: asyncio.Task[None] | None = None
+    if isinstance(database, Database) and app.state.settings.runs_worker:
+        worker = asyncio.create_task(Worker(JobContext(database, app.state.storage)).run(stop))
+    yield
+    stop.set()
+    if worker is not None:
+        await worker
     if isinstance(database, Database):
         await database.dispose()
 
@@ -114,6 +129,7 @@ def create_app(
         attempts.router,
         audio.router,
         sessions.router,
+        recordings.router,
         simulator.router,
     ):
         v1.include_router(router)
@@ -121,7 +137,7 @@ def create_app(
 
     # add_middleware wraps the app, so the last one added runs first (outermost).
     app.add_middleware(UnhandledErrorMiddleware)
-    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_body_bytes)
+    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_body_bytes, larger=LARGER_BODIES)
     app.add_middleware(HostCheckMiddleware, allowed_hosts=settings.allowed_hosts)
     app.add_middleware(
         CORSMiddleware,

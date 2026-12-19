@@ -17,6 +17,7 @@ import {
   sessionDetail,
 } from '../../test/practice.ts';
 import { renderRoutes } from '../../test/render.tsx';
+import { screenIsWide } from '../../test/screen.ts';
 import { useToasts } from '../../stores/toasts.ts';
 import { PracticeRoomPage } from './PracticeRoomPage.tsx';
 
@@ -55,27 +56,6 @@ function setup(
     `/practice/session/${SESSION_ID}`,
   );
   return { ...view, server, api, workers, user: userEvent.setup() };
-}
-
-/**
- * The screen width the room sees. jsdom has no layout (everything measures 0 by 0), so in the
- * side-by-side layout the panel library takes every click for a click on a divider: most tests
- * use the stacked layout of a narrow screen, and one checks the wide layout's controls.
- */
-function screenIsWide(wide: boolean) {
-  vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
-    const list = {
-      matches: wide && query === '(min-width: 1024px)',
-      media: query,
-      onchange: null,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-      addListener: () => undefined,
-      removeListener: () => undefined,
-      dispatchEvent: () => false,
-    };
-    return list as MediaQueryList;
-  });
 }
 
 beforeEach(() => {
@@ -279,6 +259,7 @@ describe('PracticeRoomPage', () => {
           notes: { notes: 'My plan so far.' },
           hints_revealed: ['hint-1'],
           interview_steps: [],
+          mic: { last_segment_no: 0, open: null },
         },
       }),
     );
@@ -317,6 +298,7 @@ describe('PracticeRoomPage', () => {
           notes: {},
           hints_revealed: [],
           interview_steps: [],
+          mic: { last_segment_no: 0, open: null },
         },
       }),
     );
@@ -539,6 +521,7 @@ describe('PracticeRoomPage in a mock interview', () => {
           code: null,
           notes: {},
           hints_revealed: ['ivb-support-02'],
+          mic: { last_segment_no: 0, open: null },
           interview_steps: [
             {
               seq: 3,
