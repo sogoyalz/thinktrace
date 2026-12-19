@@ -63,8 +63,28 @@ if [ "$WHAT" != api ]; then
     >"$OUT/site.log" 2>&1 &
   started+=($!)
   wait_for "$SITE" "$OUT/site.log" "$!"
-  (cd apps/web && pnpm exec lhci collect && pnpm exec lhci assert) || failed=1
+  # Lighthouse slows the processor down to act like a mid-range phone: 4 times by default, which
+  # suits a fast laptop. GitHub's computers are slower to begin with, so there it is 2 times, as
+  # Lighthouse's own guide advises (docs/throttling.md). The limits are the same everywhere.
+  slowdown=4
+  if [ -n "${CI:-}" ]; then slowdown=2; fi
+  (cd apps/web && pnpm exec lhci collect --settings.throttling.cpuSlowdownMultiplier="$slowdown" &&
+    pnpm exec lhci assert) || failed=1
   (cd apps/web && pnpm exec lhci upload --target=filesystem --outputDir="$OUT/pages") || true
+  python3 - "$OUT/pages" <<'PY' || true
+import json
+import pathlib
+import sys
+
+folder = pathlib.Path(sys.argv[1])
+for run in json.loads((folder / "manifest.json").read_text()):
+    report = json.loads((folder / pathlib.Path(run["jsonPath"]).name).read_text())
+    blocked = report["audits"]["total-blocking-time"]["numericValue"]
+    print(
+        f"{run['url']}: blocked {blocked:.0f} ms, computer speed {report['environment']['benchmarkIndex']:.0f},"
+        f" slowed {report['configSettings']['throttling']['cpuSlowdownMultiplier']} times"
+    )
+PY
 fi
 if [ "$WHAT" != pages ]; then
   (cd apps/api && uv run --quiet --group load locust -f load/reads.py --headless --only-summary \
