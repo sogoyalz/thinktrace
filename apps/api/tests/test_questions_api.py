@@ -189,7 +189,7 @@ async def test_an_attempt_is_saved_with_its_check_and_next_review(
         "duration_ms": 90_000,
         "response": None,
         "self_check": {"covered": {"key_points": [0, 2]}, "total": 3},
-        "auto_check": None,
+        "auto_check": {"choice": None, "points": {"key_points": []}, "mistakes": []},
         "rating": 3,
         "recording": None,
         "created_at": saved["attempt"]["created_at"],
@@ -202,7 +202,7 @@ async def test_an_attempt_is_saved_with_its_check_and_next_review(
 
     assert (await get_json(client, f"/questions/{QUESTION}"))["progress"] == progress
     row = await session.get(Attempt, uuid.UUID(attempt_id))
-    assert row is not None and (row.release_id, row.user_id, row.auto_check) == (content.release_id, learner.id, None)
+    assert row is not None and (row.release_id, row.user_id) == (content.release_id, learner.id)
 
 
 async def test_an_answer_given_out_loud_needs_no_text(client: AsyncClient) -> None:

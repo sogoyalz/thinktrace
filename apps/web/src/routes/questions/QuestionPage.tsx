@@ -14,6 +14,7 @@ import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
 import { useSession } from '../../features/auth/session.ts';
 import { readNote, writeNote } from '../../features/learn/exerciseNotes.ts';
+import { AnswerCheck } from '../../features/questions/AnswerCheck.tsx';
 import { AnswerTimer } from '../../features/questions/AnswerTimer.tsx';
 import {
   PlainList,
@@ -207,20 +208,23 @@ function Answer({ question, content, place, owner, onAgain, createWorker }: Answ
           </section>
 
           {save.isSuccess ? (
-            <Saved
-              one="question"
-              saved={save.data}
-              place={place}
-              next={
-                place?.next != null
-                  ? { to: questionPath(place.next, place.ids), label: 'Next question' }
-                  : {
-                      to: `/questions/${question.module_id}`,
-                      label: `More ${question.module_title} questions`,
-                    }
-              }
-              onAgain={onAgain}
-            />
+            <>
+              <Saved
+                one="question"
+                saved={save.data}
+                place={place}
+                next={
+                  place?.next != null
+                    ? { to: questionPath(place.next, place.ids), label: 'Next question' }
+                    : {
+                        to: `/questions/${question.module_id}`,
+                        label: `More ${question.module_title} questions`,
+                      }
+                }
+                onAgain={onAgain}
+              />
+              <AnswerCheck check={save.data.attempt.auto_check} lists={content.checklists} />
+            </>
           ) : (
             <RateAndSave one="question" save={save} onSave={submit} />
           )}

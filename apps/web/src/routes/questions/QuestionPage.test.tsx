@@ -109,6 +109,28 @@ describe('QuestionPage', () => {
     expect(await answerBox()).toHaveValue('');
   });
 
+  it('shows what the check found once the answer is saved', async () => {
+    const auto_check = {
+      points: { key_points: [{ point: 1, quote: 'Each write costs more.' }] },
+      mistakes: [],
+    };
+    const { container, user } = setup(QUESTION, {
+      extra: {
+        [`POST ${attemptsPath(QUESTION)}`]: () =>
+          Response.json({ ...SAVED, attempt: attempt({ auto_check }) }, { status: 201 }),
+      },
+    });
+    await user.type(await answerBox(), 'Each write costs more.');
+    await user.click(screen.getByRole('button', { name: CHECK }));
+    expect(screen.queryByText('What we found in your words')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'I got most of it' }));
+    await user.click(screen.getByRole('button', { name: 'Save my answer' }));
+    const found = await screen.findByRole('list', { name: 'Points found' });
+    expect(found).toHaveTextContent('Costs writes and space');
+    expect(found).toHaveTextContent('Each write costs more.');
+    expect(await axeViolations(container, { page: true })).toEqual([]);
+  });
+
   it('asks for a rating before saving', async () => {
     const { posts, user } = setup();
     await answerBox();

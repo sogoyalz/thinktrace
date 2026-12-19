@@ -324,6 +324,7 @@
         "type": "object"
       },
       "AutoCheck": {
+        "description": "What the rules made of the answer. They compare words, so a match is a guess, and a point\nthat was not found may still have been made in other words.",
         "properties": {
           "choice": {
             "anyOf": [
@@ -334,6 +335,31 @@
                 "type": "null"
               }
             ]
+          },
+          "mistakes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PossibleMistake"
+            },
+            "title": "Mistakes",
+            "type": "array"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "$ref": "#/components/schemas/PointFound"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
           }
         },
         "title": "AutoCheck",
@@ -412,6 +438,29 @@
           "has_audio"
         ],
         "title": "ClipOut",
+        "type": "object"
+      },
+      "CoachingExampleOut": {
+        "description": "Feedback of the same kind on a made-up session, to show what it means.",
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          }
+        },
+        "required": ["quote", "line"],
+        "title": "CoachingExampleOut",
         "type": "object"
       },
       "ConsentIn": {
@@ -635,6 +684,42 @@
         "title": "DemoSummary",
         "type": "object"
       },
+      "DisputeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["reason"],
+        "title": "DisputeIn",
+        "type": "object"
+      },
+      "DisputeOut": {
+        "properties": {
+          "dispute_reason": {
+            "title": "Dispute Reason",
+            "type": "string"
+          },
+          "dispute_status": {
+            "description": "open until someone has looked at it",
+            "enum": ["none", "open", "accepted", "rejected"],
+            "title": "Dispute Status",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": ["id", "dispute_status", "dispute_reason"],
+        "title": "DisputeOut",
+        "type": "object"
+      },
       "DrillDetail": {
         "properties": {
           "audio_group_id": {
@@ -846,6 +931,25 @@
         "title": "DrillDetail",
         "type": "object"
       },
+      "DrillOut": {
+        "properties": {
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "module_id": {
+            "title": "Module Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": ["module_id", "item_id", "title"],
+        "title": "DrillOut",
+        "type": "object"
+      },
       "DrillPlace": {
         "description": "Enough to link to a drill. Positions count from 0.",
         "properties": {
@@ -1038,6 +1142,67 @@
         "title": "EventPage",
         "type": "object"
       },
+      "EvidenceOut": {
+        "description": "Where in the session a finding was seen.",
+        "properties": {
+          "kind": {
+            "enum": ["note", "transcript", "code", "run"],
+            "title": "Kind",
+            "type": "string"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "t_ms": {
+            "title": "T Ms",
+            "type": "integer"
+          }
+        },
+        "required": ["kind", "t_ms", "quote", "revision", "run_id", "source_id"],
+        "title": "EvidenceOut",
+        "type": "object"
+      },
       "ExampleTest": {
         "properties": {
           "case_id": {
@@ -1107,6 +1272,101 @@
         },
         "required": ["kind", "comment"],
         "title": "FindingIn",
+        "type": "object"
+      },
+      "FindingOut": {
+        "properties": {
+          "criterion_id": {
+            "title": "Criterion Id",
+            "type": "string"
+          },
+          "criterion_name": {
+            "title": "Criterion Name",
+            "type": "string"
+          },
+          "dispute_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispute Reason"
+          },
+          "dispute_status": {
+            "enum": ["none", "open", "accepted", "rejected"],
+            "title": "Dispute Status",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceOut"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "example": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoachingExampleOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": ["observed-strength", "observed-gap", "unobserved", "revision", "snapshot"],
+            "title": "Kind",
+            "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "suggested_drill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrillOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "criterion_id",
+          "criterion_name",
+          "kind",
+          "rating",
+          "evidence",
+          "explanation",
+          "suggested_drill",
+          "example",
+          "dispute_status",
+          "dispute_reason"
+        ],
+        "title": "FindingOut",
         "type": "object"
       },
       "FinishRequest": {
@@ -2367,6 +2627,21 @@
         "title": "Page[AdminUserOut]",
         "type": "object"
       },
+      "PointFound": {
+        "properties": {
+          "point": {
+            "title": "Point",
+            "type": "integer"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": ["point", "quote"],
+        "title": "PointFound",
+        "type": "object"
+      },
       "PolicyOut": {
         "properties": {
           "hint_ladder": {
@@ -2408,6 +2683,21 @@
         },
         "required": ["start_stage", "stages", "signals", "max_hint_level", "hint_ladder", "rules"],
         "title": "PolicyOut",
+        "type": "object"
+      },
+      "PossibleMistake": {
+        "properties": {
+          "mistake": {
+            "title": "Mistake",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": ["mistake", "quote"],
+        "title": "PossibleMistake",
         "type": "object"
       },
       "ProblemDetail": {
@@ -3181,6 +3471,53 @@
           "mic"
         ],
         "title": "ResumeOut",
+        "type": "object"
+      },
+      "ReviewOut": {
+        "properties": {
+          "engine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine"
+          },
+          "evaluated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluated At"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": ["none", "working", "ready", "failed"],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": ["session_id", "status", "engine", "evaluated_at", "findings"],
+        "title": "ReviewOut",
         "type": "object"
       },
       "RubricOut": {
@@ -4998,6 +5335,64 @@
         },
         "summary": "Get Drill",
         "tags": ["drills"]
+      }
+    },
+    "/api/v1/findings/{finding_id}/dispute": {
+      "post": {
+        "description": "Say that a finding is wrong, and why. Doing it again changes the reason.",
+        "operationId": "dispute_api_v1_findings__finding_id__dispute_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No finding of yours with that id"
+          },
+          "409": {
+            "description": "The dispute has been answered"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dispute",
+        "tags": ["review"]
       }
     },
     "/api/v1/lessons": {
@@ -6952,6 +7347,54 @@
         "tags": ["sessions"]
       }
     },
+    "/api/v1/sessions/{session_id}/evaluate": {
+      "post": {
+        "description": "Ask for feedback on a session that has ended. If nothing in it has changed, the result is\nthe stored one. Poll GET /sessions/{id}/review until its status is no longer \"working\".",
+        "operationId": "evaluate_api_v1_sessions__session_id__evaluate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No session of yours with that id"
+          },
+          "409": {
+            "description": "The session has not ended"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Evaluate",
+        "tags": ["review"]
+      }
+    },
     "/api/v1/sessions/{session_id}/events": {
       "get": {
         "description": "The session's events in seq order, `limit` at a time.",
@@ -7225,6 +7668,51 @@
         },
         "summary": "List Session Recordings",
         "tags": ["recordings"]
+      }
+    },
+    "/api/v1/sessions/{session_id}/review": {
+      "get": {
+        "description": "The feedback on one of your sessions: one finding for each of the problem's criteria.",
+        "operationId": "get_review_api_v1_sessions__session_id__review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No session of yours with that id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Review",
+        "tags": ["review"]
       }
     },
     "/health": {

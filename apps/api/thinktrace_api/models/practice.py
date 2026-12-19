@@ -45,6 +45,8 @@ RUN_STATUSES = ("pass", "fail", "error", "timeout")
 # play; failed: `failure` says why.
 RECORDING_STATUSES = ("uploading", "processing", "final", "failed")
 TRANSCRIPT_SOURCES = ("asr", "typed", "corrected")
+# As in content/coaching/feedback.json, where "snapshot" is also one.
+FINDING_KINDS = ("observed-strength", "observed-gap", "unobserved", "revision", "snapshot")
 DISPUTE_STATUSES = ("none", "open", "accepted", "rejected")
 
 MAX_SNAPSHOT_BYTES = 65_536
@@ -234,20 +236,35 @@ class Evaluation(Base):
     input_digest: Mapped[str]
     output: Mapped[JsonObject]
     created_at: Mapped[datetime] = created_at()
+    # The last time this input was evaluated. The subject's newest is its current feedback.
+    evaluated_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
 
 
 class Finding(Base):
     __tablename__ = "findings"
-    __table_args__ = (rating_check(), one_of("dispute_status", DISPUTE_STATUSES))
+    __table_args__ = (
+        rating_check(),
+        one_of("dispute_status", DISPUTE_STATUSES),
+        one_of("kind", FINDING_KINDS),
+        *non_negative("position"),
+    )
 
     id: Mapped[uuid.UUID] = uuid_pk()
     evaluation_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("evaluations.id", ondelete="CASCADE"), index=True)
+    # Its place among the evaluation's findings.
+    position: Mapped[int]
+    # A rubric criterion for a session, or one of the item's lists for an attempt.
     criterion_id: Mapped[str]
+    kind: Mapped[str]
     # 0-3, or NULL for "not observed" (unknown is not zero).
     rating: Mapped[int | None]
     evidence: Mapped[JsonList] = mapped_column(server_default=text("'[]'::jsonb"))
     explanation: Mapped[str]
+    # A drill to try next, in the session's content release.
+    suggested_module_id: Mapped[str | None]
     suggested_item_id: Mapped[str | None]
+    # A coaching line that shows what feedback like this means, in the same release.
+    coaching_id: Mapped[str | None]
     dispute_status: Mapped[str] = mapped_column(server_default="none")
     dispute_reason: Mapped[str | None]
     created_at: Mapped[datetime] = created_at()

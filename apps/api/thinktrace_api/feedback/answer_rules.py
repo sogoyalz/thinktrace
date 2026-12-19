@@ -1,0 +1,142 @@
+"""Comparing the answer to a question or drill with its list of points.
+
+Only lists that an answer covers in words are compared. Resume and behavioural prompts ask for
+the learner's own story, and the gym for a way of speaking, so nothing is checked for those.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any
+
+from thinktrace_api.feedback.matching import find_mistake, find_point, sentences
+from thinktrace_api.feedback.session_rules import GAP, STRENGTH, UNOBSERVED
+
+# The lists in an item's body to look for, and the list of common mistakes, by item kind.
+CHECKED = {
+    "question": (("key_points",), "common_mistakes"),
+    "exercise": (("required_concepts",), "misconceptions"),
+    "topic": (("clarify", "components", "trade_offs"), "common_mistakes"),
+    "scenario": (("expected_reasoning",), None),
+}
+REVIEW = "review"
+REVIEW_LIST = "findings"
+# A finding on the line next to the expected one is about the same code.
+LINES_APART = 1
+# A point with this share of its words there counts, whatever else the sentence fits.
+CLEAR_SHARE = 0.6
+
+
+@dataclass(frozen=True)
+class PointMatch:
+    # The point's place in its list, from 0.
+    point: int
+    # The learner's own words.
+    quote: str
+
+
+@dataclass(frozen=True)
+class PossibleMistake:
+    mistake: str
+    quote: str
+
+
+@dataclass(frozen=True)
+class AnswerCheck:
+    # Every list that was looked at, with the points that were found.
+    points: Mapping[str, Sequence[PointMatch]]
+    sizes: Mapping[str, int]
+    mistakes: Sequence[PossibleMistake] = field(default=())
+
+    def to_json(self) -> dict[str, Any]:
+        return {
+            "points": {
+                name: [{"point": m.point, "quote": m.quote} for m in found] for name, found in self.points.items()
+            },
+            "mistakes": [{"mistake": m.mistake, "quote": m.quote} for m in self.mistakes],
+        }
+
+
+@dataclass(frozen=True)
+class ListFinding:
+    list_id: str
+    kind: str
+    rating: int | None
+    evidence: list[dict[str, Any]]
+    explanation: str
+
+
+def _points(points: Sequence[str], texts: Sequence[str]) -> list[PointMatch]:
+    """The points that were found. Points in one list often share words, so a sentence that fits
+    one of them well is not also counted for another that it barely fits."""
+    matches = {at: match for at, point in enumerate(points) if (match := find_point(point, texts)) is not None}
+    best: dict[int, float] = {}
+    for match in matches.values():
+        for sentence in range(match.start, match.start + match.length):
+            best[sentence] = max(best.get(sentence, 0.0), match.share)
+    return [
+        PointMatch(at, " ".join(texts[match.start : match.start + match.length]))
+        for at, match in matches.items()
+        if match.share >= CLEAR_SHARE or match.share >= best[match.start]
+    ]
+
+
+def _review(expected: Sequence[Mapping[str, Any]], given: Sequence[Mapping[str, Any]]) -> list[PointMatch]:
+    """A learner's finding is the expected one when it is about the same kind of thing in the
+    same place, or says the same."""
+    found = []
+    for at, wanted in enumerate(expected):
+        for finding in given:
+            line, place = finding.get("line"), wanted.get("line")
+            near = line is not None and place is not None and abs(line - place) <= LINES_APART
+            same_words = find_point(str(wanted["comment"]), [finding["comment"]]) is not None
+            if (near and finding["kind"] == wanted["kind"]) or same_words:
+                found.append(PointMatch(at, finding["comment"]))
+                break
+    return found
+
+
+def check_answer(
+    item_kind: str, body: Mapping[str, Any], answer: str | None, response: Mapping[str, Any] | None
+) -> AnswerCheck | None:
+    """What the answer seems to cover, or None when there are no words to look at."""
+    if item_kind == REVIEW:
+        given = (response or {}).get("findings") or []
+        expected = body.get(REVIEW_LIST) or []
+        if not given or not expected:
+            return None
+        return AnswerCheck({REVIEW_LIST: _review(expected, given)}, {REVIEW_LIST: len(expected)})
+    if item_kind not in CHECKED or not answer:
+        return None
+    names, mistakes_name = CHECKED[item_kind]
+    texts = sentences(answer)
+    lists = {name: body[name] for name in names if body.get(name)}
+    if not lists:
+        return None
+    mistakes = []
+    for mistake in (body.get(mistakes_name) or []) if mistakes_name else []:
+        match = find_mistake(mistake, texts)
+        if match is not None:
+            mistakes.append(PossibleMistake(mistake, texts[match.start]))
+    return AnswerCheck(
+        {name: _points(points, texts) for name, points in lists.items()},
+        {name: len(points) for name, points in lists.items()},
+        mistakes,
+    )
+
+
+def findings(check: AnswerCheck) -> list[ListFinding]:
+    """One finding for each list: how much of it was found, with the words it was found in."""
+    made = []
+    for name, found in check.points.items():
+        size = check.sizes[name]
+        evidence = [{"kind": "answer", "point": m.point, "quote": m.quote} for m in found]
+        if not found:
+            text = "None of these points were found in your words. You may have made them in another way."
+            made.append(ListFinding(name, UNOBSERVED, None, evidence, text))
+            continue
+        rating = 3 if len(found) == size else 2 if len(found) * 2 >= size else 1
+        text = f"Your words seem to cover {len(found)} of {size} points."
+        made.append(ListFinding(name, STRENGTH if rating >= 2 else GAP, rating, evidence, text))
+    return made

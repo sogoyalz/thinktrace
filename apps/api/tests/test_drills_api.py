@@ -157,7 +157,11 @@ async def test_a_label_is_checked_when_it_is_saved(client: AsyncClient, session:
         assert response.status_code == 201, response.text
         saved = response.json()["attempt"]
         assert saved["response"] == {"choice": choice, "findings": None, "code": None, "tests": None}
-        assert saved["auto_check"] == {"choice": {"expected": expected, "correct": choice == expected}}
+        assert saved["auto_check"] == {
+            "choice": {"expected": expected, "correct": choice == expected},
+            "points": None,
+            "mistakes": [],
+        }
         assert saved["self_check"] == {"covered": {}, "total": 0}
         row = await session.get(Attempt, uuid.UUID(saved["id"]))
         assert row is not None and row.response == {"choice": choice}
@@ -199,7 +203,10 @@ async def test_findings_and_code_are_kept(client: AsyncClient) -> None:
 async def test_drills_answered_in_words_only(client: AsyncClient, item: str, covered: dict[str, Any]) -> None:
     saved = (await answer(client, item, covered=covered, answer_text="I would")).json()
     assert saved["attempt"]["self_check"]["covered"] == covered
-    assert (saved["attempt"]["response"], saved["attempt"]["auto_check"]) == (None, None)
+    assert saved["attempt"]["response"] is None
+    # Only an exercise here has a list that words can be compared with.
+    nothing_found: dict[str, Any] = {"choice": None, "points": {"required_concepts": []}, "mistakes": []}
+    assert saved["attempt"]["auto_check"] == (nothing_found if "ex-one" in item else None)
     assert saved["progress"]["next_review_at"] is not None
 
 

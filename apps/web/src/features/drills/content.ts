@@ -269,3 +269,12 @@ export function readDrill(drill: Pick<Drill, 'module_kind' | 'body' | 'criteria'
       };
   }
 }
+
+/** The lists that a saved answer is compared with, as the API names them. */
+export function checkedLists(content: DrillContent): readonly Checklist[] {
+  if (content.kind === 'code_review') {
+    const points = content.findings.map(({ comment }) => comment);
+    return [{ id: 'findings', title: 'Findings', points }];
+  }
+  return 'checklist' in content ? [content.checklist] : [];
+}

@@ -1,0 +1,223 @@
+"""Feedback on a finished session (docs/WEBSITE_BUILD_PLAN.md, section 6): asking for it, reading
+it, and disputing a finding.
+
+Finishing a session queues its feedback, so POST /sessions/{id}/evaluate is for sessions that
+have none yet, and for trying again. Owner only: anyone else gets 404.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Annotated, Any, Literal, cast
+
+from fastapi import APIRouter, Response
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from sqlalchemy import or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from thinktrace_api.db import DbSession
+from thinktrace_api.errors import AppError
+from thinktrace_api.feedback.service import COACHING, ReviewStatus, ask_for_evaluation, review_state
+from thinktrace_api.models import Attempt, ContentItem, Evaluation, Finding, Module, PracticeSession, Rubric
+from thinktrace_api.routers.common import not_found
+from thinktrace_api.sessions import lifecycle
+from thinktrace_api.viewer import SignedIn, require_user_id
+
+router = APIRouter(tags=["review"])
+
+NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"description": "No session of yours with that id"}}
+
+FindingKind = Literal["observed-strength", "observed-gap", "unobserved", "revision", "snapshot"]
+DisputeStatus = Literal["none", "open", "accepted", "rejected"]
+
+
+class EvidenceOut(BaseModel):
+    """Where in the session a finding was seen."""
+
+    kind: Literal["note", "transcript", "code", "run"]
+    t_ms: int
+    # The learner's own words, for a note or a transcript.
+    quote: str | None
+    # The code as it was then.
+    revision: int | None
+    # The run's id in its run.completed event.
+    run_id: str | None
+    # The candidate.note event or the transcript segment.
+    source_id: str | None
+
+
+class DrillOut(BaseModel):
+    module_id: str
+    item_id: str
+    title: str
+
+
+class CoachingExampleOut(BaseModel):
+    """Feedback of the same kind on a made-up session, to show what it means."""
+
+    quote: str | None
+    line: str
+
+
+class FindingOut(BaseModel):
+    id: uuid.UUID
+    criterion_id: str
+    criterion_name: str
+    kind: FindingKind
+    # 0-3, or null for "not observed", which is never a fault.
+    rating: int | None
+    evidence: list[EvidenceOut]
+    explanation: str
+    suggested_drill: DrillOut | None
+    example: CoachingExampleOut | None
+    dispute_status: DisputeStatus
+    dispute_reason: str | None
+
+
+class ReviewOut(BaseModel):
+    session_id: uuid.UUID
+    # working: feedback is being prepared; `findings` may still hold the previous one.
+    status: ReviewStatus
+    engine: str | None
+    evaluated_at: datetime | None
+    findings: list[FindingOut]
+
+
+class DisputeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1_000)]
+
+
+class DisputeOut(BaseModel):
+    id: uuid.UUID
+    dispute_status: DisputeStatus = Field(description="open until someone has looked at it")
+    dispute_reason: str
+
+
+async def _owned(db: AsyncSession, session_id: uuid.UUID, user_id: uuid.UUID, *, lock: bool = False) -> PracticeSession:
+    query = select(PracticeSession).where(PracticeSession.id == session_id, PracticeSession.user_id == user_id)
+    session = await db.scalar(query.with_for_update() if lock else query)
+    if session is None:
+        raise not_found("session", "session_not_found")
+    return session
+
+
+async def _findings(db: AsyncSession, session: PracticeSession, evaluation: Evaluation) -> list[FindingOut]:
+    rows = (
+        await db.scalars(select(Finding).where(Finding.evaluation_id == evaluation.id).order_by(Finding.position))
+    ).all()
+    rubric = await db.get(Rubric, (session.release_id, session.problem_id))
+    names = {c["id"]: c.get("name", c["id"]) for c in (rubric.criteria if rubric else [])}
+    drills = {
+        (item.module_id, item.id): item.title
+        for item in await db.scalars(
+            select(ContentItem).where(
+                ContentItem.release_id == session.release_id,
+                ContentItem.id.in_([f.suggested_item_id for f in rows if f.suggested_item_id]),
+            )
+        )
+    }
+    examples = {
+        item.id: item.body
+        for item in await db.scalars(
+            select(ContentItem)
+            .join(Module, (Module.release_id == ContentItem.release_id) & (Module.id == ContentItem.module_id))
+            .where(
+                ContentItem.release_id == session.release_id,
+                Module.kind == COACHING,
+                ContentItem.id.in_([f.coaching_id for f in rows if f.coaching_id]),
+            )
+        )
+    }
+    found = []
+    for f in rows:
+        module_id, item_id = f.suggested_module_id, f.suggested_item_id
+        title = drills.get((module_id, item_id)) if module_id and item_id else None
+        example = examples.get(f.coaching_id or "")
+        found.append(
+            FindingOut(
+                id=f.id,
+                criterion_id=f.criterion_id,
+                criterion_name=names.get(f.criterion_id, f.criterion_id),
+                kind=cast(FindingKind, f.kind),
+                rating=f.rating,
+                evidence=[EvidenceOut(**e) for e in f.evidence],
+                explanation=f.explanation,
+                suggested_drill=DrillOut(module_id=module_id, item_id=item_id, title=title)
+                if module_id and item_id and title
+                else None,
+                example=CoachingExampleOut(quote=(example.get("segment") or {}).get("quote"), line=example["line"])
+                if example
+                else None,
+                dispute_status=cast(DisputeStatus, f.dispute_status),
+                dispute_reason=f.dispute_reason,
+            )
+        )
+    return found
+
+
+async def _review(db: AsyncSession, session: PracticeSession) -> ReviewOut:
+    status, evaluation = await review_state(db, session)
+    return ReviewOut(
+        session_id=session.id,
+        status=status,
+        engine=evaluation.engine if evaluation else None,
+        evaluated_at=evaluation.evaluated_at if evaluation else None,
+        findings=await _findings(db, session, evaluation) if evaluation else [],
+    )
+
+
+@router.post(
+    "/sessions/{session_id}/evaluate",
+    status_code=202,
+    response_model=ReviewOut,
+    responses={**NOT_FOUND, 409: {"description": "The session has not ended"}},
+)
+async def evaluate(session_id: uuid.UUID, db: DbSession, viewer: SignedIn) -> ReviewOut:
+    """Ask for feedback on a session that has ended. If nothing in it has changed, the result is
+    the stored one. Poll GET /sessions/{id}/review until its status is no longer "working"."""
+    session = await _owned(db, session_id, require_user_id(viewer), lock=True)
+    if session.status not in lifecycle.FINISHED:
+        raise AppError(409, "session_not_finished", "End the session first, then ask for feedback.")
+    await ask_for_evaluation(db, session)
+    await db.commit()
+    return await _review(db, session)
+
+
+@router.get("/sessions/{session_id}/review", response_model=ReviewOut, responses=NOT_FOUND)
+async def get_review(session_id: uuid.UUID, db: DbSession, viewer: SignedIn, response: Response) -> ReviewOut:
+    """The feedback on one of your sessions: one finding for each of the problem's criteria."""
+    session = await _owned(db, session_id, require_user_id(viewer))
+    response.headers["Cache-Control"] = "private, no-store"
+    return await _review(db, session)
+
+
+@router.post(
+    "/findings/{finding_id}/dispute",
+    response_model=DisputeOut,
+    responses={
+        404: {"description": "No finding of yours with that id"},
+        409: {"description": "The dispute has been answered"},
+    },
+)
+async def dispute(finding_id: uuid.UUID, body: DisputeIn, db: DbSession, viewer: SignedIn) -> DisputeOut:
+    """Say that a finding is wrong, and why. Doing it again changes the reason."""
+    user_id = require_user_id(viewer)
+    finding = await db.scalar(
+        select(Finding)
+        .join(Evaluation, Evaluation.id == Finding.evaluation_id)
+        .outerjoin(PracticeSession, PracticeSession.id == Evaluation.session_id)
+        .outerjoin(Attempt, Attempt.id == Evaluation.attempt_id)
+        .where(Finding.id == finding_id, or_(PracticeSession.user_id == user_id, Attempt.user_id == user_id))
+        .with_for_update(of=Finding)
+    )
+    if finding is None:
+        raise not_found("finding", "finding_not_found")
+    if finding.dispute_status not in ("none", "open"):
+        raise AppError(409, "dispute_answered", "This has already been looked at.")
+    finding.dispute_status = "open"
+    finding.dispute_reason = body.reason
+    await db.commit()
+    return DisputeOut(id=finding.id, dispute_status="open", dispute_reason=body.reason)

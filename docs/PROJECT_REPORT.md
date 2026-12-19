@@ -1,12 +1,12 @@
 # Project report: what is done and what is left
 
-18 December 2026, branch `phase-0-2/audio-pipeline`.
+19 December 2026, branch `phase-0-2/audio-pipeline`.
 
 ## In short
 
 - The content and its recordings are finished for now.
-- The website is at step 14 of 23. A learner can sign up, solve problems in the browser, take a full mock interview, record their answers and play them back, use every lesson, and answer every question and drill with review dates.
-- Feedback, review and dashboards are not built yet.
+- The website is at step 15 of 23. A learner can sign up, solve problems in the browser, take a full mock interview, record their answers and play them back, use every lesson, and answer every question and drill with review dates.
+- Feedback from fixed rules works. Answers show it right away; the page that shows it for a whole session comes next, then the dashboards.
 - The site runs on a developer's computer only. Nothing is deployed, and the audio is private.
 
 ## What is done
@@ -38,17 +38,18 @@
 | 12 | Drill pages for all eight kinds, including debugging code that runs in the browser |
 | 13 | Interview simulator: an interviewer who responds to what you do, stage by stage |
 | 14 | Recording spoken answers: kept through a reload, played back and deleted by the learner |
+| 15 | Feedback from fixed rules, with a quote or test run behind every point. It compares words, so it can miss things |
 
 `WEBSITE_BUILD_PLAN.md` has the details and known limits of each step.
 
-### Checks on 18 December 2026
+### Checks on 19 December 2026
 
 | Check | Result |
 |---|---|
 | Content and audio tool tests | 1,238 pass |
-| API tests, with a real database | 640 pass |
-| Website tests | 591 pass |
-| Browser journeys in Chrome | 36 pass |
+| API tests, with a real database | 751 pass |
+| Website tests | 597 pass |
+| Browser journeys in Chrome | 40 pass |
 | Lint and type checks | clean |
 | Fresh clone: install, build, and the first three test sets | pass (checked at step 10) |
 
@@ -60,8 +61,7 @@ These checks ran on one Mac. GitHub does not run any checks yet.
 
 | Step | What it adds |
 |---|---|
-| 15 | Feedback based on fixed rules (**next**) |
-| 16 | Review and replay of a session |
+| 16 | Review and replay of a session, with its feedback (**next**) |
 | 17 | Learner dashboard and recommendations |
 | 18 | Admin dashboard |
 | 19 | Turning recorded speech into text (optional) |

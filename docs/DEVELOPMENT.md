@@ -90,7 +90,7 @@ The API is a separate uv project, not a workspace member of the root project:
 | `uv run thinktrace-api import-content --dry-run` | Check every content file and print counts. Needs no database. |
 | `uv run thinktrace-api import-content --activate` | Import `content/` as a release and make it the one the website shows. The same content imported again reuses its release. |
 | `uv run thinktrace-api upload-audio` | Copy the clips in `content/audio/manifest.json` from `private/audio` to storage. It checks each file's sha256 and skips clips already stored. It never runs in CI. |
-| `uv run thinktrace-api worker` | Run the background jobs: preparing recordings and deleting files. Not needed in development, where the API runs them itself (`WORKER_IN_API`). |
+| `uv run thinktrace-api worker` | Run the background jobs: feedback on sessions, preparing recordings and deleting files. Not needed in development, where the API runs them itself (`WORKER_IN_API`). |
 | `uv run thinktrace-api create-admin --email you@example.com` | Make an admin account; it asks for the password twice. An existing account is promoted and keeps its password. Admins can only be made this way. |
 | `uv run thinktrace-api create-invite --uses 1 --days 14` | Make an invite code for `SIGNUP_MODE=invite`. The code is shown once. |
 | `uv run thinktrace-api export-judge-fixture --out ../../.local/judge-fixture.json` | Write every problem's tests with its reference solution, for the browser runner's tests (`pnpm test:e2e` runs it for you). It refuses any place inside the repository except `.local/`, because reference solutions must never be committed or shipped. Needs no database. |
@@ -115,6 +115,12 @@ The `thinktrace-api db` commands and Alembic read `DATABASE_URL`. For the local 
 - Recordings are files under `.local/storage/recordings/`, outside git. Deleting a recording, a session or the account deletes them.
 - Without ffmpeg a recording arrives but cannot be prepared, and the page says so.
 - Browsers allow the microphone only on `https://`, `localhost` and `127.0.0.1`.
+
+### Feedback locally
+
+- Feedback comes from fixed rules in `apps/api/thinktrace_api/feedback/`. Words that mean the same are grouped in `synonyms.py`.
+- After changing a rule or a synonym, raise `RULES_REVISION` in `feedback/__init__.py`. Otherwise stored results are used again.
+- `tests/test_feedback_rules.py` compares the strong and weak demo of every problem, so it shows quickly when a change makes things worse.
 
 ### Database tests
 

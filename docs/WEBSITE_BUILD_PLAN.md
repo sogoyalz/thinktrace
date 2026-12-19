@@ -295,8 +295,8 @@ The tables are grouped by area. Rules for all of them:
 | `recording_chunks` | recording_id, idx, bytes, sha256 | Idempotent chunk upload |
 | `transcripts` | id, recording_id, revision, source (`asr`, `typed`, `corrected`), engine, engine_version | |
 | `transcript_segments` | id, transcript_id, start_ms, end_ms, text, corrected_text NULL, confidence | |
-| `evaluations` | id, session_id or attempt_id, rubric_version, engine (`rules-v1`), input_digest, output JSONB, created_at | Re-running with the same input digest reuses the stored result. |
-| `findings` | id, evaluation_id, criterion_id, rating 0–3 or NULL (meaning "not observed"), evidence JSONB (quote, t_ms, code revision, run id), explanation, suggested_item_id, dispute_status, dispute_reason | "Unknown is not zero" |
+| `evaluations` | id, session_id or attempt_id, rubric_version, engine (`rules-v1`), input_digest, output JSONB, created_at, evaluated_at | Re-running with the same input digest reuses the stored result. The one evaluated last is current. |
+| `findings` | id, evaluation_id, position, criterion_id, kind (as in the coaching lines), rating 0–3 or NULL (meaning "not observed"), evidence JSONB (quote, t_ms, code revision, run id), explanation, suggested_module_id + suggested_item_id, coaching_id, dispute_status, dispute_reason | "Unknown is not zero" |
 
 ### 5.4 Question and drill attempts
 
@@ -355,7 +355,7 @@ All routes are under `/api/v1`, except `/health`.
 | Drills | GET `/drills/{module_id}/{ref}`; GET `/drill-sets?module=&pick=&count=&level=` | One drill by its id or number, and a short set from one module (Step 12) |
 | Attempts | POST `/modules/{id}/items/{item_id}/attempts`; GET `/modules/{id}/items/{item_id}/attempts`; GET `/attempts/{id}` | The learner rates it and ticks the points covered; from Step 15 the rule engine also checks it as soon as it is saved |
 | Interview simulator | GET `/sessions/{id}/interview` | The rules, the interviewer's lines and the key idea for a session with mode `simulator` (Step 13) |
-| Review | POST `/sessions/{id}/evaluate` (202 Accepted); GET `/sessions/{id}/review`; POST `/findings/{id}/dispute` | |
+| Review | POST `/sessions/{id}/evaluate` (202 Accepted); GET `/sessions/{id}/review`; POST `/findings/{id}/dispute` | Owner only. Finishing a session asks for its feedback by itself; `status` says how far it is (Step 15) |
 | Jobs | GET `/jobs/{id}` | Only the owner of the job can see it. Not built in Step 14: a recording's own `status` says how far its job is |
 | Dashboard | GET `/dashboard/summary`; GET `/dashboard/activity?from=&to=`; GET `/dashboard/skills`; GET `/dashboard/review-queue`; GET `/dashboard/recommendations` | |
 | Reports | POST `/audio/{asset_id}/report` | |
@@ -1303,6 +1303,37 @@ rate higher than its weak variant on the relevant criteria.
 - Every finding's evidence points at stored data.
 
 **Tests:** the fixture comparisons, "not observed" handling, digest reuse, and an empty session.
+
+**Status:** done 2026-12-19. Finishing a session prepares feedback in the background, and every saved answer with words is checked as it is saved. Everything a finding quotes is in the stored session or answer. Notes on what was built:
+- **The engine** (`thinktrace_api/feedback/`, engine `rules-v1`) uses fixed rules and no AI model. The same input always gives the same result.
+  - `matching.py` and `synonyms.py` compare words: endings are removed, words that mean the same are grouped, and a point counts when enough of its ideas are in one sentence.
+  - `complexity.py` reads claims such as "linear time" or "O(n log n)" and compares them with the approaches in the problem file.
+  - `session_rules.py` has one rule for each of the six rubric criteria. `answer_rules.py` compares an answer with its item's lists.
+  - `evidence.py` holds what is stored about a session. A finding may only point at something in it. Evidence that is not there is dropped, and a finding left without any becomes "not observed".
+- **Ratings** are 1 to 3, or "not observed" when there is nothing to go on, which is never shown as zero. A 0 is given in one case only: the last submission passes fewer than half of the tests, and no reason was given for the approach.
+- **Each finding** has its evidence (a quote with its time and code revision, or a run), an explanation, a drill to try unless the rating is 3, and a line from `coaching/feedback.json` of the same criterion and kind, as an example.
+- **Routes** (`routers/review.py`, owner only):
+  - GET `/sessions/{id}/review` says whether the feedback is `none`, `working`, `ready` or `failed`, and gives the findings.
+  - POST `/sessions/{id}/evaluate` asks for it again. Unchanged input reuses the stored result, with its disputes.
+  - POST `/findings/{id}/dispute` keeps the learner's reason. It can be changed until someone answers it.
+- **Migration `0008`:** a finding's order, kind, drill module and coaching line, and when an evaluation was last used.
+- **On the pages:** after saving a question or drill, "What we found in your words" shows the points that seem to be there, each with the learner's own sentence, and anything close to a common mistake. It says that it can miss points. The learner's own ticks stay what counts.
+- **Choices to know about:**
+  - Feedback does not change a session's status; recording uses that.
+  - Personal and behavioural questions are not checked. Their lists describe a good answer, not words to look for. Gym exercises are not checked either.
+  - A written review is compared only with the words of the learner's findings.
+- **How well it does:**
+  - On the 30 problems' strong and weak demos (180 comparisons), the strong one rates higher in 176, the same in 4, and lower in none. **The rules were adjusted on these same demos**, and the strong ones are also longer, so expect less from real sessions.
+  - On the site's own model answers it finds 76% of the points. In unrelated answers it wrongly finds about 2%.
+- **Known limits:**
+  - It compares words, not meaning. It can miss a point said in an unusual way, and can credit a sentence that only uses the right words.
+  - Speech is not judged until there are transcripts (Step 19). The code to use them is there and tested, but nothing makes transcripts yet.
+  - Feedback made from a recording's transcript stays after that recording is deleted, until it is asked for again. Step 19 has to handle this.
+  - Nobody can answer a dispute until the admin pages exist (Step 18).
+- **Tests:** the matching, the synonyms and the rules; all 30 pairs of demos; the job, the routes, reuse, transcripts, ownership and deletion against a real database; the new part of the pages; and the Playwright practice journey, which now waits for its feedback and checks its evidence.
+- **Checks:** 597 web tests, 751 API tests and 1,238 root tests pass, and so do all 40 Playwright tests.
+- **Also fixed:** after saving, a long button label made the page wider than a phone's screen. Button labels now wrap on small screens.
+- **Left for later:** the page that shows a session's feedback with its replay (Step 16), and trends over time (Step 17).
 
 ### Step 16: Review and replay
 

@@ -132,7 +132,14 @@ async def test_ratings_are_0_to_3_or_not_observed(session: AsyncSession, rating:
     await f.add(session, attempt)
     evaluation = Evaluation(attempt_id=attempt.id, engine="rules-v1", input_digest="x", output={})
     await f.add(session, evaluation)
-    finding = Finding(evaluation_id=evaluation.id, criterion_id="clarify", rating=rating, explanation="e")
+    finding = Finding(
+        evaluation_id=evaluation.id,
+        position=0,
+        criterion_id="clarify",
+        kind="observed-gap",
+        rating=rating,
+        explanation="e",
+    )
     assert await rejected(session, finding) is not allowed
     other = Attempt(
         user_id=user.id, release_id=rel.id, item_id="os-processes", module_id="os", answer_mode="typed", rating=rating

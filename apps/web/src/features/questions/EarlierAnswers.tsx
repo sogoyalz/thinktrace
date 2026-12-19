@@ -5,6 +5,7 @@ import { Pagination } from '../../components/ui/Pagination.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
 import { SavedRecording } from '../recordings/SavedRecording.tsx';
 import { formatWhen } from '../../lib/format.ts';
+import { pointsFound } from './check.ts';
 import {
   ATTEMPT_PAGE_SIZE,
   type Attempt,
@@ -61,6 +62,7 @@ function Answer({
 }) {
   const check = attempt.self_check;
   const covered = check ? Object.values(check.covered).flat().length : 0;
+  const found = pointsFound(attempt.auto_check);
   return (
     <li className="flex flex-col gap-1 border-t border-rule py-3">
       <p className="text-sm text-graphite">
@@ -69,6 +71,7 @@ function Answer({
         {check &&
           check.total > 0 &&
           `. ${String(covered)} of ${String(check.total)} points covered.`}
+        {found !== null && found > 0 && ` ${String(found)} found in your words.`}
       </p>
       <Response attempt={attempt} choiceName={choiceName} />
       {attempt.answer_text === null ? (

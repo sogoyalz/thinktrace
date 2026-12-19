@@ -2,7 +2,8 @@
 
 POST /sessions creates a session as "active". Finishing checks that every event up to the
 browser's last one has arrived, fills in the session's summary columns, and moves it to
-"review_ready", or to "recorded" when the learner recorded themself.
+"review_ready", or to "recorded" when the learner recorded themself. It also queues the
+feedback (feedback/service.py), which does not change the status.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from thinktrace_api.activity import add_activity, local_day, user_zone
 from thinktrace_api.auth.sessions import now
 from thinktrace_api.errors import AppError
+from thinktrace_api.feedback.service import ask_for_evaluation
 from thinktrace_api.models import (
     CodeSnapshot,
     ContentItem,
@@ -231,6 +233,7 @@ async def finish(db: AsyncSession, session: PracticeSession, last_seq: int) -> N
     if session.mode == script.SIMULATOR:
         summary["interview"] = await script.interview_summary(db, session)
     session.result_summary = summary
+    await ask_for_evaluation(db, session)
 
     day = local_day(ended, await user_zone(db, session.user_id))
     await add_activity(db, session.user_id, day, minutes=round(duration / 60_000), sessions=1)

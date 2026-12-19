@@ -15,7 +15,7 @@ import { RadioGroup } from '../../components/ui/RadioGroup.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
 import { useSession } from '../../features/auth/session.ts';
 import { type Drill, type DrillResponse, useDrill } from '../../features/drills/api.ts';
-import { type DrillContent, readDrill } from '../../features/drills/content.ts';
+import { checkedLists, type DrillContent, readDrill } from '../../features/drills/content.ts';
 import { DebugWork, type TestedCode } from '../../features/drills/DebugWork.tsx';
 import { type Draft, EMPTY_DRAFT, readDraft, writeDraft } from '../../features/drills/draft.ts';
 import { drillPath, drillRef } from '../../features/drills/drillPath.ts';
@@ -29,6 +29,7 @@ import {
 } from '../../features/drills/findings.ts';
 import { FindingsEditor } from '../../features/drills/FindingsEditor.tsx';
 import { RateAndSave, Saved } from '../../features/questions/AnswerParts.tsx';
+import { AnswerCheck } from '../../features/questions/AnswerCheck.tsx';
 import { AnswerTimer } from '../../features/questions/AnswerTimer.tsx';
 import { useSaveAttempt } from '../../features/questions/api.ts';
 import { BookmarkButton } from '../../features/questions/BookmarkButton.tsx';
@@ -361,7 +362,10 @@ function Answer({ drill, content, place, owner, onAgain, createWorker }: AnswerP
           </section>
           <div className="max-w-prose">
             {save.isSuccess ? (
-              <Saved one="drill" saved={save.data} place={place} next={next} onAgain={onAgain} />
+              <div className="flex flex-col gap-8">
+                <Saved one="drill" saved={save.data} place={place} next={next} onAgain={onAgain} />
+                <AnswerCheck check={save.data.attempt.auto_check} lists={checkedLists(content)} />
+              </div>
             ) : (
               <RateAndSave one="drill" save={save} onSave={submit} />
             )}

@@ -3,8 +3,8 @@ own check of it.
 
 Saving an attempt also moves the item's next review (spaced_review.py) and counts towards the
 learner's day, all in one transaction. The browser makes the attempt's id, so sending the same
-attempt again after a lost reply changes nothing. The only automatic check so far is whether a
-claim and its code were labelled correctly; the rest arrive in Step 15.
+attempt again after a lost reply changes nothing. The rules check the answer as it is saved
+(feedback/answer_rules.py).
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ from thinktrace_api.auth.sessions import now
 from thinktrace_api.content_release import ActiveRelease
 from thinktrace_api.db import DbSession
 from thinktrace_api.errors import AppError
+from thinktrace_api.feedback.service import evaluate_attempt
 from thinktrace_api.models import Attempt, ContentItem, ItemProgress, Module, Recording, User
 from thinktrace_api.pagination import Page, Paging
 from thinktrace_api.routers.catalog import find_item
@@ -99,8 +100,26 @@ class ChoiceCheck(BaseModel):
     correct: bool
 
 
+class PointFound(BaseModel):
+    # The point's place in its list, from 0.
+    point: int
+    # The learner's own words that seem to cover it.
+    quote: str
+
+
+class PossibleMistake(BaseModel):
+    mistake: str
+    quote: str
+
+
 class AutoCheck(BaseModel):
+    """What the rules made of the answer. They compare words, so a match is a guess, and a point
+    that was not found may still have been made in other words."""
+
     choice: ChoiceCheck | None = None
+    # By list, as in self_check. None when the answer had no words to look at.
+    points: dict[str, list[PointFound]] | None = None
+    mistakes: list[PossibleMistake] = []
 
 
 class AttemptIn(BaseModel):
@@ -325,6 +344,8 @@ async def save_attempt(
         created_at=moment,
     )
     db.add(attempt)
+    await db.flush()
+    await evaluate_attempt(db, attempt, item)
     progress = await _update_progress(db, user_id, item, body.rating, moment, zone)
     await db.commit()
     return AttemptSaved(attempt=_attempt_out(attempt, None), progress=_progress_out(progress))

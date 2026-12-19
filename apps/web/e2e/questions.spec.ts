@@ -54,6 +54,7 @@ test('answers a question, saves it and sees it come back for review', async ({ p
   await expectNoAxeViolations(page);
   await page.getByRole('button', { name: 'Save my answer' }).click();
   await expect(page.getByText(/This question comes back for review on/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What we found in your words' })).toBeVisible();
   await expectNoAxeViolations(page);
 
   await page.getByText('Your earlier answers (1)').click();
@@ -105,6 +106,10 @@ test('fits a phone', async ({ page }) => {
   for (const id of ['oop-dataclasses', 'sd-leaderboard']) {
     await page.goto(`/questions/item/${id}`);
     await checkAnswer(page);
+    await fits();
+    await page.getByRole('radio', { name: 'I got most of it' }).check();
+    await page.getByRole('button', { name: 'Save my answer' }).click();
+    await expect(page.getByRole('heading', { name: 'Answer saved' })).toBeVisible();
     await fits();
   }
 });

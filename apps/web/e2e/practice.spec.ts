@@ -28,6 +28,14 @@ interface StoredSession {
   resume: { code: { source: string } | null; notes: Record<string, string> };
 }
 
+interface Review {
+  status: string;
+  findings: {
+    rating: number | null;
+    evidence: { kind: string; quote: string | null }[];
+  }[];
+}
+
 /** What the server has stored for the session. */
 async function stored(page: Page, sessionId: string): Promise<StoredSession> {
   const response = await page.request.get(`${API}/api/v1/sessions/${sessionId}`);
@@ -156,4 +164,20 @@ test('pick a problem, code, run, submit, reload and finish', async ({ page }) =>
   await expect(row).toContainText(/Solved: passed all \d+ tests/);
   await expectNoAxeViolations(page);
   expect((await stored(page, sessionId)).status).not.toBe('active');
+
+  // Feedback is prepared in the background, and points at what was really written and run.
+  const review = async () => {
+    const response = await page.request.get(`${API}/api/v1/sessions/${sessionId}/review`);
+    expect(response.ok()).toBe(true);
+    return (await response.json()) as Review;
+  };
+  await expect.poll(async () => (await review()).status, { timeout: 20_000 }).toBe('ready');
+  const { findings } = await review();
+  expect(findings).toHaveLength(6);
+  const evidence = findings.flatMap((finding) => finding.evidence);
+  expect(evidence.some(({ quote }) => quote !== null && NOTE.includes(quote))).toBe(true);
+  expect(evidence.some(({ kind }) => kind === 'run')).toBe(true);
+  for (const { rating, evidence: proof } of findings) {
+    expect(rating === null).toBe(proof.length === 0);
+  }
 });

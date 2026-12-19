@@ -20,7 +20,10 @@ export function PrivacyPage() {
           Your sign-ins: a scrambled form of your internet address, and the description your browser
           sends of itself (its name, version and system), to keep your account safe.
         </li>
-        <li>Your practice: the code you write, your typed answers and your progress.</li>
+        <li>
+          Your practice: the code you write, your typed answers, your progress, and the feedback
+          made from them. Fixed rules on our own server make that feedback.
+        </li>
         <li>
           Recordings of your voice, only if you agree to keep them. You can stop at any time in
           Settings. Until a recording has been sent, it is kept in your browser on this device.

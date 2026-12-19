@@ -125,7 +125,7 @@ const signedInPages: RouteObject[] = [
   soon(
     'practice/session/:sessionId/processing',
     'Preparing your feedback',
-    14,
+    16,
     'Saving your session and preparing feedback.',
   ),
   soon('review/:sessionId', 'Review', 16, 'Replay your session with feedback on each part.'),

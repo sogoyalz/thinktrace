@@ -43,6 +43,7 @@ from thinktrace_api.routers import (
     problems,
     questions,
     recordings,
+    review,
     sessions,
     simulator,
 )
@@ -131,6 +132,7 @@ def create_app(
         sessions.router,
         recordings.router,
         simulator.router,
+        review.router,
     ):
         v1.include_router(router)
     app.include_router(v1)

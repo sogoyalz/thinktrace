@@ -312,6 +312,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/findings/{finding_id}/dispute': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Dispute
+     * @description Say that a finding is wrong, and why. Doing it again changes the reason.
+     */
+    post: operations['dispute_api_v1_findings__finding_id__dispute_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/lessons': {
     parameters: {
       query?: never;
@@ -890,6 +910,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/sessions/{session_id}/evaluate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Evaluate
+     * @description Ask for feedback on a session that has ended. If nothing in it has changed, the result is
+     *     the stored one. Poll GET /sessions/{id}/review until its status is no longer "working".
+     */
+    post: operations['evaluate_api_v1_sessions__session_id__evaluate_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/sessions/{session_id}/events': {
     parameters: {
       query?: never;
@@ -969,6 +1010,26 @@ export interface paths {
      * @description The session's recordings, in the order they were made.
      */
     get: operations['list_session_recordings_api_v1_sessions__session_id__recordings_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/sessions/{session_id}/review': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Review
+     * @description The feedback on one of your sessions: one finding for each of the problem's criteria.
+     */
+    get: operations['get_review_api_v1_sessions__session_id__review_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1102,9 +1163,22 @@ export interface components {
       attempt: components['schemas']['AttemptOut'];
       progress: components['schemas']['ItemProgressOut'];
     };
-    /** AutoCheck */
+    /**
+     * AutoCheck
+     * @description What the rules made of the answer. They compare words, so a match is a guess, and a point
+     *     that was not found may still have been made in other words.
+     */
     AutoCheck: {
       choice?: components['schemas']['ChoiceCheck'] | null;
+      /**
+       * Mistakes
+       * @default []
+       */
+      mistakes: components['schemas']['PossibleMistake'][];
+      /** Points */
+      points?: {
+        [key: string]: components['schemas']['PointFound'][];
+      } | null;
     };
     /** ChoiceCheck */
     ChoiceCheck: {
@@ -1134,6 +1208,16 @@ export interface components {
       position: number;
       /** Speaker Role */
       speaker_role: string;
+    };
+    /**
+     * CoachingExampleOut
+     * @description Feedback of the same kind on a made-up session, to show what it means.
+     */
+    CoachingExampleOut: {
+      /** Line */
+      line: string;
+      /** Quote */
+      quote: string | null;
     };
     /** ConsentIn */
     ConsentIn: {
@@ -1227,6 +1311,27 @@ export interface components {
       /** Title */
       title: string;
     };
+    /** DisputeIn */
+    DisputeIn: {
+      /** Reason */
+      reason: string;
+    };
+    /** DisputeOut */
+    DisputeOut: {
+      /** Dispute Reason */
+      dispute_reason: string;
+      /**
+       * Dispute Status
+       * @description open until someone has looked at it
+       * @enum {string}
+       */
+      dispute_status: 'none' | 'open' | 'accepted' | 'rejected';
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+    };
     /** DrillDetail */
     DrillDetail: {
       /** Audio Group Id */
@@ -1290,6 +1395,15 @@ export interface components {
       reveal_clip: string | null;
       /** Reveal Text */
       reveal_text: string | null;
+      /** Title */
+      title: string;
+    };
+    /** DrillOut */
+    DrillOut: {
+      /** Item Id */
+      item_id: string;
+      /** Module Id */
+      module_id: string;
       /** Title */
       title: string;
     };
@@ -1358,6 +1472,27 @@ export interface components {
       /** Next After Seq */
       next_after_seq: number | null;
     };
+    /**
+     * EvidenceOut
+     * @description Where in the session a finding was seen.
+     */
+    EvidenceOut: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'note' | 'transcript' | 'code' | 'run';
+      /** Quote */
+      quote: string | null;
+      /** Revision */
+      revision: number | null;
+      /** Run Id */
+      run_id: string | null;
+      /** Source Id */
+      source_id: string | null;
+      /** T Ms */
+      t_ms: number;
+    };
     /** ExampleTest */
     ExampleTest: {
       /** Case Id */
@@ -1387,6 +1522,38 @@ export interface components {
       kind: string;
       /** Line */
       line?: number | null;
+    };
+    /** FindingOut */
+    FindingOut: {
+      /** Criterion Id */
+      criterion_id: string;
+      /** Criterion Name */
+      criterion_name: string;
+      /** Dispute Reason */
+      dispute_reason: string | null;
+      /**
+       * Dispute Status
+       * @enum {string}
+       */
+      dispute_status: 'none' | 'open' | 'accepted' | 'rejected';
+      /** Evidence */
+      evidence: components['schemas']['EvidenceOut'][];
+      example: components['schemas']['CoachingExampleOut'] | null;
+      /** Explanation */
+      explanation: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'observed-strength' | 'observed-gap' | 'unobserved' | 'revision' | 'snapshot';
+      /** Rating */
+      rating: number | null;
+      suggested_drill: components['schemas']['DrillOut'] | null;
     };
     /** FinishRequest */
     FinishRequest: {
@@ -1863,6 +2030,13 @@ export interface components {
       /** Total */
       total: number;
     };
+    /** PointFound */
+    PointFound: {
+      /** Point */
+      point: number;
+      /** Quote */
+      quote: string;
+    };
     /** PolicyOut */
     PolicyOut: {
       /** Hint Ladder */
@@ -1877,6 +2051,13 @@ export interface components {
       stages: string[];
       /** Start Stage */
       start_stage: string;
+    };
+    /** PossibleMistake */
+    PossibleMistake: {
+      /** Mistake */
+      mistake: string;
+      /** Quote */
+      quote: string;
     };
     /** ProblemDetail */
     ProblemDetail: {
@@ -2151,6 +2332,25 @@ export interface components {
       notes: {
         [key: string]: string;
       };
+    };
+    /** ReviewOut */
+    ReviewOut: {
+      /** Engine */
+      engine: string | null;
+      /** Evaluated At */
+      evaluated_at: string | null;
+      /** Findings */
+      findings: components['schemas']['FindingOut'][];
+      /**
+       * Session Id
+       * Format: uuid
+       */
+      session_id: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'none' | 'working' | 'ready' | 'failed';
     };
     /** RubricOut */
     RubricOut: {
@@ -3101,6 +3301,55 @@ export interface operations {
       };
       /** @description Not found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  dispute_api_v1_findings__finding_id__dispute_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        finding_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DisputeIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DisputeOut'];
+        };
+      };
+      /** @description No finding of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The dispute has been answered */
+      409: {
         headers: {
           [name: string]: unknown;
         };
@@ -4500,6 +4749,51 @@ export interface operations {
       };
     };
   };
+  evaluate_api_v1_sessions__session_id__evaluate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReviewOut'];
+        };
+      };
+      /** @description No session of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The session has not ended */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   list_events_api_v1_sessions__session_id__events_get: {
     parameters: {
       query?: {
@@ -4707,6 +5001,44 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['RecordingOut'][];
+        };
+      };
+      /** @description No session of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_review_api_v1_sessions__session_id__review_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReviewOut'];
         };
       };
       /** @description No session of yours with that id */

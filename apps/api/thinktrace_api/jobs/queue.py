@@ -15,6 +15,7 @@ from thinktrace_api.storage import Storage, StorageError
 
 FINALIZE_RECORDING = "recording.finalize"
 DELETE_FILES = "storage.delete"
+EVALUATE_SESSION = "session.evaluate"
 
 
 class JobError(Exception):

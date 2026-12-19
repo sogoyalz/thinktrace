@@ -205,7 +205,11 @@ test('consistency: the label is marked by itself', async ({ page }) => {
     const correct = label === choice;
     await expect(page.getByText(correct ? 'You were right.' : 'Not this time.')).toBeVisible();
     const saved = await saveAnswer(page, 'consistency', item.id);
-    expect(saved.auto_check).toEqual({ choice: { expected: label, correct } });
+    expect(saved.auto_check).toEqual({
+      choice: { expected: label, correct },
+      points: null,
+      mistakes: [],
+    });
   }
   // One of each: a pair shares its claim.
   expect([first.id, second.id].filter((id) => id.endsWith('-fixed'))).toHaveLength(1);
