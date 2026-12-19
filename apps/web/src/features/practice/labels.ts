@@ -23,6 +23,13 @@ export const MODE_LABELS: Readonly<Record<StoredMode, { name: string; about: str
   },
 };
 
+/** Where to set up another session like this one. */
+export function againPath(session: { readonly mode: StoredMode; readonly problem_id: string }) {
+  return session.mode === 'simulator'
+    ? `/simulator?problem=${session.problem_id}`
+    : `/practice/${session.problem_id}/setup`;
+}
+
 export const DIFFICULTY_LABELS: Readonly<Record<string, { name: string; tone: BadgeTone }>> = {
   easy: { name: 'Easy', tone: 'success' },
   medium: { name: 'Medium', tone: 'warning' },

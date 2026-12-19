@@ -12,7 +12,7 @@ Plans: `PROJECT_PLAN.md` (phases §10, gates are quoted from there) and `AUDIO_G
 | 2 | Audio generation pipeline and export | in-progress | owner: listening review, two backup copies, rights confirmation |
 | 2A–2I | Audio expansion (parallel, deadline 2026-12-20 05:24 UTC) | done (recording) | approved 2026-12-14. 2,282 clips recorded, the last 55 on 2026-12-18 after the owner asked to use all the credits; the account shows 130,918 of 131,000 used. Owner listening is still open. See `AUDIO_EXPANSION_STATUS.md` and `docs/CONTENT_INVENTORY.md` |
 | 3 | Repository bootstrap | done, except automatic checks on GitHub | website step 22 |
-| 4–30 | App build and later phases | in-progress | followed as the 23 steps of `WEBSITE_BUILD_PLAN.md`; steps 0 to 12 are done. See `PROJECT_REPORT.md` |
+| 4–30 | App build and later phases | in-progress | followed as the 23 steps of `WEBSITE_BUILD_PLAN.md`; steps 0 to 13 are done. See `PROJECT_REPORT.md` |
 
 ## Phase 0: Project audit and requirements
 

@@ -5,6 +5,9 @@
  * a reload or a lost connection loses nothing. The code runs here in the browser (Step 8's
  * runner), never on the server. Ending the session finishes it on the server and opens the
  * history page.
+ *
+ * A session with mode "simulator" is a mock interview: the same room with the interviewer in it
+ * (features/simulator), who gives the hints and responds to the code and the test runs.
  */
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -28,7 +31,7 @@ import {
   useProblem,
   useSessionDetail,
 } from '../../features/practice/api.ts';
-import { MODE_LABELS } from '../../features/practice/labels.ts';
+import { againPath, MODE_LABELS } from '../../features/practice/labels.ts';
 import { type Hint, parseHints } from '../../features/practice/problem.ts';
 import {
   CodeTooLargeError,
@@ -48,6 +51,11 @@ import { RoomPanes, WIDE_QUERY } from '../../features/practice/room/RoomPanes.ts
 import { SaveStatus } from '../../features/practice/room/SaveStatus.tsx';
 import { SessionTimer } from '../../features/practice/room/SessionTimer.tsx';
 import { forgetRecorder, useSessionRecorder } from '../../features/practice/useSessionRecorder.ts';
+import { useInterviewScript } from '../../features/simulator/api.ts';
+import type { Interview } from '../../features/simulator/interview.ts';
+import { InterviewerPane } from '../../features/simulator/InterviewerPane.tsx';
+import { InterviewTimer } from '../../features/simulator/InterviewTimer.tsx';
+import { useInterview } from '../../features/simulator/useInterview.ts';
 import { useSettings } from '../../features/settings/settings.ts';
 import { isApiError, messageFor } from '../../lib/api/errors.ts';
 import type { MonacoApi } from '../../lib/monaco/load.ts';
@@ -91,6 +99,8 @@ interface RoomProps {
   readonly upload: UploadState;
   readonly createWorker: RunnerOptions['createWorker'] | undefined;
   readonly loadEditor: EditorLoader | undefined;
+  /** Mock interviews only. */
+  readonly interview?: Interview;
 }
 
 type EditorLoader = (() => Promise<MonacoApi>) | null;
@@ -104,13 +114,20 @@ function Room({
   upload,
   createWorker,
   loadEditor,
+  interview,
 }: RoomProps) {
   const navigate = useNavigate();
   const client = useQueryClient();
   const settings = useSettings();
   const wide = useMediaQuery(WIDE_QUERY);
   const { run, status: runnerStatus } = useRunner(createWorker);
-  const ids = { problem: useId(), code: useId(), tests: useId(), notes: useId() };
+  const ids = {
+    problem: useId(),
+    code: useId(),
+    tests: useId(),
+    notes: useId(),
+    interviewer: useId(),
+  };
 
   const [code, setCode] = useState(restored.code);
   const [notes, setNotes] = useState(restored.notes[NOTES_ID] ?? '');
@@ -148,11 +165,13 @@ function Room({
   function changeCode(next: string) {
     setCode(next);
     recorder.codeChanged(next);
+    interview?.codeChanged(next);
   }
 
   function changeNotes(next: string) {
     setNotes(next);
     recorder.noteChanged(NOTES_ID, next);
+    interview?.noteChanged();
   }
 
   async function reveal(hint: Hint) {
@@ -203,6 +222,7 @@ function Room({
     recorder.completeRun(started.runId, kind, started.code.revision, result).catch(() => {
       toast.error('This run could not be saved to your session.');
     });
+    interview?.ran(result.status === 'pass', started.code.revision);
     return { result, runId: started.runId, code: started.code };
   }
 
@@ -288,6 +308,7 @@ function Room({
     const attempt = endTry.current;
     setEnding(true);
     setEndError(null);
+    interview?.stopSpeaking();
     try {
       const lastSeq = await recorder.end();
       // The learner went back to work while this waited for the connection.
@@ -329,9 +350,21 @@ function Room({
       <ProblemPane
         problem={problem}
         headingId={ids.problem}
-        hints={hints}
+        hints={interview === undefined ? hints : null}
         revealed={revealed}
         onReveal={reveal}
+      />
+    </section>
+  );
+
+  const interviewerPane = interview && (
+    <section aria-labelledby={ids.interviewer}>
+      <InterviewerPane
+        interview={interview}
+        headingId={ids.interviewer}
+        onFinish={() => {
+          setEndOpen(true);
+        }}
       />
     </section>
   );
@@ -438,13 +471,21 @@ function Room({
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule pb-3">
         <div className="flex min-w-0 flex-col gap-1">
           <p className="text-sm">
-            <TextLink to="/practice">Problems</TextLink>
+            {interview ? (
+              <TextLink to="/simulator">Interview simulator</TextLink>
+            ) : (
+              <TextLink to="/practice">Problems</TextLink>
+            )}
           </p>
           <h1 className="text-2xl">{detail.problem_title}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Badge tone="info">{MODE_LABELS[detail.mode].name}</Badge>
-          <SessionTimer time={time} limitMinutes={detail.settings.timer_minutes ?? null} />
+          {interview ? (
+            <InterviewTimer interview={interview} recorder={recorder} />
+          ) : (
+            <SessionTimer time={time} limitMinutes={detail.settings.timer_minutes ?? null} />
+          )}
           <SaveStatus
             upload={upload}
             onRetry={() => {
@@ -471,7 +512,13 @@ function Room({
         </p>
       )}
 
-      <RoomPanes problem={problemPane} code={codePane} tests={testsPane} notes={notesPane} />
+      <RoomPanes
+        interviewer={interviewerPane}
+        problem={problemPane}
+        code={codePane}
+        tests={testsPane}
+        notes={notesPane}
+      />
 
       <EndSessionDialog
         open={endOpen}
@@ -488,6 +535,35 @@ function Room({
   );
 }
 
+/** The room with the interviewer in it, once their lines have loaded. */
+function InterviewRoom(props: RoomProps) {
+  const script = useInterviewScript(props.detail.id);
+  if (script.isPending) return <Skeleton label="Opening your interview" lines={8} />;
+  if (script.isError) {
+    return (
+      <div className="flex max-w-3xl flex-col gap-6">
+        <h1 className="text-3xl">{props.detail.problem_title}</h1>
+        <ErrorState
+          title="The interviewer could not be loaded"
+          error={script.error}
+          onRetry={() => {
+            void script.refetch();
+          }}
+        />
+      </div>
+    );
+  }
+  return <StartedInterview {...props} script={script.data} />;
+}
+
+function StartedInterview({
+  script,
+  ...props
+}: RoomProps & { readonly script: Parameters<typeof useInterview>[0] }) {
+  const interview = useInterview(script, props.detail, props.recorder, props.restored);
+  return <Room {...props} interview={interview} />;
+}
+
 function SessionClosed({ detail }: { readonly detail: SessionDetail }) {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
@@ -496,7 +572,7 @@ function SessionClosed({ detail }: { readonly detail: SessionDetail }) {
         <p>It is saved in your history with its code, notes and runs.</p>
         <div className="flex flex-wrap gap-3">
           <ButtonLink to="/history">See your history</ButtonLink>
-          <ButtonLink to={`/practice/${detail.problem_id}/setup`} variant="secondary">
+          <ButtonLink to={againPath(detail)} variant="secondary">
             Practise this problem again
           </ButtonLink>
         </div>
@@ -585,8 +661,9 @@ export function PracticeRoomPage({ createWorker, loadEditor }: PracticeRoomPageP
       </div>
     );
   }
+  const RoomFor = current.mode === 'simulator' ? InterviewRoom : Room;
   return (
-    <Room
+    <RoomFor
       detail={current}
       problem={problem.data}
       recorder={status.recorder}

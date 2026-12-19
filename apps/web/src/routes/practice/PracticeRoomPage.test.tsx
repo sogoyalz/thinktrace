@@ -6,6 +6,7 @@ import type { SessionDetail } from '../../features/practice/api.ts';
 import { sha256Hex } from '../../features/practice/recorder/recorder.ts';
 import { apiError, type Handler, LEARNER, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
+import { interviewScript } from '../../test/interview.ts';
 import {
   BUNDLE,
   FakeEvents,
@@ -277,6 +278,7 @@ describe('PracticeRoomPage', () => {
           code: { revision: 3, source: code, sha256: await sha256Hex(code) },
           notes: { notes: 'My plan so far.' },
           hints_revealed: ['hint-1'],
+          interview_steps: [],
         },
       }),
     );
@@ -308,7 +310,14 @@ describe('PracticeRoomPage', () => {
     setup(
       sessionDetail({
         settings: { answer_mode: 'text', max_hint_level: 2, timer_minutes: 1, challenge_id: null },
-        resume: { last_seq: 2, last_t_ms: 61_000, code: null, notes: {}, hints_revealed: [] },
+        resume: {
+          last_seq: 2,
+          last_t_ms: 61_000,
+          code: null,
+          notes: {},
+          hints_revealed: [],
+          interview_steps: [],
+        },
       }),
     );
     await opened();
@@ -443,5 +452,166 @@ describe('PracticeRoomPage', () => {
       '/history',
     );
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+});
+
+describe('PracticeRoomPage in a mock interview', () => {
+  const INTERVIEW = sessionDetail({ mode: 'simulator' });
+
+  function interview(detail: SessionDetail = INTERVIEW, user = LEARNER as typeof LISTENER) {
+    const view = setup(detail, {
+      extra: {
+        'GET /api/v1/auth/me': () => Response.json(user),
+        [`GET /api/v1/sessions/${SESSION_ID}/interview`]: () => Response.json(interviewScript()),
+      },
+    });
+    const press = async (...names: string[]) => {
+      for (const name of names) await view.user.click(await screen.findByRole('button', { name }));
+    };
+    return { ...view, press };
+  }
+
+  const LISTENER = { ...LEARNER, can_play_audio: true as boolean };
+
+  it('runs from start to finish, with the tests answered by the interviewer', async () => {
+    const { container, server, press } = interview();
+    await opened();
+    expect(screen.queryByRole('heading', { name: 'Hints' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Time so far/)).not.toBeInTheDocument();
+    await press('Start the interview');
+    expect(screen.getByRole('log', { name: 'Conversation' })).toHaveTextContent(
+      'Line ivb-open-01.',
+    );
+    expect(screen.getByText('Stage 1 of 6: Understanding')).toBeVisible();
+    expect(screen.getByText(/Time so far/)).toBeInTheDocument();
+    // The button just pressed is gone, so the keyboard stays with the interviewer.
+    expect(screen.getByRole('group', { name: 'Your side of the interview' })).toHaveFocus();
+    expect(await axeViolations(container, { page: true })).toEqual([]);
+    await press(
+      'I described an efficient approach',
+      'I answered the question',
+      'My code is ready',
+      'I answered the question',
+    );
+    expect(screen.getByText('Stage 5 of 6: Testing')).toBeVisible();
+    await press('Run examples');
+    await waitFor(() => {
+      expect(server.last('simulator.step')?.payload.signal).toBe('tests_pass');
+    });
+    await press('I answered the question', 'I am finished');
+    expect(screen.getByText(/The interview is over/)).toBeVisible();
+    await press('End the session');
+    await waitFor(() => {
+      expect(screen.getByRole('dialog', { name: 'End this session?' })).toBeVisible();
+    });
+    await waitFor(() => {
+      expect(server.types().filter((item) => item === 'simulator.step')).toHaveLength(8);
+      expect(server.types().at(-1)).toBe('interviewer.prompt.ended');
+    });
+    const count = (type: string) => server.types().filter((item) => item === type).length;
+    expect(count('interviewer.prompt.started')).toBe(count('interviewer.prompt.ended'));
+    expect(server.events[0]?.payload).toMatchObject({ mode: 'simulator' });
+  });
+
+  it('never takes the keyboard out of the code when the interviewer moves on', async () => {
+    const { user, press } = interview();
+    await opened();
+    await press('Start the interview', 'I described an efficient approach');
+    // Answered without a change of stage.
+    await press('I gave the time and space cost');
+    expect(screen.getByText('Stage 2 of 6: Approach')).toBeVisible();
+    const editor = screen.getByRole('textbox', { name: 'Solution in Python' });
+    await user.clear(editor);
+    // By keyboard alone: typing into the box would click it, and hide a lost focus.
+    await user.keyboard('def pair_sum(nums, target): return 1');
+    expect(screen.getByText('Stage 4 of 6: Coding')).toBeVisible();
+    expect(editor).toHaveFocus();
+    expect(editor).toHaveValue('def pair_sum(nums, target): return 1');
+  });
+
+  it('carries on after a reload with the conversation so far, hints included', async () => {
+    const { press, server } = interview(
+      sessionDetail({
+        mode: 'simulator',
+        resume: {
+          last_seq: 12,
+          last_t_ms: 61_000,
+          code: null,
+          notes: {},
+          hints_revealed: ['ivb-support-02'],
+          interview_steps: [
+            {
+              seq: 3,
+              t_ms: 5000,
+              signal: 'start',
+              say: ['ivb-open-01'],
+              stage: 'understanding',
+              hint_level: 0,
+            },
+            {
+              seq: 6,
+              t_ms: 9000,
+              signal: 'proposes_brute',
+              say: ['ivb-reason-02'],
+              stage: 'optimization',
+              hint_level: 0,
+            },
+            {
+              seq: 9,
+              t_ms: 12_000,
+              signal: 'stuck',
+              say: ['ivb-support-02'],
+              stage: 'optimization',
+              hint_level: 1,
+            },
+          ],
+        },
+      }),
+    );
+    await opened();
+    expect(screen.getByText('Stage 3 of 6: Optimization')).toBeVisible();
+    expect(screen.getByText('Line ivb-reason-02.')).toBeVisible();
+    await press('Ask for a hint', 'Ask for a hint', 'Ask for a hint');
+    expect(screen.getByRole('region', { name: 'The key idea' })).toHaveTextContent(
+      'One pass with a complement map',
+    );
+    await waitFor(() => {
+      expect(server.last('hint.revealed')?.payload).toEqual({
+        hint_id: 'sim-hint-direct',
+        level: 4,
+      });
+    });
+  });
+
+  it('plays the lines when audio is allowed, and only after the interview starts', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockReturnValue(undefined);
+    const { press, server } = interview(INTERVIEW, LISTENER);
+    await opened();
+    expect(play).not.toHaveBeenCalled();
+    await press('Start the interview');
+    await press('Stop talking');
+    expect(play).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(
+        server.events.some(
+          (event) =>
+            event.type === 'interviewer.prompt.ended' && event.payload.outcome === 'stopped',
+        ),
+      ).toBe(true);
+    });
+    expect(screen.getByRole('button', { name: 'Hear that again' })).toBeVisible();
+    await press('Interviewer’s voice: on');
+    expect(screen.queryByRole('button', { name: 'Hear that again' })).not.toBeInTheDocument();
+  });
+
+  it('says so when the interviewer cannot be loaded', async () => {
+    setup(INTERVIEW, {
+      extra: {
+        [`GET /api/v1/sessions/${SESSION_ID}/interview`]: () =>
+          apiError(422, 'no_simulator', 'The interview simulator is not available yet.'),
+      },
+    });
+    expect(await screen.findByText('The interviewer could not be loaded')).toBeVisible();
   });
 });

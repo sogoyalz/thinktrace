@@ -38,6 +38,7 @@ from thinktrace_api.routers import (
     problems,
     questions,
     sessions,
+    simulator,
 )
 from thinktrace_api.storage import Storage, StorageError, storage_from_settings
 
@@ -113,6 +114,7 @@ def create_app(
         attempts.router,
         audio.router,
         sessions.router,
+        simulator.router,
     ):
         v1.include_router(router)
     app.include_router(v1)

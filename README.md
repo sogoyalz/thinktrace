@@ -52,7 +52,7 @@ You find an input that fails, fix your own copy, run it in the browser and expla
 
 ### The bigger idea
 
-The goal is to connect what you said, what you wrote and which tests you ran on one timeline. Feedback can then point to the exact moment it is about. Recording, replay, feedback and a full mock interview are part of the design and still being built; [the project report](docs/PROJECT_REPORT.md) says what is ready.
+The goal is to connect what you said, what you wrote and which tests you ran on one timeline. Feedback can then point to the exact moment it is about. You can already take a full mock interview, with an interviewer who responds to what you do. Recording, replay and feedback are part of the design and still being built; [the project report](docs/PROJECT_REPORT.md) says what is ready.
 
 ## What is inside
 

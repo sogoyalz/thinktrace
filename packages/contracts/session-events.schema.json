@@ -13,7 +13,10 @@
     { "$ref": "#/$defs/RunCompletedEvent" },
     { "$ref": "#/$defs/RunFailedEvent" },
     { "$ref": "#/$defs/CandidateNoteEvent" },
-    { "$ref": "#/$defs/HintRevealedEvent" }
+    { "$ref": "#/$defs/HintRevealedEvent" },
+    { "$ref": "#/$defs/SimulatorStepEvent" },
+    { "$ref": "#/$defs/InterviewerPromptStartedEvent" },
+    { "$ref": "#/$defs/InterviewerPromptEndedEvent" }
   ],
   "$defs": {
     "Uuid": {
@@ -323,6 +326,162 @@
         "t_ms": { "$ref": "#/$defs/TimeMs" },
         "type": { "const": "hint.revealed" },
         "payload": { "$ref": "#/$defs/HintRevealedPayload" }
+      }
+    },
+    "SimulatorStepPayload": {
+      "description": "Interview simulator: something the learner did, and where the rules took the interview.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signal", "stage", "hint_level", "say"],
+      "properties": {
+        "signal": {
+          "$ref": "#/$defs/Slug"
+        },
+        "stage": {
+          "$ref": "#/$defs/Slug"
+        },
+        "hint_level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "say": {
+          "description": "The interviewer's lines for this step, in order.",
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/Slug"
+          }
+        }
+      }
+    },
+    "SimulatorStepEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "event_id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "t_ms": {
+          "$ref": "#/$defs/TimeMs"
+        },
+        "type": {
+          "const": "simulator.step"
+        },
+        "payload": {
+          "$ref": "#/$defs/SimulatorStepPayload"
+        }
+      }
+    },
+    "InterviewerPromptStartedPayload": {
+      "description": "The interviewer starts a line, as audio with its caption or as a caption alone.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["playback_id", "prompt_id", "text", "clip_id", "reason"],
+      "properties": {
+        "playback_id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "prompt_id": {
+          "$ref": "#/$defs/Slug"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "clip_id": {
+          "description": "The clip being played; null when the line is only shown.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slug"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "description": "The signal it answers, or heard_again.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "InterviewerPromptStartedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "event_id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "t_ms": {
+          "$ref": "#/$defs/TimeMs"
+        },
+        "type": {
+          "const": "interviewer.prompt.started"
+        },
+        "payload": {
+          "$ref": "#/$defs/InterviewerPromptStartedPayload"
+        }
+      }
+    },
+    "InterviewerPromptEndedPayload": {
+      "description": "The line started with the same playback_id is over.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["playback_id", "prompt_id", "outcome"],
+      "properties": {
+        "playback_id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "prompt_id": {
+          "$ref": "#/$defs/Slug"
+        },
+        "outcome": {
+          "description": "played: heard to the end. shown: a caption alone. stopped: cut short. failed: the audio could not be played.",
+          "enum": ["played", "shown", "stopped", "failed"]
+        }
+      }
+    },
+    "InterviewerPromptEndedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "event_id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "t_ms": {
+          "$ref": "#/$defs/TimeMs"
+        },
+        "type": {
+          "const": "interviewer.prompt.ended"
+        },
+        "payload": {
+          "$ref": "#/$defs/InterviewerPromptEndedPayload"
+        }
       }
     }
   }

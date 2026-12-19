@@ -1082,6 +1082,21 @@
         "title": "FinishRequest",
         "type": "object"
       },
+      "FollowUpOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": ["id", "stage"],
+        "title": "FollowUpOut",
+        "type": "object"
+      },
       "GroupOut": {
         "properties": {
           "category": {
@@ -1174,6 +1189,123 @@
         },
         "required": ["status", "version", "database", "flags"],
         "title": "Health",
+        "type": "object"
+      },
+      "InterviewProblemOut": {
+        "properties": {
+          "follow_ups": {
+            "items": {
+              "$ref": "#/components/schemas/FollowUpOut"
+            },
+            "title": "Follow Ups",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": ["id", "follow_ups"],
+        "title": "InterviewProblemOut",
+        "type": "object"
+      },
+      "InterviewScript": {
+        "properties": {
+          "key_idea": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KeyIdeaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/PolicyOut"
+          },
+          "problem": {
+            "$ref": "#/components/schemas/InterviewProblemOut"
+          }
+        },
+        "required": ["policy", "problem", "lines", "key_idea"],
+        "title": "InterviewScript",
+        "type": "object"
+      },
+      "InterviewStepOut": {
+        "description": "A recorded `simulator.step` event.",
+        "properties": {
+          "hint_level": {
+            "title": "Hint Level",
+            "type": "integer"
+          },
+          "say": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Say",
+            "type": "array"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "signal": {
+            "title": "Signal",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "t_ms": {
+            "title": "T Ms",
+            "type": "integer"
+          }
+        },
+        "required": ["seq", "t_ms", "signal", "say", "stage", "hint_level"],
+        "title": "InterviewStepOut",
+        "type": "object"
+      },
+      "InterviewSummary": {
+        "properties": {
+          "first_wrong_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Wrong Seq"
+          },
+          "follows_rules": {
+            "title": "Follows Rules",
+            "type": "boolean"
+          },
+          "prompts": {
+            "title": "Prompts",
+            "type": "integer"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "steps": {
+            "title": "Steps",
+            "type": "integer"
+          }
+        },
+        "required": ["stage", "steps", "prompts", "follows_rules", "first_wrong_seq"],
+        "title": "InterviewSummary",
         "type": "object"
       },
       "ItemDetail": {
@@ -1494,6 +1626,43 @@
         },
         "required": ["case_id", "kind", "input", "expected", "visible", "position"],
         "title": "JudgeTest",
+        "type": "object"
+      },
+      "KeyIdeaOut": {
+        "properties": {
+          "idea": {
+            "title": "Idea",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "space": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Space"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          }
+        },
+        "required": ["name", "idea", "time", "space"],
+        "title": "KeyIdeaOut",
         "type": "object"
       },
       "LastSubmit": {
@@ -1882,6 +2051,25 @@
         "title": "LevelCount",
         "type": "object"
       },
+      "LineOut": {
+        "properties": {
+          "has_audio": {
+            "title": "Has Audio",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": ["id", "text", "has_audio"],
+        "title": "LineOut",
+        "type": "object"
+      },
       "LoginIn": {
         "additionalProperties": false,
         "properties": {
@@ -2100,6 +2288,49 @@
         },
         "required": ["items", "page", "page_size", "total"],
         "title": "Page[AdminUserOut]",
+        "type": "object"
+      },
+      "PolicyOut": {
+        "properties": {
+          "hint_ladder": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hint Ladder",
+            "type": "array"
+          },
+          "max_hint_level": {
+            "title": "Max Hint Level",
+            "type": "integer"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleOut"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "signals": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "stages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Stages",
+            "type": "array"
+          },
+          "start_stage": {
+            "title": "Start Stage",
+            "type": "string"
+          }
+        },
+        "required": ["start_stage", "stages", "signals", "max_hint_level", "hint_ladder", "rules"],
+        "title": "PolicyOut",
         "type": "object"
       },
       "ProblemDetail": {
@@ -2641,6 +2872,16 @@
             "title": "Hints Revealed",
             "type": "integer"
           },
+          "interview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterviewSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "last_submit": {
             "anyOf": [
               {
@@ -2687,6 +2928,13 @@
             "title": "Hints Revealed",
             "type": "array"
           },
+          "interview_steps": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewStepOut"
+            },
+            "title": "Interview Steps",
+            "type": "array"
+          },
           "last_seq": {
             "title": "Last Seq",
             "type": "integer"
@@ -2703,7 +2951,7 @@
             "type": "object"
           }
         },
-        "required": ["last_seq", "last_t_ms", "code", "notes", "hints_revealed"],
+        "required": ["last_seq", "last_t_ms", "code", "notes", "hints_revealed", "interview_steps"],
         "title": "ResumeOut",
         "type": "object"
       },
@@ -2746,6 +2994,39 @@
           "review_status"
         ],
         "title": "RubricOut",
+        "type": "object"
+      },
+      "RuleOut": {
+        "properties": {
+          "event": {
+            "title": "Event",
+            "type": "string"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          },
+          "say": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Say",
+            "type": "array"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": ["stage", "event", "say", "next"],
+        "title": "RuleOut",
         "type": "object"
       },
       "SavedCodeOut": {
@@ -2863,7 +3144,7 @@
         "additionalProperties": false,
         "properties": {
           "mode": {
-            "enum": ["practice", "explain_only", "debug"],
+            "enum": ["practice", "explain_only", "debug", "simulator"],
             "title": "Mode",
             "type": "string"
           },
@@ -2925,7 +3206,7 @@
             "type": "string"
           },
           "mode": {
-            "enum": ["practice", "simulator", "explain_only", "debug"],
+            "enum": ["practice", "explain_only", "debug", "simulator"],
             "title": "Mode",
             "type": "string"
           },
@@ -3057,7 +3338,7 @@
             "type": "string"
           },
           "mode": {
-            "enum": ["practice", "simulator", "explain_only", "debug"],
+            "enum": ["practice", "explain_only", "debug", "simulator"],
             "title": "Mode",
             "type": "string"
           },
@@ -6254,6 +6535,54 @@
           }
         },
         "summary": "Finish Session",
+        "tags": ["sessions"]
+      }
+    },
+    "/api/v1/sessions/{session_id}/interview": {
+      "get": {
+        "description": "The interviewer's rules and lines for one of your simulator sessions, from the content\nrelease the session started with.",
+        "operationId": "get_interview_api_v1_sessions__session_id__interview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewScript"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No session of yours with that id"
+          },
+          "409": {
+            "description": "The session is not an interview"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Interview",
         "tags": ["sessions"]
       }
     },

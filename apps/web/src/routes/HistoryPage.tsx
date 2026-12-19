@@ -16,9 +16,10 @@ import { ButtonLink, TextLink } from '../components/ui/Link.tsx';
 import { Pagination } from '../components/ui/Pagination.tsx';
 import { Skeleton } from '../components/ui/Skeleton.tsx';
 import { type SessionOut, useDeleteSession, useSessions } from '../features/practice/api.ts';
-import { MODE_LABELS, STATUS_LABELS } from '../features/practice/labels.ts';
+import { againPath, MODE_LABELS, STATUS_LABELS } from '../features/practice/labels.ts';
 import { browserDrafts } from '../features/practice/recorder/drafts.ts';
 import { deviceOutbox } from '../features/practice/recorder/outbox.ts';
+import { STAGE_LABELS } from '../features/simulator/labels.ts';
 import { messageFor } from '../lib/api/errors.ts';
 import { cx } from '../lib/cx.ts';
 import { formatMinutes, formatWhen } from '../lib/format.ts';
@@ -40,6 +41,13 @@ function outcome(session: SessionOut): string | null {
   const summary = session.result_summary;
   if (summary === null) return null;
   const parts: string[] = [];
+  const { interview } = summary;
+  if (interview) {
+    const stage = STAGE_LABELS[interview.stage]?.name ?? interview.stage;
+    if (interview.stage === 'done') parts.push('Interview finished');
+    else if (interview.steps === 0) parts.push('Interview not started');
+    else parts.push(`Ended during the ${stage.toLowerCase()} stage`);
+  }
   const last = summary.last_submit;
   if (last !== null) {
     parts.push(
@@ -92,7 +100,7 @@ function SessionRow({
             Continue
           </ButtonLink>
         ) : (
-          <TextLink to={`/practice/${session.problem_id}/setup`}>Practise again</TextLink>
+          <TextLink to={againPath(session)}>Practise again</TextLink>
         )}
         <Button
           variant="ghost"

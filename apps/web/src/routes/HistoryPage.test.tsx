@@ -80,6 +80,47 @@ function rows() {
 }
 
 describe('HistoryPage', () => {
+  it('says how far an interview got, and goes back to the simulator', async () => {
+    const summary = {
+      ...FINISHED.result_summary,
+      runs: 0,
+      submits: 0,
+      solved: false,
+      hints_revealed: 2,
+      last_submit: null,
+    };
+    const interview = { steps: 9, prompts: 12, follows_rules: true, first_wrong_seq: null };
+    setup([
+      {
+        ...FINISHED,
+        id: 'done',
+        mode: 'simulator',
+        result_summary: { ...summary, interview: { ...interview, stage: 'done' } },
+      },
+      {
+        ...FINISHED,
+        id: 'early',
+        mode: 'simulator',
+        result_summary: { ...summary, interview: { ...interview, stage: 'implementation' } },
+      },
+      {
+        ...FINISHED,
+        id: 'never',
+        mode: 'simulator',
+        result_summary: { ...summary, interview: { ...interview, steps: 0, stage: 'opening' } },
+      },
+    ]);
+    expect(
+      await screen.findByText(/^Interview finished\. Not submitted\. 2 hints opened\.$/),
+    ).toBeVisible();
+    expect(screen.getByText(/^Ended during the coding stage\./)).toBeVisible();
+    expect(screen.getByText(/^Interview not started\./)).toBeVisible();
+    expect(screen.getAllByRole('link', { name: 'Practise again' })[0]).toHaveAttribute(
+      'href',
+      '/simulator?problem=pair-sum',
+    );
+  });
+
   it('lists the sessions with what happened in each', async () => {
     const { container } = setup();
     await screen.findByRole('heading', { level: 2, name: 'Pair Sum' });

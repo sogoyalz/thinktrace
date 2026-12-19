@@ -2,6 +2,7 @@
  * How the practice room's panes are laid out. On wide screens: problem | code | tests over
  * notes, in resizable panes (drag a divider, or focus it and use the arrow keys). Buttons set
  * the sizes too, for people who cannot drag (WCAG 2.5.7). Sizes are remembered on this device.
+ * In a mock interview the interviewer sits above the problem, always next to the code.
  * On narrow screens the panes stack, one after another.
  */
 import { type ReactNode, useRef } from 'react';
@@ -25,6 +26,8 @@ interface RoomPanesProps {
   /** The editor; left out in explain-only sessions, where notes take its place. */
   readonly code?: ReactNode;
   readonly tests?: ReactNode;
+  /** Mock interviews only. */
+  readonly interviewer?: ReactNode | undefined;
 }
 
 const THREE: Readonly<Record<string, Layout>> = {
@@ -78,15 +81,26 @@ function ResizeHandle({
 function Pane({
   children,
   scroll = true,
+  readingLabel,
+  sized = false,
 }: {
   readonly children: ReactNode;
   readonly scroll?: boolean;
+  /** Names a pane that may have nothing in it to focus, and lets the keyboard reach it to scroll. */
+  readonly readingLabel?: string;
+  /** Lets what is inside fit itself to the pane's height (cqh units). */
+  readonly sized?: boolean;
 }) {
   return (
     <div
+      {...(readingLabel === undefined
+        ? {}
+        : { role: 'group', 'aria-label': readingLabel, tabIndex: 0 })}
+      data-sized-pane={sized ? '' : undefined}
       className={cx(
         'h-full rounded-panel border border-rule bg-surface p-4',
         scroll ? 'overflow-y-auto' : 'flex flex-col',
+        sized && '[container-type:size]',
       )}
     >
       {children}
@@ -137,10 +151,11 @@ function SizeButtons({
   );
 }
 
-function WidePanes({ problem, notes, code, tests }: RoomPanesProps) {
+function WidePanes({ problem, notes, code, tests, interviewer }: RoomPanesProps) {
   const explainOnly = code === undefined;
   const group = useRef<GroupImperativeHandle>(null);
   const side = useRef<GroupImperativeHandle>(null);
+  const left = useRef<GroupImperativeHandle>(null);
   const store = storage();
   const outer = useDefaultLayout({
     id: explainOnly ? 'thinktrace-room-explain' : 'thinktrace-room',
@@ -148,6 +163,10 @@ function WidePanes({ problem, notes, code, tests }: RoomPanesProps) {
   });
   const inner = useDefaultLayout({
     id: 'thinktrace-room-side',
+    ...(store === undefined ? {} : { storage: store }),
+  });
+  const brief = useDefaultLayout({
+    id: 'thinktrace-room-interview',
     ...(store === undefined ? {} : { storage: store }),
   });
   const presets = explainOnly ? TWO : THREE;
@@ -160,62 +179,88 @@ function WidePanes({ problem, notes, code, tests }: RoomPanesProps) {
           onChoose={(preset) => {
             const layout = presets[preset];
             if (layout) group.current?.setLayout(layout);
-            if (preset === 'even') side.current?.setLayout({ tests: 60, notes: 40 });
+            if (preset === 'even') {
+              side.current?.setLayout({ tests: 60, notes: 40 });
+              left.current?.setLayout({ interviewer: 70, brief: 30 });
+            }
           }}
         />
       </div>
-      <Group
-        orientation="horizontal"
-        groupRef={group}
-        defaultLayout={outer.defaultLayout}
-        onLayoutChanged={outer.onLayoutChanged}
-        className="h-[calc(100dvh-13rem)] min-h-[28rem]"
-      >
-        <Panel id="problem" defaultSize={explainOnly ? '45%' : '32%'} minSize="20%">
-          <Pane>{problem}</Pane>
-        </Panel>
-        <ResizeHandle
-          label={
-            explainOnly ? 'Resize the problem and notes panes' : 'Resize the problem and code panes'
-          }
-        />
-        {explainOnly ? (
-          <Panel id="notes" defaultSize="55%" minSize="25%">
-            <Pane>{notes}</Pane>
-          </Panel>
-        ) : (
-          <>
-            <Panel id="code" defaultSize="40%" minSize="25%">
-              <Pane scroll={false}>{code}</Pane>
-            </Panel>
-            <ResizeHandle label="Resize the code and tests panes" />
-            <Panel id="side" defaultSize="28%" minSize="18%">
+      {/* The height is set here: the group gives itself height: 100%, which beats a class. */}
+      <div className="h-[calc(100dvh-13rem)] min-h-[28rem]">
+        <Group
+          orientation="horizontal"
+          groupRef={group}
+          defaultLayout={outer.defaultLayout}
+          onLayoutChanged={outer.onLayoutChanged}
+        >
+          <Panel id="problem" defaultSize={explainOnly ? '45%' : '32%'} minSize="20%">
+            {interviewer === undefined ? (
+              <Pane readingLabel="Problem, scrolls">{problem}</Pane>
+            ) : (
               <Group
                 orientation="vertical"
-                groupRef={side}
-                defaultLayout={inner.defaultLayout}
-                onLayoutChanged={inner.onLayoutChanged}
+                groupRef={left}
+                defaultLayout={brief.defaultLayout}
+                onLayoutChanged={brief.onLayoutChanged}
                 className="h-full"
               >
-                <Panel id="tests" defaultSize="60%" minSize="20%">
-                  <Pane>{tests}</Pane>
+                <Panel id="interviewer" defaultSize="70%" minSize="25%">
+                  <Pane sized>{interviewer}</Pane>
                 </Panel>
-                <ResizeHandle label="Resize the tests and notes panes" vertical />
-                <Panel id="notes" defaultSize="40%" minSize="20%">
-                  <Pane>{notes}</Pane>
+                <ResizeHandle label="Resize the interviewer and problem panes" vertical />
+                <Panel id="brief" defaultSize="30%" minSize="15%">
+                  <Pane readingLabel="Problem, scrolls">{problem}</Pane>
                 </Panel>
               </Group>
+            )}
+          </Panel>
+          <ResizeHandle
+            label={
+              explainOnly
+                ? 'Resize the problem and notes panes'
+                : 'Resize the problem and code panes'
+            }
+          />
+          {explainOnly ? (
+            <Panel id="notes" defaultSize="55%" minSize="25%">
+              <Pane>{notes}</Pane>
             </Panel>
-          </>
-        )}
-      </Group>
+          ) : (
+            <>
+              <Panel id="code" defaultSize="40%" minSize="25%">
+                <Pane scroll={false}>{code}</Pane>
+              </Panel>
+              <ResizeHandle label="Resize the code and tests panes" />
+              <Panel id="side" defaultSize="28%" minSize="18%">
+                <Group
+                  orientation="vertical"
+                  groupRef={side}
+                  defaultLayout={inner.defaultLayout}
+                  onLayoutChanged={inner.onLayoutChanged}
+                  className="h-full"
+                >
+                  <Panel id="tests" defaultSize="60%" minSize="20%">
+                    <Pane readingLabel="Test results, scrolls">{tests}</Pane>
+                  </Panel>
+                  <ResizeHandle label="Resize the tests and notes panes" vertical />
+                  <Panel id="notes" defaultSize="40%" minSize="20%">
+                    <Pane>{notes}</Pane>
+                  </Panel>
+                </Group>
+              </Panel>
+            </>
+          )}
+        </Group>
+      </div>
     </div>
   );
 }
 
-function StackedPanes({ problem, notes, code, tests }: RoomPanesProps) {
+function StackedPanes({ problem, notes, code, tests, interviewer }: RoomPanesProps) {
   return (
     <div className="flex flex-col gap-4">
+      {interviewer !== undefined && <Pane>{interviewer}</Pane>}
       <Pane>{problem}</Pane>
       {code !== undefined && <Pane scroll={false}>{code}</Pane>}
       {tests !== undefined && <Pane>{tests}</Pane>}

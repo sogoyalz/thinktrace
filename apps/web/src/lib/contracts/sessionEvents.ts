@@ -16,7 +16,10 @@ export type SessionEvent =
   | RunCompletedEvent
   | RunFailedEvent
   | CandidateNoteEvent
-  | HintRevealedEvent;
+  | HintRevealedEvent
+  | SimulatorStepEvent
+  | InterviewerPromptStartedEvent
+  | InterviewerPromptEndedEvent;
 export type Uuid = string;
 export type Seq = number;
 /**
@@ -210,4 +213,69 @@ export interface HintRevealedEvent {
 export interface HintRevealedPayload {
   hint_id: string;
   level: number;
+}
+export interface SimulatorStepEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'simulator.step';
+  payload: SimulatorStepPayload;
+}
+/**
+ * Interview simulator: something the learner did, and where the rules took the interview.
+ */
+export interface SimulatorStepPayload {
+  signal: Slug;
+  stage: Slug;
+  hint_level: number;
+  /**
+   * The interviewer's lines for this step, in order.
+   *
+   * @maxItems 10
+   */
+  say: Slug[];
+}
+export interface InterviewerPromptStartedEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'interviewer.prompt.started';
+  payload: InterviewerPromptStartedPayload;
+}
+/**
+ * The interviewer starts a line, as audio with its caption or as a caption alone.
+ */
+export interface InterviewerPromptStartedPayload {
+  playback_id: Uuid;
+  prompt_id: Slug;
+  text: string;
+  /**
+   * The clip being played; null when the line is only shown.
+   */
+  clip_id: Slug | null;
+  /**
+   * The signal it answers, or heard_again.
+   */
+  reason: string;
+}
+export interface InterviewerPromptEndedEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'interviewer.prompt.ended';
+  payload: InterviewerPromptEndedPayload;
+}
+/**
+ * The line started with the same playback_id is over.
+ */
+export interface InterviewerPromptEndedPayload {
+  playback_id: Uuid;
+  prompt_id: Slug;
+  /**
+   * played: heard to the end. shown: a caption alone. stopped: cut short. failed: the audio could not be played.
+   */
+  outcome: 'played' | 'shown' | 'stopped' | 'failed';
 }

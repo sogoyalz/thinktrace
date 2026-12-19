@@ -135,7 +135,9 @@ const signedInPages: RouteObject[] = [
   page('drills/:moduleId/:itemId', 'Drill', async () => ({
     Component: (await import('../routes/drills/DrillPage.tsx')).DrillPage,
   })),
-  soon('simulator', 'Interview simulator', 13, 'A full mock interview, stage by stage.'),
+  page('simulator', 'Interview simulator', async () => ({
+    Component: (await import('../routes/simulator/SimulatorPage.tsx')).SimulatorPage,
+  })),
   page('history', 'History', async () => ({
     Component: (await import('../routes/HistoryPage.tsx')).HistoryPage,
   })),

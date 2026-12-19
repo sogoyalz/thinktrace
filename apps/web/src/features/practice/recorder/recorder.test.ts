@@ -24,6 +24,7 @@ const EMPTY_RESUME: ResumeState = {
   code: null,
   notes: {},
   hints_revealed: [],
+  interview_steps: [],
 };
 
 let counter = 0;
@@ -70,6 +71,24 @@ class FakeServer {
     });
   };
 
+  /** What GET /sessions/{id} gives now. */
+  resume(): ResumeState {
+    const state = { ...EMPTY_RESUME };
+    const notes: Record<string, string> = {};
+    const hints: string[] = [];
+    for (const event of this.events()) {
+      state.last_seq = event.seq;
+      state.last_t_ms = event.t_ms;
+      if (event.type === 'code.snapshot') {
+        const { revision, source, sha256 } = event.payload;
+        state.code = { revision, source, sha256 };
+      } else if (event.type === 'candidate.note') {
+        notes[event.payload.note_id] = event.payload.text;
+      } else if (event.type === 'hint.revealed') hints.push(event.payload.hint_id);
+    }
+    return { ...state, notes, hints_revealed: hints };
+  }
+
   events(): SessionEvent[] {
     return [...this.stored.values()].sort((a, b) => a.seq - b.seq);
   }
@@ -90,6 +109,7 @@ function deps(outbox: Outbox, server: FakeServer, extra: Partial<RecorderDeps> =
   return {
     outbox,
     send: server.send,
+    readResume: () => Promise.resolve(server.resume()),
     snapshotDelayMs: 20,
     noteDelayMs: 20,
     uploadDelayMs: 5,
@@ -143,7 +163,13 @@ describe('SessionRecorder', () => {
     const id = sessionId();
     const outbox = await openOutbox(`test-${id}`);
     const { recorder, restored } = await SessionRecorder.open(start(id), deps(outbox, server));
-    expect(restored).toEqual({ code: STARTER, notes: {}, hintsRevealed: [], resumed: false });
+    expect(restored).toEqual({
+      code: STARTER,
+      notes: {},
+      hintsRevealed: [],
+      interviewSteps: [],
+      resumed: false,
+    });
     await recorder.flush();
     const [started, snapshot] = server.events();
     expect(started).toMatchObject({ seq: 1, t_ms: 0, type: 'session.started', schema_version: 1 });
@@ -258,6 +284,45 @@ describe('SessionRecorder', () => {
     await recorder.close();
   });
 
+  it('asks the server again when the page opens with an out-of-date copy of the session', async () => {
+    const server = new FakeServer();
+    const id = sessionId();
+    const outbox = new MemoryOutbox();
+    const first = await SessionRecorder.open(start(id), deps(outbox, server));
+    first.recorder.codeChanged('my solution');
+    await first.recorder.revealHint('hint-1', 1);
+    await first.recorder.close();
+    expect(await outbox.pending(id)).toEqual([]);
+    // The learner left the room by a link and came back: the page still has the first copy.
+    const second = await SessionRecorder.open(start(id), deps(outbox, server));
+    expect(second.restored).toMatchObject({
+      code: 'my solution',
+      hintsRevealed: ['hint-1'],
+      resumed: true,
+    });
+    await second.recorder.flush();
+    expect(server.events().at(-1)?.type).toBe('session.gap');
+    await second.recorder.close();
+  });
+
+  it('does not open with an out-of-date copy when the server cannot be reached', async () => {
+    const server = new FakeServer();
+    const id = sessionId();
+    const outbox = new MemoryOutbox();
+    const first = await SessionRecorder.open(start(id), deps(outbox, server));
+    first.recorder.codeChanged('my solution');
+    await first.recorder.close();
+    const before = server.events().length;
+    await expect(
+      SessionRecorder.open(
+        start(id),
+        deps(outbox, server, { readResume: () => Promise.reject(offline()) }),
+      ),
+    ).rejects.toThrow('Offline');
+    expect(await outbox.pending(id)).toEqual([]);
+    expect(server.events()).toHaveLength(before);
+  });
+
   it('keeps work on the device while offline, and carries on after a reload', async () => {
     const server = new FakeServer();
     const id = sessionId();
@@ -294,6 +359,7 @@ describe('SessionRecorder', () => {
       code: 'typed before the reload',
       notes: { notes: 'my plan' },
       hintsRevealed: ['hint-1'],
+      interviewSteps: [],
       resumed: true,
     });
     now = 1100;
@@ -396,6 +462,7 @@ describe('SessionRecorder', () => {
       code: { revision: 3, source: 'newer code', sha256: await sha256Hex('newer code') },
       notes: { notes: 'newer note' },
       hints_revealed: [],
+      interview_steps: [],
     };
     const second = await SessionRecorder.open(start(id, resume), deps(outbox, server, { drafts }));
     expect(second.restored).toMatchObject({
@@ -431,6 +498,50 @@ describe('SessionRecorder', () => {
     await recorder.close();
   });
 
+  it('restores an interview from the server and this device, each step once and in order', async () => {
+    const id = sessionId();
+    const server = new FakeServer();
+    const outbox = new MemoryOutbox();
+    const step = (signal: string) => ({
+      signal,
+      say: [`line-${signal}`],
+      stage: 's',
+      hint_level: 0,
+    });
+    let now = 0;
+    const first = await SessionRecorder.open(start(id), deps(outbox, server, { now: () => now }));
+    server.failures = Array.from(
+      { length: 50 },
+      () =>
+        new ApiError({
+          kind: 'network',
+          status: 0,
+          code: 'offline',
+          message: 'Offline',
+          retryable: true,
+        }),
+    );
+    now = 1000;
+    await first.recorder.recordStep(step('a'));
+    now = 2000;
+    await first.recorder.recordStep(step('b'));
+    const seq = first.recorder.lastSeq;
+    first.recorder.stop();
+    const { restored } = await SessionRecorder.open(
+      start(id, {
+        ...EMPTY_RESUME,
+        last_seq: seq - 1,
+        // The server has this one, but the answer saying so was lost.
+        interview_steps: [{ seq: seq - 1, t_ms: 1000, ...step('a') }],
+      }),
+      deps(outbox, new FakeServer()),
+    );
+    expect(restored.interviewSteps).toEqual([
+      { ...step('a'), t_ms: 1000 },
+      { ...step('b'), t_ms: 2000 },
+    ]);
+  });
+
   it('picks up after events the server already has', async () => {
     const server = new FakeServer();
     const id = sessionId();
@@ -440,6 +551,7 @@ describe('SessionRecorder', () => {
       code: { revision: 4, source: 'saved code', sha256: await sha256Hex('saved code') },
       notes: { notes: 'saved note' },
       hints_revealed: ['hint-1'],
+      interview_steps: [],
     };
     const { recorder, restored } = await SessionRecorder.open(
       start(id, resume),
@@ -449,6 +561,7 @@ describe('SessionRecorder', () => {
       code: 'saved code',
       notes: { notes: 'saved note' },
       hintsRevealed: ['hint-1'],
+      interviewSteps: [],
       resumed: true,
     });
     await recorder.flush();

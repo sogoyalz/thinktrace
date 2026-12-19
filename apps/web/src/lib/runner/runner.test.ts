@@ -268,6 +268,25 @@ describe('createRunner', () => {
     expect(failed.cases.map((c) => c.status)).toEqual(['pass', 'error', 'not_run']);
   });
 
+  it('lists every case as not run when the code could not load', async () => {
+    const { runner, workers } = setup();
+    const result = runner.run(REQUEST);
+    workers[0]?.ready();
+    await settle();
+    const error = { type: 'SyntaxError', message: "expected ':'", line: 1, traceback: '' };
+    workers[0]?.reply({
+      type: 'done',
+      result: { ...DONE, status: 'error', passed: 0, cases: [], error },
+    });
+    const failed = await result;
+    expect(failed).toMatchObject({ status: 'error', passed: 0, total: 3, error });
+    expect(failed.cases.map((c) => [c.case_id, c.status])).toEqual([
+      ['a', 'not_run'],
+      ['b', 'not_run'],
+      ['c', 'not_run'],
+    ]);
+  });
+
   it('turns a worker crash during the run into an error result', async () => {
     const { runner, workers } = setup();
     const result = runner.run(REQUEST);

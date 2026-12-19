@@ -123,6 +123,10 @@ export function PracticeCatalogPage() {
           Solve a coding problem while you explain your thinking. Your code runs here in your
           browser, and the session is saved as you go.
         </p>
+        <p>
+          For a full mock interview, with an interviewer who responds to what you do, use the{' '}
+          <TextLink to="/simulator">interview simulator</TextLink>.
+        </p>
       </div>
 
       <section aria-labelledby="filters-heading" className="flex flex-col gap-4">

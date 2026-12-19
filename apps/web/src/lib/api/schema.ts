@@ -821,6 +821,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/sessions/{session_id}/interview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Interview
+     * @description The interviewer's rules and lines for one of your simulator sessions, from the content
+     *     release the session started with.
+     */
+    get: operations['get_interview_api_v1_sessions__session_id__interview_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -1224,6 +1245,13 @@ export interface components {
       /** Last Seq */
       last_seq: number;
     };
+    /** FollowUpOut */
+    FollowUpOut: {
+      /** Id */
+      id: string;
+      /** Stage */
+      stage: string;
+    };
     /** GroupOut */
     GroupOut: {
       /** Category */
@@ -1261,6 +1289,52 @@ export interface components {
       status: 'ok' | 'degraded';
       /** Version */
       version: string;
+    };
+    /** InterviewProblemOut */
+    InterviewProblemOut: {
+      /** Follow Ups */
+      follow_ups: components['schemas']['FollowUpOut'][];
+      /** Id */
+      id: string;
+    };
+    /** InterviewScript */
+    InterviewScript: {
+      key_idea: components['schemas']['KeyIdeaOut'] | null;
+      /** Lines */
+      lines: components['schemas']['LineOut'][];
+      policy: components['schemas']['PolicyOut'];
+      problem: components['schemas']['InterviewProblemOut'];
+    };
+    /**
+     * InterviewStepOut
+     * @description A recorded `simulator.step` event.
+     */
+    InterviewStepOut: {
+      /** Hint Level */
+      hint_level: number;
+      /** Say */
+      say: string[];
+      /** Seq */
+      seq: number;
+      /** Signal */
+      signal: string;
+      /** Stage */
+      stage: string;
+      /** T Ms */
+      t_ms: number;
+    };
+    /** InterviewSummary */
+    InterviewSummary: {
+      /** First Wrong Seq */
+      first_wrong_seq: number | null;
+      /** Follows Rules */
+      follows_rules: boolean;
+      /** Prompts */
+      prompts: number;
+      /** Stage */
+      stage: string;
+      /** Steps */
+      steps: number;
     };
     /** ItemDetail */
     ItemDetail: {
@@ -1376,6 +1450,17 @@ export interface components {
       position: number;
       /** Visible */
       visible: boolean;
+    };
+    /** KeyIdeaOut */
+    KeyIdeaOut: {
+      /** Idea */
+      idea: string;
+      /** Name */
+      name: string;
+      /** Space */
+      space: string | null;
+      /** Time */
+      time: string | null;
     };
     /** LastSubmit */
     LastSubmit: {
@@ -1519,6 +1604,15 @@ export interface components {
       /** Level */
       level: string;
     };
+    /** LineOut */
+    LineOut: {
+      /** Has Audio */
+      has_audio: boolean;
+      /** Id */
+      id: string;
+      /** Text */
+      text: string;
+    };
     /** LoginIn */
     LoginIn: {
       /** Email */
@@ -1604,6 +1698,21 @@ export interface components {
       page_size: number;
       /** Total */
       total: number;
+    };
+    /** PolicyOut */
+    PolicyOut: {
+      /** Hint Ladder */
+      hint_ladder: string[];
+      /** Max Hint Level */
+      max_hint_level: number;
+      /** Rules */
+      rules: components['schemas']['RuleOut'][];
+      /** Signals */
+      signals: string[];
+      /** Stages */
+      stages: string[];
+      /** Start Stage */
+      start_stage: string;
     };
     /** ProblemDetail */
     ProblemDetail: {
@@ -1799,6 +1908,7 @@ export interface components {
     ResultSummary: {
       /** Hints Revealed */
       hints_revealed: number;
+      interview?: components['schemas']['InterviewSummary'] | null;
       last_submit: components['schemas']['LastSubmit'] | null;
       /** Runs */
       runs: number;
@@ -1812,6 +1922,8 @@ export interface components {
       code: components['schemas']['SavedCodeOut'] | null;
       /** Hints Revealed */
       hints_revealed: string[];
+      /** Interview Steps */
+      interview_steps: components['schemas']['InterviewStepOut'][];
       /** Last Seq */
       last_seq: number;
       /** Last T Ms */
@@ -1837,6 +1949,17 @@ export interface components {
       review_status: string;
       /** Version */
       version: number;
+    };
+    /** RuleOut */
+    RuleOut: {
+      /** Event */
+      event: string;
+      /** Next */
+      next: string | null;
+      /** Say */
+      say: string[];
+      /** Stage */
+      stage: string;
     };
     /** SavedCodeOut */
     SavedCodeOut: {
@@ -1890,7 +2013,7 @@ export interface components {
        * Mode
        * @enum {string}
        */
-      mode: 'practice' | 'explain_only' | 'debug';
+      mode: 'practice' | 'explain_only' | 'debug' | 'simulator';
       /** Problem Id */
       problem_id: string;
       settings?: components['schemas']['SessionSettings'];
@@ -1919,7 +2042,7 @@ export interface components {
        * Mode
        * @enum {string}
        */
-      mode: 'practice' | 'simulator' | 'explain_only' | 'debug';
+      mode: 'practice' | 'explain_only' | 'debug' | 'simulator';
       /** Problem Id */
       problem_id: string;
       /** Problem Title */
@@ -1975,7 +2098,7 @@ export interface components {
        * Mode
        * @enum {string}
        */
-      mode: 'practice' | 'simulator' | 'explain_only' | 'debug';
+      mode: 'practice' | 'explain_only' | 'debug' | 'simulator';
       /** Problem Id */
       problem_id: string;
       /** Problem Title */
@@ -3959,6 +4082,51 @@ export interface operations {
         content?: never;
       };
       /** @description Events are missing, or the session cannot be finished */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_interview_api_v1_sessions__session_id__interview_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InterviewScript'];
+        };
+      };
+      /** @description No session of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The session is not an interview */
       409: {
         headers: {
           [name: string]: unknown;

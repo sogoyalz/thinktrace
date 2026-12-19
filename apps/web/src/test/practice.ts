@@ -110,7 +110,14 @@ export function sessionDetail(changes: Partial<SessionDetail> = {}): SessionDeta
     function_name: 'pair_sum',
     check_mode: 'valid-pair',
     starting_code: STARTER,
-    resume: { last_seq: 0, last_t_ms: 0, code: null, notes: {}, hints_revealed: [] },
+    resume: {
+      last_seq: 0,
+      last_t_ms: 0,
+      code: null,
+      notes: {},
+      hints_revealed: [],
+      interview_steps: [],
+    },
     ...changes,
   };
 }

@@ -164,6 +164,8 @@ test('an exception gives its type, message and line', async ({ page }) => {
 
   const syntax = await run(page, solve('def solve(x)\n    return x\n'));
   expect(syntax.error).toMatchObject({ type: 'SyntaxError', line: 1 });
+  expect(syntax.cases).toHaveLength(syntax.total);
+  expect(syntax.cases.every((item) => item.status === 'not_run')).toBe(true);
 });
 
 test('printed output is kept per case and capped at 10 KB', async ({ page }) => {

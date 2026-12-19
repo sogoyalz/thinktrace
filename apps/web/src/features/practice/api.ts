@@ -12,7 +12,8 @@ export type ProblemPage = components['schemas']['ProblemPage'];
 export type SessionOut = components['schemas']['SessionOut'];
 export type SessionDetail = components['schemas']['SessionDetail'];
 export type SessionCreate = components['schemas']['SessionCreate'];
-export type PracticeMode = SessionCreate['mode'];
+/** The ways to practise a problem on its setup page; the simulator has its own page. */
+export type PracticeMode = ProblemDetail['modes'][number];
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export interface ProblemFilters {
@@ -94,17 +95,24 @@ export function useSessions(query: {
   });
 }
 
+function readSession(sessionId: string): Promise<SessionDetail> {
+  return call(
+    api.GET('/api/v1/sessions/{session_id}', { params: { path: { session_id: sessionId } } }),
+  );
+}
+
+/** The newest saved work in a session, straight from the server. */
+export async function readResume(sessionId: string): Promise<SessionDetail['resume']> {
+  return (await readSession(sessionId)).resume;
+}
+
 export function useSessionDetail(sessionId: string | undefined) {
   return useQuery({
     queryKey: keys.session(sessionId ?? ''),
-    queryFn: () =>
-      call(
-        api.GET('/api/v1/sessions/{session_id}', {
-          params: { path: { session_id: sessionId ?? '' } },
-        }),
-      ),
+    queryFn: () => readSession(sessionId ?? ''),
     enabled: sessionId !== undefined,
-    // The page keeps its own copy once recording starts; reloading the page fetches it again.
+    // The page keeps its own copy once recording starts. Reloading the page fetches it again, and
+    // the recorder asks the server when this copy is out of date.
     staleTime: Number.POSITIVE_INFINITY,
     refetchOnWindowFocus: false,
   });

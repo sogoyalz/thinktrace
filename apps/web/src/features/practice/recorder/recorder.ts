@@ -20,6 +20,7 @@ import type {
   RunKind,
   SessionEvent,
 } from '../../../lib/contracts/sessionEvents.ts';
+import type { Step, TimedStep } from '../../simulator/engine.ts';
 import type { RunResult } from '../../../lib/runner/types.ts';
 import { SessionClock } from './clock.ts';
 import { browserDrafts, type Draft, type DraftStore } from './drafts.ts';
@@ -55,6 +56,8 @@ export interface RecorderStart {
 export interface RecorderDeps {
   readonly outbox: Outbox;
   readonly send: SendBatch;
+  /** What the server has now, for when the page's copy turns out to be out of date. */
+  readonly readResume: () => Promise<ResumeState>;
   readonly onUpload?: (state: UploadState) => void;
   /** The monotonic clock, in ms (performance.now). */
   readonly now?: () => number;
@@ -74,6 +77,8 @@ export interface Restored {
   readonly code: string;
   readonly notes: Readonly<Record<string, string>>;
   readonly hintsRevealed: readonly string[];
+  /** Simulator sessions: the interview so far, in order. */
+  readonly interviewSteps: readonly TimedStep[];
   /** True when the session was already under way (the page was reloaded or reopened). */
   readonly resumed: boolean;
 }
@@ -156,14 +161,23 @@ export class SessionRecorder {
       outbox.pending(start.sessionId),
       outbox.mark(start.sessionId),
     ]);
-    const { resume } = start;
+    // The page may hold a copy of the session from before this device's last events were sent,
+    // for example after leaving the room by a link and coming back. Opening with it would show
+    // old work, and save that over the newer work.
+    const covered = (rows[0]?.seq ?? Number.POSITIVE_INFINITY) <= start.resume.last_seq + 1;
+    const outOfDate = (mark?.last_seq ?? 0) > start.resume.last_seq && !covered;
+    const resume = outOfDate ? await deps.readResume() : start.resume;
     const drafts = deps.drafts ?? browserDrafts;
     const draft = drafts.read(start.sessionId);
     let code: SavedCode | null = resume.code;
     const notes: Record<string, string> = { ...resume.notes };
     const hints = new Set(resume.hints_revealed);
+    // By seq: an event can be both stored on the server and still waiting here.
+    const steps = new Map<number, TimedStep>(
+      resume.interview_steps.map(({ seq, ...step }) => [seq, step]),
+    );
     let lastT = Math.max(resume.last_t_ms, mark?.last_t_ms ?? 0, draft?.t_ms ?? 0);
-    for (const { event } of rows) {
+    for (const { event, seq } of rows) {
       lastT = Math.max(lastT, event.t_ms);
       if (
         event.type === 'code.snapshot' &&
@@ -178,6 +192,8 @@ export class SessionRecorder {
         notes[event.payload.note_id] = event.payload.text;
       } else if (event.type === 'hint.revealed') {
         hints.add(event.payload.hint_id);
+      } else if (event.type === 'simulator.step') {
+        steps.set(seq, { ...event.payload, t_ms: event.t_ms });
       }
     }
     const lastSeq = Math.max(resume.last_seq, mark?.last_seq ?? 0, rows.at(-1)?.seq ?? 0);
@@ -220,6 +236,7 @@ export class SessionRecorder {
         code: recorder.#latestSource,
         notes: { ...notes },
         hintsRevealed: [...hints],
+        interviewSteps: [...steps.entries()].sort(([a], [b]) => a - b).map(([, step]) => step),
         resumed: lastSeq > 0,
       },
     };
@@ -313,6 +330,21 @@ export class SessionRecorder {
       await this.#append('hint.revealed', { hint_id: hintId, level });
       this.#hints.add(hintId);
     });
+  }
+
+  /** A signal in a mock interview, and where it took the interview. */
+  recordStep({ signal, say, stage, hint_level }: Step): Promise<void> {
+    return this.#serial(() =>
+      this.#append('simulator.step', { signal, say: [...say], stage, hint_level }),
+    );
+  }
+
+  promptStarted(prompt: PayloadOf<'interviewer.prompt.started'>): Promise<void> {
+    return this.#serial(() => this.#append('interviewer.prompt.started', prompt));
+  }
+
+  promptEnded(prompt: PayloadOf<'interviewer.prompt.ended'>): Promise<void> {
+    return this.#serial(() => this.#append('interviewer.prompt.ended', prompt));
   }
 
   /** Save the code and record that a run is starting. */

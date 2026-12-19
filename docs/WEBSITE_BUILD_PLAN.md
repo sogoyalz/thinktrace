@@ -354,6 +354,7 @@ All routes are under `/api/v1`, except `/health`.
 | Questions | GET `/questions/{item_id}`; GET `/question-sets?pick=&count=&module=&level=` | One question by its id, and a short set to work through (Step 11) |
 | Drills | GET `/drills/{module_id}/{ref}`; GET `/drill-sets?module=&pick=&count=&level=` | One drill by its id or number, and a short set from one module (Step 12) |
 | Attempts | POST `/modules/{id}/items/{item_id}/attempts`; GET `/modules/{id}/items/{item_id}/attempts`; GET `/attempts/{id}` | The learner rates it and ticks the points covered; from Step 15 the rule engine also checks it as soon as it is saved |
+| Interview simulator | GET `/sessions/{id}/interview` | The rules, the interviewer's lines and the key idea for a session with mode `simulator` (Step 13) |
 | Review | POST `/sessions/{id}/evaluate` (202 Accepted); GET `/sessions/{id}/review`; POST `/findings/{id}/dispute` | |
 | Jobs | GET `/jobs/{id}` | Only the owner of the job can see it |
 | Dashboard | GET `/dashboard/summary`; GET `/dashboard/activity?from=&to=`; GET `/dashboard/skills`; GET `/dashboard/review-queue`; GET `/dashboard/recommendations` | |
@@ -374,7 +375,7 @@ All routes are under `/api/v1`, except `/health`.
 | `/learn` | Learn hub | Course chapters, AlgoHear lessons, worked and contrast interviews |
 | `/learn/course/:id`, `/learn/algohear/:id`, `/learn/interviews/:id` | Lesson player | Turn-by-turn text with speaker labels, audio when allowed, captions, code panel, pause and repeat, "try it" exercise, mark as complete |
 | `/practice` | Problem catalog | Filter by topic, difficulty and mode; progress badges |
-| `/practice/:problemId/setup` | Setup | Mode (practice, explain-only, debug, simulator), microphone or text, timer, hint level, consent for recording |
+| `/practice/:problemId/setup` | Setup | Mode (practice, explain-only, debug), microphone or text, timer, hint level, consent for recording |
 | `/practice/session/:sessionId` | Practice room | Problem pane, Monaco editor, run and submit, test results, notes box, interviewer prompt captions, mic indicator, timer, save status, end-session dialog |
 | `/practice/session/:sessionId/processing` | Processing | Saving, transcribing and evaluating progress, retry, "continue without transcript" |
 | `/review/:sessionId` | Review and replay | Section 7.1 |
@@ -1016,7 +1017,7 @@ Sessions API (section 6) and event storage (section 5.3).
 - **Checks:** 350 web tests, 426 API tests and 1,235 root tests pass. All 11 Playwright tests pass in Chrome, taking 2.2 minutes; the new journey also passed 3 more times in a row.
 - **Left for later:**
   - Clearing the outbox and the drafts copy at sign-out (Step 21).
-  - Recording out loud (Step 14), and the simulator.
+  - Recording out loud (Step 14), and the simulator (done in Step 13).
 
 ### Step 10: Learn (course, AlgoHear and interviews)
 
@@ -1195,6 +1196,36 @@ editor.
 **Done when:** a full simulated interview runs from start to finish, and every fixture in `fixtures.json` passes in both implementations.
 
 **Tests:** the state machine fixtures, the hint ladder ordering, and a simulator session replaying correctly.
+
+**Status:** done 2026-12-18. A full mock interview runs from start to finish in Chrome, with a reload in the middle, and all 60 golden interviews in `fixtures.json` pass in both implementations. Notes on what was built:
+- **The rules** are a pure state machine, written twice: `apps/web/src/features/simulator/engine.ts` and `apps/api/thinktrace_api/simulator/engine.py`. The browser runs its copy, so the interviewer answers at once and works without a connection.
+- **Three new events** in `packages/contracts`: `simulator.step` (the signal, the interviewer's lines, the stage and the hint level), `interviewer.prompt.started` and `interviewer.prompt.ended`. Each hint also writes `hint.revealed`.
+- **The API:**
+  - `POST /sessions` accepts mode `simulator`. The sessions routes do the rest, as for any practice session.
+  - `GET /sessions/{id}/interview` gives the rules, the problem's follow-ups, the words of every line and the key idea, from the release the session started with.
+  - Finishing replays the recorded signals through the Python rules. `result_summary.interview` says which stage it reached and whether every step follows the rules. A step that does not is kept and reported, not refused.
+- **The pages:**
+  - `/simulator` picks a problem ("Surprise me" is the default), keeps to 40 minutes if wanted, and offers an interview in progress.
+  - The practice room has the interviewer above the problem: the stage, the conversation, the key idea after the last hint, and only the buttons the rules answer in that stage.
+  - The interview and its clock start when the learner presses "Start the interview". Every line is on the page; the voice plays when audio is allowed, and can be stopped, heard again or turned off.
+- **Signals from the room:** starting to code, a failed test, a fix, passing tests, two minutes of coding with nothing explained, five minutes left, and time up. After two quiet minutes the interviewer checks in, at most twice, and never with a hint.
+- **Choices to know about:**
+  - "I am stuck" is a button only. The policy also allows a timer for it, but guessing that someone is stuck would give hints nobody asked for.
+  - Test results get an answer only in the testing stage, as in the policy.
+  - "Five minutes left" moves the interview on to testing only from an earlier stage.
+- **Also fixed in the practice room** (the first three were there since Step 9):
+  - Leaving a session by a link and coming back showed the starting code, and saved it over the newer work. The recorder now asks the server again when the page's copy is out of date.
+  - Running code that could not load (a syntax error, or no function) made a result the API refused, and nothing after it could be saved. Every test is now listed as "not run".
+  - The panes stayed at their smallest height on any screen. They now use the height of the window.
+  - The problem and test panes can be reached and scrolled with the keyboard.
+- **Known limits:**
+  - Nothing listens to the learner. The interviewer believes the buttons, so an answer is not judged.
+  - Three signals need the learner's words and wait for transcripts (Step 19): naming an algorithm without a reason, stating a wrong cost, and apologising for a pause.
+  - The key idea and the lines reach the browser at the start, so someone who looks at the network traffic can read them.
+  - No one has listened to the interviewer's clips on this page.
+- **Tests:** the golden interviews in both languages, the hint ladder, carrying on from any point, the interviewer's timers and voice, the replay check (including steps that break the rules), and two Playwright journeys in `e2e/simulator.spec.ts`.
+- **Checks:** 554 web tests, 593 API tests and 1,238 root tests pass, and so do all 36 Playwright tests.
+- **Left for later:** showing the interview in a replay (Step 16) and feedback on it (Step 15).
 
 ### Step 14: Microphone recording and upload
 

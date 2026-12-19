@@ -102,7 +102,8 @@ function SetupForm({ problem }: { readonly problem: ProblemDetail }) {
           onChange={setMode}
         />
         <p className={HINT}>
-          Coming in a later update: the interview simulator, a full mock interview stage by stage.
+          For a full mock interview, stage by stage, use the{' '}
+          <TextLink to={`/simulator?problem=${problem.id}`}>interview simulator</TextLink>.
         </p>
       </div>
 

@@ -29,16 +29,17 @@ from thinktrace_api.pagination import Page, Paging
 from thinktrace_api.routers.common import SLUG_PATTERN, not_found
 from thinktrace_api.sessions import lifecycle
 from thinktrace_api.sessions.events import MAX_BATCH_EVENTS, check_events, store_batch
+from thinktrace_api.simulator import script
 from thinktrace_api.viewer import SignedIn, require_user_id
 
 router = APIRouter(prefix="/sessions", tags=["sessions"])
 
-# "simulator" arrives with the interview simulator (Step 13) and "mic" with recording (Step 14).
-Mode = Literal["practice", "explain_only", "debug"]
+# "simulator" is a mock interview (routers/simulator.py).
+Mode = Literal["practice", "explain_only", "debug", "simulator"]
+# "mic" arrives with recording (Step 14).
 AnswerMode = Literal["text"]
 StatusFilter = Literal["active", "finished"]
-# Every mode and status a stored session can have (models/practice.py).
-StoredMode = Literal["practice", "simulator", "explain_only", "debug"]
+# Every status a stored session can have (models/practice.py).
 SessionStatus = Literal[
     "draft", "active", "finalizing", "recorded", "transcribing", "review_ready", "evaluating", "complete", "abandoned"
 ]
@@ -74,6 +75,16 @@ class LastSubmit(BaseModel):
     revision: int
 
 
+class InterviewSummary(BaseModel):
+    # The stage the interview ended in; "done" when the interviewer closed it.
+    stage: str
+    steps: int
+    prompts: int
+    # Replaying the learner's signals through the rules gave exactly the recorded steps.
+    follows_rules: bool
+    first_wrong_seq: int | None
+
+
 class ResultSummary(BaseModel):
     """Filled in when the session finishes."""
 
@@ -83,6 +94,8 @@ class ResultSummary(BaseModel):
     solved: bool
     last_submit: LastSubmit | None
     hints_revealed: int
+    # Simulator sessions only.
+    interview: InterviewSummary | None = None
 
 
 class SessionOut(BaseModel):
@@ -90,7 +103,7 @@ class SessionOut(BaseModel):
     problem_id: str
     problem_title: str
     problem_version: int
-    mode: StoredMode
+    mode: Mode
     status: SessionStatus
     settings: SessionSettings
     started_at: datetime | None
@@ -111,12 +124,25 @@ class SavedCodeOut(BaseModel):
     sha256: str
 
 
+class InterviewStepOut(BaseModel):
+    """A recorded `simulator.step` event."""
+
+    seq: int
+    t_ms: int
+    signal: str
+    say: list[str]
+    stage: str
+    hint_level: int
+
+
 class ResumeOut(BaseModel):
     last_seq: int
     last_t_ms: int
     code: SavedCodeOut | None
     notes: dict[str, str]
     hints_revealed: list[str]
+    # Simulator sessions: the interview so far, in order.
+    interview_steps: list[InterviewStepOut]
 
 
 class SessionDetail(SessionOut):
@@ -168,7 +194,7 @@ def _out(session: PracticeSession, title: str) -> SessionOut:
         problem_id=session.problem_id,
         problem_title=title,
         problem_version=session.problem_version,
-        mode=cast(StoredMode, session.mode),
+        mode=cast(Mode, session.mode),
         status=cast(SessionStatus, session.status),
         settings=SessionSettings.model_validate(session.settings),
         started_at=session.started_at,
@@ -201,6 +227,8 @@ async def create_session(body: SessionCreate, db: DbSession, viewer: SignedIn, r
     problem = await db.get(Problem, (release_id, body.problem_id))
     if problem is None:
         raise not_found("problem", "problem_not_found")
+    if body.mode == "simulator":
+        await script.load_policy(db, release_id)  # refuses when the release has no simulator
     settings = body.settings.model_dump()
     if body.mode == "debug":
         challenges = [cid for cid, _title in await lifecycle.debug_challenges(db, release_id, problem.id)]
@@ -276,6 +304,7 @@ async def get_session(session_id: uuid.UUID, db: DbSession, viewer: SignedIn, re
     session = await _owned(db, session_id, require_user_id(viewer))
     problem = await _problem(db, session)
     resume = await lifecycle.resume_state(db, session.id)
+    steps = await script.recorded_steps(db, session.id) if session.mode == script.SIMULATOR else []
     response.headers["Cache-Control"] = "private, no-store"
     return SessionDetail(
         **_out(session, problem.title).model_dump(),
@@ -291,6 +320,17 @@ async def get_session(session_id: uuid.UUID, db: DbSession, viewer: SignedIn, re
             else SavedCodeOut(revision=resume.code.revision, source=resume.code.source, sha256=resume.code.sha256),
             notes=resume.notes,
             hints_revealed=resume.hints_revealed,
+            interview_steps=[
+                InterviewStepOut(
+                    seq=s.seq,
+                    t_ms=s.t_ms,
+                    signal=s.step.signal,
+                    say=list(s.step.say),
+                    stage=s.step.stage,
+                    hint_level=s.step.hint_level,
+                )
+                for s in steps
+            ],
         ),
     )
 
@@ -315,6 +355,8 @@ async def add_events(session_id: uuid.UUID, body: EventBatch, db: DbSession, vie
         started.payload["mode"] != session.mode or started.payload["problem_id"] != session.problem_id
     ):
         raise AppError(422, "session_mismatch", "session.started names a different mode or problem than this session.")
+    if session.mode != script.SIMULATOR and any(e.type == script.STEP_EVENT for e in events):
+        raise AppError(422, "session_mismatch", "Only a mock interview can record simulator.step events.")
     result = await store_batch(db, session, events)
     await db.commit()
     return EventBatchResult(

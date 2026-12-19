@@ -28,6 +28,7 @@ from thinktrace_api.models import (
     SessionEvent,
 )
 from thinktrace_api.sessions.events import gaps
+from thinktrace_api.simulator import script
 
 ACTIVE = "active"
 # After finishing: Step 9 uses review_ready; later steps move sessions through the others.
@@ -199,7 +200,10 @@ async def finish(db: AsyncSession, session: PracticeSession, last_seq: int) -> N
     session.final_revision = final.revision if final else None
     session.final_sha256 = final.sha256 if final else None
     session.submitted = bool(submitted)
-    session.result_summary = await _summary(db, session.id)
+    summary = await _summary(db, session.id)
+    if session.mode == script.SIMULATOR:
+        summary["interview"] = await script.interview_summary(db, session)
+    session.result_summary = summary
 
     day = local_day(ended, await user_zone(db, session.user_id))
     await add_activity(db, session.user_id, day, minutes=round(duration / 60_000), sessions=1)

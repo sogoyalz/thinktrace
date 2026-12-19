@@ -171,6 +171,45 @@
       "payload": {
         "reason": "finished"
       }
+    },
+    {
+      "schema_version": 1,
+      "event_id": "0193b3a0-0000-7000-8000-000000000112",
+      "seq": 12,
+      "t_ms": 12000,
+      "type": "simulator.step",
+      "payload": {
+        "signal": "proposes_brute",
+        "stage": "optimization",
+        "hint_level": 0,
+        "say": ["ivb-reason-02"]
+      }
+    },
+    {
+      "schema_version": 1,
+      "event_id": "0193b3a0-0000-7000-8000-000000000113",
+      "seq": 13,
+      "t_ms": 13000,
+      "type": "interviewer.prompt.started",
+      "payload": {
+        "playback_id": "0193b3a0-0000-7000-8000-0000000000a1",
+        "prompt_id": "ivb-reason-02",
+        "text": "That works. What would it cost in time and memory?",
+        "clip_id": "ivb-reason-02",
+        "reason": "proposes_brute"
+      }
+    },
+    {
+      "schema_version": 1,
+      "event_id": "0193b3a0-0000-7000-8000-000000000114",
+      "seq": 14,
+      "t_ms": 14000,
+      "type": "interviewer.prompt.ended",
+      "payload": {
+        "playback_id": "0193b3a0-0000-7000-8000-0000000000a1",
+        "prompt_id": "ivb-reason-02",
+        "outcome": "played"
+      }
     }
   ],
   "invalid": [
@@ -473,6 +512,57 @@
           "note_id": "notes",
           "text": "Use a map from value to index.",
           "source": "spoken"
+        }
+      }
+    },
+    {
+      "why": "a step with a hint level below zero",
+      "expect": "payload.hint_level must be at least 0",
+      "event": {
+        "schema_version": 1,
+        "event_id": "0193b3a0-0000-7000-8000-000000000112",
+        "seq": 12,
+        "t_ms": 12000,
+        "type": "simulator.step",
+        "payload": {
+          "signal": "proposes_brute",
+          "stage": "optimization",
+          "hint_level": -1,
+          "say": ["ivb-reason-02"]
+        }
+      }
+    },
+    {
+      "why": "an interviewer line with no words",
+      "expect": "payload.text is shorter than 1 characters",
+      "event": {
+        "schema_version": 1,
+        "event_id": "0193b3a0-0000-7000-8000-000000000113",
+        "seq": 13,
+        "t_ms": 13000,
+        "type": "interviewer.prompt.started",
+        "payload": {
+          "playback_id": "0193b3a0-0000-7000-8000-0000000000a1",
+          "prompt_id": "ivb-reason-02",
+          "text": "",
+          "clip_id": "ivb-reason-02",
+          "reason": "proposes_brute"
+        }
+      }
+    },
+    {
+      "why": "a line that ended in an unknown way",
+      "expect": "payload.outcome must be one of",
+      "event": {
+        "schema_version": 1,
+        "event_id": "0193b3a0-0000-7000-8000-000000000114",
+        "seq": 14,
+        "t_ms": 14000,
+        "type": "interviewer.prompt.ended",
+        "payload": {
+          "playback_id": "0193b3a0-0000-7000-8000-0000000000a1",
+          "prompt_id": "ivb-reason-02",
+          "outcome": "ignored"
         }
       }
     }

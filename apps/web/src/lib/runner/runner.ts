@@ -118,6 +118,20 @@ class PythonWorker {
   }
 }
 
+/** A case that gave no answer: never reached, or stopped part way. */
+function withoutResult(caseId: string, status: CaseResult['status']): CaseResult {
+  return {
+    case_id: caseId,
+    status,
+    got: null,
+    expected: null,
+    stdout: '',
+    error: null,
+    note: null,
+    elapsed_ms: 0,
+  };
+}
+
 export function createRunner({
   createWorker = defaultWorker,
   onStatus,
@@ -201,19 +215,8 @@ function runOn(
     /** The run did not finish: keep the cases that did, and mark the rest. */
     function unfinished(status: 'timeout' | 'error', error: CodeError): RunResult {
       const cases = request.cases.map((testCase, index): CaseResult => {
-        const finished = done[index];
-        if (finished !== undefined) return finished;
         const stuck = loaded !== null && index === done.length;
-        return {
-          case_id: testCase.case_id,
-          status: stuck ? status : 'not_run',
-          got: null,
-          expected: null,
-          stdout: '',
-          error: null,
-          note: null,
-          elapsed_ms: 0,
-        };
+        return done[index] ?? withoutResult(testCase.case_id, stuck ? status : 'not_run');
       });
       return {
         status,
@@ -272,7 +275,12 @@ function runOn(
             status: result.status,
             passed: result.passed,
             total: result.total,
-            cases: result.cases,
+            // Code that cannot load gives no case results. Every case is still listed, so the
+            // counts match the cases, which a saved session requires.
+            cases: request.cases.map(
+              (testCase, index) =>
+                result.cases[index] ?? withoutResult(testCase.case_id, 'not_run'),
+            ),
             stdout: result.stdout,
             error: result.error,
             output_truncated: result.output_truncated,

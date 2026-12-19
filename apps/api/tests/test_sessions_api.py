@@ -205,14 +205,21 @@ async def test_a_new_session_is_active_with_its_settings(ada: Learner) -> None:
     detail = await ada.get(f"/sessions/{created['id']}")
     assert detail["starting_code"] == f.problem(uuid.uuid4()).starter_code
     assert detail["function_name"] == "pair_sum"
-    assert detail["resume"] == {"last_seq": 0, "last_t_ms": 0, "code": None, "notes": {}, "hints_revealed": []}
+    assert detail["resume"] == {
+        "last_seq": 0,
+        "last_t_ms": 0,
+        "code": None,
+        "notes": {},
+        "hints_revealed": [],
+        "interview_steps": [],
+    }
 
 
 @pytest.mark.parametrize(
     ("body", "status", "code"),
     [
         ({"problem_id": "no-such-problem", "mode": "practice"}, 404, "problem_not_found"),
-        ({"problem_id": "pair-sum", "mode": "simulator"}, 422, "validation_error"),
+        ({"problem_id": "pair-sum", "mode": "simulator"}, 422, "no_simulator"),
         ({"problem_id": "pair-sum", "mode": "practice", "settings": {"answer_mode": "mic"}}, 422, "validation_error"),
         ({"problem_id": "pair-sum", "mode": "practice", "settings": {"timer_minutes": 2}}, 422, "validation_error"),
         ({"problem_id": "pair-sum", "mode": "practice", "settings": {"surprise": True}}, 422, "validation_error"),
@@ -456,6 +463,7 @@ async def test_the_session_detail_has_what_a_reloaded_page_needs(ada: Learner) -
         "code": {"revision": 2, "source": SOLVED, "sha256": sha(SOLVED)},
         "notes": {"notes": "second idea", "aside": "a side note"},
         "hints_revealed": ["hint-1"],
+        "interview_steps": [],
     }
 
 
@@ -506,6 +514,7 @@ async def test_finishing_fills_in_the_summary_and_counts_the_day(ada: Learner, s
         "solved": True,
         "last_submit": {"status": "pass", "passed": 2, "total": 2, "revision": 2},
         "hints_revealed": 1,
+        "interview": None,
     }
     row = await session.get(PracticeSession, uuid.UUID(sid))
     assert row is not None

@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 import { messageFor } from '../../lib/api/errors.ts';
-import { sendEvents, type SessionDetail } from './api.ts';
+import { readResume, sendEvents, type SessionDetail } from './api.ts';
 import { deviceOutbox } from './recorder/outbox.ts';
 import { type RecorderStart, type Restored, SessionRecorder } from './recorder/recorder.ts';
 import { lockSession, type TabLock } from './recorder/tabLock.ts';
@@ -55,6 +55,7 @@ function openEntry(start: RecorderStart): Entry {
       const { recorder, restored } = await SessionRecorder.open(start, {
         outbox,
         send: sendEvents,
+        readResume: () => readResume(start.sessionId),
         onUpload: (state) => {
           for (const listener of listeners) listener(state);
         },

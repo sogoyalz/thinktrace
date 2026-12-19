@@ -12,8 +12,8 @@ import { type Hint, inputSpec, showValue, textList } from '../problem.ts';
 interface ProblemPaneProps {
   readonly problem: ProblemDetail;
   readonly headingId: string;
-  /** The hints this session may open, in order. */
-  readonly hints: readonly Hint[];
+  /** The hints this session may open, in order. Null in an interview: the interviewer gives them. */
+  readonly hints: readonly Hint[] | null;
   readonly revealed: ReadonlySet<string>;
   readonly onReveal: (hint: Hint) => Promise<void>;
 }
@@ -50,7 +50,11 @@ function callText(input: Readonly<Record<string, unknown>>): string {
     .join(', ');
 }
 
-function Hints({ hints, revealed, onReveal }: Omit<ProblemPaneProps, 'problem' | 'headingId'>) {
+function Hints({
+  hints,
+  revealed,
+  onReveal,
+}: Pick<ProblemPaneProps, 'revealed' | 'onReveal'> & { readonly hints: readonly Hint[] }) {
   const [opening, setOpening] = useState(false);
   /** The hint being opened: it takes focus as soon as it appears. */
   const focusNext = useRef<string | null>(null);
@@ -195,12 +199,14 @@ export function ProblemPane({ problem, headingId, hints, revealed, onReveal }: P
         </section>
       )}
 
-      <section className="flex flex-col gap-2" aria-labelledby={`${headingId}-hints`}>
-        <h3 id={`${headingId}-hints`} className="text-base">
-          Hints
-        </h3>
-        <Hints hints={hints} revealed={revealed} onReveal={onReveal} />
-      </section>
+      {hints !== null && (
+        <section className="flex flex-col gap-2" aria-labelledby={`${headingId}-hints`}>
+          <h3 id={`${headingId}-hints`} className="text-base">
+            Hints
+          </h3>
+          <Hints hints={hints} revealed={revealed} onReveal={onReveal} />
+        </section>
+      )}
     </div>
   );
 }
