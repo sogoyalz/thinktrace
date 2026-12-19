@@ -249,6 +249,31 @@ def _correctness(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
     return _Judged(GAP, 1, reasons, text + "every input.", runs)
 
 
+def unexpected_times(facts: ProblemFacts, statements: Sequence[Statement]) -> list[tuple[Statement, complexity.Claim]]:
+    """The time costs given, when none of them is usual for this problem. With one usual cost
+    among them it is empty: the others may belong to a baseline."""
+    known = {claim.cost for approach in facts.approaches for claim in complexity.claims(approach.time)}
+    for criterion in facts.criteria:
+        if criterion.id == "complexity":
+            known |= {c.cost for fact in criterion.expected for c in complexity.claims(fact) if c.of == complexity.TIME}
+    times = [
+        (s, claim)
+        for s in statements
+        if not s.text.endswith("?")
+        for claim in complexity.claims(s.text)
+        if claim.of == complexity.TIME
+    ]
+    return times if known and all(claim.cost not in known for _, claim in times) else []
+
+
+def names_without_reason(facts: ProblemFacts, statements: Sequence[Statement]) -> bool:
+    """An approach is named, with nothing about how or why it works here."""
+    criterion = next((c for c in facts.criteria if c.id == "approach"), None)
+    if criterion is None:
+        return False
+    return _approach(facts, criterion, Record(statements=statements, code=(), runs=())).kind == GAP
+
+
 def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
     stated = [(s, claim) for s in record.statements if not s.text.endswith("?") for claim in complexity.claims(s.text)]
     if not stated:
@@ -257,17 +282,8 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         )
     quotes = _unique(s for s, _ in stated)
     when = clock(quotes[0].t_ms)
-    expected = {complexity.TIME: set[str](), complexity.SPACE: set[str]()}
-    for approach in facts.approaches:
-        for of, cost in ((complexity.TIME, approach.time), (complexity.SPACE, approach.space)):
-            expected[of].update(claim.cost for claim in complexity.claims(cost))
-    for fact in criterion.expected:
-        for claim in complexity.claims(fact):
-            expected[claim.of].add(claim.cost)
-    times = [(s, claim) for s, claim in stated if claim.of == complexity.TIME]
-    known = expected[complexity.TIME]
-    # Only when none of the times given is a usual one: the others may belong to a baseline.
-    if times and known and all(claim.cost not in known for _, claim in times):
+    times = unexpected_times(facts, record.statements)
+    if times:
         statement, claim = times[0]
         text = f"At {clock(statement.t_ms)} you gave a {claim.cost} time, which isn't one I expected for the usual "
         text += "approaches to this problem. It may be right for yours: check it by counting how often each step runs."

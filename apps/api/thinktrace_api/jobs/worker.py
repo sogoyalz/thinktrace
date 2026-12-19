@@ -16,21 +16,26 @@ from datetime import timedelta
 
 from sqlalchemy import delete, func, select, update
 
-from thinktrace_api.jobs.handlers import HANDLERS
-from thinktrace_api.jobs.queue import JobContext, JobError, JobKind, Payload
+from thinktrace_api.jobs.handlers import HANDLERS, SLOW_KINDS
+from thinktrace_api.jobs.queue import JOB_TIMEOUT_SECONDS, JobContext, JobError, JobKind, Payload
 from thinktrace_api.models import Job
 from thinktrace_api.storage import StorageError
 
 logger = logging.getLogger("thinktrace_api.jobs")
 
 POLL_SECONDS = 1.0
-JOB_TIMEOUT_SECONDS = 600
-# Longer than any job may run, so a job that is still running is never started twice.
-STALE_AFTER = timedelta(seconds=2 * JOB_TIMEOUT_SECONDS)
 KEEP_FINISHED = timedelta(days=7)
 TIDY_EVERY_SECONDS = 300
 FIRST_RETRY_SECONDS = 5
 LONGEST_RETRY_SECONDS = 3600
+
+
+def stale_after(timeout_seconds: int) -> timedelta:
+    """Longer than the job may run, so a job that is still running is never started twice."""
+    return timedelta(seconds=2 * timeout_seconds)
+
+
+STALE_AFTER = stale_after(JOB_TIMEOUT_SECONDS)
 
 
 def retry_delay(attempts: int) -> timedelta:
@@ -45,11 +50,15 @@ class Worker:
         handlers: Mapping[str, JobKind] = HANDLERS,
         name: str | None = None,
         poll_seconds: float = POLL_SECONDS,
+        only: frozenset[str] | None = None,
+        without: frozenset[str] = frozenset(),
     ) -> None:
+        """`only` and `without` say which kinds of job this worker takes; by default, all."""
         self.context = context
         self.handlers = handlers
         self.name = name or f"worker-{uuid.uuid4().hex[:8]}"
         self.poll_seconds = poll_seconds
+        self._takes = [Job.kind.not_in(without)] if only is None else [Job.kind.in_(only)]
 
     async def run(self, stop: asyncio.Event) -> None:
         """Work until `stop` is set. A database that is down is tried again, not fatal."""
@@ -73,11 +82,17 @@ class Worker:
     async def tidy(self) -> None:
         """Queue jobs again whose worker died, and forget old finished ones."""
         async with self.context.database.sessions() as db:
-            await db.execute(
-                update(Job)
-                .where(Job.status == "running", Job.locked_at < func.now() - STALE_AFTER)
-                .values(status="queued", locked_by=None, locked_at=None)
-            )
+            longer = {name: kind.timeout_seconds for name, kind in self.handlers.items()}
+            longer = {name: limit for name, limit in longer.items() if limit != JOB_TIMEOUT_SECONDS}
+            for kinds, limit in (
+                (Job.kind.not_in(longer), JOB_TIMEOUT_SECONDS),
+                *((Job.kind == name, limit) for name, limit in longer.items()),
+            ):
+                await db.execute(
+                    update(Job)
+                    .where(Job.status == "running", kinds, Job.locked_at < func.now() - stale_after(limit))
+                    .values(status="queued", locked_by=None, locked_at=None)
+                )
             await db.execute(delete(Job).where(Job.status == "done", Job.updated_at < func.now() - KEEP_FINISHED))
             await db.commit()
 
@@ -85,7 +100,7 @@ class Worker:
         async with self.context.database.sessions() as db:
             job = await db.scalar(
                 select(Job)
-                .where(Job.status == "queued", Job.run_after <= func.now())
+                .where(Job.status == "queued", Job.run_after <= func.now(), *self._takes)
                 .order_by(Job.run_after, Job.id)
                 .limit(1)
                 .with_for_update(skip_locked=True)
@@ -111,7 +126,7 @@ class Worker:
             error = JobError("unknown_job", "No handler for this kind of job.", retry=False)
         else:
             try:
-                async with asyncio.timeout(JOB_TIMEOUT_SECONDS):
+                async with asyncio.timeout(kind.timeout_seconds):
                     result = await kind.run(self.context, job.payload)
             except JobError as caught:
                 error = caught
@@ -152,3 +167,11 @@ class Worker:
                 .values(locked_by=None, locked_at=None, **values)
             )
             await db.commit()
+
+
+async def run_workers(context: JobContext, stop: asyncio.Event) -> None:
+    """The workers one process needs: one for quick jobs and one for those that take minutes."""
+    await asyncio.gather(
+        Worker(context, without=SLOW_KINDS).run(stop),
+        Worker(context, only=SLOW_KINDS).run(stop),
+    )

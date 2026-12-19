@@ -105,7 +105,7 @@ async def _spoken_statements(db: AsyncSession, session_id: uuid.UUID) -> list[St
     return [
         Statement(sentence, starts.get(str(recording_id), 0) + segment.start_ms, TRANSCRIPT, str(segment.id))
         for recording_id, segment in segments
-        for sentence in sentences(segment.corrected_text or segment.text)
+        for sentence in sentences(segment.text if segment.corrected_text is None else segment.corrected_text)
     ]
 
 

@@ -29,7 +29,13 @@ import { type Settings, useSettings, useUpdateSettings } from '../features/setti
 import { messageFor } from '../lib/api/errors.ts';
 import { formatMegabytes } from '../lib/format.ts';
 import { useRecordingUsage } from '../features/recordings/api.ts';
-import { RECORDING_NOTICE, RECORDING_NOTICE_VERSION } from '../lib/legal.ts';
+import { useSiteFlags } from '../features/auth/siteFlags.ts';
+import {
+  RECORDING_NOTICE,
+  RECORDING_NOTICE_VERSION,
+  TRANSCRIPTION_NOTICE,
+  TRANSCRIPTION_NOTICE_VERSION,
+} from '../lib/legal.ts';
 import { usePreferences } from '../stores/preferences.ts';
 
 const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -207,6 +213,7 @@ function SettingsForm({ user, settings }: SettingsFormProps) {
       </Card>
 
       <RecordingConsent />
+      <TranscriptionConsent />
 
       <Card title="Appearance">
         <RadioGroup
@@ -264,12 +271,72 @@ function SettingsForm({ user, settings }: SettingsFormProps) {
   );
 }
 
-function RecordingConsent() {
+interface ConsentChoiceProps {
+  readonly kind: 'recording' | 'transcription';
+  readonly version: string;
+  /** "keep recordings", as in "You agreed to keep recordings". */
+  readonly what: string;
+  readonly stop: string;
+  readonly notYet: string;
+  readonly afterwards: string;
+}
+
+function ConsentChoice({ kind, version, what, stop, notYet, afterwards }: ConsentChoiceProps) {
   const consents = useConsents();
   const change = useChangeConsent();
-  const usage = useRecordingUsage().data;
-  const recording = consents.data?.find((consent) => consent.kind === 'recording');
+  const given = consents.data?.find((consent) => consent.kind === kind);
+  return (
+    <>
+      {consents.isPending ? (
+        <Skeleton label="Loading your choices" lines={1} />
+      ) : consents.isError ? (
+        <ErrorState
+          headingLevel={3}
+          title="Your choices did not load"
+          error={consents.error}
+          onRetry={() => void consents.refetch()}
+        />
+      ) : given ? (
+        <div className="flex flex-col items-start gap-2">
+          <p>
+            You agreed to {what} on {DATE.format(new Date(given.granted_at))}.
+          </p>
+          <Button
+            variant="secondary"
+            loading={change.isPending}
+            onClick={() => {
+              change.mutate({ kind, version: given.version, granted: false });
+            }}
+          >
+            {stop}
+          </Button>
+          <p className="text-sm text-graphite">{afterwards}</p>
+        </div>
+      ) : (
+        <div className="flex flex-col items-start gap-2">
+          <p>{notYet}</p>
+          <Button
+            variant="secondary"
+            loading={change.isPending}
+            onClick={() => {
+              change.mutate({ kind, version, granted: true });
+            }}
+          >
+            Agree to {what}
+          </Button>
+        </div>
+      )}
+      <p role="status" className="text-sm">
+        {change.isError && (
+          <span className="font-semibold text-bad">{messageFor(change.error)}</span>
+        )}
+      </p>
+    </>
+  );
+}
 
+function RecordingConsent() {
+  const usage = useRecordingUsage().data;
   return (
     <Card title="Recordings">
       <p className="text-graphite">{RECORDING_NOTICE}</p>
@@ -282,55 +349,34 @@ function RecordingConsent() {
           answers to a question or drill.
         </p>
       )}
-      {consents.isPending ? (
-        <Skeleton label="Loading your choices" lines={1} />
-      ) : consents.isError ? (
-        <ErrorState
-          headingLevel={3}
-          title="Your choices did not load"
-          error={consents.error}
-          onRetry={() => void consents.refetch()}
-        />
-      ) : recording ? (
-        <div className="flex flex-col items-start gap-2">
-          <p>You agreed to keep recordings on {DATE.format(new Date(recording.granted_at))}.</p>
-          <Button
-            variant="secondary"
-            loading={change.isPending}
-            onClick={() => {
-              change.mutate({ kind: 'recording', version: recording.version, granted: false });
-            }}
-          >
-            Stop keeping recordings
-          </Button>
-          <p className="text-sm text-graphite">
-            ThinkTrace will then ask again before your next recording. Recordings you already have
-            stay until you delete them.
-          </p>
-        </div>
-      ) : (
-        <div className="flex flex-col items-start gap-2">
-          <p>You have not agreed to keep recordings. ThinkTrace asks before your first one.</p>
-          <Button
-            variant="secondary"
-            loading={change.isPending}
-            onClick={() => {
-              change.mutate({
-                kind: 'recording',
-                version: RECORDING_NOTICE_VERSION,
-                granted: true,
-              });
-            }}
-          >
-            Agree to keep recordings
-          </Button>
-        </div>
-      )}
-      <p role="status" className="text-sm">
-        {change.isError && (
-          <span className="font-semibold text-bad">{messageFor(change.error)}</span>
-        )}
-      </p>
+      <ConsentChoice
+        kind="recording"
+        version={RECORDING_NOTICE_VERSION}
+        what="keep recordings"
+        stop="Stop keeping recordings"
+        notYet="You have not agreed to keep recordings. ThinkTrace asks before your first one."
+        afterwards="ThinkTrace will then ask again before your next recording. Recordings you already have stay until you delete them."
+      />
+    </Card>
+  );
+}
+
+/** Shown while turning speech into text is switched on, or to take back an earlier agreement. */
+function TranscriptionConsent() {
+  const switchedOn = useSiteFlags().data?.transcription_enabled === true;
+  const agreed = useConsents().data?.some(({ kind }) => kind === 'transcription') === true;
+  if (!switchedOn && !agreed) return null;
+  return (
+    <Card title="Recordings as text">
+      <p className="text-graphite">{TRANSCRIPTION_NOTICE}</p>
+      <ConsentChoice
+        kind="transcription"
+        version={TRANSCRIPTION_NOTICE_VERSION}
+        what="have recordings turned into text"
+        stop="Stop turning recordings into text"
+        notYet="You have not agreed to this, so your recordings stay as sound only."
+        afterwards="New recordings then stay as sound only. Text you already have stays until you delete its recording."
+      />
     </Card>
   );
 }

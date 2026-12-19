@@ -81,6 +81,12 @@ class Settings(BaseSettings):
     # to be started; elsewhere `thinktrace-api worker` runs on its own.
     worker_in_api: bool | None = None
 
+    # Turning recordings into text (the TRANSCRIPTION switch): a model's name or folder, the CPU
+    # threads it may use, and how many minutes of recordings each learner may have done in a day.
+    speech_model: str = "small.en"
+    speech_threads: int = Field(default=4, ge=1, le=64)
+    transcription_minutes_per_day: int = Field(default=60, ge=1)
+
     # Email
     email_backend: Literal["console", "provider"] = "console"
     email_from: str = "ThinkTrace <no-reply@thinktrace.invalid>"

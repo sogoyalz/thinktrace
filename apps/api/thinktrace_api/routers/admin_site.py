@@ -476,7 +476,8 @@ async def cancel_job(job_id: uuid.UUID, request: Request, db: DbSession, viewer:
     await db.commit()
     if kind is not None and kind.gave_up is not None:
         # So that a recording does not wait for ever to be prepared.
-        await kind.gave_up(JobContext(request.app.state.database, request.app.state.storage), job.payload, "cancelled")
+        context = JobContext(request.app.state.database, request.app.state.storage, request.app.state.settings)
+        await kind.gave_up(context, job.payload, "cancelled")
     await db.refresh(job)
     return _job_out(job)
 

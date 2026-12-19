@@ -4,18 +4,23 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from thinktrace_api.config import Settings, get_settings
 from thinktrace_api.db import Database
 from thinktrace_api.models import Job
+from thinktrace_api.speech.engine import Transcriber
 from thinktrace_api.storage import Storage, StorageError
 
 FINALIZE_RECORDING = "recording.finalize"
 DELETE_FILES = "storage.delete"
 EVALUATE_SESSION = "session.evaluate"
+TRANSCRIBE_RECORDING = "recording.transcribe"
+
+JOB_TIMEOUT_SECONDS = 600
 
 
 class JobError(Exception):
@@ -33,6 +38,9 @@ class JobError(Exception):
 class JobContext:
     database: Database
     storage: Storage | None
+    settings: Settings = field(default_factory=get_settings)
+    # What turns speech into text; None where there is nothing to do it with.
+    speech: Transcriber | None = None
 
     def need_storage(self) -> Storage:
         if self.storage is None:
@@ -52,6 +60,7 @@ class JobKind:
     reopen: Callable[[AsyncSession, Payload], Awaitable[None]] | None = None
     # False for work that must happen, such as deleting files a learner deleted.
     can_cancel: bool = True
+    timeout_seconds: int = JOB_TIMEOUT_SECONDS
 
 
 def enqueue(

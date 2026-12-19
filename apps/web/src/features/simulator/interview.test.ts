@@ -289,3 +289,14 @@ describe('Interview', () => {
     });
   });
 });
+
+it('reacts to words it hears from a recording, once, and only while the interview runs', () => {
+  const { interview, recorder, tell } = setup();
+  interview.heard('apologizes_for_pause');
+  expect(recorder.signals()).toEqual([]);
+  tell('start');
+  interview.heard('apologizes_for_pause');
+  interview.heard('apologizes_for_pause');
+  expect(recorder.signals()).toEqual(['start', 'apologizes_for_pause']);
+  expect(interview.getView().conversation.at(-1)?.who).toBe('interviewer');
+});

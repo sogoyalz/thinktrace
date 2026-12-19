@@ -47,6 +47,7 @@ from thinktrace_api.recordings import (
     recording_prefix,
 )
 from thinktrace_api.routers.common import not_found
+from thinktrace_api.speech.service import forget_words
 from thinktrace_api.storage import Storage, StorageError
 from thinktrace_api.storage.base import MAX_LINK_SECONDS
 from thinktrace_api.viewer import SignedIn, require_user_id
@@ -377,10 +378,12 @@ async def get_recording_audio(
 
 @router.delete("/recordings/{recording_id}", status_code=204, responses=NOT_FOUND)
 async def delete_recording(recording_id: uuid.UUID, db: DbSession, viewer: SignedIn) -> Response:
-    """Delete the recording and its files. This cannot be undone."""
+    """Delete the recording, its files and its text. This cannot be undone. Feedback that may
+    quote it goes too, and is made again from the rest of the session."""
     user_id = require_user_id(viewer)
     recording = await _owned(db, recording_id, user_id, lock=True)
     session_id, attempt_id = recording.session_id, recording.attempt_id
+    await forget_words(db, recording)
     await db.execute(delete(Recording).where(Recording.id == recording_id))
     delete_files(db, recording_prefix(user_id, recording_id))
     if attempt_id is not None:

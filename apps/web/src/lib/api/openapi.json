@@ -1326,6 +1326,27 @@
         "title": "ContinueOut",
         "type": "object"
       },
+      "CorrectionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "corrected_text": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What was really said. Empty: nothing was said. Null: go back to what was heard.",
+            "title": "Corrected Text"
+          }
+        },
+        "required": ["corrected_text"],
+        "title": "CorrectionIn",
+        "type": "object"
+      },
       "CriterionStats": {
         "description": "How often feedback gave each rating. Counts only.",
         "properties": {
@@ -5653,6 +5674,52 @@
         "title": "SearchPage",
         "type": "object"
       },
+      "SegmentOut": {
+        "properties": {
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "corrected_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrected Text"
+          },
+          "end_ms": {
+            "title": "End Ms",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "start_ms": {
+            "title": "Start Ms",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": ["id", "start_ms", "end_ms", "text", "corrected_text", "confidence"],
+        "title": "SegmentOut",
+        "type": "object"
+      },
       "SelfCheckOut": {
         "properties": {
           "covered": {
@@ -6556,6 +6623,81 @@
         },
         "required": ["token"],
         "title": "TokenIn",
+        "type": "object"
+      },
+      "TranscriptOut": {
+        "properties": {
+          "failure": {
+            "anyOf": [
+              {
+                "enum": ["unavailable", "failed"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure"
+          },
+          "recording_id": {
+            "format": "uuid",
+            "title": "Recording Id",
+            "type": "string"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentOut"
+            },
+            "title": "Segments",
+            "type": "array"
+          },
+          "signals": {
+            "items": {
+              "enum": ["names_without_reason", "complexity_wrong", "apologizes_for_pause"],
+              "type": "string"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": ["asr", "typed", "corrected"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "status": {
+            "enum": ["none", "working", "ready", "failed"],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recording_id",
+          "status",
+          "failure",
+          "revision",
+          "source",
+          "segments",
+          "signals"
+        ],
+        "title": "TranscriptOut",
         "type": "object"
       },
       "TurnOut": {
@@ -10716,7 +10858,7 @@
     },
     "/api/v1/recordings/{recording_id}": {
       "delete": {
-        "description": "Delete the recording and its files. This cannot be undone.",
+        "description": "Delete the recording, its files and its text. This cannot be undone. Feedback that may\nquote it goes too, and is made again from the rest of the session.",
         "operationId": "delete_recording_api_v1_recordings__recording_id__delete",
         "parameters": [
           {
@@ -10966,6 +11108,104 @@
         },
         "summary": "Finalize",
         "tags": ["recordings"]
+      }
+    },
+    "/api/v1/recordings/{recording_id}/transcribe": {
+      "post": {
+        "description": "Turn a recording into text in the background. Asking again is safe. Poll GET\n/recordings/{id}/transcript until its status is no longer \"working\".",
+        "operationId": "transcribe_api_v1_recordings__recording_id__transcribe_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "The learner has not agreed to it (code transcription_consent_required)"
+          },
+          "404": {
+            "description": "No recording of yours with that id"
+          },
+          "409": {
+            "description": "Switched off (transcription_off), or the recording is not ready"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many minutes in a day (code transcription_limit_reached)"
+          }
+        },
+        "summary": "Transcribe",
+        "tags": ["transcripts"]
+      }
+    },
+    "/api/v1/recordings/{recording_id}/transcript": {
+      "get": {
+        "operationId": "get_transcript_api_v1_recordings__recording_id__transcript_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No recording of yours with that id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Transcript",
+        "tags": ["transcripts"]
       }
     },
     "/api/v1/search": {
@@ -11642,6 +11882,64 @@
         },
         "summary": "Get Review",
         "tags": ["review"]
+      }
+    },
+    "/api/v1/transcript-segments/{segment_id}": {
+      "patch": {
+        "description": "Correct what was heard. The session's feedback is then made again. The first correction\nmakes a new revision, so the parts have new ids in the answer.",
+        "operationId": "correct_segment_api_v1_transcript_segments__segment_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "segment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Segment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No transcript of yours with that part"
+          },
+          "409": {
+            "description": "The part is from an older revision (code transcript_changed)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Correct Segment",
+        "tags": ["transcripts"]
       }
     },
     "/health": {

@@ -350,7 +350,7 @@ All routes are under `/api/v1`, except `/health`.
 | Replay demos | GET `/demos`; GET `/demos/{id}` | |
 | Sessions | POST `/sessions`; GET `/sessions?page=`; GET `/sessions/{id}`; POST `/sessions/{id}/events` (batch of up to 200; returns the stored seqs and any gaps); GET `/sessions/{id}/events?after_seq=`; POST `/sessions/{id}/runs`; POST `/sessions/{id}/finish`; DELETE `/sessions/{id}` | Duplicate identical events count as success; conflicting ones return 409. |
 | Recording | POST `/recordings` (for a session or attempt); PUT `/recordings/{id}/chunks/{idx}`; POST `/recordings/{id}/finalize`; GET `/recordings/{id}`; GET `/recordings/{id}/audio` (redirects to a short-lived signed URL); DELETE `/recordings/{id}`; GET `/recordings/usage`; GET `/sessions/{id}/recordings`. All owner only | Each chunk is at most 2 MB; each recording at most 30 minutes |
-| Transcripts | POST `/recordings/{id}/transcribe` (202 Accepted, starts a job); GET `/recordings/{id}/transcript`; PATCH `/transcript-segments/{id}` | Behind the `TRANSCRIPTION` flag (D4) |
+| Transcripts | POST `/recordings/{id}/transcribe` (202 Accepted, starts a job); GET `/recordings/{id}/transcript`; PATCH `/transcript-segments/{id}` (a correction; returns the new revision) | Starting one is behind the `TRANSCRIPTION` flag (D4) and the learner's `transcription` consent |
 | Questions | GET `/questions/{item_id}`; GET `/question-sets?pick=&count=&module=&level=` | One question by its id, and a short set to work through (Step 11) |
 | Drills | GET `/drills/{module_id}/{ref}`; GET `/drill-sets?module=&pick=&count=&level=` | One drill by its id or number, and a short set from one module (Step 12) |
 | Attempts | POST `/modules/{id}/items/{item_id}/attempts`; GET `/modules/{id}/items/{item_id}/attempts`; GET `/attempts/{id}` | The learner rates it and ticks the points covered; from Step 15 the rule engine also checks it as soon as it is saved |
@@ -1327,8 +1327,7 @@ rate higher than its weak variant on the relevant criteria.
   - On the site's own model answers it finds 76% of the points. In unrelated answers it wrongly finds about 2%.
 - **Known limits:**
   - It compares words, not meaning. It can miss a point said in an unusual way, and can credit a sentence that only uses the right words.
-  - Speech is not judged until there are transcripts (Step 19). The code to use them is there and tested, but nothing makes transcripts yet.
-  - Feedback made from a recording's transcript stays after that recording is deleted, until it is asked for again. Step 19 has to handle this.
+  - Speech is judged only when it has been turned into text (Step 19).
   - Nobody could answer a dispute until Step 18 added the admin pages.
 - **Tests:** the matching, the synonyms and the rules; all 30 pairs of demos; the job, the routes, reuse, transcripts, ownership and deletion against a real database; the new part of the pages; and the Playwright practice journey, which now waits for its feedback and checks its evidence.
 - **Checks:** 597 web tests, 751 API tests and 1,238 root tests pass, and so do all 40 Playwright tests.
@@ -1446,6 +1445,28 @@ used to evaluate the model (section 2, rule 5).
 **Done when:** a spoken session gets a transcript and feedback that cites quotes, and the editing flow works.
 
 **Tests:** the job state machine, retries, consent enforcement, and a short fixture recording (a recording of the developer's own voice, not an ElevenLabs clip).
+
+**Status:** done 2026-12-19, switched off by default. Notes on what was built:
+- **Model:** faster-whisper with `small.en`, on the CPU in 8-bit numbers (`apps/api/thinktrace_api/speech/`). It is an optional install (`uv sync --extra speech`). A job never downloads a model: `thinktrace-api speech-model --download` does that once, when the server is set up.
+- **Benchmark** (Apple M5, 4 threads, 36 seconds of speech from the computer's built-in voice and 20 seconds of silence):
+
+  | Model | Time for 56 s | Speed | Peak memory |
+  |---|---:|---:|---:|
+  | `small.en` | 6.5 s | 9 times faster than real time | 1.1 GB |
+  | `large-v3-turbo` | 16.7 s | 3 times faster than real time | 2.1 GB |
+
+  Both heard nearly the same words. The only differences were in punctuation and one "so". **This says little about accuracy with real people:** accents, noise and laptop microphones were not tried. There is no target server yet, so the speed has to be measured again on it (Step 23).
+- **Decoding** is done by ffmpeg, with the same limits as when a recording is prepared. Silence is skipped, because the model makes words up there. Parts of a sentence are joined, because the feedback rules read whole sentences.
+- **Consent and limits:** it needs its own consent (`transcription`), asked for on the review page and shown in Settings. Once given, a session's recordings become text by themselves. Consent and the switch are checked again when the job starts and before the text is saved. Each learner can have 60 minutes a day (`TRANSCRIPTION_MINUTES_PER_DAY`).
+- **Jobs:** transcribing has its own worker loop next to the other jobs, so feedback and recordings never wait for it. A failed job is tried three times. Without a model the page says that the server cannot do it, and the rest of the review works.
+- **Corrections:** what was heard never changes. The first correction makes a second revision that holds both texts. Feedback is made again after each correction.
+- **Deleting a recording** deletes its text, and any feedback made since there was text, because it may quote it. Feedback is made again from what is left. A dispute on deleted feedback goes with it. This settles the open point from Step 15.
+- **Mock interviews:** the interviewer can react to the three signals that need words (Step 13), each once. There is only text after a recording is stopped, so these come late, and usually not at all when the learner records in one go.
+- **Costs said out loud**, such as "O of n squared", are now understood as well as written ones. This also applies to typed answers.
+- **Known limits:** English only. Recorded answers to questions and drills are not turned into text. The session's status stays `recorded`; progress is read from the transcript itself.
+- **Not done:** the fixture recording in the developer's own voice. The browser test uses the computer's built-in voice instead. No ElevenLabs clip was used.
+- **Tests:** consent, the switch, the daily limit, retries, a server without a model, corrections, deletion, ownership and signals against a real database; the pages with accessibility checks; and a Playwright journey with the real model, from a spoken sentence to feedback that quotes it and a correction that changes it.
+- **Checks:** 711 web tests, 845 API tests and 1,238 root tests pass, and so does the new browser journey. The full browser set runs again after Step 20.
 
 ### Step 20: Accessibility, responsive design and polish
 

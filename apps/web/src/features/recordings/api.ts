@@ -84,11 +84,13 @@ export function useRecordingUsage() {
   });
 }
 
-/** Lists that show recordings: a session's, and the earlier answers to a question or drill. */
+/** What shows or uses recordings: a session and its review, and earlier answers to a question or
+ * drill. */
 export function showsRecordings(queryKey: readonly unknown[]): boolean {
   return (
     queryKey[0] === recordingKeys.all[0] ||
     queryKey[0] === 'sessions' ||
+    queryKey[0] === 'review' ||
     (queryKey[0] === 'questions' && queryKey[1] === 'attempts')
   );
 }

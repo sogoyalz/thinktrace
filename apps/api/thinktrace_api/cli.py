@@ -28,10 +28,11 @@ from thinktrace_api.content_import.audio_upload import upload_audio as run_audio
 from thinktrace_api.content_import.budget import read_budget
 from thinktrace_api.db import Database
 from thinktrace_api.jobs.queue import JobContext
-from thinktrace_api.jobs.worker import Worker
+from thinktrace_api.jobs.worker import run_workers
 from thinktrace_api.logging_setup import configure_logging
 from thinktrace_api.models import Invite, User, UserSettings
 from thinktrace_api.security import new_token, sha256_hex
+from thinktrace_api.speech.engine import SpeechUnavailable, Whisper
 from thinktrace_api.storage import StorageError, storage_from_settings
 
 cli = typer.Typer(help="ThinkTrace website backend.", no_args_is_help=True, add_completion=False)
@@ -76,14 +77,14 @@ async def _work(settings: Settings, url: str) -> None:
     for name in (signal.SIGINT, signal.SIGTERM):
         loop.add_signal_handler(name, stop.set)
     try:
-        await Worker(JobContext(database, storage_from_settings(settings))).run(stop)
+        await run_workers(JobContext(database, storage_from_settings(settings), settings, Whisper(settings)), stop)
     finally:
         await database.dispose()
 
 
 @cli.command()
 def worker() -> None:
-    """Run background jobs (joining and checking recordings, deleting files) until stopped.
+    """Run background jobs (recordings, feedback, transcripts, deleting files) until stopped.
 
     In development the API runs them itself, unless WORKER_IN_API=false.
     """
@@ -95,6 +96,20 @@ def worker() -> None:
     except StorageError as error:
         typer.echo(str(error), err=True)
         raise typer.Exit(code=2) from None
+
+
+@cli.command("speech-model")
+def speech_model(
+    download: Annotated[bool, typer.Option(help="Fetch the model from the Hugging Face hub (about 500 MB).")] = False,
+) -> None:
+    """Check that the model that turns speech into text can be loaded."""
+    settings = get_settings()
+    try:
+        Whisper(settings).load(download=download)
+    except SpeechUnavailable as error:
+        typer.echo(f"Not ready: {error}. See docs/DEVELOPMENT.md.", err=True)
+        raise typer.Exit(code=1) from None
+    typer.echo(f"Ready: {settings.speech_model}.")
 
 
 @cli.command("show-config")

@@ -17,7 +17,10 @@ import { sessionReplay } from '../../features/replay/sessionReplay.ts';
 import { useReplay } from '../../features/replay/useReplay.ts';
 import { useDemos, useSessionEvents } from '../../features/review/api.ts';
 import { FindingsPanel } from '../../features/review/FindingsPanel.tsx';
+import { useTranscripts, wordsOf } from '../../features/transcripts/api.ts';
+import { TranscriptPanel } from '../../features/transcripts/TranscriptPanel.tsx';
 import type { SessionEvent } from '../../lib/contracts/sessionEvents.ts';
+import { messageFor } from '../../lib/api/errors.ts';
 import { formatMinutes, formatWhen } from '../../lib/format.ts';
 
 const SPEAKERS = { interviewer: 'Interviewer', candidate: 'You' } as const;
@@ -49,18 +52,40 @@ interface ReviewedProps {
 
 function Reviewed({ detail, events, recordings }: ReviewedProps) {
   const examples = useProblem(detail.problem_id).data?.examples;
+  const playable = useMemo(
+    () => recordings.filter(({ status }) => status === 'final'),
+    [recordings],
+  );
+  const { found: transcripts, error: noText } = useTranscripts(playable.map(({ id }) => id));
   const replay = useMemo(
     () =>
       sessionReplay({
         events,
-        recordings: recordings.filter(({ status }) => status === 'final'),
+        recordings: playable,
+        spoken: new Map(
+          transcripts.map(({ recording_id: id, segments }) => [
+            id,
+            segments.map((segment) => ({ ...segment, text: wordsOf(segment) })),
+          ]),
+        ),
         exampleIds: (examples ?? []).map(({ case_id }) => case_id),
         startingCode: detail.mode === 'explain_only' ? null : detail.starting_code,
         durationMs: detail.duration_ms,
       }),
-    [events, recordings, examples, detail],
+    [events, playable, transcripts, examples, detail],
   );
   const { view, jump } = useReplay(replay);
+  const startsAt = useMemo(
+    () =>
+      new Map(
+        events.flatMap((event) =>
+          event.type === 'mic.segment.started'
+            ? [[event.payload.recording_id, event.t_ms] as const]
+            : [],
+        ),
+      ),
+    [events],
+  );
   return (
     <>
       <ReplayView
@@ -72,6 +97,10 @@ function Reviewed({ detail, events, recordings }: ReviewedProps) {
             : 'There are no spoken words to show here.'
         }
       />
+      {noText !== null && (
+        <p role="alert">The text of your recording could not be loaded. {messageFor(noText)}</p>
+      )}
+      <TranscriptPanel transcripts={transcripts} startsAt={startsAt} onJump={jump} />
       <FindingsPanel sessionId={detail.id} onJump={jump} />
       <Comparisons problemId={detail.problem_id} />
     </>

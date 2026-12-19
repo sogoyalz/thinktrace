@@ -29,6 +29,10 @@ export function PrivacyPage() {
           Settings. Until a recording has been sent, it is kept in your browser on this device.
         </li>
         <li>
+          The text of your recordings, only if you agree to that too. It is made on our own server,
+          and deleted with the recording.
+        </li>
+        <li>
           A security log of sign-ins and account changes. It never contains passwords or the
           contents of your answers.
         </li>

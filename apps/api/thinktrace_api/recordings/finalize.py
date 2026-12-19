@@ -21,6 +21,7 @@ from thinktrace_api.jobs.queue import JobContext, JobError, Payload, delete_file
 from thinktrace_api.models import Recording, RecordingChunk
 from thinktrace_api.recordings import SUFFIXES, audio_key, chunk_key, chunks_prefix, recording_prefix
 from thinktrace_api.recordings.media import NotPlayable, ToolMissing, make_playable
+from thinktrace_api.speech.service import transcribe_if_allowed
 from thinktrace_api.storage import Storage
 
 PROCESSING = "processing"
@@ -91,6 +92,7 @@ async def finalize_recording(context: JobContext, payload: Payload) -> Payload |
             current.sha256 = stored.sha256
             current.duration_ms = stored.duration_ms
             await _drop_chunks(db, current)
+            await transcribe_if_allowed(db, context.settings, current)
         await db.commit()
     return {"duration_ms": stored.duration_ms, "bytes": stored.bytes}
 

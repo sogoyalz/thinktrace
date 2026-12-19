@@ -18,7 +18,7 @@ from thinktrace_api.content_release import RELEASE_HEADER, NotModified, not_modi
 from thinktrace_api.db import Database
 from thinktrace_api.errors import install_error_handlers
 from thinktrace_api.jobs.queue import JobContext
-from thinktrace_api.jobs.worker import Worker
+from thinktrace_api.jobs.worker import run_workers
 from thinktrace_api.logging_setup import configure_logging
 from thinktrace_api.mailer import Mailer, mailer_from_settings
 from thinktrace_api.maintenance import closed_for_maintenance
@@ -50,7 +50,9 @@ from thinktrace_api.routers import (
     review,
     sessions,
     simulator,
+    transcripts,
 )
+from thinktrace_api.speech.engine import Whisper
 from thinktrace_api.storage import Storage, StorageError, storage_from_settings
 
 API_PREFIX = "/api/v1"
@@ -70,7 +72,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     stop = asyncio.Event()
     worker: asyncio.Task[None] | None = None
     if isinstance(database, Database) and app.state.settings.runs_worker:
-        worker = asyncio.create_task(Worker(JobContext(database, app.state.storage)).run(stop))
+        settings = app.state.settings
+        context = JobContext(database, app.state.storage, settings, Whisper(settings))
+        worker = asyncio.create_task(run_workers(context, stop))
     yield
     stop.set()
     if worker is not None:
@@ -137,6 +141,7 @@ def create_app(
         audio.router,
         sessions.router,
         recordings.router,
+        transcripts.router,
         simulator.router,
         review.router,
         dashboard.router,

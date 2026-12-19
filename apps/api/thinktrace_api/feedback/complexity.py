@@ -18,7 +18,14 @@ _CLASSES = (
     ("constant", r"\bconstant\b"),
 )
 _BIG_O = r"\bo\s*\((?P<body>[^()]*(?:\([^()]*\)[^()]*)*)\)"
-_CLAIM = re.compile("|".join([_BIG_O, *(f"(?P<c{at}>{pattern})" for at, (_, pattern) in enumerate(_CLASSES))]), re.I)
+# As it is said out loud, or written down from speech: "O of n", "big O of v plus e".
+_SPOKEN = (
+    r"\bo of (?P<said>two to the (?:power (?:of )?)?\w|\w+ squared|(?:\w+ )?log (?:of )?\w\b|one\b|1\b|"
+    r"\w\b(?: (?:plus|times) \w\b)?)"
+)
+_CLAIM = re.compile(
+    "|".join([_BIG_O, _SPOKEN, *(f"(?P<c{at}>{pattern})" for at, (_, pattern) in enumerate(_CLASSES))]), re.I
+)
 _SPACE_WORD = re.compile(r"\b(space|memory|storage|stack|extra)\b", re.IGNORECASE)
 _TIME_WORD = re.compile(r"\b(time|runs?|steps?|lookups?|passe?s?|operations?|scan|visit\w*)\b", re.IGNORECASE)
 _CLAUSE = re.compile(r"[,;:.]\s|\band\b|\bwith\b|\bplus\b", re.IGNORECASE)
@@ -45,6 +52,17 @@ def _big_o_class(body: str) -> str:
     return "constant" if body == "1" else "linear"
 
 
+def _spoken_class(words: str) -> str:
+    words = words.lower()
+    if words.startswith("two to"):
+        return "exponential"
+    if words.endswith("squared"):
+        return "quadratic"
+    if "log" in words:
+        return "logarithmic" if words.startswith("log") else "n log n"
+    return "constant" if words in ("one", "1") else "linear"
+
+
 def claims(text: str) -> list[Claim]:
     """Every cost the text states, each with what it is the cost of. A cost whose clause names
     neither is taken as time, which is what people usually mean."""
@@ -52,6 +70,8 @@ def claims(text: str) -> list[Claim]:
     for hit in _CLAIM.finditer(text):
         if hit.group("body") is not None:
             cost = _big_o_class(hit.group("body"))
+        elif hit.group("said") is not None:
+            cost = _spoken_class(hit.group("said"))
         else:
             cost = next(name for at, (name, _) in enumerate(_CLASSES) if hit.group(f"c{at}") is not None)
         after = _CLAUSE.split(text[hit.end() :], maxsplit=1)[0]

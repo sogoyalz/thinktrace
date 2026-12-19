@@ -31,6 +31,8 @@ export EMAIL_OUTBOX_DIR="$ROOT/.local/e2e-outbox"
 export STORAGE_LOCAL_DIR="$ROOT/.local/e2e-storage"
 export SIGNUP_MODE=open
 export AUDIO_PUBLIC=false
+# On, so that the pages for it can be tried. Only learners who agree to it are transcribed.
+export TRANSCRIPTION_ENABLED=true
 
 cd apps/api
 uv run --quiet thinktrace-api db upgrade

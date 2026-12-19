@@ -90,7 +90,7 @@ The API is a separate uv project, not a workspace member of the root project:
 | `uv run thinktrace-api import-content --dry-run` | Check every content file and print counts. Needs no database. |
 | `uv run thinktrace-api import-content --activate` | Import `content/` as a release and make it the one the website shows. The same content imported again reuses its release. |
 | `uv run thinktrace-api upload-audio` | Copy the clips in `content/audio/manifest.json` from `private/audio` to storage. It checks each file's sha256 and skips clips already stored. It never runs in CI. |
-| `uv run thinktrace-api worker` | Run the background jobs: feedback on sessions, preparing recordings and deleting files. Not needed in development, where the API runs them itself (`WORKER_IN_API`). |
+| `uv run thinktrace-api worker` | Run the background jobs: feedback on sessions, preparing recordings, turning them into text, and deleting files. Not needed in development, where the API runs them itself (`WORKER_IN_API`). |
 | `uv run thinktrace-api create-admin --email you@example.com` | Make an admin account; it asks for the password twice. An existing account is promoted and keeps its password. Admins can only be made this way. |
 | `uv run thinktrace-api create-invite --uses 1 --days 14` | Make an invite code for `SIGNUP_MODE=invite`. The code is shown once. |
 | `uv run thinktrace-api export-judge-fixture --out ../../.local/judge-fixture.json` | Write every problem's tests with its reference solution, for the browser runner's tests (`pnpm test:e2e` runs it for you). It refuses any place inside the repository except `.local/`, because reference solutions must never be committed or shipped. Needs no database. |
@@ -115,6 +115,18 @@ The `thinktrace-api db` commands and Alembic read `DATABASE_URL`. For the local 
 - Recordings are files under `.local/storage/recordings/`, outside git. Deleting a recording, a session or the account deletes them.
 - Without ffmpeg a recording arrives but cannot be prepared, and the page says so.
 - Browsers allow the microphone only on `https://`, `localhost` and `127.0.0.1`.
+
+### Turning recordings into text locally
+
+It is off by default. To try it:
+
+1. In `apps/api`, run `uv sync --extra speech`, then `uv run thinktrace-api speech-model`. If that says the model is not there, run it once with `--download` (about 500 MB, from the Hugging Face hub).
+2. Start the API with `TRANSCRIPTION_ENABLED=true`, or turn on **TRANSCRIPTION** under **Switches** in the admin pages.
+3. Record something in a practice session, end it, and agree on the review page.
+
+- `SPEECH_MODEL` takes another model's name or a folder. `SPEECH_THREADS` says how many CPU threads it may use. The worker keeps the model in memory after the first recording (about 1.1 GB for `small.en`).
+- The browser test `e2e/transcript.spec.ts` needs the model and the `say` command of macOS, and is skipped without them.
+- Never use ElevenLabs clips to try it out (section 2, rule 5 of the build plan).
 
 ### Feedback locally
 

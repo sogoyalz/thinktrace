@@ -18,6 +18,13 @@ dependencies = [
     "uvicorn==0.58.0",
 ]
 
+[project.optional-dependencies]
+# Turning recordings into text. Only the worker needs it, and only when TRANSCRIPTION is on.
+speech = [
+    "faster-whisper==1.2.1",
+    "numpy==2.5.5",
+]
+
 [project.scripts]
 thinktrace-api = "thinktrace_api.cli:main"
 

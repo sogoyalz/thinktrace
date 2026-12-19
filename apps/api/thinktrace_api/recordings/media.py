@@ -76,6 +76,15 @@ def probe(path: Path, mime: str) -> Probe:
     return Probe(codec=str(streams[0]["codec_name"]), duration_ms=duration)
 
 
+def write_samples(source: Path, target: Path, mime: str) -> None:
+    """Write `source`'s sound the way the speech model reads it: 16 kHz, mono, 16-bit, no header."""
+    _run(
+        "ffmpeg",
+        *("-nostdin", "-v", "error", "-y", "-protocol_whitelist", "file", "-f", FORMATS[mime], "-i", str(source)),
+        *("-map", "0:a:0", "-t", str(KEPT_SECONDS), "-ac", "1", "-ar", "16000", "-f", "s16le", str(target)),
+    )
+
+
 def make_playable(source: Path, target: Path, mime: str) -> int:
     """Write `source`'s sound to `target`, with its length. Returns the length in ms."""
     probe(source, mime)

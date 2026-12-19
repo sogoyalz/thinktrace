@@ -24,9 +24,19 @@ export interface PlayableRecording {
   readonly duration_ms: number | null;
 }
 
+/** Text of a recording; the times are within the recording. */
+export interface SpokenPart {
+  readonly id: string;
+  readonly start_ms: number;
+  readonly end_ms: number;
+  readonly text: string;
+}
+
 interface SessionParts {
   readonly events: readonly SessionEvent[];
   readonly recordings: readonly PlayableRecording[];
+  /** What was said in each recording, by the recording's id. */
+  readonly spoken?: ReadonlyMap<string, readonly SpokenPart[]>;
   /** The problem's example tests, in order. Any other test is a hidden one. */
   readonly exampleIds: readonly string[];
   /** What the editor held at the start. Null for a session without code. */
@@ -83,6 +93,7 @@ export function sessionReplay(parts: SessionParts): Replay {
     moments.push({ id, atMs, endMs: atMs, kind: 'marker', label });
   };
 
+  const words: { line: Line; moment: Moment }[] = [];
   for (const event of events) {
     const { event_id: id, t_ms: atMs } = event;
     switch (event.type) {
@@ -153,6 +164,14 @@ export function sessionReplay(parts: SessionParts): Replay {
         const { recording_id } = event.payload;
         const length = lengths.get(recording_id) ?? 0;
         mark(id, atMs, 'You start recording');
+        for (const part of parts.spoken?.get(recording_id) ?? []) {
+          if (part.text === '') continue;
+          const when = { id: part.id, atMs: atMs + part.start_ms, endMs: atMs + part.end_ms };
+          words.push({
+            line: { ...when, speaker: 'candidate', text: part.text, about: null },
+            moment: { ...when, kind: 'speech', label: part.text },
+          });
+        }
         if (length > 0) {
           recordings.push({
             id: recording_id,
@@ -170,6 +189,11 @@ export function sessionReplay(parts: SessionParts): Replay {
         break;
     }
   }
+
+  // Added last, so that they do not come between two edits of the same notes.
+  lines.push(...words.map(({ line }) => line));
+  lines.sort((a, b) => a.atMs - b.atMs);
+  moments.push(...words.map(({ moment }) => moment));
 
   // One sound at a time: the learner's own voice wins over the interviewer's clip.
   const sounds = [

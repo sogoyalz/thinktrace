@@ -1360,7 +1360,8 @@ export interface paths {
     post?: never;
     /**
      * Delete Recording
-     * @description Delete the recording and its files. This cannot be undone.
+     * @description Delete the recording, its files and its text. This cannot be undone. Feedback that may
+     *     quote it goes too, and is made again from the rest of the session.
      */
     delete: operations['delete_recording_api_v1_recordings__recording_id__delete'];
     options?: never;
@@ -1419,6 +1420,44 @@ export interface paths {
      * @description Every chunk has been sent: join and check them in the background. Asking again is safe.
      */
     post: operations['finalize_api_v1_recordings__recording_id__finalize_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/recordings/{recording_id}/transcribe': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Transcribe
+     * @description Turn a recording into text in the background. Asking again is safe. Poll GET
+     *     /recordings/{id}/transcript until its status is no longer "working".
+     */
+    post: operations['transcribe_api_v1_recordings__recording_id__transcribe_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/recordings/{recording_id}/transcript': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Transcript */
+    get: operations['get_transcript_api_v1_recordings__recording_id__transcript_get'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1622,6 +1661,27 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/api/v1/transcript-segments/{segment_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Correct Segment
+     * @description Correct what was heard. The session's feedback is then made again. The first correction
+     *     makes a new revision, so the parts have new ids in the answer.
+     */
+    patch: operations['correct_segment_api_v1_transcript_segments__segment_id__patch'];
     trace?: never;
   };
   '/health': {
@@ -2164,6 +2224,14 @@ export interface components {
        * Format: date-time
        */
       updated_at: string;
+    };
+    /** CorrectionIn */
+    CorrectionIn: {
+      /**
+       * Corrected Text
+       * @description What was really said. Empty: nothing was said. Null: go back to what was heard.
+       */
+      corrected_text: string | null;
     };
     /**
      * CriterionStats
@@ -3826,6 +3894,24 @@ export interface components {
       /** Total */
       total: number;
     };
+    /** SegmentOut */
+    SegmentOut: {
+      /** Confidence */
+      confidence: number | null;
+      /** Corrected Text */
+      corrected_text: string | null;
+      /** End Ms */
+      end_ms: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Start Ms */
+      start_ms: number;
+      /** Text */
+      text: string;
+    };
     /** SelfCheckOut */
     SelfCheckOut: {
       /** Covered */
@@ -4181,6 +4267,29 @@ export interface components {
     TokenIn: {
       /** Token */
       token: string;
+    };
+    /** TranscriptOut */
+    TranscriptOut: {
+      /** Failure */
+      failure: ('unavailable' | 'failed') | null;
+      /**
+       * Recording Id
+       * Format: uuid
+       */
+      recording_id: string;
+      /** Revision */
+      revision: number | null;
+      /** Segments */
+      segments: components['schemas']['SegmentOut'][];
+      /** Signals */
+      signals: ('names_without_reason' | 'complexity_wrong' | 'apologizes_for_pause')[];
+      /** Source */
+      source: ('asr' | 'typed' | 'corrected') | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'none' | 'working' | 'ready' | 'failed';
     };
     /**
      * TurnOut
@@ -7098,6 +7207,103 @@ export interface operations {
       };
     };
   };
+  transcribe_api_v1_recordings__recording_id__transcribe_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recording_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TranscriptOut'];
+        };
+      };
+      /** @description The learner has not agreed to it (code transcription_consent_required) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No recording of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Switched off (transcription_off), or the recording is not ready */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+      /** @description Too many minutes in a day (code transcription_limit_reached) */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  get_transcript_api_v1_recordings__recording_id__transcript_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recording_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TranscriptOut'];
+        };
+      };
+      /** @description No recording of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   search_api_v1_search_get: {
     parameters: {
       query: {
@@ -7579,6 +7785,55 @@ export interface operations {
       };
       /** @description No session of yours with that id */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  correct_segment_api_v1_transcript_segments__segment_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        segment_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CorrectionIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TranscriptOut'];
+        };
+      };
+      /** @description No transcript of yours with that part */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The part is from an older revision (code transcript_changed) */
+      409: {
         headers: {
           [name: string]: unknown;
         };

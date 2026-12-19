@@ -8,8 +8,8 @@
  *
  * Signals from the room are dropped when the rules have no answer to them, so they never fill
  * the record. Some signals in the policy need the learner's words (naming an algorithm without
- * a reason, stating a wrong cost, apologising for a pause): those wait for transcripts
- * (Step 19). Quiet spells only ever get a check-in, never a hint, and are not counted.
+ * a reason, stating a wrong cost, apologising for a pause): those come from the text of a
+ * recording, if there is any (useHeardWords.ts), and each at most once. Quiet spells only ever get a check-in, never a hint, and are not counted.
  *
  * Every step is saved as a `simulator.step` event, and each line as interviewer.prompt.started
  * and .ended, so a reload carries on from the same place and a replay can show the interview.
@@ -187,6 +187,11 @@ export class Interview {
   noteChanged(): void {
     this.#lastActivity = this.#options.recorder.time();
     this.#codingSince = null;
+  }
+
+  /** The text of a recording holds something the interviewer may react to. */
+  heard(signal: string): void {
+    if (this.#running && !this.#signals.has(signal)) this.#act(signal, true);
   }
 
   /** The code ran against the examples or every test. */

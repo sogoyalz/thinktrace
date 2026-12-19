@@ -1,0 +1,283 @@
+/**
+ * What the learner said, as text, on the review page. It asks for their agreement the first
+ * time, shows how far the work is, and lets them correct what was misheard; the feedback is then
+ * made again from the corrected words.
+ */
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '../../components/ui/Button.tsx';
+import { Checkbox } from '../../components/ui/Checkbox.tsx';
+import { Textarea } from '../../components/ui/FormField.tsx';
+import { TextLink } from '../../components/ui/Link.tsx';
+import { messageFor } from '../../lib/api/errors.ts';
+import { formatClock } from '../../lib/format.ts';
+import { TRANSCRIPTION_NOTICE, TRANSCRIPTION_NOTICE_VERSION } from '../../lib/legal.ts';
+import { useSiteFlags } from '../auth/siteFlags.ts';
+import { useChangeConsent, useConsents } from '../settings/consents.ts';
+import {
+  type Segment,
+  type Transcript,
+  useAskForTranscripts,
+  useCorrectSegment,
+  wordsOf,
+} from './api.ts';
+
+/** Below this the model often misheard, so the learner is asked to check. */
+const UNSURE_BELOW = 0.6;
+
+function Editor({ segment, onClose }: { readonly segment: Segment; readonly onClose: () => void }) {
+  const correct = useCorrectSegment();
+  const [text, setText] = useState(wordsOf(segment));
+  const field = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    field.current?.focus();
+  }, []);
+  const save = (words: string | null) => {
+    correct.mutate({ id: segment.id, text: words }, { onSuccess: onClose });
+  };
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        save(text.trim());
+      }}
+    >
+      <Textarea
+        ref={field}
+        label="What you said"
+        hint="Leave it empty if you said nothing here."
+        rows={3}
+        maxLength={2000}
+        value={text}
+        onChange={(event) => {
+          setText(event.target.value);
+        }}
+        error={correct.isError ? messageFor(correct.error) : undefined}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" size="sm" loading={correct.isPending}>
+          Save
+        </Button>
+        {segment.corrected_text !== null && (
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              save(null);
+            }}
+          >
+            Go back to what was heard
+          </Button>
+        )}
+        <Button type="button" size="sm" variant="ghost" onClick={onClose}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function Passage({
+  segment,
+  atMs,
+  onJump,
+}: {
+  readonly segment: Segment;
+  readonly atMs: number;
+  readonly onJump: (tMs: number) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const row = useRef<HTMLLIElement>(null);
+  const words = wordsOf(segment);
+  const at = formatClock(atMs);
+  const unsure =
+    segment.corrected_text === null &&
+    segment.confidence !== null &&
+    segment.confidence < UNSURE_BELOW;
+
+  function close() {
+    setEditing(false);
+    // The Correct button comes back only after this is drawn.
+    requestAnimationFrame(() => {
+      row.current?.querySelector<HTMLButtonElement>('[data-correct]')?.focus();
+    });
+  }
+
+  return (
+    <li ref={row} className="flex flex-col gap-2 border-b border-rule py-3">
+      {editing ? (
+        <Editor segment={segment} onClose={close} />
+      ) : (
+        <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              onJump(atMs);
+            }}
+          >
+            {at} <span className="sr-only">Show this in the replay</span>
+          </Button>
+          <div className="flex min-w-48 flex-1 flex-col gap-1 py-1.5">
+            <p className="[overflow-wrap:anywhere]">
+              {words === '' ? <span className="text-graphite">Nothing was said here.</span> : words}
+            </p>
+            {unsure && (
+              <p className="text-sm text-graphite">This may have been misheard. Please check it.</p>
+            )}
+            {segment.corrected_text !== null && (
+              <p className="text-sm text-graphite">Corrected by you</p>
+            )}
+          </div>
+          <Button
+            data-correct
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setEditing(true);
+            }}
+          >
+            Correct <span className="sr-only">what you said at {at}</span>
+          </Button>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function AskForText({
+  recordingIds,
+  again,
+}: {
+  readonly recordingIds: readonly string[];
+  readonly again: boolean;
+}) {
+  const consents = useConsents();
+  const change = useChangeConsent();
+  const ask = useAskForTranscripts();
+  const [ticked, setTicked] = useState(false);
+  const agreed = consents.data?.some(({ kind }) => kind === 'transcription') ?? false;
+  const problem = change.error ?? ask.error;
+
+  async function start() {
+    try {
+      if (!agreed) {
+        await change.mutateAsync({
+          kind: 'transcription',
+          version: TRANSCRIPTION_NOTICE_VERSION,
+          granted: true,
+        });
+      }
+      await ask.mutateAsync(recordingIds);
+    } catch {
+      // Both requests keep their error, which is shown below.
+    }
+  }
+
+  if (consents.isPending) return null;
+  return (
+    <div className="flex flex-col items-start gap-4">
+      {!agreed && (
+        <>
+          <p className="max-w-prose">{TRANSCRIPTION_NOTICE}</p>
+          <Checkbox
+            label="I agree that ThinkTrace turns my recordings into text"
+            hint={
+              <>
+                This also covers sessions you record later. You can change your mind in{' '}
+                <TextLink to="/settings">Settings</TextLink>.
+              </>
+            }
+            checked={ticked}
+            onChange={(event) => {
+              setTicked(event.target.checked);
+            }}
+          />
+        </>
+      )}
+      <Button
+        disabled={!agreed && !ticked}
+        loading={change.isPending || ask.isPending}
+        onClick={() => {
+          void start();
+        }}
+      >
+        {again
+          ? 'Try again'
+          : recordingIds.length === 1
+            ? 'Turn my recording into text'
+            : 'Turn my recordings into text'}
+      </Button>
+      <div role="alert">
+        {problem !== null && <p className="text-bad">{messageFor(problem)}</p>}
+      </div>
+    </div>
+  );
+}
+
+interface TranscriptPanelProps {
+  readonly transcripts: readonly Transcript[];
+  /** When each recording starts in the session. */
+  readonly startsAt: ReadonlyMap<string, number>;
+  readonly onJump: (tMs: number) => void;
+}
+
+export function TranscriptPanel({ transcripts, startsAt, onJump }: TranscriptPanelProps) {
+  const switchedOn = useSiteFlags().data?.transcription_enabled === true;
+  const ready = transcripts.filter(({ status }) => status === 'ready');
+  const working = transcripts.some(({ status }) => status === 'working');
+  const failed = transcripts.filter(({ status }) => status === 'failed');
+  const left = transcripts.filter(({ status }) => status === 'none' || status === 'failed');
+  if (transcripts.length === 0 || (!switchedOn && ready.length === 0)) return null;
+  const passages = ready.flatMap(({ recording_id: id, segments }) =>
+    segments.map((segment, at) => ({
+      // A correction gives every part a new id, but not a new place.
+      key: `${id}-${String(at)}`,
+      segment,
+      atMs: (startsAt.get(id) ?? 0) + segment.start_ms,
+    })),
+  );
+  return (
+    <section aria-labelledby="transcript-heading" className="flex flex-col gap-4">
+      <h2 id="transcript-heading" className="text-2xl">
+        Your words as text
+      </h2>
+      <div role="status">
+        {working && (
+          <p className="rounded-control bg-sunken p-4">
+            Turning your recording into text. This can take a few minutes. You can leave this page:
+            the text and new feedback will be here when you come back.
+          </p>
+        )}
+        {ready.length > 0 && passages.length === 0 && <p>We found no words in your recording.</p>}
+      </div>
+      {passages.length > 0 && (
+        <>
+          <p className="max-w-prose">
+            This was written down by a computer, so some words may be wrong. Correct them, and your
+            feedback is made again.
+          </p>
+          <ol aria-label="What you said" className="flex flex-col border-t border-rule">
+            {passages.map(({ key, segment, atMs }) => (
+              <Passage key={key} segment={segment} atMs={atMs} onJump={onJump} />
+            ))}
+          </ol>
+        </>
+      )}
+      {switchedOn && failed.length > 0 && (
+        <p>
+          {failed.some(({ failure }) => failure === 'unavailable')
+            ? 'ThinkTrace cannot turn speech into text right now. Your recording is safe, and the feedback uses your notes, code and tests.'
+            : 'Your recording could not be turned into text. The recording itself is safe.'}
+        </p>
+      )}
+      {switchedOn && !working && left.length > 0 && (
+        <AskForText
+          recordingIds={left.map(({ recording_id: id }) => id)}
+          again={failed.length > 0}
+        />
+      )}
+    </section>
+  );
+}

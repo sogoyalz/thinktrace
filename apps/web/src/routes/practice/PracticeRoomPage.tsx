@@ -56,6 +56,7 @@ import { useInterviewScript } from '../../features/simulator/api.ts';
 import type { Interview } from '../../features/simulator/interview.ts';
 import { InterviewerPane } from '../../features/simulator/InterviewerPane.tsx';
 import { InterviewTimer } from '../../features/simulator/InterviewTimer.tsx';
+import { useHeardWords } from '../../features/simulator/useHeardWords.ts';
 import { useInterview } from '../../features/simulator/useInterview.ts';
 import { useSettings } from '../../features/settings/settings.ts';
 import { useSession } from '../../features/auth/session.ts';
@@ -573,6 +574,7 @@ function StartedInterview({
   ...props
 }: RoomProps & { readonly script: Parameters<typeof useInterview>[0] }) {
   const interview = useInterview(script, props.detail, props.recorder, props.restored);
+  useHeardWords(interview, props.detail.id);
   return <Room {...props} interview={interview} />;
 }
 

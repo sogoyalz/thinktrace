@@ -276,7 +276,7 @@ export function InterviewerPane({ interview, headingId, onFinish }: InterviewerP
           <>
             <p>
               The interview is over. You can still look at your code and change your notes, then end
-              the session to save it to your history. Feedback reports come in a later update.
+              the session to replay it and see your feedback.
             </p>
             <div>
               <Button onClick={onFinish}>End the session</Button>
