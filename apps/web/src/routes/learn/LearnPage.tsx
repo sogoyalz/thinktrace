@@ -8,9 +8,11 @@ import { Button } from '../../components/ui/Button.tsx';
 import { ErrorState } from '../../components/ui/ErrorState.tsx';
 import { EmptyState } from '../../components/ui/EmptyState.tsx';
 import { Icon } from '../../components/ui/Icon.tsx';
-import { TextLink } from '../../components/ui/Link.tsx';
+import { RowLink, TextLink } from '../../components/ui/Link.tsx';
+import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { SearchBox } from '../../components/ui/SearchBox.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
+import { LIST, ROW } from '../../components/ui/styles.ts';
 import { Tabs } from '../../components/ui/Tabs.tsx';
 import { type LessonKind, type LessonSummary, useLessons } from '../../features/learn/api.ts';
 import {
@@ -22,6 +24,7 @@ import {
   placeLabel,
   shortTitle,
 } from '../../features/learn/labels.ts';
+import { cx } from '../../lib/cx.ts';
 import { formatMinutes } from '../../lib/format.ts';
 
 const KINDS: readonly LessonKind[] = ['course', 'algohear', 'interviews'];
@@ -62,19 +65,17 @@ function CourseSection({ lessons }: { readonly lessons: readonly LessonSummary[]
         summary. Each one shows a weak and a strong example, then gives you an exercise.
       </p>
       <CompleteCount lessons={lessons} />
-      <ol className="grid gap-x-10 sm:grid-cols-2">
+      <ol className={LIST}>
         {lessons.map((lesson, at) => (
-          <li key={lesson.id} className="flex gap-4 border-t border-rule py-4">
+          <li key={lesson.id} className={cx(ROW, 'flex items-baseline gap-4')}>
             <span
               aria-hidden="true"
-              className="w-8 shrink-0 text-right font-casual text-xl font-bold text-graphite"
+              className="w-6 shrink-0 text-right font-semibold text-graphite tabular-nums"
             >
               {at + 1}
             </span>
-            <div className="flex flex-col gap-1">
-              <TextLink to={lessonPath(lesson)} className="text-lg font-semibold">
-                {shortTitle(lesson)}
-              </TextLink>
+            <div className="flex min-w-0 flex-1 flex-col gap-x-6 gap-y-1 sm:flex-row sm:items-baseline sm:justify-between">
+              <RowLink to={lessonPath(lesson)}>{shortTitle(lesson)}</RowLink>
               <LessonMeta lesson={lesson} />
             </div>
           </li>
@@ -95,10 +96,11 @@ function AlgoHearSection({ lessons }: { readonly lessons: readonly LessonSummary
       <CompleteCount lessons={lessons} />
       <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
         {sorted.map((lesson) => (
-          <li key={lesson.id} className="flex flex-col gap-1 border-t border-rule py-3">
-            <TextLink to={lessonPath(lesson)} className="font-semibold">
-              {shortTitle(lesson)}
-            </TextLink>
+          <li
+            key={lesson.id}
+            className="relative -mx-3 flex flex-col gap-0.5 rounded-control px-3 py-2.5 hover:bg-pen-soft/60"
+          >
+            <RowLink to={lessonPath(lesson)}>{shortTitle(lesson)}</RowLink>
             <LessonMeta lesson={lesson} />
           </li>
         ))}
@@ -170,13 +172,13 @@ function InterviewsSection({ lessons }: { readonly lessons: readonly LessonSumma
           <p>Search for a word in the problem’s name.</p>
         </EmptyState>
       ) : (
-        <ul aria-label="Problems" className="flex flex-col">
+        <ul aria-label="Problems" className={LIST}>
           {shown.map((row) => (
             <li
               key={row.id}
-              className="grid gap-x-6 gap-y-3 border-t border-rule py-4 sm:grid-cols-3 lg:grid-cols-4"
+              className="grid gap-x-6 gap-y-3 px-4 py-4 sm:grid-cols-3 sm:px-5 lg:grid-cols-4"
             >
-              <h2 className="text-lg sm:col-span-3 lg:col-span-1">{row.title}</h2>
+              <h2 className="text-base sm:col-span-3 lg:col-span-1">{row.title}</h2>
               {VERSIONS.map((version) => {
                 const lesson = row.versions[version];
                 return (
@@ -238,13 +240,12 @@ export function LearnPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex max-w-prose flex-col gap-2">
-        <h1 className="text-3xl">Learn</h1>
+      <PageHeader title="Learn">
         <p>
           Hear and read how a clear explanation sounds before you give your own. Every lesson has
           its full words on the page.
         </p>
-      </div>
+      </PageHeader>
       {lessons.isPending ? (
         <Skeleton label="Loading the lessons" lines={8} />
       ) : lessons.isError ? (

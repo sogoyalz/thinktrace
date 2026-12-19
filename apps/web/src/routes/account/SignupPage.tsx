@@ -220,7 +220,7 @@ export function SignupPage() {
           onBlur={form.touch('terms')}
           error={form.shown('terms')}
         />
-        <Button type="submit" loading={register.isPending} className="self-start">
+        <Button type="submit" loading={register.isPending} className="w-full">
           Create account
         </Button>
       </form>

@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router';
 import { cx } from '../../lib/cx.ts';
-import { type ButtonSize, type ButtonVariant, buttonClasses } from './styles.ts';
+import { type ButtonSize, type ButtonVariant, ROW_LINK, buttonClasses } from './styles.ts';
 
 const TEXT_LINK =
   'text-pen underline decoration-1 underline-offset-[0.2em] hover:decoration-2 visited:text-pen';
@@ -14,6 +14,15 @@ interface TextLinkProps extends RouterLinkProps {
 export function TextLink({ className, children, ...rest }: TextLinkProps) {
   return (
     <RouterLink className={cx(TEXT_LINK, className)} {...rest}>
+      {children}
+    </RouterLink>
+  );
+}
+
+/** The main link of a list row: the whole row opens it (see ROW in styles.ts). */
+export function RowLink({ className, children, ...rest }: TextLinkProps) {
+  return (
+    <RouterLink className={cx(ROW_LINK, className)} {...rest}>
       {children}
     </RouterLink>
   );

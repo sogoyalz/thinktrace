@@ -9,7 +9,10 @@ import { Button } from '../../components/ui/Button.tsx';
 import { EmptyState } from '../../components/ui/EmptyState.tsx';
 import { ErrorState } from '../../components/ui/ErrorState.tsx';
 import { Select } from '../../components/ui/FormField.tsx';
-import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
+import { ButtonLink, RowLink } from '../../components/ui/Link.tsx';
+import { PageHeader } from '../../components/ui/PageHeader.tsx';
+import { LIST, ROW, ROW_EXTRA } from '../../components/ui/styles.ts';
+import { cx } from '../../lib/cx.ts';
 import { Pagination } from '../../components/ui/Pagination.tsx';
 import { SearchBox } from '../../components/ui/SearchBox.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
@@ -61,10 +64,15 @@ function ItemRow({
   const status = progress && progressLabel(progress, now);
   const level = item.level === null ? null : levelLabel(item.level);
   return (
-    <li className="grid gap-2 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-6">
+    <li
+      className={cx(
+        ROW,
+        'grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6',
+      )}
+    >
       <div className="flex min-w-0 flex-col gap-1">
-        <h2 className="text-lg">
-          <TextLink to={area.path(item)}>{item.title}</TextLink>
+        <h2 className="text-base">
+          <RowLink to={area.path(item)}>{item.title}</RowLink>
         </h2>
         {progress?.next_review_at != null && !isDue(progress, now) && (
           <p className="text-sm text-graphite">
@@ -75,7 +83,11 @@ function ItemRow({
       <div className="flex flex-wrap items-center gap-2 sm:justify-end">
         {status && <Badge tone={status.tone}>{status.name}</Badge>}
         {level && <Badge tone={level.tone}>{level.name}</Badge>}
-        {signedIn && <BookmarkButton item={item} named />}
+        {signedIn && (
+          <span className={ROW_EXTRA}>
+            <BookmarkButton item={item} named />
+          </span>
+        )}
       </div>
     </li>
   );
@@ -119,29 +131,30 @@ function ItemList({ area, module }: { readonly area: StudyArea; readonly module:
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex max-w-prose flex-col items-start gap-3">
-        <TextLink to={area.root} className="text-sm">
-          {area.name}
-        </TextLink>
-        <h1 className="text-3xl">{module.title}</h1>
+      <PageHeader
+        title={module.title}
+        parent={{ to: area.root, label: area.name }}
+        actions={<StartSet area={area} module={module.id} level={filters.level} due={due} />}
+      >
         <p>{area.about(module)}</p>
-        <StartSet area={area} module={module.id} level={filters.level} due={due} />
-      </div>
+      </PageHeader>
 
       <section aria-labelledby="filters-heading" className="flex flex-col gap-4">
         <h2 id="filters-heading" className="sr-only">
           Find a {area.one}
         </h2>
-        <SearchBox
-          label={`Search ${area.many}`}
-          placeholder="Search for a word or idea"
-          value={search}
-          onChange={setSearch}
-          onSearch={(value) => {
-            update({ q: value });
-          }}
-        />
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-[minmax(0,2fr)_1fr_1fr]">
+          <div className="col-span-2 lg:col-span-1">
+            <SearchBox
+              label={`Search ${area.many}`}
+              placeholder="Search for a word or idea"
+              value={search}
+              onChange={setSearch}
+              onSearch={(value) => {
+                update({ q: value });
+              }}
+            />
+          </div>
           {levels.length > 0 && (
             <Select
               label="Level"
@@ -169,7 +182,7 @@ function ItemList({ area, module }: { readonly area: StudyArea; readonly module:
           )}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p role="status" className="font-semibold">
+          <p role="status" className="text-sm text-graphite">
             {data === undefined
               ? ''
               : data.total === 0
@@ -208,10 +221,7 @@ function ItemList({ area, module }: { readonly area: StudyArea; readonly module:
         </EmptyState>
       ) : (
         <>
-          <ul
-            aria-label={area.name}
-            className="flex flex-col divide-y divide-rule border-y border-rule"
-          >
+          <ul aria-label={area.name} className={LIST}>
             {items.data.items.map((item) => (
               <ItemRow
                 key={item.id}

@@ -30,6 +30,7 @@ import {
 } from '../features/settings/choices.ts';
 import { useChangeConsent, useConsents } from '../features/settings/consents.ts';
 import { type Settings, useSettings, useUpdateSettings } from '../features/settings/settings.ts';
+import { cx } from '../lib/cx.ts';
 import { messageFor } from '../lib/api/errors.ts';
 import { formatMegabytes } from '../lib/format.ts';
 import { useRecordingUsage } from '../features/recordings/api.ts';
@@ -54,7 +55,14 @@ export function SettingsPage() {
   const { user } = useSession();
   const settings = useSettings();
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div
+      className={cx(
+        'flex flex-col gap-6',
+        // On a wide screen, each panel has its name on the left and its choices on the right.
+        'lg:[&>section]:grid lg:[&>section]:grid-cols-[15rem_minmax(0,40rem)] lg:[&>section]:gap-x-8 lg:[&>section]:gap-y-4',
+        'lg:[&>section>*]:col-start-2 lg:[&>section>:first-child]:col-start-1 lg:[&>section>:nth-child(2)]:row-start-1',
+      )}
+    >
       <h1 className="text-3xl">Settings</h1>
       {user === null || settings.isPending ? (
         <Skeleton label="Loading your settings" lines={8} />

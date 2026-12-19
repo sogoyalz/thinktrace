@@ -14,10 +14,10 @@ importers:
 
   apps/web:
     dependencies:
-      '@fontsource-variable/atkinson-hyperlegible-next':
+      '@fontsource-variable/recursive':
         specifier: 5.3.1
         version: 5.3.1
-      '@fontsource-variable/recursive':
+      '@fontsource-variable/schibsted-grotesk':
         specifier: 5.3.1
         version: 5.3.1
       '@tanstack/react-query':
@@ -269,11 +269,11 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource-variable/atkinson-hyperlegible-next@5.3.1':
-    resolution: {integrity: sha512-5WrRLGrLfPmNgLWayN2e5PF7VUk6UE9D1FhQ0QVWZJ4vvCyet5+4n0egqBYTtituEr6JGl/L3DUk2Rd11sl3uA==}
-
   '@fontsource-variable/recursive@5.3.1':
     resolution: {integrity: sha512-y9DBsexPQeQTUpIJ/mJf1Tap+mkylAipDpEDILrcFYhi3LHGSfS84MVxvByyfJbtkEbX+L7SI+fhycHcivaGag==}
+
+  '@fontsource-variable/schibsted-grotesk@5.3.1':
+    resolution: {integrity: sha512-DGwLap+tg8ssTRMU7ih/qbg9HKKWTe9AXGTbrJS9ikk/6YWUpSSiWPhTK0DpaQoTAuMlPoJEmn9RKP7fioBgSQ==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -3076,9 +3076,9 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource-variable/atkinson-hyperlegible-next@5.3.1': {}
-
   '@fontsource-variable/recursive@5.3.1': {}
+
+  '@fontsource-variable/schibsted-grotesk@5.3.1': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 

@@ -10,7 +10,7 @@ export function PageHeading({
   return (
     <div className="flex max-w-prose flex-col gap-2">
       <h1 className="text-3xl">{title}</h1>
-      {children && <p>{children}</p>}
+      {children && <p className="text-graphite">{children}</p>}
     </div>
   );
 }

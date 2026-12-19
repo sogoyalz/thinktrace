@@ -125,7 +125,7 @@ export function ResetConfirmPage() {
           onBlur={form.touch('password')}
           error={form.shown('password')}
         />
-        <Button type="submit" loading={reset.isPending} className="self-start">
+        <Button type="submit" loading={reset.isPending} className="w-full">
           Change password
         </Button>
       </form>

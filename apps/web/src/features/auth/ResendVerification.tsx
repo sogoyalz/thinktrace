@@ -26,7 +26,7 @@ export function ResendVerification({
       >
         Send a new link
       </Button>
-      <p role="status" className="text-sm">
+      <p role="status" className="text-sm empty:-mt-2">
         {resend.isSuccess && 'A new link is on its way. It works for 30 minutes.'}
         {resend.isError && (
           <span className="font-semibold text-bad">{messageFor(resend.error)}</span>

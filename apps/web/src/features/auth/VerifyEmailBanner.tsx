@@ -16,7 +16,7 @@ export function VerifyEmailBanner() {
   return (
     <section
       aria-label="Confirm your e-mail address"
-      className="mb-8 flex flex-col gap-3 rounded-panel border border-warn bg-warn-soft p-4 text-ink sm:flex-row sm:items-start sm:justify-between"
+      className="mb-8 flex flex-col gap-2 rounded-panel bg-warn-soft px-4 py-3 text-sm text-ink sm:flex-row sm:items-center sm:justify-between sm:py-2"
     >
       <p className="flex items-start gap-2">
         <Icon name="info" className="mt-0.5 shrink-0 text-warn" />

@@ -122,6 +122,8 @@ export function CodeEditor({
           ariaLabel: `${label}. ${TAB_HINT}`,
           theme: theme === 'dark' ? 'vs-dark' : 'thinktrace',
           fontFamily: "'TT Code', ui-monospace, monospace",
+          // Recursive draws letters of different widths unless its MONO axis is on.
+          fontVariations: "'MONO' 1",
           fontSize: currentFontSize(),
           lineHeight: lineHeightFor(currentFontSize()),
           minimap: { enabled: false },

@@ -264,7 +264,7 @@ export function AudioPlayer({
       </div>
 
       {captionsOn && (
-        <p className="min-h-[3.2em] rounded-control bg-sunken px-3 py-2 font-casual text-lg [font-variation-settings:'CASL'_0.6]">
+        <p className="min-h-[3.2em] rounded-control bg-sunken px-3 py-2 text-lg">
           {caption ? (
             <>
               {caption.speaker && <span className="font-semibold">{caption.speaker}: </span>}

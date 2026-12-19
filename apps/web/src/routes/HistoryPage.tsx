@@ -13,8 +13,10 @@ import { ErrorState } from '../components/ui/ErrorState.tsx';
 import { Select } from '../components/ui/FormField.tsx';
 import { Icon } from '../components/ui/Icon.tsx';
 import { ButtonLink, TextLink } from '../components/ui/Link.tsx';
+import { PageHeader } from '../components/ui/PageHeader.tsx';
 import { Pagination } from '../components/ui/Pagination.tsx';
 import { Skeleton } from '../components/ui/Skeleton.tsx';
+import { LIST } from '../components/ui/styles.ts';
 import { type SessionOut, useDeleteSession, useSessions } from '../features/practice/api.ts';
 import { againPath, MODE_LABELS, STATUS_LABELS } from '../features/practice/labels.ts';
 import { browserDrafts } from '../features/practice/recorder/drafts.ts';
@@ -81,20 +83,20 @@ function SessionRow({
   return (
     <li
       className={cx(
-        'grid gap-3 rounded-panel border p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-6',
-        justFinished ? 'border-pen bg-pen-soft' : 'border-rule bg-surface',
+        'grid gap-3 px-4 py-4 first:rounded-t-panel last:rounded-b-panel sm:px-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6',
+        justFinished && 'bg-pen-soft',
       )}
     >
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <h2 className="text-xl">{session.problem_title}</h2>
-        <p className="text-graphite">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h2 className="text-base">{session.problem_title}</h2>
+        <p className="text-sm text-graphite">
           {MODE_LABELS[session.mode].name}. Started {formatWhen(started)}
           {session.duration_ms !== null && <>. Took {formatMinutes(session.duration_ms)}</>}.
         </p>
-        {result !== null && <p>{result}</p>}
+        {result !== null && <p className="text-sm">{result}</p>}
         {justFinished && <p className="font-semibold">You just finished this session.</p>}
       </div>
-      <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+      <div className="flex flex-wrap items-center gap-3 md:justify-end">
         <Badge tone={active ? 'mark' : session.result_summary?.solved ? 'success' : 'neutral'}>
           {active ? STATUS_LABELS.active : (STATUS_LABELS[session.status] ?? session.status)}
         </Badge>
@@ -107,7 +109,9 @@ function SessionRow({
             <ButtonLink to={`/review/${session.id}`} size="sm" variant="secondary">
               Review <span className="sr-only">the session on {session.problem_title}</span>
             </ButtonLink>
-            <TextLink to={againPath(session)}>Practise again</TextLink>
+            <TextLink to={againPath(session)} className="text-sm font-semibold">
+              Practise again
+            </TextLink>
           </>
         )}
         <Button
@@ -177,11 +181,10 @@ export function HistoryPage() {
   const finishedSession = data?.items.find((item) => item.id === finished);
 
   return (
-    <div className="flex max-w-4xl flex-col gap-8">
-      <div className="flex max-w-prose flex-col gap-2">
-        <h1 className="text-3xl">History</h1>
+    <div className="flex flex-col gap-8">
+      <PageHeader title="History">
         <p>Your practice sessions, newest first.</p>
-      </div>
+      </PageHeader>
 
       {finished !== null && (
         <p
@@ -214,7 +217,7 @@ export function HistoryPage() {
             }}
           />
         </div>
-        <p role="status" className="font-semibold">
+        <p role="status" className="text-sm text-graphite">
           {data === undefined ? '' : data.total === 0 ? '' : plural(data.total, 'session')}
         </p>
       </div>
@@ -254,7 +257,7 @@ export function HistoryPage() {
         )
       ) : (
         <>
-          <ul className="flex flex-col gap-3">
+          <ul className={LIST}>
             {data.items.map((session) => (
               <SessionRow
                 key={session.id}

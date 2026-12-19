@@ -7,22 +7,9 @@
  *   (bg-paper, text-ink, border-rule, ...). Every text pairing meets WCAG AA; most meet AAA.
  * - "system" theme follows the operating system with no script; an explicit choice sets
  *   data-theme="light" or "dark" on <html>.
- * - Two voices: TT Casual (Recursive, casual axis) for headings and spoken words, TT Code
- *   (Recursive, mono axis) for code. Interface and body text use Atkinson Hyperlegible Next.
- *   All fonts are self-hosted; nothing is fetched from another site.
+ * - One family for words, Schibsted Grotesk, from headings down to labels, and one for code,
+ *   Recursive Mono. All fonts are self-hosted; nothing is fetched from another site.
  */
-
-@font-face {
-  font-family: 'TT Casual';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 300 1000;
-  src: url('../../node_modules/@fontsource-variable/recursive/files/recursive-latin-casl-normal.woff2')
-    format('woff2-variations');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 
 @font-face {
   font-family: 'TT Code';
@@ -40,8 +27,8 @@
   font-family: 'TT Text';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  src: url('../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2')
+  font-weight: 400 900;
+  src: url('../../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2')
     format('woff2-variations');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -52,8 +39,8 @@
   font-family: 'TT Text';
   font-style: italic;
   font-display: swap;
-  font-weight: 200 800;
-  src: url('../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-italic.woff2')
+  font-weight: 400 900;
+  src: url('../../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-italic.woff2')
     format('woff2-variations');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -62,19 +49,19 @@
 
 :root {
   color-scheme: light;
-  --tt-paper: #f7f9fc;
+  --tt-paper: #f6f7f9;
   --tt-surface: #ffffff;
-  --tt-sunken: #eef2f8;
-  --tt-ink: #14213d;
-  --tt-graphite: #535c72;
-  --tt-rule: #d5dce8;
-  --tt-edge: #7a849a;
-  --tt-pen: #2f45c8;
-  --tt-pen-strong: #23379f;
+  --tt-sunken: #eef0f4;
+  --tt-ink: #141b2d;
+  --tt-graphite: #525b6e;
+  --tt-rule: #dde1e8;
+  --tt-edge: #7b8496;
+  --tt-pen: #2a43c4;
+  --tt-pen-strong: #1f3499;
   --tt-on-pen: #ffffff;
-  --tt-pen-soft: #e6eafb;
+  --tt-pen-soft: #e9edfb;
   --tt-mark: #ffe45c;
-  --tt-on-mark: #14213d;
+  --tt-on-mark: #141b2d;
   --tt-ok: #17704a;
   --tt-ok-soft: #e3f3ea;
   --tt-bad: #b3261e;
@@ -87,19 +74,19 @@
 /* Dark values appear twice: for an explicit choice, and for "system" on a dark OS. Keep them in step. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --tt-paper: #0e1430;
-  --tt-surface: #161d3f;
-  --tt-sunken: #0a0f26;
-  --tt-ink: #e6ebf7;
-  --tt-graphite: #a9b2ca;
-  --tt-rule: #2b355e;
-  --tt-edge: #7682a8;
-  --tt-pen: #9aabff;
-  --tt-pen-strong: #b9c4ff;
-  --tt-on-pen: #0e1430;
-  --tt-pen-soft: #1f2a5c;
+  --tt-paper: #0f131b;
+  --tt-surface: #171c27;
+  --tt-sunken: #0b0e15;
+  --tt-ink: #e9ecf3;
+  --tt-graphite: #a8b0c0;
+  --tt-rule: #2a3140;
+  --tt-edge: #747e93;
+  --tt-pen: #9db0ff;
+  --tt-pen-strong: #bccaff;
+  --tt-on-pen: #0f131b;
+  --tt-pen-soft: #202a4a;
   --tt-mark: #f2d64b;
-  --tt-on-mark: #14213d;
+  --tt-on-mark: #141b2d;
   --tt-ok: #62d39c;
   --tt-ok-soft: #12352c;
   --tt-bad: #ff8f85;
@@ -112,19 +99,19 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --tt-paper: #0e1430;
-    --tt-surface: #161d3f;
-    --tt-sunken: #0a0f26;
-    --tt-ink: #e6ebf7;
-    --tt-graphite: #a9b2ca;
-    --tt-rule: #2b355e;
-    --tt-edge: #7682a8;
-    --tt-pen: #9aabff;
-    --tt-pen-strong: #b9c4ff;
-    --tt-on-pen: #0e1430;
-    --tt-pen-soft: #1f2a5c;
+    --tt-paper: #0f131b;
+    --tt-surface: #171c27;
+    --tt-sunken: #0b0e15;
+    --tt-ink: #e9ecf3;
+    --tt-graphite: #a8b0c0;
+    --tt-rule: #2a3140;
+    --tt-edge: #747e93;
+    --tt-pen: #9db0ff;
+    --tt-pen-strong: #bccaff;
+    --tt-on-pen: #0f131b;
+    --tt-pen-soft: #202a4a;
     --tt-mark: #f2d64b;
-    --tt-on-mark: #14213d;
+    --tt-on-mark: #141b2d;
     --tt-ok: #62d39c;
     --tt-ok-soft: #12352c;
     --tt-bad: #ff8f85;
@@ -160,26 +147,25 @@
 
 @theme {
   --font-sans: 'TT Text', ui-sans-serif, system-ui, sans-serif;
-  --font-casual: 'TT Casual', 'TT Text', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'TT Code', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  /* Type scale: a perfect fourth (1.333) from a 17px body, as in a well-set book. */
+  /* Type scale: a 16px body, and steps that grow from 1.125 to 1.25 towards the headings. */
   --text-sm: 0.875rem;
-  --text-sm--line-height: 1.45;
-  --text-base: 1.0625rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
   --text-base--line-height: 1.6;
-  --text-lg: 1.25rem;
+  --text-lg: 1.125rem;
   --text-lg--line-height: 1.45;
-  --text-xl: 1.5rem;
+  --text-xl: 1.3125rem;
   --text-xl--line-height: 1.3;
-  --text-2xl: 2rem;
-  --text-2xl--line-height: 1.2;
-  --text-3xl: 2.625rem;
-  --text-3xl--line-height: 1.1;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 1.25;
+  --text-3xl: 2.125rem;
+  --text-3xl--line-height: 1.15;
 
-  --radius-control: 0.375rem;
-  --radius-panel: 0.625rem;
-  --radius-dialog: 0.875rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+  --radius-dialog: 1rem;
 
   --ease-pen: cubic-bezier(0.2, 0, 0, 1);
 }
@@ -231,10 +217,8 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-casual);
-    font-variation-settings: 'CASL' 1;
-    font-weight: 720;
-    letter-spacing: -0.01em;
+    font-weight: 650;
+    letter-spacing: -0.018em;
     text-wrap: balance;
     /* A long word may break when a reader uses wide letter spacing or large text. */
     overflow-wrap: break-word;

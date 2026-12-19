@@ -1,87 +1,111 @@
 /**
  * The front page: what ThinkTrace is, an example replay (the idea the product is built on),
- * the three ways to use it, and sign-up. It makes no promise about interview results.
+ * what is inside, and sign-up. It makes no promise about interview results.
  */
-import { Card } from '../components/ui/Card.tsx';
-import { ButtonLink, TextLink } from '../components/ui/Link.tsx';
+import { ButtonLink, RowLink, TextLink } from '../components/ui/Link.tsx';
+import { LIST, ROW } from '../components/ui/styles.ts';
 import { useSession } from '../features/auth/session.ts';
 import { ReplayDemo } from '../features/home/ReplayDemo.tsx';
+import { cx } from '../lib/cx.ts';
 
-const WAYS = [
+const INSIDE = [
   {
-    title: 'Learn',
+    title: 'Lessons',
     to: '/learn',
-    text: 'Read or listen to lessons and worked interviews that show how a clear explanation sounds.',
+    text: 'A sixteen-chapter course, short lessons on one idea at a time, and worked interviews told three ways.',
   },
   {
-    title: 'Practise',
+    title: 'Practice problems',
     to: '/practice',
-    text: 'Solve a problem in the editor and say what you are thinking as you go, out loud or in writing.',
+    text: 'Solve a problem in the editor, run the tests and explain your thinking, out loud or in writing.',
   },
   {
-    title: 'Review',
+    title: 'Interview simulator',
+    to: '/simulator',
+    text: 'A full mock interview. The interviewer responds to what you do and moves you through each stage.',
+  },
+  {
+    title: 'Questions',
+    to: '/questions',
+    text: 'Operating systems, databases, networks, system design and your own projects. Answer, then check the key points.',
+  },
+  {
+    title: 'Drills',
+    to: '/drills',
+    text: 'Short exercises for one skill: finding a bug, giving the cost, asking the right question first.',
+  },
+  {
+    title: 'Replay library',
     to: '/demos',
-    text: 'Replay a session with your code, your words and your test runs on one timeline, with feedback on each part.',
+    text: 'Example sessions to play back, with the words, the code and the tests on one timeline.',
   },
 ] as const;
 
 export function HomePage() {
   const { user } = useSession();
   return (
-    <div className="flex flex-col gap-14">
-      <section className="flex max-w-3xl flex-col items-start gap-5 pt-4">
-        <h1 className="text-3xl sm:text-[3.25rem] sm:leading-[1.05]">
-          Practise explaining your code while you write it.
-        </h1>
-        <p className="max-w-prose text-lg text-graphite">
-          Coding interviews ask you to think out loud. ThinkTrace gives you problems, lessons and
-          drills for that, then shows you what you said, what you wrote and when.
-        </p>
-        <div className="flex flex-wrap items-center gap-4">
-          {user ? (
-            <ButtonLink to="/dashboard">Go to your dashboard</ButtonLink>
-          ) : (
-            <>
-              <ButtonLink to="/signup">Create an account</ButtonLink>
-              <TextLink to="/practice">Look at the problems first</TextLink>
-            </>
-          )}
-        </div>
-      </section>
+    <div className="flex flex-col gap-16">
+      <div className="flex flex-col gap-10">
+        <section className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+          <h1 className="text-[2.25rem] leading-[1.08] tracking-[-0.03em] sm:text-[3.25rem]">
+            Practise explaining your code while you write it.
+          </h1>
+          <div className="flex flex-col items-start gap-5">
+            <p className="max-w-prose text-lg text-graphite">
+              Coding interviews ask you to think out loud. ThinkTrace gives you problems, lessons
+              and drills for that, then shows you what you said, what you wrote and when.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              {user ? (
+                <ButtonLink to="/dashboard">Go to your dashboard</ButtonLink>
+              ) : (
+                <>
+                  <ButtonLink to="/signup">Create an account</ButtonLink>
+                  <TextLink to="/practice" className="font-semibold">
+                    Look at the problems first
+                  </TextLink>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
 
-      <section aria-labelledby="replay-heading" className="flex flex-col gap-4">
-        <div className="flex max-w-prose flex-col gap-2">
-          <h2 id="replay-heading" className="text-2xl">
-            Afterwards, see your thinking
-          </h2>
-          <p className="text-graphite">
-            This is a made-up session, one minute long. Press Play, or pick a moment on the
-            timeline, to see what was said next to the code and the test results at that moment.
-          </p>
-        </div>
-        <ReplayDemo />
-      </section>
+        <section aria-labelledby="replay-heading" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-x-6 gap-y-1 lg:flex-row lg:items-baseline">
+            <h2 id="replay-heading" className="shrink-0 text-xl">
+              Afterwards, see your thinking
+            </h2>
+            <p className="text-graphite">
+              A made-up session, one minute long. Press Play, or pick a moment on the timeline.
+            </p>
+          </div>
+          <ReplayDemo startAt="notice" />
+        </section>
+      </div>
 
-      <section aria-labelledby="ways-heading" className="flex flex-col gap-4">
-        <h2 id="ways-heading" className="text-2xl">
-          Three ways to use it
+      <section aria-labelledby="inside-heading" className="flex flex-col gap-5">
+        <h2 id="inside-heading" className="text-2xl">
+          What you can practise
         </h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          {WAYS.map((way) => (
-            <Card key={way.title} title={way.title} headingLevel={3} as="article">
-              <p className="text-graphite">{way.text}</p>
-              <TextLink to={way.to} className="mt-auto font-semibold">
-                Open {way.title}
-              </TextLink>
-            </Card>
+        <ul className={LIST}>
+          {INSIDE.map((item) => (
+            <li
+              key={item.title}
+              className={cx(ROW, 'grid gap-x-8 gap-y-1 md:grid-cols-[14rem_minmax(0,1fr)]')}
+            >
+              <h3 className="text-lg">
+                <RowLink to={item.to}>{item.title}</RowLink>
+              </h3>
+              <p className="text-graphite">{item.text}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       {!user && (
         <section
           aria-labelledby="start-heading"
-          className="flex flex-col items-start gap-3 border-t border-rule pt-8"
+          className="flex flex-col items-start gap-3 rounded-panel bg-pen-soft p-6 sm:p-8"
         >
           <h2 id="start-heading" className="text-2xl">
             Start with one problem

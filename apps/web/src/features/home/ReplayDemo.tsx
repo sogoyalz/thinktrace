@@ -36,14 +36,22 @@ interface ReplayDemoProps {
   readonly durationMs?: number;
   /** How long Play stays on each moment. */
   readonly stepMs?: number;
+  /** The moment shown before Play, so that the page opens on something to look at. */
+  readonly startAt?: string;
 }
 
 export function ReplayDemo({
   steps = EXAMPLE_STEPS,
   durationMs = EXAMPLE_DURATION_MS,
   stepMs = STEP_MS,
+  startAt,
 }: ReplayDemoProps) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() =>
+    Math.max(
+      0,
+      steps.findIndex((step) => step.id === startAt),
+    ),
+  );
   const [playing, setPlaying] = useState(false);
   const last = steps.length - 1;
   const current = steps[index];
@@ -76,7 +84,7 @@ export function ReplayDemo({
 
   return (
     <div className="flex flex-col gap-4 rounded-panel border border-rule bg-surface p-4 sm:p-5">
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-5 lg:min-h-[22rem] lg:grid-cols-2">
         <section aria-labelledby="replay-said" className="flex min-w-0 flex-col gap-2">
           <h3 id="replay-said" className="text-base">
             What was said
@@ -108,7 +116,14 @@ export function ReplayDemo({
           {code === '' ? (
             <p className="rounded-control bg-sunken p-3 text-graphite">No code yet.</p>
           ) : (
-            <pre className="relative overflow-x-auto rounded-control bg-sunken py-3 font-mono text-sm leading-relaxed">
+            <pre
+              // Long lines scroll sideways, so the keyboard must reach this box (WCAG 2.1.1).
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+              tabIndex={0}
+              role="group"
+              aria-label="Code, in Python"
+              className="relative overflow-x-auto rounded-control bg-sunken py-3 font-mono text-sm leading-relaxed"
+            >
               <code>
                 {code.split('\n').map((line, number) => (
                   // Lines are positional: a line's number is its identity here.
@@ -141,17 +156,13 @@ export function ReplayDemo({
         </section>
       </div>
 
-      <div className="overflow-x-auto">
-        <div className="min-w-[28rem]">
-          <Timeline
-            label="Moments in the example session"
-            events={steps}
-            durationMs={durationMs}
-            selectedId={current.id}
-            onSelect={select}
-          />
-        </div>
-      </div>
+      <Timeline
+        label="Moments in the example session"
+        events={steps}
+        durationMs={durationMs}
+        selectedId={current.id}
+        onSelect={select}
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         <Button

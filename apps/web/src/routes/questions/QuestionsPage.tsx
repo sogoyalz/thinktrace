@@ -1,4 +1,5 @@
 /** The question hub (/questions): every question module, with the learner's progress in each. */
+import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { useModuleProgress, useModules } from '../../features/questions/api.ts';
 import { QUESTIONS } from '../../features/questions/area.ts';
 import { ModuleHub } from '../../features/questions/ModuleHub.tsx';
@@ -13,14 +14,12 @@ export function QuestionsPage() {
 
   return (
     <div className="flex flex-col gap-10">
-      <div className="flex max-w-prose flex-col gap-4">
-        <h1 className="text-3xl">Questions</h1>
+      <PageHeader title="Questions" actions={<StartSet area={QUESTIONS} due={due} />}>
         <p>
           Answer an interview question out loud or in writing, then check it against the key points.
           Questions come back for review after a few days, sooner if they were hard.
         </p>
-        <StartSet area={QUESTIONS} due={due} />
-      </div>
+      </PageHeader>
       <ModuleHub area={QUESTIONS} />
     </div>
   );

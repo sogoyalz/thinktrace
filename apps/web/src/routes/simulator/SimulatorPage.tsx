@@ -13,6 +13,7 @@ import { ErrorState } from '../../components/ui/ErrorState.tsx';
 import { ErrorSummary } from '../../components/ui/ErrorSummary.tsx';
 import { Select } from '../../components/ui/FormField.tsx';
 import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
+import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
 import { HINT } from '../../components/ui/styles.ts';
 import { useMayPlayAudio } from '../../features/auth/useMayPlayAudio.ts';
@@ -83,7 +84,11 @@ function StartForm({ problems }: { readonly problems: readonly ProblemSummary[] 
   }
 
   return (
-    <form className="flex flex-col gap-6" noValidate onSubmit={start}>
+    <form
+      className="flex flex-col gap-8 rounded-panel border border-rule bg-surface p-5 sm:p-6"
+      noValidate
+      onSubmit={start}
+    >
       {create.isError && (
         <ErrorSummary
           title="The interview could not start"
@@ -134,14 +139,13 @@ export function SimulatorPage() {
   const open = active.data?.items.find((session) => session.mode === 'simulator');
 
   return (
-    <div className="flex max-w-3xl flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        <h1 className="text-3xl">Interview simulator</h1>
-        <p className="max-w-prose">
+    <div className="flex flex-col gap-8">
+      <PageHeader title="Interview simulator">
+        <p>
           A full mock interview on one problem. The interviewer opens, asks about your approach,
           watches you code and test, and closes. What they say depends on what you do.
         </p>
-      </div>
+      </PageHeader>
 
       {open && (
         <Card title="You have an interview in progress">
@@ -157,47 +161,51 @@ export function SimulatorPage() {
         </Card>
       )}
 
-      <Card title="How it works">
-        <ul className="flex max-w-prose list-disc flex-col gap-2 pl-5">
-          <li>
-            Answer out loud or in your notes, then press a button to say what you did, such as “I
-            described an efficient approach”. The interviewer goes by the buttons, not by what you
-            say, even when you record yourself.
-          </li>
-          <li>
-            The interviewer also responds when you start to code, when you run your tests and when
-            time is short.
-          </li>
-          <li>Ask for a hint whenever you want one. Each one says a little more than the last.</li>
-          <li>
-            If you go quiet for a while, the interviewer checks in. Thinking time is fine, and it is
-            never counted against you.
-          </li>
-        </ul>
-        <p className={HINT}>
-          {mayPlay === true
-            ? 'The interviewer speaks, and every line is also shown as text. You can switch the voice off.'
-            : 'The interviewer’s lines are shown as text. Their recorded voice is not available yet.'}
-        </p>
-        <p className={HINT}>
-          Your code, notes, runs, the conversation and any recordings are saved to your{' '}
-          <TextLink to="/history">history</TextLink>, where you can delete them.
-        </p>
-      </Card>
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <Card title="How it works">
+          <ul className="flex max-w-prose list-disc flex-col gap-2 pl-5">
+            <li>
+              Answer out loud or in your notes, then press a button to say what you did, such as “I
+              described an efficient approach”. The interviewer goes by the buttons, not by what you
+              say, even when you record yourself.
+            </li>
+            <li>
+              The interviewer also responds when you start to code, when you run your tests and when
+              time is short.
+            </li>
+            <li>
+              Ask for a hint whenever you want one. Each one says a little more than the last.
+            </li>
+            <li>
+              If you go quiet for a while, the interviewer checks in. Thinking time is fine, and it
+              is never counted against you.
+            </li>
+          </ul>
+          <p className={HINT}>
+            {mayPlay === true
+              ? 'The interviewer speaks, and every line is also shown as text. You can switch the voice off.'
+              : 'The interviewer’s lines are shown as text. Their recorded voice is not available yet.'}
+          </p>
+          <p className={HINT}>
+            Your code, notes, runs, the conversation and any recordings are saved to your{' '}
+            <TextLink to="/history">history</TextLink>, where you can delete them.
+          </p>
+        </Card>
 
-      {problems.isPending ? (
-        <Skeleton label="Loading the problems" lines={4} />
-      ) : problems.isError ? (
-        <ErrorState
-          title="The problems could not be loaded"
-          error={problems.error}
-          onRetry={() => {
-            void problems.refetch();
-          }}
-        />
-      ) : (
-        <StartForm problems={problems.data} />
-      )}
+        {problems.isPending ? (
+          <Skeleton label="Loading the problems" lines={4} />
+        ) : problems.isError ? (
+          <ErrorState
+            title="The problems could not be loaded"
+            error={problems.error}
+            onRetry={() => {
+              void problems.refetch();
+            }}
+          />
+        ) : (
+          <StartForm problems={problems.data} />
+        )}
+      </div>
     </div>
   );
 }

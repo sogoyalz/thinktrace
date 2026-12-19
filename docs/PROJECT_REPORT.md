@@ -48,6 +48,8 @@
 | 22 | Speed limits for the pages and the API, every check in a GitHub workflow, the JavaScript lockfile, and two more browser journeys |
 | 23 | Everything needed to put the site online: server image, website build, e-mail sending, settings for staging and production, backups with a practised restore, a deployment guide and a launch checklist. All of it was rehearsed on one Mac |
 
+After step 23 the look of the whole site was reviewed: one plain typeface for all words, calmer colours, clear list rows, a front page that opens on the example replay, a tidier dashboard, and the interview simulator in the menu.
+
 `WEBSITE_BUILD_PLAN.md` has the details and known limits of each step.
 
 ### Checks on 19 December 2026

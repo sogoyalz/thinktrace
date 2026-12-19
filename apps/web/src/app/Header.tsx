@@ -5,6 +5,7 @@ import { ButtonLink } from '../components/ui/Link.tsx';
 import { useLeave } from '../features/account/useLeave.tsx';
 import { useSession } from '../features/auth/session.ts';
 import { cx } from '../lib/cx.ts';
+import { useWideLayout } from './useRouteChrome.ts';
 import { LogoMark } from './Logo.tsx';
 import { PenUnderline } from './PenUnderline.tsx';
 
@@ -18,6 +19,7 @@ const NAV: readonly NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', signedInOnly: true },
   { to: '/learn', label: 'Learn' },
   { to: '/practice', label: 'Practice' },
+  { to: '/simulator', label: 'Simulator', signedInOnly: true },
   { to: '/questions', label: 'Questions' },
   { to: '/drills', label: 'Drills' },
   { to: '/history', label: 'History', signedInOnly: true },
@@ -31,15 +33,17 @@ function NavLinks({
   readonly stacked: boolean;
 }) {
   return (
-    <ul className={cx('flex', stacked ? 'flex-col gap-1' : 'items-center gap-1')}>
+    <ul className={cx('flex', stacked ? 'flex-col gap-1' : 'items-center')}>
       {NAV.filter((item) => signedIn || item.signedInOnly !== true).map((item) => (
         <li key={item.to}>
           <NavLink
             to={item.to}
             className={({ isActive }) =>
               cx(
-                'relative flex min-h-11 items-center rounded-control px-3 font-semibold no-underline',
-                isActive ? 'text-ink' : 'text-graphite hover:bg-sunken hover:text-ink',
+                'relative flex min-h-11 items-center rounded-control px-3 font-medium whitespace-nowrap no-underline',
+                isActive
+                  ? 'font-semibold text-ink'
+                  : 'text-graphite hover:bg-sunken hover:text-ink',
                 stacked && isActive && 'bg-pen-soft',
               )
             }
@@ -174,7 +178,7 @@ function UserArea() {
             <span
               aria-hidden="true"
               data-initial={initial}
-              className="inline-flex size-8 items-center justify-center rounded-full bg-pen-soft font-casual font-bold text-pen before:content-[attr(data-initial)]"
+              className="inline-flex size-8 items-center justify-center rounded-full bg-pen-soft font-bold text-pen before:content-[attr(data-initial)]"
             />
             <span className="hidden max-w-40 truncate sm:inline">{user.display_name}</span>
           </>
@@ -212,31 +216,37 @@ function UserArea() {
 export function Header() {
   const { user } = useSession();
   const signedIn = user !== null;
+  const wide = useWideLayout();
   return (
     <header className="border-b border-rule bg-surface">
-      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-2 px-4 sm:gap-x-3 sm:px-6">
+      <div
+        className={cx(
+          'mx-auto flex min-h-16 flex-wrap items-center gap-x-2 px-4 sm:gap-x-3 sm:px-6',
+          wide ? 'max-w-[1800px]' : 'max-w-6xl',
+        )}
+      >
         <Link
           to="/"
           className="inline-flex min-h-11 items-center gap-2 rounded-control text-ink no-underline sm:mr-2"
         >
           <LogoMark />
-          <span className="font-casual text-lg font-bold [font-variation-settings:'CASL'_1] max-[359px]:sr-only sm:text-xl">
+          <span className="text-lg font-bold tracking-[-0.02em] max-[359px]:sr-only sm:text-xl">
             ThinkTrace
           </span>
           <span className="sr-only">, home</span>
         </Link>
-        <nav aria-label="Main" className="hidden md:block">
+        <nav aria-label="Main" className="hidden lg:block">
           <NavLinks signedIn={signedIn} stacked={false} />
         </nav>
-        <div className="md:hidden">
-          <Disclosure label="Main menu" align="left" buttonContent="Menu">
-            <nav aria-label="Main">
-              <NavLinks signedIn={signedIn} stacked />
-            </nav>
-          </Disclosure>
-        </div>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-1">
           <UserArea />
+          <div className="lg:hidden">
+            <Disclosure label="Main menu" align="right" buttonContent="Menu">
+              <nav aria-label="Main">
+                <NavLinks signedIn={signedIn} stacked />
+              </nav>
+            </Disclosure>
+          </div>
         </div>
       </div>
     </header>

@@ -30,7 +30,15 @@ describe('Header', () => {
     const names = within(mainNav())
       .getAllByRole('link')
       .map((link) => link.textContent);
-    expect(names).toEqual(['Dashboard', 'Learn', 'Practice', 'Questions', 'Drills', 'History']);
+    expect(names).toEqual([
+      'Dashboard',
+      'Learn',
+      'Practice',
+      'Simulator',
+      'Questions',
+      'Drills',
+      'History',
+    ]);
   });
 
   it('opens the account menu from the keyboard and closes it with Escape', async () => {

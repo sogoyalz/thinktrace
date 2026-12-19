@@ -57,10 +57,7 @@ export function ProgressRing({ value, max, label, size = 88, className }: Progre
           className="transition-[stroke-dashoffset] duration-700 ease-pen"
         />
       </svg>
-      <span
-        aria-hidden="true"
-        className="absolute font-casual text-lg font-bold [font-variation-settings:'CASL'_1]"
-      >
+      <span aria-hidden="true" className="absolute text-lg font-bold">
         {clamped}
         <span className="text-sm font-normal text-graphite">/{max}</span>
       </span>

@@ -107,7 +107,7 @@ export function ResetRequestPage() {
           onBlur={form.touch('email')}
           error={form.shown('email')}
         />
-        <Button type="submit" loading={request.isPending} className="self-start">
+        <Button type="submit" loading={request.isPending} className="w-full">
           Send the link
         </Button>
       </form>

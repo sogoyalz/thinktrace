@@ -144,7 +144,11 @@ function OnboardingForm({ initial, openMicrophone }: OnboardingFormProps) {
     : null;
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-8">
+    <form
+      noValidate
+      onSubmit={submit}
+      className="flex flex-col gap-8 rounded-panel border border-rule bg-surface p-5 sm:p-6"
+    >
       {form.showProblems && (
         <ErrorSummary
           problems={problemsIn(errors, FIELDS, (field) => FIELD_IDS[field])}

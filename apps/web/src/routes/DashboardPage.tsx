@@ -6,7 +6,8 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { type ReactNode, useId } from 'react';
 import { Badge } from '../components/ui/Badge.tsx';
 import { ErrorState } from '../components/ui/ErrorState.tsx';
-import { ButtonLink, TextLink } from '../components/ui/Link.tsx';
+import { ButtonLink, RowLink, TextLink } from '../components/ui/Link.tsx';
+import { ProgressBar } from '../components/ui/ProgressBar.tsx';
 import { ProgressRing } from '../components/ui/ProgressRing.tsx';
 import { Skeleton } from '../components/ui/Skeleton.tsx';
 import { ActivityCalendar } from '../features/dashboard/ActivityCalendar.tsx';
@@ -53,9 +54,12 @@ function Section({
     <section
       id={id}
       aria-labelledby={heading}
-      className={cx('flex min-w-0 flex-col gap-4', className)}
+      className={cx(
+        'flex min-w-0 flex-col gap-4 rounded-panel border border-rule bg-surface p-5 sm:p-6',
+        className,
+      )}
     >
-      <h2 id={heading} className="text-2xl">
+      <h2 id={heading} className="text-lg">
         {title}
       </h2>
       {children}
@@ -177,15 +181,12 @@ function Suggestions({ newHere }: { readonly newHere: boolean }) {
               {found.map((item) => (
                 <li
                   key={item.rule}
-                  className="flex flex-col gap-0.5 border-t border-rule py-3 first:border-t-0 first:pt-0"
+                  className="relative flex flex-col gap-0.5 border-t border-rule py-3 first:border-t-0 first:pt-0"
                 >
-                  <TextLink
-                    to={targetPath(item.target, due.data?.items ?? [])}
-                    className="self-start text-lg font-semibold"
-                  >
+                  <RowLink to={targetPath(item.target, due.data?.items ?? [])}>
                     {item.title}
-                  </TextLink>
-                  <p className="max-w-prose text-graphite">Because {item.reason}</p>
+                  </RowLink>
+                  <p className="max-w-prose text-sm text-graphite">Because {item.reason}</p>
                 </li>
               ))}
             </ul>
@@ -201,7 +202,7 @@ function ActivityPanel({ streak }: { readonly streak: Summary['streak'] | undefi
   return (
     <>
       {streak && (
-        <p className="text-lg">
+        <p>
           {streak.current === 0 ? (
             streak.best === 0 ? (
               'Practise on any day to start a streak.'
@@ -248,11 +249,9 @@ function Due() {
               {items.map((item) => (
                 <li
                   key={`${item.module_id}/${item.id}`}
-                  className="flex flex-col border-t border-rule py-2 first:border-t-0 first:pt-0"
+                  className="relative flex flex-col border-t border-rule py-2 first:border-t-0 first:pt-0"
                 >
-                  <TextLink to={itemPath(item)} className="self-start">
-                    {item.title}
-                  </TextLink>
+                  <RowLink to={itemPath(item)}>{item.title}</RowLink>
                   <span className="text-sm text-graphite">{item.module_title}</span>
                 </li>
               ))}
@@ -308,11 +307,9 @@ function RecentRow({ recent }: { readonly recent: Recent }) {
           .filter((part) => part !== null && part !== '')
           .join('. ');
   return (
-    <li className="grid gap-1 border-t border-rule py-3 first:border-t-0 first:pt-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6">
+    <li className="relative grid gap-1 border-t border-rule py-3 first:border-t-0 first:pt-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6">
       <div className="flex min-w-0 flex-col">
-        <TextLink to={recentPath(recent)} className="self-start">
-          {recent.title}
-        </TextLink>
+        <RowLink to={recentPath(recent)}>{recent.title}</RowLink>
         <span className="text-sm text-graphite">{detail}</span>
       </div>
       <div className="flex items-center gap-3 text-sm text-graphite">
@@ -325,16 +322,16 @@ function RecentRow({ recent }: { readonly recent: Recent }) {
 
 function Areas({ summary }: { readonly summary: Summary }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
+    <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
       {areaTotals(summary).map((area) => (
-        <li key={area.id} className="flex flex-col items-center gap-2 text-center">
-          <ProgressRing
-            value={area.done}
-            max={area.total}
-            label={`${area.name} ${area.verb}`}
-            size={104}
-          />
-          <TextLink to={area.to}>{area.name}</TextLink>
+        <li key={area.id} className="relative flex flex-col gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+            <RowLink to={area.to}>{area.name}</RowLink>
+            <span className="text-sm text-graphite tabular-nums">
+              {area.done} of {area.total} {area.verb}
+            </span>
+          </div>
+          <ProgressBar value={area.done} max={area.total} label={`${area.name} ${area.verb}`} />
         </li>
       ))}
     </ul>
@@ -345,14 +342,11 @@ export function DashboardPage() {
   const summary = useSummary();
   const newHere = summary.data !== undefined && isNew(summary.data);
   return (
-    <div className="flex flex-col gap-12">
-      <h1 className="text-3xl">Dashboard</h1>
+    <div className="flex flex-col gap-5 sm:gap-6">
+      <h1 className="mb-2 text-3xl">Dashboard</h1>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <Section
-          title="Today"
-          className="self-start rounded-panel border border-rule bg-surface p-5"
-        >
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <Section title="Today">
           <Loaded query={summary} what="Today">
             {(data) => <Today summary={data} />}
           </Loaded>
@@ -362,7 +356,7 @@ export function DashboardPage() {
         </Section>
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
         <Section title="Your last 12 weeks">
           <ActivityPanel streak={summary.data?.streak} />
         </Section>
@@ -371,7 +365,7 @@ export function DashboardPage() {
         </Section>
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
         <Section title="How you explain">
           <SkillsPanel />
         </Section>

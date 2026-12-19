@@ -134,7 +134,7 @@ export function LoginPage() {
           onBlur={form.touch('password')}
           error={form.shown('password')}
         />
-        <Button type="submit" loading={signIn.isPending} className="self-start">
+        <Button type="submit" loading={signIn.isPending} className="w-full">
           Sign in
         </Button>
       </form>

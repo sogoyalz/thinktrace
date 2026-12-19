@@ -82,7 +82,11 @@ function SetupForm({ problem }: { readonly problem: ProblemDetail }) {
   ];
 
   return (
-    <form className="flex flex-col gap-8" noValidate onSubmit={start}>
+    <form
+      className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start"
+      noValidate
+      onSubmit={start}
+    >
       {create.isError && (
         <ErrorSummary
           title="The session could not start"
@@ -91,79 +95,84 @@ function SetupForm({ problem }: { readonly problem: ProblemDetail }) {
         />
       )}
 
-      <div className="flex flex-col gap-3">
-        <RadioGroup
-          legend="How do you want to practise?"
-          name="mode"
-          options={problem.modes.map((value) => ({
-            value,
-            label: MODE_LABELS[value].name,
-            hint: MODE_LABELS[value].about,
-          }))}
-          value={mode}
-          onChange={setMode}
-        />
-        <p className={HINT}>
-          For a full mock interview, stage by stage, use the{' '}
-          <TextLink to={`/simulator?problem=${problem.id}`}>interview simulator</TextLink>.
-        </p>
-      </div>
+      <div className="flex flex-col gap-8 rounded-panel border border-rule bg-surface p-5 sm:p-6 lg:col-start-1">
+        <div className="flex flex-col gap-3">
+          <RadioGroup
+            legend="How do you want to practise?"
+            name="mode"
+            options={problem.modes.map((value) => ({
+              value,
+              label: MODE_LABELS[value].name,
+              hint: MODE_LABELS[value].about,
+            }))}
+            value={mode}
+            onChange={setMode}
+          />
+          <p className={HINT}>
+            For a full mock interview, stage by stage, use the{' '}
+            <TextLink to={`/simulator?problem=${problem.id}`}>interview simulator</TextLink>.
+          </p>
+        </div>
 
-      {mode === 'debug' && problem.debug_challenges.length > 1 && (
-        <Select
-          label="Which bug to start from"
-          options={problem.debug_challenges.map((item) => ({ value: item.id, label: item.title }))}
-          value={challenge}
-          onChange={(event) => {
-            setChallenge(event.target.value);
-          }}
-        />
-      )}
+        {mode === 'debug' && problem.debug_challenges.length > 1 && (
+          <Select
+            label="Which bug to start from"
+            options={problem.debug_challenges.map((item) => ({
+              value: item.id,
+              label: item.title,
+            }))}
+            value={challenge}
+            onChange={(event) => {
+              setChallenge(event.target.value);
+            }}
+          />
+        )}
 
-      <AnswerModeChoice value={answerMode} onChange={setAnswerMode} />
+        <AnswerModeChoice value={answerMode} onChange={setAnswerMode} />
 
-      <div className="flex flex-col gap-3">
-        <Checkbox
-          label="Use a timer"
-          hint="The time left shows while you work. Nothing stops when it runs out."
-          checked={timerOn}
-          onChange={(event) => {
-            setTimerOn(event.target.checked);
-          }}
-        />
-        {timerOn && (
-          <div className="max-w-xs">
+        <div className="flex flex-col gap-3">
+          <Checkbox
+            label="Use a timer"
+            hint="The time left shows while you work. Nothing stops when it runs out."
+            checked={timerOn}
+            onChange={(event) => {
+              setTimerOn(event.target.checked);
+            }}
+          />
+          {timerOn && (
+            <div className="max-w-xs">
+              <Select
+                label="Minutes"
+                options={TIMER_CHOICES.map((value) => ({
+                  value: String(value),
+                  label: `${String(value)} minutes`,
+                }))}
+                value={minutes}
+                onChange={(event) => {
+                  setMinutes(event.target.value);
+                }}
+              />
+            </div>
+          )}
+        </div>
+
+        {hints.length > 0 && (
+          <div className="max-w-sm">
             <Select
-              label="Minutes"
-              options={TIMER_CHOICES.map((value) => ({
-                value: String(value),
-                label: `${String(value)} minutes`,
-              }))}
-              value={minutes}
+              label="Hints"
+              hint="You open each hint yourself, one at a time. Opening one is noted in the session."
+              options={hintOptions}
+              value={hintLevel}
               onChange={(event) => {
-                setMinutes(event.target.value);
+                setHintLevel(event.target.value);
               }}
             />
           </div>
         )}
       </div>
 
-      {hints.length > 0 && (
-        <div className="max-w-sm">
-          <Select
-            label="Hints"
-            hint="You open each hint yourself, one at a time. Opening one is noted in the session."
-            options={hintOptions}
-            value={hintLevel}
-            onChange={(event) => {
-              setHintLevel(event.target.value);
-            }}
-          />
-        </div>
-      )}
-
-      <Card title="What is saved" headingLevel={2}>
-        <div className="flex flex-col gap-2">
+      <Card title="What is saved" headingLevel={2} className="lg:col-start-2">
+        <div className="flex flex-col gap-2 text-sm text-graphite">
           <p>
             While you work, ThinkTrace saves your code, your notes, your test runs and the hints you
             open, each with the time it happened, so you can look back at the session later. If you
@@ -179,7 +188,7 @@ function SetupForm({ problem }: { readonly problem: ProblemDetail }) {
         </div>
       </Card>
 
-      <div>
+      <div className="lg:col-start-1">
         <Button type="submit" loading={create.isPending}>
           Start the session
         </Button>
@@ -220,15 +229,15 @@ export function PracticeSetupPage() {
   const difficulty = difficultyLabel(detail.difficulty);
   const intro = detail.statement.split(/\n\s*\n/)[0] ?? '';
   return (
-    <div className="flex max-w-3xl flex-col gap-8">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <p>
+        <p className="text-sm font-semibold">
           <TextLink to="/practice">Problems</TextLink>
         </p>
         <h1 className="text-3xl">{detail.title}</h1>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Badge tone={difficulty.tone}>{difficulty.name}</Badge>
-          <span className="text-graphite">{detail.topic}</span>
+          <span className="inline-block text-graphite first-letter:uppercase">{detail.topic}</span>
           <span className="text-graphite">About {detail.estimated_minutes} minutes</span>
         </div>
         <p className="max-w-prose whitespace-pre-line">{intro}</p>

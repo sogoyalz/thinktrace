@@ -123,7 +123,7 @@ export function ProblemPane({ problem, headingId, hints, revealed, onReveal }: P
   const assumptions = textList(problem.assumptions);
   return (
     <div className="flex flex-col gap-5">
-      <h2 id={headingId} className="text-xl">
+      <h2 id={headingId} className="text-lg">
         Problem
       </h2>
       <div className="flex max-w-prose flex-col gap-3">

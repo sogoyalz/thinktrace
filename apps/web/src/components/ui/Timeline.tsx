@@ -78,9 +78,9 @@ export function Timeline({ label, events, durationMs, selectedId, onSelect }: Ti
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative px-2">
+      <div className="relative px-4">
         <svg
-          className="absolute inset-x-2 top-1/2 h-3 w-[calc(100%-1rem)] -translate-y-1/2"
+          className="absolute inset-x-4 top-1/2 h-3 w-[calc(100%-2rem)] -translate-y-1/2"
           preserveAspectRatio="none"
           viewBox="0 0 100 6"
           aria-hidden="true"
@@ -129,7 +129,7 @@ export function Timeline({ label, events, durationMs, selectedId, onSelect }: Ti
           })}
         </ol>
       </div>
-      <div className="flex justify-between px-2 text-sm text-graphite" aria-hidden="true">
+      <div className="flex justify-between px-2.5 text-sm text-graphite" aria-hidden="true">
         <span>0:00</span>
         <span>{formatClock(durationMs)}</span>
       </div>

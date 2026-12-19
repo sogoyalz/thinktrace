@@ -10,10 +10,12 @@ import { Button } from '../../components/ui/Button.tsx';
 import { EmptyState } from '../../components/ui/EmptyState.tsx';
 import { ErrorState } from '../../components/ui/ErrorState.tsx';
 import { Select } from '../../components/ui/FormField.tsx';
-import { TextLink } from '../../components/ui/Link.tsx';
+import { RowLink, TextLink } from '../../components/ui/Link.tsx';
+import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { Pagination } from '../../components/ui/Pagination.tsx';
 import { SearchBox } from '../../components/ui/SearchBox.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
+import { LIST, ROW, ROW_EXTRA } from '../../components/ui/styles.ts';
 import {
   type Difficulty,
   PROBLEM_PAGE_SIZE,
@@ -23,6 +25,7 @@ import {
   useProblems,
 } from '../../features/practice/api.ts';
 import { MODE_LABELS, PROGRESS_LABELS, difficultyLabel } from '../../features/practice/labels.ts';
+import { cx } from '../../lib/cx.ts';
 
 const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium', 'hard'];
 const MODES: readonly PracticeMode[] = ['practice', 'explain_only', 'debug'];
@@ -49,34 +52,36 @@ function ProblemRow({ problem }: { readonly problem: ProblemSummary }) {
   const progress = problem.progress;
   const others = problem.topics.filter((topic) => topic !== problem.topic);
   return (
-    <li className="grid gap-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-6">
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <h2 className="text-xl">
-          <TextLink to={`/practice/${problem.id}/setup`}>{problem.title}</TextLink>
+    <li
+      className={cx(
+        ROW,
+        'grid gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center md:grid-cols-[minmax(0,1fr)_16.5rem]',
+      )}
+    >
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h2 className="text-base">
+          <RowLink to={`/practice/${problem.id}/setup`}>{problem.title}</RowLink>
         </h2>
-        <p className="text-graphite">
-          {problem.topic}
-          {others.length > 0 && <span>. Also: {others.join(', ')}</span>}
+        <p className="text-sm text-graphite first-letter:uppercase">
+          {[problem.topic, ...others].join(', ')}
+          {problem.modes.includes('debug') && '. Has a debugging version.'}
         </p>
-        {problem.modes.includes('debug') && (
-          <p className="text-sm text-graphite">Has a debugging version.</p>
-        )}
         {progress?.active_session_id && (
-          <p className="text-sm">
+          <p className={cx(ROW_EXTRA, 'self-start text-sm font-semibold')}>
             <TextLink to={`/practice/session/${progress.active_session_id}`}>
               Continue your session
             </TextLink>
           </p>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:justify-end">
         {progress && (
           <Badge tone={PROGRESS_LABELS[progress.status].tone}>
             {PROGRESS_LABELS[progress.status].name}
           </Badge>
         )}
         <Badge tone={difficulty.tone}>{difficulty.name}</Badge>
-        <span className="text-sm whitespace-nowrap text-graphite">
+        <span className="text-sm whitespace-nowrap text-graphite tabular-nums md:w-24 md:text-right">
           About {problem.estimated_minutes} min
         </span>
       </div>
@@ -117,8 +122,7 @@ export function PracticeCatalogPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex max-w-prose flex-col gap-2">
-        <h1 className="text-3xl">Practice problems</h1>
+      <PageHeader title="Practice problems">
         <p>
           Solve a coding problem while you explain your thinking. Your code runs here in your
           browser, and the session is saved as you go.
@@ -127,22 +131,24 @@ export function PracticeCatalogPage() {
           For a full mock interview, with an interviewer who responds to what you do, use the{' '}
           <TextLink to="/simulator">interview simulator</TextLink>.
         </p>
-      </div>
+      </PageHeader>
 
       <section aria-labelledby="filters-heading" className="flex flex-col gap-4">
         <h2 id="filters-heading" className="sr-only">
           Find a problem
         </h2>
-        <SearchBox
-          label="Search problems"
-          placeholder="Search by name or idea, such as “pairs” or “graph”"
-          value={search}
-          onChange={setSearch}
-          onSearch={(value) => {
-            update({ q: value });
-          }}
-        />
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3 xl:grid-cols-[minmax(0,2.4fr)_1fr_1fr_1fr]">
+          <div className="col-span-2 sm:col-span-3 xl:col-span-1">
+            <SearchBox
+              label="Search problems"
+              placeholder="Search by name or idea, such as “pairs” or “graph”"
+              value={search}
+              onChange={setSearch}
+              onSearch={(value) => {
+                update({ q: value });
+              }}
+            />
+          </div>
           <Select
             label="Topic"
             required={false}
@@ -178,7 +184,7 @@ export function PracticeCatalogPage() {
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p role="status" className="font-semibold">
+          <p role="status" className="text-sm text-graphite">
             {data === undefined
               ? ''
               : data.total === 0
@@ -235,10 +241,7 @@ export function PracticeCatalogPage() {
         </EmptyState>
       ) : (
         <>
-          <ul
-            aria-label="Problems"
-            className="flex flex-col divide-y divide-rule border-y border-rule"
-          >
+          <ul aria-label="Problems" className={LIST}>
             {data.items.map((problem) => (
               <ProblemRow key={problem.id} problem={problem} />
             ))}

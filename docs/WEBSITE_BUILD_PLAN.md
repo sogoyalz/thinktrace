@@ -419,7 +419,7 @@ Tailwind with design tokens for colour, spacing and type, light and dark themes.
 
 Components:
 - Button, Link, Input, Textarea, Select, Checkbox, Radio, Tabs, Dialog, Toast, Tooltip;
-- Card, Badge, ProgressRing, Timeline, AudioPlayer (captions, speed, keyboard), Recorder (level meter, consent);
+- PageHeader, RowLink with the list rows in `styles.ts`, Card, Badge, ProgressRing, ProgressBar, Timeline, AudioPlayer (captions, speed, keyboard), Recorder (level meter, consent);
 - CodeEditor (Monaco wrapper), TestResults, EmptyState, ErrorState, Skeleton, Pagination, SearchBox.
 
 Rules:
@@ -805,10 +805,10 @@ Keep the existing health check visible in a "System status" footer link.
 **Tests:** components, the router guards (redirect to `/login`), and API error mapping.
 
 **Status:** done 2026-12-17. Every route in section 7 renders inside the layout, the component tests pass, Lighthouse gives accessibility 100 on the layout, and `pnpm build` passes. Notes on what was built:
-- **Packages (exact versions):** React Router 8.5.5, TanStack Query 5.108.8, Zustand 5.1.0, Tailwind 4.3.5, openapi-fetch 0.17.0 with openapi-typescript 7.13.0, Monaco 0.58.0, and self-hosted fonts from Fontsource (Recursive and Atkinson Hyperlegible Next, Latin only, about 250 kB in all).
+- **Packages (exact versions):** React Router 8.5.5, TanStack Query 5.108.8, Zustand 5.1.0, Tailwind 4.3.5, openapi-fetch 0.17.0 with openapi-typescript 7.13.0, Monaco 0.58.0, and self-hosted fonts from Fontsource (Recursive and Schibsted Grotesk, Latin only, about 250 kB in all).
 - **Design system:**
   - The tokens live in `src/styles/index.css`. They are CSS variables for a light and a dark theme, mapped to Tailwind colours (`paper`, `surface`, `ink`, `graphite`, `pen`, `mark`, `ok`, `bad`, `warn` and others); every text and background pair meets WCAG AA.
-  - Headings use Recursive in its casual style, code uses Recursive Mono and body text uses Atkinson Hyperlegible Next. One focus style is used everywhere: a 3 px ring in the pen colour.
+  - Headings and body text use Schibsted Grotesk, and code uses Recursive Mono (since the design review of 19 December 2026; headings used Recursive's casual style before). One focus style is used everywhere: a 3 px ring in the pen colour.
   - The one decorative idea is a pen trace: the logo, the underline under the current page, the progress ring and the timeline line.
 - **Components** (`src/components/ui`): Button, links (`TextLink`, `ExternalLink`, `ButtonLink`), Input, Textarea, Select, Checkbox, RadioGroup, Tabs, Dialog (native `<dialog>`), Toast, Tooltip, Card, Badge, ProgressRing, Timeline, AudioPlayer, Recorder, CodeEditor, TestResults, EmptyState, ErrorState, Skeleton, Pagination and SearchBox. Each has Testing Library tests with keyboard checks, and most run axe-core.
   - AudioPlayer never autoplays. Captions are on by default, the full transcript is one click away, and K, J and L work inside the player. With no audio (`src` null), it shows the transcript instead.

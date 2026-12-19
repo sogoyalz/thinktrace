@@ -241,7 +241,7 @@ export function InterviewerPane({ interview, headingId, onFinish }: InterviewerP
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 id={headingId} className="text-xl">
+      <h2 id={headingId} className="text-lg">
         Interviewer
       </h2>
       <StageBar stage={stage} />

@@ -47,7 +47,7 @@ function ExpectedFindings({ findings, kinds, covered, disabled, onChange }: Find
     .filter(({ found }) => found.length > 0)
     .map(({ kind, found }) => (
       <fieldset key={kind} className="flex max-w-prose flex-col gap-3" disabled={disabled}>
-        <legend className="mb-2 font-casual text-lg font-bold">{findingKind(kind)}</legend>
+        <legend className="mb-2 text-lg font-bold">{findingKind(kind)}</legend>
         {found.map(({ at, line, comment, counterexample }) => (
           <Checkbox
             key={at}

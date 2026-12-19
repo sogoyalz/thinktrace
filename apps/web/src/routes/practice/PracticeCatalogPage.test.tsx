@@ -64,7 +64,7 @@ describe('PracticeCatalogPage', () => {
       'href',
       '/practice/pair-sum/setup',
     );
-    expect(first).toHaveTextContent('hash map. Also: arrays');
+    expect(first).toHaveTextContent('hash map, arrays');
     expect(first).toHaveTextContent('Has a debugging version.');
     expect(within(first).getByRole('link', { name: 'Continue your session' })).toHaveAttribute(
       'href',

@@ -40,9 +40,9 @@ export const SECTIONS: readonly { title: string; about: string; kinds: readonly 
   ];
 
 const LEVELS: Readonly<Record<string, { name: string; tone: BadgeTone }>> = {
-  intro: { name: 'Intro', tone: 'success' },
-  core: { name: 'Core', tone: 'warning' },
-  deeper: { name: 'Deeper', tone: 'danger' },
+  intro: { name: 'Intro', tone: 'neutral' },
+  core: { name: 'Core', tone: 'info' },
+  deeper: { name: 'Deeper', tone: 'warning' },
   easy: { name: 'Easy', tone: 'success' },
   medium: { name: 'Medium', tone: 'warning' },
   hard: { name: 'Hard', tone: 'danger' },

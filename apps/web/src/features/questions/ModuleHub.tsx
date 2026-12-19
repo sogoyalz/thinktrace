@@ -1,8 +1,10 @@
 /** Every module in an area, in sections, with the learner's progress in each. */
 import { Badge } from '../../components/ui/Badge.tsx';
 import { ErrorState } from '../../components/ui/ErrorState.tsx';
-import { TextLink } from '../../components/ui/Link.tsx';
+import { RowLink } from '../../components/ui/Link.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
+import { LIST, ROW } from '../../components/ui/styles.ts';
+import { cx } from '../../lib/cx.ts';
 import { type ModuleProgress, type ModuleSummary, useModuleProgress, useModules } from './api.ts';
 import type { StudyArea } from './area.ts';
 
@@ -16,14 +18,16 @@ function ModuleRow({
   readonly progress: ModuleProgress | undefined;
 }) {
   return (
-    <li className="grid gap-2 border-t border-rule py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-6">
-      <div className="flex min-w-0 flex-col gap-1">
-        <h3 className="text-lg">
-          <TextLink to={`${area.root}/${module.id}`}>{module.title}</TextLink>
+    <li
+      className={cx(ROW, 'grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6')}
+    >
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h3 className="text-base">
+          <RowLink to={`${area.root}/${module.id}`}>{module.title}</RowLink>
         </h3>
-        <p className="text-graphite">{area.about(module)}</p>
+        <p className="text-sm text-graphite">{area.about(module)}</p>
       </div>
-      <p className="flex flex-wrap items-center gap-2 text-sm text-graphite sm:justify-end">
+      <p className="flex flex-wrap items-center gap-2 text-sm text-graphite tabular-nums sm:justify-end">
         {progress && progress.due > 0 && <Badge tone="mark">{progress.due} due for review</Badge>}
         <span>
           {progress && progress.answered > 0
@@ -55,9 +59,9 @@ export function ModuleHub({ area }: { readonly area: StudyArea }) {
       ) : (
         area.sections.map(({ title, about, kinds }) => (
           <section key={title} aria-label={title} className="flex flex-col gap-3">
-            <h2 className="text-2xl">{title}</h2>
-            <p className="max-w-prose">{about}</p>
-            <ul>
+            <h2 className="text-xl">{title}</h2>
+            <p className="-mt-2 mb-1 max-w-prose text-graphite">{about}</p>
+            <ul className={LIST}>
               {modules.data
                 .filter((module) => kinds.includes(module.kind))
                 .map((module) => (

@@ -380,7 +380,7 @@ function Room({
 
   const notesPane = (
     <section aria-labelledby={ids.notes} className="flex flex-col gap-3">
-      <h2 id={ids.notes} className="text-xl">
+      <h2 id={ids.notes} className="text-lg">
         Notes
       </h2>
       <Textarea
@@ -406,7 +406,7 @@ function Room({
 
   const codePane = explainOnly ? undefined : (
     <section aria-labelledby={ids.code} className="flex min-h-0 flex-1 flex-col gap-3">
-      <h2 id={ids.code} className="text-xl">
+      <h2 id={ids.code} className="text-lg">
         Your code
       </h2>
       {detail.mode === 'debug' && (

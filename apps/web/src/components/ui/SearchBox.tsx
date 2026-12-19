@@ -5,7 +5,7 @@
 import { type SubmitEvent, useId, useRef } from 'react';
 import { cx } from '../../lib/cx.ts';
 import { Icon } from './Icon.tsx';
-import { CONTROL } from './styles.ts';
+import { CONTROL, LABEL } from './styles.ts';
 
 interface SearchBoxProps {
   readonly label: string;
@@ -13,6 +13,7 @@ interface SearchBoxProps {
   readonly onChange: (value: string) => void;
   readonly onSearch: (value: string) => void;
   readonly placeholder?: string;
+  readonly labelHidden?: boolean;
   readonly className?: string;
 }
 
@@ -24,6 +25,7 @@ export function SearchBox({
   onChange,
   onSearch,
   placeholder,
+  labelHidden = false,
   className,
 }: SearchBoxProps) {
   const id = useId();
@@ -41,50 +43,52 @@ export function SearchBox({
   }
 
   return (
-    <form role="search" onSubmit={submit} className={cx('flex w-full gap-2', className)}>
-      <label htmlFor={id} className="sr-only">
+    <form role="search" onSubmit={submit} className={cx('flex w-full flex-col gap-1.5', className)}>
+      <label htmlFor={id} className={labelHidden ? 'sr-only' : LABEL}>
         {label}
       </label>
-      <div className="relative flex-1">
-        <Icon
-          name="search"
-          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-graphite"
-        />
-        <input
-          ref={input}
-          id={id}
-          type="search"
-          value={value}
-          maxLength={MAX_LENGTH}
-          placeholder={placeholder}
-          onChange={(event) => {
-            onChange(event.target.value);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape' && value !== '') {
-              event.preventDefault();
-              clear();
-            }
-          }}
-          className={cx(CONTROL, 'min-h-11 pr-11 pl-10 [&::-webkit-search-cancel-button]:hidden')}
-        />
-        {value !== '' && (
-          <button
-            type="button"
-            onClick={clear}
-            className="absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-control text-graphite hover:bg-sunken hover:text-ink"
-          >
-            <Icon name="close" size={18} />
-            <span className="sr-only">Clear search</span>
-          </button>
-        )}
+      <div className="flex gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Icon
+            name="search"
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-graphite"
+          />
+          <input
+            ref={input}
+            id={id}
+            type="search"
+            value={value}
+            maxLength={MAX_LENGTH}
+            placeholder={placeholder}
+            onChange={(event) => {
+              onChange(event.target.value);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && value !== '') {
+                event.preventDefault();
+                clear();
+              }
+            }}
+            className={cx(CONTROL, 'min-h-11 pr-11 pl-10 [&::-webkit-search-cancel-button]:hidden')}
+          />
+          {value !== '' && (
+            <button
+              type="button"
+              onClick={clear}
+              className="absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-control text-graphite hover:bg-sunken hover:text-ink"
+            >
+              <Icon name="close" size={18} />
+              <span className="sr-only">Clear search</span>
+            </button>
+          )}
+        </div>
+        <button
+          type="submit"
+          className="inline-flex min-h-11 items-center rounded-control bg-pen px-4 font-semibold text-on-pen hover:bg-pen-strong"
+        >
+          Search
+        </button>
       </div>
-      <button
-        type="submit"
-        className="inline-flex min-h-11 items-center rounded-control bg-pen px-4 font-semibold text-on-pen hover:bg-pen-strong"
-      >
-        Search
-      </button>
     </form>
   );
 }

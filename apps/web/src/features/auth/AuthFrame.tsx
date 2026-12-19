@@ -11,7 +11,7 @@ interface AuthFrameProps {
 
 export function AuthFrame({ title, intro, children, footer }: AuthFrameProps) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6 sm:pt-4">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-6 sm:mt-4 sm:rounded-panel sm:border sm:border-rule sm:bg-surface sm:p-9">
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl">{title}</h1>
         {intro !== undefined && <div className="flex flex-col gap-2 text-graphite">{intro}</div>}

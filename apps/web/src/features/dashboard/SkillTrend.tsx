@@ -11,7 +11,7 @@ export function SkillTrend({ skill }: { readonly skill: Skill }) {
   const seen = skill.points.filter((point) => point.rating !== null);
   const latest = seen.at(-1);
   return (
-    <li className="grid gap-2 border-t border-rule py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
+    <li className="grid gap-2 border-t border-rule py-3 first:border-t-0 first:pt-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
       <div className="flex flex-col gap-0.5">
         <h3 className="text-base">{skill.name}</h3>
         <p className="text-sm text-graphite">

@@ -48,7 +48,7 @@ export function PointChecklist({
 }) {
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="mb-2 font-casual text-lg font-bold">{list.title}</legend>
+      <legend className="mb-2 text-lg font-bold">{list.title}</legend>
       {list.points.map((point, at) => (
         <Checkbox
           key={point}
