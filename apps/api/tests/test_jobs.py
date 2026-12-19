@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
 from tests.conftest import ConnectionDatabase, StubDatabase
@@ -24,8 +24,8 @@ async def jobs(session: AsyncSession) -> list[Job]:
 
 
 async def due_now(session: AsyncSession) -> None:
-    for job in await jobs(session):
-        job.run_after = datetime.now(UTC) - timedelta(seconds=1)
+    # The database's own clock: here it stands still, so a slow computer's clock would be ahead.
+    await session.execute(update(Job).values(run_after=func.now()))
     await session.commit()
 
 

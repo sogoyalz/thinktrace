@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import io
 import json
+import re
 import threading
 import uuid
 import zipfile
@@ -343,6 +344,20 @@ async def test_exports_are_for_their_owner_only(
 # --- deleting the account -------------------------------------------------------------------
 
 
+RANDOM_HEX = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{32,}")
+
+
+def names_ada(row: object) -> bool:
+    """Whether the row holds her name or address. Random ids and hashes may spell "ada" too."""
+    return "ada" in RANDOM_HEX.sub("", str(row)).lower()
+
+
+def test_names_ada_sees_names_and_not_random_ids() -> None:
+    assert names_ada({"display_name": "Ada"})
+    assert names_ada({"details": {"to": "ada@example.com"}})
+    assert not names_ada({"id": uuid.UUID("01a28fe7-fada-73be-b658-2f7d1415f9c7"), "hash": "ada0" * 16})
+
+
 async def test_deleting_the_account_leaves_no_row_and_no_file(
     client: AsyncClient, connection: AsyncConnection, store: LocalStorage, session: AsyncSession, ada: User, eve: User
 ) -> None:
@@ -372,7 +387,7 @@ async def test_deleting_the_account_leaves_no_row_and_no_file(
                 row["kind"] == "storage.delete" and row["status"] == "done" for row in rows if ada_id in str(row)
             )
             continue
-        assert not [row for row in rows if ada_id in str(dict(row)) or "ada" in str(dict(row))], name
+        assert not [row for row in rows if ada_id in str(dict(row)) or names_ada(dict(row))], name
     # Everything of the other learner is still there.
     for name, table in tables.items():
         assert await session.scalar(select(func.count()).select_from(table)), name

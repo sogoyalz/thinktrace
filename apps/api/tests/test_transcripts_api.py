@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 from fastapi import FastAPI
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
 from tests import factories as f
@@ -191,7 +191,8 @@ async def test_a_failure_is_tried_again_and_a_stumble_does_not_show(
     assert job is not None
     assert (job.status, job.attempts, job.error_code) == ("queued", 1, "internal_error")
     assert "private" not in (job.error_detail or "")
-    job.run_after = datetime.now(UTC) - timedelta(seconds=1)
+    # The database's own clock: here it stands still, so a slow computer's clock would be ahead.
+    await session.execute(update(Job).where(Job.id == job.id).values(run_after=func.now()))
     await session.commit()
     await work(listener)
     assert (await transcript(ada, recording_id))["status"] == "ready"
