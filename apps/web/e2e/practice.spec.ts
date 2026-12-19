@@ -6,9 +6,7 @@
  * reload and is sent afterwards. Runs against a real API and database (see playwright.config.ts).
  */
 import { type Page, expect, test } from '@playwright/test';
-import { PACE, expectNoAxeViolations, signUp, typeCode } from './support.ts';
-
-const API = 'http://127.0.0.1:8766';
+import { API, PACE, expectNoAxeViolations, signUp, typeCode } from './support.ts';
 
 const SOLUTION = `def pair_sum(nums: list[int], target: int) -> list[int]:
     seen = {}

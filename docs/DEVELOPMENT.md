@@ -19,13 +19,13 @@ How to run the ThinkTrace website on your own machine. The build plan is `docs/W
 |---|---|---|
 | `apps/web` | React website (Vite, TypeScript) | none |
 | `apps/api` | Website backend, package `thinktrace_api` | its own: `apps/api/pyproject.toml` and `apps/api/uv.lock` |
-| `infra` | Local services (`docker-compose.yml`) | none |
+| `infra` | Local services (`docker-compose.yml`), the server image (`Dockerfile`), settings for staging and production (`env`), and the rehearsal of a deployment | none |
 | `packages/contracts` | Formats the website and the API share: the JSON Schema for practice session events (see its `README.md`) | none |
 | `tools`, `tests`, `content` | Content files and the offline audio pipeline | the root `pyproject.toml` and `uv.lock` |
 
 The API is a separate uv project, not a workspace member of the root project:
 - Its dependencies (FastAPI, SQLAlchemy and others) never change the audio tooling's lockfile.
-- It can be built into a container from `apps/api` alone.
+- Its container (`infra/Dockerfile`) needs only `apps/api`, `content` and `packages/contracts`.
 - It reads files from `content/`, but never imports `tools/`. A test checks this.
 
 ## First run
@@ -166,12 +166,17 @@ If maintenance mode locks you out, sign in as an admin: signing in always works.
 | Audio and content tools | lint, types, tests | the same |
 | API | lint, format, types, tests with Postgres | the same |
 | Browser journeys | `pnpm test:e2e` | the main branch only, after the others pass |
+| Server image | builds `infra/Dockerfile` and tries it | the main branch only |
 | Speed limits | `scripts/perf.sh` | the main branch only, after the others pass |
 
 - A private repository has a monthly allowance of free minutes, and the last two jobs use most of them. A newer push cancels an older run.
 - When a journey fails, its trace is kept with the run for a week.
 - If the main branch gets another name, change it at the top of the workflow.
 - Commit `pnpm-lock.yaml` and both `uv.lock` files with every dependency change. The workflow refuses to install when they do not match.
+
+### Sending real e-mail
+
+`EMAIL_BACKEND=provider` sends over SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`). Locally, leave it on `console`. The tests run a small e-mail server of their own (`tests/smtp_server.py`).
 
 ### Database tests
 
@@ -207,6 +212,7 @@ The web app is in `apps/web/src`:
 | `pnpm check:contracts` | Regenerate it and fail if it changed |
 | `pnpm test` | Vitest, once. `pnpm exec vitest` keeps watching. |
 | `bash scripts/perf.sh` (repo root) | Speed limits, see [Speed limits](#speed-limits) |
+| `bash scripts/rehearse.sh` (repo root) | The built site and the server image together, behind https, with two journeys in Chrome. See `DEPLOYMENT.md`. The browser tests use the development server, so this is the one that tries what visitors get |
 | `pnpm test:e2e` | Playwright browser tests (`e2e/`). Needs Docker running and Google Chrome installed. It starts its own API (port 8766, a fresh `thinktrace_e2e` database each run with `content/` imported, e-mails in `.local/e2e-outbox`, recordings in `.local/e2e-storage`) and web server (port 5174), so `pnpm dev` can keep running. The runner tests also need `uv`: they export the judge fixture to `.local/judge-fixture.json` first. Without Google Chrome, run `pnpm exec playwright install chromium` and set `E2E_CHANNEL=chromium`. With `CI` set, every time limit is four times longer. |
 
 - **Recording** (`lib/recorder/`, `features/recordings/`): `capture.ts` keeps sound in IndexedDB, `upload.ts` sends it, and `RecorderPanel` is the control to put on a page. `test/media.ts` has a fake microphone for tests; Playwright uses Chrome's own fake one.
@@ -249,6 +255,7 @@ The development server sends the same kind of security policy as the built site 
 | 5174 | Website for the browser tests (`pnpm test:e2e`) |
 | 8766 | API for the browser tests |
 | 8765 | API |
+| 8443, 5434 | The rehearsal of a deployment (`scripts/rehearse.sh`): everything behind https, and its database |
 | 5433 | Local Postgres in Docker. Not 5432, so it does not clash with a Postgres already installed on the machine. |
 
 ## Storage

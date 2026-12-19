@@ -1,0 +1,64 @@
+# Launch checklist
+
+What must be true before learners come in. Nothing here is ticked by a program: the owner ticks a line after doing it. `DEPLOYMENT.md` says how each technical step is done.
+
+**Where it stands (19 December 2026):** the files for a deployment exist and work in a rehearsal on one Mac. Nothing is deployed, bought or signed up for.
+
+## 1. Decide
+
+| | Decision | What the code does until you decide |
+|---|---|---|
+| [ ] | **D1** Are the recordings allowed on a public site? | Public sound is off. Everything has text |
+| [ ] | **D2** Which hosts for the website, the API, the database and the files, and in which region? | Works with any. `DEPLOYMENT.md` lists what each must offer |
+| [ ] | **D3** Is signing in with e-mail and password enough for launch? | That is what exists |
+| [ ] | **D4** Offer speech to text at launch? It needs a bigger server | Off |
+| [ ] | **D5** Any feedback beyond the fixed rules? | None |
+| [ ] | **D6** Which domain, and which e-mail service? Any visitor statistics or error tracker? | No statistics, no tracker. E-mail works with any service that has SMTP |
+| [ ] | **D7** Who may sign up: everyone, people with a code, or nobody yet? | The staging template asks for a code; the production one lets nobody in until you open it |
+| [ ] | **D8** Terms, privacy notice and lowest age | Drafts, marked as drafts on the pages |
+| [ ] | How long backups are kept | Nothing yet. The suggestion is 7 days at the provider, 30 for your own copies |
+
+## 2. Approve staging
+
+- [ ] The owner says yes to each account, plan and domain, and to what it costs.
+- [ ] The owner says yes to deploying to staging.
+
+## 3. On staging
+
+- [ ] `scripts/rehearse.sh` works on the version to be deployed, and all checks on GitHub pass.
+- [ ] `thinktrace-api preflight` says no `FAIL`.
+- [ ] An admin account exists, with a long password used nowhere else.
+- [ ] A content release is active, and the numbers in the admin pages match `CONTENT_INVENTORY.md`.
+- [ ] The API's log does not warn about `TRUSTED_PROXIES`.
+- [ ] A confirmation e-mail and a password reset arrive, and not as spam. Try two different mail providers.
+- [ ] Sign up, solve a problem, record an answer, play it back, download your data, and delete the account. Then look in the bucket: the files are gone.
+- [ ] The uptime check has sent you a test alarm.
+- [ ] A backup was made from staging and `scripts/backup.sh practise` restored it.
+- [ ] Speed measured there: reading routes under 200 ms for 95 of 100 requests, and the pages with Lighthouse.
+
+## 4. Content and sound
+
+- [ ] The clips on the admin page **Audio clips** that are listed first have been listened to, starting with `sd-leaderboard-walkthrough`, which may drop the word "update".
+- [ ] The lessons, questions and feedback texts have been read by a person. They are drafts made with AI help, and the pages say so.
+- [ ] **Before `AUDIO_PUBLIC` is turned on:** the provider's current terms allow this use, and `content/audio/rights.json` says so: `permitted_uses.bundled_in_public_demo` and `public_packaging_decision` filled in, with the date. Until then, leave it off in the settings *and* on the admin page **Switches**, which wins over the settings.
+
+## 5. Legal and privacy
+
+- [ ] Terms and privacy notice reviewed, if possible by a lawyer. They are not legal advice.
+- [ ] The privacy notice names the hosts, the countries, how long backups are kept, and that recordings are not in them.
+- [ ] The draft notice is taken off the pages (`InfoPage.tsx`), and the versions in `legal.ts` are changed to the date of the final texts.
+- [ ] A real address for questions, privacy requests and security reports.
+- [ ] Accessibility statement reviewed.
+
+## 6. Try it as a person
+
+- [ ] The screen reader, phone and Windows checks in `ACCESSIBILITY.md`.
+- [ ] Your own voice, with a normal microphone. If speech to text is on, check what it wrote.
+- [ ] Somebody who has never seen the site signs up and finishes one session without help.
+
+## 7. Launch
+
+- [ ] Section 3 again, on production. Its secrets are new, not copied from staging.
+- [ ] The owner says yes to the launch.
+- [ ] Open sign-up, first with codes (`thinktrace-api create-invite`) if you want a small start.
+- [ ] For the first week, look at the admin page **Overview** and the log's errors every day.

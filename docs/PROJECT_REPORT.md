@@ -5,7 +5,7 @@
 ## In short
 
 - The content and its recordings are finished for now.
-- Steps 0 to 21 of the website are built, out of 23. Step 20 still needs checks by a person: a screen reader, a real phone and Windows. A learner can sign up, solve problems in the browser, take a full mock interview, record their answers and play them back, use every lesson, and answer every question and drill with review dates.
+- All 23 steps of the website are built. It can be deployed, but is not: that needs your decisions and approval. Step 20 still needs checks by a person: a screen reader, a real phone and Windows. A learner can sign up, solve problems in the browser, take a full mock interview, record their answers and play them back, use every lesson, and answer every question and drill with review dates.
 - Feedback from fixed rules works. Answers show it right away, a finished session can be replayed with its feedback, and the dashboard shows how it changes over time.
 - The site runs on a developer's computer only. Nothing is deployed, and the audio is private.
 
@@ -46,6 +46,7 @@
 | 20 | Accessibility: every page checked for phones, zoom, keyboard and contrast, a list of shortcuts, and a lighter first load |
 | 21 | Privacy: download everything, delete the account, choose how long recordings are kept, see and end sign-ins. Stricter browser security, limits, and a check for packages with known problems |
 | 22 | Speed limits for the pages and the API, every check in a GitHub workflow, the JavaScript lockfile, and two more browser journeys |
+| 23 | Everything needed to put the site online: server image, website build, e-mail sending, settings for staging and production, backups with a practised restore, a deployment guide and a launch checklist. All of it was rehearsed on one Mac |
 
 `WEBSITE_BUILD_PLAN.md` has the details and known limits of each step.
 
@@ -54,33 +55,30 @@
 | Check | Result |
 |---|---|
 | Content and audio tool tests | 1,238 pass |
-| API tests, with a real database | 866 pass |
-| Website tests | 740 pass |
+| API tests, with a real database | 898 pass |
+| Website tests | 744 pass |
 | Browser journeys in Chrome | all 57 pass |
-| Speed limits, pages and API | hold |
+| Speed limits, pages and API | hold (the API's were last measured at step 22) |
 | Lint and type checks | clean |
 | Known problems in packages | none in Python; two in a JavaScript library, reviewed, do not apply |
-| Clean copy of the repository: install and every check above | pass, without the private recordings |
+| Rehearsal of a deployment, with two journeys on the built site | passes |
+| Clean copy of the repository: install and every check above | passed at step 22, without the private recordings |
 
-These checks ran on one Mac. `.github/workflows/checks.yml` runs the same ones on GitHub, where they pass too. The speech to text journey is skipped there, because it needs a Mac voice and the speech model.
+These checks ran on one Mac. `.github/workflows/checks.yml` runs the same ones on GitHub, apart from the rehearsal. They passed there at step 22; step 23 has not been there yet. The speech to text journey is skipped there, because it needs a Mac voice and the speech model.
 
 ## What is left
 
-### Website steps
-
-| Step | What it adds |
-|---|---|
-| 23 | Deployment files and launch checklist (**next**) |
-
-### For the owner
+No building step is left. What remains needs you, and `LAUNCH_CHECKLIST.md` has it as one list.
 
 1. **Listen to the recordings.** All 2,282 clips pass the automatic file checks, but none has a recorded listening review. Use **Audio clips** in the admin pages, which lists the ones to hear first. Start with `sd-leaderboard-walkthrough`, which may drop the word "update".
 2. **Confirm the audio rights** in `content/audio/rights.json`. Public audio stays off until then.
-3. **Before launch, choose** the hosting, domain name, e-mail sender, who may sign up, and review the draft terms, privacy policy and accessibility statement (decisions D1 to D8 in `WEBSITE_BUILD_PLAN.md`).
+3. **Choose** how long backups are kept, the hosting, domain name, e-mail sender, who may sign up, and review the draft terms, privacy policy and accessibility statement (decisions D1 to D8 in `WEBSITE_BUILD_PLAN.md`).
 4. **Try the site with a screen reader and on a real phone.** `ACCESSIBILITY.md` has the checklist.
 5. **Record yourself once with speech to text switched on.** It has only been tried with the computer's own voice. `DEVELOPMENT.md` says how.
+6. **Approve staging.** Nothing is deployed, bought or signed up for until you say so.
 
 ### Known gaps
 
+- No real host, bucket, e-mail service or managed database has been tried yet. The rehearsal uses stand-ins.
 - No outside expert has tested the security. `SECURITY.md` lists the known limits.
 - The recordings are not in this repository. A fresh clone works in text mode only.

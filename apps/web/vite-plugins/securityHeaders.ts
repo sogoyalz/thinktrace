@@ -21,7 +21,18 @@ export interface SiteOptions {
   /** Where the API's links to sound lead, when that is not the API itself: the bucket. */
   readonly media?: readonly string[];
   readonly development?: boolean;
+  /** Ask search engines to leave the site out: for staging. */
+  readonly hidden?: boolean;
 }
+
+/** Files here have a hash of their content in their name, so a name never gets new content. */
+const HASHED = ['assets', WORKERS];
+const KEEP = 'public, max-age=31536000, immutable';
+/** Folders that hold no pages. Without a 404.html, the host answers a missing file with the app's
+ * page and "200 OK", and a browser would keep that in place of a script. */
+const FILE_FOLDERS = [...HASHED, 'pyodide'];
+const MISSING_FILE =
+  '<!doctype html><html lang="en"><meta charset="utf-8"><title>Not found</title><h1>Not found</h1><p>There is no file at this address. <a href="/">Go to ThinkTrace</a>.</p></html>\n';
 
 /** "https://host" from a setting, or an error: a mistake must not quietly open the policy. */
 export function originOf(value: string): string {
@@ -70,7 +81,7 @@ export function workerPolicy(): string {
 }
 
 /** Headers for every file, apart from the policy. */
-export function commonHeaders({ api }: SiteOptions): Record<string, string> {
+export function commonHeaders({ api, hidden = false }: SiteOptions): Record<string, string> {
   return {
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
@@ -82,6 +93,7 @@ export function commonHeaders({ api }: SiteOptions): Record<string, string> {
     ...(originOf(api).startsWith('https:')
       ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' }
       : {}),
+    ...(hidden ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
   };
 }
 
@@ -112,6 +124,7 @@ export function headersFile(options: SiteOptions): string {
     '  ! Content-Security-Policy',
     `  Content-Security-Policy: ${workerPolicy()}`,
     '',
+    ...HASHED.flatMap((folder) => [`/${folder}/*`, `  Cache-Control: ${KEEP}`, '']),
   ].join('\n');
 }
 
@@ -126,6 +139,7 @@ export function securityHeaders(): Plugin {
         api: env.VITE_API_BASE_URL ?? DEFAULT_API_BASE_URL,
         media: (env.VITE_MEDIA_ORIGINS ?? '').split(/\s+/).filter(Boolean),
         development,
+        hidden: env.VITE_HIDE_FROM_SEARCH === 'true',
       };
       headersFile(options); // A wrong address stops the build here.
       return development ? { html: { cspNonce: DEV_NONCE } } : {};
@@ -148,6 +162,9 @@ export function securityHeaders(): Plugin {
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: '_headers', source: headersFile(options) });
+      for (const folder of FILE_FOLDERS) {
+        this.emitFile({ type: 'asset', fileName: `${folder}/404.html`, source: MISSING_FILE });
+      }
     },
   };
 }

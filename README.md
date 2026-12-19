@@ -200,6 +200,8 @@ The lessons and prompts also have recordings. They are private and not in this r
 | [WEBSITE_BUILD_PLAN.md](docs/WEBSITE_BUILD_PLAN.md) | How the website is designed and built, step by step |
 | [ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | What is checked for accessibility, and what a person still has to try |
 | [SECURITY.md](docs/SECURITY.md) | How learners and their data are protected, and the known limits |
+| [DEPLOYMENT.md](docs/DEPLOYMENT.md) | How to put the website online, back it up and restore it |
+| [LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md) | What must be decided, checked and approved before learners come in |
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Every command, setting and port, and how the code is organised |
 | [AGENTS.md](AGENTS.md) | Working rules for changes to this repository |
 

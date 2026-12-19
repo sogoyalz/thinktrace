@@ -11,6 +11,7 @@ from __future__ import annotations
 import secrets
 from enum import StrEnum
 from functools import lru_cache
+from ipaddress import ip_network
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -40,6 +41,8 @@ class SignupMode(StrEnum):
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=REPO_ROOT / ".env",
+        # A refused setting is named in the log, but what was given is not: it may be a secret.
+        hide_input_in_errors=True,
         env_file_encoding="utf-8",
         extra="ignore",
         frozen=True,
@@ -53,6 +56,9 @@ class Settings(BaseSettings):
     web_origin: str = "http://127.0.0.1:5173"
     allowed_hosts: Annotated[list[str], NoDecode] = ["127.0.0.1", "localhost"]
     max_body_bytes: int = Field(default=1_048_576, ge=1024)
+    # Addresses of the proxies in front of the API, as IPs or networks. Only these may say who the
+    # visitor is (X-Forwarded-For); sign-in limits count by that address.
+    trusted_proxies: Annotated[list[str], NoDecode] = ["127.0.0.1"]
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_tracebacks: bool | None = None  # None: on in development and test, off elsewhere
 
@@ -72,6 +78,8 @@ class Settings(BaseSettings):
     storage_local_dir: Path = Path(".local/storage")
     s3_endpoint: str | None = None
     s3_bucket: str | None = None
+    # "auto" suits Cloudflare R2; Amazon S3 and some others need their own, such as eu-west-1.
+    s3_region: str = "auto"
     s3_access_key: SecretStr | None = None
     s3_secret_key: SecretStr | None = None
 
@@ -92,16 +100,36 @@ class Settings(BaseSettings):
     email_from: str = "ThinkTrace <no-reply@thinktrace.invalid>"
     # Where the console backend writes each email as a file (development only).
     email_outbox_dir: Path = Path(".local/outbox")
+    # The provider backend sends over SMTP, which every e-mail service offers. Port 465 is
+    # encrypted from the start; any other port must switch to encryption before signing in.
+    smtp_host: str | None = None
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
 
     # Feature switches
     audio_public: bool = False
     transcription_enabled: bool = False
 
-    @field_validator("allowed_hosts", mode="before")
+    @field_validator("allowed_hosts", "trusted_proxies", mode="before")
     @classmethod
     def _split_hosts(cls, value: object) -> object:
         if isinstance(value, str):
             return [host.strip() for host in value.split(",") if host.strip()]
+        return value
+
+    @field_validator("trusted_proxies")
+    @classmethod
+    def _proxies_are_addresses(cls, value: list[str]) -> list[str]:
+        # "*" would believe whatever a visitor writes in X-Forwarded-For, so anyone could get
+        # around the sign-in limits by making up addresses.
+        for proxy in value:
+            try:
+                network = ip_network(proxy)
+            except ValueError:
+                raise ValueError(f"TRUSTED_PROXIES: {proxy!r} is not an IP address or network") from None
+            if network.prefixlen == 0:
+                raise ValueError("TRUSTED_PROXIES cannot trust every address")
         return value
 
     @field_validator("web_origin")
@@ -120,6 +148,9 @@ class Settings(BaseSettings):
         "s3_bucket",
         "s3_access_key",
         "s3_secret_key",
+        "smtp_host",
+        "smtp_username",
+        "smtp_password",
         "log_tracebacks",
         "cookie_secure",
         "worker_in_api",
@@ -153,6 +184,12 @@ class Settings(BaseSettings):
             problems.append("COOKIE_SECURE cannot be false in staging or production")
         if self.email_backend == "console":
             problems.append("EMAIL_BACKEND=console only prints emails; use a provider outside development")
+        elif not all((self.smtp_host, self.smtp_username, self.smtp_password)):
+            problems.append("EMAIL_BACKEND=provider needs SMTP_HOST, SMTP_USERNAME and SMTP_PASSWORD")
+        if self.email_from.rstrip(">").endswith(".invalid"):
+            problems.append("EMAIL_FROM must be an address on a domain you own")
+        if self.s3_endpoint is not None and not self.s3_endpoint.startswith("https://"):
+            problems.append("S3_ENDPOINT must use https")
         if problems:
             raise ValueError(f"settings are not safe for {self.app_env.value}: " + "; ".join(problems))
         return self

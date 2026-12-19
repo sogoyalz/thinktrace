@@ -1,0 +1,95 @@
+# The whole site on one computer, as close to a real deployment as it can be made without one.
+# Started by scripts/rehearse.sh; nothing here is for real use. The settings come from
+# infra/env/staging.env.example, with local addresses and throwaway passwords on top.
+name: thinktrace-rehearsal
+
+x-api: &api
+  image: thinktrace-api:rehearsal
+  env_file: ../env/staging.env.example
+  environment: &settings
+    WEB_ORIGIN: https://thinktrace.localhost:8443
+    ALLOWED_HOSTS: api.thinktrace.localhost
+    TRUSTED_PROXIES: 172.31.87.2
+    DATABASE_URL: postgresql://thinktrace:rehearsal@database/thinktrace
+    SESSION_SECRET: ${REHEARSAL_SESSION_SECRET:?run scripts/rehearse.sh}
+    S3_ENDPOINT: https://files.thinktrace.localhost:8443
+    S3_BUCKET: thinktrace-rehearsal
+    S3_ACCESS_KEY: rehearsal
+    S3_SECRET_KEY: rehearsal
+    EMAIL_FROM: ThinkTrace <no-reply@thinktrace.example>
+    SMTP_HOST: mail
+    SMTP_USERNAME: rehearsal
+    SMTP_PASSWORD: rehearsal
+    SIGNUP_MODE: open
+    # As in production: the API and the worker are two containers.
+    WORKER_IN_API: 'false'
+    # Trust the certificates that scripts/rehearse.sh makes, and no others.
+    SSL_CERT_FILE: /certs/ca.pem
+    AWS_CA_BUNDLE: /certs/ca.pem
+  volumes: ['../../.local/rehearsal/certs/ca.pem:/certs/ca.pem:ro']
+  # Nothing is written to the container, apart from temporary files.
+  read_only: true
+  tmpfs: ['/tmp']
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  depends_on:
+    database: { condition: service_healthy }
+
+services:
+  # https for everything, and the static site.
+  proxy:
+    image: caddy:2-alpine
+    ports: ['127.0.0.1:8443:8443']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../.local/rehearsal/certs:/certs:ro
+      - ../../.local/rehearsal/site:/site:ro
+      - ../../.local/rehearsal/headers.caddy:/etc/caddy/headers.caddy:ro
+    networks:
+      default:
+        ipv4_address: 172.31.87.2
+        aliases: [files.thinktrace.localhost]
+
+  api:
+    <<: *api
+
+  worker:
+    <<: *api
+    command: [worker]
+
+  database:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: thinktrace
+      POSTGRES_USER: thinktrace
+      POSTGRES_PASSWORD: rehearsal
+    ports: ['127.0.0.1:5434:5432']
+    tmpfs: ['/var/lib/postgresql']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U thinktrace -d thinktrace']
+      interval: 1s
+      retries: 60
+
+  bucket:
+    image: thinktrace-stand-ins:rehearsal
+    entrypoint: [python, -m, moto.server, -H, 0.0.0.0, -p, '9000']
+    environment: { S3_IGNORE_SUBDOMAIN_BUCKETNAME: 'true' }
+
+  mail:
+    image: thinktrace-stand-ins:rehearsal
+    entrypoint: [python, smtp_server.py]
+    command:
+      - --cert=/certs/site.pem
+      - --key=/certs/site.key
+      - --folder=/mail
+      - --username=rehearsal
+      - --password=rehearsal
+    volumes:
+      - ../../.local/rehearsal/certs:/certs:ro
+      - ../../.local/rehearsal/mail:/mail
+
+networks:
+  default:
+    ipam:
+      # The other containers get addresses from the second half, so the proxy's stays free.
+      config: [{ subnet: 172.31.87.0/24, ip_range: 172.31.87.128/25 }]

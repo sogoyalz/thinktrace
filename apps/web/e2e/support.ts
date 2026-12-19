@@ -47,7 +47,9 @@ export async function emailedLink(to: string, path: string, timeoutMs = 10_000):
 /** Time limits are for a developer's computer. GitHub's are several times slower. */
 export const PACE = process.env.CI ? 4 : 1;
 
-const API = 'http://127.0.0.1:8766';
+/** The test servers, or the rehearsal of a deployment (playwright.rehearsal.config.ts). */
+export const API = process.env.E2E_API ?? 'http://127.0.0.1:8766';
+const WEB = process.env.E2E_WEB ?? 'http://127.0.0.1:5174';
 const PASSWORD = 'a long practice passphrase';
 
 function newAddress(): string {
@@ -86,7 +88,7 @@ async function signIn(page: Page, email: string): Promise<boolean> {
   };
   const login = await page.request.post(`${API}/api/v1/auth/login`, {
     data: { email, password: PASSWORD },
-    headers: { 'X-CSRF-Token': token.csrf_token, Origin: 'http://127.0.0.1:5174' },
+    headers: { 'X-CSRF-Token': token.csrf_token, Origin: WEB },
   });
   if (login.status() === 429) {
     const wait = (Number(login.headers()['retry-after']) + 1) * 1000;

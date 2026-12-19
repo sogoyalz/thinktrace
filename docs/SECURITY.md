@@ -59,7 +59,7 @@ Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail 
 | Recordings | `RECORDING_QUOTA_MB` per user, 30 minutes each |
 | Speech to text | `TRANSCRIPTION_MINUTES_PER_DAY` per user |
 
-**Review in step 21:** copies of the data and changes in general had no limit, and now do. Reading has none: the pages are cheap and mostly public, and the host should limit floods. Behind a proxy, the API must be told which proxy to trust (`--proxy-headers`, `--forwarded-allow-ips`), or every visitor shares one address and one limit. That belongs to step 23.
+**Review in step 21:** copies of the data and changes in general had no limit, and now do. Reading has none: the pages are cheap and mostly public, and the host should limit floods. Behind a proxy, `TRUSTED_PROXIES` has to list the proxy's address, or every visitor shares one address and one limit; the API logs a warning when it does not. It refuses `*`: then anybody could make up addresses and get around the limits.
 
 ## Privacy
 
@@ -70,11 +70,17 @@ Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail 
 - what an admin did to the account, without naming it;
 - for up to 7 days, the finished job that deleted the files. It holds the user's random id;
 - for about a day, rate-limit counts under a keyed hash;
-- backups, for as long as the host keeps them. **To decide in step 23.**
+- backups, for as long as they are kept. **The owner decides how long** (`LAUNCH_CHECKLIST.md`). Restoring one brings deleted accounts back, so `DEPLOYMENT.md` says how to delete them again.
 
 **How long things are kept** (`privacy/housekeeping.py`, run by the worker every few minutes): recordings as long as the learner chose (until deleted, or 30, 90, 180 or 365 days), copies 24 hours, ended sign-ins and used e-mail links 30 days. The worker has to be running for any of this to happen.
 
 **In the browser** (`features/account/deviceData.ts`). Some work exists only there: answers to chapter exercises, answers not saved yet, and anything still being sent. Signing out looks for it. If there is any, the learner chooses to delete it, keep it or stay signed in. Otherwise everything the account left is cleared. Deleting the account clears it without asking. Other people's work in the same browser is left alone.
+
+## In a deployment
+
+- **Settings:** the API refuses to start in staging or production without https addresses, a long secret, a bucket and an e-mail server (`config.py`). `thinktrace-api preflight` then tries them, and fails if a stranger can read the bucket.
+- **The image** (`infra/Dockerfile`) runs as a user without rights and cannot change its own code. `.dockerignore` lists the only files that get in, so recordings and `.env` cannot. The base images are pinned to exact contents.
+- **E-mail** goes out only over an encrypted connection to a server whose certificate is valid. The password is never sent otherwise.
 
 ## Dependencies
 

@@ -1,0 +1,17 @@
+# Nothing gets into the image unless it is listed here, so recordings, .env files and local data
+# cannot slip in.
+*
+!apps/api/pyproject.toml
+!apps/api/uv.lock
+!apps/api/thinktrace_api
+!apps/api/tests/smtp_server.py
+!content
+!packages/contracts
+!docs/automation/TRANSCRIPT_VERIFICATION.json
+!AUDIO_EXPANSION_STATUS.md
+
+**/__pycache__
+**/.DS_Store
+**/.env*
+**/*.mp3
+**/*.wav

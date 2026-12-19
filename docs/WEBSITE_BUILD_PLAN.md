@@ -1562,6 +1562,20 @@ Stop and ask the owner before any deploy, domain purchase, paid plan or account 
 - The checklist exists and the deploy artefacts build locally.
 - The owner explicitly approves deploying to staging. That approval is a separate step.
 
+**Status:** built 2026-12-19. **Nothing is deployed**, and no account, domain or plan exists. Deploying to staging still needs the owner's approval. `docs/DEPLOYMENT.md` is the guide and `docs/LAUNCH_CHECKLIST.md` the list. Notes on what was built:
+- **Image:** `infra/Dockerfile`, 985 MB, mostly Python packages and ffmpeg. The API and the worker are two commands of it. It runs without rights and works with a read-only disk. Speech to text is an option that adds about 350 MB; the model is never inside.
+- **Website:** `scripts/build-site.sh` refuses to build without https addresses. New: `robots.txt`, one-year caching for files with a hash in their name, a real 404 for missing files, and a header that keeps staging out of search engines.
+- **E-mail:** the `provider` backend now sends over SMTP, so decision D6 can be any service. Always encrypted, with the certificate checked.
+- **Proxy:** `TRUSTED_PROXIES` says whose word about the visitor's address counts. If it is wrong, the API says so in its log. It refuses to trust everybody.
+- **`thinktrace-api preflight`** tries what the settings point at: addresses, database, content, bucket (a stranger must be refused), e-mail sign-in, ffmpeg.
+- **Backups:** `scripts/backup.sh` makes a copy and practises restoring it, comparing every table's number of rows. It was tried with a wrong count and with a file cut short, and noticed both.
+- **Rehearsal:** `scripts/rehearse.sh` runs all of it on one computer behind https, with staging's settings, and takes it down again.
+- **A problem the rehearsal found:** in the built site the code editor never appeared in the light theme, and learners got a plain text box instead. The build shortens `#FFFFFF` to `#fff`, which the editor refuses. The browser journeys could not see it, because they use the development server. Fixed, with a test, and the rehearsal now runs a practice and a recording journey on the built site.
+- **Another fix:** when settings were refused, the error repeated part of what was given, which could have put a secret in the log.
+- **Not tried, because it needs real accounts:** any real host, bucket, e-mail service or managed database. The stand-in bucket does not check signatures, so `preflight` has to prove that on the real one.
+- **Left for staging:** measure the speed of the API and of speech to text on the real host, and see whether its proxy compresses answers.
+- **Checks:** 744 web tests, 898 API tests and 1,238 root tests pass, and so do all 57 browser journeys, the page speed limits and the rehearsal. In the full runs the speech to text journey and one API test were skipped, because the optional speech package was not installed; both passed once it was. The API speed limit was not measured again. GitHub has not run this step yet.
+
 ---
 
 ## 11. Suggested order of work and milestones

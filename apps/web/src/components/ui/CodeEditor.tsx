@@ -46,10 +46,16 @@ const TAB_HINT =
 const defaultLoader: Loader = () =>
   import('../../lib/monaco/load.ts').then((module) => module.loadMonaco());
 
+/** "#fff" as "#ffffff". The build shortens colours, and the editor refuses short ones. */
+function fullHex(colour: string): string {
+  return colour.replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i, '#$1$1$2$2$3$3');
+}
+
 /** Editor colours from the design tokens, so the editor matches the page in both themes. */
 function defineThemes(monaco: MonacoApi) {
   const css = getComputedStyle(document.documentElement);
-  const read = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
+  const read = (name: string, fallback: string) =>
+    fullHex(css.getPropertyValue(name).trim() || fallback);
   monaco.editor.defineTheme('thinktrace', {
     base: 'vs',
     inherit: true,

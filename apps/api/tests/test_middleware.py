@@ -8,8 +8,10 @@ from collections.abc import AsyncIterator
 import pytest
 from fastapi import FastAPI, Request
 from httpx import ASGITransport, AsyncClient
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from tests.conftest import WEB_ORIGIN, StubDatabase, client_for, make_settings
+from thinktrace_api.auth.sessions import client_ip
 from thinktrace_api.logging_setup import JsonFormatter
 from thinktrace_api.main import create_app
 
@@ -122,6 +124,10 @@ async def test_hsts_when_deployed() -> None:
             s3_access_key="a",
             s3_secret_key="k",
             email_backend="provider",
+            email_from="no-reply@thinktrace.example",
+            smtp_host="smtp.example",
+            smtp_username="u",
+            smtp_password="p",
         ),
         database=StubDatabase(),
     )
@@ -234,3 +240,57 @@ def test_json_formatter_hides_tracebacks_when_asked() -> None:
     shown = json.loads(JsonFormatter(include_tracebacks=True).format(record))
     assert hidden["error_type"] == "ValueError" and "traceback" not in hidden
     assert "Traceback" in shown["traceback"]
+
+
+# --- the visitor's address behind a proxy --------------------------------------------------
+
+
+async def ask_through_proxy(proxy: str, forwarded: str, trusted: str) -> tuple[str, list[str]]:
+    """Whom the API takes the visitor for, and the warnings it logs."""
+    app = create_app(make_settings(), database=StubDatabase())
+    seen: list[str] = []
+
+    @app.get("/who")
+    async def who(request: Request) -> None:
+        seen.append(client_ip(request))
+
+    warnings: list[str] = []
+
+    class Keep(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            warnings.append(str(getattr(record, "proxy", "")))
+
+    keep = Keep(level=logging.WARNING)
+    access = logging.getLogger("thinktrace_api.access")
+    access.addHandler(keep)
+    try:
+        # As `thinktrace-api serve` runs it: uvicorn puts this around the app.
+        behind = ProxyHeadersMiddleware(app, trusted_hosts=make_settings(trusted_proxies=trusted).trusted_proxies)  # type: ignore[arg-type]
+        transport = ASGITransport(app=behind, client=(proxy, 1234))  # type: ignore[arg-type]
+        async with AsyncClient(transport=transport, base_url="http://127.0.0.1") as visitor:
+            for _ in range(2):
+                answer = await visitor.get("/who", headers={"X-Forwarded-For": forwarded})
+                assert answer.status_code == 200
+    finally:
+        access.removeHandler(keep)
+    assert seen[0] == seen[1]
+    return seen[0], warnings
+
+
+@pytest.mark.parametrize(
+    ("forwarded", "visitor"),
+    [
+        ("203.0.113.7", "203.0.113.7"),
+        ("203.0.113.7:5555", "203.0.113.7"),
+        ("[2001:db8::7]:5555", "2001:db8::7"),
+        # The visitor made up the first one; the proxy added the second.
+        ("198.51.100.1, 203.0.113.7", "203.0.113.7"),
+    ],
+)
+async def test_a_trusted_proxy_says_who_the_visitor_is(forwarded: str, visitor: str) -> None:
+    assert await ask_through_proxy("10.0.0.1", forwarded, "10.0.0.0/8") == (visitor, [])
+
+
+async def test_any_other_is_not_believed_and_is_named_once_in_the_log() -> None:
+    assert await ask_through_proxy("10.0.0.1", "203.0.113.7", "127.0.0.1") == ("10.0.0.1", ["10.0.0.1"])
+    assert await ask_through_proxy("10.0.0.1", "10.0.0.12", "127.0.0.1") == ("10.0.0.1", ["10.0.0.1"])

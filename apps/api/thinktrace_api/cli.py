@@ -67,6 +67,10 @@ def serve(
         log_config=None,  # create_app sets up JSON logging
         access_log=False,  # RequestContextMiddleware logs each request once
         server_header=False,
+        proxy_headers=True,
+        forwarded_allow_ips=settings.trusted_proxies,
+        # Requests in progress get this long to finish when the host stops the container.
+        timeout_graceful_shutdown=25,
     )
 
 
@@ -160,7 +164,10 @@ RepoRoot = Annotated[
 
 
 def _git_commit(repo_root: Path) -> str | None:
-    """HEAD's commit, with "+dirty" when content/ has uncommitted changes; None without git."""
+    """HEAD's commit, with "+dirty" when content/ has uncommitted changes; None without git.
+    A container image has no git, so its build writes the commit down (infra/Dockerfile)."""
+    if built_from := os.environ.get("SOURCE_COMMIT"):
+        return built_from
     git = shutil.which("git")
     if git is None:
         return None
@@ -461,6 +468,22 @@ def create_invite(
     asyncio.run(_create_invite(url, code, uses, days or None))
     lasting = f"for {days} days" if days else "with no expiry"
     typer.echo(f"Invite code (shown once), good for {uses} sign-up(s) {lasting}:\n{code}")
+
+
+@cli.command("preflight")
+def preflight() -> None:
+    """Check what a deployment needs: addresses, database, content, bucket, e-mail, ffmpeg.
+
+    Changes nothing, apart from a small test file in the bucket that is deleted again, and sends
+    no e-mail. Run it in the API's container after `db upgrade` and `import-content --activate`.
+    """
+    from thinktrace_api.preflight import run_checks
+
+    results = asyncio.run(run_checks(get_settings()))
+    for result in results:
+        typer.echo(f"{result.outcome:<5} {result.name}: {result.detail}")
+    if any(result.outcome == "FAIL" for result in results):
+        raise typer.Exit(code=1)
 
 
 def main() -> None:

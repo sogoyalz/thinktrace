@@ -53,8 +53,9 @@ function fakeMonaco() {
     value = options.value;
     return editor;
   });
+  const defineTheme = vi.fn();
   const api = {
-    editor: { create, defineTheme: vi.fn(), setTheme: vi.fn() },
+    editor: { create, defineTheme, setTheme: vi.fn() },
   } as unknown as MonacoApi;
   const typeInEditor = (next: string) => {
     value = next;
@@ -63,7 +64,7 @@ function fakeMonaco() {
   const leaveEditor = () => {
     blurListener();
   };
-  return { api, create, editor, typeInEditor, leaveEditor };
+  return { api, create, defineTheme, editor, typeInEditor, leaveEditor };
 }
 
 describe('CodeEditor', () => {
@@ -120,6 +121,23 @@ describe('CodeEditor', () => {
     expect(onBlur).toHaveBeenCalledOnce();
     unmount();
     expect(monaco.editor.dispose).toHaveBeenCalled();
+  });
+
+  it('gives the editor whole colours, which the build shortens', async () => {
+    document.documentElement.style.setProperty('--tt-surface', '#fff');
+    document.documentElement.style.setProperty('--tt-ink', '#14213d');
+    const monaco = fakeMonaco();
+    render(<Editor loader={() => Promise.resolve(monaco.api)} />);
+    await waitFor(() => {
+      expect(monaco.defineTheme).toHaveBeenCalled();
+    });
+    const [, theme] = monaco.defineTheme.mock.calls[0] as [string, { colors: object }];
+    expect(theme.colors).toMatchObject({
+      'editor.background': '#ffffff',
+      'editor.foreground': '#14213d',
+    });
+    for (const colour of Object.values(theme.colors)) expect(colour).toMatch(/^#[0-9a-f]{6}$/i);
+    document.documentElement.removeAttribute('style');
   });
 
   it('moves someone typing while the editor loads into the editor, at the same place', async () => {

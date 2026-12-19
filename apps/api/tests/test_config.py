@@ -19,6 +19,10 @@ SAFE_DEPLOYED: dict[str, Any] = {
     "s3_access_key": "a",
     "s3_secret_key": "k",
     "email_backend": "provider",
+    "email_from": "ThinkTrace <no-reply@thinktrace.example>",
+    "smtp_host": "smtp.example",
+    "smtp_username": "u",
+    "smtp_password": "p",
 }
 
 
@@ -76,11 +80,29 @@ def test_deployed_settings_accept_a_complete_config(env: str) -> None:
         ({"s3_bucket": None}, "S3_BUCKET"),
         ({"email_backend": "console"}, "EMAIL_BACKEND"),
         ({"cookie_secure": False}, "COOKIE_SECURE"),
+        ({"s3_endpoint": "http://s3.example"}, "S3_ENDPOINT must use https"),
+        ({"smtp_password": ""}, "SMTP_PASSWORD"),
+        ({"email_from": "ThinkTrace <no-reply@thinktrace.invalid>"}, "EMAIL_FROM"),
     ],
 )
 def test_deployed_settings_fail_fast(override: dict[str, Any], problem: str) -> None:
     with pytest.raises(ValidationError, match=problem):
         make_settings(app_env="production", **{**SAFE_DEPLOYED, **override})
+
+
+def test_trusted_proxies_are_addresses_and_never_everyone() -> None:
+    settings = make_settings(trusted_proxies="10.0.0.0/8, fd00::/8,127.0.0.1")
+    assert settings.trusted_proxies == ["10.0.0.0/8", "fd00::/8", "127.0.0.1"]
+    for wrong in ("*", "0.0.0.0/0", "::/0", "proxy.example"):
+        with pytest.raises(ValidationError, match="TRUSTED_PROXIES"):
+            make_settings(trusted_proxies=wrong)
+
+
+def test_errors_do_not_repeat_what_was_given() -> None:
+    with pytest.raises(ValidationError) as caught:
+        Settings(_env_file=None, app_env="production", database_url="postgresql://u:hidden@db/x")  # type: ignore[arg-type,call-arg]
+    assert "SESSION_SECRET" in str(caught.value)
+    assert "hidden" not in str(caught.value) and "input_value" not in str(caught.value)
 
 
 def test_redacted_hides_secrets() -> None:
@@ -132,3 +154,22 @@ def test_relative_outbox_folder_is_taken_from_the_repo_root() -> None:
     from thinktrace_api.config import REPO_ROOT
 
     assert make_settings().outbox_root() == REPO_ROOT / ".local/outbox"
+
+
+@pytest.mark.parametrize("name", ["staging", "production"])
+def test_deployment_templates_name_real_settings_and_hold_no_secrets(name: str) -> None:
+    from thinktrace_api.config import REPO_ROOT
+
+    lines = (REPO_ROOT / "infra" / "env" / f"{name}.env.example").read_text().splitlines()
+    values = dict(line.split("=", 1) for line in lines if "=" in line and not line.startswith("#"))
+    secrets = {"DATABASE_URL", "SESSION_SECRET", "S3_ACCESS_KEY", "S3_SECRET_KEY", "SMTP_USERNAME", "SMTP_PASSWORD"}
+    assert set(values) <= {field.upper() for field in Settings.model_fields}
+    assert {key for key, value in values.items() if value == ""} == secrets
+    assert values["APP_ENV"] == name
+    assert values["AUDIO_PUBLIC"] == "false"
+    # As it is, it does not start: the secrets are missing. With them, it does.
+    given = {key.lower(): value for key, value in values.items()}
+    with pytest.raises(ValidationError, match="DATABASE_URL"):
+        make_settings(**given)
+    filled = given | {key.lower(): "x" * 40 for key in secrets} | {"database_url": "postgresql://db/x"}
+    assert make_settings(**filled).is_deployed

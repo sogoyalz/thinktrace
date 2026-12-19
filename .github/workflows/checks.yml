@@ -115,6 +115,25 @@ jobs:
           # Without this, tests that need the database are skipped when it is missing.
           REQUIRE_DB_TESTS: '1'
 
+  image:
+    name: Server image
+    if: github.event_name != 'pull_request'
+    needs: [api]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # It is built and tried, and goes nowhere.
+      - name: Build
+        run: docker build -f infra/Dockerfile --build-arg SOURCE_COMMIT="$GITHUB_SHA" -t thinktrace-api .
+      - name: The content is in it and valid
+        run: docker run --rm --read-only --network none thinktrace-api import-content --dry-run
+      - name: It does not start with unsafe settings
+        run: |
+          if docker run --rm --network none --env-file infra/env/production.env.example thinktrace-api; then exit 1; fi
+
   browser:
     name: Browser journeys
     if: github.event_name != 'pull_request'

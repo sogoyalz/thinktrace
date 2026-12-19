@@ -66,8 +66,27 @@ describe('security headers', () => {
     expect(pages).toMatch(/^\/\*\n/);
     expect(pages).toContain(`Content-Security-Policy: ${pagePolicy(SITE)}`);
     expect(workers).toBe(
-      `/workers/*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${workerPolicy()}\n`,
+      `/workers/*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${workerPolicy()}`,
     );
+  });
+
+  it('lets browsers keep only files whose name changes with their content', () => {
+    const [pages, , ...rest] = headersFile(SITE).trim().split('\n\n');
+    expect(pages).not.toContain('Cache-Control');
+    expect(rest).toEqual([
+      '/assets/*\n  Cache-Control: public, max-age=31536000, immutable',
+      '/workers/*\n  Cache-Control: public, max-age=31536000, immutable',
+    ]);
+  });
+
+  it('keeps staging out of search engines, and nothing else', () => {
+    expect(headersFile({ ...SITE, hidden: true })).toContain('  X-Robots-Tag: noindex, nofollow\n');
+    expect(headersFile(SITE)).not.toContain('X-Robots-Tag');
+  });
+
+  it('keeps every line short enough for the host, which ignores longer ones', () => {
+    const lines = headersFile({ ...SITE, hidden: true }).split('\n');
+    expect(Math.max(...lines.map((line) => line.length))).toBeLessThan(2000);
   });
 
   it.each(['', '*', 'https://*.example.com', 'api.example.com', 'javascript:alert(1)'])(

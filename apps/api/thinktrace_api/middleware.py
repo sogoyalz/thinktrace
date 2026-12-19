@@ -26,6 +26,23 @@ access_logger = logging.getLogger("thinktrace_api.access")
 error_logger = logging.getLogger("thinktrace_api.errors")
 
 
+def forwarded_by_stranger(scope: Scope) -> str | None:
+    """The address of a proxy that TRUSTED_PROXIES does not list, if the request came through one.
+
+    The server has already replaced the address with the visitor's when the proxy is trusted. So
+    an address that the proxy itself did not write into X-Forwarded-For is the proxy's own."""
+    client = scope.get("client")
+    forwarded = ",".join(Headers(scope=scope).getlist("x-forwarded-for"))
+    if not client or not forwarded:
+        return None
+    address = str(client[0])
+    named = (part.strip() for part in forwarded.split(","))
+    # Some proxies add a port: 192.0.2.1:5000, or [2001:db8::1]:5000.
+    if any(part == address or part.startswith((f"{address}:", f"[{address}]")) for part in named):
+        return None
+    return address
+
+
 class RequestContextMiddleware:
     """Give every request an ID, echo it in X-Request-ID and log one access line. Also the last
     resort for an exception raised by the middleware itself (UnhandledErrorMiddleware handles
@@ -33,12 +50,19 @@ class RequestContextMiddleware:
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
+        self._warned = False
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
 
+        if not self._warned and (proxy := forwarded_by_stranger(scope)):
+            self._warned = True
+            access_logger.warning(
+                "a proxy is not listed in TRUSTED_PROXIES, so all visitors share its sign-in limits",
+                extra={"proxy": proxy},
+            )
         request_id = choose_request_id(Headers(scope=scope).get(REQUEST_ID_HEADER))
         token = request_id_var.set(request_id)
         started = time.perf_counter()

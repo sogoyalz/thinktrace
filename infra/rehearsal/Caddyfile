@@ -1,0 +1,32 @@
+# Plays the part of the CDN (static site) and of the container host's proxy, for the rehearsal.
+{
+	admin off
+	auto_https off
+}
+
+https://thinktrace.localhost:8443 {
+	tls /certs/site.pem /certs/site.key
+	root * /site
+	encode
+	route {
+		# From the site's own _headers file.
+		import /etc/caddy/headers.caddy
+		@missing {
+			path /assets/* /workers/* /pyodide/*
+			not file
+		}
+		respond @missing 404
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+https://api.thinktrace.localhost:8443 {
+	tls /certs/site.pem /certs/site.key
+	reverse_proxy api:8080
+}
+
+https://files.thinktrace.localhost:8443 {
+	tls /certs/site.pem /certs/site.key
+	reverse_proxy bucket:9000
+}

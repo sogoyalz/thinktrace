@@ -40,8 +40,8 @@ def session_token(request: Request, settings: Settings) -> str | None:
 
 
 def client_ip(request: Request) -> str:
-    """The peer address. Behind a proxy, run uvicorn with --proxy-headers and
-    --forwarded-allow-ips set to the proxy, so this is the real client."""
+    """The visitor's address. Behind a proxy that is so only when TRUSTED_PROXIES lists it;
+    otherwise this is the proxy's own address, and a warning is logged."""
     return request.client.host if request.client else "unknown"
 
 

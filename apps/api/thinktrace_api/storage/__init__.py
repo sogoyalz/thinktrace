@@ -27,6 +27,7 @@ def storage_from_settings(settings: Settings) -> Storage:
         bucket=settings.s3_bucket,
         access_key=settings.s3_access_key.get_secret_value(),
         secret_key=settings.s3_secret_key.get_secret_value(),
+        region=settings.s3_region,
     )
 
 

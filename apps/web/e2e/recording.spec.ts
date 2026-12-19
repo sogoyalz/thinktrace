@@ -5,9 +5,9 @@
  * drill pages.
  */
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { PACE, expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
+import { API as SERVER, PACE, expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
 
-const API = 'http://127.0.0.1:8766/api/v1';
+const API = `${SERVER}/api/v1`;
 
 test.use({
   launchOptions: {
@@ -98,7 +98,13 @@ test('a session recording survives a reload and plays after finishing', async ({
     (await (await page.request.get(`${API}/sessions/${id}/recordings`)).json()) as Recording[];
 
   await startRecording(page, 'Start recording');
-  await expect(recorder(page).getByRole('meter')).not.toHaveAttribute('aria-valuenow', '0');
+  // Chrome's pretend microphone beeps twice a second, with silence in between. Looking at a steady
+  // half second could meet only the silence.
+  await expect
+    .poll(() => recorder(page).getByRole('meter').getAttribute('aria-valuenow'), {
+      intervals: [130],
+    })
+    .not.toBe('0');
   await expectNoAxeViolations(page);
   // Long enough for one five-second part, then reload in the middle of the next.
   await recordedFor(page, 7);
@@ -122,7 +128,9 @@ test('a session recording survives a reload and plays after finishing', async ({
     .click();
   await expect(page).toHaveURL(new RegExp(`/review/${id}$`), { timeout: 60_000 });
   // The learner's own voice is the replay's sound.
-  const sound = page.waitForResponse((response) => response.url().includes('/storage/'));
+  const sound = page.waitForResponse((response) =>
+    /\/storage\/|X-Amz-Signature=/.test(response.url()),
+  );
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   expect([200, 206]).toContain((await sound).status());
   await expect(page.getByRole('slider', { name: 'Time in the session' })).not.toHaveAttribute(

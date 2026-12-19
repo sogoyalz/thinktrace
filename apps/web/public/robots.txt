@@ -1,0 +1,4 @@
+# Everything here may be read. Staging is kept out of search engines with a header instead
+# (VITE_HIDE_FROM_SEARCH), because a page that may not be read cannot say so.
+User-agent: *
+Allow: /
