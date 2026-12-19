@@ -134,6 +134,9 @@ jobs:
         with:
           version: '0.11.3'
       - run: pnpm install --frozen-lockfile
+      # The API's worker uses it to prepare recordings for playing.
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends ffmpeg
       # The computer has Chrome and Docker already. The tests start their own API and database.
       - name: Journeys
         run: pnpm test:e2e

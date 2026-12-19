@@ -1539,6 +1539,7 @@ ElevenLabs keys or the private audio.
 - **Known limits:**
   - The numbers are from a fast laptop with the database next to the API. Measure again on the real host (Step 23).
   - In the first run on GitHub the API limits held, but Learn and Questions were blocked for 329 ms (limit 300), against 0 on the Mac. Lighthouse now slows GitHub's slower processors down 2 times instead of 4; the limits did not change.
+  - The same run failed three recording journeys. The browser job had no ffmpeg, which the worker needs to prepare recordings, and one test waited for an exact second that a slow computer had already passed. Both are fixed.
   - GitHub's computers are slower and vary. If the API limit fails there with nothing changed, look at the numbers before raising it.
   - The API does not compress its answers. The host should (Step 23): the list of lessons is about 40 kB.
   - The speech to text journey needs a Mac voice and the speech model, so it is skipped on GitHub.

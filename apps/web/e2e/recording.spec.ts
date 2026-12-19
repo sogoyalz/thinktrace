@@ -48,6 +48,20 @@ async function startRecording(page: Page, name: string) {
   await expect(recorder(page).getByRole('status')).toHaveText('Recording');
 }
 
+/** Waits for at least this much sound. A slow computer may already have recorded more. */
+async function recordedFor(page: Page, seconds: number) {
+  await expect
+    .poll(
+      async () => {
+        const shown = await recorder(page).getByRole('timer').textContent();
+        const [, minutes, rest] = /^(\d+):(\d\d)/.exec(shown ?? '') ?? [];
+        return Number(minutes) * 60 + Number(rest);
+      },
+      { timeout: 15_000 * PACE },
+    )
+    .toBeGreaterThanOrEqual(seconds);
+}
+
 async function stopRecording(page: Page) {
   await recorder(page).getByRole('button', { name: 'Stop recording' }).click();
   await expect(recorder(page).getByRole('status')).toHaveText('Recording stopped');
@@ -87,7 +101,7 @@ test('a session recording survives a reload and plays after finishing', async ({
   await expect(recorder(page).getByRole('meter')).not.toHaveAttribute('aria-valuenow', '0');
   await expectNoAxeViolations(page);
   // Long enough for one five-second part, then reload in the middle of the next.
-  await expect(recorder(page).getByRole('timer')).toContainText('0:07', { timeout: 15_000 });
+  await recordedFor(page, 7);
   await page.reload();
 
   await expect(page.getByText(/What you recorded before is kept/)).toBeVisible({ timeout: 30_000 });
@@ -100,7 +114,7 @@ test('a session recording survives a reload and plays after finishing', async ({
 
   // A second recording is going when the learner ends the session.
   await startRecording(page, 'Record more');
-  await expect(recorder(page).getByRole('timer')).toContainText('0:02');
+  await recordedFor(page, 2);
   await page.getByRole('button', { name: 'End session' }).click();
   await page
     .getByRole('dialog', { name: 'End this session?' })
@@ -151,7 +165,7 @@ test('a spoken answer to a question is kept, recorded again, saved and played', 
   const mine = page.getByLabel('Your recorded answer');
 
   await startRecording(page, 'Record my answer');
-  await expect(recorder(page).getByRole('timer')).toContainText('0:02');
+  await recordedFor(page, 2);
   await stopRecording(page);
   await expectPlays(mine);
   await expectNoAxeViolations(page);
@@ -160,7 +174,7 @@ test('a spoken answer to a question is kept, recorded again, saved and played', 
   await page.reload();
   await expectPlays(mine);
   await startRecording(page, 'Record it again');
-  await expect(recorder(page).getByRole('timer')).toContainText('0:02');
+  await recordedFor(page, 2);
   await page.getByRole('button', { name: 'Check my answer' }).click();
   await expect(page.getByRole('heading', { name: 'Check your answer' })).toBeFocused();
   await expectPlays(mine);
@@ -180,7 +194,7 @@ test('a spoken answer to a drill is saved with it', async ({ page }) => {
   await signInAsSharedLearner(page);
   await page.goto('/drills/interruptions/intr-challenge-claim');
   await startRecording(page, 'Record my answer');
-  await expect(recorder(page).getByRole('timer')).toContainText('0:02');
+  await recordedFor(page, 2);
   await stopRecording(page);
   await page.getByRole('button', { name: 'Check my answer' }).click();
   await page.getByRole('radio', { name: 'I got most of it' }).check();
