@@ -60,7 +60,7 @@ export function targetPath(target: Recommendation['target'], due: readonly Revie
 
 export function recentPath(recent: Recent): string {
   if (recent.kind === 'session') {
-    return recent.status === 'active' ? `/practice/session/${recent.id}` : '/history';
+    return recent.status === 'active' ? `/practice/session/${recent.id}` : `/review/${recent.id}`;
   }
   const { item_id, module_id, module_kind, position } = recent;
   if (item_id === null || module_id === null || module_kind === null) return '/history';

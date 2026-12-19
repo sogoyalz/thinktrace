@@ -5,8 +5,8 @@
 ## In short
 
 - The content and its recordings are finished for now.
-- Steps 0 to 15, 17 and 18 of the website are done, out of 23. A learner can sign up, solve problems in the browser, take a full mock interview, record their answers and play them back, use every lesson, and answer every question and drill with review dates.
-- Feedback from fixed rules works. Answers show it right away; the dashboard shows how it changes over time. The page that shows it for a whole session is still to come.
+- Steps 0 to 18 of the website are done, out of 23. A learner can sign up, solve problems in the browser, take a full mock interview, record their answers and play them back, use every lesson, and answer every question and drill with review dates.
+- Feedback from fixed rules works. Answers show it right away, a finished session can be replayed with its feedback, and the dashboard shows how it changes over time.
 - The site runs on a developer's computer only. Nothing is deployed, and the audio is private.
 
 ## What is done
@@ -39,6 +39,7 @@
 | 13 | Interview simulator: an interviewer who responds to what you do, stage by stage |
 | 14 | Recording spoken answers: kept through a reload, played back and deleted by the learner |
 | 15 | Feedback from fixed rules, with a quote or test run behind every point. It compares words, so it can miss things |
+| 16 | Replay of a session with its code, notes, tests and sound, and feedback that leads to the moment it rests on. Also a library of 35 examples |
 | 17 | Learner dashboard: today's goal, streak, reviews due, progress, and what to do next with the reason |
 | 18 | Admin pages: listening review of clips, reports, disputes, users, releases, jobs, switches and the audit log. Admins cannot see learners' answers |
 
@@ -50,8 +51,8 @@
 |---|---|
 | Content and audio tool tests | 1,238 pass |
 | API tests, with a real database | 815 pass |
-| Website tests | 641 pass |
-| Browser journeys in Chrome | 43 pass |
+| Website tests | 702 pass |
+| Browser journeys in Chrome | 45 tests; 43 passed after step 18, and the ones step 16 touches passed again |
 | Lint and type checks | clean |
 | Fresh clone: install, build, and the first three test sets | pass (checked at step 10) |
 
@@ -63,8 +64,7 @@ These checks ran on one Mac. GitHub does not run any checks yet.
 
 | Step | What it adds |
 |---|---|
-| 16 | Review and replay of a session, with its feedback (**next**) |
-| 19 | Turning recorded speech into text (optional) |
+| 19 | Turning recorded speech into text (optional, **next**) |
 | 20 | Accessibility and phone layout review of every page |
 | 21 | Privacy, security, data export and account deletion |
 | 22 | Full browser tests, performance limits and automatic checks on GitHub |

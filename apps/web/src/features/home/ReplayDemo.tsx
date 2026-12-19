@@ -108,7 +108,7 @@ export function ReplayDemo({
           {code === '' ? (
             <p className="rounded-control bg-sunken p-3 text-graphite">No code yet.</p>
           ) : (
-            <pre className="overflow-x-auto rounded-control bg-sunken py-3 font-mono text-sm leading-relaxed">
+            <pre className="relative overflow-x-auto rounded-control bg-sunken py-3 font-mono text-sm leading-relaxed">
               <code>
                 {code.split('\n').map((line, number) => (
                   // Lines are positional: a line's number is its identity here.

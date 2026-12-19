@@ -1355,6 +1355,17 @@ GET /sessions/{id}/events, /review and recordings.
 
 **Tests:** the projector at the edges (time 0, between events, after the end), and replaying every demo end to end.
 
+**Status:** done 2026-12-19, after steps 17 and 18. Notes on what was built:
+- **One projector for both** (`apps/web/src/features/replay/`). `demoReplay` and `sessionReplay` turn the two kinds of events into the same replay, and `stateAt` gives the words, code, last test run and notes at any moment. It is a pure function. An event counts from its own millisecond on.
+- **The timeline** has a lane for each kind of event, with one slider lying over all of them, so mouse, touch and keyboard use the same control. Arrow keys move five seconds. Previous and Next stop at events, and "All moments" lists every event in words.
+- **Sound:** while a clip or recording covers the moment, its own position is the clock, so sound and picture cannot drift apart. In between, and without sound, time runs by itself. The learner's own recording wins over an interviewer clip at the same time.
+- **Demos** (`/demos`) are open to visitors. They show the finished code at once, because that is all their content has, and the page says so.
+- **The review** (`/review/:id`) shows the notes as they were at each moment. Lines that changed in the code are marked. Each piece of evidence has a button that moves the replay there and takes the focus along. A learner can say a finding is wrong, with a reason, and can change the reason until an admin has answered.
+- **Ending a session** now leads to a page that waits for the recordings and the feedback, then opens the review. It asks for the session's own status; GET `/jobs/{id}` was not needed. History, the dashboard and an ended session link to the review as well.
+- **Known limits:** edits less than ten seconds apart are one stop on the timeline, though the slider still shows each of them. Spoken words are not shown as text until there are transcripts (Step 19).
+- **Tests:** the projector at zero, just before, at and after events, and after the end; all 35 demos at every event and a millisecond either side; the pages with accessibility checks; and Playwright journeys that replay every demo to its end, and that follow real practice, recorded and simulator sessions into their reviews.
+- **Checks:** 702 web tests pass, and so do the practice, recording, simulator, dashboard and demo journeys. The API did not change. The full browser set runs again after the next steps.
+
 ### Step 17: Learner dashboard and recommendations
 
 **Build prompt**
@@ -1379,7 +1390,7 @@ Follow section 2. Build /dashboard (section 8.1) and the Dashboard API.
 - **Suggestions** (`thinktrace_api/dashboard/recommendations.py`) come from five fixed rules, in this order: reviews due, the part of explaining with the most room to improve, a part that was not observed three times in a row, the next course chapter, and a problem on a new topic. Each one says why.
 - **How you explain** shows each rubric criterion over the last 10 sessions with feedback, as steps with words. "Not observed" is drawn as an empty box and never as a low step. Nothing is added up into a score.
 - **In words too:** the activity calendar, the trends and the bars all have the same facts as text.
-- **Left for later:** finished sessions link to the history page until the review page exists (Step 16).
+- Finished sessions linked to the history page until Step 16 added the review.
 - **Tests:** streaks, three time zones, every rule, the empty account, ownership, query counts, one failing panel, accessibility checks, and a Playwright journey that answers a question and sees it on the dashboard.
 - **Checks:** 612 web tests, 788 API tests and 1,238 root tests pass. The dashboard, learning and sign-up journeys pass in Chrome; the full browser set runs again after Step 18.
 

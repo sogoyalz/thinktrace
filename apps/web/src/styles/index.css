@@ -184,6 +184,35 @@
   --ease-pen: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* The replay's slider lies over its lanes: no track, and a thin playhead as tall as they are. */
+.replay-slider {
+  appearance: none;
+  background: transparent;
+}
+.replay-slider::-webkit-slider-runnable-track {
+  height: 100%;
+}
+.replay-slider::-moz-range-track {
+  height: 100%;
+  background: transparent;
+}
+.replay-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.75rem;
+  height: 100%;
+  border: 2px solid var(--tt-ink);
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--tt-mark) 45%, transparent);
+}
+.replay-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 0.75rem;
+  height: 100%;
+  border: 2px solid var(--tt-ink);
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--tt-mark) 45%, transparent);
+}
+
 @layer base {
   html {
     background-color: var(--tt-paper);

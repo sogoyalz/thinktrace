@@ -51,7 +51,7 @@ function setup(
           />
         ),
       },
-      { path: '/history', element: <h1>History page</h1> },
+      { path: '/practice/session/:sessionId/processing', element: <h1>Processing page</h1> },
     ],
     `/practice/session/${SESSION_ID}`,
   );
@@ -323,7 +323,7 @@ describe('PracticeRoomPage', () => {
     expect(server.types()).toEqual(['session.started', 'code.snapshot']);
   });
 
-  it('ends the session: sends everything, finishes it and opens the history', async () => {
+  it('ends the session: sends everything, finishes it and goes on to the review', async () => {
     const { server, user, router } = setup();
     await opened();
     await user.click(screen.getByRole('button', { name: 'End session' }));
@@ -334,8 +334,8 @@ describe('PracticeRoomPage', () => {
       ),
     ).toBeVisible();
     await user.click(within(dialog).getByRole('button', { name: 'End session' }));
-    expect(await screen.findByRole('heading', { name: 'History page' })).toBeVisible();
-    expect(router.state.location.search).toBe(`?finished=${SESSION_ID}`);
+    expect(await screen.findByRole('heading', { name: 'Processing page' })).toBeVisible();
+    expect(router.state.location.pathname).toBe(`/practice/session/${SESSION_ID}/processing`);
     expect(server.types().at(-1)).toBe('session.ended');
     expect(server.finishedWith).toBe(server.events.at(-1)?.seq);
     expect(await (await deviceOutbox()).pending(SESSION_ID)).toEqual([]);
@@ -429,9 +429,9 @@ describe('PracticeRoomPage', () => {
   it('shows an ended session as saved, with no editor', async () => {
     setup(sessionDetail({ status: 'review_ready', ended_at: '2026-12-17T10:20:00Z' }));
     expect(await screen.findByRole('heading', { name: 'This session has ended' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'See your history' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Replay it and see the feedback' })).toHaveAttribute(
       'href',
-      '/history',
+      `/review/${SESSION_ID}`,
     );
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });

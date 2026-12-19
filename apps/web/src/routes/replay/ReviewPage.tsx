@@ -1,0 +1,148 @@
+/**
+ * The review of one of the learner's sessions (/review/:sessionId): the session replayed, and
+ * the feedback on it. Every piece of evidence leads to its moment in the replay.
+ */
+import { useMemo } from 'react';
+import { useParams } from 'react-router';
+import { usePageTitle } from '../../stores/pageTitle.ts';
+import { Card } from '../../components/ui/Card.tsx';
+import { ErrorState } from '../../components/ui/ErrorState.tsx';
+import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
+import { Skeleton } from '../../components/ui/Skeleton.tsx';
+import { type SessionDetail, useProblem, useSessionDetail } from '../../features/practice/api.ts';
+import { againPath, MODE_LABELS } from '../../features/practice/labels.ts';
+import { type Recording, useSessionRecordings } from '../../features/recordings/api.ts';
+import { ReplayView } from '../../features/replay/ReplayView.tsx';
+import { sessionReplay } from '../../features/replay/sessionReplay.ts';
+import { useReplay } from '../../features/replay/useReplay.ts';
+import { useDemos, useSessionEvents } from '../../features/review/api.ts';
+import { FindingsPanel } from '../../features/review/FindingsPanel.tsx';
+import type { SessionEvent } from '../../lib/contracts/sessionEvents.ts';
+import { formatMinutes, formatWhen } from '../../lib/format.ts';
+
+const SPEAKERS = { interviewer: 'Interviewer', candidate: 'You' } as const;
+
+function Comparisons({ problemId }: { readonly problemId: string }) {
+  const demos = useDemos(problemId).data?.items ?? [];
+  if (demos.length === 0) return null;
+  return (
+    <section aria-labelledby="compare-heading" className="flex flex-col gap-3">
+      <h2 id="compare-heading" className="text-2xl">
+        Compare with an example
+      </h2>
+      <ul className="flex flex-col gap-1">
+        {demos.map((demo) => (
+          <li key={demo.id}>
+            <TextLink to={`/demos/${demo.id}`}>{demo.title}</TextLink>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+interface ReviewedProps {
+  readonly detail: SessionDetail;
+  readonly events: readonly SessionEvent[];
+  readonly recordings: readonly Recording[];
+}
+
+function Reviewed({ detail, events, recordings }: ReviewedProps) {
+  const examples = useProblem(detail.problem_id).data?.examples;
+  const replay = useMemo(
+    () =>
+      sessionReplay({
+        events,
+        recordings: recordings.filter(({ status }) => status === 'final'),
+        exampleIds: (examples ?? []).map(({ case_id }) => case_id),
+        startingCode: detail.mode === 'explain_only' ? null : detail.starting_code,
+        durationMs: detail.duration_ms,
+      }),
+    [events, recordings, examples, detail],
+  );
+  const { view, jump } = useReplay(replay);
+  return (
+    <>
+      <ReplayView
+        {...view}
+        speakers={SPEAKERS}
+        noWords={
+          replay.notes.length > 0
+            ? 'There are no spoken words to show here. Your notes are below.'
+            : 'There are no spoken words to show here.'
+        }
+      />
+      <FindingsPanel sessionId={detail.id} onJump={jump} />
+      <Comparisons problemId={detail.problem_id} />
+    </>
+  );
+}
+
+function ReviewOf({ detail }: { readonly detail: SessionDetail }) {
+  usePageTitle(`Review: ${detail.problem_title}`);
+  const open = detail.status === 'active' || detail.status === 'draft';
+  const events = useSessionEvents(detail.id);
+  const recordings = useSessionRecordings(detail.id);
+  const started = detail.started_at ?? detail.created_at;
+  return (
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-col items-start gap-3">
+        <TextLink to="/history" className="text-sm">
+          History
+        </TextLink>
+        <h1 className="text-3xl">{detail.problem_title}</h1>
+        <p className="text-graphite">
+          {MODE_LABELS[detail.mode].name}. Started {formatWhen(started)}
+          {detail.duration_ms !== null && <>. Took {formatMinutes(detail.duration_ms)}</>}.
+        </p>
+        {!open && <TextLink to={againPath(detail)}>Practise this problem again</TextLink>}
+      </div>
+      {open ? (
+        <Card title="This session is still open">
+          <p>You can replay it and see its feedback when you have ended it.</p>
+          <ButtonLink to={`/practice/session/${detail.id}`} className="self-start">
+            Continue the session
+          </ButtonLink>
+        </Card>
+      ) : events.isPending || recordings.isPending ? (
+        <Skeleton label="Loading your session" lines={8} />
+      ) : events.isError ? (
+        <ErrorState
+          title="Your session could not be loaded"
+          error={events.error}
+          onRetry={() => {
+            void events.refetch();
+          }}
+        />
+      ) : (
+        <>
+          {recordings.isError && (
+            <p role="alert">Your recordings could not be loaded, so the replay has no sound.</p>
+          )}
+          <Reviewed detail={detail} events={events.data} recordings={recordings.data ?? []} />
+        </>
+      )}
+    </div>
+  );
+}
+
+export function ReviewPage() {
+  const { sessionId } = useParams();
+  const detail = useSessionDetail(sessionId);
+  if (detail.isPending) return <Skeleton label="Loading your session" lines={8} />;
+  if (detail.isError) {
+    return (
+      <div className="flex flex-col gap-6">
+        <h1 className="text-3xl">Session review</h1>
+        <ErrorState
+          title="This session could not be loaded"
+          error={detail.error}
+          onRetry={() => {
+            void detail.refetch();
+          }}
+        />
+      </div>
+    );
+  }
+  return <ReviewOf key={detail.data.id} detail={detail.data} />;
+}

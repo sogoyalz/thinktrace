@@ -3,8 +3,8 @@
  * learner's notes. Everything the learner does is recorded as session events (code snapshots,
  * runs, hints, notes), kept on this device first and sent to the server in the background, so
  * a reload or a lost connection loses nothing. The code runs here in the browser (Step 8's
- * runner), never on the server. Ending the session finishes it on the server and opens the
- * history page.
+ * runner), never on the server. Ending the session finishes it on the server and leads to its
+ * review.
  *
  * A session with mode "simulator" is a mock interview: the same room with the interviewer in it
  * (features/simulator), who gives the hints and responds to the code and the test runs.
@@ -327,7 +327,7 @@ function Room({
         client.invalidateQueries({ queryKey: ['problems'] }),
         client.invalidateQueries({ queryKey: [DASHBOARD] }),
       ]);
-      void navigate(`/history?finished=${detail.id}`);
+      void navigate(`/practice/session/${detail.id}/processing`);
     } catch (error) {
       if (attempt === endTry.current) {
         setEndError(`The session could not be ended. ${messageFor(error)}`);
@@ -581,9 +581,9 @@ function SessionClosed({ detail }: { readonly detail: SessionDetail }) {
     <div className="flex max-w-3xl flex-col gap-6">
       <h1 className="text-3xl">{detail.problem_title}</h1>
       <Card title="This session has ended">
-        <p>It is saved in your history with its code, notes, runs and any recordings.</p>
+        <p>It is saved with its code, notes, runs and any recordings.</p>
         <div className="flex flex-wrap gap-3">
-          <ButtonLink to="/history">See your history</ButtonLink>
+          <ButtonLink to={`/review/${detail.id}`}>Replay it and see the feedback</ButtonLink>
           <ButtonLink to={againPath(detail)} variant="secondary">
             Practise this problem again
           </ButtonLink>

@@ -137,6 +137,9 @@ function InterviewsSection({ lessons }: { readonly lessons: readonly LessonSumma
         Each problem is told three ways: a strong answer, one that goes wrong and recovers, and one
         where the explanation lets the code down. Open two and compare them.
       </p>
+      <p>
+        Some can also be <TextLink to="/demos">replayed with their code and tests</TextLink>.
+      </p>
       <CompleteCount lessons={lessons} />
       <SearchBox
         label="Search interviews by problem"

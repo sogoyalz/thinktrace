@@ -39,7 +39,7 @@ describe('where things open', () => {
     const [open] = BUSY_SUMMARY.recent;
     if (!open) throw new Error('no session');
     expect(recentPath(open)).toBe('/practice/session/open-1');
-    expect(recentPath({ ...open, status: 'review_ready' })).toBe('/history');
+    expect(recentPath({ ...open, status: 'review_ready' })).toBe('/review/open-1');
   });
 });
 

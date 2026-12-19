@@ -1,7 +1,7 @@
 /**
  * History (/history): the learner's practice sessions, newest first. Sessions still open can be
- * continued; any session can be deleted. After a session ends, the practice room sends the
- * learner here with ?finished=<id>, and that session is marked at the top of the list.
+ * continued, finished ones reviewed, and any session can be deleted. The page that prepares a
+ * review links here with ?finished=<id>, and that session is marked in the list.
  */
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -103,7 +103,12 @@ function SessionRow({
             Continue
           </ButtonLink>
         ) : (
-          <TextLink to={againPath(session)}>Practise again</TextLink>
+          <>
+            <ButtonLink to={`/review/${session.id}`} size="sm" variant="secondary">
+              Review <span className="sr-only">the session on {session.problem_title}</span>
+            </ButtonLink>
+            <TextLink to={againPath(session)}>Practise again</TextLink>
+          </>
         )}
         <Button
           variant="ghost"

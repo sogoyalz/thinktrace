@@ -1,7 +1,5 @@
 /**
- * Every page in docs/WEBSITE_BUILD_PLAN.md section 7. Pages load on demand. Pages that a later
- * build step makes show a placeholder that names the step; when a step builds a page, it swaps
- * the `placeholder` loader for the page's own module.
+ * Every page in docs/WEBSITE_BUILD_PLAN.md section 7. Pages load on demand.
  */
 import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
@@ -11,16 +9,7 @@ import type { RouteHandle } from './handle.ts';
 import { Layout } from './Layout.tsx';
 import { RootError, RouteError } from './RouteError.tsx';
 
-const placeholder = async () => ({
-  Component: (await import('../routes/PlaceholderPage.tsx')).PlaceholderPage,
-});
-
-function soon(path: string, title: string, step: number, summary: string): RouteObject {
-  const handle: RouteHandle = { title, placeholder: { summary, step } };
-  return { path, handle, lazy: placeholder };
-}
-
-/** A built page: its title, and a loader for its module. */
+/** A page: its title, and a loader for its module. */
 function page(
   path: string,
   title: string,
@@ -94,8 +83,12 @@ const publicPages: RouteObject[] = [
   page('drills/:moduleId', 'Drills', async () => ({
     Component: (await import('../routes/drills/DrillListPage.tsx')).DrillListPage,
   })),
-  soon('demos', 'Replay library', 16, 'Example sessions to replay and learn from.'),
-  soon('demos/:demoId', 'Replay', 16, 'An example session, replayed step by step.'),
+  page('demos', 'Replay library', async () => ({
+    Component: (await import('../routes/replay/DemosPage.tsx')).DemosPage,
+  })),
+  page('demos/:demoId', 'Example session', async () => ({
+    Component: (await import('../routes/replay/DemoPage.tsx')).DemoPage,
+  })),
 ];
 
 const signedInPages: RouteObject[] = [
@@ -119,13 +112,12 @@ const signedInPages: RouteObject[] = [
     }),
     'wide',
   ),
-  soon(
-    'practice/session/:sessionId/processing',
-    'Preparing your feedback',
-    16,
-    'Saving your session and preparing feedback.',
-  ),
-  soon('review/:sessionId', 'Review', 16, 'Replay your session with feedback on each part.'),
+  page('practice/session/:sessionId/processing', 'Preparing your review', async () => ({
+    Component: (await import('../routes/replay/ProcessingPage.tsx')).ProcessingPage,
+  })),
+  page('review/:sessionId', 'Session review', async () => ({
+    Component: (await import('../routes/replay/ReviewPage.tsx')).ReviewPage,
+  })),
   page('questions/item/:itemId', 'Answer a question', async () => ({
     Component: (await import('../routes/questions/QuestionPage.tsx')).QuestionPage,
   })),

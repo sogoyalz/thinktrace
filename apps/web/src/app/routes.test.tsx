@@ -91,18 +91,6 @@ describe('layout', () => {
     });
   });
 
-  it('says plainly that a placeholder page is not built yet', async () => {
-    signedInAs(null);
-    renderRoutes(routes, '/demos');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Replay library' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'This page is not built yet' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/arrives in build step 16/)).toBeInTheDocument();
-  });
-
   it('shows a 404 page inside the layout', async () => {
     signedInAs(null);
     renderRoutes(routes, '/no/such/page');

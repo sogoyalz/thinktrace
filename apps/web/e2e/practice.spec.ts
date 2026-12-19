@@ -1,7 +1,7 @@
 /**
  * The practice journey (docs/WEBSITE_BUILD_PLAN.md, Step 9): a learner picks a problem, writes
  * code in the real editor, runs the examples and submits (Python runs in the browser), reloads
- * mid-session without losing work, and finishes; the session then shows on the history page.
+ * mid-session without losing work, and finishes; the review replays it, and the history has it too.
  * It also checks that work kept on the device while ThinkTrace cannot be reached survives a
  * reload and is sent afterwards. Runs against a real API and database (see playwright.config.ts).
  */
@@ -152,12 +152,52 @@ test('pick a problem, code, run, submit, reload and finish', async ({ page }) =>
     .toBe(0);
   await expect(page.getByText('Saved', { exact: true })).toBeVisible();
 
-  // Finish, and find the session in the history.
+  // Finish: the review opens by itself when the feedback is ready.
   await page.getByRole('button', { name: 'End session' }).click();
   const dialog = page.getByRole('dialog', { name: 'End this session?' });
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'End session' }).click();
-  await expect(page).toHaveURL(new RegExp(`/history\\?finished=${sessionId}$`));
+  await expect(page).toHaveURL(new RegExp(`/review/${sessionId}$`), { timeout: 30_000 });
+  const slider = page.getByRole('slider', { name: 'Time in the session' });
+  const code = page.getByRole('group', { name: 'Code, in Python' });
+  await expect(code).not.toContainText('seen[value] = i');
+  await slider.press('End');
+  await expect(code).toContainText('# Store each index only after checking it.');
+  await expect(page.getByText(/^(\d+) of \1 tests passed$/)).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // From a finding to the moment it rests on.
+  await slider.press('Home');
+  const quoted = page
+    .getByRole('list', { name: 'Feedback on each part' })
+    .getByRole('listitem')
+    .filter({ has: page.getByText(NOTE) })
+    .last();
+  await quoted.getByRole('button', { name: /in the replay$/ }).click();
+  await expect(page.getByRole('heading', { name: 'Replay', exact: true })).toBeFocused();
+  await expect(page.getByRole('region', { name: 'Your notes' })).toContainText(NOTE);
+
+  // Say that a finding is wrong.
+  await page
+    .getByRole('button', { name: /^This is wrong/ })
+    .first()
+    .click();
+  await page.getByRole('textbox', { name: 'Your reason' }).fill('I said more than this.');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(page.getByText(/Nobody has looked at it yet/)).toBeVisible();
+
+  // On a phone, nothing is wider than the screen.
+  await page.setViewportSize({ width: 360, height: 780 });
+  expect(await page.evaluate<number>('document.documentElement.scrollWidth')).toBe(360);
+  await expectNoAxeViolations(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // The history has it too.
+  await page.getByRole('link', { name: 'History', exact: true }).first().click();
+  await expect(
+    page.getByRole('link', { name: 'Review the session on Pair Sum' }).first(),
+  ).toBeVisible();
+  await page.goto(`/history?finished=${sessionId}`);
   await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
   const row = page.getByRole('listitem').filter({ hasText: 'You just finished this session.' });
   await expect(row.getByRole('heading', { name: 'Pair Sum' })).toBeVisible();

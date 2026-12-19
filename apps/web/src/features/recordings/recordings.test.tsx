@@ -198,7 +198,7 @@ describe('the microphone in the practice room', () => {
           path: '/practice/session/:sessionId',
           element: <PracticeRoomPage loadEditor={null} createWorker={() => new FakePython()} />,
         },
-        { path: '/history', element: <h1>History page</h1> },
+        { path: '/practice/session/:sessionId/processing', element: <h1>Processing page</h1> },
       ],
       `/practice/session/${SESSION_ID}`,
     );
@@ -251,7 +251,7 @@ describe('the microphone in the practice room', () => {
     await user.click(await button('End session'));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'End session' }));
-    await screen.findByRole('heading', { name: 'History page' });
+    await screen.findByRole('heading', { name: 'Processing page' });
     expect(mic.open).toBe(0);
     expect(events.last('mic.segment.ended')?.payload).toMatchObject({ reason: 'session_ended' });
     expect(events.types().at(-1)).toBe('session.ended');

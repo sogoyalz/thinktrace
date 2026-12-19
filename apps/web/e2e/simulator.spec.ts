@@ -109,7 +109,15 @@ test('a whole mock interview, reloaded in the middle, replays exactly', async ({
     .getByRole('dialog', { name: 'End this session?' })
     .getByRole('button', { name: 'End session' })
     .click();
-  await expect(page).toHaveURL(new RegExp(`/history\\?finished=${id}$`));
+  await expect(page).toHaveURL(new RegExp(`/review/${id}$`), { timeout: 30_000 });
+  // The interviewer's lines and the learner's moves are in the replay.
+  await page.getByRole('slider', { name: 'Time in the session' }).press('End');
+  await expect(page.getByRole('list', { name: 'What was said so far' })).toContainText(
+    'How do you know the fix',
+  );
+  await expect(page.getByRole('group', { name: 'Code, in Python' })).toContainText('return');
+  await expectNoAxeViolations(page);
+  await page.goto(`/history?finished=${id}`);
   const row = page.getByRole('listitem').filter({ hasText: 'You just finished this session.' });
   await expect(row).toContainText('Interview finished.');
   const session = await saved(page, id);

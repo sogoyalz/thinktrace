@@ -106,7 +106,19 @@ test('a session recording survives a reload and plays after finishing', async ({
     .getByRole('dialog', { name: 'End this session?' })
     .getByRole('button', { name: 'End session' })
     .click();
-  await expect(page).toHaveURL(new RegExp(`/history\\?finished=${id}$`));
+  await expect(page).toHaveURL(new RegExp(`/review/${id}$`), { timeout: 60_000 });
+  // The learner's own voice is the replay's sound.
+  const sound = page.waitForResponse((response) => response.url().includes('/storage/'));
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  expect([200, 206]).toContain((await sound).status());
+  await expect(page.getByRole('slider', { name: 'Time in the session' })).not.toHaveAttribute(
+    'aria-valuetext',
+    /^0:00 /,
+    { timeout: 15_000 },
+  );
+  await page.getByRole('button', { name: 'Pause' }).click();
+
+  await page.goto(`/history?finished=${id}`);
 
   const row = page.getByRole('listitem').filter({ hasText: 'You just finished this session.' });
   await row.getByText('2 recordings').click({ timeout: 30_000 });
