@@ -5,7 +5,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { type BrowserContext, type Page, expect } from '@playwright/test';
+import { type BrowserContext, type Page, expect, test } from '@playwright/test';
 
 /** scripts/e2e-api.sh writes e-mails here. */
 const OUTBOX = join(import.meta.dirname, '..', '..', '..', '.local', 'e2e-outbox');
@@ -76,6 +76,7 @@ export async function signUp(
  */
 let sharedSession: Awaited<ReturnType<BrowserContext['cookies']>> = [];
 
+/** False only when the e-mail and password are refused: a limit on sign-ins is waited out. */
 async function signIn(page: Page, email: string): Promise<boolean> {
   const token = (await (await page.request.get(`${API}/api/v1/auth/csrf`)).json()) as {
     csrf_token: string;
@@ -84,7 +85,19 @@ async function signIn(page: Page, email: string): Promise<boolean> {
     data: { email, password: PASSWORD },
     headers: { 'X-CSRF-Token': token.csrf_token, Origin: 'http://127.0.0.1:5174' },
   });
+  if (login.status() === 429) {
+    const wait = (Number(login.headers()['retry-after']) + 1) * 1000;
+    test.setTimeout(test.info().timeout + wait);
+    await page.waitForTimeout(wait);
+    return signIn(page, email);
+  }
+  if (!login.ok()) expect(login.status()).toBe(401);
   return login.ok();
+}
+
+/** An account that scripts/e2e-api.sh makes for one journey to delete. */
+export async function signInAsLeaver(page: Page): Promise<boolean> {
+  return signIn(page, 'e2e-leaver@example.com');
 }
 
 /** The admin account that scripts/e2e-api.sh makes. */

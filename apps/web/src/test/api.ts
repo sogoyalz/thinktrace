@@ -60,6 +60,7 @@ export const SETTINGS = {
   daily_goal_minutes: 20,
   timezone: 'UTC',
   goal: 'job_search',
+  recording_retention_days: 0,
   onboarded_at: '2026-12-02T10:00:00Z',
 } as const;
 

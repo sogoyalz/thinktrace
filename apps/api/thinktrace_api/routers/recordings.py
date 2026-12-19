@@ -29,13 +29,14 @@ from fastapi import APIRouter, Header, Request, Response
 from fastapi import Path as PathParam
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppSettings, AppStorage
 from thinktrace_api.errors import AppError, PayloadTooLarge
-from thinktrace_api.jobs.queue import FINALIZE_RECORDING, delete_files, enqueue
+from thinktrace_api.jobs.queue import FINALIZE_RECORDING, enqueue
+from thinktrace_api.middleware import PLAYABLE
 from thinktrace_api.models import Attempt, Consent, PracticeSession, Recording, RecordingChunk, User
 from thinktrace_api.recordings import (
     MAX_CHUNK_BYTES,
@@ -44,10 +45,9 @@ from thinktrace_api.recordings import (
     MAX_SEGMENTS,
     Mime,
     chunk_key,
-    recording_prefix,
 )
+from thinktrace_api.recordings.remove import remove_recording
 from thinktrace_api.routers.common import not_found
-from thinktrace_api.speech.service import forget_words
 from thinktrace_api.storage import Storage, StorageError
 from thinktrace_api.storage.base import MAX_LINK_SECONDS
 from thinktrace_api.viewer import SignedIn, require_user_id
@@ -373,7 +373,7 @@ async def get_recording_audio(
         url = storage.signed_url(recording.storage_key, expires_in=seconds)
     except StorageError:
         raise AppError(503, "storage_unavailable", "Recordings cannot be played right now.") from None
-    return RedirectResponse(url, status_code=302, headers={"Cache-Control": "private, no-store"})
+    return RedirectResponse(url, status_code=302, headers={"Cache-Control": "private, no-store", **PLAYABLE})
 
 
 @router.delete("/recordings/{recording_id}", status_code=204, responses=NOT_FOUND)
@@ -382,19 +382,7 @@ async def delete_recording(recording_id: uuid.UUID, db: DbSession, viewer: Signe
     quote it goes too, and is made again from the rest of the session."""
     user_id = require_user_id(viewer)
     recording = await _owned(db, recording_id, user_id, lock=True)
-    session_id, attempt_id = recording.session_id, recording.attempt_id
-    await forget_words(db, recording)
-    await db.execute(delete(Recording).where(Recording.id == recording_id))
-    delete_files(db, recording_prefix(user_id, recording_id))
-    if attempt_id is not None:
-        attempt = await db.get(Attempt, attempt_id)
-        if attempt is not None and attempt.answer_mode == "both":
-            attempt.answer_mode = "typed"
-    if session_id is not None:
-        session = await db.get(PracticeSession, session_id)
-        left = await db.scalar(select(func.count()).select_from(Recording).where(Recording.session_id == session_id))
-        if session is not None and session.status == "recorded" and not left:
-            session.status = "review_ready"
+    await remove_recording(db, recording)
     await db.commit()
     return Response(status_code=204)
 

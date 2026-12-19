@@ -7,8 +7,8 @@
  * records them when the session next opens. Each copy says what it was typed on top of (the
  * saved code revision, the saved note text), so a copy older than what was saved is ignored.
  *
- * Like the outbox, the copy stays on this device until it is recorded or the session finishes
- * or is deleted.
+ * Like the outbox, the copy stays on this device until it is recorded, the session finishes or
+ * is deleted, or the learner signs out (features/account/deviceData.ts).
  */
 
 export interface Draft {
@@ -24,6 +24,11 @@ export interface DraftStore {
   read: (sessionId: string) => Draft | null;
   write: (sessionId: string, draft: Draft) => void;
   clear: (sessionId: string) => void;
+}
+
+interface BrowserDrafts extends DraftStore {
+  /** Sessions with a copy that holds code or notes; with `all`, every session with a copy. */
+  list: (all?: boolean) => string[];
 }
 
 const PREFIX = 'thinktrace-draft:';
@@ -75,7 +80,21 @@ function storage(): Storage | null {
 }
 
 /** Drafts in localStorage. Every call ignores storage that is missing or full. */
-export const browserDrafts: DraftStore = {
+export const browserDrafts: BrowserDrafts = {
+  list: (all = false) => {
+    try {
+      const ids = Object.keys(storage() ?? {}).flatMap((key) =>
+        key.startsWith(PREFIX) ? [key.slice(PREFIX.length)] : [],
+      );
+      if (all) return ids;
+      return ids.filter((id) => {
+        const draft = browserDrafts.read(id);
+        return draft?.code !== undefined || draft?.notes !== undefined;
+      });
+    } catch {
+      return [];
+    }
+  },
   read: (sessionId) => {
     try {
       return parseDraft(storage()?.getItem(PREFIX + sessionId) ?? null);

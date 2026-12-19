@@ -1019,6 +1019,84 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/me/export': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start Export
+     * @description Make a copy of everything kept about you, in the background. It replaces the one before.
+     *     While one is being made, asking again answers with that one.
+     */
+    post: operations['start_export_api_v1_me_export_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/exports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Exports
+     * @description The copies you asked for, the newest first.
+     */
+    get: operations['list_exports_api_v1_me_exports_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/exports/{export_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Export */
+    get: operations['get_export_api_v1_me_exports__export_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/exports/{export_id}/download': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Download Export
+     * @description The file, for 24 hours after it was made. Only its owner gets a link.
+     */
+    get: operations['download_export_api_v1_me_exports__export_id__download_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/me/onboarding': {
     parameters: {
       query?: never;
@@ -1035,6 +1113,66 @@ export interface paths {
      */
     post: operations['finish_onboarding_api_v1_me_onboarding_post'];
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Sign Ins
+     * @description Where you are signed in: this browser first, then the one used last.
+     */
+    get: operations['list_sign_ins_api_v1_me_sessions_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/sessions/sign-out': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Sign Out Everywhere
+     * @description Sign out everywhere, or everywhere but here.
+     */
+    post: operations['sign_out_everywhere_api_v1_me_sessions_sign_out_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/sessions/{session_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * End Sign In
+     * @description Sign out in one place.
+     */
+    delete: operations['end_sign_in_api_v1_me_sessions__session_id__delete'];
     options?: never;
     head?: never;
     patch?: never;
@@ -2571,6 +2709,38 @@ export interface components {
       /** Position */
       position: number;
     };
+    /** ExportIn */
+    ExportIn: {
+      /**
+       * Include Audio
+       * @default false
+       */
+      include_audio: boolean;
+    };
+    /** ExportOut */
+    ExportOut: {
+      /** Bytes */
+      bytes: number | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Expires At */
+      expires_at: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Include Audio */
+      include_audio: boolean;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'queued' | 'running' | 'ready' | 'failed' | 'expired';
+    };
     /** FinalizeRequest */
     FinalizeRequest: {
       /** Chunks */
@@ -4094,6 +4264,11 @@ export interface components {
       onboarded_at: string | null;
       /** Playback Rate */
       playback_rate: number;
+      /**
+       * Recording Retention Days
+       * @enum {integer}
+       */
+      recording_retention_days: 0 | 30 | 90 | 180 | 365;
       /** Reduced Motion */
       reduced_motion: boolean;
       /** Text Only Mode */
@@ -4125,6 +4300,8 @@ export interface components {
       keybindings?: ('default' | 'vim' | 'emacs') | null;
       /** Playback Rate */
       playback_rate?: number | null;
+      /** Recording Retention Days */
+      recording_retention_days?: (0 | 30 | 90 | 180 | 365) | null;
       /** Reduced Motion */
       reduced_motion?: boolean | null;
       /** Text Only Mode */
@@ -4133,6 +4310,41 @@ export interface components {
       theme?: ('system' | 'light' | 'dark') | null;
       /** Timezone */
       timezone?: string | null;
+    };
+    /** SignInOut */
+    SignInOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Current */
+      current: boolean;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Last Seen At
+       * Format: date-time
+       */
+      last_seen_at: string;
+      /** User Agent */
+      user_agent: string | null;
+    };
+    /** SignOutIn */
+    SignOutIn: {
+      /**
+       * Keep This One
+       * @default false
+       */
+      keep_this_one: boolean;
+    };
+    /** SignedOut */
+    SignedOut: {
+      /** Signed Out */
+      signed_out: number;
     };
     /** SkillOut */
     SkillOut: {
@@ -6200,6 +6412,154 @@ export interface operations {
       };
     };
   };
+  start_export_api_v1_me_export_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExportIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ExportOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+      /** @description More than five in a day */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  list_exports_api_v1_me_exports_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ExportOut'][];
+        };
+      };
+    };
+  };
+  get_export_api_v1_me_exports__export_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        export_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ExportOut'];
+        };
+      };
+      /** @description No export of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  download_export_api_v1_me_exports__export_id__download_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        export_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Redirects to a link to the file that works for five minutes. */
+      302: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No export of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not ready yet, or failed (code export_not_ready) */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Older than 24 hours (code export_expired) */
+      410: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   finish_onboarding_api_v1_me_onboarding_post: {
     parameters: {
       query?: never;
@@ -6221,6 +6581,95 @@ export interface operations {
         content: {
           'application/json': components['schemas']['SettingsOut'];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_sign_ins_api_v1_me_sessions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SignInOut'][];
+        };
+      };
+    };
+  };
+  sign_out_everywhere_api_v1_me_sessions_sign_out_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SignOutIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SignedOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  end_sign_in_api_v1_me_sessions__session_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No sign-in of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

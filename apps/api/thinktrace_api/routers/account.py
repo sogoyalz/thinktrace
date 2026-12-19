@@ -1,8 +1,7 @@
 """The signed-in user's own account: settings, onboarding, consents and deleting the account
 (section 6).
 
-Deleting the account also deletes its recordings' files, in a background job. Data export
-(POST /me/export, GET /me/exports/{id}) arrives in Step 21.
+A copy of the data, and the list of sign-ins, are in routers/privacy.py.
 """
 
 from __future__ import annotations
@@ -15,7 +14,7 @@ from typing import Annotated, Literal, Self
 
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from sqlalchemy import delete, select, update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from thinktrace_api import audit
@@ -25,9 +24,8 @@ from thinktrace_api.auth.sessions import clear_session_cookie, now
 from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppSettings
 from thinktrace_api.errors import AppError
-from thinktrace_api.jobs.queue import delete_files
-from thinktrace_api.models import AuditEntry, Consent, User, UserSettings
-from thinktrace_api.recordings import user_prefix
+from thinktrace_api.models import Consent, User, UserSettings
+from thinktrace_api.privacy.deletion import forget_user
 from thinktrace_api.viewer import SignedIn, require_user_id
 
 router = APIRouter(prefix="/me", tags=["account"])
@@ -36,6 +34,8 @@ Theme = Literal["system", "light", "dark"]
 Keybindings = Literal["default", "vim", "emacs"]
 ConsentKind = Literal["terms", "privacy", "recording", "transcription"]
 Goal = Literal["job_search", "school", "curiosity"]
+# How many days recordings are kept; 0 means until the learner deletes them.
+RetentionDays = Literal[0, 30, 90, 180, 365]
 ConsentVersion = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9._-]+$")]
 # Withdrawing consent to the terms or privacy notice means leaving: delete the account instead.
 WITHDRAWABLE = frozenset({"recording", "transcription"})
@@ -66,6 +66,7 @@ class SettingsOut(BaseModel):
     daily_goal_minutes: int
     timezone: str
     goal: Goal | None
+    recording_retention_days: RetentionDays
     onboarded_at: datetime | None
 
 
@@ -85,6 +86,7 @@ class SettingsPatch(BaseModel):
     daily_goal_minutes: int | None = Field(default=None, ge=0, le=240)
     timezone: str | None = Field(default=None, max_length=64)
     goal: Goal | None = None
+    recording_retention_days: RetentionDays | None = None
 
     @field_validator("timezone")
     @classmethod
@@ -268,15 +270,6 @@ async def delete_account(
     matches, _ = await verify_password(user.password_hash if user else None, body.password)
     if user is None or not matches:
         raise AppError(403, "wrong_password", "The password is not right.")
-    # Rows the user owns go with ON DELETE CASCADE. Audit entries stay, but no longer point at
-    # the account: actor_id is unlinked by the foreign key, target_id here.
-    await db.execute(
-        update(AuditEntry)
-        .where(AuditEntry.target_type == "user", AuditEntry.target_id == str(user_id))
-        .values(target_id=None)
-    )
-    await db.execute(delete(User).where(User.id == user_id))
-    delete_files(db, user_prefix(user_id))
-    audit.record(db, "account.deleted")
+    await forget_user(db, settings, user)
     await db.commit()
     clear_session_cookie(response, settings)

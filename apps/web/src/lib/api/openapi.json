@@ -2217,6 +2217,67 @@
         "title": "ExampleTest",
         "type": "object"
       },
+      "ExportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "include_audio": {
+            "default": false,
+            "title": "Include Audio",
+            "type": "boolean"
+          }
+        },
+        "title": "ExportIn",
+        "type": "object"
+      },
+      "ExportOut": {
+        "properties": {
+          "bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "include_audio": {
+            "title": "Include Audio",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": ["queued", "running", "ready", "failed", "expired"],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": ["id", "status", "include_audio", "bytes", "created_at", "expires_at"],
+        "title": "ExportOut",
+        "type": "object"
+      },
       "FinalizeRequest": {
         "additionalProperties": false,
         "properties": {
@@ -6151,6 +6212,11 @@
             "title": "Playback Rate",
             "type": "number"
           },
+          "recording_retention_days": {
+            "enum": [0, 30, 90, 180, 365],
+            "title": "Recording Retention Days",
+            "type": "integer"
+          },
           "reduced_motion": {
             "title": "Reduced Motion",
             "type": "boolean"
@@ -6181,6 +6247,7 @@
           "daily_goal_minutes",
           "timezone",
           "goal",
+          "recording_retention_days",
           "onboarded_at"
         ],
         "title": "SettingsOut",
@@ -6275,6 +6342,18 @@
             ],
             "title": "Playback Rate"
           },
+          "recording_retention_days": {
+            "anyOf": [
+              {
+                "enum": [0, 30, 90, 180, 365],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recording Retention Days"
+          },
           "reduced_motion": {
             "anyOf": [
               {
@@ -6323,6 +6402,66 @@
           }
         },
         "title": "SettingsPatch",
+        "type": "object"
+      },
+      "SignInOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "user_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Agent"
+          }
+        },
+        "required": ["id", "current", "user_agent", "created_at", "last_seen_at"],
+        "title": "SignInOut",
+        "type": "object"
+      },
+      "SignOutIn": {
+        "additionalProperties": false,
+        "properties": {
+          "keep_this_one": {
+            "default": false,
+            "title": "Keep This One",
+            "type": "boolean"
+          }
+        },
+        "title": "SignOutIn",
+        "type": "object"
+      },
+      "SignedOut": {
+        "properties": {
+          "signed_out": {
+            "title": "Signed Out",
+            "type": "integer"
+          }
+        },
+        "required": ["signed_out"],
+        "title": "SignedOut",
         "type": "object"
       },
       "SkillOut": {
@@ -9685,6 +9824,161 @@
         "tags": ["account"]
       }
     },
+    "/api/v1/me/export": {
+      "post": {
+        "description": "Make a copy of everything kept about you, in the background. It replaces the one before.\nWhile one is being made, asking again answers with that one.",
+        "operationId": "start_export_api_v1_me_export_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "More than five in a day"
+          }
+        },
+        "summary": "Start Export",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/exports": {
+      "get": {
+        "description": "The copies you asked for, the newest first.",
+        "operationId": "list_exports_api_v1_me_exports_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExportOut"
+                  },
+                  "title": "Response List Exports Api V1 Me Exports Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Exports",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/exports/{export_id}": {
+      "get": {
+        "operationId": "get_export_api_v1_me_exports__export_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Export Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No export of yours with that id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Export",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/exports/{export_id}/download": {
+      "get": {
+        "description": "The file, for 24 hours after it was made. Only its owner gets a link.",
+        "operationId": "download_export_api_v1_me_exports__export_id__download_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Export Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirects to a link to the file that works for five minutes."
+          },
+          "404": {
+            "description": "No export of yours with that id"
+          },
+          "409": {
+            "description": "Not ready yet, or failed (code export_not_ready)"
+          },
+          "410": {
+            "description": "Older than 24 hours (code export_expired)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Export",
+        "tags": ["account"]
+      }
+    },
     "/api/v1/me/onboarding": {
       "post": {
         "description": "Save the onboarding answers and the recording consent (if given) in one transaction, and\nmark onboarding as done. Sending it again changes the answers and keeps the first date.",
@@ -9722,6 +10016,108 @@
           }
         },
         "summary": "Finish Onboarding",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/sessions": {
+      "get": {
+        "description": "Where you are signed in: this browser first, then the one used last.",
+        "operationId": "list_sign_ins_api_v1_me_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SignInOut"
+                  },
+                  "title": "Response List Sign Ins Api V1 Me Sessions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Sign Ins",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/sessions/sign-out": {
+      "post": {
+        "description": "Sign out everywhere, or everywhere but here.",
+        "operationId": "sign_out_everywhere_api_v1_me_sessions_sign_out_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignOutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign Out Everywhere",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/sessions/{session_id}": {
+      "delete": {
+        "description": "Sign out in one place.",
+        "operationId": "end_sign_in_api_v1_me_sessions__session_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No sign-in of yours with that id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End Sign In",
         "tags": ["account"]
       }
     },

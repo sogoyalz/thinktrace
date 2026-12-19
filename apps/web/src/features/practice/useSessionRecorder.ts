@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 import { messageFor } from '../../lib/api/errors.ts';
+import { useSession } from '../auth/session.ts';
 import { readResume, sendEvents, type SessionDetail } from './api.ts';
 import { deviceOutbox } from './recorder/outbox.ts';
 import { type RecorderStart, type Restored, SessionRecorder } from './recorder/recorder.ts';
@@ -116,7 +117,7 @@ function release(sessionId: string, entry: Entry): void {
   }, CLOSE_AFTER_MS);
 }
 
-/** For tests: stop every recorder at once, without sending anything more. */
+/** Stop every recorder at once, without sending anything more: at sign-out, and in tests. */
 export async function closeAllRecorders(): Promise<void> {
   const all = [...entries.values()];
   entries.clear();
@@ -135,6 +136,7 @@ export async function forgetRecorder(sessionId: string, recorder: SessionRecorde
 }
 
 export function useSessionRecorder(detail: SessionDetail | undefined) {
+  const userId = useSession().user?.id;
   const [status, setStatus] = useState<RecorderStatus>({ kind: 'opening' });
   const [upload, setUpload] = useState<UploadState>({ kind: 'saved' });
   const [attempt, setAttempt] = useState(0);
@@ -144,6 +146,7 @@ export function useSessionRecorder(detail: SessionDetail | undefined) {
   useEffect(() => {
     if (detail === undefined || !active) return;
     const entry = acquire({
+      ...(userId === undefined ? {} : { userId }),
       sessionId: detail.id,
       mode: detail.mode,
       problemId: detail.problem_id,

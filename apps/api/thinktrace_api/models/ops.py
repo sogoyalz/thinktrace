@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, Index, text
+from sqlalchemy import BigInteger, ForeignKey, Index, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from thinktrace_api.models.accounts import USER_FK
@@ -101,13 +101,18 @@ class RateLimitHit(Base):
 
 
 class DataExport(Base):
+    """A copy of a learner's data that they asked for (privacy/export.py)."""
+
     __tablename__ = "data_exports"
     __table_args__ = (one_of("status", EXPORT_STATUSES),)
 
     id: Mapped[uuid.UUID] = uuid_pk()
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), index=True)
     status: Mapped[str] = mapped_column(server_default="queued")
+    include_audio: Mapped[bool] = mapped_column(server_default=text("false"))
     storage_key: Mapped[str | None]
+    bytes: Mapped[int | None] = mapped_column(BigInteger)
+    # When the file is deleted and the download stops working.
     expires_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = created_at()
     updated_at: Mapped[datetime] = updated_at()

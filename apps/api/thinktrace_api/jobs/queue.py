@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,6 +20,7 @@ FINALIZE_RECORDING = "recording.finalize"
 DELETE_FILES = "storage.delete"
 EVALUATE_SESSION = "session.evaluate"
 TRANSCRIBE_RECORDING = "recording.transcribe"
+BUILD_EXPORT = "account.export"
 
 JOB_TIMEOUT_SECONDS = 600
 
@@ -72,7 +74,10 @@ def enqueue(
     return job
 
 
-def delete_files(db: AsyncSession, prefix: str) -> None:
-    """Remove every stored file under `prefix`, after the caller's transaction commits. The job
-    belongs to no user, so that deleting the account does not delete it as well."""
-    enqueue(db, DELETE_FILES, {"prefix": prefix}, max_attempts=100)
+def delete_files(db: AsyncSession, prefix: str, *, at: datetime | None = None) -> None:
+    """Remove every stored file under `prefix`, after the caller's transaction commits (or later,
+    `at` a given time). The job belongs to no user, so that deleting the account does not delete
+    it as well."""
+    job = enqueue(db, DELETE_FILES, {"prefix": prefix}, max_attempts=100)
+    if at is not None:
+        job.run_after = at

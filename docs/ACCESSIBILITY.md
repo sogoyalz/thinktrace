@@ -2,7 +2,7 @@
 
 The aim is WCAG 2.2 at level AA on every page. This file says what is checked by programs, what a person has looked at, and what nobody has tried yet.
 
-Last updated 19 December 2026 (website step 20).
+Last updated 19 December 2026 (website step 21).
 
 ## Checked by programs
 

@@ -3,7 +3,8 @@
 #   - a fresh `thinktrace_e2e` database each run, so accounts and rate limits from earlier runs
 #     never get in the way (the development database is not touched);
 #   - the practice problems from content/, imported and made active;
-#   - one admin account, with a password that is only for this database;
+#   - one admin account, and one for the journey that deletes its account, with a password that
+#     is only for this database;
 #   - e-mails written to .local/e2e-outbox, where the tests read the links;
 #   - recordings kept in .local/e2e-storage, away from the development ones;
 #   - port 8766, allowing only the test web server on http://127.0.0.1:5174.
@@ -42,8 +43,26 @@ uv run --quiet python - <<'PY'
 import asyncio
 import os
 
+from thinktrace_api.auth.passwords import hash_password_sync
 from thinktrace_api.cli import _create_admin
+from thinktrace_api.db import Database
+from thinktrace_api.models import User, UserSettings
 
-asyncio.run(_create_admin(os.environ["DATABASE_URL"], "e2e-admin@example.com", "Test Admin", "a long practice passphrase"))
+PASSWORD = "a long practice passphrase"
+
+
+async def accounts(url: str) -> None:
+    await _create_admin(url, "e2e-admin@example.com", "Test Admin", PASSWORD)
+    database = Database.from_url(url)
+    async with database.sessions() as session:
+        leaver = User(email="e2e-leaver@example.com", display_name="Leaver", password_hash=hash_password_sync(PASSWORD))
+        session.add(leaver)
+        await session.flush()
+        session.add(UserSettings(user_id=leaver.id))
+        await session.commit()
+    await database.dispose()
+
+
+asyncio.run(accounts(os.environ["DATABASE_URL"]))
 PY
 exec uv run thinktrace-api serve --port 8766

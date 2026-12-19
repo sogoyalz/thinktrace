@@ -82,14 +82,30 @@ async def test_security_headers_on_api_responses(client: AsyncClient) -> None:
     assert headers["x-frame-options"] == "DENY"
     assert headers["referrer-policy"] == "no-referrer"
     assert headers["cache-control"] == "no-store"
-    assert "default-src 'none'" in headers["content-security-policy"]
+    assert headers["content-security-policy"] == (
+        "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    )
+    assert headers["cross-origin-opener-policy"] == "same-origin"
+    assert headers["cross-origin-resource-policy"] == "same-origin"
+    assert "microphone=()" in headers["permissions-policy"]
     assert "strict-transport-security" not in headers  # local http
     assert "server" not in headers or "uvicorn" not in headers["server"].lower()
 
 
 async def test_security_headers_on_errors(client: AsyncClient) -> None:
     headers = (await client.get("/nope")).headers
-    assert headers["x-content-type-options"] == "nosniff"
+    for name in ("x-content-type-options", "x-frame-options", "content-security-policy", "permissions-policy"):
+        assert name in headers
+
+
+async def test_security_headers_cannot_be_lost_on_any_kind_of_answer(client: AsyncClient) -> None:
+    refused = await client.post("/api/v1/auth/login", json={})  # no CSRF token
+    assert refused.status_code == 403
+    wrong_host = await client.get("/health", headers={"Host": "attacker.example"})
+    preflight = await client.options("/health", headers={"Origin": WEB_ORIGIN, "Access-Control-Request-Method": "GET"})
+    for response in (refused, wrong_host, preflight):
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert "default-src 'none'" in response.headers["content-security-policy"]
 
 
 async def test_hsts_when_deployed() -> None:

@@ -200,18 +200,17 @@ test('the code cannot reach the network', async ({ page }) => {
   );
   expect(urllib.cases[0]?.error?.type).toBe('URLError');
 
-  // Even reaching JavaScript through the Function constructor finds nothing to send with.
+  // Reaching JavaScript through the Function constructor is refused by the worker's policy...
   const escape = await run(
     page,
     solve(
       'import importlib\n\ndef solve(x):\n' +
         "    F = importlib.import_module('js').setTimeout.constructor\n" +
-        "    return F('return [typeof fetch, typeof XMLHttpRequest, typeof WebSocket, typeof EventSource, typeof Worker, typeof importScripts].join()')()\n",
+        "    return F('return typeof fetch')()\n",
     ),
   );
-  expect(escape.cases[0]?.got).toBe(
-    "'undefined,undefined,undefined,undefined,undefined,undefined'",
-  );
+  expect(escape.cases[0]?.status).toBe('error');
+  expect(escape.cases[0]?.error?.message).toContain('EvalError');
   const noEval = await run(
     page,
     solve('from pyodide.code import run_js\n\ndef solve(x):\n    return x + 1\n'),

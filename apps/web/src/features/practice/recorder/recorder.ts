@@ -43,6 +43,8 @@ export interface SavedCode {
 }
 
 export interface RecorderStart {
+  /** Whose session it is, so that signing out clears only their work from this device. */
+  readonly userId?: string;
   readonly sessionId: string;
   readonly mode: Mode;
   readonly problemId: string;
@@ -579,7 +581,11 @@ export class SessionRecorder {
       type,
       payload,
     } as SessionEvent;
-    await this.#deps.outbox.add({ session_id: this.#start.sessionId, seq, event }, this.#wallNow());
+    await this.#deps.outbox.add(
+      { session_id: this.#start.sessionId, seq, event },
+      this.#wallNow(),
+      this.#start.userId,
+    );
     this.#seq = seq;
     this.#uploader.kick();
   }

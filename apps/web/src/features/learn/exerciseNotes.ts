@@ -17,6 +17,23 @@ function keyFor(owner: string | null, lessonId: string): string {
   return `${PREFIX}${owner ?? 'guest'}.${lessonId}`;
 }
 
+/** The ids of everything kept for this account. */
+export function listNotes(owner: string): string[] {
+  const start = keyFor(owner, '');
+  try {
+    return Object.keys(storage() ?? {}).flatMap((key) =>
+      key.startsWith(start) ? [key.slice(start.length)] : [],
+    );
+  } catch {
+    return [];
+  }
+}
+
+/** Forget everything kept for this account. */
+export function clearNotes(owner: string): void {
+  for (const id of listNotes(owner)) writeNote(owner, id, '');
+}
+
 export function readNote(owner: string | null, lessonId: string): string {
   try {
     return storage()?.getItem(keyFor(owner, lessonId)) ?? '';

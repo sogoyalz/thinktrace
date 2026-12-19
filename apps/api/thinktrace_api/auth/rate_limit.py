@@ -1,4 +1,4 @@
-"""Rate limits for sign-in, sign-up, password reset and e-mail tokens, counted in Postgres.
+"""Rate limits, counted in Postgres. docs/SECURITY.md lists what each route is held to.
 
 Fixed windows: each (rule, key, window) is one row in `rate_limits`, incremented with an
 upsert, so every API process shares the same counts. Keys are HMACs of the IP address,
@@ -42,6 +42,10 @@ TOKEN_PER_IP = Rule("token:ip", 10, 60)
 VERIFY_EMAIL_PER_USER = Rule("verify-email:user", 3, 3600)
 CLIP_REPORT_PER_USER = Rule("clip-report:user", 20, 3600)
 DELETE_ACCOUNT_PER_USER = Rule("delete-account:user", 5, 3600)
+EXPORT_PER_USER = Rule("export:user", 5, 24 * 3600)
+# Every change a signed-in user makes. A practice session sends a batch every few seconds and a
+# recording a piece every five, also after being offline for a while: far below this.
+WRITES_PER_USER = Rule("writes:user", 600, 60)
 
 CLEANUP_ONE_IN = 100
 KEEP = timedelta(days=1)

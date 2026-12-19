@@ -126,6 +126,8 @@ async def get_audio(client: AsyncClient, recording_id: str) -> Response:
     link = await client.get(f"{V1}/recordings/{recording_id}/audio")
     assert link.status_code == 302, link.text
     assert link.headers["cache-control"] == "private, no-store"
+    # An <audio> element on the web app's origin has to be able to load both.
+    assert link.headers["cross-origin-resource-policy"] == "cross-origin"
     return await client.get(link.headers["location"])
 
 
@@ -410,8 +412,9 @@ async def test_deleting_the_account_deletes_every_file(
     await session.commit()
     deleted = await ada.send("DELETE", "/me", {"password": "a long enough password"})
     assert deleted.status_code == 204, deleted.text
-    (job,) = (await session.scalars(select(Job))).all()
-    assert (job.user_id, job.payload) == (None, {"prefix": f"recordings/{ada.user.id}/"})
+    jobs = (await session.scalars(select(Job))).all()
+    assert {job.payload["prefix"] for job in jobs} == {f"recordings/{ada.user.id}/", f"exports/{ada.user.id}/"}
+    assert {job.user_id for job in jobs} == {None}
     await work(connection, store)
     assert files(store) == []
 

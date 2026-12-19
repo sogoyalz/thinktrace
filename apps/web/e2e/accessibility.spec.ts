@@ -4,7 +4,7 @@
  * zoom, room for wider text spacing, a visible and uncovered focus on every Tab stop, and no movement when the learner asked for none.
  * What a program cannot judge is in docs/ACCESSIBILITY.md.
  */
-import { expect, type Page, test } from '@playwright/test';
+import { type ConsoleMessage, expect, type Page, test } from '@playwright/test';
 import { expectNoAxeViolations, signInAsAdmin, signInAsSharedLearner } from './support.ts';
 
 const API = 'http://127.0.0.1:8766/api/v1';
@@ -136,8 +136,23 @@ async function audit(page: Page, path: string): Promise<string[]> {
     }
   };
 
+  // The code editor follows a new size a moment later, so only text that stays cut off counts.
+  const cutOff = async (when: string) => {
+    try {
+      await expect.poll(() => page.evaluate<string[]>(CUT_OFF), { timeout: 2000 }).toEqual([]);
+    } catch {
+      for (const cut of await page.evaluate<string[]>(CUT_OFF)) add(`cut off ${when}: ${cut}`);
+    }
+  };
+
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  // A page must also keep to its own security policy (docs/SECURITY.md).
+  const refused = new Set<string>();
+  const listen = (message: ConsoleMessage) => {
+    if (/Content[- ]Security[- ]Policy/i.test(message.text())) refused.add(message.text());
+  };
+  page.on('console', listen);
   await open(page, path);
   const headings = await page.locator('h1').count();
   if (headings !== 1) add(`${String(headings)} main headings`);
@@ -167,7 +182,7 @@ async function audit(page: Page, path: string): Promise<string[]> {
   await fits(640, 'at 200% zoom');
   await page.setViewportSize({ width: 360, height: 740 });
   await fits(360, 'at 360 px');
-  for (const cut of await page.evaluate<string[]>(CUT_OFF)) add(`cut off at 360 px: ${cut}`);
+  await cutOff('at 360 px');
   await check('phone');
 
   // Some readers need more room between lines, words and letters (WCAG 1.4.12).
@@ -176,7 +191,9 @@ async function audit(page: Page, path: string): Promise<string[]> {
       word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }`,
   });
   await fits(360, 'with wide text spacing');
-  for (const cut of await page.evaluate<string[]>(CUT_OFF)) add(`cut off by text spacing: ${cut}`);
+  await cutOff('by text spacing');
+  page.off('console', listen);
+  for (const refusal of refused) add(`broke its security policy: ${refusal.slice(0, 300)}`);
   return found;
 }
 

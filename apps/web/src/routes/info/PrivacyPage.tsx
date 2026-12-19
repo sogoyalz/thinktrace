@@ -33,6 +33,10 @@ export function PrivacyPage() {
           and deleted with the recording.
         </li>
         <li>
+          Counts of how often you sign in or make changes, under a scrambled form of your e-mail or
+          internet address, to stop guessing and overloading. They are deleted after about a day.
+        </li>
+        <li>
           A security log of sign-ins and account changes. It never contains passwords or the
           contents of your answers.
         </li>
@@ -46,10 +50,25 @@ export function PrivacyPage() {
       <h2>E-mail</h2>
       <p>ThinkTrace e-mails you only to confirm your address and to reset your password.</p>
       <OwnerTodo>Name the e-mail provider once it is chosen (decision D6).</OwnerTodo>
-      <h2>Where your data is kept, and for how long</h2>
+      <h2>What stays in your browser</h2>
+      <p>
+        A cookie keeps you signed in. Your answers to chapter exercises, and answers you have not
+        saved, are only in your browser and never sent. Signing out clears what your account left
+        there, and asks first if something would be lost.
+      </p>
+      <h2>For how long</h2>
+      <ul>
+        <li>Your account, practice and answers: until you delete them or your account.</li>
+        <li>
+          Recordings and their text: until you delete them, or for the time you choose in Settings
+          (30, 90 or 180 days, or one year).
+        </li>
+        <li>A copy of your data that you asked for: 24 hours.</li>
+        <li>Sign-ins that have ended: 30 days.</li>
+      </ul>
       <OwnerTodo>
         Name the hosting providers and the country where data is stored (decision D2), and say how
-        long recordings are kept (decision D8). Until you delete them, they are kept.
+        long backups are kept: something you delete stays in older backups until they expire.
       </OwnerTodo>
       <h2>Your choices</h2>
       <ul>
@@ -58,8 +77,15 @@ export function PrivacyPage() {
           whether recordings are kept.
         </li>
         <li>
-          Downloading a copy of your data and deleting your account will be added to Settings before
-          ThinkTrace opens to everyone.
+          Download a copy of everything kept about you, with or without the sound of your
+          recordings.
+        </li>
+        <li>See where you are signed in, and sign out anywhere or everywhere.</li>
+        <li>
+          Delete your account. Your account, practice, answers, recordings, their text and your part
+          of the security log are deleted for good. What stays is a note that an account was deleted
+          and when, without saying whose. For up to a week, our list of finished work also shows the
+          random number that named your files, with nothing else about you.
         </li>
       </ul>
       <OwnerTodo>

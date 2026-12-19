@@ -199,6 +199,7 @@ The lessons and prompts also have recordings. They are private and not in this r
 | [PROJECT_REPORT.md](docs/PROJECT_REPORT.md) | What is ready and what is still to come |
 | [WEBSITE_BUILD_PLAN.md](docs/WEBSITE_BUILD_PLAN.md) | How the website is designed and built, step by step |
 | [ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | What is checked for accessibility, and what a person still has to try |
+| [SECURITY.md](docs/SECURITY.md) | How learners and their data are protected, and the known limits |
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Every command, setting and port, and how the code is organised |
 | [AGENTS.md](AGENTS.md) | Working rules for changes to this repository |
 

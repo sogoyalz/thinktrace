@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { Icon } from '../components/ui/Icon.tsx';
 import { ButtonLink } from '../components/ui/Link.tsx';
-import { useSession, useSignOut } from '../features/auth/session.ts';
+import { useLeave } from '../features/account/useLeave.tsx';
+import { useSession } from '../features/auth/session.ts';
 import { cx } from '../lib/cx.ts';
-import { toast } from '../stores/toasts.ts';
 import { LogoMark } from './Logo.tsx';
 import { PenUnderline } from './PenUnderline.tsx';
 
@@ -139,8 +139,7 @@ function Disclosure({
 
 function UserArea() {
   const { user, status } = useSession();
-  const signOut = useSignOut();
-  const navigate = useNavigate();
+  const { leave, busy, dialog } = useLeave();
 
   if (status === 'pending') return <span className="text-sm text-graphite">Checking sign-in…</span>;
   if (user === null) {
@@ -163,66 +162,50 @@ function UserArea() {
   const item =
     'flex min-h-11 w-full items-center rounded-control px-3 text-left text-ink no-underline hover:bg-sunken';
   return (
-    <Disclosure
-      label={`Account menu for ${user.display_name}`}
-      align="right"
-      compact
-      buttonContent={
-        <>
-          {/* The initial is drawn by CSS, not written as text, so the button's visible text is
+    <>
+      <Disclosure
+        label={`Account menu for ${user.display_name}`}
+        align="right"
+        compact
+        buttonContent={
+          <>
+            {/* The initial is drawn by CSS, not written as text, so the button's visible text is
               exactly the name it is announced with (WCAG 2.5.3, label in name). */}
-          <span
-            aria-hidden="true"
-            data-initial={initial}
-            className="inline-flex size-8 items-center justify-center rounded-full bg-pen-soft font-casual font-bold text-pen before:content-[attr(data-initial)]"
-          />
-          <span className="hidden max-w-40 truncate sm:inline">{user.display_name}</span>
-        </>
-      }
-    >
-      <p className="px-3 pt-1 pb-2 text-sm text-graphite">
-        Signed in as{' '}
-        <span className="font-semibold [overflow-wrap:anywhere] text-ink">{user.email}</span>
-      </p>
-      <ul className="flex flex-col border-t border-rule pt-1">
-        <li>
-          <Link to="/settings" className={item}>
-            Settings
-          </Link>
-        </li>
-        {user.role === 'admin' && (
+            <span
+              aria-hidden="true"
+              data-initial={initial}
+              className="inline-flex size-8 items-center justify-center rounded-full bg-pen-soft font-casual font-bold text-pen before:content-[attr(data-initial)]"
+            />
+            <span className="hidden max-w-40 truncate sm:inline">{user.display_name}</span>
+          </>
+        }
+      >
+        <p className="px-3 pt-1 pb-2 text-sm text-graphite">
+          Signed in as{' '}
+          <span className="font-semibold [overflow-wrap:anywhere] text-ink">{user.email}</span>
+        </p>
+        <ul className="flex flex-col border-t border-rule pt-1">
           <li>
-            <Link to="/admin" className={item}>
-              Admin
+            <Link to="/settings" className={item}>
+              Settings
             </Link>
           </li>
-        )}
-        <li>
-          <button
-            type="button"
-            className={item}
-            disabled={signOut.isPending}
-            onClick={() => {
-              signOut.mutate(undefined, {
-                onSuccess: () => {
-                  toast.info('You are signed out.');
-                },
-                onError: () => {
-                  toast.error(
-                    'Signing out did not reach the server. This browser has forgotten you anyway.',
-                  );
-                },
-                onSettled: () => {
-                  void navigate('/');
-                },
-              });
-            }}
-          >
-            Sign out
-          </button>
-        </li>
-      </ul>
-    </Disclosure>
+          {user.role === 'admin' && (
+            <li>
+              <Link to="/admin" className={item}>
+                Admin
+              </Link>
+            </li>
+          )}
+          <li>
+            <button type="button" className={item} disabled={busy} onClick={() => void leave()}>
+              Sign out
+            </button>
+          </li>
+        </ul>
+      </Disclosure>
+      {dialog}
+    </>
   );
 }
 

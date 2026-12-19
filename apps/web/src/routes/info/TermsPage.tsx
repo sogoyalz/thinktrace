@@ -13,7 +13,11 @@ export function TermsPage() {
       <h2>Your account</h2>
       <ul>
         <li>One account is for one person. Keep your password to yourself.</li>
-        <li>You can stop using ThinkTrace at any time.</li>
+        <li>
+          You can stop using ThinkTrace at any time, and delete your account in{' '}
+          <TextLink to="/settings">Settings</TextLink>. Download a copy of your data first if you
+          want to keep it: a deleted account cannot be brought back.
+        </li>
       </ul>
       <OwnerTodo>Set the minimum age for an account (decision D8).</OwnerTodo>
       <h2>Using ThinkTrace fairly</h2>

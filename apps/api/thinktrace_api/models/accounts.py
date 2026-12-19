@@ -25,6 +25,8 @@ KEYBINDINGS = ("default", "vim", "emacs")
 CONSENT_KINDS = ("terms", "privacy", "recording", "transcription")
 # Why the learner is here, chosen during onboarding (Step 7).
 GOALS = ("job_search", "school", "curiosity")
+# How many days recordings are kept; 0 means until the learner deletes them.
+RETENTION_DAYS = (0, 30, 90, 180, 365)
 
 USER_FK = "users.id"
 
@@ -97,6 +99,7 @@ class UserSettings(Base):
         CheckConstraint("playback_rate BETWEEN 0.5 AND 2.0", name="playback_rate_range"),
         CheckConstraint("editor_font_size BETWEEN 10 AND 32", name="editor_font_size_range"),
         CheckConstraint("daily_goal_minutes BETWEEN 0 AND 240", name="daily_goal_minutes_range"),
+        CheckConstraint(f"recording_retention_days IN {RETENTION_DAYS}", name="recording_retention_days"),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), primary_key=True)
@@ -111,6 +114,7 @@ class UserSettings(Base):
     daily_goal_minutes: Mapped[int] = mapped_column(server_default=text("15"))
     timezone: Mapped[str] = mapped_column(server_default="UTC")
     goal: Mapped[str | None]
+    recording_retention_days: Mapped[int] = mapped_column(server_default=text("0"))
     # Set when the learner finishes onboarding; until then the web app offers it after sign-in.
     onboarded_at: Mapped[datetime | None]
     updated_at: Mapped[datetime] = updated_at()

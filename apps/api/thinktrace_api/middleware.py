@@ -75,6 +75,11 @@ class RequestContextMiddleware:
 
 
 DOCS_PATH_PREFIX = "/api/docs"
+# For answers that an <audio> element on the web app's origin loads. They are still given only to
+# someone signed in, or with a signed link.
+PLAYABLE = {"Cross-Origin-Resource-Policy": "cross-origin"}
+# What a page may use of the device. The API serves no pages, so nothing.
+API_PERMISSIONS = "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
 API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
 
@@ -99,6 +104,10 @@ class SecurityHeadersMiddleware:
                 headers.setdefault("X-Frame-Options", "DENY")
                 headers.setdefault("Referrer-Policy", "no-referrer")
                 headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+                # No page may load an answer as if it were its own file. The web app reads them
+                # with CORS, which this does not touch; sound says otherwise (PLAYABLE).
+                headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+                headers.setdefault("Permissions-Policy", API_PERMISSIONS)
                 headers.setdefault("Cache-Control", "no-store")
                 if not is_docs:
                     # The interactive docs page (development only) loads its own scripts.

@@ -16,6 +16,8 @@ export interface OutboxRow {
 /** The newest event made for a session on this device, kept after its row is uploaded. */
 export interface SessionMark {
   readonly session_id: string;
+  /** Whose session it is. Missing in marks made before this was kept. */
+  readonly user_id?: string;
   readonly last_seq: number;
   readonly last_t_ms: number;
   /** Date.now() when that event was made: only to say how long the page was closed. */
@@ -26,7 +28,7 @@ export interface Outbox {
   /** False when events are only in memory and would not survive a reload. */
   readonly persistent: boolean;
   /** Store an event and move the session's mark to it, together. */
-  add(row: OutboxRow, wallMs: number): Promise<void>;
+  add(row: OutboxRow, wallMs: number, userId?: string): Promise<void>;
   /** The session's waiting events, oldest first. */
   pending(sessionId: string): Promise<OutboxRow[]>;
   mark(sessionId: string): Promise<SessionMark | undefined>;
@@ -34,6 +36,19 @@ export interface Outbox {
   remove(sessionId: string, seqs: readonly number[]): Promise<void>;
   /** Forget everything about a session: after it finishes, or is deleted. */
   clear(sessionId: string): Promise<void>;
+  /** Sessions with waiting events, apart from other people's. */
+  unsent(userId: string): Promise<string[]>;
+  /** Sessions on this device that are known to belong to someone else. */
+  sessionsOfOthers(userId: string): Promise<string[]>;
+  /** Forget everything apart from these sessions. */
+  clearAllBut(sessionIds: readonly string[]): Promise<void>;
+}
+
+/** The sessions in `marks` that someone other than `userId` practised. */
+function ofOthers(marks: readonly SessionMark[], userId: string): string[] {
+  return marks.flatMap((mark) =>
+    mark.user_id !== undefined && mark.user_id !== userId ? [mark.session_id] : [],
+  );
 }
 
 type OutboxDatabase = Dexie & {
@@ -51,12 +66,13 @@ class IndexedDbOutbox implements Outbox {
     this.#db = db;
   }
 
-  async add(row: OutboxRow, wallMs: number): Promise<void> {
+  async add(row: OutboxRow, wallMs: number, userId?: string): Promise<void> {
     const db = this.#db;
     await db.transaction('rw', db.events, db.marks, async () => {
       await db.events.add(row);
       await db.marks.put({
         session_id: row.session_id,
+        ...(userId === undefined ? {} : { user_id: userId }),
         last_seq: row.seq,
         last_t_ms: row.event.t_ms,
         wall_ms: wallMs,
@@ -89,6 +105,31 @@ class IndexedDbOutbox implements Outbox {
       await db.marks.delete(sessionId);
     });
   }
+
+  async #sessions(): Promise<string[]> {
+    const ids = new Set<string>();
+    await this.#db.events.toCollection().eachPrimaryKey(([sessionId]) => ids.add(sessionId));
+    return [...ids];
+  }
+
+  async sessionsOfOthers(userId: string): Promise<string[]> {
+    return ofOthers(await this.#db.marks.toArray(), userId);
+  }
+
+  async unsent(userId: string): Promise<string[]> {
+    const theirs = new Set(await this.sessionsOfOthers(userId));
+    return (await this.#sessions()).filter((id) => !theirs.has(id));
+  }
+
+  async clearAllBut(sessionIds: readonly string[]): Promise<void> {
+    const marked = await this.#db.marks.toArray();
+    for (const id of new Set([
+      ...marked.map((mark) => mark.session_id),
+      ...(await this.#sessions()),
+    ])) {
+      if (!sessionIds.includes(id)) await this.clear(id);
+    }
+  }
 }
 
 export class MemoryOutbox implements Outbox {
@@ -96,7 +137,7 @@ export class MemoryOutbox implements Outbox {
   readonly #rows = new Map<string, Map<number, OutboxRow>>();
   readonly #marks = new Map<string, SessionMark>();
 
-  add(row: OutboxRow, wallMs: number): Promise<void> {
+  add(row: OutboxRow, wallMs: number, userId?: string): Promise<void> {
     const rows = this.#rows.get(row.session_id) ?? new Map<number, OutboxRow>();
     if (rows.has(row.seq))
       return Promise.reject(new Error(`Event ${String(row.seq)} is already waiting.`));
@@ -104,6 +145,7 @@ export class MemoryOutbox implements Outbox {
     this.#rows.set(row.session_id, rows);
     this.#marks.set(row.session_id, {
       session_id: row.session_id,
+      ...(userId === undefined ? {} : { user_id: userId }),
       last_seq: row.seq,
       last_t_ms: row.event.t_ms,
       wall_ms: wallMs,
@@ -130,6 +172,21 @@ export class MemoryOutbox implements Outbox {
     this.#rows.delete(sessionId);
     this.#marks.delete(sessionId);
     return Promise.resolve();
+  }
+
+  sessionsOfOthers(userId: string): Promise<string[]> {
+    return Promise.resolve(ofOthers([...this.#marks.values()], userId));
+  }
+
+  async unsent(userId: string): Promise<string[]> {
+    const theirs = new Set(await this.sessionsOfOthers(userId));
+    return [...this.#rows].flatMap(([id, rows]) => (rows.size > 0 && !theirs.has(id) ? [id] : []));
+  }
+
+  async clearAllBut(sessionIds: readonly string[]): Promise<void> {
+    for (const id of new Set([...this.#marks.keys(), ...this.#rows.keys()])) {
+      if (!sessionIds.includes(id)) await this.clear(id);
+    }
   }
 }
 

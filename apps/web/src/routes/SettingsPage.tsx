@@ -1,7 +1,7 @@
 /**
  * /settings: everything the learner can change about how ThinkTrace works for them. Each change
- * is saved as soon as it is made, and a status line says whether it was. Downloading and
- * deleting data arrive in Step 21; this page says so.
+ * is saved as soon as it is made, and a status line says whether it was. A copy of the data,
+ * sign-ins and deleting the account are at the end (features/account).
  */
 import { useId, useState } from 'react';
 import { Badge } from '../components/ui/Badge.tsx';
@@ -14,6 +14,10 @@ import { Icon } from '../components/ui/Icon.tsx';
 import { TextLink } from '../components/ui/Link.tsx';
 import { RadioGroup } from '../components/ui/RadioGroup.tsx';
 import { Skeleton } from '../components/ui/Skeleton.tsx';
+import { DataExportCard } from '../features/account/DataExportCard.tsx';
+import { DeleteAccountCard } from '../features/account/DeleteAccountCard.tsx';
+import { RetentionChoice } from '../features/account/RetentionChoice.tsx';
+import { SignInsCard } from '../features/account/SignInsCard.tsx';
 import { ResendVerification } from '../features/auth/ResendVerification.tsx';
 import { type User, useSession } from '../features/auth/session.ts';
 import {
@@ -212,7 +216,12 @@ function SettingsForm({ user, settings }: SettingsFormProps) {
         />
       </Card>
 
-      <RecordingConsent />
+      <RecordingConsent
+        days={shown.recording_retention_days}
+        onDays={(recording_retention_days) => {
+          save({ recording_retention_days });
+        }}
+      />
       <TranscriptionConsent />
 
       <Card title="Appearance">
@@ -257,16 +266,9 @@ function SettingsForm({ user, settings }: SettingsFormProps) {
         />
       </Card>
 
-      <Card title="Your data">
-        <p>
-          You will be able to download a copy of everything ThinkTrace keeps about you, and to
-          delete your account, from this page. Both are being built and arrive before ThinkTrace
-          opens to everyone.
-        </p>
-        <p>
-          <TextLink to="/privacy">Read what ThinkTrace keeps and why</TextLink>
-        </p>
-      </Card>
+      <SignInsCard />
+      <DataExportCard />
+      <DeleteAccountCard user={user} />
     </>
   );
 }
@@ -335,7 +337,12 @@ function ConsentChoice({ kind, version, what, stop, notYet, afterwards }: Consen
   );
 }
 
-function RecordingConsent() {
+interface RecordingConsentProps {
+  readonly days: Settings['recording_retention_days'];
+  readonly onDays: (days: Settings['recording_retention_days']) => void;
+}
+
+function RecordingConsent({ days, onDays }: RecordingConsentProps) {
   const usage = useRecordingUsage().data;
   return (
     <Card title="Recordings">
@@ -349,13 +356,14 @@ function RecordingConsent() {
           answers to a question or drill.
         </p>
       )}
+      <RetentionChoice days={days} onChange={onDays} />
       <ConsentChoice
         kind="recording"
         version={RECORDING_NOTICE_VERSION}
         what="keep recordings"
         stop="Stop keeping recordings"
         notYet="You have not agreed to keep recordings. ThinkTrace asks before your first one."
-        afterwards="ThinkTrace will then ask again before your next recording. Recordings you already have stay until you delete them."
+        afterwards="ThinkTrace will then ask again before your next recording. Recordings you already have stay for the time chosen above."
       />
     </Card>
   );

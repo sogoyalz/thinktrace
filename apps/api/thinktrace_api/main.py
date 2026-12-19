@@ -13,6 +13,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from thinktrace_api import __version__
 from thinktrace_api.auth.csrf import CSRF_HEADER, csrf_protect
+from thinktrace_api.auth.write_limit import limit_writes
 from thinktrace_api.config import Settings, get_settings
 from thinktrace_api.content_release import RELEASE_HEADER, NotModified, not_modified_handler
 from thinktrace_api.db import Database
@@ -44,6 +45,7 @@ from thinktrace_api.routers import (
     drills,
     health,
     learn,
+    privacy,
     problems,
     questions,
     recordings,
@@ -125,10 +127,14 @@ def create_app(
 
     app.include_router(health.router)
     # Every POST, PUT, PATCH and DELETE under /api/v1 needs the CSRF token.
-    v1 = APIRouter(prefix=API_PREFIX, dependencies=[Depends(csrf_protect), Depends(closed_for_maintenance)])
+    v1 = APIRouter(
+        prefix=API_PREFIX,
+        dependencies=[Depends(csrf_protect), Depends(closed_for_maintenance), Depends(limit_writes)],
+    )
     for router in (
         auth.router,
         account.router,
+        privacy.router,
         admin.router,
         admin_content.router,
         admin_site.router,

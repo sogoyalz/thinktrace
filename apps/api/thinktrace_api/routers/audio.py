@@ -28,6 +28,7 @@ from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppSettings, AppStorage
 from thinktrace_api.errors import AppError
 from thinktrace_api.flags import load_flags
+from thinktrace_api.middleware import PLAYABLE
 from thinktrace_api.models import AudioClip, ClipReport
 from thinktrace_api.routers.common import Slug, not_found
 from thinktrace_api.storage import LocalStorage, StorageError
@@ -38,7 +39,13 @@ logger = logging.getLogger("thinktrace_api.audio")
 router = APIRouter(tags=["audio"])
 
 AUDIO_LINK_SECONDS = 300
-MEDIA_TYPES = {".mp3": "audio/mpeg", ".webm": "audio/webm", ".ogg": "audio/ogg", ".m4a": "audio/mp4"}
+MEDIA_TYPES = {
+    ".mp3": "audio/mpeg",
+    ".webm": "audio/webm",
+    ".ogg": "audio/ogg",
+    ".m4a": "audio/mp4",
+    ".zip": "application/zip",
+}
 
 
 @router.get(
@@ -68,7 +75,7 @@ async def get_audio(
     except StorageError:
         logger.warning("could not sign an audio link", extra={"asset_id": asset_id})
         raise AppError(503, "storage_unavailable", "Audio storage is not available right now.") from None
-    return RedirectResponse(url, status_code=302, headers={"Cache-Control": "private, no-store"})
+    return RedirectResponse(url, status_code=302, headers={"Cache-Control": "private, no-store", **PLAYABLE})
 
 
 class ClipReportIn(BaseModel):
@@ -128,11 +135,11 @@ def get_stored_file(
     path = storage.path_for(key)
     if not path.is_file():
         raise AppError(404, "file_not_found", "The file for this link is missing.")
-    # A browser must not keep a copy of a recording that its owner may delete.
-    private = key.startswith("recordings/")
+    # A browser must not keep a copy of something that its owner may delete.
+    private = key.startswith(("recordings/", "exports/"))
     remaining = max(0, expires - int(time.time()))
     return FileResponse(
         path,
         media_type=MEDIA_TYPES.get(path.suffix, "application/octet-stream"),
-        headers={"Cache-Control": "private, no-store" if private else f"private, max-age={remaining}"},
+        headers={"Cache-Control": "private, no-store" if private else f"private, max-age={remaining}", **PLAYABLE},
     )

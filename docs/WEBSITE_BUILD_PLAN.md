@@ -316,7 +316,7 @@ The tables are grouped by area. Rules for all of them:
 | `clip_reports` | id, user_id, asset_id, reason (`wrong_word`, `quality`, `other`), note, status | Learners report audio problems |
 | `feature_flags` | key, enabled, description, updated_by | For example `AUDIO_PUBLIC`, `AUDIO_TESTERS`, `TRANSCRIPTION`, `SIGNUP_MODE`. A row overrides the environment's default. |
 | `audit_log` | id, actor_id, action, target_type, target_id, details JSONB, created_at | Every admin action, logins and account deletions |
-| `data_exports` | id, user_id, status, storage_key, expires_at | |
+| `data_exports` | id, user_id, status, include_audio, bytes, storage_key, expires_at | |
 | `rate_limits` | bucket, key_hash, window_start, hits | Fixed-window counters for sign-in, sign-up and reset limits (Step 5). Keys are HMACs of the IP address, e-mail or user id. Rows older than a day are deleted. |
 
 ---
@@ -342,7 +342,7 @@ All routes are under `/api/v1`, except `/health`.
 |---|---|---|
 | Health | GET `/health` | version, database reachable, feature flags that are safe to show |
 | Auth | POST `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/verify-email`, `/auth/request-verification`, `/auth/request-reset`, `/auth/reset-password`; GET `/auth/me`; GET `/auth/csrf` | Rate-limited by IP and email (Step 5) |
-| Account | GET/PATCH `/me/settings`; GET/POST `/me/consents`; POST `/me/export` (starts a job); GET `/me/exports/{id}`; DELETE `/me` (asks for the password again) | Export arrives with the job runner in Step 21 |
+| Account | GET/PATCH `/me/settings`; GET/POST `/me/consents`; POST `/me/export` (starts a job); GET `/me/exports`, `/me/exports/{id}` and `/me/exports/{id}/download`; GET `/me/sessions`, DELETE `/me/sessions/{id}`, POST `/me/sessions/sign-out`; DELETE `/me` (asks for the password again) | The export and sign-in routes were built in Step 21 |
 | Catalog | GET `/modules`; GET `/modules/{id}`; GET `/modules/{id}/items?level=&q=&show=&page=`; GET `/modules/{id}/items/{item_id}`; PUT/DELETE `/modules/{id}/items/{item_id}/bookmark`; GET `/progress/modules`; GET `/search?q=&module=` | Includes the user's progress on each item when signed in. Items are addressed through their module, because slugs repeat across modules (Step 3). |
 | Problems | GET `/problems?topic=&difficulty=&q=`; GET `/problems/{id}` (statement, starter code, visible tests, hints); GET `/problems/{id}/judge-bundle?session_id=` (all tests, for the runner, only during the caller's active session); GET `/problems/{id}/rubric` | |
 | Learn | GET `/lessons` (all, with progress); GET `/lessons/{id}` (turns, captions, clip IDs, code timeline); POST `/lessons/{id}/progress` | Course, AlgoHear and interviews |
@@ -368,7 +368,7 @@ All routes are under `/api/v1`, except `/health`.
 | Route | Page | Main contents |
 |---|---|---|
 | `/` | Landing | What ThinkTrace is, the three ways to use it (Learn, Practise, Review), a short demo replay as text and animation, sign-up. No claims about hiring outcomes. |
-| `/about`, `/privacy`, `/terms`, `/accessibility` | Static pages | Drafts from Step 21 |
+| `/about`, `/privacy`, `/terms`, `/accessibility` | Static pages | Drafts for the owner to review (Step 21) |
 | `/signup`, `/login`, `/verify`, `/reset`, `/reset/confirm` | Account | |
 | `/onboarding` | First run | Goals, daily minutes, microphone check (optional), and a choice between text-only and speaking |
 | `/dashboard` | Learner dashboard | Section 8.1 |
@@ -880,7 +880,7 @@ Follow section 2. Build /signup, /login, /verify, /reset, /reset/confirm, /onboa
 - **Settings:**
   - Every choice saves as soon as it changes, with a "Saving…/Saved." line and a plain message if a save fails. Changes are sent one at a time, in order, so a slow answer never undoes a newer change.
   - The page covers the goal, daily minutes, time zone, audio, captions, playback speed, text-only mode, recordings (agree or stop), theme, reduced motion, editor text size and keyboard shortcuts.
-  - Export and account deletion are listed as arriving in Step 21.
+  - Export and account deletion were added in Step 21.
 - **Home page and information pages:**
   - The home page shows what the product does and a made-up replay of a one-minute session that the visitor can step through. It never plays by itself.
   - About, Privacy, Terms and Accessibility carry a "Draft" notice, and Privacy and Terms say they are not legal advice. Each lists what the owner must still decide under "To do for the owner".
@@ -934,7 +934,7 @@ exported by the importer; never ship reference.py to users).
   - The recursion limit is 1,000 by default. Infinite recursion stops with a RecursionError at the right line, not a crash.
   - Importing `js`, `pyodide` (and so `pyodide.http`), `pyodide_js` or `micropip` fails with "your code runs without access to the network or the page". `urllib` and `socket` cannot reach any host.
   - The worker deletes `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `WebTransport`, `importScripts` and `Worker` before any learner code runs. Code that reaches JavaScript some other way finds them all undefined; a browser test checks this.
-  - **Gap, for Step 21:** a module worker cannot remove dynamic `import()`. The Content-Security-Policy must close it. The worker script needs its own policy header, with `script-src 'self' 'wasm-unsafe-eval'` and `connect-src 'self'`. Then add a browser test showing that `import()` of another origin fails.
+  - **Closed in Step 21:** a module worker cannot remove dynamic `import()`. The Content-Security-Policy closes it: the worker script has its own policy header, with `script-src 'self' 'wasm-unsafe-eval'` and `connect-src 'self'`, and a browser test shows that `import()` of another origin fails.
   - There is no separate memory cap. A run that uses too much memory crashes its own worker, which reports "Python stopped" and is replaced. This was not tested with a real out-of-memory case.
 - **Pyodide 314.0.8** (Python 3.14) comes from npm and is served from `/pyodide/`, with no CDN. In development a Vite plugin serves it; the build copies 13.4 MB into `dist/pyodide/` (6.3 MB with gzip). The judge also runs on Python 3.12 for the root tests.
 - **The runner lab** (`/dev/runner`, development builds only):
@@ -948,7 +948,7 @@ exported by the importer; never ship reference.py to users).
   - The Playwright web server passes `--bypass-lock` and uses its own Vite cache, because Vite 8 refuses a second dev server for the same project.
 - **Checks:** 288 web tests, 349 API tests (9 new, for the fixture export) and 1,235 root tests (93 new) pass. All 10 Playwright tests pass in Chrome, the runner's 9 among them, taking 1.6 minutes in all.
 - **Left for later:**
-  - The Content-Security-Policy described above (Step 21).
+  - The Content-Security-Policy described above (done in Step 21).
   - The two-runs-in-a-row wait: if it bothers learners in the practice room, keep two workers warm.
 
 ### Step 9: Problem catalog and practice room
@@ -1007,7 +1007,7 @@ Sessions API (section 6) and event storage (section 5.3).
   - The generator options `declarationStyle` and `readonly` in `scripts/gen-contracts.ts` do not exist in `json-schema-to-typescript` 16 and were silently ignored; they are removed, and the output is unchanged. The `scripts` folder is now type-checked.
 - **Known limits:**
   - The problem pane shows the active content release, while the judge bundle uses the session's own release. They differ only for a session that spans a content release.
-  - The outbox and the drafts copy stay on the device until the session finishes or is deleted. They are not cleared at sign-out yet (Step 21 should decide).
+  - The outbox and the drafts copy stay on the device until the session finishes or is deleted. Since Step 21, signing out clears them, and asks first if something has not been sent.
   - If ending fails while offline and the learner keeps working, `session.ended` is already in the log, and later edits are recorded after it.
   - Session time does not count the time between closing the page and opening it again; the `session.gap` event records that wall-clock time.
 - **Tests:**
@@ -1016,7 +1016,7 @@ Sessions API (section 6) and event storage (section 5.3).
   - Playwright: `e2e/practice.spec.ts` runs the whole journey in Chrome with axe on every page. It also blocks the events endpoint, edits, checks the events are waiting in IndexedDB, reloads, and sees them reach the API. The test API now imports `content/`.
 - **Checks:** 350 web tests, 426 API tests and 1,235 root tests pass. All 11 Playwright tests pass in Chrome, taking 2.2 minutes; the new journey also passed 3 more times in a row.
 - **Left for later:**
-  - Clearing the outbox and the drafts copy at sign-out (Step 21).
+  - Clearing the outbox and the drafts copy at sign-out (done in Step 21).
   - Recording out loud (done in Step 14), and the simulator (done in Step 13).
 
 ### Step 10: Learn (course, AlgoHear and interviews)
@@ -1060,7 +1060,7 @@ Follow section 2. Build /learn and the lesson player for the course (16 chapters
 - **Known limits:**
   - There is a short silence between clips, because each clip needs its own five-minute link.
   - Learning does not count towards `daily_activity`, which has no column for lessons (Step 17 should decide).
-  - Exercise answers stay in the browser after signing out, like the practice drafts (Step 21).
+  - Exercise answers are only in the browser. Since Step 21, signing out asks whether to delete or keep them.
   - No one has listened to the clips in the player yet; playback was checked by machine only.
 - **Tests:**
   - API: 15 new, including every real lesson's turns, lengths and code.
@@ -1116,7 +1116,7 @@ knowledge subjects, resume, behavioural and system design, plus the Attempts API
   - Drills could not be saved as attempts in this step. Step 12 added their kinds.
 - **Fixed on the way:** the Python runner (Step 8) failed on any code that used `@dataclass`, a learner's own solution included, because it ran the code in a module Python could not look up. The judge's version is now 2.
 - **Known limits:**
-  - An unsaved typed answer stays in the browser after signing out, like the practice drafts (Step 21).
+  - An unsaved typed answer is only in the browser. Since Step 21, signing out asks whether to delete or keep it.
   - The time kept for an answer is the time the page was in view, up to an hour, not the time spent speaking.
   - Playing a question's audio was tested only with a stand-in for the browser's player. No one has listened to the clips on these pages.
 - **Tests:**
@@ -1500,6 +1500,20 @@ everywhere". Draft plain-language privacy policy, terms and accessibility statem
 owner to review (mark them DRAFT; not legal advice).
 ```
 **Done when:** export contains everything the user owns, deletion leaves no rows or files, and the security header tests pass.
+
+**Status:** done 2026-12-19. `docs/SECURITY.md` has the details. Notes on what was built:
+- **Export:** a ZIP file with `data.json`, a readme and, if wanted, the sound. A job makes it, and it can be downloaded for 24 hours. A test compares the export with every table that points at a user, so a new table cannot be forgotten.
+- **Account deletion** now also removes the learner's own entries in the security log, waiting exports and their files. What stays is an `account.deleted` entry that does not say whose.
+- **Retention:** recordings are kept until deleted, or for 30, 90, 180 or 365 days. The default is until deleted, because decision D8 is open. Choosing a shorter time asks first.
+- **Sign-ins:** Settings lists them, ends one, all others, or all.
+- **This browser:** signing out clears what the account left there. It asks first when something exists nowhere else, such as exercise answers.
+- **Headers:** pages and workers have separate policies. Learners' code can no longer turn text into JavaScript either. A host other than Cloudflare Pages needs the headers set up by hand (Step 23).
+- **Limits:** new ones on exports and on all changes by one user. The table is in `docs/SECURITY.md`.
+- **Dependency audit:** `scripts/audit-deps.sh`, and a GitHub workflow that runs it. Two advisories about a library inside the code editor were reviewed and do not apply.
+- **Legal drafts:** privacy, terms and accessibility are still marked as drafts, with notes for what only the owner can fill in.
+- **Found by testing in a browser:** a new header would have stopped sound from playing when the API is on another address. It was corrected before it was committed.
+- **Not done:** no review by an outside expert. How long backups are kept is for Step 23.
+- **Checks:** 740 web tests, 866 API tests, 1,238 root tests and all 55 browser journeys pass. One new journey downloads a copy, ends a sign-in and deletes an account; four try to get past the security policies.
 
 ### Step 22: End-to-end tests, performance and CI
 

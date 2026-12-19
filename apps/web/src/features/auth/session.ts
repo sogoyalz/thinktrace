@@ -44,10 +44,15 @@ export function switchUser(client: QueryClient, user: User | null): void {
   client.setQueryData(SESSION_KEY, user);
 }
 
+/** Ends the sign-in. features/account/useLeave.tsx also looks after what is in this browser. */
 export function useSignOut() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: () => call(api.POST('/api/v1/auth/logout')),
+    mutationFn: async ({ everywhere }: { everywhere: boolean }) => {
+      if (everywhere) {
+        await call(api.POST('/api/v1/me/sessions/sign-out', { body: { keep_this_one: false } }));
+      } else await call(api.POST('/api/v1/auth/logout'));
+    },
     onSettled: () => {
       forgetCsrfToken();
       switchUser(client, null);

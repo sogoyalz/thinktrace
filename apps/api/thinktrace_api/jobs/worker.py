@@ -19,6 +19,7 @@ from sqlalchemy import delete, func, select, update
 from thinktrace_api.jobs.handlers import HANDLERS, SLOW_KINDS
 from thinktrace_api.jobs.queue import JOB_TIMEOUT_SECONDS, JobContext, JobError, JobKind, Payload
 from thinktrace_api.models import Job
+from thinktrace_api.privacy.housekeeping import keep_house
 from thinktrace_api.storage import StorageError
 
 logger = logging.getLogger("thinktrace_api.jobs")
@@ -80,7 +81,8 @@ class Worker:
                     await asyncio.wait_for(stop.wait(), pause)
 
     async def tidy(self) -> None:
-        """Queue jobs again whose worker died, and forget old finished ones."""
+        """Queue jobs again whose worker died, forget old finished ones, and delete what is past
+        the time it is kept for."""
         async with self.context.database.sessions() as db:
             longer = {name: kind.timeout_seconds for name, kind in self.handlers.items()}
             longer = {name: limit for name, limit in longer.items() if limit != JOB_TIMEOUT_SECONDS}
@@ -95,6 +97,7 @@ class Worker:
                 )
             await db.execute(delete(Job).where(Job.status == "done", Job.updated_at < func.now() - KEEP_FINISHED))
             await db.commit()
+            await keep_house(db)
 
     async def _claim(self) -> Job | None:
         async with self.context.database.sessions() as db:
