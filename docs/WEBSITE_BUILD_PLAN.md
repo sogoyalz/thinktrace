@@ -1528,17 +1528,17 @@ ElevenLabs keys or the private audio.
 ```
 **Done when:** CI passes on a clean clone, and the performance budgets hold.
 
-**Status:** done 2026-12-19, except that the workflow has not run on GitHub yet: that needs a push. `docs/DEVELOPMENT.md` says how to run everything. Notes on what was built:
+**Status:** done 2026-12-19. All five jobs pass on GitHub. `docs/DEVELOPMENT.md` says how to run everything. Notes on what was built:
 - **Journeys:** most already existed from earlier steps. New ones play a lesson as text to its end without asking for any sound, and check on the built site that the code editor and Python load only where they are needed.
 - **Page limits:** Lighthouse CI 0.18.0, five pages, three runs each, as on a mid-range phone. The landing page loads 141 kB of JavaScript (limit 150). Performance scores are 91 to 96.
 - **A problem this found:** on Learn and Questions the footer showed under the loading lines and then jumped (layout shift 0.25, score 80). It now waits below the screen on every page that is loading.
 - **API limit:** Locust 2.48.0, 16 read routes, 20 learners each opening something about once a second, one signed-in account with about 200 answers. The slowest route's 95th percentile was 50 ms (limit 200). A first version had all 20 click at the same moment, which measured the queue and not the routes; even so it stayed within the limit.
 - **GitHub:** five jobs in `.github/workflows/checks.yml`. The journeys and speed limits run only on the main branch. No job has secrets.
 - **Lockfile:** `pnpm-lock.yaml` is now in the repository, and the dependency audit reads it.
-- **Clean copy:** the workflow's commands passed in a fresh clone on this Mac (the journeys with the exception below), with Node 24 and without a `.env` file or the private recordings. Linux was not tried.
+- **Clean copy:** the workflow's commands passed in a fresh clone on this Mac (the journeys with the exception below), with Node 24 and without a `.env` file or the private recordings. GitHub then ran them on Linux.
 - **Known limits:**
   - The numbers are from a fast laptop with the database next to the API. Measure again on the real host (Step 23).
-  - In the first run on GitHub the API limits held, but Learn and Questions were blocked for 329 ms (limit 300), against 0 on the Mac. Lighthouse now slows GitHub's slower processors down 2 times instead of 4; the limits did not change.
+  - In the first run on GitHub the API limits held, but Learn and Questions were blocked for 329 ms (limit 300), against 0 on the Mac. On GitHub, Lighthouse now slows the processor down 2 times instead of 4; the limits did not change. The next run passed, but the results vary a lot there: Learn was blocked for 506, 166 and 153 ms. Most of those computers scored only a little below the Mac, so this is mostly uneven speed and not slow processors, and the check may still fail now and then.
   - The same run failed three recording journeys. The browser job had no ffmpeg, which the worker needs to prepare recordings, and one test waited for an exact second that a slow computer had already passed. Both are fixed.
   - GitHub's computers are slower and vary. If the API limit fails there with nothing changed, look at the numbers before raising it.
   - The API does not compress its answers. The host should (Step 23): the list of lessons is about 40 kB.

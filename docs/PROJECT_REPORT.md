@@ -62,7 +62,7 @@
 | Known problems in packages | none in Python; two in a JavaScript library, reviewed, do not apply |
 | Clean copy of the repository: install and every check above | pass, without the private recordings |
 
-These checks ran on one Mac. `.github/workflows/checks.yml` runs the same ones on GitHub; it has not run there before step 22 is pushed.
+These checks ran on one Mac. `.github/workflows/checks.yml` runs the same ones on GitHub, where they pass too. The speech to text journey is skipped there, because it needs a Mac voice and the speech model.
 
 ## What is left
 

@@ -63,9 +63,9 @@ if [ "$WHAT" != api ]; then
     >"$OUT/site.log" 2>&1 &
   started+=($!)
   wait_for "$SITE" "$OUT/site.log" "$!"
-  # Lighthouse slows the processor down to act like a mid-range phone: 4 times by default, which
-  # suits a fast laptop. GitHub's computers are slower to begin with, so there it is 2 times, as
-  # Lighthouse's own guide advises (docs/throttling.md). The limits are the same everywhere.
+  # Lighthouse slows the processor down to act like a mid-range phone: 4 times by default. On
+  # GitHub it is 2 times: computers there are shared, some are much slower than others, and the
+  # same page can take three times as long from one run to the next. The limits are the same.
   slowdown=4
   if [ -n "${CI:-}" ]; then slowdown=2; fi
   (cd apps/web && pnpm exec lhci collect --settings.throttling.cpuSlowdownMultiplier="$slowdown" &&

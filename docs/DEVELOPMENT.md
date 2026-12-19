@@ -152,7 +152,7 @@ If maintenance mode locks you out, sign in as an admin: signing in always works.
 | 16 read routes, 20 learners at once (Locust) | 95 of 100 answers within 200 ms on every route, and no errors | `apps/api/load/reads.py` |
 
 - The reports are in `.local/perf`. Nothing is uploaded.
-- To act like a phone, Lighthouse slows the processor down 4 times. With `CI` set it is 2 times, because GitHub's computers are slower than a laptop. The limits stay the same. The output shows each run's computer speed.
+- To act like a phone, Lighthouse slows the processor down 4 times. With `CI` set it is 2 times, because GitHub's computers are shared and their results jump around. The limits stay the same. The output shows each run's computer speed and blocking time. If only the blocking time fails there, run the job again before looking for a cause.
 - `e2e/security.spec.ts` checks that the code editor and Python load only on pages where code is written.
 - While a page shows a `Skeleton`, `Layout` keeps the footer below the screen. Without that the footer jumps when the content arrives.
 
