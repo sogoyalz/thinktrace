@@ -83,6 +83,7 @@ async def import_bundle(
     git_commit: str | None,
     imported_by: str | None = None,
     activate: bool = False,
+    audio_budget: dict[str, Any] | None = None,
 ) -> ImportResult:
     async with transaction(session):
         await _lock(session)
@@ -107,6 +108,11 @@ async def import_bundle(
             session.add(release)
             await session.flush()
             await _write_rows(session, release.id, bundle)
+
+        if audio_budget is not None:
+            # Not part of the content, so a release that is used again gets the newest numbers.
+            release.audio_budget = audio_budget
+            await session.flush()
 
         activated = False
         if activate and release.status != "active":

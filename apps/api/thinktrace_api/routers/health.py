@@ -19,6 +19,7 @@ class PublicFlags(BaseModel):
     audio_public: bool
     signup_mode: Literal["open", "invite", "closed"]
     transcription_enabled: bool
+    maintenance: bool
 
 
 class Health(BaseModel):

@@ -48,6 +48,10 @@ class JobKind:
     run: Callable[[JobContext, Payload], Awaitable[Payload | None]]
     # Called once, after the last try has failed: (context, payload, error code).
     gave_up: Callable[[JobContext, Payload, str], Awaitable[None]] | None = None
+    # Puts back what gave_up changed, when an administrator queues the job again.
+    reopen: Callable[[AsyncSession, Payload], Awaitable[None]] | None = None
+    # False for work that must happen, such as deleting files a learner deleted.
+    can_cancel: bool = True
 
 
 def enqueue(

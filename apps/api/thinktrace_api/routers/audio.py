@@ -15,21 +15,23 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 from fastapi.responses import FileResponse, RedirectResponse
+from pydantic import BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import select
 
+from thinktrace_api.auth import rate_limit as limits
 from thinktrace_api.content_release import active_release_id
 from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppSettings, AppStorage
 from thinktrace_api.errors import AppError
 from thinktrace_api.flags import load_flags
-from thinktrace_api.models import AudioClip
+from thinktrace_api.models import AudioClip, ClipReport
 from thinktrace_api.routers.common import Slug, not_found
 from thinktrace_api.storage import LocalStorage, StorageError
-from thinktrace_api.viewer import CurrentViewer
+from thinktrace_api.viewer import CurrentViewer, SignedIn, require_user_id
 
 logger = logging.getLogger("thinktrace_api.audio")
 
@@ -67,6 +69,48 @@ async def get_audio(
         logger.warning("could not sign an audio link", extra={"asset_id": asset_id})
         raise AppError(503, "storage_unavailable", "Audio storage is not available right now.") from None
     return RedirectResponse(url, status_code=302, headers={"Cache-Control": "private, no-store"})
+
+
+class ClipReportIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: Literal["wrong_word", "quality", "other"]
+    note: Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=500)] = None
+
+
+class ClipReported(BaseModel):
+    asset_id: str
+
+
+@router.post(
+    "/audio/{asset_id}/report",
+    status_code=201,
+    response_model=ClipReported,
+    responses={401: {"description": "Not signed in"}, 404: {"description": "No clip with that id."}},
+)
+async def report_clip(
+    asset_id: Slug, body: ClipReportIn, db: DbSession, settings: AppSettings, viewer: SignedIn
+) -> ClipReported:
+    """Say that something is wrong with a clip. A second report about it while the first is still
+    open replaces the first."""
+    user_id = require_user_id(viewer)
+    await limits.count_and_check(db, settings, (limits.CLIP_REPORT_PER_USER, str(user_id)))
+    release_id = await active_release_id(db)
+    if await db.get(AudioClip, (release_id, asset_id)) is None:
+        raise not_found("audio clip", "audio_not_found")
+    report = await db.scalar(
+        select(ClipReport)
+        .where(ClipReport.user_id == user_id, ClipReport.asset_id == asset_id, ClipReport.status == "open")
+        .limit(1)
+        .with_for_update()
+    )
+    if report is None:
+        report = ClipReport(user_id=user_id, asset_id=asset_id)
+        db.add(report)
+    report.reason = body.reason
+    report.note = body.note or None
+    await db.commit()
+    return ClipReported(asset_id=asset_id)
 
 
 @router.get("/storage/{key:path}", include_in_schema=False)

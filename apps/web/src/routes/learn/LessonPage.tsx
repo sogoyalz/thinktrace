@@ -18,6 +18,7 @@ import { useMayPlayAudio } from '../../features/auth/useMayPlayAudio.ts';
 import { LessonCode } from '../../features/learn/LessonCode.tsx';
 import { LessonExercise } from '../../features/learn/LessonExercise.tsx';
 import { PlayerControls } from '../../features/learn/PlayerControls.tsx';
+import { ReportClip } from '../../features/learn/ReportClip.tsx';
 import { Transcript } from '../../features/learn/Transcript.tsx';
 import { type Lesson, useLesson, useLessons } from '../../features/learn/api.ts';
 import {
@@ -246,6 +247,7 @@ function Player({ lesson }: { readonly lesson: Lesson }) {
           <p role="status" className="sr-only">
             {announced}
           </p>
+          {player.audible && turn && <ReportClip key={lesson.id} clipId={turn.id} />}
           <details>
             <summary className="cursor-pointer font-semibold text-pen">Keyboard shortcuts</summary>
             <p className="mt-2 max-w-prose text-graphite">

@@ -93,6 +93,8 @@ class ContentRelease(Base):
     status: Mapped[str] = mapped_column(server_default="staged")
     counts: Mapped[JsonObject] = mapped_column(server_default=text("'{}'::jsonb"))
     imported_by: Mapped[str | None]
+    # The audio budget as the repository's files gave it at import (content_import/budget.py).
+    audio_budget: Mapped[JsonObject | None]
     activated_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = created_at()
 

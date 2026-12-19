@@ -21,6 +21,7 @@ from thinktrace_api.jobs.queue import JobContext
 from thinktrace_api.jobs.worker import Worker
 from thinktrace_api.logging_setup import configure_logging
 from thinktrace_api.mailer import Mailer, mailer_from_settings
+from thinktrace_api.maintenance import closed_for_maintenance
 from thinktrace_api.middleware import (
     BodySizeLimitMiddleware,
     HostCheckMiddleware,
@@ -33,6 +34,8 @@ from thinktrace_api.request_context import REQUEST_ID_HEADER
 from thinktrace_api.routers import (
     account,
     admin,
+    admin_content,
+    admin_site,
     attempts,
     audio,
     auth,
@@ -118,11 +121,13 @@ def create_app(
 
     app.include_router(health.router)
     # Every POST, PUT, PATCH and DELETE under /api/v1 needs the CSRF token.
-    v1 = APIRouter(prefix=API_PREFIX, dependencies=[Depends(csrf_protect)])
+    v1 = APIRouter(prefix=API_PREFIX, dependencies=[Depends(csrf_protect), Depends(closed_for_maintenance)])
     for router in (
         auth.router,
         account.router,
         admin.router,
+        admin_content.router,
+        admin_site.router,
         catalog.router,
         problems.router,
         learn.router,

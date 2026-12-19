@@ -7,7 +7,8 @@ a redeploy. Keys:
 - AUDIO_TESTERS (enabled + value): e-mail addresses, separated by commas or spaces, of signed-in
   testers with a verified address who may play audio while AUDIO_PUBLIC is off;
 - TRANSCRIPTION (enabled): server-side transcription (decision D4);
-- SIGNUP_MODE (value): open, invite or closed (decision D7).
+- SIGNUP_MODE (value): open, invite or closed (decision D7);
+- MAINTENANCE (enabled): only administrators can use the site (maintenance.py).
 """
 
 from __future__ import annotations
@@ -31,7 +32,8 @@ AUDIO_PUBLIC = "AUDIO_PUBLIC"
 AUDIO_TESTERS = "AUDIO_TESTERS"
 TRANSCRIPTION = "TRANSCRIPTION"
 SIGNUP_MODE = "SIGNUP_MODE"
-KEYS = (AUDIO_PUBLIC, AUDIO_TESTERS, TRANSCRIPTION, SIGNUP_MODE)
+MAINTENANCE = "MAINTENANCE"
+KEYS = (AUDIO_PUBLIC, AUDIO_TESTERS, TRANSCRIPTION, SIGNUP_MODE, MAINTENANCE)
 
 FLAG_TIMEOUT_SECONDS = 2.0
 _SEPARATORS = re.compile(r"[\s,;]+")
@@ -43,6 +45,7 @@ class Flags:
     transcription_enabled: bool
     signup_mode: SignupMode
     audio_testers: frozenset[str] = field(default=frozenset())
+    maintenance: bool = False
 
     @classmethod
     def from_settings(cls, settings: Settings) -> Flags:
@@ -58,6 +61,7 @@ class Flags:
             "audio_public": self.audio_public,
             "signup_mode": self.signup_mode.value,
             "transcription_enabled": self.transcription_enabled,
+            "maintenance": self.maintenance,
         }
 
     def can_play_audio(self, viewer: Viewer) -> bool:
@@ -94,6 +98,7 @@ async def load_flags(db: AsyncSession, settings: Settings) -> Flags:
         transcription_enabled=transcription,
         signup_mode=signup_mode,
         audio_testers=parse_emails(testers.value) if testers is not None and testers.enabled else frozenset(),
+        maintenance=MAINTENANCE in rows and rows[MAINTENANCE].enabled,
     )
 
 

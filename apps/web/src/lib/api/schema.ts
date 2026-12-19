@@ -4,6 +4,450 @@
  */
 
 export interface paths {
+  '/api/v1/admin/audit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Audit
+     * @description Sign-ins, account changes and everything administrators changed, newest first.
+     */
+    get: operations['list_audit_api_v1_admin_audit_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/budget': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Audio Budget */
+    get: operations['audio_budget_api_v1_admin_budget_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/clip-reports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Clip Reports
+     * @description Reports grouped by clip, the most reported first.
+     */
+    get: operations['list_clip_reports_api_v1_admin_clip_reports_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/clip-reports/{asset_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Answer Clip Reports
+     * @description Close every open report about one clip.
+     */
+    patch: operations['answer_clip_reports_api_v1_admin_clip_reports__asset_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/admin/clips': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Clips
+     * @description Clips in the active release. To play one, ask for GET /audio/{asset_id}.
+     */
+    get: operations['list_clips_api_v1_admin_clips_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/clips/export': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export Clips
+     * @description Every clip the filters match, with its note, for the audio tools.
+     */
+    get: operations['export_clips_api_v1_admin_clips_export_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/clips/filters': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Clip Filters */
+    get: operations['clip_filters_api_v1_admin_clips_filters_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/clips/{asset_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Review Clip
+     * @description Keep what the owner decided after listening. It belongs to the clip's id, so a new
+     *     content release does not lose it.
+     */
+    patch: operations['review_clip_api_v1_admin_clips__asset_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/admin/content/releases': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Releases
+     * @description Every release, newest first, with what it holds.
+     */
+    get: operations['list_releases_api_v1_admin_content_releases_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/content/releases/{release_id}/activate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Activate
+     * @description Show this release to learners, and retire the one it replaces. Sessions that have started
+     *     keep the content they started with. Activating the active release changes nothing.
+     */
+    post: operations['activate_api_v1_admin_content_releases__release_id__activate_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/content/releases/{release_id}/items': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Release Items */
+    get: operations['release_items_api_v1_admin_content_releases__release_id__items_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/content/releases/{release_id}/modules': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Release Modules */
+    get: operations['release_modules_api_v1_admin_content_releases__release_id__modules_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/content/releases/{release_id}/modules/{module_id}/items/{item_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Release Item
+     * @description One item exactly as its content file has it.
+     */
+    get: operations['release_item_api_v1_admin_content_releases__release_id__modules__module_id__items__item_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/content/releases/{release_id}/problems': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Release Problems */
+    get: operations['release_problems_api_v1_admin_content_releases__release_id__problems_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/content/releases/{release_id}/problems/{problem_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Release Problem
+     * @description A problem with every test, hidden ones too, and its rubric.
+     */
+    get: operations['release_problem_api_v1_admin_content_releases__release_id__problems__problem_id__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/disputes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Disputes */
+    get: operations['list_disputes_api_v1_admin_disputes_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/disputes/{finding_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Answer Dispute
+     * @description Agree with the learner or not. Feedback they were right about no longer counts towards
+     *     their dashboard.
+     */
+    patch: operations['answer_dispute_api_v1_admin_disputes__finding_id__patch'];
+    trace?: never;
+  };
+  '/api/v1/admin/flags': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Flags */
+    get: operations['list_flags_api_v1_admin_flags_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Change Flag
+     * @description Change one switch. It applies at once, and wins over the server's own setting.
+     */
+    patch: operations['change_flag_api_v1_admin_flags_patch'];
+    trace?: never;
+  };
+  '/api/v1/admin/jobs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Jobs
+     * @description Background jobs, the latest change first. Finished ones are kept for a week.
+     */
+    get: operations['list_jobs_api_v1_admin_jobs_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/jobs/{job_id}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancel Job
+     * @description Stop a job that has not started. Deleting files cannot be cancelled: a learner deleted
+     *     them, or their account.
+     */
+    post: operations['cancel_job_api_v1_admin_jobs__job_id__cancel_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/jobs/{job_id}/retry': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Retry Job
+     * @description Queue a job again that failed or was cancelled, with all its tries.
+     */
+    post: operations['retry_job_api_v1_admin_jobs__job_id__retry_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Overview */
+    get: operations['overview_api_v1_admin_overview_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/sessions/stats': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Session Stats
+     * @description Practice in the last `days` days, in numbers. Nothing about one learner or one answer.
+     */
+    get: operations['session_stats_api_v1_admin_sessions_stats_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/users': {
     parameters: {
       query?: never;
@@ -38,6 +482,26 @@ export interface paths {
     patch: operations['change_user_api_v1_admin_users__user_id__patch'];
     trace?: never;
   };
+  '/api/v1/admin/users/{user_id}/resend-verification': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Resend Verification
+     * @description Send someone a new link to confirm their e-mail address.
+     */
+    post: operations['resend_verification_api_v1_admin_users__user_id__resend_verification_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/attempts/{attempt_id}': {
     parameters: {
       query?: never;
@@ -66,6 +530,27 @@ export interface paths {
     get: operations['get_audio_api_v1_audio__asset_id__get'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/audio/{asset_id}/report': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Report Clip
+     * @description Say that something is wrong with a clip. A second report about it while the first is still
+     *     open replaces the first.
+     */
+    post: operations['report_clip_api_v1_audio__asset_id__report_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1165,6 +1650,18 @@ export interface components {
       /** Message */
       message: string;
     };
+    /** ActiveReleaseOut */
+    ActiveReleaseOut: {
+      /** Activated At */
+      activated_at: string | null;
+      /** Git Commit */
+      git_commit: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+    };
     /** ActivityOut */
     ActivityOut: {
       /** Days */
@@ -1179,6 +1676,34 @@ export interface components {
        * Format: date
        */
       start: string;
+    };
+    /** AdminClipOut */
+    AdminClipOut: {
+      /** Asset Id */
+      asset_id: string;
+      /** Category */
+      category: string;
+      /** Display Text */
+      display_text: string;
+      /** Duration Ms */
+      duration_ms: number | null;
+      /** Group Id */
+      group_id: string;
+      /** Group Title */
+      group_title: string;
+      /** Has Audio */
+      has_audio: boolean;
+      /** Needs Listening */
+      needs_listening: boolean;
+      /** Open Reports */
+      open_reports: number;
+      review: components['schemas']['ClipReviewOut'];
+      /** Sha256 */
+      sha256: string | null;
+      /** Speaker Role */
+      speaker_role: string;
+      /** Stt Status */
+      stt_status: string | null;
     };
     /** AdminUserOut */
     AdminUserOut: {
@@ -1279,6 +1804,31 @@ export interface components {
       attempt: components['schemas']['AttemptOut'];
       progress: components['schemas']['ItemProgressOut'];
     };
+    /** AuditOut */
+    AuditOut: {
+      /** Action */
+      action: string;
+      /** Actor Email */
+      actor_email: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Details */
+      details: {
+        [key: string]: unknown;
+      };
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Target Id */
+      target_id: string | null;
+      /** Target Type */
+      target_type: string | null;
+    };
     /**
      * AutoCheck
      * @description What the rules made of the answer. They compare words, so a match is a guess, and a point
@@ -1296,6 +1846,37 @@ export interface components {
         [key: string]: components['schemas']['PointFound'][];
       } | null;
     };
+    /** Budget */
+    Budget: {
+      /** As Of */
+      as_of: string | null;
+      /** Cap */
+      cap: number;
+      /** Categories */
+      categories: {
+        [key: string]: number;
+      };
+      /** Reserve */
+      reserve: number;
+      /** Status */
+      status: components['schemas']['BudgetRow'][];
+      /** Used */
+      used: number | null;
+    };
+    /**
+     * BudgetOut
+     * @description Read when content was imported. The website never asks the audio provider.
+     */
+    BudgetOut: {
+      budget: components['schemas']['Budget'] | null;
+    };
+    /** BudgetRow */
+    BudgetRow: {
+      /** Item */
+      item: string;
+      /** Value */
+      value: string;
+    };
     /** ChoiceCheck */
     ChoiceCheck: {
       /** Correct */
@@ -1309,6 +1890,37 @@ export interface components {
       idx: number;
       /** Stored */
       stored: boolean;
+    };
+    /**
+     * ClipExport
+     * @description For the audio tools in this repository. Making a list here starts nothing.
+     */
+    ClipExport: {
+      /** Clips */
+      clips: components['schemas']['AdminClipOut'][];
+      /**
+       * Exported At
+       * Format: date-time
+       */
+      exported_at: string;
+      /**
+       * Release Id
+       * Format: uuid
+       */
+      release_id: string;
+    };
+    /** ClipFilterOptions */
+    ClipFilterOptions: {
+      /** Categories */
+      categories: string[];
+      /** Needs Listening */
+      needs_listening: number;
+      /** Retake Wanted */
+      retake_wanted: number;
+      /** Speakers */
+      speakers: string[];
+      /** Unheard */
+      unheard: number;
     };
     /** ClipOut */
     ClipOut: {
@@ -1324,6 +1936,73 @@ export interface components {
       position: number;
       /** Speaker Role */
       speaker_role: string;
+    };
+    /** ClipReportIn */
+    ClipReportIn: {
+      /** Note */
+      note?: string | null;
+      /**
+       * Reason
+       * @enum {string}
+       */
+      reason: 'wrong_word' | 'quality' | 'other';
+    };
+    /** ClipReportNote */
+    ClipReportNote: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Note */
+      note: string | null;
+      /**
+       * Reason
+       * @enum {string}
+       */
+      reason: 'wrong_word' | 'quality' | 'other';
+    };
+    /** ClipReported */
+    ClipReported: {
+      /** Asset Id */
+      asset_id: string;
+    };
+    /** ClipReportsAnswered */
+    ClipReportsAnswered: {
+      /** Answered */
+      answered: number;
+      /** Asset Id */
+      asset_id: string;
+    };
+    /** ClipReportsPatch */
+    ClipReportsPatch: {
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'resolved' | 'dismissed';
+    };
+    /** ClipReviewOut */
+    ClipReviewOut: {
+      /** Note */
+      note: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'unheard' | 'ok' | 'retake_wanted';
+      /** Updated At */
+      updated_at: string | null;
+    };
+    /** ClipReviewPatch */
+    ClipReviewPatch: {
+      /** Note */
+      note?: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'unheard' | 'ok' | 'retake_wanted';
     };
     /**
      * CoachingExampleOut
@@ -1365,6 +2044,108 @@ export interface components {
       /** Version */
       version: string;
     };
+    /** ContentItemDetail */
+    ContentItemDetail: {
+      /** Body */
+      body: {
+        [key: string]: unknown;
+      };
+      /** Id */
+      id: string;
+      /** Kind */
+      kind: string;
+      /** Level */
+      level: string | null;
+      /** Module Id */
+      module_id: string;
+      /** Problem Id */
+      problem_id: string | null;
+      /** Review Status */
+      review_status: string | null;
+      /** Title */
+      title: string;
+    };
+    /** ContentItemOut */
+    ContentItemOut: {
+      /** Id */
+      id: string;
+      /** Kind */
+      kind: string;
+      /** Level */
+      level: string | null;
+      /** Module Id */
+      module_id: string;
+      /** Problem Id */
+      problem_id: string | null;
+      /** Review Status */
+      review_status: string | null;
+      /** Title */
+      title: string;
+    };
+    /** ContentModuleOut */
+    ContentModuleOut: {
+      /** Id */
+      id: string;
+      /** Item Count */
+      item_count: number;
+      /** Kind */
+      kind: string;
+      /** Title */
+      title: string;
+    };
+    /** ContentProblemDetail */
+    ContentProblemDetail: {
+      /** Body */
+      body: {
+        [key: string]: unknown;
+      };
+      /** Id */
+      id: string;
+      /** Rubric */
+      rubric: {
+        [key: string]: unknown;
+      } | null;
+      /** Tests */
+      tests: components['schemas']['ContentTestOut'][];
+      /** Title */
+      title: string;
+    };
+    /** ContentProblemOut */
+    ContentProblemOut: {
+      /** Difficulty */
+      difficulty: string;
+      /** Hidden Tests */
+      hidden_tests: number;
+      /** Id */
+      id: string;
+      /** Review Status */
+      review_status: string;
+      /** Rubric Review Status */
+      rubric_review_status: string | null;
+      /** Title */
+      title: string;
+      /** Topic */
+      topic: string;
+      /** Version */
+      version: number;
+      /** Visible Tests */
+      visible_tests: number;
+    };
+    /** ContentTestOut */
+    ContentTestOut: {
+      /** Case Id */
+      case_id: string;
+      /** Expected */
+      expected: unknown;
+      /** Input */
+      input: {
+        [key: string]: unknown;
+      };
+      /** Kind */
+      kind: string;
+      /** Visible */
+      visible: boolean;
+    };
     /** ContinueOut */
     ContinueOut: {
       /** Detail */
@@ -1384,10 +2165,39 @@ export interface components {
        */
       updated_at: string;
     };
+    /**
+     * CriterionStats
+     * @description How often feedback gave each rating. Counts only.
+     */
+    CriterionStats: {
+      /** Criterion Id */
+      criterion_id: string;
+      /** Name */
+      name: string;
+      /** Not Observed */
+      not_observed: number;
+      /**
+       * Ratings
+       * @description How many times 0, 1, 2 and 3 were given.
+       */
+      ratings: number[];
+    };
     /** CsrfOut */
     CsrfOut: {
       /** Csrf Token */
       csrf_token: string;
+    };
+    /** DayCount */
+    DayCount: {
+      /** Attempts */
+      attempts: number;
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /** Sessions */
+      sessions: number;
     };
     /** DayOut */
     DayOut: {
@@ -1460,6 +2270,36 @@ export interface components {
       /** Title */
       title: string;
     };
+    /**
+     * DisputeAdminOut
+     * @description What a learner said is wrong with their feedback. The words the feedback quoted, and who
+     *     the learner is, are not here.
+     */
+    DisputeAdminOut: {
+      /** Criterion */
+      criterion: string;
+      /**
+       * Finding Id
+       * Format: uuid
+       */
+      finding_id: string;
+      /** Problem Title */
+      problem_title: string | null;
+      /** Rating */
+      rating: number | null;
+      /** Reason */
+      reason: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'open' | 'accepted' | 'rejected';
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
     /** DisputeIn */
     DisputeIn: {
       /** Reason */
@@ -1480,6 +2320,14 @@ export interface components {
        * Format: uuid
        */
       id: string;
+    };
+    /** DisputePatch */
+    DisputePatch: {
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'accepted' | 'rejected';
     };
     /** DrillDetail */
     DrillDetail: {
@@ -1709,6 +2557,34 @@ export interface components {
       /** Last Seq */
       last_seq: number;
     };
+    /** FlagOut */
+    FlagOut: {
+      /** Changed Here */
+      changed_here: boolean;
+      /** Enabled */
+      enabled: boolean;
+      /**
+       * Key
+       * @enum {string}
+       */
+      key: 'AUDIO_PUBLIC' | 'AUDIO_TESTERS' | 'TRANSCRIPTION' | 'SIGNUP_MODE' | 'MAINTENANCE';
+      /** Updated At */
+      updated_at: string | null;
+      /** Value */
+      value: string | null;
+    };
+    /** FlagPatch */
+    FlagPatch: {
+      /** Enabled */
+      enabled?: boolean | null;
+      /**
+       * Key
+       * @enum {string}
+       */
+      key: 'AUDIO_PUBLIC' | 'AUDIO_TESTERS' | 'TRANSCRIPTION' | 'SIGNUP_MODE' | 'MAINTENANCE';
+      /** Value */
+      value?: string | null;
+    };
     /** FollowUpOut */
     FollowUpOut: {
       /** Id */
@@ -1879,6 +2755,88 @@ export interface components {
       progress?: components['schemas']['ItemProgressOut'] | null;
       /** Title */
       title: string;
+    };
+    /** JobCounts */
+    JobCounts: {
+      /**
+       * Cancelled
+       * @default 0
+       */
+      cancelled: number;
+      /**
+       * Done
+       * @default 0
+       */
+      done: number;
+      /**
+       * Failed
+       * @default 0
+       */
+      failed: number;
+      /**
+       * Queued
+       * @default 0
+       */
+      queued: number;
+      /**
+       * Running
+       * @default 0
+       */
+      running: number;
+    };
+    /** JobOut */
+    JobOut: {
+      /** Attempts */
+      attempts: number;
+      /** Can Cancel */
+      can_cancel: boolean;
+      /** Can Retry */
+      can_retry: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Error Code */
+      error_code: string | null;
+      /** Error Detail */
+      error_detail: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Kind */
+      kind: string;
+      /** Max Attempts */
+      max_attempts: number;
+      /**
+       * Run After
+       * Format: date-time
+       */
+      run_after: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'queued' | 'running' | 'done' | 'failed' | 'cancelled';
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** JobsOut */
+    JobsOut: {
+      counts: components['schemas']['JobCounts'];
+      /** Items */
+      items: components['schemas']['JobOut'][];
+      /** Page */
+      page: number;
+      /** Page Size */
+      page_size: number;
+      /** Total */
+      total: number;
     };
     /** JudgeBundle */
     JudgeBundle: {
@@ -2090,6 +3048,22 @@ export interface components {
       last_segment_no: number;
       open: components['schemas']['OpenSegmentOut'] | null;
     };
+    /** ModeStats */
+    ModeStats: {
+      /**
+       * Average Minutes
+       * @description Of finished sessions, without the time paused.
+       */
+      average_minutes: number | null;
+      /** Finished */
+      finished: number;
+      /** Mode */
+      mode: string;
+      /** Solved */
+      solved: number;
+      /** Started */
+      started: number;
+    };
     /** ModuleDetail */
     ModuleDetail: {
       /** About */
@@ -2123,6 +3097,20 @@ export interface components {
       due: number;
       /** Module Id */
       module_id: string;
+    };
+    /** ModuleStats */
+    ModuleStats: {
+      /** Attempts */
+      attempts: number;
+      /**
+       * Average Rating
+       * @description Learners' ratings of their own answers, 0 to 3.
+       */
+      average_rating: number | null;
+      /** Module Id */
+      module_id: string;
+      /** Title */
+      title: string;
     };
     /** ModuleSummary */
     ModuleSummary: {
@@ -2181,10 +3169,93 @@ export interface components {
       /** Segment No */
       segment_no: number;
     };
+    /** OverviewOut */
+    OverviewOut: {
+      /**
+       * Active Users
+       * @description With any practice in the last 7 days.
+       */
+      active_users: number;
+      /** Days */
+      days: components['schemas']['DayCount'][];
+      /** Failed Jobs */
+      failed_jobs: number;
+      /**
+       * New Users
+       * @description In the last 7 days.
+       */
+      new_users: number;
+      /** Open Disputes */
+      open_disputes: number;
+      release: components['schemas']['ActiveReleaseOut'] | null;
+      /** Reported Clips */
+      reported_clips: number;
+      /** Staged Releases */
+      staged_releases: number;
+      /** Users */
+      users: number;
+      /** Waiting Jobs */
+      waiting_jobs: number;
+    };
+    /** Page[AdminClipOut] */
+    Page_AdminClipOut_: {
+      /** Items */
+      items: components['schemas']['AdminClipOut'][];
+      /** Page */
+      page: number;
+      /** Page Size */
+      page_size: number;
+      /** Total */
+      total: number;
+    };
     /** Page[AdminUserOut] */
     Page_AdminUserOut_: {
       /** Items */
       items: components['schemas']['AdminUserOut'][];
+      /** Page */
+      page: number;
+      /** Page Size */
+      page_size: number;
+      /** Total */
+      total: number;
+    };
+    /** Page[AuditOut] */
+    Page_AuditOut_: {
+      /** Items */
+      items: components['schemas']['AuditOut'][];
+      /** Page */
+      page: number;
+      /** Page Size */
+      page_size: number;
+      /** Total */
+      total: number;
+    };
+    /** Page[ContentItemOut] */
+    Page_ContentItemOut_: {
+      /** Items */
+      items: components['schemas']['ContentItemOut'][];
+      /** Page */
+      page: number;
+      /** Page Size */
+      page_size: number;
+      /** Total */
+      total: number;
+    };
+    /** Page[DisputeAdminOut] */
+    Page_DisputeAdminOut_: {
+      /** Items */
+      items: components['schemas']['DisputeAdminOut'][];
+      /** Page */
+      page: number;
+      /** Page Size */
+      page_size: number;
+      /** Total */
+      total: number;
+    };
+    /** Page[ReportedClip] */
+    Page_ReportedClip_: {
+      /** Items */
+      items: components['schemas']['ReportedClip'][];
       /** Page */
       page: number;
       /** Page Size */
@@ -2368,6 +3439,8 @@ export interface components {
     PublicFlags: {
       /** Audio Public */
       audio_public: boolean;
+      /** Maintenance */
+      maintenance: boolean;
       /**
        * Signup Mode
        * @enum {string}
@@ -2545,6 +3618,55 @@ export interface components {
       password: string;
       /** Terms Version */
       terms_version: string;
+    };
+    /** ReleaseOut */
+    ReleaseOut: {
+      /** Activated At */
+      activated_at: string | null;
+      /** Content Hash */
+      content_hash: string;
+      /** Counts */
+      counts: {
+        [key: string]: unknown;
+      };
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Git Commit */
+      git_commit: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Imported By */
+      imported_by: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'staged' | 'active' | 'retired';
+    };
+    /**
+     * ReportedClip
+     * @description A clip and what was said about it. Who said it is not shown.
+     */
+    ReportedClip: {
+      /** Asset Id */
+      asset_id: string;
+      /** Display Text */
+      display_text: string | null;
+      /** Group Title */
+      group_title: string | null;
+      /** Reports */
+      reports: components['schemas']['ClipReportNote'][];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'open' | 'resolved' | 'dismissed';
     };
     /** ResetIn */
     ResetIn: {
@@ -2968,6 +4090,19 @@ export interface components {
       /** Text */
       text: string;
     };
+    /** StatsOut */
+    StatsOut: {
+      /** By Day */
+      by_day: components['schemas']['DayCount'][];
+      /** Days */
+      days: number;
+      /** Feedback */
+      feedback: components['schemas']['CriterionStats'][];
+      /** Modes */
+      modes: components['schemas']['ModeStats'][];
+      /** Modules */
+      modules: components['schemas']['ModuleStats'][];
+    };
     /** StorageUsage */
     StorageUsage: {
       /** Limit Bytes */
@@ -3117,6 +4252,850 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  list_audit_api_v1_admin_audit_get: {
+    parameters: {
+      query?: {
+        /** @description An action, or how it begins: admin. */
+        action?: string | null;
+        target_id?: string | null;
+        /** @description Page number, from 1. */
+        page?: number;
+        /** @description Items per page, at most 50. */
+        page_size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Page_AuditOut_'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  audio_budget_api_v1_admin_budget_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BudgetOut'];
+        };
+      };
+    };
+  };
+  list_clip_reports_api_v1_admin_clip_reports_get: {
+    parameters: {
+      query?: {
+        status?: 'open' | 'resolved' | 'dismissed';
+        /** @description Page number, from 1. */
+        page?: number;
+        /** @description Items per page, at most 50. */
+        page_size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Page_ReportedClip_'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  answer_clip_reports_api_v1_admin_clip_reports__asset_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        asset_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ClipReportsPatch'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ClipReportsAnswered'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_clips_api_v1_admin_clips_get: {
+    parameters: {
+      query?: {
+        category?: string | null;
+        group?: string | null;
+        speaker?: string | null;
+        stt?: string | null;
+        review?: ('unheard' | 'ok' | 'retake_wanted') | null;
+        /** @description Not heard yet, with a reason to check it. */
+        needs_listening?: boolean;
+        /** @description Words to look for. */
+        q?: string | null;
+        /** @description Page number, from 1. */
+        page?: number;
+        /** @description Items per page, at most 50. */
+        page_size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Page_AdminClipOut_'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  export_clips_api_v1_admin_clips_export_get: {
+    parameters: {
+      query?: {
+        category?: string | null;
+        group?: string | null;
+        speaker?: string | null;
+        stt?: string | null;
+        review?: ('unheard' | 'ok' | 'retake_wanted') | null;
+        /** @description Not heard yet, with a reason to check it. */
+        needs_listening?: boolean;
+        /** @description Words to look for. */
+        q?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ClipExport'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  clip_filters_api_v1_admin_clips_filters_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ClipFilterOptions'];
+        };
+      };
+    };
+  };
+  review_clip_api_v1_admin_clips__asset_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        asset_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ClipReviewPatch'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminClipOut'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_releases_api_v1_admin_content_releases_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReleaseOut'][];
+        };
+      };
+    };
+  };
+  activate_api_v1_admin_content_releases__release_id__activate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        release_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReleaseOut'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  release_items_api_v1_admin_content_releases__release_id__items_get: {
+    parameters: {
+      query?: {
+        module?: string | null;
+        /** @description Words to look for. */
+        q?: string | null;
+        /** @description Page number, from 1. */
+        page?: number;
+        /** @description Items per page, at most 50. */
+        page_size?: number;
+      };
+      header?: never;
+      path: {
+        release_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Page_ContentItemOut_'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  release_modules_api_v1_admin_content_releases__release_id__modules_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        release_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentModuleOut'][];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  release_item_api_v1_admin_content_releases__release_id__modules__module_id__items__item_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        release_id: string;
+        module_id: string;
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentItemDetail'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  release_problems_api_v1_admin_content_releases__release_id__problems_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        release_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentProblemOut'][];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  release_problem_api_v1_admin_content_releases__release_id__problems__problem_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        release_id: string;
+        problem_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentProblemDetail'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_disputes_api_v1_admin_disputes_get: {
+    parameters: {
+      query?: {
+        status?: 'open' | 'accepted' | 'rejected';
+        /** @description Page number, from 1. */
+        page?: number;
+        /** @description Items per page, at most 50. */
+        page_size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Page_DisputeAdminOut_'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  answer_dispute_api_v1_admin_disputes__finding_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        finding_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DisputePatch'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DisputeAdminOut'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_flags_api_v1_admin_flags_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FlagOut'][];
+        };
+      };
+    };
+  };
+  change_flag_api_v1_admin_flags_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FlagPatch'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FlagOut'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_jobs_api_v1_admin_jobs_get: {
+    parameters: {
+      query?: {
+        status?: ('queued' | 'running' | 'done' | 'failed' | 'cancelled') | null;
+        kind?: string | null;
+        /** @description Page number, from 1. */
+        page?: number;
+        /** @description Items per page, at most 50. */
+        page_size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['JobsOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  cancel_job_api_v1_admin_jobs__job_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        job_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['JobOut'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The job is not in a state that allows this */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  retry_job_api_v1_admin_jobs__job_id__retry_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        job_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['JobOut'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The job is not in a state that allows this */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  overview_api_v1_admin_overview_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OverviewOut'];
+        };
+      };
+    };
+  };
+  session_stats_api_v1_admin_sessions_stats_get: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StatsOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   list_users_api_v1_admin_users_get: {
     parameters: {
       query?: {
@@ -3172,6 +5151,37 @@ export interface operations {
     responses: {
       /** @description Successful Response */
       200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminUserOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  resend_verification_api_v1_admin_users__user_id__resend_verification_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
         headers: {
           [name: string]: unknown;
         };
@@ -3255,6 +5265,55 @@ export interface operations {
       };
       /** @description Audio is not available to this user (code audio_unavailable). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No clip with that id. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  report_clip_api_v1_audio__asset_id__report_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        asset_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ClipReportIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ClipReported'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
         headers: {
           [name: string]: unknown;
         };

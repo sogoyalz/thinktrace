@@ -1,5 +1,5 @@
-"""Admin API, administrators only (section 6). Step 5 adds user management; the rest of section
-8.2 arrives in Step 18. Every change writes an audit entry.
+"""Admin API: accounts (section 8.2). Content and clips are in admin_content.py, and the rest is
+in admin_site.py. Administrators only; every change writes an audit entry.
 
 Admins cannot change their own role or status here, so the site cannot lose its last admin by
 accident; the first admin is made with `thinktrace-api create-admin`, never over HTTP.
@@ -11,16 +11,21 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal, Self
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from pydantic import BaseModel, ConfigDict, model_validator
 from sqlalchemy import func, or_, select
 
 from thinktrace_api import audit
+from thinktrace_api.auth import rate_limit as limits
 from thinktrace_api.auth.sessions import revoke_all
+from thinktrace_api.auth.tokens import issue_token
 from thinktrace_api.db import DbSession
+from thinktrace_api.deps import AppMailer, AppSettings
 from thinktrace_api.errors import AppError
+from thinktrace_api.mailer import send_quietly
 from thinktrace_api.models import User
 from thinktrace_api.pagination import Page, Paging
+from thinktrace_api.routers.auth import verification_email
 from thinktrace_api.text_search import like_pattern
 from thinktrace_api.viewer import Admin, require_admin, require_user_id
 
@@ -120,4 +125,34 @@ async def change_user(user_id: uuid.UUID, body: AdminUserPatch, viewer: Admin, d
             await revoke_all(db, user.id)
     await db.commit()
     await db.refresh(user)
+    return _out(user)
+
+
+@router.post("/users/{user_id}/resend-verification", response_model=AdminUserOut, status_code=202)
+async def resend_verification(
+    user_id: uuid.UUID,
+    viewer: Admin,
+    background: BackgroundTasks,
+    db: DbSession,
+    settings: AppSettings,
+    mailer: AppMailer,
+) -> AdminUserOut:
+    """Send someone a new link to confirm their e-mail address."""
+    user = await db.get(User, user_id)
+    if user is None or user.status != "active":
+        raise AppError(404, "user_not_found", "No such user.")
+    if user.email_verified_at is not None:
+        raise AppError(409, "already_verified", "This address is already confirmed.")
+    # The same limit as when the user asks for it themself.
+    await limits.count_and_check(db, settings, (limits.VERIFY_EMAIL_PER_USER, str(user_id)))
+    token = await issue_token(db, user.id, "verify")
+    audit.record(
+        db,
+        "admin.verification_resent",
+        actor_id=require_user_id(viewer),
+        target_type="user",
+        target_id=user.id,
+    )
+    await db.commit()
+    background.add_task(send_quietly, mailer, verification_email(settings, user, token))
     return _out(user)

@@ -25,6 +25,7 @@ from thinktrace_api.auth.passwords import hash_password_sync
 from thinktrace_api.config import REPO_ROOT, Settings, get_settings
 from thinktrace_api.content_import import ContentBundle, ContentError, ImportResult, import_bundle, load_content
 from thinktrace_api.content_import.audio_upload import upload_audio as run_audio_upload
+from thinktrace_api.content_import.budget import read_budget
 from thinktrace_api.db import Database
 from thinktrace_api.jobs.queue import JobContext
 from thinktrace_api.jobs.worker import Worker
@@ -193,11 +194,20 @@ def _print_counts(counts: dict[str, Any], previous: dict[str, Any] | None) -> No
     )
 
 
-async def _import(url: str, bundle: ContentBundle, git_commit: str | None, activate: bool) -> ImportResult:
+async def _import(
+    url: str, bundle: ContentBundle, git_commit: str | None, activate: bool, audio_budget: dict[str, Any] | None
+) -> ImportResult:
     database = Database.from_url(url)
     try:
         async with database.sessions() as session:
-            result = await import_bundle(session, bundle, git_commit=git_commit, imported_by="cli", activate=activate)
+            result = await import_bundle(
+                session,
+                bundle,
+                git_commit=git_commit,
+                imported_by="cli",
+                activate=activate,
+                audio_budget=audio_budget,
+            )
             await session.commit()
             return result
     finally:
@@ -239,7 +249,7 @@ def import_content(
         _print_counts(bundle.counts(), None)
         return
     url = _database_url(get_settings())
-    result = asyncio.run(_import(url, bundle, _git_commit(repo_root), activate))
+    result = asyncio.run(_import(url, bundle, _git_commit(repo_root), activate, read_budget(repo_root)))
     action = "Created" if result.created else "Reused the existing"
     typer.echo(f"{action} release {result.release_id} (status: {result.status}).")
     _print_counts(result.counts, result.previous_counts if result.previous_active != result.release_id else None)

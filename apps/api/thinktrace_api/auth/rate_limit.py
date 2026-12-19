@@ -40,6 +40,7 @@ RESET_PER_EMAIL = Rule("reset:email", 3, 3600)
 RESET_PER_IP = Rule("reset:ip", 10, 3600)
 TOKEN_PER_IP = Rule("token:ip", 10, 60)
 VERIFY_EMAIL_PER_USER = Rule("verify-email:user", 3, 3600)
+CLIP_REPORT_PER_USER = Rule("clip-report:user", 20, 3600)
 DELETE_ACCOUNT_PER_USER = Rule("delete-account:user", 5, 3600)
 
 CLEANUP_ONE_IN = 100

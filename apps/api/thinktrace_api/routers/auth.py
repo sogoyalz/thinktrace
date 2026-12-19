@@ -140,7 +140,7 @@ def user_out(user: User, flags: Flags) -> UserOut:
     )
 
 
-def _verify_email(settings: Settings, user: User, token: str) -> Email:
+def verification_email(settings: Settings, user: User, token: str) -> Email:
     link = f"{settings.web_origin}/verify#token={token}"
     return Email(
         to=user.email,
@@ -237,7 +237,7 @@ async def register(
     await db.commit()
     await db.refresh(user)
     set_session_cookie(response, settings, token, session.expires_at)
-    background.add_task(send_quietly, mailer, _verify_email(settings, user, verify_token))
+    background.add_task(send_quietly, mailer, verification_email(settings, user, verify_token))
     return user_out(user, flags)
 
 
@@ -336,7 +336,7 @@ async def request_verification(
     if user is not None and user.email_verified_at is None:
         token = await issue_token(db, user.id, "verify")
         await db.commit()
-        background.add_task(send_quietly, mailer, _verify_email(settings, user, token))
+        background.add_task(send_quietly, mailer, verification_email(settings, user, token))
     return Accepted(message="If your address still needs confirming, a new link is on its way.")
 
 

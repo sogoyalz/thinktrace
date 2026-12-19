@@ -6,6 +6,7 @@ import { useSendRecordings } from '../features/recordings/uploads.ts';
 import { usePreferenceSync } from '../features/settings/usePreferenceSync.ts';
 import { Footer } from './Footer.tsx';
 import { Header } from './Header.tsx';
+import { MaintenanceNotice } from './MaintenanceNotice.tsx';
 import { cx } from '../lib/cx.ts';
 import { useRouteChrome, useWideLayout } from './useRouteChrome.ts';
 
@@ -33,6 +34,7 @@ export function Layout() {
           wide ? 'max-w-[1800px] py-4' : 'max-w-6xl py-8 sm:py-10',
         )}
       >
+        <MaintenanceNotice />
         <VerifyEmailBanner />
         <Outlet />
       </main>

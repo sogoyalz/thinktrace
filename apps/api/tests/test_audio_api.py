@@ -272,7 +272,12 @@ async def test_health_shows_the_stored_switches_but_never_the_testers(
     )
     async with client_for(build_app(connection)) as client:
         response = await client.get("/health")
-    assert response.json()["flags"] == {"audio_public": True, "signup_mode": "invite", "transcription_enabled": False}
+    assert response.json()["flags"] == {
+        "audio_public": True,
+        "signup_mode": "invite",
+        "transcription_enabled": False,
+        "maintenance": False,
+    }
     assert "tester@example.com" not in response.text
 
 

@@ -76,13 +76,7 @@ export async function signUp(
  */
 let sharedSession: Awaited<ReturnType<BrowserContext['cookies']>> = [];
 
-export async function signInAsSharedLearner(page: Page): Promise<void> {
-  if (sharedSession.length > 0) {
-    await page.context().addCookies(sharedSession);
-    if ((await page.request.get(`${API}/api/v1/auth/me`)).ok()) return;
-    await page.context().clearCookies();
-  }
-  const email = 'e2e-shared@example.com';
+async function signIn(page: Page, email: string): Promise<boolean> {
   const token = (await (await page.request.get(`${API}/api/v1/auth/csrf`)).json()) as {
     csrf_token: string;
   };
@@ -90,7 +84,22 @@ export async function signInAsSharedLearner(page: Page): Promise<void> {
     data: { email, password: PASSWORD },
     headers: { 'X-CSRF-Token': token.csrf_token, Origin: 'http://127.0.0.1:5174' },
   });
-  if (!login.ok()) await signUp(page, 'Shared Learner', email);
+  return login.ok();
+}
+
+/** The admin account that scripts/e2e-api.sh makes. */
+export async function signInAsAdmin(page: Page): Promise<void> {
+  expect(await signIn(page, 'e2e-admin@example.com')).toBe(true);
+}
+
+export async function signInAsSharedLearner(page: Page): Promise<void> {
+  if (sharedSession.length > 0) {
+    await page.context().addCookies(sharedSession);
+    if ((await page.request.get(`${API}/api/v1/auth/me`)).ok()) return;
+    await page.context().clearCookies();
+  }
+  const email = 'e2e-shared@example.com';
+  if (!(await signIn(page, email))) await signUp(page, 'Shared Learner', email);
   sharedSession = await page.context().cookies();
 }
 

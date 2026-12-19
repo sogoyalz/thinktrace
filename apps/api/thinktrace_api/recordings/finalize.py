@@ -113,3 +113,11 @@ async def finalize_failed(context: JobContext, payload: Payload, code: str) -> N
             recording.bytes = 0
             await _drop_chunks(db, recording)
         await db.commit()
+
+
+async def reopen_recording(db: AsyncSession, payload: Payload) -> None:
+    """Let a recording that failed be prepared again. Its pieces are still stored."""
+    recording = await db.get(Recording, uuid.UUID(str(payload["recording_id"])), with_for_update=True)
+    if recording is not None and recording.status == "failed" and recording.failure != NOT_PLAYABLE:
+        recording.status = PROCESSING
+        recording.failure = None

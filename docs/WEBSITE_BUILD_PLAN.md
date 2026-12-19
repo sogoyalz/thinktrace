@@ -358,8 +358,8 @@ All routes are under `/api/v1`, except `/health`.
 | Review | POST `/sessions/{id}/evaluate` (202 Accepted); GET `/sessions/{id}/review`; POST `/findings/{id}/dispute` | Owner only. Finishing a session asks for its feedback by itself; `status` says how far it is (Step 15) |
 | Jobs | GET `/jobs/{id}` | Only the owner of the job can see it. Not built in Step 14: a recording's own `status` says how far its job is |
 | Dashboard | GET `/dashboard/summary`; GET `/dashboard/activity?from=&to=`; GET `/dashboard/skills`; GET `/dashboard/review-queue`; GET `/dashboard/recommendations` | The learner's own only; never kept by a shared cache (Step 17) |
-| Reports | POST `/audio/{asset_id}/report` | |
-| Admin (role `admin`) | GET `/admin/overview`; GET `/admin/content/releases`; POST `/admin/content/releases/{id}/activate`; GET `/admin/clips?status=&category=&q=`; PATCH `/admin/clips/{id}` (owner_review, note); GET `/admin/clip-reports`; GET `/admin/users`; PATCH `/admin/users/{id}` (suspend, role); GET `/admin/sessions/stats`; GET `/admin/jobs`; POST `/admin/jobs/{id}/retry`; GET/PATCH `/admin/flags`; GET `/admin/audit`; GET `/admin/budget` | Every change writes to `audit_log`. |
+| Reports | POST `/audio/{asset_id}/report` | Signed-in learners, 20 an hour. A second report while the first is open replaces it (Step 18) |
+| Admin (role `admin`) | GET `/admin/overview`; GET `/admin/content/releases`; POST `/admin/content/releases/{id}/activate`; GET `/admin/content/releases/{id}/modules`, `/items`, `/modules/{id}/items/{id}`, `/problems`, `/problems/{id}`; GET `/admin/clips?category=&group=&speaker=&stt=&review=&needs_listening=&q=`; GET `/admin/clips/filters`; GET `/admin/clips/export`; PATCH `/admin/clips/{id}` (status, note); GET `/admin/clip-reports`; PATCH `/admin/clip-reports/{asset_id}`; GET `/admin/budget`; GET `/admin/users`; PATCH `/admin/users/{id}` (suspend, role); POST `/admin/users/{id}/resend-verification`; GET `/admin/sessions/stats`; GET `/admin/disputes`; PATCH `/admin/disputes/{id}`; GET `/admin/jobs`; POST `/admin/jobs/{id}/retry` and `/cancel`; GET/PATCH `/admin/flags`; GET `/admin/audit` | Every change writes to `audit_log` (Step 18) |
 
 ---
 
@@ -1329,7 +1329,7 @@ rate higher than its weak variant on the relevant criteria.
   - It compares words, not meaning. It can miss a point said in an unusual way, and can credit a sentence that only uses the right words.
   - Speech is not judged until there are transcripts (Step 19). The code to use them is there and tested, but nothing makes transcripts yet.
   - Feedback made from a recording's transcript stays after that recording is deleted, until it is asked for again. Step 19 has to handle this.
-  - Nobody can answer a dispute until the admin pages exist (Step 18).
+  - Nobody could answer a dispute until Step 18 added the admin pages.
 - **Tests:** the matching, the synonyms and the rules; all 30 pairs of demos; the job, the routes, reuse, transcripts, ownership and deletion against a real database; the new part of the pages; and the Playwright practice journey, which now waits for its feedback and checks its evidence.
 - **Checks:** 597 web tests, 751 API tests and 1,238 root tests pass, and so do all 40 Playwright tests.
 - **Also fixed:** after saving, a long button label made the page wider than a phone's screen. Button labels now wrap on small screens.
@@ -1403,6 +1403,20 @@ Follow section 2. Build /admin/* (section 8.2) and the Admin API, admin role onl
 - Admin-only access is enforced by the API (tested).
 
 **Tests:** permissions on every admin route, the audit log being written, and the privacy rule.
+
+**Status:** done 2026-12-19. Notes on what was built:
+- **Eleven pages** under `/admin`, with links between them: the ten in section 8.2 and one for disputes.
+- **Listening review.** The clips page opens on the clips to hear first: the five named above, every clip the transcript check was unsure about, and every clip with an open report. It shows the script, plays the clip and keeps "Sounds right" or "Wants a retake" with a note. A verdict belongs to the clip's id, so a new content release keeps it. The list can be saved as JSON. **No clip has been listened to yet**; this step only makes it possible.
+- **Releases** are imported on the server with `import-content`, because that is where the content files are. The page shows what changed in counts, makes a release active, and goes back to an earlier one. Sessions that have started keep the content they began with.
+- **Budget** is read from the two files during `import-content` and stored with the release (migration `0009`). It is not part of the content's hash. Nothing asks the audio provider.
+- **Reports** from learners: a "Report a problem with this audio" button in the lesson player, and beside a question's clip once it has been played.
+- **Disputes.** An admin sees the part of the feedback, its rating, the problem and the reason the learner wrote, but not the words quoted as evidence or who the learner is. Feedback the admin agrees was wrong no longer counts on the learner's dashboard.
+- **Jobs** are shown without what they hold or whose they are. A job that has not started can be cancelled, except deleting files, which has to happen. Retrying a failed recording lets it be prepared again.
+- **Maintenance mode** is a new switch. While it is on, everyone but admins gets 503 and a notice; signing in still works, so an admin can turn it off. Each server process notices a change within five seconds.
+- **Privacy rule.** A test puts marked words everywhere a learner's words are kept, and checks that no admin route returns them. Another takes the list of admin routes from the app itself and checks that visitors get 401 and learners 403, so a new route cannot be forgotten.
+- **Not built:** a separate review status for content that can be edited on the site. The status comes from the content files and is shown.
+- **Tests:** the two above, every change with its audit entry, releases and going back, filters, jobs, switches, maintenance mode; every page with accessibility checks; and a Playwright journey through all eleven pages on a desktop and a 360 px phone.
+- **Checks:** 641 web tests, 815 API tests and 1,238 root tests pass, and so do all 43 Playwright tests. In the full browser run one question journey failed, because the dashboard journey had used the same shared learner. Its check now looks at its own question set, and it passed when run again with the journeys around it.
 
 ### Step 19: Transcription jobs
 

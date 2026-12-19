@@ -3,6 +3,7 @@
 #   - a fresh `thinktrace_e2e` database each run, so accounts and rate limits from earlier runs
 #     never get in the way (the development database is not touched);
 #   - the practice problems from content/, imported and made active;
+#   - one admin account, with a password that is only for this database;
 #   - e-mails written to .local/e2e-outbox, where the tests read the links;
 #   - recordings kept in .local/e2e-storage, away from the development ones;
 #   - port 8766, allowing only the test web server on http://127.0.0.1:5174.
@@ -34,4 +35,13 @@ export AUDIO_PUBLIC=false
 cd apps/api
 uv run --quiet thinktrace-api db upgrade
 uv run --quiet thinktrace-api import-content --activate >/dev/null
+# `create-admin` asks for a password on a terminal, which there is none of here.
+uv run --quiet python - <<'PY'
+import asyncio
+import os
+
+from thinktrace_api.cli import _create_admin
+
+asyncio.run(_create_admin(os.environ["DATABASE_URL"], "e2e-admin@example.com", "Test Admin", "a long practice passphrase"))
+PY
 exec uv run thinktrace-api serve --port 8766

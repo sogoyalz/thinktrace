@@ -152,26 +152,41 @@ const devPages: RouteObject[] = import.meta.env.DEV
 const adminPages: RouteObject[] = [
   {
     index: true,
-    handle: {
-      title: 'Admin',
-      placeholder: { summary: 'Users, activity, jobs and content at a glance.', step: 18 },
-    } satisfies RouteHandle,
-    lazy: placeholder,
+    handle: { title: 'Admin' } satisfies RouteHandle,
+    lazy: async () => ({
+      Component: (await import('../routes/admin/AdminOverviewPage.tsx')).AdminOverviewPage,
+    }),
   },
-  soon('content', 'Content releases', 18, 'Content releases and the modules in them.'),
-  soon('clips', 'Audio clips', 18, 'Every audio clip, with its script and review status.'),
-  soon('clip-reports', 'Clip reports', 18, 'Problems that learners reported with audio clips.'),
-  soon('budget', 'Audio budget', 18, 'Audio credits used and left, read from the release files.'),
-  soon('users', 'Users', 18, 'Find accounts, change roles and suspend accounts.'),
-  soon(
-    'sessions',
-    'Sessions and attempts',
-    18,
-    'Counts and completion rates. No answers or recordings.',
-  ),
-  soon('jobs', 'Jobs', 18, 'Background jobs, failures and retries.'),
-  soon('flags', 'Feature flags', 18, 'Turn site features on and off.'),
-  soon('audit', 'Audit log', 18, 'Admin and security events.'),
+  page('content', 'Content', async () => ({
+    Component: (await import('../routes/admin/AdminContentPage.tsx')).AdminContentPage,
+  })),
+  page('clips', 'Audio clips', async () => ({
+    Component: (await import('../routes/admin/AdminClipsPage.tsx')).AdminClipsPage,
+  })),
+  page('clip-reports', 'Clip reports', async () => ({
+    Component: (await import('../routes/admin/AdminClipReportsPage.tsx')).AdminClipReportsPage,
+  })),
+  page('disputes', 'Disputes', async () => ({
+    Component: (await import('../routes/admin/AdminDisputesPage.tsx')).AdminDisputesPage,
+  })),
+  page('budget', 'Audio budget', async () => ({
+    Component: (await import('../routes/admin/AdminBudgetPage.tsx')).AdminBudgetPage,
+  })),
+  page('users', 'Users', async () => ({
+    Component: (await import('../routes/admin/AdminUsersPage.tsx')).AdminUsersPage,
+  })),
+  page('sessions', 'Practice in numbers', async () => ({
+    Component: (await import('../routes/admin/AdminSessionsPage.tsx')).AdminSessionsPage,
+  })),
+  page('jobs', 'Jobs', async () => ({
+    Component: (await import('../routes/admin/AdminJobsPage.tsx')).AdminJobsPage,
+  })),
+  page('flags', 'Switches', async () => ({
+    Component: (await import('../routes/admin/AdminFlagsPage.tsx')).AdminFlagsPage,
+  })),
+  page('audit', 'Audit log', async () => ({
+    Component: (await import('../routes/admin/AdminAuditPage.tsx')).AdminAuditPage,
+  })),
 ];
 
 export const routes: RouteObject[] = [
@@ -187,7 +202,18 @@ export const routes: RouteObject[] = [
           ...publicPages,
           ...devPages,
           { Component: RequireAuth, children: signedInPages },
-          { path: 'admin', Component: RequireAdmin, children: adminPages },
+          {
+            path: 'admin',
+            Component: RequireAdmin,
+            children: [
+              {
+                lazy: async () => ({
+                  Component: (await import('../features/admin/AdminLayout.tsx')).AdminLayout,
+                }),
+                children: adminPages,
+              },
+            ],
+          },
           {
             path: '*',
             handle: { title: 'Page not found' } satisfies RouteHandle,

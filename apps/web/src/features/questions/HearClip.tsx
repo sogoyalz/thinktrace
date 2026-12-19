@@ -6,6 +6,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Button } from '../../components/ui/Button.tsx';
 import { Icon } from '../../components/ui/Icon.tsx';
 import { useMayPlayAudio } from '../auth/useMayPlayAudio.ts';
+import { ReportClip } from '../learn/ReportClip.tsx';
 import { clipUrl } from '../learn/useLessonPlayer.ts';
 import { useSettings } from '../settings/settings.ts';
 
@@ -13,19 +14,28 @@ interface HearClipProps {
   readonly clipId: string | null;
   /** "Hear the question". */
   readonly label: string;
+  /** Which clip the button plays, for screen readers, when the page has several. */
+  readonly name?: string;
+  /** False where the reader is the one who handles reports. */
+  readonly reportable?: boolean;
 }
 
-export function HearClip({ clipId, label }: HearClipProps) {
+/** The clip being played: starting another one stops it. */
+let nowPlaying: HTMLAudioElement | null = null;
+
+export function HearClip({ clipId, label, name, reportable = true }: HearClipProps) {
   const mayPlay = useMayPlayAudio();
   const settings = useSettings().data;
   const audio = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [heard, setHeard] = useState(false);
   const rate = settings?.playback_rate ?? 1;
 
   const onMediaEvent = useEffectEvent((event: Event) => {
     if (event.type === 'play') {
       setPlaying(true);
+      setHeard(true);
       return;
     }
     setPlaying(false);
@@ -49,6 +59,7 @@ export function HearClip({ clipId, label }: HearClipProps) {
       element.pause();
       element.removeAttribute('src');
       audio.current = null;
+      if (nowPlaying === element) nowPlaying = null;
     };
   }, []);
 
@@ -63,6 +74,8 @@ export function HearClip({ clipId, label }: HearClipProps) {
       return;
     }
     setFailed(false);
+    if (nowPlaying !== element) nowPlaying?.pause();
+    nowPlaying = element;
     if (element.getAttribute('src') !== clipUrl(clipId)) element.src = clipUrl(clipId);
     element.defaultPlaybackRate = rate;
     element.playbackRate = rate;
@@ -75,10 +88,12 @@ export function HearClip({ clipId, label }: HearClipProps) {
       <Button variant="secondary" size="sm" onClick={toggle}>
         <Icon name={playing ? 'stop' : 'sound'} size={18} />
         {playing ? 'Stop' : label}
+        {name !== undefined && <span className="sr-only"> {name}</span>}
       </Button>
       <span role="status" className="text-sm">
         {failed && 'The audio could not be played. The same words are on this page.'}
       </span>
+      {heard && reportable && <ReportClip clipId={clipId} />}
     </div>
   );
 }

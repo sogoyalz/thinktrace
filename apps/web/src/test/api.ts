@@ -75,7 +75,12 @@ export const HEALTH = {
   status: 'ok',
   version: 'test',
   database: 'ok',
-  flags: { audio_public: false, signup_mode: 'open', transcription_enabled: false },
+  flags: {
+    audio_public: false,
+    signup_mode: 'open',
+    transcription_enabled: false,
+    maintenance: false,
+  },
 } as const;
 
 /** Answers requests whose path is not known beforehand; null for the ones it does not know. */

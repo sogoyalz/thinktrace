@@ -68,7 +68,10 @@ test('answers a question, saves it and sees it come back for review', async ({ p
   await expect(row).toContainText('Practised');
   await expect(row).toContainText('Next review:');
   await page.goto('/questions');
-  await expect(page.getByText('1 of 48 answered')).toBeVisible();
+  const set = page.getByRole('listitem').filter({
+    has: page.getByRole('link', { name: 'Object-oriented programming' }),
+  });
+  await expect(set).toContainText('1 of 48 answered');
 });
 
 test('works through five questions about the learner’s own work', async ({ page }) => {

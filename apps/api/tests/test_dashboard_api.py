@@ -369,6 +369,8 @@ async def test_the_number_of_queries_does_not_grow_with_the_learners_work(
             found[panel] = len(seen)
         return found
 
+    # The app reads the maintenance switch once and keeps it for a few seconds: not a panel's query.
+    await ada.get("/dashboard/summary")
     before = await counts()
     assert max(before.values()) <= 12
     me = ada.user.id

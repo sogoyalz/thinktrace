@@ -5,7 +5,7 @@
 ## In short
 
 - The content and its recordings are finished for now.
-- Steps 0 to 15 and step 17 of the website are done, out of 23. A learner can sign up, solve problems in the browser, take a full mock interview, record their answers and play them back, use every lesson, and answer every question and drill with review dates.
+- Steps 0 to 15, 17 and 18 of the website are done, out of 23. A learner can sign up, solve problems in the browser, take a full mock interview, record their answers and play them back, use every lesson, and answer every question and drill with review dates.
 - Feedback from fixed rules works. Answers show it right away; the dashboard shows how it changes over time. The page that shows it for a whole session is still to come.
 - The site runs on a developer's computer only. Nothing is deployed, and the audio is private.
 
@@ -40,6 +40,7 @@
 | 14 | Recording spoken answers: kept through a reload, played back and deleted by the learner |
 | 15 | Feedback from fixed rules, with a quote or test run behind every point. It compares words, so it can miss things |
 | 17 | Learner dashboard: today's goal, streak, reviews due, progress, and what to do next with the reason |
+| 18 | Admin pages: listening review of clips, reports, disputes, users, releases, jobs, switches and the audit log. Admins cannot see learners' answers |
 
 `WEBSITE_BUILD_PLAN.md` has the details and known limits of each step.
 
@@ -48,9 +49,9 @@
 | Check | Result |
 |---|---|
 | Content and audio tool tests | 1,238 pass |
-| API tests, with a real database | 788 pass |
-| Website tests | 612 pass |
-| Browser journeys in Chrome | 41 pass |
+| API tests, with a real database | 815 pass |
+| Website tests | 641 pass |
+| Browser journeys in Chrome | 43 pass |
 | Lint and type checks | clean |
 | Fresh clone: install, build, and the first three test sets | pass (checked at step 10) |
 
@@ -62,8 +63,7 @@ These checks ran on one Mac. GitHub does not run any checks yet.
 
 | Step | What it adds |
 |---|---|
-| 16 | Review and replay of a session, with its feedback |
-| 18 | Admin dashboard (**next**) |
+| 16 | Review and replay of a session, with its feedback (**next**) |
 | 19 | Turning recorded speech into text (optional) |
 | 20 | Accessibility and phone layout review of every page |
 | 21 | Privacy, security, data export and account deletion |
@@ -72,7 +72,7 @@ These checks ran on one Mac. GitHub does not run any checks yet.
 
 ### For the owner
 
-1. **Listen to the recordings.** All 2,282 clips pass the automatic file checks, but none has a recorded listening review. Start with `sd-leaderboard-walkthrough`, which may drop the word "update".
+1. **Listen to the recordings.** All 2,282 clips pass the automatic file checks, but none has a recorded listening review. Use **Audio clips** in the admin pages, which lists the ones to hear first. Start with `sd-leaderboard-walkthrough`, which may drop the word "update".
 2. **Confirm the audio rights** in `content/audio/rights.json`. Public audio stays off until then.
 3. **Before launch, choose** the hosting, domain name, e-mail sender, who may sign up, and review the terms and privacy policy (decisions D1 to D8 in `WEBSITE_BUILD_PLAN.md`).
 
