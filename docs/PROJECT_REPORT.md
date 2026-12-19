@@ -78,7 +78,6 @@ These checks ran on one Mac. GitHub does not run any checks yet.
 
 ### Known gaps
 
-- There is no `README.md`. Setup is described in `DEVELOPMENT.md`.
 - The JavaScript lockfile is not in the repository. Direct packages have exact versions, but packages they depend on can change between installs. Commit the lockfile by step 22 at the latest.
 - Practice drafts, exercise answers and unsaved question and drill answers stay in the browser after signing out (step 21).
 - Lessons do not count towards daily activity yet (step 17).

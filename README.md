@@ -1,0 +1,203 @@
+# ThinkTrace
+
+**Learn to think, code and communicate like a software engineer.**
+
+ThinkTrace is a website for practising technical interviews. It trains the part most coding sites leave out: explaining your thinking while you solve the problem.
+
+- [Why it exists](#why-it-exists)
+- [How it works](#how-it-works)
+- [What is inside](#what-is-inside)
+- [What it does not do](#what-it-does-not-do)
+- [Run it on your computer](#run-it-on-your-computer)
+- [How it is built](#how-it-is-built)
+- [Tests](#tests)
+- [More documents](#more-documents)
+
+## Why it exists
+
+Most practice sites check one thing: does your code pass the tests? An interview asks for more. You also have to:
+
+- say what you are assuming;
+- compare approaches and choose one;
+- explain why your solution is correct and what it costs;
+- test your own work and recover from mistakes;
+- stay clear when you are unsure or interrupted.
+
+Many people can solve a problem but struggle to talk through it. That is a skill, and it improves with practice. ThinkTrace gives you a place to practise it.
+
+It is written for adults: university students, job seekers and working engineers.
+
+## How it works
+
+1. **Learn.** Follow a course on explaining your reasoning, and go through example interviews turn by turn. Some show a weak answer next to a strong one.
+2. **Practise.** Solve a problem in Python, answer a question or do a short drill. Say your answer out loud, type it, or both.
+3. **Check.** Only after you answer do you see the points a good answer covers. Tick the ones you reached, then rate how it went.
+4. **Come back.** Questions and drills return on a review date: sooner if they were hard, later if they were easy.
+
+### An example
+
+A debugging drill shows this code and says that it sometimes returns the same position twice:
+
+```python
+def pair_sum(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        seen[x] = i
+        if target - x in seen:
+            return [seen[target - x], i]
+    return []
+```
+
+You find an input that fails, fix your own copy, run it in the browser and explain the cause. Then you compare your explanation with the real one: each value is stored before the check, so with `[3, 2, 4]` and a target of 6, the 3 pairs with itself.
+
+### The bigger idea
+
+The goal is to connect what you said, what you wrote and which tests you ran on one timeline. Feedback can then point to the exact moment it is about. Recording, replay, feedback and a full mock interview are part of the design and still being built; [the project report](docs/PROJECT_REPORT.md) says what is ready.
+
+## What is inside
+
+| Part | What you get |
+|---|---|
+| Course | 16 chapters on explaining your reasoning, from understanding the problem to summing up |
+| AlgoHear | 30 lessons that explain algorithms in words |
+| Interviews | 90 example interviews to learn from |
+| Coding problems | 30 original problems, such as Pair Sum, Merge Intervals and LRU Cache, each with hints and tests |
+| Knowledge questions | 287 on operating systems, concurrency, databases, networking, object-oriented programming and testing |
+| Personal questions | 40 about your resume and 32 behavioural |
+| System design | 20 questions |
+| Drills | 350 short exercises, in eight kinds |
+
+### The drills
+
+| Drill | Amount | What you do |
+|---|---:|---|
+| Spoken exercises | 120 | Explain an idea, compare two, work out a cost or list edge cases |
+| Communication gym | 30 | Give a short answer against the clock |
+| Interruptions and recovery | 15 | Answer an interviewer who cuts in, then get back on track |
+| Interview under pressure | 57 | Say what breaks when the problem changes |
+| Spoken debugging | 30 | Find the bug, fix it and run the cases |
+| Code review | 8 | List what you would change in someone else's code |
+| Speech and code consistency | 60 | Decide whether the code does what its author says |
+| Solution studio | 30 | Choose between approaches and say why |
+
+## What it does not do
+
+- It does not predict whether you will be hired, and its ratings are not a hiring score.
+- It does not judge your accent, emotions or personality.
+- It is for practice, not for help during a real interview.
+- It does not run your code on a server. Your Python runs only in your own browser.
+
+Everything also works as text, so sound and a microphone are never required. The pages are built for keyboards, screen readers, phones, and light and dark themes.
+
+## Run it on your computer
+
+### What you need
+
+| Tool | Version |
+|---|---|
+| Node.js | 24 or newer |
+| pnpm | 10.18.3 |
+| Python | 3.12 |
+| uv | 0.11 or newer |
+| Docker with Compose | any recent version; Colima works |
+
+### First time
+
+1. Install the packages, from the top folder of the repository:
+
+   ```bash
+   pnpm install
+   (cd apps/api && uv sync)
+   ```
+
+2. Start Docker. With Colima, run `colima start`.
+
+3. Start the database, the API and the website together:
+
+   ```bash
+   pnpm dev
+   ```
+
+4. In a second terminal, load the content. Until this is done, the pages have nothing to show.
+
+   ```bash
+   cd apps/api
+   export DATABASE_URL=postgresql://thinktrace:thinktrace_dev@127.0.0.1:5433/thinktrace
+   uv run thinktrace-api import-content --activate
+   ```
+
+5. Open http://127.0.0.1:5173. Use this address rather than `localhost`, because the API accepts only this one.
+
+No settings file is needed. `.env.example` lists every setting, if you want to change one.
+
+### After that
+
+- `pnpm dev` starts everything. Ctrl-C stops the API and the website; the database keeps running until `pnpm db:down`.
+- Run step 4 again when the files in `content/` change.
+- E-mails are not sent. Each one is written to `.local/outbox/`; open the newest file to find its link.
+
+### If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| "Docker is not running" | Start Docker, then run `pnpm dev` again |
+| Pages say there is no content, or that it could not be loaded | Load the content (step 4) |
+| Sign-in fails at `localhost:5173` | Open http://127.0.0.1:5173 instead |
+| "Too many attempts" when signing in | Wait a minute. The API allows five sign-ins a minute from one address. |
+| Lessons have no sound | This is expected: the recordings are not in the repository. Every lesson also works as text. |
+
+## How it is built
+
+| Part | Made with |
+|---|---|
+| Website | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, Monaco editor |
+| API | Python 3.12, FastAPI, SQLAlchemy, Alembic |
+| Database | PostgreSQL |
+| Running learners' Python | Pyodide, in a Web Worker inside the browser |
+| Tests | Vitest, Playwright, axe and pytest |
+
+The content is kept as files. A command checks them and loads them into the database. The API sends them to the website and stores each learner's answers and progress.
+
+| Folder | What it holds |
+|---|---|
+| `apps/web` | The website |
+| `apps/api` | The API, the database migrations and the content importer |
+| `content` | Problems, lessons, questions, drills and audio scripts |
+| `packages/contracts` | The format of practice session events, shared by the website and the API |
+| `tools`, `tests` | Tools that check the content and make the audio, and their tests |
+| `infra`, `scripts` | The local database and the start-up scripts |
+| `docs` | Plans, status and guides |
+
+## Tests
+
+Run these from the top folder:
+
+```bash
+# Website: format, lint, types, tests and build
+pnpm check
+
+# API (needs the database: pnpm db:up)
+(cd apps/api && uv run ruff check && uv run mypy && uv run pytest)
+
+# Content and audio tools
+uv run ruff check tools tests && uv run mypy && uv run pytest
+
+# The whole site in Chrome, about 9 minutes (needs Docker and Google Chrome)
+pnpm test:e2e
+```
+
+## Audio
+
+The lessons and prompts also have recordings. They are private and not in this repository, so a copy of it works in text mode only.
+
+## More documents
+
+| Document | What it covers |
+|---|---|
+| [PROJECT_PLAN.md](PROJECT_PLAN.md) | The product idea, its limits and its rules |
+| [PROJECT_REPORT.md](docs/PROJECT_REPORT.md) | What is ready and what is still to come |
+| [WEBSITE_BUILD_PLAN.md](docs/WEBSITE_BUILD_PLAN.md) | How the website is designed and built, step by step |
+| [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Every command, setting and port, and how the code is organised |
+| [AGENTS.md](AGENTS.md) | Working rules for changes to this repository |
+
+This is a private project with no open licence.
