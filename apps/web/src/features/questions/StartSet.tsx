@@ -1,14 +1,16 @@
-/** Buttons that start a short set of questions, then open its first one. */
+/** Buttons that start a short set of questions or drills, then open its first one. */
+import { useMutation } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router';
 import { Button } from '../../components/ui/Button.tsx';
 import { ButtonLink } from '../../components/ui/Link.tsx';
 import { toast } from '../../stores/toasts.ts';
 import { loginPath } from '../auth/paths.ts';
 import { useSession } from '../auth/session.ts';
-import { SET_SIZE, useStartSet } from './api.ts';
-import { questionPath } from './questionSet.ts';
+import { SET_SIZE } from './api.ts';
+import type { StudyArea } from './area.ts';
 
 interface StartSetProps {
+  readonly area: StudyArea;
   /** One module, or all of them when left out. */
   readonly module?: string;
   readonly level?: string | null;
@@ -16,11 +18,12 @@ interface StartSetProps {
   readonly due: number;
 }
 
-export function StartSet({ module, level = null, due }: StartSetProps) {
+export function StartSet({ area, module, level = null, due }: StartSetProps) {
   const { user, status } = useSession();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
-  const set = useStartSet();
+  // A new random set every time, so never cached.
+  const set = useMutation({ mutationFn: area.start });
 
   if (status === 'pending') return null;
   if (user === null) {
@@ -37,13 +40,12 @@ export function StartSet({ module, level = null, due }: StartSetProps) {
     set.mutate(
       { pick, ...where, level: pick === 'random' ? level : null },
       {
-        onSuccess: (ids) => {
-          const [first] = ids;
-          if (first === undefined) toast.info('There are no questions to practise here.');
-          else void navigate(questionPath(first, ids));
+        onSuccess: (path) => {
+          if (path === null) toast.info(`There are no ${area.many} to practise here.`);
+          else void navigate(path);
         },
         onError: () => {
-          toast.error('The questions could not be chosen. Try again.');
+          toast.error(`The ${area.many} could not be chosen. Try again.`);
         },
       },
     );

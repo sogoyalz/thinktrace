@@ -1,4 +1,4 @@
-/** Words for question modules, levels, progress and ratings. */
+/** Words for question modules, and for levels, progress and ratings everywhere. */
 import type { BadgeTone } from '../../components/ui/Badge.tsx';
 import type { RadioOption } from '../../components/ui/RadioGroup.tsx';
 import type { ItemProgress, ModuleSummary, QuestionKind, Show } from './api.ts';
@@ -15,7 +15,7 @@ const ABOUT: Readonly<Record<string, string>> = {
   'system-design': 'Open design problems: what to ask, the parts to name and the trade-offs.',
 };
 
-export function aboutModule(module: Pick<ModuleSummary, 'id' | 'about'>): string | null {
+export function aboutQuestions(module: Pick<ModuleSummary, 'id' | 'about'>): string | null {
   return ABOUT[module.id] ?? module.about;
 }
 
@@ -43,6 +43,9 @@ const LEVELS: Readonly<Record<string, { name: string; tone: BadgeTone }>> = {
   intro: { name: 'Intro', tone: 'success' },
   core: { name: 'Core', tone: 'warning' },
   deeper: { name: 'Deeper', tone: 'danger' },
+  easy: { name: 'Easy', tone: 'success' },
+  medium: { name: 'Medium', tone: 'warning' },
+  hard: { name: 'Hard', tone: 'danger' },
 };
 
 export function levelLabel(level: string): { name: string; tone: BadgeTone } {
@@ -81,4 +84,26 @@ export function progressLabel(
   if (progress.status === 'confident') return { name: 'Confident', tone: 'success' };
   if (progress.status === 'practised') return { name: 'Practised', tone: 'info' };
   return { name: 'Needs work', tone: 'warning' };
+}
+
+const FINDING_KINDS: Readonly<Record<string, string>> = {
+  correctness: 'Correctness',
+  complexity: 'Time or memory cost',
+  requirement: 'Misses a requirement',
+  'side-effect': 'Side effect',
+  readability: 'Readability',
+};
+
+export function findingKind(kind: string): string {
+  return FINDING_KINDS[kind] ?? kind;
+}
+
+/** "Time or memory cost, line 3: every pair is compared." */
+export function findingText(finding: {
+  readonly kind: string;
+  readonly line?: number | null | undefined;
+  readonly comment: string;
+}): string {
+  const line = finding.line == null ? '' : `, line ${String(finding.line)}`;
+  return `${findingKind(finding.kind)}${line}: ${finding.comment}`;
 }

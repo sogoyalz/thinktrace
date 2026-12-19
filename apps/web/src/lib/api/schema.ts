@@ -271,6 +271,47 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/drill-sets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Drill Set
+     * @description Drills from one module to work through: any at random, or the reviews that are due,
+     *     longest wait first.
+     */
+    get: operations['drill_set_api_v1_drill_sets_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/drills/{module_id}/{ref}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Drill
+     * @description One drill, by its id or its number in the module (from 1).
+     */
+    get: operations['get_drill_api_v1_drills__module_id___ref__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/lessons': {
     parameters: {
       query?: never;
@@ -858,6 +899,7 @@ export interface components {
       id: string;
       /** Rating */
       rating: number;
+      response?: components['schemas']['DrillResponse'] | null;
     };
     /** AttemptOut */
     AttemptOut: {
@@ -865,6 +907,7 @@ export interface components {
       answer_mode: string;
       /** Answer Text */
       answer_text: string | null;
+      auto_check: components['schemas']['AutoCheck'] | null;
       /**
        * Created At
        * Format: date-time
@@ -883,6 +926,7 @@ export interface components {
       module_id: string;
       /** Rating */
       rating: number | null;
+      response: components['schemas']['DrillResponse'] | null;
       self_check: components['schemas']['SelfCheckOut'] | null;
     };
     /** AttemptPage */
@@ -900,6 +944,17 @@ export interface components {
     AttemptSaved: {
       attempt: components['schemas']['AttemptOut'];
       progress: components['schemas']['ItemProgressOut'];
+    };
+    /** AutoCheck */
+    AutoCheck: {
+      choice?: components['schemas']['ChoiceCheck'] | null;
+    };
+    /** ChoiceCheck */
+    ChoiceCheck: {
+      /** Correct */
+      correct: boolean;
+      /** Expected */
+      expected: string;
     };
     /** ClipOut */
     ClipOut: {
@@ -1008,6 +1063,112 @@ export interface components {
       /** Title */
       title: string;
     };
+    /** DrillDetail */
+    DrillDetail: {
+      /** Audio Group Id */
+      audio_group_id: string | null;
+      /** Body */
+      body: {
+        [key: string]: unknown;
+      };
+      /**
+       * Bookmarked
+       * @default false
+       */
+      bookmarked: boolean;
+      /** Check Mode */
+      check_mode: string;
+      /** Criteria */
+      criteria: {
+        [key: string]: string;
+      };
+      /** Finding Kinds */
+      finding_kinds: string[];
+      /** Has Audio */
+      has_audio: boolean;
+      /** Hint Clip */
+      hint_clip: string | null;
+      /** Id */
+      id: string;
+      /** Kind */
+      kind: string;
+      /** Level */
+      level: string | null;
+      /** Module Count */
+      module_count: number;
+      /** Module Id */
+      module_id: string;
+      /**
+       * Module Kind
+       * @enum {string}
+       */
+      module_kind:
+        | 'exercises'
+        | 'gym'
+        | 'interruptions'
+        | 'pressure'
+        | 'debugging'
+        | 'code_review'
+        | 'consistency'
+        | 'studio';
+      /** Module Title */
+      module_title: string;
+      next: components['schemas']['DrillPlace'] | null;
+      /** Position */
+      position: number;
+      problem: components['schemas']['DrillProblem'] | null;
+      /** Problem Id */
+      problem_id: string | null;
+      progress?: components['schemas']['ItemProgressOut'] | null;
+      /** Prompt Clip */
+      prompt_clip: string | null;
+      /** Reveal Clip */
+      reveal_clip: string | null;
+      /** Reveal Text */
+      reveal_text: string | null;
+      /** Title */
+      title: string;
+    };
+    /**
+     * DrillPlace
+     * @description Enough to link to a drill. Positions count from 0.
+     */
+    DrillPlace: {
+      /** Id */
+      id: string;
+      /** Position */
+      position: number;
+    };
+    /**
+     * DrillProblem
+     * @description The coding problem a drill is about.
+     */
+    DrillProblem: {
+      /** Id */
+      id: string;
+      /** Statement */
+      statement: string;
+      /** Title */
+      title: string;
+    };
+    /**
+     * DrillResponse
+     * @description What the learner did in a drill besides their words. Each kind of drill takes its own part.
+     */
+    DrillResponse: {
+      /** Choice */
+      choice?: string | null;
+      /** Code */
+      code?: string | null;
+      /** Findings */
+      findings?: components['schemas']['FindingIn'][] | null;
+      tests?: components['schemas']['TestCounts'] | null;
+    };
+    /** DrillSet */
+    DrillSet: {
+      /** Items */
+      items: components['schemas']['DrillPlace'][];
+    };
     /** EventBatch */
     EventBatch: {
       /** Events */
@@ -1045,6 +1206,18 @@ export interface components {
       };
       /** Position */
       position: number;
+    };
+    /**
+     * FindingIn
+     * @description Something the learner would change in a code review.
+     */
+    FindingIn: {
+      /** Comment */
+      comment: string;
+      /** Kind */
+      kind: string;
+      /** Line */
+      line?: number | null;
     };
     /** FinishRequest */
     FinishRequest: {
@@ -1947,6 +2120,17 @@ export interface components {
       /** Type */
       type: string;
     };
+    /**
+     * TestCounts
+     * @description How many of a debugging challenge's cases the learner's code passed, as their browser
+     *     reported it: learner code never runs on the server.
+     */
+    TestCounts: {
+      /** Passed */
+      passed: number;
+      /** Total */
+      total: number;
+    };
     /** TokenIn */
     TokenIn: {
       /** Token */
@@ -2485,6 +2669,79 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['DemoDetail'];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  drill_set_api_v1_drill_sets_get: {
+    parameters: {
+      query: {
+        module: string;
+        pick: 'random' | 'due';
+        count?: number;
+        level?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DrillSet'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_drill_api_v1_drills__module_id___ref__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        module_id: string;
+        ref: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DrillDetail'];
         };
       };
       /** @description Not found */

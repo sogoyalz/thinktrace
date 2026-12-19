@@ -51,6 +51,8 @@ class Attempt(Base):
     answer_mode: Mapped[str]
     answer_text: Mapped[str | None]
     duration_ms: Mapped[int | None]
+    # What they did in a drill besides their words: a choice, a list of findings, or code.
+    response: Mapped[JsonObject | None]
     # Key points the learner ticked themselves.
     self_check: Mapped[JsonObject | None]
     # What the rule engine matched: key points, required concepts, misconceptions.

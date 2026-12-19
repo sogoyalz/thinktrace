@@ -1,4 +1,7 @@
-/** Questions: the modules, their lists, one question, bookmarks, sets and saved attempts. */
+/**
+ * Questions and drills: the modules, their lists, bookmarks, sets and saved attempts, and one
+ * question. One drill is in features/drills/api.ts.
+ */
 import {
   type QueryClient,
   keepPreviousData,
@@ -11,7 +14,8 @@ import type { components } from '../../lib/api/schema.ts';
 import { useSession } from '../auth/session.ts';
 
 export type Question = components['schemas']['QuestionDetail'];
-export type QuestionSummary = components['schemas']['ItemSummary'];
+export type ItemSummary = components['schemas']['ItemSummary'];
+export type QuestionSummary = ItemSummary;
 export type QuestionKind = Question['module_kind'];
 export type ModuleSummary = components['schemas']['ModuleSummary'];
 export type ModuleDetail = components['schemas']['ModuleDetail'];
@@ -42,25 +46,35 @@ const QUESTION_KINDS: readonly string[] = [
   'system_design',
 ] satisfies QuestionKind[];
 
+/** What the lists, attempts and bookmarks need to know about a question or a drill. */
+export interface ItemKey {
+  readonly module_id: string;
+  readonly id: string;
+}
+
 export function isQuestionModule(module: { readonly kind: string }): boolean {
   return QUESTION_KINDS.includes(module.kind);
 }
 
-const ROOT = 'questions';
-const keys = {
+export const ROOT = 'questions';
+export const keys = {
   modules: [ROOT, 'modules'] as const,
   module: (id: string) => [ROOT, 'module', id] as const,
   progress: [ROOT, 'progress'] as const,
   list: (id: string, filters: QuestionFilters, signedIn: boolean) =>
     [ROOT, 'list', id, filters, signedIn] as const,
   question: (id: string) => [ROOT, 'question', id] as const,
-  attempts: (id: string, page: number) => [ROOT, 'attempts', id, page] as const,
+  drill: (moduleId: string, ref: string) => [ROOT, 'drill', moduleId, ref] as const,
+  attempts: (item: ItemKey, page: number) =>
+    [ROOT, 'attempts', item.module_id, item.id, page] as const,
 };
 
-export function useQuestionModules() {
+/** The modules of one area of the site: questions or drills. */
+export function useModules(belongs: (module: ModuleSummary) => boolean) {
   return useQuery({
     queryKey: keys.modules,
-    queryFn: async () => (await call(api.GET('/api/v1/modules'))).filter(isQuestionModule),
+    queryFn: () => call(api.GET('/api/v1/modules')),
+    select: (modules) => modules.filter(belongs),
   });
 }
 
@@ -115,14 +129,14 @@ export function useQuestion(itemId: string) {
   });
 }
 
-export function useAttempts(question: Question, page: number) {
+export function useAttempts(item: ItemKey, page: number) {
   return useQuery({
-    queryKey: keys.attempts(question.id, page),
+    queryKey: keys.attempts(item, page),
     queryFn: () =>
       call(
         api.GET('/api/v1/modules/{module_id}/items/{item_id}/attempts', {
           params: {
-            path: { module_id: question.module_id, item_id: question.id },
+            path: { module_id: item.module_id, item_id: item.id },
             query: { page, page_size: ATTEMPT_PAGE_SIZE },
           },
         }),
@@ -131,38 +145,47 @@ export function useAttempts(question: Question, page: number) {
   });
 }
 
+function isOneItem(queryKey: readonly unknown[]): boolean {
+  return queryKey[0] === ROOT && (queryKey[1] === 'question' || queryKey[1] === 'drill');
+}
+
 /** Lists and counts depend on progress and bookmarks, so they are read again after a change. */
 function refreshLists(client: QueryClient) {
   return client.invalidateQueries({
-    predicate: ({ queryKey }) => queryKey[0] === ROOT && queryKey[1] !== 'question',
+    predicate: ({ queryKey }) => queryKey[0] === ROOT && !isOneItem(queryKey),
   });
 }
 
-function changeQuestion(client: QueryClient, id: string, changes: Partial<Question>) {
-  client.setQueryData<Question>(keys.question(id), (question) =>
-    question === undefined ? question : { ...question, ...changes },
+/** Changes a question or drill that is already loaded, without asking for it again. */
+function changeItem(client: QueryClient, item: ItemKey, changes: Partial<ItemSummary>) {
+  client.setQueriesData<ItemSummary>(
+    { predicate: ({ queryKey }) => isOneItem(queryKey) },
+    (loaded) =>
+      loaded?.id === item.id && loaded.module_id === item.module_id
+        ? { ...loaded, ...changes }
+        : loaded,
   );
 }
 
 /** Sending the same attempt again is safe: the API knows it by its id. */
-export function useSaveAttempt(question: Question) {
+export function useSaveAttempt(item: ItemKey) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (attempt: AttemptInput): Promise<AttemptSaved> =>
       call(
         api.POST('/api/v1/modules/{module_id}/items/{item_id}/attempts', {
-          params: { path: { module_id: question.module_id, item_id: question.id } },
+          params: { path: { module_id: item.module_id, item_id: item.id } },
           body: attempt,
         }),
       ),
     onSuccess: ({ progress }) => {
-      changeQuestion(client, question.id, { progress });
+      changeItem(client, item, { progress });
       void refreshLists(client);
     },
   });
 }
 
-export function useBookmark(item: { readonly module_id: string; readonly id: string }) {
+export function useBookmark(item: ItemKey) {
   const client = useQueryClient();
   return useMutation({
     scope: { id: `bookmark-${item.module_id}-${item.id}` },
@@ -172,7 +195,7 @@ export function useBookmark(item: { readonly module_id: string; readonly id: str
       await call(on ? api.PUT(path, options) : api.DELETE(path, options));
     },
     onSuccess: (_, on) => {
-      changeQuestion(client, item.id, { bookmarked: on });
+      changeItem(client, item, { bookmarked: on });
       return refreshLists(client);
     },
   });
@@ -185,23 +208,19 @@ export interface SetRequest {
   readonly level?: string | null;
 }
 
-/** Asks for a few question ids to work through. A new random set every time, so never cached. */
-export function useStartSet() {
-  return useMutation({
-    mutationFn: async ({ pick, module, level }: SetRequest) => {
-      const set = await call(
-        api.GET('/api/v1/question-sets', {
-          params: {
-            query: {
-              pick,
-              count: SET_SIZE,
-              ...(module === undefined ? {} : { module }),
-              ...(level == null ? {} : { level }),
-            },
-          },
-        }),
-      );
-      return set.ids;
-    },
-  });
+/** A few question ids to work through. */
+export async function pickQuestions({ pick, module, level }: SetRequest) {
+  const set = await call(
+    api.GET('/api/v1/question-sets', {
+      params: {
+        query: {
+          pick,
+          count: SET_SIZE,
+          ...(module === undefined ? {} : { module }),
+          ...(level == null ? {} : { level }),
+        },
+      },
+    }),
+  );
+  return set.ids;
 }

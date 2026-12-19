@@ -26,6 +26,7 @@ from thinktrace_api.content_import.loaders import MODULES
 from thinktrace_api.db import normalise_url
 from thinktrace_api.models import ContentRelease
 from thinktrace_api.routers.attempts import CHECKLISTS
+from thinktrace_api.routers.drills import DRILL_MODULE_KINDS
 from thinktrace_api.routers.questions import QUESTION_MODULE_KINDS
 
 pytestmark = pytest.mark.anyio
@@ -153,6 +154,46 @@ async def test_every_question_is_found_by_its_id(api: AsyncClient) -> None:
                 assert all(points and all(isinstance(point, str) for point in points) for points in lists)
                 found[module["kind"]] += 1
     assert found == {"knowledge": 287, "resume": 40, "behavioral": 32, "system_design": 20}
+
+
+async def test_every_drill_has_what_its_page_needs(api: AsyncClient) -> None:
+    found: Counter[str] = Counter()
+    for module in await get_json(api, "/modules"):
+        kind = module["kind"]
+        if kind not in DRILL_MODULE_KINDS:
+            continue
+        ref = "1"
+        while ref:
+            drill = await get_json(api, f"/drills/{module['id']}/{ref}")
+            body, where = drill["body"], f"{module['id']}/{drill['id']}"
+            found[kind] += 1
+            assert drill["position"] == found[kind] - 1, where
+            assert bool(drill["problem"]) == bool(drill["problem_id"]), where
+            # A clip is read out before the answer, or after it for the kinds that explain.
+            assert bool(drill["prompt_clip"]) == (kind not in ("consistency", "studio")), where
+            assert bool(drill["reveal_clip"]) == (kind in ("debugging", "consistency", "studio")), where
+            assert all(body[name] for name in CHECKLISTS[drill["kind"]] if kind != "consistency"), where
+            if kind == "gym":
+                assert set(body["focus"]) <= drill["criteria"].keys() and len(drill["criteria"]) == 5, where
+            if kind == "code_review":
+                assert {f["kind"] for f in body["findings"]} <= set(drill["finding_kinds"]), where
+            if kind == "debugging":
+                assert drill["hint_clip"] and body["buggy_code"] != body["fixed_code"], where
+            if kind == "consistency":
+                assert body["label"] in ("consistent", "inconsistent") and body["code_source"], where
+            if kind == "studio":
+                assert body["default_approach"] in {a["id"] for a in body["approaches"]}, where
+            ref = drill["next"]["id"] if drill["next"] else ""
+    assert found == {
+        "exercises": 120,
+        "gym": 30,
+        "interruptions": 15,
+        "pressure": 57,
+        "debugging": 30,
+        "code_review": 8,
+        "consistency": 60,
+        "studio": 30,
+    }
 
 
 async def test_prompts_about_the_learner_never_have_an_example_answer(api: AsyncClient) -> None:

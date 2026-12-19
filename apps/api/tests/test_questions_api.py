@@ -187,7 +187,9 @@ async def test_an_attempt_is_saved_with_its_check_and_next_review(
         "answer_mode": "typed",
         "answer_text": "It shares memory.",
         "duration_ms": 90_000,
+        "response": None,
         "self_check": {"covered": {"key_points": [0, 2]}, "total": 3},
+        "auto_check": None,
         "rating": 3,
         "created_at": saved["attempt"]["created_at"],
     }
@@ -269,7 +271,7 @@ async def test_a_topic_checks_several_lists(client: AsyncClient) -> None:
     [
         (f"os/items/{QUESTION}", {"covered": {"key_points": [3]}}, "unknown_point"),
         (f"os/items/{QUESTION}", {"covered": {"include": [0]}}, "unknown_point"),
-        ("pressure/items/greedy-coins", {}, "attempts_not_supported"),
+        ("course/items/course-01", {}, "attempts_not_supported"),
         (f"os/items/{QUESTION}", {"rating": 4}, "validation_error"),
         (f"os/items/{QUESTION}", {"rating": None}, "validation_error"),
         (f"os/items/{QUESTION}", {"answer_text": "x" * 20_001}, "validation_error"),

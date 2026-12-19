@@ -302,7 +302,7 @@ The tables are grouped by area. Rules for all of them:
 
 | Table | Columns | Notes |
 |---|---|---|
-| `attempts` | id, user_id, item_id, module_id, answer_mode (`typed`, `spoken`, `both`), answer_text, recording_id NULL, duration_ms, self_check JSONB (which key points the learner ticked), auto_check JSONB (matched key points, required concepts, misconceptions), rating 0–3 NULL, created_at | One answer to one question or drill |
+| `attempts` | id, user_id, item_id, module_id, answer_mode (`typed`, `spoken`, `both`), answer_text, recording_id NULL, duration_ms, self_check JSONB (which key points the learner ticked), auto_check JSONB (matched key points, required concepts, misconceptions; whether a consistency label was right), response JSONB NULL (a drill's choice, findings or code), rating 0–3 NULL, created_at | One answer to one question or drill |
 | `item_progress` | user_id + module_id + item_id PK, status (`new`, `seen`, `practised`, `confident`), attempts_count, best_rating, last_attempt_at, next_review_at, interval_days, ease | Spaced review (a simple SM-2 variant) |
 | `lesson_progress` | user_id + module_id + item_id PK, last_turn_index, completed_at | Course chapters, AlgoHear lessons and interviews |
 | `bookmarks` | user_id + module_id + item_id PK, created_at | |
@@ -352,6 +352,7 @@ All routes are under `/api/v1`, except `/health`.
 | Recording | POST `/recordings` (for a session or attempt); PUT `/recordings/{id}/chunks/{idx}`; POST `/recordings/{id}/finalize`; GET `/recordings/{id}` (owner only, signed URL) | Each chunk is at most 2 MB; each recording at most 30 minutes |
 | Transcripts | POST `/recordings/{id}/transcribe` (202 Accepted, starts a job); GET `/recordings/{id}/transcript`; PATCH `/transcript-segments/{id}` | Behind the `TRANSCRIPTION` flag (D4) |
 | Questions | GET `/questions/{item_id}`; GET `/question-sets?pick=&count=&module=&level=` | One question by its id, and a short set to work through (Step 11) |
+| Drills | GET `/drills/{module_id}/{ref}`; GET `/drill-sets?module=&pick=&count=&level=` | One drill by its id or number, and a short set from one module (Step 12) |
 | Attempts | POST `/modules/{id}/items/{item_id}/attempts`; GET `/modules/{id}/items/{item_id}/attempts`; GET `/attempts/{id}` | The learner rates it and ticks the points covered; from Step 15 the rule engine also checks it as soon as it is saved |
 | Review | POST `/sessions/{id}/evaluate` (202 Accepted); GET `/sessions/{id}/review`; POST `/findings/{id}/dispute` | |
 | Jobs | GET `/jobs/{id}` | Only the owner of the job can see it |
@@ -381,6 +382,7 @@ All routes are under `/api/v1`, except `/health`.
 | `/questions/:moduleId` | Question list | Level filter, search, progress, "practise 5 at random", "due for review" |
 | `/questions/item/:itemId` | Answer a question | Hear or read the question, answer by typing or recording, a timer, then reveal the key points, tick the ones covered, see common mistakes and follow-ups, and rate confidence |
 | `/drills` | Drill hub | Exercises, gym, interruptions, pressure, debugging, code review, consistency, solution studio |
+| `/drills/:moduleId` | Drill list | The same filters, search and sets as the question list |
 | `/drills/:moduleId/:itemId` | Drill player | A layout for each kind (section 7.2) |
 | `/simulator` | Interview simulator | A full mock interview driven by `simulator/policy.json`: stages, the hint ladder and interviewer-bank clips, with the editor alongside |
 | `/demos`, `/demos/:id` | Replay library | The 35 demo replays |
@@ -1064,7 +1066,7 @@ Follow section 2. Build /learn and the lesson player for the course (16 chapters
   - Web: 31 new, for the keyboard, sound and its failures, text mode, the saved place, the exercise box and the Learn page, with axe checks.
   - Playwright: `e2e/learn.spec.ts` has five journeys, with axe on the pages. They use a generated tone instead of the real recordings. Only one of them signs up, because the API allows three new accounts an hour from one address and the other journeys need two.
 - **Checks:** 381 web tests, 441 API tests and 1,236 root tests pass, and so do all 16 Playwright tests (3.1 minutes). One real chapter was also played to the end, muted, through a temporary local API with audio switched on.
-- **Left for later:** linking each exercise to its matching drill (Step 12).
+- **Left for later:** linking each exercise to its matching drill (done in Step 12).
 
 ### Step 11: Question modules
 
@@ -1110,7 +1112,7 @@ knowledge subjects, resume, behavioural and system design, plus the Attempts API
 - **Examples:** of the 52 Python examples, 45 run in the browser. The other 7 say why they cannot: 5 start threads, 1 runs an event loop and 1 makes links between files. SQL examples show the statements and the expected rows.
 - **Changed from the plan:**
   - Answers given out loud are stored as `spoken` with no text. Nothing is recorded until Step 14.
-  - Drills cannot be saved as attempts yet; Step 12 adds their kinds to `CHECKLISTS` in `routers/attempts.py`.
+  - Drills could not be saved as attempts in this step. Step 12 added their kinds.
 - **Fixed on the way:** the Python runner (Step 8) failed on any code that used `@dataclass`, a learner's own solution included, because it ran the code in a module Python could not look up. The judge's version is now 2.
 - **Known limits:**
   - An unsaved typed answer stays in the browser after signing out, like the practice drafts (Step 21).
@@ -1141,6 +1143,39 @@ consistency (60), solution studio (30).
 **Done when:** every drill kind is playable from start to finish and saves attempts.
 
 **Tests:** one end-to-end test per drill kind, plus automatic labelling for consistency.
+
+**Status:** done 2026-12-18. All eight kinds can be played from start to finish and saved, and all 350 drills open in Chrome and can be checked. Notes on what was built:
+- **The API** (`routers/drills.py`, `routers/attempts.py`):
+  - `GET /drills/{module_id}/{ref}` gives one drill with its problem, the clips that have a file, and the next drill. `ref` is its id, or its number in the module counting from 1.
+  - `GET /drill-sets?module=&pick=random|due` picks up to 20 drills from one module.
+  - Attempts accept every drill kind. The new `attempts.response` column (migration `0006`) keeps the part of an answer that is not words: the label or approach chosen, the findings, or the code and how many cases it passed.
+  - The server marks a consistency label itself and stores the result in `auto_check`. It refuses a label or approach that does not exist, and a kind of finding the content does not have.
+- **The pages:**
+  - `/drills` lists the eight kinds with your progress, and `/drills/:moduleId` has the same search, filters, bookmarks and sets as the questions. Both are open to visitors; answering needs an account.
+  - Every drill goes the same way: read, answer out loud or in writing, "Check my answer", rate, save, next drill. An unsaved answer is kept in the browser.
+  - **Exercises, interruptions and pressure** show the points to tick (interruptions have none) and one way to say it. Pressure shows what changes before the answer.
+  - **Gym** has a countdown of the drill's own length. It starts only when asked and never stops the learner. The criteria the drill practises can be ticked; the others are listed.
+  - **Debugging** shows the buggy code and an editable copy that runs in the browser against the drill's cases. Checking shows an input that fails, the cause and the fix. A pass count is saved only if that exact code was run.
+  - **Code review** takes a list of findings, each with a kind, a comment and an optional line. The expected ones are then shown by kind, to tick, with an improved version.
+  - **Consistency** asks for a label before it shows anything, then says whether it was right, with the evidence.
+  - **Solution studio** asks for an approach, then shows what each one costs and when to prefer it. The choice is not marked right or wrong.
+- **Course chapters:** each of the 16 chapter exercises now links to a drill on the same skill (`features/learn/chapterDrills.ts`). This was left from Step 10.
+- **Shared with the questions:** the hub, the list, the rating, the saved message and the earlier answers are now the same components for both.
+- **Choices to know about:**
+  - Consistency drills are addressed by number, because their ids end in "buggy" or "fixed", which is the answer. The ids and the content still reach the browser, so someone who looks at the network traffic can find it, as with the questions.
+  - The recorded explanation of a consistency drill describes the bug, so it is offered only with the version that has the bug.
+  - Trees are written as [value, left, right], as in the content.
+- **Known limits:**
+  - The number of cases passed comes from the learner's browser and is not checked by the server.
+  - Results of the last run stay on the page while the code is being edited.
+  - No one has listened to the clips on these pages.
+- **Tests:**
+  - API: 31 new, including every one of the 350 real drills.
+  - Web: 35 new, with axe checks on the pages.
+  - Playwright: `e2e/drills.spec.ts` has 13 journeys: one for each kind, a set of five, the chapter links, a phone-sized screen, all 350 drills, and all 30 debugging challenges (the buggy code fails and the fixed code passes).
+  - The shared account now signs in once and keeps its session, because the API limits how often one address may sign in.
+- **Checks:** 458 web tests, 516 API tests and 1,238 root tests pass, and so do all 34 Playwright tests (9 minutes).
+- **Left for later:** recording an answer (Step 14).
 
 ### Step 13: Interview simulator
 

@@ -153,6 +153,16 @@
             "minimum": 0.0,
             "title": "Rating",
             "type": "integer"
+          },
+          "response": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrillResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": ["id", "rating"],
@@ -175,6 +185,16 @@
               }
             ],
             "title": "Answer Text"
+          },
+          "auto_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutoCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "created_at": {
             "format": "date-time",
@@ -216,6 +236,16 @@
             ],
             "title": "Rating"
           },
+          "response": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrillResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "self_check": {
             "anyOf": [
               {
@@ -234,7 +264,9 @@
           "answer_mode",
           "answer_text",
           "duration_ms",
+          "response",
           "self_check",
+          "auto_check",
           "rating",
           "created_at"
         ],
@@ -278,6 +310,37 @@
         },
         "required": ["attempt", "progress"],
         "title": "AttemptSaved",
+        "type": "object"
+      },
+      "AutoCheck": {
+        "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChoiceCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "AutoCheck",
+        "type": "object"
+      },
+      "ChoiceCheck": {
+        "properties": {
+          "correct": {
+            "title": "Correct",
+            "type": "boolean"
+          },
+          "expected": {
+            "title": "Expected",
+            "type": "string"
+          }
+        },
+        "required": ["expected", "correct"],
+        "title": "ChoiceCheck",
         "type": "object"
       },
       "ClipOut": {
@@ -546,6 +609,325 @@
         "title": "DemoSummary",
         "type": "object"
       },
+      "DrillDetail": {
+        "properties": {
+          "audio_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Group Id"
+          },
+          "body": {
+            "additionalProperties": true,
+            "title": "Body",
+            "type": "object"
+          },
+          "bookmarked": {
+            "default": false,
+            "title": "Bookmarked",
+            "type": "boolean"
+          },
+          "check_mode": {
+            "title": "Check Mode",
+            "type": "string"
+          },
+          "criteria": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Criteria",
+            "type": "object"
+          },
+          "finding_kinds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Finding Kinds",
+            "type": "array"
+          },
+          "has_audio": {
+            "title": "Has Audio",
+            "type": "boolean"
+          },
+          "hint_clip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint Clip"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "module_count": {
+            "title": "Module Count",
+            "type": "integer"
+          },
+          "module_id": {
+            "title": "Module Id",
+            "type": "string"
+          },
+          "module_kind": {
+            "enum": [
+              "exercises",
+              "gym",
+              "interruptions",
+              "pressure",
+              "debugging",
+              "code_review",
+              "consistency",
+              "studio"
+            ],
+            "title": "Module Kind",
+            "type": "string"
+          },
+          "module_title": {
+            "title": "Module Title",
+            "type": "string"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrillPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrillProblem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "problem_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem Id"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ItemProgressOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prompt_clip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Clip"
+          },
+          "reveal_clip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reveal Clip"
+          },
+          "reveal_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reveal Text"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "module_id",
+          "id",
+          "kind",
+          "position",
+          "title",
+          "level",
+          "problem_id",
+          "has_audio",
+          "audio_group_id",
+          "body",
+          "module_title",
+          "module_kind",
+          "module_count",
+          "next",
+          "problem",
+          "check_mode",
+          "criteria",
+          "finding_kinds",
+          "prompt_clip",
+          "hint_clip",
+          "reveal_clip",
+          "reveal_text"
+        ],
+        "title": "DrillDetail",
+        "type": "object"
+      },
+      "DrillPlace": {
+        "description": "Enough to link to a drill. Positions count from 0.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": ["id", "position"],
+        "title": "DrillPlace",
+        "type": "object"
+      },
+      "DrillProblem": {
+        "description": "The coding problem a drill is about.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": ["id", "title", "statement"],
+        "title": "DrillProblem",
+        "type": "object"
+      },
+      "DrillResponse": {
+        "additionalProperties": false,
+        "description": "What the learner did in a drill besides their words. Each kind of drill takes its own part.",
+        "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "findings": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FindingIn"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Findings"
+          },
+          "tests": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TestCounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "DrillResponse",
+        "type": "object"
+      },
+      "DrillSet": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DrillPlace"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": ["items"],
+        "title": "DrillSet",
+        "type": "object"
+      },
       "EventBatch": {
         "properties": {
           "events": {
@@ -651,6 +1033,40 @@
         },
         "required": ["case_id", "input", "expected", "position"],
         "title": "ExampleTest",
+        "type": "object"
+      },
+      "FindingIn": {
+        "additionalProperties": false,
+        "description": "Something the learner would change in a code review.",
+        "properties": {
+          "comment": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          },
+          "kind": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Kind",
+            "type": "string"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          }
+        },
+        "required": ["kind", "comment"],
+        "title": "FindingIn",
         "type": "object"
       },
       "FinishRequest": {
@@ -3065,6 +3481,27 @@
         "title": "StoredEvent",
         "type": "object"
       },
+      "TestCounts": {
+        "additionalProperties": false,
+        "description": "How many of a debugging challenge's cases the learner's code passed, as their browser\nreported it: learner code never runs on the server.",
+        "properties": {
+          "passed": {
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Passed",
+            "type": "integer"
+          },
+          "total": {
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": ["passed", "total"],
+        "title": "TestCounts",
+        "type": "object"
+      },
       "TokenIn": {
         "additionalProperties": false,
         "properties": {
@@ -3883,6 +4320,146 @@
         },
         "summary": "Get Demo",
         "tags": ["learn"]
+      }
+    },
+    "/api/v1/drill-sets": {
+      "get": {
+        "description": "Drills from one module to work through: any at random, or the reviews that are due,\nlongest wait first.",
+        "operationId": "drill_set_api_v1_drill_sets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "module",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "pattern": "^[a-z0-9][a-z0-9._-]*$",
+              "title": "Module",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pick",
+            "required": true,
+            "schema": {
+              "enum": ["random", "due"],
+              "title": "Pick",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Count",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrillSet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Drill Set",
+        "tags": ["drills"]
+      }
+    },
+    "/api/v1/drills/{module_id}/{ref}": {
+      "get": {
+        "description": "One drill, by its id or its number in the module (from 1).",
+        "operationId": "get_drill_api_v1_drills__module_id___ref__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "module_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "pattern": "^[a-z0-9][a-z0-9._-]*$",
+              "title": "Module Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "pattern": "^[a-z0-9][a-z0-9._-]*$",
+              "title": "Ref",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrillDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Drill",
+        "tags": ["drills"]
       }
     },
     "/api/v1/lessons": {

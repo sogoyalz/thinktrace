@@ -52,9 +52,9 @@ describe('route table', () => {
     ]) {
       expect(PATHS).toContain(path);
     }
-    // 21 public pages (with /status), 11 signed-in pages and 10 admin pages, plus the
+    // 22 public pages (with /status), 11 signed-in pages and 10 admin pages, plus the
     // development tools (only in development builds, which tests are).
-    expect(PATHS.filter((path) => !path.startsWith('/dev/'))).toHaveLength(42);
+    expect(PATHS.filter((path) => !path.startsWith('/dev/'))).toHaveLength(43);
     expect(PATHS.filter((path) => path.startsWith('/dev/'))).toEqual(
       import.meta.env.DEV ? ['/dev/runner'] : [],
     );
@@ -93,12 +93,14 @@ describe('layout', () => {
 
   it('says plainly that a placeholder page is not built yet', async () => {
     signedInAs(null);
-    renderRoutes(routes, '/drills');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Drills' })).toBeInTheDocument();
+    renderRoutes(routes, '/demos');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Replay library' }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { level: 2, name: 'This page is not built yet' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/arrives in build step 12/)).toBeInTheDocument();
+    expect(screen.getByText(/arrives in build step 16/)).toBeInTheDocument();
   });
 
   it('shows a 404 page inside the layout', async () => {
@@ -162,7 +164,7 @@ describe('layout', () => {
 
   it('has no accessibility violations on a placeholder page, signed out', async () => {
     signedInAs(null);
-    const { container } = renderRoutes(routes, '/drills');
+    const { container } = renderRoutes(routes, '/demos');
     await screen.findByRole('link', { name: 'Sign in' });
     expect(await axeViolations(container, { page: true })).toEqual([]);
   });

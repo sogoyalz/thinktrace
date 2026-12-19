@@ -1,6 +1,8 @@
 /** The exercise at the end of a course chapter, with a place to write an answer. */
 import { useState } from 'react';
 import { Textarea } from '../../components/ui/FormField.tsx';
+import { TextLink } from '../../components/ui/Link.tsx';
+import { CHAPTER_DRILLS } from './chapterDrills.ts';
 import { MAX_NOTE_LENGTH, readNote, writeNote } from './exerciseNotes.ts';
 
 interface LessonExerciseProps {
@@ -13,6 +15,7 @@ interface LessonExerciseProps {
 export function LessonExercise({ lessonId, exercise, owner }: LessonExerciseProps) {
   const [text, setText] = useState(() => readNote(owner, lessonId));
   const [kept, setKept] = useState(true);
+  const drill = CHAPTER_DRILLS[lessonId];
   return (
     <section
       aria-labelledby="lesson-exercise"
@@ -35,6 +38,11 @@ export function LessonExercise({ lessonId, exercise, owner }: LessonExerciseProp
           setKept(writeNote(owner, lessonId, event.target.value));
         }}
       />
+      {drill && (
+        <p>
+          Practise it with a drill: <TextLink to={drill.path}>{drill.name}</TextLink>.
+        </p>
+      )}
     </section>
   );
 }

@@ -6,7 +6,7 @@
  * reload and is sent afterwards. Runs against a real API and database (see playwright.config.ts).
  */
 import { type Page, expect, test } from '@playwright/test';
-import { expectNoAxeViolations, signUp } from './support.ts';
+import { expectNoAxeViolations, signUp, typeCode } from './support.ts';
 
 const API = 'http://127.0.0.1:8766';
 
@@ -19,37 +19,13 @@ const SOLUTION = `def pair_sum(nums: list[int], target: int) -> list[int]:
     return []
 `;
 
+const EDITOR = 'Solution in Python';
 const NOTE = 'Check for the complement before storing, so an index is never used twice.';
 
 interface StoredSession {
   status: string;
   submitted: boolean;
   resume: { code: { source: string } | null; notes: Record<string, string> };
-}
-
-/**
- * Replaces the code by typing it as a learner would: each line without its indentation, which
- * the editor adds after a line ending in ":", stepping back out with Shift+Tab. The short pause
- * between keys gives the editor time to read each line, as it has when a person types.
- */
-async function typeCode(page: Page, code: string) {
-  await expect(page.locator('.monaco-editor')).toBeVisible({ timeout: 30_000 });
-  await page.getByRole('textbox', { name: 'Solution in Python' }).focus();
-  await page.keyboard.press('ControlOrMeta+a');
-  await page.keyboard.press('Delete');
-  let indent = 0;
-  for (const [index, line] of code.split('\n').entries()) {
-    const text = line.trimStart();
-    const wanted = line.length - text.length;
-    if (index > 0) {
-      await page.keyboard.press('Enter');
-      for (let level = indent; level > wanted; level -= 4) {
-        await page.keyboard.press('Shift+Tab');
-      }
-    }
-    await page.keyboard.type(text, { delay: 20 });
-    indent = wanted + (text.endsWith(':') ? 4 : 0);
-  }
 }
 
 /** What the server has stored for the session. */
@@ -117,7 +93,7 @@ test('pick a problem, code, run, submit, reload and finish', async ({ page }) =>
   // The room: write a solution, run the examples, submit.
   await expect(page).toHaveURL(/\/practice\/session\/[0-9a-f-]{36}$/);
   const sessionId = page.url().split('/').at(-1) ?? '';
-  await typeCode(page, SOLUTION);
+  await typeCode(page, EDITOR, SOLUTION);
   await expect(page.getByText('Saved', { exact: true })).toBeVisible();
   await expectNoAxeViolations(page);
 
@@ -147,7 +123,7 @@ test('pick a problem, code, run, submit, reload and finish', async ({ page }) =>
   const events = `${API}/api/v1/sessions/${sessionId}/events`;
   await page.route(events, (route) => route.abort('internetdisconnected'));
   const offline = `# Store each index only after checking it.\n${SOLUTION}`;
-  await typeCode(page, offline);
+  await typeCode(page, EDITOR, offline);
   await page.getByRole('textbox', { name: 'Your notes' }).focus();
   await expect(page.getByText('Kept on this device', { exact: true })).toBeVisible({
     timeout: 15_000,

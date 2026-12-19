@@ -1,8 +1,10 @@
-"""Attempts: one answer to one question, kept with the learner's own check of it (Step 11).
+"""Attempts: one answer to one question (Step 11) or drill (Step 12), kept with the learner's
+own check of it.
 
 Saving an attempt also moves the item's next review (spaced_review.py) and counts towards the
 learner's day, all in one transaction. The browser makes the attempt's id, so sending the same
-attempt again after a lost reply changes nothing. The automatic check arrives in Step 15.
+attempt again after a lost reply changes nothing. The only automatic check so far is whether a
+claim and its code were labelled correctly; the rest arrive in Step 15.
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ from thinktrace_api.auth.sessions import now
 from thinktrace_api.content_release import ActiveRelease
 from thinktrace_api.db import DbSession
 from thinktrace_api.errors import AppError
-from thinktrace_api.models import Attempt, ContentItem, ItemProgress, User
+from thinktrace_api.models import Attempt, ContentItem, ItemProgress, Module, User
 from thinktrace_api.pagination import Page, Paging
 from thinktrace_api.routers.catalog import find_item
 from thinktrace_api.routers.common import NOT_FOUND_ERRORS, ItemProgressOut, Slug, not_found
@@ -32,15 +34,72 @@ router = APIRouter(tags=["attempts"])
 
 MAX_ANSWER = 20_000
 MAX_DURATION_MS = 4 * 60 * 60 * 1000
-# The lists in an item's body that a learner checks their answer against, by item kind.
+MAX_CODE = 20_000
+# The lists in an item's body that a learner checks their answer against, by item kind. Some
+# drills have none: the learner compares their answer with a model and rates it.
 CHECKLISTS = {
     "question": ("key_points",),
     "prompt": ("include",),
     "topic": ("clarify", "components", "trade_offs"),
+    "exercise": ("required_concepts",),
+    "gym_exercise": ("focus",),
+    "drill": (),
+    "scenario": ("expected_reasoning",),
+    "challenge": (),
+    "review": ("findings",),
+    "comparison": (),
+}
+# What a drill takes besides an answer in words, by module kind.
+RESPONSE_PARTS = {
+    "debugging": frozenset({"code", "tests"}),
+    "code_review": frozenset({"findings"}),
+    "consistency": frozenset({"choice"}),
+    "studio": frozenset({"choice"}),
 }
 
 PointIndex = Annotated[int, Field(ge=0, le=1000)]
 Answer = Annotated[str, StringConstraints(strip_whitespace=True, max_length=MAX_ANSWER)]
+
+
+class FindingIn(BaseModel):
+    """Something the learner would change in a code review."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Annotated[str, Field(min_length=1, max_length=40)]
+    line: int | None = Field(default=None, ge=1, le=10_000)
+    comment: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2_000)]
+
+
+class TestCounts(BaseModel):
+    """How many of a debugging challenge's cases the learner's code passed, as their browser
+    reported it: learner code never runs on the server."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    passed: int = Field(ge=0, le=1000)
+    total: int = Field(ge=1, le=1000)
+
+
+class DrillResponse(BaseModel):
+    """What the learner did in a drill besides their words. Each kind of drill takes its own part."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # consistency: "consistent" or "inconsistent"; studio: the id of an approach.
+    choice: Annotated[str, Field(min_length=1, max_length=120)] | None = None
+    findings: Annotated[list[FindingIn], Field(max_length=20)] | None = None
+    code: Annotated[str, Field(max_length=MAX_CODE)] | None = None
+    tests: TestCounts | None = None
+
+
+class ChoiceCheck(BaseModel):
+    expected: str
+    correct: bool
+
+
+class AutoCheck(BaseModel):
+    choice: ChoiceCheck | None = None
 
 
 class AttemptIn(BaseModel):
@@ -53,6 +112,7 @@ class AttemptIn(BaseModel):
     duration_ms: int | None = Field(default=None, ge=0, le=MAX_DURATION_MS)
     # The points the learner says they covered: positions, from 0, in each of the item's lists.
     covered: dict[str, Annotated[list[PointIndex], Field(max_length=100)]] = Field(default_factory=dict)
+    response: DrillResponse | None = None
     # 0 could not answer, 1 got part of it, 2 got most of it, 3 could explain it well.
     rating: int = Field(ge=0, le=3)
 
@@ -70,7 +130,9 @@ class AttemptOut(BaseModel):
     answer_mode: str
     answer_text: str | None
     duration_ms: int | None
+    response: DrillResponse | None
     self_check: SelfCheckOut | None
+    auto_check: AutoCheck | None
     rating: int | None
     created_at: datetime
 
@@ -92,7 +154,9 @@ def _attempt_out(attempt: Attempt) -> AttemptOut:
         answer_mode=attempt.answer_mode,
         answer_text=attempt.answer_text,
         duration_ms=attempt.duration_ms,
+        response=DrillResponse(**attempt.response) if attempt.response else None,
         self_check=SelfCheckOut(**attempt.self_check) if attempt.self_check else None,
+        auto_check=AutoCheck(**attempt.auto_check) if attempt.auto_check else None,
         rating=attempt.rating,
         created_at=attempt.created_at,
     )
@@ -115,11 +179,38 @@ def _self_check(item: ContentItem, covered: dict[str, list[int]]) -> dict[str, A
     sizes = {name: len(item.body.get(name) or []) for name in lists}
     for name, points in covered.items():
         if name not in sizes or any(point >= sizes[name] for point in points):
-            raise AppError(422, "unknown_point", "That is not one of this question's points.")
+            raise AppError(422, "unknown_point", "That is not one of the points in this list.")
     return {
         "covered": {name: sorted(set(points)) for name, points in covered.items() if points},
         "total": sum(sizes.values()),
     }
+
+
+def _check_response(
+    item: ContentItem, module: Module, response: DrillResponse | None
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    """The response to store and the automatic check of it, or 422 if it does not fit the drill."""
+    given = response.model_dump(exclude_none=True) if response else {}
+    parts = RESPONSE_PARTS.get(module.kind, frozenset())
+    if not given.keys() <= parts:
+        raise AppError(422, "unexpected_response", "That does not belong to this kind of item.")
+    body = item.body
+    check = None
+    if "choice" in parts:
+        label = body.get("label") if module.kind == "consistency" else None
+        choices = {"consistent", "inconsistent"} if label else {a["id"] for a in body.get("approaches") or []}
+        if given.get("choice") not in choices:
+            raise AppError(422, "choice_required", "Choose one of the options, then save.")
+        if label:
+            check = {"choice": {"expected": label, "correct": given["choice"] == label}}
+    lines = len(str(body.get("submission") or "").splitlines())
+    for finding in given.get("findings", []):
+        if finding["kind"] not in (module.settings.get("finding_kinds") or []) or finding.get("line", 1) > lines:
+            raise AppError(422, "unknown_finding", "A finding needs one of the listed kinds and a line of the code.")
+    tests = given.get("tests")
+    if tests and tests["passed"] > tests["total"]:
+        raise AppError(422, "bad_test_counts", "More cases passed than there are.")
+    return given or None, check
 
 
 async def _update_progress(
@@ -189,8 +280,10 @@ async def save_attempt(
     viewer: SignedIn,
 ) -> AttemptSaved:
     user_id = require_user_id(viewer)
-    item, _ = await find_item(db, release_id, module_id, item_id)
-    check = _self_check(item, body.covered)
+    item, module = await find_item(db, release_id, module_id, item_id)
+    self_check = _self_check(item, body.covered)
+    given, auto_check = _check_response(item, module, body.response)
+    wrote = body.answer_text or (given and (given.get("findings") or given.get("code")))
     # One at a time for each learner, so two tabs cannot both build on the same old progress.
     await db.execute(select(User.id).where(User.id == user_id).with_for_update(key_share=True))
     saved = await db.get(Attempt, body.id)
@@ -210,10 +303,12 @@ async def save_attempt(
         release_id=release_id,
         module_id=module_id,
         item_id=item_id,
-        answer_mode="typed" if body.answer_text else "spoken",
+        answer_mode="typed" if wrote else "spoken",
         answer_text=body.answer_text or None,
         duration_ms=body.duration_ms,
-        self_check=check,
+        response=given,
+        self_check=self_check,
+        auto_check=auto_check,
         rating=body.rating,
         created_at=moment,
     )

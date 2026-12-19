@@ -5,7 +5,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { type Page, expect } from '@playwright/test';
+import { type BrowserContext, type Page, expect } from '@playwright/test';
 
 /** scripts/e2e-api.sh writes e-mails here. */
 const OUTBOX = join(import.meta.dirname, '..', '..', '..', '.local', 'e2e-outbox');
@@ -71,9 +71,17 @@ export async function signUp(
 
 /**
  * Signs in as one account that several journeys share, creating it the first time. The API
- * allows three new accounts an hour from one address, fewer than there are journeys.
+ * allows three new accounts an hour from one address, and a few sign-ins a minute: fewer than
+ * there are journeys. So the session is kept, and later journeys carry on with it.
  */
+let sharedSession: Awaited<ReturnType<BrowserContext['cookies']>> = [];
+
 export async function signInAsSharedLearner(page: Page): Promise<void> {
+  if (sharedSession.length > 0) {
+    await page.context().addCookies(sharedSession);
+    if ((await page.request.get(`${API}/api/v1/auth/me`)).ok()) return;
+    await page.context().clearCookies();
+  }
   const email = 'e2e-shared@example.com';
   const token = (await (await page.request.get(`${API}/api/v1/auth/csrf`)).json()) as {
     csrf_token: string;
@@ -83,4 +91,30 @@ export async function signInAsSharedLearner(page: Page): Promise<void> {
     headers: { 'X-CSRF-Token': token.csrf_token, Origin: 'http://127.0.0.1:5174' },
   });
   if (!login.ok()) await signUp(page, 'Shared Learner', email);
+  sharedSession = await page.context().cookies();
+}
+
+/**
+ * Replaces the code by typing it as a learner would: each line without its indentation, which
+ * the editor adds after a line ending in ":", stepping back out with Shift+Tab. The short pause
+ * between keys gives the editor time to read each line, as it has when a person types.
+ */
+export async function typeCode(page: Page, editor: string, code: string) {
+  await expect(page.locator('.monaco-editor')).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('textbox', { name: editor }).focus();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Delete');
+  let indent = 0;
+  for (const [index, line] of code.split('\n').entries()) {
+    const text = line.trimStart();
+    const wanted = line.length - text.length;
+    if (index > 0) {
+      await page.keyboard.press('Enter');
+      for (let level = indent; level > wanted; level -= 4) {
+        await page.keyboard.press('Shift+Tab');
+      }
+    }
+    await page.keyboard.type(text, { delay: 20 });
+    indent = wanted + (text.endsWith(':') ? 4 : 0);
+  }
 }

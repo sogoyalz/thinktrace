@@ -7,8 +7,14 @@ import { useTimerChoice } from './timerChoice.ts';
 
 const MINUTES = [1, 2, 3, 5, 10, 20] as const;
 
-export function AnswerTimer() {
+interface AnswerTimerProps {
+  /** The time this answer is meant to take. Without it, the learner chooses. */
+  readonly seconds?: number | undefined;
+}
+
+export function AnswerTimer({ seconds }: AnswerTimerProps) {
   const { minutes } = useTimerChoice();
+  const lengthMs = seconds === undefined ? minutes * 60_000 : seconds * 1000;
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [leftMs, setLeftMs] = useState(0);
 
@@ -33,7 +39,7 @@ export function AnswerTimer() {
           {/* Rounded up, so it shows the full time first and 0:00 only at the end. */}
           {formatClock(Math.ceil(leftMs / 1000) * 1000)}
         </p>
-      ) : (
+      ) : seconds !== undefined ? null : (
         <Select
           label="Timer"
           optional
@@ -54,11 +60,15 @@ export function AnswerTimer() {
             setEndsAt(null);
             return;
           }
-          setLeftMs(minutes * 60_000);
-          setEndsAt(Date.now() + minutes * 60_000);
+          setLeftMs(lengthMs);
+          setEndsAt(Date.now() + lengthMs);
         }}
       >
-        {running ? 'Clear the timer' : 'Start the timer'}
+        {running
+          ? 'Clear the timer'
+          : seconds === undefined
+            ? 'Start the timer'
+            : `Start ${String(seconds)} seconds`}
       </Button>
       <p role="status" className="self-center font-semibold">
         {over && 'Time is up. Finish your thought, then check your answer.'}

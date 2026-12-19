@@ -4,14 +4,14 @@
  */
 import type { Question } from './api.ts';
 
-type Body = Question['body'];
+export type Body = Question['body'];
 
-function text(body: Body, name: string): string | null {
+export function text(body: Body, name: string): string | null {
   const value = body[name];
   return typeof value === 'string' && value.trim() !== '' ? value : null;
 }
 
-function texts(body: Body, name: string): readonly string[] {
+export function texts(body: Body, name: string): readonly string[] {
   const value = body[name];
   return Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
 }
@@ -105,4 +105,12 @@ export function readContent({ kind, body }: Pick<Question, 'kind' | 'body'>): Qu
 export function sqlValue(value: unknown): string {
   if (value === null) return 'NULL';
   return typeof value === 'string' ? value : JSON.stringify(value);
+}
+
+/** The points ticked, by list: positions from 0. */
+export type Covered = Readonly<Record<string, readonly number[]>>;
+
+/** As the API takes it. */
+export function coveredInput(covered: Covered): Record<string, number[]> {
+  return Object.fromEntries(Object.entries(covered).map(([id, points]) => [id, [...points]]));
 }

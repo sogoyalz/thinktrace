@@ -3,106 +3,45 @@
  * points, tick the ones covered, rate the answer and save it. Questions about the learner's own
  * work show what to include and avoid, never an example answer.
  */
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
-import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { EmptyState } from '../../components/ui/EmptyState.tsx';
 import { ErrorState } from '../../components/ui/ErrorState.tsx';
 import { Textarea } from '../../components/ui/FormField.tsx';
 import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
-import { RadioGroup } from '../../components/ui/RadioGroup.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
 import { useSession } from '../../features/auth/session.ts';
 import { readNote, writeNote } from '../../features/learn/exerciseNotes.ts';
 import { AnswerTimer } from '../../features/questions/AnswerTimer.tsx';
 import {
-  type AttemptSaved,
-  type Question,
-  useQuestion,
-  useSaveAttempt,
-} from '../../features/questions/api.ts';
+  PlainList,
+  PointChecklist,
+  RateAndSave,
+  Saved,
+} from '../../features/questions/AnswerParts.tsx';
+import { type Question, useQuestion, useSaveAttempt } from '../../features/questions/api.ts';
 import { BookmarkButton } from '../../features/questions/BookmarkButton.tsx';
 import {
-  type Checklist,
+  type Covered,
   type QuestionContent,
+  coveredInput,
   readContent,
 } from '../../features/questions/content.ts';
 import { EarlierAnswers } from '../../features/questions/EarlierAnswers.tsx';
 import { HearClip } from '../../features/questions/HearClip.tsx';
-import {
-  RATINGS,
-  type Rating,
-  levelLabel,
-  progressLabel,
-} from '../../features/questions/labels.ts';
+import { levelLabel, progressLabel } from '../../features/questions/labels.ts';
 import { PythonExample } from '../../features/questions/PythonExample.tsx';
 import { type SetPlace, placeInSet, questionPath } from '../../features/questions/questionSet.ts';
 import { SqlExample } from '../../features/questions/SqlExample.tsx';
 import { useTimeOnPage } from '../../features/questions/useTimeOnPage.ts';
-import { useSettings } from '../../features/settings/settings.ts';
 import { isApiError } from '../../lib/api/errors.ts';
 import { cx } from '../../lib/cx.ts';
-import { formatDay } from '../../lib/format.ts';
 import type { RunnerOptions } from '../../lib/runner/runner.ts';
 import { usePageTitle } from '../../stores/pageTitle.ts';
 
 const MAX_ANSWER = 20_000;
-type Covered = Readonly<Record<string, readonly number[]>>;
-
-function PlainList({
-  title,
-  items,
-  children,
-}: {
-  readonly title: string;
-  readonly items: readonly string[];
-  readonly children?: ReactNode;
-}) {
-  if (items.length === 0) return null;
-  return (
-    <section aria-label={title} className="flex flex-col gap-2">
-      <h3 className="text-lg">{title}</h3>
-      {children}
-      <ul className="flex list-disc flex-col gap-1 pl-6">
-        {items.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function PointChecklist({
-  list,
-  covered,
-  disabled,
-  onChange,
-}: {
-  readonly list: Checklist;
-  readonly covered: readonly number[];
-  readonly disabled: boolean;
-  readonly onChange: (covered: readonly number[]) => void;
-}) {
-  return (
-    <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="mb-2 font-casual text-lg font-bold">{list.title}</legend>
-      {list.points.map((point, at) => (
-        <Checkbox
-          key={point}
-          label={point}
-          checked={covered.includes(at)}
-          onChange={(event) => {
-            onChange(
-              event.target.checked ? [...covered, at] : covered.filter((item) => item !== at),
-            );
-          }}
-        />
-      ))}
-    </fieldset>
-  );
-}
 
 /** What to read after answering, besides the points to tick. */
 function More({
@@ -138,57 +77,6 @@ function More({
   );
 }
 
-/** After saving: when the question comes back, and where to go next. */
-function Saved({
-  saved,
-  question,
-  place,
-  onAgain,
-}: {
-  readonly saved: AttemptSaved;
-  readonly question: Question;
-  readonly place: SetPlace | null;
-  readonly onAgain: () => void;
-}) {
-  const settings = useSettings().data;
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    heading.current?.focus();
-  }, []);
-  const review = saved.progress.next_review_at;
-  return (
-    <section
-      aria-labelledby="saved-heading"
-      className="flex flex-col items-start gap-3 rounded-panel bg-ok-soft p-5"
-    >
-      <h2 id="saved-heading" ref={heading} tabIndex={-1} className="text-xl">
-        Answer saved
-      </h2>
-      {review !== null && (
-        <p>This question comes back for review on {formatDay(review, settings?.timezone)}.</p>
-      )}
-      {place?.next === null && (
-        <p>
-          That was the last of {place.ids.length} question{place.ids.length === 1 ? '' : 's'} in
-          this set.
-        </p>
-      )}
-      <div className="flex flex-wrap gap-3">
-        {place?.next != null ? (
-          <ButtonLink to={questionPath(place.next, place.ids)}>Next question</ButtonLink>
-        ) : (
-          <ButtonLink to={`/questions/${question.module_id}`}>
-            More {question.module_title} questions
-          </ButtonLink>
-        )}
-        <Button variant="secondary" onClick={onAgain}>
-          Answer it again
-        </Button>
-      </div>
-    </section>
-  );
-}
-
 interface AnswerProps {
   readonly question: Question;
   readonly content: QuestionContent;
@@ -206,11 +94,8 @@ function Answer({ question, content, place, owner, onAgain, createWorker }: Answ
   // How long the answer took; null until the key points are shown.
   const [tookMs, setTookMs] = useState<number | null>(null);
   const [covered, setCovered] = useState<Covered>({});
-  const [rating, setRating] = useState<Rating | null>(null);
-  const [needsRating, setNeedsRating] = useState(false);
   const timeSoFar = useTimeOnPage();
   const save = useSaveAttempt(question);
-  const ratingName = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const revealed = tookMs !== null;
 
@@ -218,19 +103,12 @@ function Answer({ question, content, place, owner, onAgain, createWorker }: Answ
     if (revealed) heading.current?.focus();
   }, [revealed]);
 
-  const submit = () => {
-    if (rating === null) {
-      setNeedsRating(true);
-      document.getElementById(`${ratingName}-0`)?.focus();
-      return;
-    }
+  const submit = (rating: number) => {
     save.mutate(
       {
         id: attemptId,
-        rating: Number(rating),
-        covered: Object.fromEntries(
-          Object.entries(covered).map(([id, points]) => [id, [...points]]),
-        ),
+        rating,
+        covered: coveredInput(covered),
         ...(text.trim() === '' ? {} : { answer_text: text }),
         ...(tookMs === null ? {} : { duration_ms: tookMs }),
       },
@@ -321,33 +199,22 @@ function Answer({ question, content, place, owner, onAgain, createWorker }: Answ
           </section>
 
           {save.isSuccess ? (
-            <Saved saved={save.data} question={question} place={place} onAgain={onAgain} />
+            <Saved
+              one="question"
+              saved={save.data}
+              place={place}
+              next={
+                place?.next != null
+                  ? { to: questionPath(place.next, place.ids), label: 'Next question' }
+                  : {
+                      to: `/questions/${question.module_id}`,
+                      label: `More ${question.module_title} questions`,
+                    }
+              }
+              onAgain={onAgain}
+            />
           ) : (
-            <section
-              aria-label="Rate and save"
-              className="flex flex-col items-start gap-4 rounded-panel border border-rule bg-surface p-5"
-            >
-              <RadioGroup
-                legend="How did it go?"
-                name={ratingName}
-                hint="Your choice sets when this question comes back for review."
-                options={RATINGS}
-                value={rating}
-                onChange={(value) => {
-                  setRating(value);
-                  setNeedsRating(false);
-                }}
-                error={needsRating ? 'Choose how it went, then save.' : undefined}
-              />
-              {save.isError && (
-                <ErrorState title="Your answer was not saved" error={save.error} onRetry={submit} />
-              )}
-              {!save.isError && (
-                <Button loading={save.isPending} onClick={submit}>
-                  Save my answer
-                </Button>
-              )}
-            </section>
+            <RateAndSave one="question" save={save} onSave={submit} />
           )}
         </>
       )}
@@ -432,7 +299,7 @@ function QuestionView({
         }}
         {...(createWorker === undefined ? {} : { createWorker })}
       />
-      <EarlierAnswers question={question} />
+      <EarlierAnswers item={question} />
     </div>
   );
 }

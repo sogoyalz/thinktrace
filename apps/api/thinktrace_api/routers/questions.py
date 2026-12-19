@@ -7,11 +7,14 @@ page needs: a question found by its id alone, since ids are unique across the qu
 
 from __future__ import annotations
 
+import uuid
+from collections.abc import Sequence
 from typing import Annotated, Literal, cast
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
 from sqlalchemy import ColumnElement, and_, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from thinktrace_api.content_release import ActiveRelease
 from thinktrace_api.db import DbSession
@@ -25,6 +28,8 @@ router = APIRouter(tags=["questions"])
 QUESTION_MODULE_KINDS = ("knowledge", "resume", "behavioral", "system_design")
 QuestionModuleKind = Literal["knowledge", "resume", "behavioral", "system_design"]
 MAX_SET = 20
+SetPick = Literal["random", "due"]
+SetCount = Annotated[int, Query(ge=1, le=MAX_SET)]
 
 
 class QuestionDetail(ItemDetail):
@@ -85,28 +90,25 @@ async def get_question(
     )
 
 
-@router.get("/question-sets", response_model=QuestionSet)
-async def question_set(
-    db: DbSession,
-    release_id: ActiveRelease,
-    viewer: SignedIn,
-    pick: Literal["random", "due"],
-    count: Annotated[int, Query(ge=1, le=MAX_SET)] = 5,
-    module: SlugFilter = None,
-    level: ShortFilter = None,
-) -> QuestionSet:
-    """Question ids to work through: any at random, or the reviews that are due, longest wait
-    first. From one module, or from all of them. Fewer than `count` when there are not enough."""
-    user_id = require_user_id(viewer)
-    where: list[ColumnElement[bool]] = [
-        ContentItem.release_id == release_id,
-        Module.kind.in_(QUESTION_MODULE_KINDS),
-    ]
+async def pick_items(
+    db: AsyncSession,
+    release_id: uuid.UUID,
+    user_id: uuid.UUID,
+    kinds: Sequence[str],
+    *,
+    pick: SetPick,
+    count: int,
+    module: str | None,
+    level: str | None,
+) -> list[tuple[str, int]]:
+    """The id and position of up to `count` items in modules of these kinds: any at random, or
+    the reviews that are due, longest wait first."""
+    where: list[ColumnElement[bool]] = [ContentItem.release_id == release_id, Module.kind.in_(kinds)]
     if module is not None:
         where.append(ContentItem.module_id == module)
     if level is not None:
         where.append(ContentItem.level == level)
-    query = select(ContentItem.id).join(
+    query = select(ContentItem.id, ContentItem.position).join(
         Module, and_(Module.release_id == ContentItem.release_id, Module.id == ContentItem.module_id)
     )
     if pick == "due":
@@ -121,4 +123,29 @@ async def question_set(
         where.append(mine("due", user_id))
     else:
         query = query.order_by(func.random())
-    return QuestionSet(ids=list(await db.scalars(query.where(*where).limit(count))))
+    return [(row.id, row.position) for row in await db.execute(query.where(*where).limit(count))]
+
+
+@router.get("/question-sets", response_model=QuestionSet)
+async def question_set(
+    db: DbSession,
+    release_id: ActiveRelease,
+    viewer: SignedIn,
+    pick: SetPick,
+    count: SetCount = 5,
+    module: SlugFilter = None,
+    level: ShortFilter = None,
+) -> QuestionSet:
+    """Question ids to work through: any at random, or the reviews that are due, longest wait
+    first. From one module, or from all of them. Fewer than `count` when there are not enough."""
+    picked = await pick_items(
+        db,
+        release_id,
+        require_user_id(viewer),
+        QUESTION_MODULE_KINDS,
+        pick=pick,
+        count=count,
+        module=module,
+        level=level,
+    )
+    return QuestionSet(ids=[item_id for item_id, _ in picked])

@@ -153,6 +153,8 @@ export function attempt(changes: Partial<Attempt> = {}): Attempt {
     answer_mode: 'typed',
     answer_text: 'It finds rows faster.',
     duration_ms: 60_000,
+    response: null,
+    auto_check: null,
     self_check: { covered: { key_points: [0] }, total: 2 },
     rating: 2,
     created_at: '2026-12-10T10:00:00Z',
