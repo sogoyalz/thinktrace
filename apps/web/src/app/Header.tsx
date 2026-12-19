@@ -231,7 +231,7 @@ export function Header() {
   const signedIn = user !== null;
   return (
     <header className="border-b border-rule bg-surface">
-      <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6">
+      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-2 px-4 sm:gap-x-3 sm:px-6">
         <Link
           to="/"
           className="inline-flex min-h-11 items-center gap-2 rounded-control text-ink no-underline sm:mr-2"

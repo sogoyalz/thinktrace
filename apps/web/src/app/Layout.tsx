@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router';
 import { ToastRegion } from '../components/ui/Toast.tsx';
 import { VerifyEmailBanner } from '../features/auth/VerifyEmailBanner.tsx';
-import { useSendRecordings } from '../features/recordings/uploads.ts';
+import { useSendRecordings } from '../features/recordings/useSendRecordings.ts';
 import { usePreferenceSync } from '../features/settings/usePreferenceSync.ts';
 import { Footer } from './Footer.tsx';
 import { Header } from './Header.tsx';

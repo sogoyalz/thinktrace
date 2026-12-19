@@ -83,7 +83,7 @@ function Conversation({ view }: { readonly view: InterviewView }) {
       tabIndex={count > 0 ? 0 : undefined}
       className={cx(
         // In a short pane the box gives way, so the newest line and the buttons stay in sight.
-        'flex max-h-[clamp(7rem,calc(100cqh-21rem),20rem)] flex-col gap-2.5 overflow-y-auto',
+        'relative flex max-h-[clamp(7rem,calc(100cqh-21rem),20rem)] flex-col gap-2.5 overflow-y-auto',
         count > 0 && 'rounded-control border border-rule p-3',
       )}
     >

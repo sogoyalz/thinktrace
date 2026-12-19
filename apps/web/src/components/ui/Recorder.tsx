@@ -132,7 +132,7 @@ export function Recorder({
               className="h-2.5 max-w-60 flex-1 overflow-hidden rounded-full border border-edge bg-sunken"
             >
               <div
-                className="h-full bg-pen transition-[width] duration-75"
+                className="h-full bg-pen forced-color-adjust-none transition-[width] duration-75"
                 style={{ width: `${String(percent)}%` }}
               />
             </div>

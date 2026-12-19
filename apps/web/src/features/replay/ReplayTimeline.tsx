@@ -68,7 +68,8 @@ export function ReplayTimeline({ replay, tMs, moment, onSeek }: ReplayTimelinePr
             </li>
           ))}
         </ul>
-        <div className="relative">
+        {/* Tall enough to hold and to see, also when nothing happened in the session. */}
+        <div className="relative min-h-7">
           <div aria-hidden="true" className="mx-1.5 flex flex-col">
             {lanes.map(({ kind, colour }) => (
               <div key={kind} className="relative h-7">
@@ -90,7 +91,7 @@ export function ReplayTimeline({ replay, tMs, moment, onSeek }: ReplayTimelinePr
                     <div
                       key={item.id}
                       className={cx(
-                        'absolute top-1.5 h-4 min-w-1 rounded-[2px]',
+                        'absolute top-1.5 h-4 min-w-1 rounded-[2px] forced-color-adjust-none',
                         colour,
                         item.id !== moment?.id && 'opacity-60',
                       )}

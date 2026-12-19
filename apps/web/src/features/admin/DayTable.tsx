@@ -17,7 +17,7 @@ function Amount({ value, most }: { readonly value: number; readonly most: number
       <span aria-hidden="true" className="h-2.5 min-w-16 flex-1">
         {value > 0 && (
           <span
-            className="block h-full min-w-1 rounded-r-control bg-pen"
+            className="block h-full min-w-1 rounded-r-control bg-pen forced-color-adjust-none"
             style={{ width: `${String((value / most) * 100)}%` }}
           />
         )}

@@ -34,7 +34,7 @@ export function SkillTrend({ skill }: { readonly skill: Skill }) {
               className={
                 point.rating === null
                   ? 'h-7 w-4 rounded-[3px] border border-dashed border-edge'
-                  : `w-4 rounded-t-[3px] bg-pen ${HEIGHTS[point.rating] ?? 'h-1.5'}`
+                  : `w-4 rounded-t-[3px] bg-pen forced-color-adjust-none ${HEIGHTS[point.rating] ?? 'h-1.5'}`
               }
             />
             <span className="sr-only">

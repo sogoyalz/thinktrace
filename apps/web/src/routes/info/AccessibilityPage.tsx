@@ -10,7 +10,10 @@ export function AccessibilityPage() {
       </p>
       <h2>What you can do</h2>
       <ul>
-        <li>Use every page with a keyboard alone, and with a screen reader.</li>
+        <li>
+          Use every page with a keyboard alone. “Keyboard shortcuts” at the bottom of each page
+          lists the keys.
+        </li>
         <li>Read captions and a full transcript for every piece of audio.</li>
         <li>
           Answer everything in writing instead of speaking: turn on “Type my answers instead of
@@ -21,10 +24,20 @@ export function AccessibilityPage() {
         <li>Zoom text to 200% without losing content.</li>
       </ul>
       <h2>Known problems</h2>
-      <OwnerTodo>
-        List anything that does not work well yet, from the keyboard and screen-reader checks before
-        launch.
-      </OwnerTodo>
+      <ul>
+        <li>
+          The pages are built for screen readers and pass our automatic checks, but nobody has tried
+          them with a screen reader yet.
+        </li>
+        <li>
+          On a phone, the code editor is small. Writing code is easier on a larger screen or with a
+          keyboard.
+        </li>
+        <li>
+          In the code editor, Tab indents. Press Ctrl+M first (Ctrl+Shift+M on a Mac) to leave it
+          with Tab.
+        </li>
+      </ul>
       <h2>Tell us about a problem</h2>
       <OwnerTodo>
         Add a contact address for accessibility problems, and how quickly people can expect an

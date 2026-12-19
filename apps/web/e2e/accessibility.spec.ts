@@ -1,0 +1,289 @@
+/**
+ * Every page, checked the same way (docs/WEBSITE_BUILD_PLAN.md, Step 20): WCAG rules in the
+ * light and dark themes, one main heading, no sideways scrolling on a 360 px phone or at 200%
+ * zoom, room for wider text spacing, a visible and uncovered focus on every Tab stop, and no movement when the learner asked for none.
+ * What a program cannot judge is in docs/ACCESSIBILITY.md.
+ */
+import { expect, type Page, test } from '@playwright/test';
+import { expectNoAxeViolations, signInAsAdmin, signInAsSharedLearner } from './support.ts';
+
+const API = 'http://127.0.0.1:8766/api/v1';
+/** Enough to pass the header and reach well into the page. */
+const TAB_STOPS = 45;
+
+const PUBLIC = [
+  '/',
+  '/about',
+  '/privacy',
+  '/terms',
+  '/accessibility',
+  '/status',
+  '/signup',
+  '/login',
+  '/verify',
+  '/reset',
+  '/reset/confirm',
+  '/learn',
+  '/practice',
+  '/practice/pair-sum',
+  '/questions',
+  '/drills',
+  '/demos',
+  '/demos/replay-pair-sum-recover',
+  '/no-such-page',
+];
+const ADMIN = [
+  '/admin',
+  '/admin/content',
+  '/admin/clips',
+  '/admin/clip-reports',
+  '/admin/disputes',
+  '/admin/budget',
+  '/admin/users',
+  '/admin/sessions',
+  '/admin/jobs',
+  '/admin/flags',
+  '/admin/audit',
+];
+
+async function open(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator('h1')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('[data-skeleton]')).toHaveCount(0, { timeout: 30_000 });
+}
+
+/** Runs in the page: what the focus is on now, and whether a person can see that. */
+const FOCUS = `(() => {
+  const element = document.activeElement;
+  if (element === null || element === document.body) return null;
+  const box = element.getBoundingClientRect();
+  const name = element.tagName.toLowerCase() + ' "' +
+    (element.getAttribute('aria-label') ?? element.textContent ?? '').trim().slice(0, 40) + '"';
+  const problems = [];
+  const marked = (node) => {
+    const style = getComputedStyle(node);
+    return (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2) ||
+      style.boxShadow !== 'none';
+  };
+  // The editor and its hidden text box show their focus on the frame around them.
+  let node = element;
+  let seen = false;
+  for (let up = 0; node !== null && up < 8 && !seen; up += 1) {
+    seen = marked(node);
+    node = node.parentElement;
+  }
+  if (!seen) problems.push('no visible focus');
+  if (element.closest('.monaco-editor') === null) {
+    if (box.width < 1 || box.height < 1) problems.push('has no size');
+    if (box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth) {
+      problems.push('is off the screen');
+    } else {
+      const points = [[0.5, 0.5], [0.1, 0.5], [0.9, 0.5], [0.5, 0.1], [0.5, 0.9]];
+      const shown = points.some(([x, y]) => {
+        const at = document.elementFromPoint(box.left + box.width * x, box.top + box.height * y);
+        return at !== null && (element.contains(at) || at.contains(element));
+      });
+      if (!shown) problems.push('is covered by something else');
+    }
+  }
+  return { name, problems, editor: element.closest('.monaco-editor') !== null };
+})()`;
+
+/** Runs in the page: what reaches past the right edge. */
+const WIDEST = `[...document.querySelectorAll('body *')]
+  .filter((element) => element.getBoundingClientRect().right > innerWidth + 1)
+  .map((element) => element.tagName + ' ' + (element.textContent ?? '').trim().slice(0, 30))
+  .slice(0, 4).join(' | ')`;
+
+interface Focus {
+  readonly name: string;
+  readonly problems: readonly string[];
+  readonly editor: boolean;
+}
+
+/** Runs in the page: text that is cut off, without a way to scroll to it. */
+const CUT_OFF = `[...document.querySelectorAll('main *, header *, footer *')].filter((element) => {
+  const style = getComputedStyle(element);
+  const box = element.getBoundingClientRect();
+  if (box.width <= 1 || style.visibility === 'hidden') return false;
+  if (element.closest('.monaco-editor, svg, .sr-only') !== null) return false;
+  if (style.textOverflow === 'ellipsis') return false;
+  const cuts = (value) => value === 'hidden' || value === 'clip';
+  return (cuts(style.overflowX) && element.scrollWidth > element.clientWidth + 1) ||
+    (cuts(style.overflowY) && element.scrollHeight > element.clientHeight + 1);
+}).map((element) => element.tagName + '.' + String(element.className).slice(0, 60))`;
+
+async function audit(page: Page, path: string): Promise<string[]> {
+  const found: string[] = [];
+  const add = (problem: string) => found.push(`${path}: ${problem}`);
+  const check = async (what: string) => {
+    try {
+      await expectNoAxeViolations(page);
+    } catch (error) {
+      add(`${what}: ${error instanceof Error ? error.message.slice(0, 1500) : 'failed'}`);
+    }
+  };
+  // The layout takes a moment to follow a new size, so only a width that stays is a problem.
+  const fits = async (width: number, when: string) => {
+    try {
+      await expect
+        .poll(() => page.evaluate<number>('document.documentElement.scrollWidth'), {
+          timeout: 2000,
+        })
+        .toBeLessThanOrEqual(width);
+    } catch {
+      add(`scrolls sideways ${when}: ${await page.evaluate<string>(WIDEST)}`);
+    }
+  };
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await open(page, path);
+  const headings = await page.locator('h1').count();
+  if (headings !== 1) add(`${String(headings)} main headings`);
+  await check('light');
+  const moving = await page.evaluate<number>(
+    `document.getAnimations().filter((one) => one.playState === 'running' &&
+      Number(one.effect?.getComputedTiming().duration) > 1).length`,
+  );
+  if (moving > 0) add(`${String(moving)} things move with reduced motion on`);
+
+  const visited = new Set<string>();
+  for (let stop = 0; stop < TAB_STOPS; stop += 1) {
+    await page.keyboard.press('Tab');
+    const focus = await page.evaluate<Focus | null>(FOCUS);
+    if (focus === null) break;
+    for (const problem of focus.problems) visited.add(`${focus.name} ${problem}`);
+    // Tab writes in the editor; leaving it has its own key (see the practice journey).
+    if (focus.editor) break;
+  }
+  for (const problem of visited) add(problem);
+
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await check('dark');
+
+  // 1280 by 800 at 200% zoom leaves this much room.
+  await page.setViewportSize({ width: 640, height: 400 });
+  await fits(640, 'at 200% zoom');
+  await page.setViewportSize({ width: 360, height: 740 });
+  await fits(360, 'at 360 px');
+  for (const cut of await page.evaluate<string[]>(CUT_OFF)) add(`cut off at 360 px: ${cut}`);
+  await check('phone');
+
+  // Some readers need more room between lines, words and letters (WCAG 1.4.12).
+  await page.addStyleTag({
+    content: `* { line-height: 1.5 !important; letter-spacing: 0.12em !important;
+      word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }`,
+  });
+  await fits(360, 'with wide text spacing');
+  for (const cut of await page.evaluate<string[]>(CUT_OFF)) add(`cut off by text spacing: ${cut}`);
+  return found;
+}
+
+async function auditAll(page: Page, paths: readonly string[]) {
+  const found: string[] = [];
+  for (const path of paths) found.push(...(await audit(page, path)));
+  expect(found).toEqual([]);
+}
+
+async function firstLinks(page: Page, path: string, start: string, count = 1) {
+  await open(page, path);
+  const links = page.getByRole('main').locator(`a[href^="${start}"]`);
+  await expect(links.first()).toBeAttached();
+  const found = await links.evaluateAll((items) =>
+    items.map((item) => (item as unknown as { pathname: string }).pathname),
+  );
+  return [...new Set(found)].slice(0, count);
+}
+
+test('pages that are open to everyone', async ({ page }) => {
+  test.setTimeout(400_000);
+  const lessons = [
+    ...(await firstLinks(page, '/learn', '/learn/course/')),
+    ...(await firstLinks(page, '/learn', '/learn/algohear/')),
+    ...(await firstLinks(page, '/learn', '/learn/interviews/')),
+  ];
+  const sets = [
+    ...(await firstLinks(page, '/questions', '/questions/')),
+    ...(await firstLinks(page, '/drills', '/drills/', 9)),
+  ];
+  await auditAll(page, [...PUBLIC, ...lessons, ...sets]);
+});
+
+test('pages for a learner, with work in them', async ({ page }) => {
+  test.setTimeout(400_000);
+  await signInAsSharedLearner(page);
+  const { csrf_token: token } = (await (await page.request.get(`${API}/auth/csrf`)).json()) as {
+    csrf_token: string;
+  };
+  const post = async (path: string, data: object) => {
+    const answer = await page.request.post(`${API}${path}`, {
+      data,
+      headers: { 'X-CSRF-Token': token, Origin: 'http://127.0.0.1:5174' },
+    });
+    expect(answer.ok()).toBe(true);
+    return (await answer.json()) as { id: string };
+  };
+  const finished = await post('/sessions', { problem_id: 'pair-sum', mode: 'practice' });
+  await post(`/sessions/${finished.id}/finish`, { last_seq: 0 });
+  const running = await post('/sessions', { problem_id: 'pair-sum', mode: 'practice' });
+  const [set] = await firstLinks(page, '/questions', '/questions/');
+  const [question] = await firstLinks(page, set, '/questions/item/');
+  const drills: string[] = [];
+  for (const module of await firstLinks(page, '/drills', '/drills/', 9)) {
+    drills.push(...(await firstLinks(page, module, `${module}/`)));
+  }
+  await auditAll(page, [
+    '/dashboard',
+    '/onboarding',
+    '/settings',
+    '/history',
+    '/simulator',
+    '/practice/pair-sum/setup',
+    `/practice/session/${running.id}`,
+    `/review/${finished.id}`,
+    question,
+    ...drills,
+  ]);
+});
+
+test('admin pages', async ({ page }) => {
+  test.setTimeout(400_000);
+  await signInAsAdmin(page);
+  await auditAll(page, ADMIN);
+});
+
+test('the keyboard alone reaches the page, the shortcuts and the edges between panes', async ({
+  page,
+}) => {
+  await open(page, '/practice');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'interview simulator' }),
+  ).toBeFocused();
+
+  const help = page.getByRole('button', { name: 'Keyboard shortcuts' });
+  await help.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+  await expectNoAxeViolations(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(help).toBeFocused();
+
+  await signInAsSharedLearner(page);
+  await page.goto('/practice/pair-sum/setup');
+  const start = page.getByRole('button', { name: 'Start the session' });
+  await start.focus();
+  await page.keyboard.press('Enter');
+  const edge = page.getByRole('separator', { name: 'Resize the problem and code panes' });
+  await expect(edge).toBeVisible({ timeout: 30_000 });
+  const before = await edge.getAttribute('aria-valuenow');
+  await edge.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(edge).not.toHaveAttribute('aria-valuenow', before ?? '');
+});

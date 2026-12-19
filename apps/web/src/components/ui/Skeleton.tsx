@@ -14,7 +14,7 @@ const WIDTHS = ['w-11/12', 'w-4/5', 'w-2/3', 'w-5/6', 'w-3/5'];
 
 export function Skeleton({ label, lines = 3, className }: SkeletonProps) {
   return (
-    <div role="status" className={cx('flex flex-col gap-3', className)}>
+    <div data-skeleton role="status" className={cx('flex flex-col gap-3', className)}>
       <span className="sr-only">{label}</span>
       {Array.from({ length: lines }, (_, index) => (
         <span

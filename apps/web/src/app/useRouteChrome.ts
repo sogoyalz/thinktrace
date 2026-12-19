@@ -28,17 +28,15 @@ export function useRouteChrome(main: React.RefObject<HTMLElement | null>): void 
   const pageTitle = usePageTitleStore((state) => state.title);
   const title = pageTitle ?? routeTitle;
   const { pathname } = useLocation();
-  const firstLoad = useRef(true);
+  const shown = useRef(pathname);
 
   useEffect(() => {
     document.title = documentTitle(title);
   }, [title]);
 
   useEffect(() => {
-    if (firstLoad.current) {
-      firstLoad.current = false;
-      return;
-    }
+    if (shown.current === pathname) return;
+    shown.current = pathname;
     const container = main.current;
     if (container === null) return;
     const heading = container.querySelector<HTMLElement>('h1');

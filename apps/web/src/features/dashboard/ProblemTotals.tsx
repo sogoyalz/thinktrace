@@ -15,8 +15,15 @@ function words({ solved, attempted, total }: Total): string {
 function Bar({ total }: { readonly total: Total }) {
   return (
     <span aria-hidden="true" className="flex h-3 w-full gap-0.5 overflow-hidden rounded-[4px]">
-      {total.solved > 0 && <span className="bg-pen" style={{ flexGrow: total.solved }} />}
-      {total.attempted > 0 && <span className="bg-pen/45" style={{ flexGrow: total.attempted }} />}
+      {total.solved > 0 && (
+        <span className="bg-pen forced-color-adjust-none" style={{ flexGrow: total.solved }} />
+      )}
+      {total.attempted > 0 && (
+        <span
+          className="bg-pen/45 forced-color-adjust-none"
+          style={{ flexGrow: total.attempted }}
+        />
+      )}
       <span
         className="bg-rule"
         style={{ flexGrow: total.total - total.solved - total.attempted }}

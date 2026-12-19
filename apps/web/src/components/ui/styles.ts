@@ -4,16 +4,18 @@ import { cx } from '../../lib/cx.ts';
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md';
 
+// Every button has a border, if only an invisible one: high-contrast mode drops the fills and
+// draws the borders.
 const BUTTON_BASE =
-  'inline-flex items-center justify-center gap-2 rounded-control font-semibold sm:whitespace-nowrap ' +
+  'inline-flex items-center justify-center gap-2 rounded-control border font-semibold sm:whitespace-nowrap ' +
   'transition-colors duration-150 ease-pen select-none ' +
   'disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-pen text-on-pen hover:bg-pen-strong',
-  secondary: 'border border-edge bg-surface text-ink hover:border-pen hover:text-pen',
-  ghost: 'text-pen hover:bg-pen-soft',
-  danger: 'bg-bad text-paper hover:opacity-90',
+  primary: 'border-transparent bg-pen text-on-pen hover:bg-pen-strong',
+  secondary: 'border-edge bg-surface text-ink hover:border-pen hover:text-pen',
+  ghost: 'border-transparent text-pen hover:bg-pen-soft',
+  danger: 'border-transparent bg-bad text-paper hover:opacity-90',
 };
 
 // 44px tall by default; 36px for dense places (WCAG 2.5.8 asks for at least 24px).

@@ -61,8 +61,8 @@ function ResizeHandle({
     <Separator
       aria-label={label}
       className={cx(
-        'group flex items-center justify-center rounded-control outline-none',
-        'focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-pen',
+        'group flex items-center justify-center rounded-control',
+        'focus-visible:outline-offset-0',
         vertical ? 'h-4' : 'w-4',
       )}
     >
@@ -98,7 +98,7 @@ function Pane({
         : { role: 'group', 'aria-label': readingLabel, tabIndex: 0 })}
       data-sized-pane={sized ? '' : undefined}
       className={cx(
-        'h-full rounded-panel border border-rule bg-surface p-4',
+        'relative h-full rounded-panel border border-rule bg-surface p-4',
         scroll ? 'overflow-y-auto' : 'flex flex-col',
         sized && '[container-type:size]',
       )}

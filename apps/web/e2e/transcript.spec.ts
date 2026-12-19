@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { expectNoAxeViolations, signUp } from './support.ts';
+import { expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
 
 const FOLDER = join(import.meta.dirname, '..', '..', '..', '.local', 'e2e-voice');
 const VOICE = join(FOLDER, 'voice.wav');
@@ -44,13 +44,17 @@ test('what was said becomes text that the feedback quotes, and can be corrected'
 }) => {
   test.skip(!canSpeak, 'This computer has no voice to record.');
   test.setTimeout(240_000);
-  await signUp(page);
+  await signInAsSharedLearner(page);
   await page.goto('/practice/pair-sum/setup');
   await page.getByRole('radio', { name: 'Out loud, with your microphone' }).check();
   await page.getByRole('button', { name: 'Start the session' }).click();
   await expect(page).toHaveURL(/\/practice\/session\//);
   const recorder = page.getByRole('region', { name: 'Recorder' });
-  await page.getByRole('checkbox', { name: /records my voice/ }).check();
+  await expect(recorder).toBeVisible();
+  // Another journey may have agreed already, and then it is not asked again.
+  await page.waitForLoadState('networkidle');
+  const consent = page.getByRole('checkbox', { name: /records my voice/ });
+  if (await consent.isVisible()) await consent.check();
   await recorder.getByRole('button', { name: 'Start recording' }).click();
   await expect(recorder.getByRole('status')).toHaveText('Recording');
   // The whole sentence takes about eight seconds to say.

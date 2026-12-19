@@ -106,7 +106,10 @@ export function MicCheck({ open = openMicrophone }: MicCheckProps) {
               aria-valuenow={percent}
               className="h-4 w-full overflow-hidden rounded-full border border-edge bg-sunken"
             >
-              <div className="h-full bg-pen" style={{ width: `${String(percent)}%` }} />
+              <div
+                className="h-full bg-pen forced-color-adjust-none"
+                style={{ width: `${String(percent)}%` }}
+              />
             </div>
           </div>
           <p role="status" className="flex items-center gap-2 font-semibold">

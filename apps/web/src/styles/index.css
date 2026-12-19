@@ -236,6 +236,9 @@
     font-weight: 720;
     letter-spacing: -0.01em;
     text-wrap: balance;
+    /* A long word may break when a reader uses wide letter spacing or large text. */
+    overflow-wrap: break-word;
+    max-width: 100%;
   }
 
   p {
@@ -315,5 +318,32 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+/*
+ * Browsers put a select's arrow right against its edge. This draws the same arrow with room
+ * around it, in the text's colour. Outside the layers, so that its padding wins.
+ */
+@media not (forced-colors: active) {
+  select:not([multiple]) {
+    appearance: none;
+    padding-inline-end: 2.25rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(-45deg, transparent 50%, currentColor 50%);
+    background-position:
+      right 1.1875rem center,
+      right 0.875rem center;
+    background-size: 0.3125rem 0.3125rem;
+    background-repeat: no-repeat;
+  }
+}
+
+/* High-contrast mode drops fills, so what is chosen or switched on gets a line around it. */
+@media (forced-colors: active) {
+  :is([aria-current]:not([aria-current='false']), [aria-pressed='true']):not(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

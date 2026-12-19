@@ -1466,7 +1466,7 @@ used to evaluate the model (section 2, rule 5).
 - **Known limits:** English only. Recorded answers to questions and drills are not turned into text. The session's status stays `recorded`; progress is read from the transcript itself.
 - **Not done:** the fixture recording in the developer's own voice. The browser test uses the computer's built-in voice instead. No ElevenLabs clip was used.
 - **Tests:** consent, the switch, the daily limit, retries, a server without a model, corrections, deletion, ownership and signals against a real database; the pages with accessibility checks; and a Playwright journey with the real model, from a spoken sentence to feedback that quotes it and a correction that changes it.
-- **Checks:** 711 web tests, 845 API tests and 1,238 root tests pass, and so does the new browser journey. The full browser set runs again after Step 20.
+- **Checks:** 711 web tests, 845 API tests and 1,238 root tests pass, and so does the new browser journey. The full browser run is under Step 20.
 
 ### Step 20: Accessibility, responsive design and polish
 
@@ -1478,6 +1478,15 @@ empty and error states everywhere, consistent copy, and a keyboard shortcuts hel
 Write docs/ACCESSIBILITY.md with what was tested manually and what remains.
 ```
 **Done when:** axe reports no violations in Playwright, the manual checklist is complete, and every page works at 360 px wide.
+
+**Status:** built 2026-12-19. The checks by a person (VoiceOver, a real phone, Windows) are **not done**; they need the owner. Notes on what was built:
+- **Audit:** `apps/web/e2e/accessibility.spec.ts` opens about 60 pages and checks each in both themes, at 360 px, at 200% zoom, with wide text spacing, with reduced motion, and through its first 45 Tab stops. New pages belong in its list.
+- **Found and fixed:** pane edges with no visible focus, a replay slider without height in an empty session, a header and headings too wide with large text spacing, and buttons, marks and current items that vanished in high-contrast mode. `docs/ACCESSIBILITY.md` has the full list.
+- **Keyboard shortcuts** are listed in a window opened from the bottom of every page. It has no key of its own, on purpose (WCAG 2.1.4).
+- **Loading, empty and error states** were already on the pages that load data; nothing was missing.
+- **Size:** the store of recordings now loads after the page, and only for signed-in learners. The main script went from 511 kB to 414 kB, under its budget of 500 kB.
+- **Checks:** 712 web tests, 845 API tests and 1,238 root tests pass. In the full browser run 49 of 50 journeys passed; the speech to text one made one sign-up too many for the hourly limit, and passes now that it uses the shared account.
+- **Manual checklist:** in `docs/ACCESSIBILITY.md`, with room for results. The public accessibility page says that nobody has tried the site with a screen reader yet.
 
 ### Step 21: Privacy, security hardening, export and delete
 

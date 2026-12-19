@@ -56,7 +56,7 @@ export function ActivityCalendar({ activity }: { readonly activity: Activity }) 
                   key={day.date}
                   data-level={day.level}
                   className={cx(
-                    'rounded-[3px] hover:outline-2 hover:outline-ink',
+                    'rounded-[3px] forced-color-adjust-none hover:outline-2 hover:outline-ink',
                     LEVELS[day.level],
                   )}
                   onPointerEnter={() => {
@@ -75,7 +75,10 @@ export function ActivityCalendar({ activity }: { readonly activity: Activity }) 
           <>
             Less
             {LEVELS.map((level) => (
-              <span key={level} className={cx('size-3 rounded-[3px]', level)} />
+              <span
+                key={level}
+                className={cx('size-3 rounded-[3px] forced-color-adjust-none', level)}
+              />
             ))}
             More minutes
           </>

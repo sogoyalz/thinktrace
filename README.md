@@ -52,7 +52,7 @@ You find an input that fails, fix your own copy, run it in the browser and expla
 
 ### The bigger idea
 
-The goal is to connect what you said, what you wrote and which tests you ran on one timeline. Feedback can then point to the exact moment it is about. You can already take a full mock interview, with an interviewer who responds to what you do, and record yourself while you talk. Written answers are checked against their key points, with your own sentence shown for each one found. Replay and the review page are still being built; [the project report](docs/PROJECT_REPORT.md) says what is ready.
+The goal is to connect what you said, what you wrote and which tests you ran on one timeline. Feedback points to the exact moment it is about, and you can replay the session from there. You can take a full mock interview, with an interviewer who responds to what you do, and record yourself while you talk. Written answers are checked against their key points, with your own sentence shown for each one found. [The project report](docs/PROJECT_REPORT.md) says what is ready and what is left.
 
 ## What is inside
 
@@ -198,6 +198,7 @@ The lessons and prompts also have recordings. They are private and not in this r
 | [PROJECT_PLAN.md](PROJECT_PLAN.md) | The product idea, its limits and its rules |
 | [PROJECT_REPORT.md](docs/PROJECT_REPORT.md) | What is ready and what is still to come |
 | [WEBSITE_BUILD_PLAN.md](docs/WEBSITE_BUILD_PLAN.md) | How the website is designed and built, step by step |
+| [ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | What is checked for accessibility, and what a person still has to try |
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Every command, setting and port, and how the code is organised |
 | [AGENTS.md](AGENTS.md) | Working rules for changes to this repository |
 
