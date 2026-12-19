@@ -97,4 +97,3 @@ The editor ships its own copy of that library, so it cannot be replaced from out
 - "Sign out everywhere" clears only the browser it is pressed in. Work kept in another browser stays there until someone signs in and out on it.
 - Signing out in one tab does not stop a practice session open in another tab from keeping its last edits in the browser.
 - Two-step sign-in does not exist.
-- The JavaScript lockfile is not in the repository yet, so the workflow audits what a new install would get.

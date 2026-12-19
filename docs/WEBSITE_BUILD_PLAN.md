@@ -1528,6 +1528,21 @@ ElevenLabs keys or the private audio.
 ```
 **Done when:** CI passes on a clean clone, and the performance budgets hold.
 
+**Status:** done 2026-12-19, except that the workflow has not run on GitHub yet: that needs a push. `docs/DEVELOPMENT.md` says how to run everything. Notes on what was built:
+- **Journeys:** most already existed from earlier steps. New ones play a lesson as text to its end without asking for any sound, and check on the built site that the code editor and Python load only where they are needed.
+- **Page limits:** Lighthouse CI 0.18.0, five pages, three runs each, as on a mid-range phone. The landing page loads 141 kB of JavaScript (limit 150). Performance scores are 91 to 96.
+- **A problem this found:** on Learn and Questions the footer showed under the loading lines and then jumped (layout shift 0.25, score 80). It now waits below the screen on every page that is loading.
+- **API limit:** Locust 2.48.0, 16 read routes, 20 learners each opening something about once a second, one signed-in account with about 200 answers. The slowest route's 95th percentile was 50 ms (limit 200). A first version had all 20 click at the same moment, which measured the queue and not the routes; even so it stayed within the limit.
+- **GitHub:** five jobs in `.github/workflows/checks.yml`. The journeys and speed limits run only on the main branch. No job has secrets.
+- **Lockfile:** `pnpm-lock.yaml` is now in the repository, and the dependency audit reads it.
+- **Clean copy:** the workflow's commands passed in a fresh clone on this Mac (the journeys with the exception below), with Node 24 and without a `.env` file or the private recordings. Linux was not tried.
+- **Known limits:**
+  - The numbers are from a fast laptop with the database next to the API. Measure again on the real host (Step 23).
+  - GitHub's computers are slower and vary. If the API limit fails there with nothing changed, look at the numbers before raising it.
+  - The API does not compress its answers. The host should (Step 23): the list of lessons is about 40 kB.
+  - The speech to text journey needs a Mac voice and the speech model, so it is skipped on GitHub.
+- **Checks:** 740 web tests, 866 API tests and 1,238 root tests pass, and so do all 57 browser journeys. In the full run on the clean copy 55 passed, one was skipped because the speech model is not there, and one of the new ones failed because the test looked for the marked turn in the wrong place. Both then passed on their own.
+
 ### Step 23: Staging, production and launch checklist
 
 **Build prompt**

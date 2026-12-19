@@ -4,7 +4,7 @@
  * Learners are kept out of every page. Runs against a real API and database.
  */
 import { expect, test } from '@playwright/test';
-import { expectNoAxeViolations, signInAsAdmin, signInAsSharedLearner } from './support.ts';
+import { PACE, expectNoAxeViolations, signInAsAdmin, signInAsSharedLearner } from './support.ts';
 
 const PAGES = [
   ['Overview', 'Overview'],
@@ -24,7 +24,7 @@ test('an admin reviews a clip, uses a switch and finds both in the audit log', a
   page,
   browser,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(120_000 * PACE);
   await signInAsAdmin(page);
   await page.goto('/admin');
   const nav = page.getByRole('navigation', { name: 'Admin' });

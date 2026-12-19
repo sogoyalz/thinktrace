@@ -6,7 +6,7 @@
  * reload and is sent afterwards. Runs against a real API and database (see playwright.config.ts).
  */
 import { type Page, expect, test } from '@playwright/test';
-import { expectNoAxeViolations, signUp, typeCode } from './support.ts';
+import { PACE, expectNoAxeViolations, signUp, typeCode } from './support.ts';
 
 const API = 'http://127.0.0.1:8766';
 
@@ -79,7 +79,7 @@ async function keptOnDevice(page: Page, sessionId: string) {
 }
 
 test('pick a problem, code, run, submit, reload and finish', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(180_000 * PACE);
   await signUp(page);
 
   // The catalogue: search, then open the problem.

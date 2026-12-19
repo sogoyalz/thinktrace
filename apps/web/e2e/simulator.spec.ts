@@ -4,7 +4,7 @@
  * replays the interview and agrees with every step the browser recorded.
  */
 import { expect, type Page, test } from '@playwright/test';
-import { expectNoAxeViolations, signInAsSharedLearner, typeCode } from './support.ts';
+import { PACE, expectNoAxeViolations, signInAsSharedLearner, typeCode } from './support.ts';
 
 const API = 'http://127.0.0.1:8766';
 const EDITOR = 'Solution in Python';
@@ -41,7 +41,7 @@ async function press(page: Page, ...names: string[]) {
 }
 
 test('a whole mock interview, reloaded in the middle, replays exactly', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(240_000 * PACE);
   await signInAsSharedLearner(page);
   await page.goto('/simulator?problem=pair-sum');
   await expect(page.getByRole('heading', { level: 1, name: 'Interview simulator' })).toBeVisible();

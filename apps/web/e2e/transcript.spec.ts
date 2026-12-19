@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
+import { PACE, expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
 
 const FOLDER = join(import.meta.dirname, '..', '..', '..', '.local', 'e2e-voice');
 const VOICE = join(FOLDER, 'voice.wav');
@@ -43,7 +43,7 @@ test('what was said becomes text that the feedback quotes, and can be corrected'
   page,
 }) => {
   test.skip(!canSpeak, 'This computer has no voice to record.');
-  test.setTimeout(240_000);
+  test.setTimeout(240_000 * PACE);
   await signInAsSharedLearner(page);
   await page.goto('/practice/pair-sum/setup');
   await page.getByRole('radio', { name: 'Out loud, with your microphone' }).check();

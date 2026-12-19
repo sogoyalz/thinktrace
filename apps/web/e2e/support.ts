@@ -44,6 +44,9 @@ export async function emailedLink(to: string, path: string, timeoutMs = 10_000):
   }
 }
 
+/** Time limits are for a developer's computer. GitHub's are several times slower. */
+export const PACE = process.env.CI ? 4 : 1;
+
 const API = 'http://127.0.0.1:8766';
 const PASSWORD = 'a long practice passphrase';
 

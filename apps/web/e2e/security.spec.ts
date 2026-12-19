@@ -1,12 +1,14 @@
 /**
  * The security headers in a real browser (docs/SECURITY.md): pages work under their policy, the
  * Python worker cannot reach another site even with import(), and the built site holds to both.
+ * The built site also loads its heavy parts only where they are needed.
  */
 /// <reference lib="dom" />
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Page, type Route, expect, test } from '@playwright/test';
+import { PACE } from './support.ts';
 
 const WEB_DIR = join(import.meta.dirname, '..');
 const SITE_DIR = join(WEB_DIR, '..', '..', '.local', 'e2e-site');
@@ -147,7 +149,7 @@ test.describe('the built site', () => {
   let server: ChildProcess | undefined;
 
   test.beforeAll(async () => {
-    test.setTimeout(120_000);
+    test.setTimeout(120_000 * PACE);
     const env = { ...process.env, VITE_API_BASE_URL: 'http://127.0.0.1:8766' };
     const out = ['--outDir', SITE_DIR];
     execFileSync('pnpm', ['exec', 'vite', 'build', ...out, '--emptyOutDir'], {
@@ -188,6 +190,28 @@ test.describe('the built site', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     }
     expect(refused).toEqual([]);
+  });
+
+  test('loads the code editor and Python only where code is written', async ({ page }) => {
+    const assets = join(SITE_DIR, 'assets');
+    // Nothing but the editor comes in pieces this large (see vite-plugins/chunkBudget.ts).
+    const editor = readdirSync(assets).filter(
+      (file) => file.endsWith('.js') && statSync(join(assets, file)).size > 500_000,
+    );
+    expect(editor.length).toBeGreaterThan(0);
+    const heavy: string[] = [];
+    page.on('request', (request) => {
+      const { pathname } = new URL(request.url());
+      if (/^\/(pyodide|workers)\//.test(pathname) || editor.includes(pathname.slice(8))) {
+        heavy.push(pathname);
+      }
+    });
+    for (const path of ['/', '/login', '/learn', '/practice', '/questions', '/drills']) {
+      await page.goto(BUILT + path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await page.waitForLoadState('networkidle');
+    }
+    expect(heavy).toEqual([]);
   });
 
   test('runs Python in a worker that can reach nothing else', async ({ page }) => {

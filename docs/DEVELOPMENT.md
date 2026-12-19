@@ -140,11 +140,43 @@ Make an admin with `create-admin` (above), sign in, and open http://127.0.0.1:51
 
 If maintenance mode locks you out, sign in as an admin: signing in always works.
 
+### Speed limits
+
+`bash scripts/perf.sh` checks the limits in section 9 of the build plan and fails when one is broken. Add `pages` or `api` to run one half. It takes about four minutes, needs Docker, and uses the browser tests' ports and database, so do not run both at once. Close heavy programs first: a busy computer gives slow numbers.
+
+| Part | Limit | Set in |
+|---|---|---|
+| Landing page | 150 kB of JavaScript, compressed | `apps/web/lighthouserc.json` |
+| Learn, Practice, Questions, Sign in | 160 kB of JavaScript | the same file |
+| All five pages, as on a mid-range phone (Lighthouse, middle of three runs) | largest element within 4 s, layout shift under 0.1, blocking time under 300 ms, accessibility 100 | the same file |
+| 16 read routes, 20 learners at once (Locust) | 95 of 100 answers within 200 ms on every route, and no errors | `apps/api/load/reads.py` |
+
+- The reports are in `.local/perf`. Nothing is uploaded.
+- `e2e/security.spec.ts` checks that the code editor and Python load only on pages where code is written.
+- While a page shows a `Skeleton`, `Layout` keeps the footer below the screen. Without that the footer jumps when the content arrives.
+
+### Checks on GitHub
+
+`.github/workflows/checks.yml` runs on a clean copy of the repository. It has no secrets and no recordings, and must never need them.
+
+| Job | What it runs | When |
+|---|---|---|
+| Website | format, lint, types, generated files, unit tests, build | every push to the main branch, every pull request |
+| Audio and content tools | lint, types, tests | the same |
+| API | lint, format, types, tests with Postgres | the same |
+| Browser journeys | `pnpm test:e2e` | the main branch only, after the others pass |
+| Speed limits | `scripts/perf.sh` | the main branch only, after the others pass |
+
+- A private repository has a monthly allowance of free minutes, and the last two jobs use most of them. A newer push cancels an older run.
+- When a journey fails, its trace is kept with the run for a week.
+- If the main branch gets another name, change it at the top of the workflow.
+- Commit `pnpm-lock.yaml` and both `uv.lock` files with every dependency change. The workflow refuses to install when they do not match.
+
 ### Database tests
 
 The API tests need the local Postgres (`pnpm db:up`):
 - They create a separate `thinktrace_test` database, migrate it, and roll back every test, so your development data is never touched.
-- Without Postgres, the database tests are skipped with a message. With `REQUIRE_DB_TESTS=1` set, they fail instead, which is the setting CI should use.
+- Without Postgres, the database tests are skipped with a message. With `REQUIRE_DB_TESTS=1` set, they fail instead, which is what GitHub's checks do.
 
 Settings come from environment variables, or from the repo-root `.env` if it exists. `.env.example` lists all of them, and copying it unchanged gives a working local setup.
 
@@ -173,7 +205,8 @@ The web app is in `apps/web/src`:
 | `pnpm gen:contracts` | Regenerate `src/lib/contracts/sessionEvents.ts` from `packages/contracts/session-events.schema.json` |
 | `pnpm check:contracts` | Regenerate it and fail if it changed |
 | `pnpm test` | Vitest, once. `pnpm exec vitest` keeps watching. |
-| `pnpm test:e2e` | Playwright browser tests (`e2e/`). Needs Docker running and Google Chrome installed. It starts its own API (port 8766, a fresh `thinktrace_e2e` database each run with `content/` imported, e-mails in `.local/e2e-outbox`, recordings in `.local/e2e-storage`) and web server (port 5174), so `pnpm dev` can keep running. The runner tests also need `uv`: they export the judge fixture to `.local/judge-fixture.json` first. In CI, run `pnpm exec playwright install chromium` and set `E2E_CHANNEL=chromium`. |
+| `bash scripts/perf.sh` (repo root) | Speed limits, see [Speed limits](#speed-limits) |
+| `pnpm test:e2e` | Playwright browser tests (`e2e/`). Needs Docker running and Google Chrome installed. It starts its own API (port 8766, a fresh `thinktrace_e2e` database each run with `content/` imported, e-mails in `.local/e2e-outbox`, recordings in `.local/e2e-storage`) and web server (port 5174), so `pnpm dev` can keep running. The runner tests also need `uv`: they export the judge fixture to `.local/judge-fixture.json` first. Without Google Chrome, run `pnpm exec playwright install chromium` and set `E2E_CHANNEL=chromium`. With `CI` set, every time limit is four times longer. |
 
 - **Recording** (`lib/recorder/`, `features/recordings/`): `capture.ts` keeps sound in IndexedDB, `upload.ts` sends it, and `RecorderPanel` is the control to put on a page. `test/media.ts` has a fake microphone for tests; Playwright uses Chrome's own fake one.
 - **Adding a page:** create it in `routes/`, then in `app/routes.ts` replace the route's `placeholder` loader with one that imports the page. Give the route a `handle` with its `title`; it becomes the document title.

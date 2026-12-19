@@ -30,7 +30,8 @@ export function Layout() {
         id="main"
         tabIndex={-1}
         className={cx(
-          'mx-auto w-full flex-1 px-4 focus:outline-none sm:px-6',
+          // While a page loads, the footer waits below the screen, so that it does not jump.
+          'mx-auto w-full flex-1 px-4 focus:outline-none has-[[data-skeleton]]:min-h-dvh sm:px-6',
           wide ? 'max-w-[1800px] py-4' : 'max-w-6xl py-8 sm:py-10',
         )}
       >

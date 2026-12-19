@@ -6,12 +6,12 @@
  */
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { expectNoAxeViolations, signInAsLeaver } from './support.ts';
+import { PACE, expectNoAxeViolations, signInAsLeaver } from './support.ts';
 
 const API = 'http://127.0.0.1:8766/api/v1';
 
 test('downloads a copy, ends a sign-in, and deletes the account', async ({ page, browser }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(120_000 * PACE);
   expect(await signInAsLeaver(page)).toBe(true);
   const elsewhere = await browser.newContext();
   const there = await elsewhere.newPage();

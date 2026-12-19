@@ -5,7 +5,7 @@
  * it cannot. Runs against a real API and database (see playwright.config.ts).
  */
 import { type Page, expect, test } from '@playwright/test';
-import { expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
+import { PACE, expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
 
 const API = 'http://127.0.0.1:8766/api/v1';
 const COUNTS = {
@@ -118,7 +118,7 @@ test('fits a phone', async ({ page }) => {
 });
 
 test('every question opens and can be checked', async ({ page }) => {
-  test.setTimeout(600_000);
+  test.setTimeout(600_000 * PACE);
   await signInAsSharedLearner(page);
   const failures: string[] = [];
   page.on('pageerror', (error) => failures.push(error.message));
@@ -141,7 +141,7 @@ test('every question opens and can be checked', async ({ page }) => {
 });
 
 test('every Python example runs in the browser, or says why it cannot', async ({ page }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(300_000 * PACE);
   await page.goto('/');
   const ids: string[] = [];
   for (const module of Object.keys(COUNTS)) ids.push(...(await questionIds(page, module)));

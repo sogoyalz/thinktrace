@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Page, expect, test } from '@playwright/test';
-import { expectNoAxeViolations } from './support.ts';
+import { PACE, expectNoAxeViolations } from './support.ts';
 
 const REPO = join(import.meta.dirname, '..', '..', '..');
 const FIXTURE = join(REPO, '.local', 'judge-fixture.json');
@@ -99,7 +99,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('every reference solution passes all of its tests in the browser runner', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(240_000 * PACE);
   expect(problems).toHaveLength(30);
   const failures: string[] = [];
   let tests = 0;

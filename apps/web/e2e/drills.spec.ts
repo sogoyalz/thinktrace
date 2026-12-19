@@ -5,7 +5,7 @@
  * a real API and database (see playwright.config.ts).
  */
 import { type Page, expect, test } from '@playwright/test';
-import { expectNoAxeViolations, signInAsSharedLearner, typeCode } from './support.ts';
+import { PACE, expectNoAxeViolations, signInAsSharedLearner, typeCode } from './support.ts';
 
 const API = 'http://127.0.0.1:8766/api/v1';
 const COUNTS = {
@@ -144,7 +144,7 @@ test('pressure: reasoning about a change', async ({ page }) => {
 });
 
 test('debugging: run, fix, run again, then the cause', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(120_000 * PACE);
   const response = await page.request.get(`${API}/drills/debugging/self-pair`);
   const { body } = (await response.json()) as { body: { fixed_code: string; cases: unknown[] } };
   const total = body.cases.length;
@@ -288,7 +288,7 @@ test('fits a phone', async ({ page }) => {
 });
 
 test('every drill opens and can be checked', async ({ page }) => {
-  test.setTimeout(600_000);
+  test.setTimeout(600_000 * PACE);
   const failures: string[] = [];
   page.on('pageerror', (error) => failures.push(error.message));
   let opened = 0;
@@ -313,7 +313,7 @@ test('every drill opens and can be checked', async ({ page }) => {
 });
 
 test('every debugging challenge fails as written and passes when fixed', async ({ page }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(300_000 * PACE);
   await page.goto('/');
   const wrong: string[] = [];
   const items = await drills(page, 'debugging');

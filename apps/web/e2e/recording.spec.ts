@@ -5,7 +5,7 @@
  * drill pages.
  */
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
+import { PACE, expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
 
 const API = 'http://127.0.0.1:8766/api/v1';
 
@@ -72,7 +72,7 @@ async function expectPlays(player: Locator) {
 }
 
 test('a session recording survives a reload and plays after finishing', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(180_000 * PACE);
   await signInAsSharedLearner(page);
   await page.goto('/practice/pair-sum/setup');
   await page.getByRole('radio', { name: 'Out loud, with your microphone' }).check();
@@ -142,7 +142,7 @@ test('a session recording survives a reload and plays after finishing', async ({
 test('a spoken answer to a question is kept, recorded again, saved and played', async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(120_000 * PACE);
   await signInAsSharedLearner(page);
   const items = (await (
     await page.request.get(`${API}/modules/networking/items?page_size=50`)
@@ -176,7 +176,7 @@ test('a spoken answer to a question is kept, recorded again, saved and played', 
 });
 
 test('a spoken answer to a drill is saved with it', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(120_000 * PACE);
   await signInAsSharedLearner(page);
   await page.goto('/drills/interruptions/intr-challenge-claim');
   await startRecording(page, 'Record my answer');

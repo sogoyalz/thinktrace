@@ -58,3 +58,6 @@ credentials*.json
 test-results/
 playwright-report/
 blob-report/
+
+# Lighthouse reports (apps/web)
+.lighthouseci/

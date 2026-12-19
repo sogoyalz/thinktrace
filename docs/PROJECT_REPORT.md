@@ -45,6 +45,7 @@
 | 19 | Recorded speech as text, made on our own server, used by the feedback and correctable by the learner. Switched off until you turn it on |
 | 20 | Accessibility: every page checked for phones, zoom, keyboard and contrast, a list of shortcuts, and a lighter first load |
 | 21 | Privacy: download everything, delete the account, choose how long recordings are kept, see and end sign-ins. Stricter browser security, limits, and a check for packages with known problems |
+| 22 | Speed limits for the pages and the API, every check in a GitHub workflow, the JavaScript lockfile, and two more browser journeys |
 
 `WEBSITE_BUILD_PLAN.md` has the details and known limits of each step.
 
@@ -55,12 +56,13 @@
 | Content and audio tool tests | 1,238 pass |
 | API tests, with a real database | 866 pass |
 | Website tests | 740 pass |
-| Browser journeys in Chrome | all 55 pass |
+| Browser journeys in Chrome | all 57 pass |
+| Speed limits, pages and API | hold |
 | Lint and type checks | clean |
 | Known problems in packages | none in Python; two in a JavaScript library, reviewed, do not apply |
-| Fresh clone: install, build, and the first three test sets | pass (checked at step 10) |
+| Clean copy of the repository: install and every check above | pass, without the private recordings |
 
-These checks ran on one Mac. On GitHub, only the check for packages with known problems is set up.
+These checks ran on one Mac. `.github/workflows/checks.yml` runs the same ones on GitHub; it has not run there before step 22 is pushed.
 
 ## What is left
 
@@ -68,8 +70,7 @@ These checks ran on one Mac. On GitHub, only the check for packages with known p
 
 | Step | What it adds |
 |---|---|
-| 22 | Full browser tests, performance limits and automatic checks on GitHub (**next**) |
-| 23 | Deployment files and launch checklist |
+| 23 | Deployment files and launch checklist (**next**) |
 
 ### For the owner
 
@@ -81,6 +82,5 @@ These checks ran on one Mac. On GitHub, only the check for packages with known p
 
 ### Known gaps
 
-- The JavaScript lockfile is not in the repository. Direct packages have exact versions, but packages they depend on can change between installs. Commit the lockfile by step 22 at the latest.
 - No outside expert has tested the security. `SECURITY.md` lists the known limits.
 - The recordings are not in this repository. A fresh clone works in text mode only.

@@ -1,0 +1,180 @@
+# Every check the project has, on a clean copy of the repository. It needs no secrets and no
+# recordings: the audio is private and is not in the repository, and nothing here makes any.
+#
+# Pull requests get the quick checks. The browser journeys and the speed limits take much
+# longer, so they run only when something lands on the main branch, or when started by hand.
+name: Checks
+
+on:
+  push:
+    branches: [main, phase-0-2/audio-pipeline]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Fail when a lockfile is out of date, rather than quietly installing something else.
+  UV_LOCKED: '1'
+
+jobs:
+  web:
+    name: Website
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Actions are pinned to a commit: a tag can be moved to other code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: pnpm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.3'
+      - run: pnpm install --frozen-lockfile
+      - name: Format
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Types
+        run: pnpm typecheck
+      - name: Generated files are up to date
+        run: pnpm --filter @thinktrace/web check:contracts && pnpm --filter @thinktrace/web check:api
+      - name: Unit tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+
+  tools:
+    name: Audio and content tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.3'
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends ffmpeg
+      - name: Lint
+        run: uv run ruff check tools tests apps/web/src/lib/runner/harness.py
+      - name: Types
+        run: uv run mypy
+      - name: Tests
+        run: uv run pytest -q
+
+  api:
+    name: API
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_DB: thinktrace
+          POSTGRES_USER: thinktrace
+          # A throwaway database that lasts as long as this job, as in infra/docker-compose.yml.
+          POSTGRES_PASSWORD: thinktrace_dev
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U thinktrace -d thinktrace"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.3'
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends ffmpeg
+      - name: Lint and format
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Types
+        run: uv run mypy
+      - name: Tests
+        run: uv run pytest -q
+        env:
+          # Without this, tests that need the database are skipped when it is missing.
+          REQUIRE_DB_TESTS: '1'
+
+  browser:
+    name: Browser journeys
+    if: github.event_name != 'pull_request'
+    needs: [web, tools, api]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: pnpm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.3'
+      - run: pnpm install --frozen-lockfile
+      # The computer has Chrome and Docker already. The tests start their own API and database.
+      - name: Journeys
+        run: pnpm test:e2e
+      - name: Keep what failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-journeys
+          path: apps/web/test-results
+          retention-days: 7
+
+  speed:
+    name: Speed limits
+    if: github.event_name != 'pull_request'
+    needs: [web, tools, api]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: pnpm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.3'
+      - run: pnpm install --frozen-lockfile
+      - name: Pages and API
+        run: bash scripts/perf.sh
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: speed
+          path: |
+            .local/perf/pages
+            .local/perf/*.csv
+            .local/perf/*.log
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

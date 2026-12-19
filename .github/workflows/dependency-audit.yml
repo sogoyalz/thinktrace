@@ -41,9 +41,5 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      # The lockfile is not in the repository yet (Step 22). Until then, audit what a new
-      # install would get. Nothing is installed, and no package's scripts run.
-      - name: Work out the JavaScript packages
-        run: test -f pnpm-lock.yaml || pnpm install --lockfile-only --ignore-scripts
       - name: Audit
         run: bash scripts/audit-deps.sh

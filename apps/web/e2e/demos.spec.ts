@@ -3,10 +3,10 @@
  * and replays from its first words to its last test run, signed out.
  */
 import { expect, test } from '@playwright/test';
-import { expectNoAxeViolations } from './support.ts';
+import { PACE, expectNoAxeViolations } from './support.ts';
 
 test('every example replays to its end', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(240_000 * PACE);
   await page.goto('/demos');
   const links = page.getByRole('main').locator('a[href^="/demos/"]');
   await expect(links).toHaveCount(35);

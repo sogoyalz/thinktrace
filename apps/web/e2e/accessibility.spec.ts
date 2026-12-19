@@ -5,7 +5,7 @@
  * What a program cannot judge is in docs/ACCESSIBILITY.md.
  */
 import { type ConsoleMessage, expect, type Page, test } from '@playwright/test';
-import { expectNoAxeViolations, signInAsAdmin, signInAsSharedLearner } from './support.ts';
+import { PACE, expectNoAxeViolations, signInAsAdmin, signInAsSharedLearner } from './support.ts';
 
 const API = 'http://127.0.0.1:8766/api/v1';
 /** Enough to pass the header and reach well into the page. */
@@ -214,7 +214,7 @@ async function firstLinks(page: Page, path: string, start: string, count = 1) {
 }
 
 test('pages that are open to everyone', async ({ page }) => {
-  test.setTimeout(400_000);
+  test.setTimeout(400_000 * PACE);
   const lessons = [
     ...(await firstLinks(page, '/learn', '/learn/course/')),
     ...(await firstLinks(page, '/learn', '/learn/algohear/')),
@@ -228,7 +228,7 @@ test('pages that are open to everyone', async ({ page }) => {
 });
 
 test('pages for a learner, with work in them', async ({ page }) => {
-  test.setTimeout(400_000);
+  test.setTimeout(400_000 * PACE);
   await signInAsSharedLearner(page);
   const { csrf_token: token } = (await (await page.request.get(`${API}/auth/csrf`)).json()) as {
     csrf_token: string;
@@ -265,7 +265,7 @@ test('pages for a learner, with work in them', async ({ page }) => {
 });
 
 test('admin pages', async ({ page }) => {
-  test.setTimeout(400_000);
+  test.setTimeout(400_000 * PACE);
   await signInAsAdmin(page);
   await auditAll(page, ADMIN);
 });

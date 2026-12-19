@@ -9,7 +9,7 @@
  * The clips the browser plays here are short tones made below, never the real recordings.
  */
 import { type Page, expect, test } from '@playwright/test';
-import { expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
+import { PACE, expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
 
 const API = 'http://127.0.0.1:8766';
 const INTERVIEW = '/learn/interviews/pair-sum-good';
@@ -140,6 +140,25 @@ test('carries on as text when the API refuses the clip', async ({ page }) => {
   await expectNoAxeViolations(page);
 });
 
+test('a lesson plays as text to its end, with nothing to hear', async ({ page }) => {
+  test.setTimeout(120_000 * PACE);
+  const sounds: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/v1/audio/')) sounds.push(request.url());
+  });
+  await page.goto('/learn');
+  await page.getByRole('link', { name: 'Initial approach' }).click();
+  await expect(page.getByText(/Audio is not available yet/)).toBeVisible();
+  const turns = page.getByRole('list', { name: 'Turns' }).getByRole('listitem');
+  const last = (await turns.count()) - 1;
+  await page.getByRole('combobox', { name: 'Speed' }).selectOption('2');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible({ timeout: 100_000 });
+  await expect(turns.nth(last)).toHaveAttribute('aria-current', 'step');
+  expect(sounds).toEqual([]);
+});
+
 test('fits a phone, signed out', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   for (const path of ['/learn', '/learn?show=interviews', INTERVIEW]) {
@@ -153,7 +172,7 @@ test('fits a phone, signed out', async ({ page }) => {
 });
 
 test('every lesson opens, with all of its words', async ({ page }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(300_000 * PACE);
   const response = await page.request.get(`${API}/api/v1/lessons`);
   const lessons = (await response.json()) as ListedLesson[];
   expect(lessons).toHaveLength(136);

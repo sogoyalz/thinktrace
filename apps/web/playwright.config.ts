@@ -2,9 +2,9 @@
  * Browser tests (e2e/). Playwright starts a separate API (scripts/e2e-api.sh: fresh database,
  * port 8766) and web server (port 5174), so the development servers can keep running.
  *
- * Locally the tests use the installed Google Chrome, so no browser download is needed. CI can
- * install Playwright's own Chromium (`pnpm exec playwright install chromium`) and set
- * E2E_CHANNEL=chromium.
+ * Locally the tests use the installed Google Chrome, so no browser download is needed. So do
+ * GitHub's computers, which have Chrome too. Anywhere else, install Playwright's own Chromium
+ * (`pnpm exec playwright install chromium`) and set E2E_CHANNEL=chromium.
  */
 import { defineConfig } from '@playwright/test';
 
@@ -17,8 +17,10 @@ export default defineConfig({
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
-  reporter: process.env.CI ? 'github' : 'list',
-  timeout: 60_000,
+  reporter: process.env.CI ? [['github'], ['list']] : 'list',
+  // GitHub's computers are several times slower (see PACE in e2e/support.ts).
+  timeout: process.env.CI ? 240_000 : 60_000,
+  expect: { timeout: process.env.CI ? 20_000 : 5_000 },
   use: {
     baseURL: WEB,
     channel: process.env.E2E_CHANNEL ?? 'chrome',
@@ -29,7 +31,7 @@ export default defineConfig({
       command: 'bash ../../scripts/e2e-api.sh',
       url: `${API}/health`,
       reuseExistingServer: false,
-      timeout: 120_000,
+      timeout: 300_000,
       stdout: 'ignore',
       stderr: 'pipe',
     },

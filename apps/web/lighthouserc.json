@@ -1,0 +1,49 @@
+{
+  "ci": {
+    "collect": {
+      "numberOfRuns": 3,
+      "url": [
+        "http://127.0.0.1:5174/",
+        "http://127.0.0.1:5174/learn",
+        "http://127.0.0.1:5174/practice",
+        "http://127.0.0.1:5174/questions",
+        "http://127.0.0.1:5174/login"
+      ]
+    },
+    "assert": {
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": "^http://127\\.0\\.0\\.1:5174/$",
+          "assertions": {
+            "resource-summary:script:size": [
+              "error",
+              { "maxNumericValue": 150000, "aggregationMethod": "pessimistic" }
+            ]
+          }
+        },
+        {
+          "matchingUrlPattern": ".*",
+          "assertions": {
+            "resource-summary:script:size": [
+              "error",
+              { "maxNumericValue": 160000, "aggregationMethod": "pessimistic" }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              { "maxNumericValue": 0.1, "aggregationMethod": "median" }
+            ],
+            "largest-contentful-paint": [
+              "error",
+              { "maxNumericValue": 4000, "aggregationMethod": "median" }
+            ],
+            "total-blocking-time": [
+              "error",
+              { "maxNumericValue": 300, "aggregationMethod": "median" }
+            ],
+            "categories:accessibility": ["error", { "minScore": 1 }]
+          }
+        }
+      ]
+    }
+  }
+}
