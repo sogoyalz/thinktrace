@@ -13,6 +13,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Badge } from '../../components/ui/Badge.tsx';
+import { DASHBOARD } from '../../features/dashboard/key.ts';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { CodeEditor } from '../../components/ui/CodeEditor.tsx';
@@ -324,6 +325,7 @@ function Room({
       await Promise.all([
         client.invalidateQueries({ queryKey: practiceKeys.sessions }),
         client.invalidateQueries({ queryKey: ['problems'] }),
+        client.invalidateQueries({ queryKey: [DASHBOARD] }),
       ]);
       void navigate(`/history?finished=${detail.id}`);
     } catch (error) {

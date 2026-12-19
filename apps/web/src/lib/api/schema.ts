@@ -237,6 +237,107 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/dashboard/activity': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Activity
+     * @description The learner's days, in their own time zone: the last 12 weeks, or the dates asked for.
+     */
+    get: operations['activity_api_v1_dashboard_activity_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/dashboard/recommendations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Recommendations
+     * @description What to do next, from fixed rules (dashboard/recommendations.py), each with its reason.
+     */
+    get: operations['recommendations_api_v1_dashboard_recommendations_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/dashboard/review-queue': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Review Queue
+     * @description Questions and drills whose review date has come, longest overdue first.
+     */
+    get: operations['review_queue_api_v1_dashboard_review_queue_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/dashboard/skills': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Skills
+     * @description Feedback on each part of explaining, over recent sessions. Feedback on practice, not a
+     *     score of the person, so nothing is added up.
+     */
+    get: operations['skills_api_v1_dashboard_skills_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/dashboard/summary': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Summary
+     * @description Today, the streak, where the learner left off, progress by module and recent work.
+     */
+    get: operations['summary_api_v1_dashboard_summary_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/demos': {
     parameters: {
       query?: never;
@@ -1064,6 +1165,21 @@ export interface components {
       /** Message */
       message: string;
     };
+    /** ActivityOut */
+    ActivityOut: {
+      /** Days */
+      days: components['schemas']['DayOut'][];
+      /**
+       * End
+       * Format: date
+       */
+      end: string;
+      /**
+       * Start
+       * Format: date
+       */
+      start: string;
+    };
     /** AdminUserOut */
     AdminUserOut: {
       /**
@@ -1249,10 +1365,43 @@ export interface components {
       /** Version */
       version: string;
     };
+    /** ContinueOut */
+    ContinueOut: {
+      /** Detail */
+      detail: string;
+      /** Id */
+      id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'session' | 'lesson';
+      /** Title */
+      title: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
     /** CsrfOut */
     CsrfOut: {
       /** Csrf Token */
       csrf_token: string;
+    };
+    /** DayOut */
+    DayOut: {
+      /** Attempts */
+      attempts: number;
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /** Minutes */
+      minutes: number;
+      /** Sessions */
+      sessions: number;
     };
     /** DebugChallenge */
     DebugChallenge: {
@@ -1990,6 +2139,19 @@ export interface components {
       /** Title */
       title: string;
     };
+    /** ModuleTotal */
+    ModuleTotal: {
+      /** Done */
+      done: number;
+      /** Kind */
+      kind: string;
+      /** Module Id */
+      module_id: string;
+      /** Title */
+      title: string;
+      /** Total */
+      total: number;
+    };
     /**
      * OnboardingIn
      * @description The answers from the onboarding page, saved together.
@@ -2029,6 +2191,27 @@ export interface components {
       page_size: number;
       /** Total */
       total: number;
+    };
+    /**
+     * PlaceOut
+     * @description Something to open. `position` is there because some drills are addressed by number.
+     */
+    PlaceOut: {
+      /** Id */
+      id: string | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'reviews' | 'item' | 'lesson' | 'problem';
+      /** Module Id */
+      module_id: string | null;
+      /** Module Kind */
+      module_kind: string | null;
+      /** Position */
+      position: number | null;
+      /** Title */
+      title: string;
     };
     /** PointFound */
     PointFound: {
@@ -2155,6 +2338,32 @@ export interface components {
       /** Topics */
       topics: string[];
     };
+    /** ProblemTotal */
+    ProblemTotal: {
+      /** Attempted */
+      attempted: number;
+      /** Name */
+      name: string;
+      /** Solved */
+      solved: number;
+      /** Total */
+      total: number;
+    };
+    /** ProblemsOut */
+    ProblemsOut: {
+      /** Attempted */
+      attempted: number;
+      /** By Difficulty */
+      by_difficulty: components['schemas']['ProblemTotal'][];
+      /** By Topic */
+      by_topic: components['schemas']['ProblemTotal'][];
+      /** Name */
+      name: string;
+      /** Solved */
+      solved: number;
+      /** Total */
+      total: number;
+    };
     /** PublicFlags */
     PublicFlags: {
       /** Audio Public */
@@ -2217,6 +2426,55 @@ export interface components {
     QuestionSet: {
       /** Ids */
       ids: string[];
+    };
+    /** RecentOut */
+    RecentOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Item Id */
+      item_id: string | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'session' | 'answer';
+      /** Mode */
+      mode: string | null;
+      /** Module Id */
+      module_id: string | null;
+      /** Module Kind */
+      module_kind: string | null;
+      /** Module Title */
+      module_title: string | null;
+      /** Position */
+      position: number | null;
+      /** Rating */
+      rating: number | null;
+      /** Status */
+      status: string | null;
+      /** Title */
+      title: string;
+      /**
+       * When
+       * Format: date-time
+       */
+      when: string;
+    };
+    /** RecommendationOut */
+    RecommendationOut: {
+      /** Reason */
+      reason: string;
+      /**
+       * Rule
+       * @enum {string}
+       */
+      rule: 'reviews_due' | 'weakest_part' | 'not_observed' | 'next_chapter' | 'new_topic';
+      target: components['schemas']['PlaceOut'];
+      /** Title */
+      title: string;
     };
     /** RecordingCreate */
     RecordingCreate: {
@@ -2333,6 +2591,26 @@ export interface components {
         [key: string]: string;
       };
     };
+    /** ReviewItemOut */
+    ReviewItemOut: {
+      /**
+       * Due Since
+       * Format: date-time
+       */
+      due_since: string;
+      /** Id */
+      id: string;
+      /** Module Id */
+      module_id: string;
+      /** Module Kind */
+      module_kind: string;
+      /** Module Title */
+      module_title: string;
+      /** Position */
+      position: number;
+      /** Title */
+      title: string;
+    };
     /** ReviewOut */
     ReviewOut: {
       /** Engine */
@@ -2351,6 +2629,15 @@ export interface components {
        * @enum {string}
        */
       status: 'none' | 'working' | 'ready' | 'failed';
+    };
+    /** ReviewQueueOut */
+    ReviewQueueOut: {
+      /** Items */
+      items: components['schemas']['ReviewItemOut'][];
+      /** Next At */
+      next_at: string | null;
+      /** Total */
+      total: number;
     };
     /** RubricOut */
     RubricOut: {
@@ -2639,6 +2926,41 @@ export interface components {
       /** Timezone */
       timezone?: string | null;
     };
+    /** SkillOut */
+    SkillOut: {
+      /** Id */
+      id: string;
+      /** Name */
+      name: string;
+      /** Not Observed */
+      not_observed: number;
+      /** Points */
+      points: components['schemas']['SkillPointOut'][];
+    };
+    /** SkillPointOut */
+    SkillPointOut: {
+      /** Problem Title */
+      problem_title: string;
+      /** Rating */
+      rating: number | null;
+      /**
+       * Session Id
+       * Format: uuid
+       */
+      session_id: string;
+      /**
+       * When
+       * Format: date-time
+       */
+      when: string;
+    };
+    /** SkillsOut */
+    SkillsOut: {
+      /** Sessions */
+      sessions: number;
+      /** Skills */
+      skills: components['schemas']['SkillOut'][];
+    };
     /** SnippetPart */
     SnippetPart: {
       /** Match */
@@ -2675,6 +2997,24 @@ export interface components {
       /** Type */
       type: string;
     };
+    /** StreakOut */
+    StreakOut: {
+      /** Best */
+      best: number;
+      /** Current */
+      current: number;
+    };
+    /** SummaryOut */
+    SummaryOut: {
+      /** Modules */
+      modules: components['schemas']['ModuleTotal'][];
+      problems: components['schemas']['ProblemsOut'];
+      /** Recent */
+      recent: components['schemas']['RecentOut'][];
+      resume: components['schemas']['ContinueOut'] | null;
+      streak: components['schemas']['StreakOut'];
+      today: components['schemas']['TodayOut'];
+    };
     /**
      * TestCounts
      * @description How many of a debugging challenge's cases the learner's code passed, as their browser
@@ -2685,6 +3025,22 @@ export interface components {
       passed: number;
       /** Total */
       total: number;
+    };
+    /** TodayOut */
+    TodayOut: {
+      /** Attempts */
+      attempts: number;
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /** Goal Minutes */
+      goal_minutes: number;
+      /** Minutes */
+      minutes: number;
+      /** Sessions */
+      sessions: number;
     };
     /** TokenIn */
     TokenIn: {
@@ -3166,6 +3522,127 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  activity_api_v1_dashboard_activity_get: {
+    parameters: {
+      query?: {
+        from?: string | null;
+        to?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ActivityOut'];
+        };
+      };
+      /** @description The dates are the wrong way round */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  recommendations_api_v1_dashboard_recommendations_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecommendationOut'][];
+        };
+      };
+    };
+  };
+  review_queue_api_v1_dashboard_review_queue_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReviewQueueOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  skills_api_v1_dashboard_skills_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SkillsOut'];
+        };
+      };
+    };
+  };
+  summary_api_v1_dashboard_summary_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SummaryOut'];
         };
       };
     };

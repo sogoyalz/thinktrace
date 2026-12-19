@@ -102,12 +102,9 @@ const signedInPages: RouteObject[] = [
   page('onboarding', 'Getting started', async () => ({
     Component: (await import('../routes/OnboardingPage.tsx')).OnboardingPage,
   })),
-  soon(
-    'dashboard',
-    'Dashboard',
-    17,
-    'Your goal for today, your progress and what to practise next.',
-  ),
+  page('dashboard', 'Dashboard', async () => ({
+    Component: (await import('../routes/DashboardPage.tsx')).DashboardPage,
+  })),
   page('settings', 'Settings', async () => ({
     Component: (await import('../routes/SettingsPage.tsx')).SettingsPage,
   })),

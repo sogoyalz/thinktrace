@@ -37,6 +37,7 @@ from thinktrace_api.routers import (
     audio,
     auth,
     catalog,
+    dashboard,
     drills,
     health,
     learn,
@@ -133,6 +134,7 @@ def create_app(
         recordings.router,
         simulator.router,
         review.router,
+        dashboard.router,
     ):
         v1.include_router(router)
     app.include_router(v1)

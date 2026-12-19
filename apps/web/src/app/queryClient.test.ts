@@ -1,5 +1,5 @@
 import { ApiError, networkError } from '../lib/api/errors.ts';
-import { shouldRetry } from './queryClient.ts';
+import { createQueryClient, shouldRetry } from './queryClient.ts';
 
 const error = (retryable: boolean) =>
   new ApiError({
@@ -21,4 +21,16 @@ describe('shouldRetry', () => {
     expect(shouldRetry(0, error(false))).toBe(false);
     expect(shouldRetry(0, new Error('bug'))).toBe(false);
   });
+});
+
+it('reads the dashboard again after anything is saved', async () => {
+  const client = createQueryClient();
+  client.setQueryData(['dashboard', 'summary'], {});
+  client.setQueryData(['problems'], {});
+  await client
+    .getMutationCache()
+    .build(client, { mutationFn: () => Promise.resolve(1) })
+    .execute(undefined);
+  expect(client.getQueryState(['dashboard', 'summary'])?.isInvalidated).toBe(true);
+  expect(client.getQueryState(['problems'])?.isInvalidated).toBe(false);
 });

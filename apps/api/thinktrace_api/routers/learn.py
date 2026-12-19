@@ -21,6 +21,7 @@ from sqlalchemy import ColumnElement, and_, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from thinktrace_api.activity import add_activity, local_day, user_zone
 from thinktrace_api.auth.sessions import now
 from thinktrace_api.content_release import ActiveRelease
 from thinktrace_api.db import DbSession
@@ -395,6 +396,8 @@ async def save_progress(
     if body.last_turn_index >= len(item.body["turns"]):
         raise AppError(422, "turn_out_of_range", "This lesson has no turn with that number.")
     saved_at = now()
+    before = await db.get(LessonProgress, (user_id, item.module_id, item.id))
+    newly_complete = bool(body.completed) and (before is None or before.completed_at is None)
     statement = insert(LessonProgress).values(
         user_id=user_id,
         module_id=item.module_id,
@@ -418,6 +421,11 @@ async def save_progress(
             )
         )
     ).one()
+    if newly_complete:
+        # Finishing a lesson counts towards the day, with the lesson's length.
+        turns = await _turns(db, item)
+        minutes = max(1, round(sum(turn.duration_ms or 0 for turn in turns) / 60_000))
+        await add_activity(db, user_id, local_day(saved_at, await user_zone(db, user_id)), minutes=minutes)
     await db.commit()
     return LessonProgressOut(last_turn_index=row.last_turn_index, completed_at=row.completed_at)
 

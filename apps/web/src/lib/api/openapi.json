@@ -12,6 +12,30 @@
         "title": "Accepted",
         "type": "object"
       },
+      "ActivityOut": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DayOut"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": ["start", "end", "days"],
+        "title": "ActivityOut",
+        "type": "object"
+      },
       "AdminUserOut": {
         "properties": {
           "created_at": {
@@ -509,6 +533,35 @@
         "title": "ConsentOut",
         "type": "object"
       },
+      "ContinueOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": ["session", "lesson"],
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": ["kind", "id", "title", "detail", "updated_at"],
+        "title": "ContinueOut",
+        "type": "object"
+      },
       "CsrfOut": {
         "properties": {
           "csrf_token": {
@@ -518,6 +571,30 @@
         },
         "required": ["csrf_token"],
         "title": "CsrfOut",
+        "type": "object"
+      },
+      "DayOut": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          }
+        },
+        "required": ["day", "minutes", "attempts", "sessions"],
+        "title": "DayOut",
         "type": "object"
       },
       "DebugChallenge": {
@@ -2535,6 +2612,33 @@
         "title": "ModuleSummary",
         "type": "object"
       },
+      "ModuleTotal": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "module_id": {
+            "title": "Module Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": ["module_id", "kind", "title", "done", "total"],
+        "title": "ModuleTotal",
+        "type": "object"
+      },
       "OnboardingIn": {
         "additionalProperties": false,
         "description": "The answers from the onboarding page, saved together.",
@@ -2625,6 +2729,67 @@
         },
         "required": ["items", "page", "page_size", "total"],
         "title": "Page[AdminUserOut]",
+        "type": "object"
+      },
+      "PlaceOut": {
+        "description": "Something to open. `position` is there because some drills are addressed by number.",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kind": {
+            "enum": ["reviews", "item", "lesson", "problem"],
+            "title": "Kind",
+            "type": "string"
+          },
+          "module_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module Id"
+          },
+          "module_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module Kind"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": ["kind", "title", "module_id", "module_kind", "id", "position"],
+        "title": "PlaceOut",
         "type": "object"
       },
       "PointFound": {
@@ -2968,6 +3133,66 @@
         "title": "ProblemSummary",
         "type": "object"
       },
+      "ProblemTotal": {
+        "properties": {
+          "attempted": {
+            "title": "Attempted",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "solved": {
+            "title": "Solved",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": ["name", "solved", "attempted", "total"],
+        "title": "ProblemTotal",
+        "type": "object"
+      },
+      "ProblemsOut": {
+        "properties": {
+          "attempted": {
+            "title": "Attempted",
+            "type": "integer"
+          },
+          "by_difficulty": {
+            "items": {
+              "$ref": "#/components/schemas/ProblemTotal"
+            },
+            "title": "By Difficulty",
+            "type": "array"
+          },
+          "by_topic": {
+            "items": {
+              "$ref": "#/components/schemas/ProblemTotal"
+            },
+            "title": "By Topic",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "solved": {
+            "title": "Solved",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": ["name", "solved", "attempted", "total", "by_difficulty", "by_topic"],
+        "title": "ProblemsOut",
+        "type": "object"
+      },
       "PublicFlags": {
         "properties": {
           "audio_public": {
@@ -3150,6 +3375,156 @@
         },
         "required": ["ids"],
         "title": "QuestionSet",
+        "type": "object"
+      },
+      "RecentOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "kind": {
+            "enum": ["session", "answer"],
+            "title": "Kind",
+            "type": "string"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "module_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module Id"
+          },
+          "module_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module Kind"
+          },
+          "module_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module Title"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "when": {
+            "format": "date-time",
+            "title": "When",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "when",
+          "mode",
+          "status",
+          "rating",
+          "module_id",
+          "module_kind",
+          "module_title",
+          "item_id",
+          "position"
+        ],
+        "title": "RecentOut",
+        "type": "object"
+      },
+      "RecommendationOut": {
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "rule": {
+            "enum": ["reviews_due", "weakest_part", "not_observed", "next_chapter", "new_topic"],
+            "title": "Rule",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/PlaceOut"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": ["rule", "title", "reason", "target"],
+        "title": "RecommendationOut",
         "type": "object"
       },
       "RecordingCreate": {
@@ -3473,6 +3848,50 @@
         "title": "ResumeOut",
         "type": "object"
       },
+      "ReviewItemOut": {
+        "properties": {
+          "due_since": {
+            "format": "date-time",
+            "title": "Due Since",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "module_id": {
+            "title": "Module Id",
+            "type": "string"
+          },
+          "module_kind": {
+            "title": "Module Kind",
+            "type": "string"
+          },
+          "module_title": {
+            "title": "Module Title",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "module_id",
+          "module_kind",
+          "module_title",
+          "id",
+          "position",
+          "title",
+          "due_since"
+        ],
+        "title": "ReviewItemOut",
+        "type": "object"
+      },
       "ReviewOut": {
         "properties": {
           "engine": {
@@ -3518,6 +3937,36 @@
         },
         "required": ["session_id", "status", "engine", "evaluated_at", "findings"],
         "title": "ReviewOut",
+        "type": "object"
+      },
+      "ReviewQueueOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next At"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": ["total", "items", "next_at"],
+        "title": "ReviewQueueOut",
         "type": "object"
       },
       "RubricOut": {
@@ -4289,6 +4738,82 @@
         "title": "SettingsPatch",
         "type": "object"
       },
+      "SkillOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "not_observed": {
+            "title": "Not Observed",
+            "type": "integer"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/SkillPointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": ["id", "name", "points", "not_observed"],
+        "title": "SkillOut",
+        "type": "object"
+      },
+      "SkillPointOut": {
+        "properties": {
+          "problem_title": {
+            "title": "Problem Title",
+            "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "when": {
+            "format": "date-time",
+            "title": "When",
+            "type": "string"
+          }
+        },
+        "required": ["session_id", "problem_title", "when", "rating"],
+        "title": "SkillPointOut",
+        "type": "object"
+      },
+      "SkillsOut": {
+        "properties": {
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillOut"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": ["sessions", "skills"],
+        "title": "SkillsOut",
+        "type": "object"
+      },
       "SnippetPart": {
         "properties": {
           "match": {
@@ -4356,6 +4881,61 @@
         "title": "StoredEvent",
         "type": "object"
       },
+      "StreakOut": {
+        "properties": {
+          "best": {
+            "title": "Best",
+            "type": "integer"
+          },
+          "current": {
+            "title": "Current",
+            "type": "integer"
+          }
+        },
+        "required": ["current", "best"],
+        "title": "StreakOut",
+        "type": "object"
+      },
+      "SummaryOut": {
+        "properties": {
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/ModuleTotal"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "problems": {
+            "$ref": "#/components/schemas/ProblemsOut"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/RecentOut"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "resume": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContinueOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "streak": {
+            "$ref": "#/components/schemas/StreakOut"
+          },
+          "today": {
+            "$ref": "#/components/schemas/TodayOut"
+          }
+        },
+        "required": ["today", "streak", "resume", "modules", "problems", "recent"],
+        "title": "SummaryOut",
+        "type": "object"
+      },
       "TestCounts": {
         "additionalProperties": false,
         "description": "How many of a debugging challenge's cases the learner's code passed, as their browser\nreported it: learner code never runs on the server.",
@@ -4375,6 +4955,34 @@
         },
         "required": ["passed", "total"],
         "title": "TestCounts",
+        "type": "object"
+      },
+      "TodayOut": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "goal_minutes": {
+            "title": "Goal Minutes",
+            "type": "integer"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          }
+        },
+        "required": ["day", "minutes", "attempts", "sessions", "goal_minutes"],
+        "title": "TodayOut",
         "type": "object"
       },
       "TokenIn": {
@@ -5055,6 +5663,173 @@
         },
         "summary": "Verify Email",
         "tags": ["auth"]
+      }
+    },
+    "/api/v1/dashboard/activity": {
+      "get": {
+        "description": "The learner's days, in their own time zone: the last 12 weeks, or the dates asked for.",
+        "operationId": "activity_api_v1_dashboard_activity_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "The dates are the wrong way round"
+          }
+        },
+        "summary": "Activity",
+        "tags": ["dashboard"]
+      }
+    },
+    "/api/v1/dashboard/recommendations": {
+      "get": {
+        "description": "What to do next, from fixed rules (dashboard/recommendations.py), each with its reason.",
+        "operationId": "recommendations_api_v1_dashboard_recommendations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecommendationOut"
+                  },
+                  "title": "Response Recommendations Api V1 Dashboard Recommendations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Recommendations",
+        "tags": ["dashboard"]
+      }
+    },
+    "/api/v1/dashboard/review-queue": {
+      "get": {
+        "description": "Questions and drills whose review date has come, longest overdue first.",
+        "operationId": "review_queue_api_v1_dashboard_review_queue_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQueueOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Queue",
+        "tags": ["dashboard"]
+      }
+    },
+    "/api/v1/dashboard/skills": {
+      "get": {
+        "description": "Feedback on each part of explaining, over recent sessions. Feedback on practice, not a\nscore of the person, so nothing is added up.",
+        "operationId": "skills_api_v1_dashboard_skills_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Skills",
+        "tags": ["dashboard"]
+      }
+    },
+    "/api/v1/dashboard/summary": {
+      "get": {
+        "description": "Today, the streak, where the learner left off, progress by module and recent work.",
+        "operationId": "summary_api_v1_dashboard_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Summary",
+        "tags": ["dashboard"]
       }
     },
     "/api/v1/demos": {

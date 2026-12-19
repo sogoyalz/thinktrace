@@ -357,7 +357,7 @@ All routes are under `/api/v1`, except `/health`.
 | Interview simulator | GET `/sessions/{id}/interview` | The rules, the interviewer's lines and the key idea for a session with mode `simulator` (Step 13) |
 | Review | POST `/sessions/{id}/evaluate` (202 Accepted); GET `/sessions/{id}/review`; POST `/findings/{id}/dispute` | Owner only. Finishing a session asks for its feedback by itself; `status` says how far it is (Step 15) |
 | Jobs | GET `/jobs/{id}` | Only the owner of the job can see it. Not built in Step 14: a recording's own `status` says how far its job is |
-| Dashboard | GET `/dashboard/summary`; GET `/dashboard/activity?from=&to=`; GET `/dashboard/skills`; GET `/dashboard/review-queue`; GET `/dashboard/recommendations` | |
+| Dashboard | GET `/dashboard/summary`; GET `/dashboard/activity?from=&to=`; GET `/dashboard/skills`; GET `/dashboard/review-queue`; GET `/dashboard/recommendations` | The learner's own only; never kept by a shared cache (Step 17) |
 | Reports | POST `/audio/{asset_id}/report` | |
 | Admin (role `admin`) | GET `/admin/overview`; GET `/admin/content/releases`; POST `/admin/content/releases/{id}/activate`; GET `/admin/clips?status=&category=&q=`; PATCH `/admin/clips/{id}` (owner_review, note); GET `/admin/clip-reports`; GET `/admin/users`; PATCH `/admin/users/{id}` (suspend, role); GET `/admin/sessions/stats`; GET `/admin/jobs`; POST `/admin/jobs/{id}/retry`; GET/PATCH `/admin/flags`; GET `/admin/audit`; GET `/admin/budget` | Every change writes to `audit_log`. |
 
@@ -1371,6 +1371,17 @@ Follow section 2. Build /dashboard (section 8.1) and the Dashboard API.
 **Done when:** the dashboard is correct for a seeded test user with known activity, and is fast (one round trip per panel or fewer).
 
 **Tests:** the streak across time zones, recommendation rules, the empty state, and query count checks.
+
+**Status:** done 2026-12-19, before Step 16 at the owner's request. Notes on what was built:
+- **Five panels, one request each.** The number of queries stays the same however much the learner has done; a test compares an empty account with a busy one.
+- **Caching** is in the browser: an answer is kept for 60 seconds, and read again after the learner saves something. The server keeps nothing, so a saved answer shows at once.
+- **Days** are the learner's own, in the time zone from their settings. A streak that ended yesterday still counts, because today is not over. Finishing a lesson now counts towards the day, with the lesson's length.
+- **Suggestions** (`thinktrace_api/dashboard/recommendations.py`) come from five fixed rules, in this order: reviews due, the part of explaining with the most room to improve, a part that was not observed three times in a row, the next course chapter, and a problem on a new topic. Each one says why.
+- **How you explain** shows each rubric criterion over the last 10 sessions with feedback, as steps with words. "Not observed" is drawn as an empty box and never as a low step. Nothing is added up into a score.
+- **In words too:** the activity calendar, the trends and the bars all have the same facts as text.
+- **Left for later:** finished sessions link to the history page until the review page exists (Step 16).
+- **Tests:** streaks, three time zones, every rule, the empty account, ownership, query counts, one failing panel, accessibility checks, and a Playwright journey that answers a question and sees it on the dashboard.
+- **Checks:** 612 web tests, 788 API tests and 1,238 root tests pass. The dashboard, learning and sign-up journeys pass in Chrome; the full browser set runs again after Step 18.
 
 ### Step 18: Admin dashboard
 

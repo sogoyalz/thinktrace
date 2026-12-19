@@ -1,4 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryClient } from '@tanstack/react-query';
+import { DASHBOARD } from '../features/dashboard/key.ts';
 import { isApiError } from '../lib/api/errors.ts';
 
 const MAX_RETRIES = 2;
@@ -11,10 +12,15 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
 }
 
 export function createQueryClient(): QueryClient {
-  return new QueryClient({
+  const client: QueryClient = new QueryClient({
+    mutationCache: new MutationCache({
+      // Almost anything a learner saves shows on the dashboard, so it is read again next time.
+      onSuccess: () => client.invalidateQueries({ queryKey: [DASHBOARD], refetchType: 'none' }),
+    }),
     defaultOptions: {
       queries: { retry: shouldRetry, staleTime: 30_000, refetchOnWindowFocus: false },
       mutations: { retry: false },
     },
   });
+  return client;
 }
