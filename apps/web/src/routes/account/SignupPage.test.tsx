@@ -68,7 +68,7 @@ describe('Sign-up page', () => {
       display_name: 'Ada',
       email: 'ada@example.com',
       password: 'correct horse battery',
-      terms_version: '2026-12-draft',
+      terms_version: '2026-12-20',
     });
     expect(sent?.headers.get('X-CSRF-Token')).toBe('nonce.signature');
     expect(screen.getByText(/We sent a link to ada@example.com/)).toBeInTheDocument();

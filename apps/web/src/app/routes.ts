@@ -51,6 +51,9 @@ const publicPages: RouteObject[] = [
   page('verify', 'Confirm your e-mail', async () => ({
     Component: (await import('../routes/account/VerifyPage.tsx')).VerifyPage,
   })),
+  page('change-email', 'Change your e-mail', async () => ({
+    Component: (await import('../routes/account/ChangeEmailPage.tsx')).ChangeEmailPage,
+  })),
   page('reset', 'Reset your password', async () => ({
     Component: (await import('../routes/account/ResetRequestPage.tsx')).ResetRequestPage,
   })),

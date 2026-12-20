@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, call } from '../../lib/api/client.ts';
 import type { components } from '../../lib/api/schema.ts';
 import { API_BASE_URL } from '../../lib/config.ts';
+import { SESSION_KEY } from '../auth/session.ts';
 
 export type DataExport = components['schemas']['ExportOut'];
 export type SignIn = components['schemas']['SignInOut'];
@@ -63,6 +64,25 @@ export function useEndOtherSignIns() {
     mutationFn: () =>
       call(api.POST('/api/v1/me/sessions/sign-out', { body: { keep_this_one: true } })),
     onSettled: () => client.invalidateQueries({ queryKey: SIGN_INS_KEY }),
+  });
+}
+
+export function useChangeName() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (displayName: string) =>
+      call(api.PATCH('/api/v1/me/profile', { body: { display_name: displayName } })),
+    onSuccess: (user) => {
+      client.setQueryData(SESSION_KEY, user);
+    },
+  });
+}
+
+/** Ask for a link to a new address. The address changes when the link is opened. */
+export function useRequestEmailChange() {
+  return useMutation({
+    mutationFn: (details: { email: string; password: string }) =>
+      call(api.POST('/api/v1/me/email', { body: details })),
   });
 }
 

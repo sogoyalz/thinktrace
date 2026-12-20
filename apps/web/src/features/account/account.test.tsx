@@ -275,6 +275,60 @@ describe('account cards in Settings', () => {
     });
   });
 
+  it('changes the name everywhere at once', async () => {
+    const api = accountApi({
+      'PATCH /api/v1/me/profile': () => Response.json({ ...LEARNER, display_name: 'Asha Rao' }),
+    });
+    const user = userEvent.setup();
+    renderRoutes(routes, '/settings');
+    await user.click(await screen.findByRole('button', { name: 'Change your name' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change your name' });
+    const name = within(dialog).getByLabelText('Your name');
+    expect(name).toHaveValue('Asha');
+    await user.clear(name);
+    await user.click(within(dialog).getByRole('button', { name: 'Save name' }));
+    expect(await within(dialog).findByText('Enter a name.')).toBeVisible();
+    await user.type(name, ' Asha Rao ');
+    await user.click(within(dialog).getByRole('button', { name: 'Save name' }));
+    expect(
+      await screen.findByRole('button', { name: 'Account menu for Asha Rao' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(sent(api, 'PATCH', '/me/profile').map((call) => call.body)).toEqual([
+      '{"display_name":"Asha Rao"}',
+    ]);
+  });
+
+  it('asks for the password to change the address, and says where the link went', async () => {
+    accountApi({
+      'POST /api/v1/me/email': async (request) =>
+        ((await request.json()) as { password: string }).password === 'right'
+          ? Response.json({ message: 'On its way.' }, { status: 202 })
+          : apiError(403, 'wrong_password', 'The password is not right.'),
+    });
+    const user = userEvent.setup();
+    renderRoutes(routes, '/settings');
+    await user.click(await screen.findByRole('button', { name: 'Change your e-mail' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change your e-mail address' });
+    expect(await axeViolations(dialog)).toEqual([]);
+    const send = within(dialog).getByRole('button', { name: 'Send the link' });
+    await user.click(send);
+    expect(within(dialog).getByText(/Enter an e-mail address/)).toBeVisible();
+    expect(within(dialog).getByText('Enter your password.')).toBeVisible();
+    await user.type(within(dialog).getByLabelText('New e-mail address'), 'new@example.test');
+    const password = within(dialog).getByLabelText('Your password');
+    await user.type(password, 'wrong');
+    await user.click(send);
+    expect(await within(dialog).findByText('The password is not right.')).toBeVisible();
+    await user.clear(password);
+    await user.type(password, 'right');
+    await user.click(send);
+    expect(await screen.findByText('new@example.test')).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // Nothing has changed yet.
+    expect(within(screen.getByRole('main')).getByText('learner@example.test')).toBeVisible();
+  });
+
   it('deletes the account only with the password, and clears this browser', async () => {
     writeNote(LEARNER.id, 'chapter.loop', 'mine');
     const api = accountApi({

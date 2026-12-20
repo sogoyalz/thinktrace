@@ -64,4 +64,24 @@ test('sign up, onboard, confirm the address and change a setting', async ({ page
 
   await page.reload();
   await expect(captions).not.toBeChecked();
+
+  await page.getByRole('button', { name: 'Change your name' }).click();
+  await page.getByRole('textbox', { name: 'Your name' }).fill('New Name');
+  await page.getByRole('button', { name: 'Save name' }).click();
+  await expect(page.getByRole('button', { name: 'Account menu for New Name' })).toBeVisible();
+
+  const newEmail = `new-${email}`;
+  await page.getByRole('button', { name: 'Change your e-mail' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Change your e-mail address' });
+  await expectNoAxeViolations(page);
+  await dialog.getByRole('textbox', { name: 'New e-mail address' }).fill(newEmail);
+  await dialog.getByLabel('Your password', { exact: true }).fill('a long practice passphrase');
+  await dialog.getByRole('button', { name: 'Send the link' }).click();
+  await expect(page.getByText(`Open the link we sent to ${newEmail}`)).toBeVisible();
+  await page.goto(await emailedLink(newEmail, '/change-email'));
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Your e-mail address is changed' }),
+  ).toBeVisible();
+  await page.goto('/settings');
+  await expect(page.getByRole('main').getByText(newEmail)).toBeVisible();
 });

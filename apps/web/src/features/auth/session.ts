@@ -130,6 +130,28 @@ export function useVerifyEmail(token: string | null) {
   });
 }
 
+/** Move the account to a new address with the token from an e-mailed link. Asked once per token. */
+export function useConfirmEmailChange(token: string | null) {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: ['auth', 'confirm-email-change', token],
+    queryFn: async () => {
+      const result = await call(
+        api.POST('/api/v1/auth/confirm-email-change', { body: { token: token ?? '' } }),
+      );
+      await client.invalidateQueries({ queryKey: SESSION_KEY });
+      return result;
+    },
+    enabled: token !== null,
+    retry: false,
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: Number.POSITIVE_INFINITY,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+}
+
 /** The token in an e-mailed link ("#token=…"). Links put it after # so it never reaches a server log. */
 export function tokenFromHash(hash: string): string | null {
   const token = new URLSearchParams(hash.replace(/^#/, '')).get('token');

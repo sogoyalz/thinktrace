@@ -21,6 +21,7 @@ const PUBLIC = [
   '/signup',
   '/login',
   '/verify',
+  '/change-email',
   '/reset',
   '/reset/confirm',
   '/learn',

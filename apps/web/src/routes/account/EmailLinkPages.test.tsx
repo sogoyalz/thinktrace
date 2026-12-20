@@ -175,3 +175,35 @@ describe('Reset password pages', () => {
     expect(await screen.findByText(/This page needs the link from your e-mail/)).toBeVisible();
   });
 });
+
+describe('Change e-mail page', () => {
+  const CONFIRM = 'POST /api/v1/auth/confirm-email-change';
+
+  it('changes the address once and takes the token out of the address bar', async () => {
+    const api = signedInAs(LEARNER, {
+      [CONFIRM]: () => Response.json({ email: 'new@example.test' }),
+    });
+    const { router, container } = renderRoutes(routes, '/change-email#token=good-token');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Your e-mail address is changed' }),
+    ).toBeVisible();
+    expect(screen.getByText('new@example.test')).toBeVisible();
+    expect(router.state.location.hash).toBe('');
+    expect(api.calls.filter((call) => call.path.endsWith('/confirm-email-change'))).toHaveLength(1);
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it('says that an old link changed nothing', async () => {
+    signedInAs(LEARNER, { [CONFIRM]: EXPIRED });
+    renderRoutes(routes, '/change-email#token=old-token');
+    await screen.findByRole('heading', { level: 1, name: 'This link no longer works' });
+    expect(screen.getByText(/Your address has not changed/)).toBeVisible();
+  });
+
+  it('explains where to ask for a link without one', async () => {
+    const api = signedInAs(LEARNER);
+    renderRoutes(routes, '/change-email');
+    await screen.findByRole('heading', { level: 1, name: 'Change your e-mail address' });
+    expect(api.calls.some((call) => call.path.endsWith('/confirm-email-change'))).toBe(false);
+  });
+});

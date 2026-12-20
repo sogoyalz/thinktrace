@@ -38,6 +38,8 @@ const OVERVIEW: Overview = {
   ],
   failed_jobs: 2,
   waiting_jobs: 0,
+  worker: 'ok',
+  worker_seen_at: '2026-12-19T10:00:00Z',
   reported_clips: 1,
   open_disputes: 0,
   release: { id: RELEASE.id, git_commit: '1111111222', activated_at: RELEASE.activated_at },
@@ -249,6 +251,16 @@ describe('overview', () => {
     );
     expect(screen.getByRole('link', { name: '1 reported clip' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /dispute/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Background jobs/ })).not.toBeInTheDocument();
+  });
+
+  it('says when the worker has stopped', async () => {
+    open('/admin', {
+      [`GET ${API}/overview`]: () =>
+        Response.json({ ...OVERVIEW, worker: 'stopped', worker_seen_at: null }),
+    });
+    expect(await screen.findByRole('link', { name: /Background jobs have stopped/ })).toBeVisible();
+    expect(screen.getByText('not running')).toBeVisible();
   });
 });
 

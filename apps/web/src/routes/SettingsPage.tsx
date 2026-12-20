@@ -4,7 +4,6 @@
  * sign-ins and deleting the account are at the end (features/account).
  */
 import { useId, useState } from 'react';
-import { Badge } from '../components/ui/Badge.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { Card } from '../components/ui/Card.tsx';
 import { Checkbox } from '../components/ui/Checkbox.tsx';
@@ -14,11 +13,11 @@ import { Icon } from '../components/ui/Icon.tsx';
 import { TextLink } from '../components/ui/Link.tsx';
 import { RadioGroup } from '../components/ui/RadioGroup.tsx';
 import { Skeleton } from '../components/ui/Skeleton.tsx';
+import { AccountCard } from '../features/account/AccountCard.tsx';
 import { DataExportCard } from '../features/account/DataExportCard.tsx';
 import { DeleteAccountCard } from '../features/account/DeleteAccountCard.tsx';
 import { RetentionChoice } from '../features/account/RetentionChoice.tsx';
 import { SignInsCard } from '../features/account/SignInsCard.tsx';
-import { ResendVerification } from '../features/auth/ResendVerification.tsx';
 import { type User, useSession } from '../features/auth/session.ts';
 import {
   DAILY_MINUTES,
@@ -130,31 +129,7 @@ function SettingsForm({ user, settings }: SettingsFormProps) {
         )}
       </p>
 
-      <Card title="Your account">
-        <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
-          <dt className="font-semibold">Name</dt>
-          <dd>{user.display_name}</dd>
-          <dt className="font-semibold">E-mail</dt>
-          <dd className="flex flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
-            {user.email}
-            {user.email_verified ? (
-              <Badge tone="success">Confirmed</Badge>
-            ) : (
-              <Badge tone="warning">Not confirmed yet</Badge>
-            )}
-          </dd>
-        </dl>
-        {!user.email_verified && (
-          <div className="flex flex-col gap-2">
-            <p>Confirm your address with the link we e-mailed you. It works for 30 minutes.</p>
-            <ResendVerification size="sm" />
-          </div>
-        )}
-        <p>
-          <TextLink to="/reset">Change your password</TextLink>{' '}
-          <span className="text-graphite">(we e-mail you a link to choose a new one)</span>
-        </p>
-      </Card>
+      <AccountCard user={user} />
 
       <Card title="Daily practice">
         <RadioGroup

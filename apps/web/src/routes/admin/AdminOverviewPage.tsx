@@ -11,6 +11,13 @@ import { formatWhen } from '../../lib/format.ts';
 
 const SIGNUP = { open: 'open', invite: 'by invitation', closed: 'closed' } as const;
 
+/** What is wrong with the worker, after "Background jobs". */
+const WORKER_TROUBLE = {
+  ok: 'run',
+  stopped: 'have stopped: the worker is not running',
+  stuck: 'are stuck: one has been due for an hour',
+} as const;
+
 function Attention({ overview }: { readonly overview: Overview }) {
   const waiting = [
     [overview.failed_jobs, 'failed job', '/admin/jobs?status=failed'],
@@ -19,12 +26,20 @@ function Attention({ overview }: { readonly overview: Overview }) {
     [overview.staged_releases, 'staged content release', '/admin/content'],
   ] as const;
   const some = waiting.filter(([number]) => number > 0);
+  const workerTrouble = overview.worker !== 'ok';
   return (
     <Card title="Needs attention">
-      {some.length === 0 ? (
+      {some.length === 0 && !workerTrouble ? (
         <p>Nothing is waiting for you.</p>
       ) : (
         <ul className="flex flex-col gap-2">
+          {workerTrouble && (
+            <li>
+              <TextLink to="/admin/jobs">
+                Background jobs {WORKER_TROUBLE[overview.worker]}
+              </TextLink>
+            </li>
+          )}
           {some.map(([number, word, to]) => (
             <li key={to}>
               <TextLink to={to}>{count(number, word)}</TextLink>
@@ -50,6 +65,12 @@ function SiteState({ overview }: { readonly overview: Overview }) {
               (release.activated_at === null
                 ? ''
                 : `, active since ${formatWhen(release.activated_at)}`)}
+        </dd>
+        <dt className="text-graphite">Worker</dt>
+        <dd>
+          {overview.worker_seen_at === null
+            ? 'not running'
+            : `last seen ${formatWhen(overview.worker_seen_at)}`}
         </dd>
         {flags && (
           <>
