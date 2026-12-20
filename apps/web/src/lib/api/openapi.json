@@ -4486,6 +4486,14 @@
       },
       "ProblemPage": {
         "properties": {
+          "difficulties": {
+            "items": {
+              "enum": ["easy", "medium", "hard"],
+              "type": "string"
+            },
+            "title": "Difficulties",
+            "type": "array"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/ProblemSummary"
@@ -4513,7 +4521,7 @@
             "type": "integer"
           }
         },
-        "required": ["items", "page", "page_size", "total", "topics"],
+        "required": ["items", "page", "page_size", "total", "topics", "difficulties"],
         "title": "ProblemPage",
         "type": "object"
       },

@@ -40,6 +40,7 @@ function setup(items: ProblemSummary[] = PROBLEMS, url = '/practice') {
         page_size: 12,
         total: filtered.length,
         topics: ['arrays', 'graphs', 'hash map'],
+        difficulties: ['easy', 'medium'],
       });
     },
   });
@@ -104,11 +105,25 @@ describe('PracticeCatalogPage', () => {
     });
   });
 
+  it('offers only the difficulties that have problems', async () => {
+    setup();
+    await screen.findByRole('list', { name: 'Problems' });
+    const options = within(screen.getByRole('combobox', { name: 'Difficulty' })).getAllByRole(
+      'option',
+    );
+    expect(options.map((option) => option.textContent)).toEqual([
+      'Any difficulty',
+      'Easy',
+      'Medium',
+    ]);
+  });
+
   it('reads the filters from the address, and clears them', async () => {
     const { queries, router, user } = setup(PROBLEMS, '/practice?mode=debug&difficulty=hard');
     expect(await screen.findByRole('heading', { name: 'No problems match' })).toBeVisible();
     expect(queries[0]?.get('mode')).toBe('debug');
     expect(screen.getByRole('combobox', { name: 'Way to practise' })).toHaveValue('debug');
+    expect(screen.getByRole('combobox', { name: 'Difficulty' })).toHaveValue('hard');
     // The filters and the empty list each offer it.
     const [clear] = screen.getAllByRole('button', { name: 'Clear search and filters' }) as [
       HTMLElement,
@@ -126,7 +141,14 @@ describe('PracticeCatalogPage', () => {
       'GET /api/v1/problems': () =>
         fail
           ? apiError(503, 'no_active_release', 'There is no content to show yet.')
-          : Response.json({ items: PROBLEMS, page: 1, page_size: 12, total: 2, topics: [] }),
+          : Response.json({
+              items: PROBLEMS,
+              page: 1,
+              page_size: 12,
+              total: 2,
+              topics: [],
+              difficulties: [],
+            }),
     });
     const user = userEvent.setup();
     renderRoutes([{ path: '/practice', element: <PracticeCatalogPage /> }], '/practice');

@@ -3604,6 +3604,8 @@ export interface components {
     };
     /** ProblemPage */
     ProblemPage: {
+      /** Difficulties */
+      difficulties: ('easy' | 'medium' | 'hard')[];
       /** Items */
       items: components['schemas']['ProblemSummary'][];
       /** Page */

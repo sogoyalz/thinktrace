@@ -597,6 +597,9 @@ async def test_the_catalog_shows_modes_and_estimated_times(connection: AsyncConn
         listed = (await client.get(f"{V1}/problems?difficulty=easy")).json()
         every_topic = {item["topic"] for item in items} | {t for item in items for t in item["topics"]}
         assert listed["topics"] == sorted(every_topic, key=str.casefold)
+        assert listed["difficulties"] == [
+            d for d in ("easy", "medium", "hard") if d in {i["difficulty"] for i in items}
+        ]
         debug_only = (await client.get(f"{V1}/problems?mode=debug")).json()
         assert [item["id"] for item in debug_only["items"]] == ["pair-sum"]
         assert debug_only["total"] == 1

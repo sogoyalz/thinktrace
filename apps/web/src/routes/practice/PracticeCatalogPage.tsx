@@ -117,6 +117,10 @@ export function PracticeCatalogPage() {
   if (filters.topic !== null && !data?.topics.includes(filters.topic)) {
     topicOptions.push({ value: filters.topic, label: filters.topic });
   }
+  // Only the difficulties there are problems of, and the one in the address.
+  const difficulties = DIFFICULTIES.filter(
+    (value) => value === filters.difficulty || data?.difficulties.includes(value),
+  );
   const first = data ? (data.page - 1) * data.page_size + 1 : 0;
   const last = data ? Math.min(data.total, first + data.items.length - 1) : 0;
 
@@ -163,7 +167,7 @@ export function PracticeCatalogPage() {
             required={false}
             options={[
               { value: '', label: 'Any difficulty' },
-              ...DIFFICULTIES.map((value) => ({ value, label: difficultyLabel(value).name })),
+              ...difficulties.map((value) => ({ value, label: difficultyLabel(value).name })),
             ]}
             value={filters.difficulty ?? ''}
             onChange={(event) => {

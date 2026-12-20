@@ -13,7 +13,7 @@ difficulty alone (ESTIMATED_MINUTES): the content has no timing data yet.
 from __future__ import annotations
 
 import uuid
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, get_args
 
 from fastapi import APIRouter, Query, Response
 from pydantic import BaseModel
@@ -35,6 +35,7 @@ _DIFFICULTY_ORDER = case((Problem.difficulty == "easy", 0), (Problem.difficulty 
 ESTIMATED_MINUTES = {"easy": 15, "medium": 25, "hard": 40}
 # Session modes a problem can be practised in now; "debug" only with a debugging challenge.
 PracticeMode = Literal["practice", "explain_only", "debug"]
+Difficulty = Literal["easy", "medium", "hard"]
 
 
 class ProblemProgress(BaseModel):
@@ -62,6 +63,8 @@ class ProblemSummary(BaseModel):
 class ProblemPage(Page[ProblemSummary]):
     # Every topic in the release, main or listed, for a topic filter. The filters do not change it.
     topics: list[str]
+    # The difficulties the release has problems of, easiest first. The filters do not change it.
+    difficulties: list[Difficulty]
 
 
 class ExampleTest(BaseModel):
@@ -195,7 +198,7 @@ async def list_problems(
     paging: Paging,
     viewer: CurrentViewer,
     topic: Annotated[str | None, Query(min_length=1, max_length=60)] = None,
-    difficulty: Literal["easy", "medium", "hard"] | None = None,
+    difficulty: Difficulty | None = None,
     mode: PracticeMode | None = None,
     q: SearchText = None,
 ) -> ProblemPage:
@@ -245,7 +248,15 @@ async def list_problems(
         select(Problem.topic.label("name")).where(Problem.release_id == release_id),
     )
     topics = sorted((await db.scalars(select(every_topic.subquery().c.name))).all(), key=str.casefold)
-    return ProblemPage(items=items, page=paging.page, page_size=paging.page_size, total=total, topics=topics)
+    present = set(await db.scalars(select(Problem.difficulty).where(Problem.release_id == release_id).distinct()))
+    return ProblemPage(
+        items=items,
+        page=paging.page,
+        page_size=paging.page_size,
+        total=total,
+        topics=topics,
+        difficulties=[d for d in get_args(Difficulty) if d in present],
+    )
 
 
 @router.get("/problems/{problem_id}", response_model=ProblemDetail, responses=NOT_FOUND_ERRORS)
