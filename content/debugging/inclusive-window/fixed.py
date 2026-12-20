@@ -1,7 +1,7 @@
 from collections import deque
 
 
-def recent_counts(times, window):
+def recent_requests(times, window):
     q, out = deque(), []
     for t in times:
         q.append(t)

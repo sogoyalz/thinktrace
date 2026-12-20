@@ -1,4 +1,4 @@
-def min_stack_ops(ops):
+def min_stack(ops):
     stack, low, out = [], None, []
     for op in ops:
         if op[0] == "push":
@@ -8,6 +8,8 @@ def min_stack_ops(ops):
         elif op[0] == "pop":
             stack.pop()
             out.append(None)
+        elif op[0] == "top":
+            out.append(stack[-1])
         else:
             out.append(low)
     return out

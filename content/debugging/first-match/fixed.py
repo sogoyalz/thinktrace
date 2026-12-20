@@ -1,4 +1,4 @@
-def first_match(nums, target):
+def sorted_first_match(nums, target):
     lo, hi = 0, len(nums) - 1
     found = -1
     while lo <= hi:

@@ -1,2 +1,2 @@
-def non_adjacent_sum(nums):
-    return max(sum(nums[0::2]), sum(nums[1::2]))
+def non_adjacent_sum(values):
+    return max(sum(values[0::2]), sum(values[1::2]))

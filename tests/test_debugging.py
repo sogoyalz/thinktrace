@@ -174,14 +174,26 @@ def test_contract_fields(cid: str) -> None:
         assert actual["kind"] == "timeout"
 
 
-@pytest.mark.parametrize("cid", [c["id"] for c in CHALLENGES if c["input_format"].startswith("linked")])
-def test_linked_list_challenges_fit_their_problem(cid: str) -> None:
+@pytest.mark.parametrize("cid", [c["id"] for c in CHALLENGES if c["problem_id"] is not None])
+def test_challenges_fit_their_problem(cid: str) -> None:
     """The practice room's debug mode starts with the buggy code and runs the problem's tests."""
     c = BY_ID[cid]
     folder = ROOT / "content" / "problems" / c["problem_id"]
+    problem = json.loads((folder / "problem.json").read_text())
     tests = json.loads((folder / "tests.json").read_text())
-    assert c["function"] == json.loads((folder / "problem.json").read_text())["function"]
-    assert c["input_format"] == tests["check"]
-    passed = {which: [passes(c["problem_id"], load(cid, which, c["function"]), case, tests["check"])
-                      for case in tests["cases"]] for which in ("buggy", "fixed")}
-    assert all(passed["fixed"]) and not all(passed["buggy"]) and any(passed["buggy"])
+    assert c["function"] == problem["function"]
+    linked = {"linked-list", "linked-cycle"}
+    assert {c["input_format"], tests["check"]} & linked in (set(), {c["input_format"]})
+    passed = {which: [debug_mode_passes(c, which, case, tests["check"]) for case in tests["cases"]]
+              for which in ("buggy", "fixed")}
+    assert all(passed["fixed"]), "the fix must pass every test of the problem"
+    assert not all(passed["buggy"]), "the bug must fail at least one test of the problem"
+    assert any(passed["buggy"]), "the bug must not break every test"
+
+
+def debug_mode_passes(c: dict[str, Any], which: str, case: dict[str, Any], check: str) -> bool:
+    try:
+        with time_limit(TIME_LIMIT_S):
+            return passes(c["problem_id"], load(c["id"], which, c["function"]), case, check)
+    except Exception:  # noqa: BLE001 - a crash or a timeout is a failed test
+        return False

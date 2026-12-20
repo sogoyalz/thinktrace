@@ -1,4 +1,4 @@
-def is_balanced(s):
+def balanced_delimiters(s):
     pairs = {")": "(", "]": "[", "}": "{"}
     stack = []
     for ch in s:

@@ -696,7 +696,7 @@
    "set": "dbg-2",
    "title": "First occurrence that stops too early",
    "problem_id": "sorted-first-match",
-   "function": "first_match",
+   "function": "sorted_first_match",
    "bug_kind": "stops at any match",
    "input_format": "plain",
    "cases": [
@@ -742,7 +742,7 @@
    "explanation": "It returns the first match it lands on, which may be in the middle of a run of copies. Remember the match, then keep searching the left half, so the last one remembered is the first copy.",
    "root_cause": "It returns the first match it lands on, which may be in the middle of a run of copies.",
    "fix": "Remember the match, then keep searching the left half, so the last one remembered is the first copy.",
-   "failing_test": "assert first_match([1, 2, 2, 2, 3], 2) == 1",
+   "failing_test": "assert sorted_first_match([1, 2, 2, 2, 3], 2) == 1",
    "expected_behaviour": 1,
    "actual_behaviour": {
     "kind": "returns",
@@ -813,7 +813,7 @@
    "set": "dbg-2",
    "title": "Bracket check that ignores unclosed openers",
    "problem_id": "balanced-delimiters",
-   "function": "is_balanced",
+   "function": "balanced_delimiters",
    "bug_kind": "missing final check",
    "input_format": "plain",
    "cases": [
@@ -842,7 +842,7 @@
    "explanation": "Every closer is checked, but the function returns true without looking at what's left. Two open brackets leave the stack non-empty. Return true only when the stack is empty.",
    "root_cause": "Every closer is checked, but the function returns true without looking at what's left. Two open brackets leave the stack non-empty.",
    "fix": "Return true only when the stack is empty.",
-   "failing_test": "assert is_balanced(\"((\") == false",
+   "failing_test": "assert balanced_delimiters(\"((\") == false",
    "expected_behaviour": false,
    "actual_behaviour": {
     "kind": "returns",
@@ -855,7 +855,7 @@
    "set": "dbg-2",
    "title": "Min stack that forgets after a pop",
    "problem_id": "min-stack",
-   "function": "min_stack_ops",
+   "function": "min_stack",
    "bug_kind": "lost state",
    "input_format": "plain",
    "cases": [
@@ -871,7 +871,7 @@
         5
        ],
        [
-        "min"
+        "get_min"
        ]
       ]
      ],
@@ -896,7 +896,7 @@
         "pop"
        ],
        [
-        "min"
+        "get_min"
        ]
       ]
      ],
@@ -915,7 +915,7 @@
         4
        ],
        [
-        "min"
+        "get_min"
        ]
       ]
      ],
@@ -931,7 +931,7 @@
    "explanation": "One variable holds the minimum, and a pop never restores the previous one. Storing, with every entry, the minimum at or below it means the new top always knows the right answer.",
    "root_cause": "One variable holds the minimum, and a pop never restores the previous one.",
    "fix": "Storing, with every entry, the minimum at or below it means the new top always knows the right answer.",
-   "failing_test": "assert min_stack_ops([[\"push\", 2], [\"push\", 1], [\"pop\"], [\"min\"]]) == [null, null, null, 2]",
+   "failing_test": "assert min_stack([[\"push\", 2], [\"push\", 1], [\"pop\"], [\"get_min\"]]) == [null, null, null, 2]",
    "expected_behaviour": [
     null,
     null,
@@ -954,7 +954,7 @@
    "set": "dbg-2",
    "title": "Request counter that drops a request too soon",
    "problem_id": "recent-requests",
-   "function": "recent_counts",
+   "function": "recent_requests",
    "bug_kind": "boundary comparison",
    "input_format": "plain",
    "cases": [
@@ -1006,7 +1006,7 @@
    "explanation": "The range includes t minus the window, but the loop also removes a request at exactly that time. The pop condition should be strictly less than t minus the window.",
    "root_cause": "The range includes t minus the window, but the loop also removes a request at exactly that time.",
    "fix": "The pop condition should be strictly less than t minus the window.",
-   "failing_test": "assert recent_counts([1, 100, 3001], 3000) == [1, 2, 3]",
+   "failing_test": "assert recent_requests([1, 100, 3001], 3000) == [1, 2, 3]",
    "expected_behaviour": [
     1,
     2,

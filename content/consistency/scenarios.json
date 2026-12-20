@@ -552,7 +552,7 @@
    "id": "first-match-buggy",
    "challenge": "first-match",
    "problem_id": "sorted-first-match",
-   "function": "first_match",
+   "function": "sorted_first_match",
    "claim": "When I find a match I remember it and keep searching to the left, so I return the first copy.",
    "code": "content/debugging/first-match/buggy.py",
    "label": "inconsistent",
@@ -580,7 +580,7 @@
    "id": "first-match-fixed",
    "challenge": "first-match",
    "problem_id": "sorted-first-match",
-   "function": "first_match",
+   "function": "sorted_first_match",
    "claim": "When I find a match I remember it and keep searching to the left, so I return the first copy.",
    "code": "content/debugging/first-match/fixed.py",
    "label": "consistent",
@@ -650,7 +650,7 @@
    "id": "leftover-openers-buggy",
    "challenge": "leftover-openers",
    "problem_id": "balanced-delimiters",
-   "function": "is_balanced",
+   "function": "balanced_delimiters",
    "claim": "At the end I only return true if the stack is empty.",
    "code": "content/debugging/leftover-openers/buggy.py",
    "label": "inconsistent",
@@ -671,7 +671,7 @@
    "id": "leftover-openers-fixed",
    "challenge": "leftover-openers",
    "problem_id": "balanced-delimiters",
-   "function": "is_balanced",
+   "function": "balanced_delimiters",
    "claim": "At the end I only return true if the stack is empty.",
    "code": "content/debugging/leftover-openers/fixed.py",
    "label": "consistent",
@@ -688,7 +688,7 @@
    "id": "single-minimum-buggy",
    "challenge": "single-minimum",
    "problem_id": "min-stack",
-   "function": "min_stack_ops",
+   "function": "min_stack",
    "claim": "Every entry stores the minimum at or below it, so after a pop the minimum is still right.",
    "code": "content/debugging/single-minimum/buggy.py",
    "label": "inconsistent",
@@ -707,7 +707,7 @@
        "pop"
       ],
       [
-       "min"
+       "get_min"
       ]
      ]
     ],
@@ -734,7 +734,7 @@
    "id": "single-minimum-fixed",
    "challenge": "single-minimum",
    "problem_id": "min-stack",
-   "function": "min_stack_ops",
+   "function": "min_stack",
    "claim": "Every entry stores the minimum at or below it, so after a pop the minimum is still right.",
    "code": "content/debugging/single-minimum/fixed.py",
    "label": "consistent",
@@ -753,7 +753,7 @@
        "pop"
       ],
       [
-       "min"
+       "get_min"
       ]
      ]
     ],
@@ -771,7 +771,7 @@
    "id": "inclusive-window-buggy",
    "challenge": "inclusive-window",
    "problem_id": "recent-requests",
-   "function": "recent_counts",
+   "function": "recent_requests",
    "claim": "A request exactly one window ago still counts as recent.",
    "code": "content/debugging/inclusive-window/buggy.py",
    "label": "inconsistent",
@@ -805,7 +805,7 @@
    "id": "inclusive-window-fixed",
    "challenge": "inclusive-window",
    "problem_id": "recent-requests",
-   "function": "recent_counts",
+   "function": "recent_requests",
    "claim": "A request exactly one window ago still counts as recent.",
    "code": "content/debugging/inclusive-window/fixed.py",
    "label": "consistent",
