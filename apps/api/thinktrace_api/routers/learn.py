@@ -15,7 +15,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal, cast
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import ColumnElement, and_, func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -189,9 +189,8 @@ async def _find_lesson(db: AsyncSession, release_id: uuid.UUID, lesson_id: str) 
     return item, kind
 
 
-@router.get("/lessons", response_model=list[LessonSummary])
-async def list_lessons(db: DbSession, release_id: ActiveRelease, viewer: CurrentViewer) -> list[LessonSummary]:
-    """Every lesson, in module and lesson order. The list is short, so it is not paged."""
+async def _read_lessons(db: AsyncSession, release_id: uuid.UUID) -> list[LessonSummary]:
+    """Every lesson of the release, without anyone's progress."""
     turns = ContentItem.body["turns"]
     # A turn can reuse another lesson's clip, so the length comes from the clips the turns name.
     turn = func.jsonb_array_elements(turns).table_valued("value").render_derived(name="turn")
@@ -240,12 +239,6 @@ async def list_lessons(db: DbSession, release_id: ActiveRelease, viewer: Current
             .order_by(Module.position, ContentItem.position)
         )
     ).all()
-    progress: dict[tuple[str, str], LessonListProgress] = {}
-    if viewer.user_id is not None:
-        for saved in await db.scalars(select(LessonProgress).where(LessonProgress.user_id == viewer.user_id)):
-            progress[(saved.module_id, saved.item_id)] = LessonListProgress(
-                last_turn_index=saved.last_turn_index, completed_at=saved.completed_at, updated_at=saved.updated_at
-            )
     return [
         LessonSummary(
             module_id=row.module_id,
@@ -259,9 +252,44 @@ async def list_lessons(db: DbSession, release_id: ActiveRelease, viewer: Current
             turn_count=row.turn_count,
             duration_ms=int(row.duration_ms),
             has_code=row.has_code,
-            progress=progress.get((row.module_id, row.id)),
         )
         for row in rows
+    ]
+
+
+async def _lessons(request: Request, db: AsyncSession, release_id: uuid.UUID) -> list[LessonSummary]:
+    """The release's lessons, read once and then kept in memory.
+
+    Adding up the clips of every lesson is the slowest read of the site, and an imported release
+    never changes: other content is another release, with another id. Only the last one is kept.
+    """
+    known: tuple[uuid.UUID, list[LessonSummary]] | None = getattr(request.app.state, "lessons", None)
+    if known is None or known[0] != release_id:
+        known = (release_id, await _read_lessons(db, release_id))
+        request.app.state.lessons = known
+    return known[1]
+
+
+@router.get("/lessons", response_model=list[LessonSummary])
+async def list_lessons(
+    request: Request, db: DbSession, release_id: ActiveRelease, viewer: CurrentViewer
+) -> list[LessonSummary]:
+    """Every lesson, in module and lesson order. The list is short, so it is not paged."""
+    lessons = await _lessons(request, db, release_id)
+    if viewer.user_id is None:
+        return lessons
+    progress = {
+        (saved.module_id, saved.item_id): LessonListProgress(
+            last_turn_index=saved.last_turn_index, completed_at=saved.completed_at, updated_at=saved.updated_at
+        )
+        for saved in await db.scalars(select(LessonProgress).where(LessonProgress.user_id == viewer.user_id))
+    }
+    # Copies: the lessons in memory are shared by everyone, so nobody's progress may reach them.
+    return [
+        lesson.model_copy(update={"progress": place})
+        if (place := progress.get((lesson.module_id, lesson.id)))
+        else lesson
+        for lesson in lessons
     ]
 
 

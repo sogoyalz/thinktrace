@@ -19,8 +19,9 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 from tests import factories as f
 from tests.conftest import client_for
 from tests.content_seed import V1, Seeded, build_app, seed_content
-from thinktrace_api.models import AudioClip, AudioGroup, LessonProgress, ReplayDemo, User
-from thinktrace_api.viewer import Viewer
+from thinktrace_api.content_import.writer import activate_release
+from thinktrace_api.models import AudioClip, AudioGroup, ContentItem, LessonProgress, Module, ReplayDemo, User
+from thinktrace_api.viewer import Viewer, get_viewer
 
 pytestmark = pytest.mark.anyio
 
@@ -236,6 +237,62 @@ async def test_one_learners_place_is_not_anothers(
     async with client_for(build_app(connection, viewer=viewer)) as client:
         assert (await get_json(client, "/lessons/course-01"))["progress"] is None
         assert all(item["progress"] is None for item in await get_json(client, "/lessons"))
+
+
+async def test_the_list_kept_in_memory_never_holds_a_learners_place(
+    connection: AsyncConnection, session: AsyncSession, learner: User
+) -> None:
+    """One server, as in real use: the list is read once and then shared by everyone."""
+    other = f.user()
+    await f.add(session, other)
+    await f.add(
+        session, LessonProgress(user_id=learner.id, module_id="interviews", item_id=INTERVIEW, last_turn_index=1)
+    )
+    app = build_app(connection)
+    seen: list[Any] = []
+    async with client_for(app) as client:
+        for user in (learner, other, None, learner):
+            viewer = Viewer(user_id=user.id, email=user.email, role="learner") if user else Viewer()
+            app.dependency_overrides[get_viewer] = lambda viewer=viewer: viewer
+            _, interview = await get_json(client, "/lessons")
+            seen.append(interview["progress"] and interview["progress"]["last_turn_index"])
+    assert seen == [1, None, None, 1]
+
+
+async def test_the_list_follows_a_new_release(
+    connection: AsyncConnection, session: AsyncSession, content: Seeded
+) -> None:
+    async with client_for(build_app(connection)) as client:
+        assert (await get_json(client, "/lessons"))[1]["title"] != "Another title"
+        second = f.release(status="staged")
+        await f.add(session, second)
+        await f.add(
+            session,
+            Module(release_id=second.id, id="course", kind="course", title="Course", position=0),
+            AudioGroup(
+                release_id=second.id,
+                group_id="course-09",
+                title="Another title",
+                category="course",
+                sequence=1,
+                review_status="approved",
+            ),
+        )
+        await f.add(
+            session,
+            ContentItem(
+                release_id=second.id,
+                module_id="course",
+                id="course-09",
+                kind="chapter",
+                position=0,
+                title="Another title",
+                body={"turns": []},
+                audio_group_id="course-09",
+            ),
+        )
+        await activate_release(session, second.id)
+        assert [lesson["title"] for lesson in await get_json(client, "/lessons")] == ["Another title"]
 
 
 @pytest.mark.parametrize(
