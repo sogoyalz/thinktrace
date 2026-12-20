@@ -10,7 +10,15 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from thinktrace_api.feedback.matching import find_mistake, find_point, sentences
+from thinktrace_api.feedback.matching import (
+    Claim,
+    compared,
+    find_mistake,
+    find_point,
+    read_claims,
+    says_otherwise,
+    sentences,
+)
 from thinktrace_api.feedback.session_rules import GAP, STRENGTH, UNOBSERVED
 
 # The lists in an item's body to look for, and the list of common mistakes, by item kind.
@@ -20,6 +28,8 @@ CHECKED = {
     "topic": (("clarify", "components", "trade_offs"), "common_mistakes"),
     "scenario": (("expected_reasoning",), None),
 }
+# Where an item's body keeps the question itself.
+QUESTION_NAMES = ("question", "prompt", "title")
 REVIEW = "review"
 REVIEW_LIST = "findings"
 # A finding on the line next to the expected one is about the same code.
@@ -67,10 +77,22 @@ class ListFinding:
     explanation: str
 
 
-def _points(points: Sequence[str], texts: Sequence[str]) -> list[PointMatch]:
+def _points(points: Sequence[str], texts: Sequence[str], question: str) -> list[PointMatch]:
     """The points that were found. Points in one list often share words, so a sentence that fits
-    one of them well is not also counted for another that it barely fits."""
-    matches = {at: match for at, point in enumerate(points) if (match := find_point(point, texts)) is not None}
+    one of them well is not also counted for another that it barely fits. A sentence that denies
+    a point, or says it about the wrong one of two compared things, does not make it."""
+    things = compared(question, points)
+    said = read_claims(texts, things)
+    matches = {}
+    for at, point in enumerate(points):
+        wanted = read_claims([point], things)[0]
+
+        def fits(start: int, length: int, wanted: list[Claim] = wanted) -> bool:
+            return not says_otherwise(wanted, [c for claims in said[start : start + length] for c in claims])
+
+        match = find_point(point, texts, fits=fits)
+        if match is not None:
+            matches[at] = match
     best: dict[int, float] = {}
     for match in matches.values():
         for sentence in range(match.start, match.start + match.length):
@@ -114,13 +136,14 @@ def check_answer(
     lists = {name: body[name] for name in names if body.get(name)}
     if not lists:
         return None
+    question = next((str(body[name]) for name in QUESTION_NAMES if body.get(name)), "")
     mistakes = []
     for mistake in (body.get(mistakes_name) or []) if mistakes_name else []:
         match = find_mistake(mistake, texts)
         if match is not None:
             mistakes.append(PossibleMistake(mistake, texts[match.start]))
     return AnswerCheck(
-        {name: _points(points, texts) for name, points in lists.items()},
+        {name: _points(points, texts, question) for name, points in lists.items()},
         {name: len(points) for name, points in lists.items()},
         mistakes,
     )

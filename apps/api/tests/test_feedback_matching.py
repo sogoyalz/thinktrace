@@ -16,7 +16,7 @@ from thinktrace_api.config import REPO_ROOT
 from thinktrace_api.feedback.answer_rules import check_answer
 from thinktrace_api.feedback.complexity import SPACE, TIME, Claim, claims
 from thinktrace_api.feedback.growth import growth_of
-from thinktrace_api.feedback.matching import find_mistake, find_point, ideas, sentences
+from thinktrace_api.feedback.matching import compared, find_mistake, find_point, ideas, sentences
 
 
 def content(path: str) -> Any:
@@ -84,6 +84,59 @@ def test_a_point_may_be_made_in_two_sentences_but_one_is_better() -> None:
     assert match is not None and match.start in (1, 2)
     assert find_point(point, ["I like tea.", "Cats sleep."]) is None
     assert find_point("the a of", ["the a of"]) is None
+
+
+def credited(body: dict[str, Any], answer: str) -> list[int]:
+    check = check_answer("question", body, answer, None)
+    assert check is not None
+    return [match.point for match in check.points["key_points"]]
+
+
+def questions() -> list[dict[str, Any]]:
+    found = []
+    for path in sorted((REPO_ROOT / "content/knowledge").glob("*.json")):
+        found += json.loads(path.read_text()).get("questions", [])
+    return found
+
+
+def test_a_denied_point_is_not_made() -> None:
+    """The points themselves are always found; after "It is not true that" almost none is."""
+    said = denied = total = 0
+    for q in questions():
+        said += len(credited(q, "\n".join(q["key_points"])))
+        denied += len(credited(q, "\n".join(f"It is not true that {point}" for point in q["key_points"])))
+        total += len(q["key_points"])
+    assert total > 1000
+    assert said == total
+    assert denied <= total * 0.01
+
+
+@pytest.mark.parametrize(
+    ("answer", "points"),
+    [
+        ("TCP gives a reliable, ordered byte stream and retransmits lost data.", [0]),
+        ("Unlike UDP, TCP is a reliable, ordered stream that retransmits lost data.", [0]),
+        ("TCP uses a connection. It gives a reliable, ordered byte stream.", [0]),
+        ("UDP gives a reliable, ordered byte stream and retransmits lost data.", []),
+        ("UDP uses a connection. It gives a reliable, ordered byte stream.", []),
+        ("TCP does not give a reliable, ordered byte stream.", []),
+        ("It's a myth that TCP gives a reliable, ordered byte stream.", []),
+        ("I don't think UDP guarantees delivery, order or a connection setup.", [1]),
+        ("UDP guarantees delivery and order, with a connection setup.", []),
+        ("You'd use UDP for video and games because late data is useless, and TCP for requests and responses.", [2]),
+        ("You'd use TCP for video and games because late data is useless, and UDP for requests and responses.", []),
+    ],
+)
+def test_a_point_about_the_other_thing_is_not_made(answer: str, points: list[int]) -> None:
+    question = next(q for q in questions() if q["id"] == "net-tcp-vs-udp")
+    assert credited(question, answer) == points
+
+
+def test_things_are_only_kept_apart_when_the_question_compares_them() -> None:
+    points = ["the client sends a key", "the server stores the key"]
+    assert compared("How do a client and a server differ?", points) == {"client", "server"}
+    assert compared("What does the client send to the server?", points) == frozenset()
+    assert compared("How is a client different?", points) == frozenset()
 
 
 def test_advice_against_a_mistake_is_not_the_mistake() -> None:
