@@ -5,10 +5,10 @@ import { LEARNER, SETTINGS, apiError, signedInAs } from '../test/api.ts';
 import { axeViolations } from '../test/axe.ts';
 import { renderRoutes } from '../test/render.tsx';
 
-const TERMS = { kind: 'terms', version: '2026-12-draft', granted_at: '2026-12-01T10:00:00Z' };
+const TERMS = { kind: 'terms', version: '2026-12-20', granted_at: '2026-12-01T10:00:00Z' };
 const RECORDING = {
   kind: 'recording',
-  version: '2026-12-draft',
+  version: '2026-12-20',
   granted_at: '2026-12-02T10:00:00Z',
 };
 
@@ -115,8 +115,8 @@ describe('Settings page', () => {
       .filter((call) => call.path === '/api/v1/me/consents' && call.method === 'POST')
       .map((call) => JSON.parse(call.body) as unknown);
     expect(changes).toEqual([
-      { kind: 'recording', version: '2026-12-draft', granted: false },
-      { kind: 'recording', version: '2026-12-draft', granted: true },
+      { kind: 'recording', version: '2026-12-20', granted: false },
+      { kind: 'recording', version: '2026-12-20', granted: true },
     ]);
   });
 

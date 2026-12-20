@@ -49,12 +49,13 @@ describe('route table', () => {
       '/admin',
       '/admin/audit',
       '/status',
+      '/change-email',
     ]) {
       expect(PATHS).toContain(path);
     }
-    // 22 public pages (with /status), 11 signed-in pages and 11 admin pages, plus the
+    // 23 public pages (with /status), 11 signed-in pages and 11 admin pages, plus the
     // development tools (only in development builds, which tests are).
-    expect(PATHS.filter((path) => !path.startsWith('/dev/'))).toHaveLength(44);
+    expect(PATHS.filter((path) => !path.startsWith('/dev/'))).toHaveLength(45);
     expect(PATHS.filter((path) => path.startsWith('/dev/'))).toEqual(
       import.meta.env.DEV ? ['/dev/runner'] : [],
     );
@@ -130,18 +131,19 @@ describe('layout', () => {
     ['/privacy', 'Privacy', true],
     ['/terms', 'Terms of use', true],
     ['/accessibility', 'Accessibility', false],
-  ] as const)('marks %s as a draft with notes for the owner', async (path, title, legal) => {
-    signedInAs(null);
-    const { container } = renderRoutes(routes, path);
-    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeVisible();
-    expect(
-      screen.getByText(/The owner of ThinkTrace has not reviewed this page yet/),
-    ).toBeVisible();
-    expect(screen.queryByText(/not legal advice/) !== null).toBe(legal);
-    expect(screen.getAllByText('To do for the owner:').length).toBeGreaterThan(0);
-    await screen.findByRole('link', { name: 'Sign in' });
-    expect(await axeViolations(container, { page: true })).toEqual([]);
-  });
+  ] as const)(
+    'shows %s, and says on legal pages that the site is not open yet',
+    async (path, title, legal) => {
+      signedInAs(null);
+      const { container } = renderRoutes(routes, path);
+      expect(await screen.findByRole('heading', { level: 1, name: title })).toBeVisible();
+      expect(screen.queryByText(/not open to the public yet/) !== null).toBe(legal);
+      expect(screen.getByText(/contact address for/i)).toBeVisible();
+      expect(container).not.toHaveTextContent(/to do for the owner|null|undefined/i);
+      await screen.findByRole('link', { name: 'Sign in' });
+      expect(await axeViolations(container, { page: true })).toEqual([]);
+    },
+  );
 
   it('has no accessibility violations on the home page', async () => {
     signedInAs(LEARNER);

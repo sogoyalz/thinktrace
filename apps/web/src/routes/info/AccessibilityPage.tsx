@@ -1,5 +1,5 @@
 import { TextLink } from '../../components/ui/Link.tsx';
-import { InfoPage, OwnerTodo } from './InfoPage.tsx';
+import { Contact, InfoPage } from './InfoPage.tsx';
 
 export function AccessibilityPage() {
   return (
@@ -39,10 +39,7 @@ export function AccessibilityPage() {
         </li>
       </ul>
       <h2>Tell us about a problem</h2>
-      <OwnerTodo>
-        Add a contact address for accessibility problems, and how quickly people can expect an
-        answer.
-      </OwnerTodo>
+      <Contact about="accessibility problems" />
     </InfoPage>
   );
 }

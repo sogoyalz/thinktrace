@@ -1,5 +1,6 @@
 import { TextLink } from '../../components/ui/Link.tsx';
-import { InfoPage, OwnerTodo } from './InfoPage.tsx';
+import { SITE } from '../../lib/siteFacts.ts';
+import { Contact, InfoPage } from './InfoPage.tsx';
 
 export function AboutPage() {
   return (
@@ -20,10 +21,16 @@ export function AboutPage() {
         <li>Your code runs in your own browser, never on ThinkTrace’s servers.</li>
       </ul>
       <h2>Who makes it</h2>
-      <OwnerTodo>
-        Say who runs ThinkTrace, why, and how people can get in touch. Add credits for the lessons,
-        problems and audio.
-      </OwnerTodo>
+      <p>
+        {SITE.operator ?? 'A single developer'} makes and runs ThinkTrace. It started from a simple
+        observation: many people can solve a problem but struggle to talk through it, and few places
+        let them practise that.
+      </p>
+      <p>
+        The problems are original. The lessons, questions and answers were drafted with the help of
+        AI, checked by programs, and may still contain mistakes. The voices are computer-made.
+      </p>
+      <Contact about="questions, ideas and mistakes you found" />
       <p>
         To see what ThinkTrace keeps about you, read the{' '}
         <TextLink to="/privacy">privacy notice</TextLink>.
