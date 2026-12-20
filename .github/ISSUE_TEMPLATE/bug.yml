@@ -1,0 +1,34 @@
+name: Something is wrong
+description: Report a page, problem, lesson or feedback that does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not report security problems here. See the security policy instead.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Include the exact message, if there was one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      placeholder: |
+        1. Open …
+        2. Press …
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Page, browser and device
+      placeholder: /practice/pair-sum, Chrome on a Mac

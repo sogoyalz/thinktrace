@@ -1,0 +1,18 @@
+name: Content mistake
+description: A wrong fact, test, hint, answer or recording
+labels: [content]
+body:
+  - type: input
+    id: item
+    attributes:
+      label: Which item?
+      description: The problem, lesson, question, drill or clip. Its address is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong, and what would be right?
+      description: For a problem, include an input and the answer you expect.
+    validations:
+      required: true
