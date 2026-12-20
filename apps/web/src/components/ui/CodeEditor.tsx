@@ -204,6 +204,8 @@ export function CodeEditor({
   useEffect(() => {
     if (status !== 'ready') return;
     void loader?.().then((monaco) => {
+      // The light theme is read from the page, which may have been dark when the editor was made.
+      if (theme === 'light') defineThemes(monaco);
       monaco.editor.setTheme(theme === 'dark' ? 'vs-dark' : 'thinktrace');
     });
   }, [theme, status, loader]);

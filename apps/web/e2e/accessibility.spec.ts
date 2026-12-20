@@ -305,3 +305,27 @@ test('the keyboard alone reaches the page, the shortcuts and the edges between p
   await page.keyboard.press('ArrowRight');
   await expect(edge).not.toHaveAttribute('aria-valuenow', before ?? '');
 });
+
+test('the page and the code editor change theme together, both ways', async ({ page }) => {
+  await signInAsSharedLearner(page);
+  const background = (selector: string) =>
+    page.evaluate<string>(
+      `getComputedStyle(document.querySelector('${selector}')).backgroundColor`,
+    );
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await open(page, '/drills/debugging/self-pair');
+  await expect(page.locator('.monaco-editor .view-line').first()).toBeVisible({ timeout: 30_000 });
+  for (const [scheme, editor, ink] of [
+    ['light', 'rgb(255, 255, 255)', 'rgb(20, 27, 45)'],
+    ['dark', 'rgb(30, 30, 30)', 'rgb(233, 236, 243)'],
+    ['light', 'rgb(255, 255, 255)', 'rgb(20, 27, 45)'],
+  ] as const) {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    // With reduced motion the whole page changes at once, however deep the text is.
+    expect(
+      await page.evaluate<string>(`getComputedStyle(document.querySelector('h1')).color`),
+    ).toBe(ink);
+    await expect.poll(() => background('.monaco-editor-background')).toBe(editor);
+    await expectNoAxeViolations(page);
+  }
+});

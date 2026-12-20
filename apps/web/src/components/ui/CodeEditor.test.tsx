@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import type { MonacoApi } from '../../lib/monaco/load.ts';
+import { usePreferences } from '../../stores/preferences.ts';
 import { axeViolations } from '../../test/axe.ts';
 import { CodeEditor } from './CodeEditor.tsx';
 
@@ -54,8 +55,9 @@ function fakeMonaco() {
     return editor;
   });
   const defineTheme = vi.fn();
+  const setTheme = vi.fn();
   const api = {
-    editor: { create, defineTheme, setTheme: vi.fn() },
+    editor: { create, defineTheme, setTheme },
   } as unknown as MonacoApi;
   const typeInEditor = (next: string) => {
     value = next;
@@ -64,10 +66,31 @@ function fakeMonaco() {
   const leaveEditor = () => {
     blurListener();
   };
-  return { api, create, defineTheme, editor, typeInEditor, leaveEditor };
+  return { api, create, defineTheme, setTheme, editor, typeInEditor, leaveEditor };
 }
 
 describe('CodeEditor', () => {
+  it('reads the light colours again when the page was dark at first', async () => {
+    usePreferences.setState({ theme: 'dark' });
+    try {
+      const monaco = fakeMonaco();
+      render(<Editor loader={() => Promise.resolve(monaco.api)} />);
+      await waitFor(() => {
+        expect(monaco.setTheme).toHaveBeenLastCalledWith('vs-dark');
+      });
+      monaco.defineTheme.mockClear();
+      act(() => {
+        usePreferences.setState({ theme: 'light' });
+      });
+      await waitFor(() => {
+        expect(monaco.setTheme).toHaveBeenLastCalledWith('thinktrace');
+      });
+      expect(monaco.defineTheme).toHaveBeenCalledWith('thinktrace', expect.anything());
+    } finally {
+      usePreferences.setState({ theme: 'system' });
+    }
+  });
+
   it('falls back to a labelled text area', async () => {
     const user = userEvent.setup();
     const { container } = render(<Editor loader={null} />);

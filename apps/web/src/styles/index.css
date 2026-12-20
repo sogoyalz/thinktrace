@@ -266,7 +266,9 @@
   }
 }
 
-/* Reduced motion: from the operating system, or from the learner's own setting. */
+/* Reduced motion: from the operating system, or from the learner's own setting. Transitions take
+ * no time at all: with even the shortest one on every element, an inherited colour passes down one
+ * level a frame, and a change of theme ripples through the page. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -274,7 +276,7 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
   }
 }
 
@@ -284,7 +286,7 @@
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   scroll-behavior: auto !important;
-  transition-duration: 0.01ms !important;
+  transition-duration: 0s !important;
 }
 
 @keyframes tt-draw {
