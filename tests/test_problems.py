@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 
 from tools.audio.scripts import SYMBOL_RE
-from tools.problems import load_ref, normalize, passes, valid_pair, valid_topo  # noqa: F401 - re-exported
+from tools.problems import answer, load_ref, normalize, passes, valid_pair, valid_topo  # noqa: F401 - re-exported
 
 PROBLEMS = Path(__file__).resolve().parents[1] / "content" / "problems"
 IDS = sorted(p.name for p in PROBLEMS.iterdir() if p.is_dir())
@@ -73,7 +73,7 @@ def test_approaches_agree_on_random_inputs(pid: str) -> None:
     rng = random.Random(pid)
     for _ in range(300):
         inp = ref.random_input(rng)
-        outs = [normalize(f(**json.loads(json.dumps(inp))), check) for f in fns]
+        outs = [normalize(answer(f, inp, check), check) for f in fns]
         assert all(o == outs[0] for o in outs), (inp, outs)
 
 
@@ -230,12 +230,128 @@ def wrong_tree_preorder(root: Any) -> list[int]:
     return [] if root is None else [root["value"]] + wrong_tree_preorder(root["left"]) + wrong_tree_preorder(root["right"])
 
 
+UP, DOWN, LEFT, RIGHT = (-1, 0), (1, 0), (0, -1), (0, 1)
+STEPS = {"up": UP, "down": DOWN, "left": LEFT, "right": RIGHT}
+
+
+def islands_with(steps: list[tuple[int, int]]) -> Callable[..., int]:
+    def island_count(grid: list[list[int]]) -> int:
+        land = {(r, c) for r, row in enumerate(grid) for c, cell in enumerate(row) if cell}
+        count = 0
+        for cell in sorted(land):
+            if cell not in land:
+                continue
+            count += 1
+            land.discard(cell)
+            stack = [cell]
+            while stack:
+                r, c = stack.pop()
+                for dr, dc in steps:
+                    if (r + dr, c + dc) in land:
+                        land.discard((r + dr, c + dc))
+                        stack.append((r + dr, c + dc))
+        return count
+    return island_count
+
+
+def route_with(steps: list[tuple[int, int]]) -> Callable[..., int]:
+    def route(grid: list[list[int]], start: list[int], end: list[int]) -> int:
+        free = {(r, c) for r, row in enumerate(grid) for c, cell in enumerate(row) if not cell}
+        if tuple(start) not in free or tuple(end) not in free:
+            return -1
+        far = {(start[0], start[1]): 0}
+        queue = list(far)
+        for r, c in queue:
+            for dr, dc in steps:
+                step = (r + dr, c + dc)
+                if step in free and step not in far:
+                    far[step] = far[(r, c)] + 1
+                    queue.append(step)
+        return far.get((end[0], end[1]), -1)
+    return route
+
+
+def search_tree_allowing(equal_left: bool, equal_right: bool) -> Callable[[Any], bool]:
+    def check(node: Any, low: float, high: float) -> bool:
+        if node is None:
+            return True
+        v = node["value"]
+        if v < low or v > high or (v == low and not equal_right) or (v == high and not equal_left):
+            return False
+        return check(node["left"], low, v) and check(node["right"], v, high)
+    return lambda root: check(root, float("-inf"), float("inf"))
+
+
+def wrong_tree_children_only(root: Any) -> bool:
+    if root is None:
+        return True
+    left, right = root["left"], root["right"]
+    return ((left is None or left["value"] < root["value"]) and (right is None or right["value"] > root["value"])
+            and wrong_tree_children_only(left) and wrong_tree_children_only(right))
+
+
+def wrong_merge_keeps_last_end(intervals: list[list[int]]) -> list[list[int]]:
+    out: list[list[int]] = []
+    for start, end in sorted(intervals):
+        if out and start <= out[-1][1]:
+            out[-1][1] = end
+        else:
+            out.append([start, end])
+    return out
+
+
+def wrong_merge_joins_neighbours(intervals: list[list[int]]) -> list[list[int]]:
+    out: list[list[int]] = []
+    for start, end in sorted(intervals):
+        if out and start <= out[-1][1] + 1:
+            out[-1][1] = max(out[-1][1], end)
+        else:
+            out.append([start, end])
+    return out
+
+
+def wrong_coins_greedy(coins: list[int], amount: int) -> int:
+    used = 0
+    for coin in sorted(coins, reverse=True):
+        used += amount // coin
+        amount %= coin
+    return -1 if amount else used
+
+
+def wrong_top_k_first_seen(nums: list[int], k: int) -> list[int]:
+    return list(dict.fromkeys(nums))[:k]
+
+
+def test_the_helpers_are_right_when_nothing_is_left_out() -> None:
+    """Otherwise the wrong solutions below could fail for the wrong reason."""
+    right = {"island-count": islands_with([*STEPS.values()]), "shortest-grid-route": route_with([*STEPS.values()]),
+             "valid-search-tree": search_tree_allowing(False, False)}
+    for pid, fn in right.items():
+        tests = json.loads((PROBLEMS / pid / "tests.json").read_text())
+        assert all(passes(pid, fn, c, tests["check"]) for c in tests["cases"]), pid
+
+
+def without(name: str) -> list[tuple[int, int]]:
+    return [step for other, step in STEPS.items() if other != name]
+
+
 @pytest.mark.parametrize("pid,fn", [
     ("pair-sum", wrong_pair_insert_first),
     ("sorted-first-match", wrong_sorted_any_match),
     ("balanced-delimiters", wrong_balanced_counts),
     ("shortest-grid-route", wrong_grid_ignores_walls),
     ("tree-inorder", wrong_tree_preorder),
+    *(("island-count", islands_with(without(name))) for name in STEPS),
+    ("island-count", islands_with([RIGHT, DOWN])),
+    *(("shortest-grid-route", route_with(without(name))) for name in STEPS),
+    ("shortest-grid-route", route_with([RIGHT, DOWN])),
+    ("valid-search-tree", search_tree_allowing(True, False)),
+    ("valid-search-tree", search_tree_allowing(False, True)),
+    ("valid-search-tree", wrong_tree_children_only),
+    ("merge-intervals", wrong_merge_keeps_last_end),
+    ("merge-intervals", wrong_merge_joins_neighbours),
+    ("fewest-coins", wrong_coins_greedy),
+    ("top-k-frequent", wrong_top_k_first_seen),
 ])
 def test_wrong_solution_fails_some_case(pid: str, fn: Callable[..., Any]) -> None:
     tests = json.loads((PROBLEMS / pid / "tests.json").read_text())

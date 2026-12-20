@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "rotated-search",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -112,6 +112,100 @@
         "target": 1
       },
       "expected": 1
+    },
+    {
+      "id": "left-of-middle",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          10,
+          -10,
+          -9,
+          -6,
+          -3,
+          2
+        ],
+        "target": -6
+      },
+      "expected": 3
+    },
+    {
+      "id": "missing-above",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          6,
+          7,
+          1,
+          2,
+          3
+        ],
+        "target": 9
+      },
+      "expected": -1
+    },
+    {
+      "id": "last",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          5,
+          6,
+          7,
+          1,
+          2,
+          3
+        ],
+        "target": 3
+      },
+      "expected": 5
+    },
+    {
+      "id": "first",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          5,
+          6,
+          7,
+          1,
+          2,
+          3
+        ],
+        "target": 5
+      },
+      "expected": 0
+    },
+    {
+      "id": "long-left-part",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          1
+        ],
+        "target": 4
+      },
+      "expected": 1
+    },
+    {
+      "id": "right-part",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          6,
+          7,
+          1,
+          2,
+          3
+        ],
+        "target": 3
+      },
+      "expected": 4
     }
   ]
 }

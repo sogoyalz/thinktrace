@@ -40,7 +40,7 @@ EXPECTED_MODULE_ITEMS = {
 KNOWLEDGE_MODULES = ("os", "concurrency", "databases", "networking", "oop", "testing")
 EXPECTED_TABLES = {
     "problems": 30,
-    "problem_tests": 209,
+    "problem_tests": 254,
     "rubrics": 30,
     "modules": 21,
     "audio_groups": 272,
@@ -65,7 +65,7 @@ def test_real_content_has_the_planned_counts(bundle: ContentBundle) -> None:
     modules = counts["modules"]
     assert sum(modules[m] for m in KNOWLEDGE_MODULES) == 287
     assert {m: n for m, n in modules.items() if m not in KNOWLEDGE_MODULES} == EXPECTED_MODULE_ITEMS
-    assert counts["tests"] == {"visible": 49, "hidden": 160}
+    assert counts["tests"] == {"visible": 49, "hidden": 205}
 
 
 def test_every_module_is_listed_in_order(bundle: ContentBundle) -> None:

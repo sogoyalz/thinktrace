@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "longest-unique-window",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -59,6 +59,30 @@
         "s": "a b c"
       },
       "expected": 3
+    },
+    {
+      "id": "longest-in-middle",
+      "kind": "edge",
+      "input": {
+        "s": "bbbabb cc "
+      },
+      "expected": 3
+    },
+    {
+      "id": "repeat-after-gap",
+      "kind": "edge",
+      "input": {
+        "s": "dvdf"
+      },
+      "expected": 3
+    },
+    {
+      "id": "longest-at-end",
+      "kind": "edge",
+      "input": {
+        "s": "aabcd"
+      },
+      "expected": 4
     }
   ]
 }

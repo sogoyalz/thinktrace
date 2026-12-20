@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "island-count",
-  "version": 1,
+  "version": 2,
   "title": "Island Count",
   "topic": "graph traversal",
   "topics": [

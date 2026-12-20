@@ -1,4 +1,4 @@
-"""Reference solutions for merge-sorted-lists."""
+"""Reference solutions for merge-sorted-lists. The given nodes are relinked."""
 from __future__ import annotations
 
 import random
@@ -10,22 +10,7 @@ class Node:
         self.next = next
 
 
-def build(values: list[int]) -> Node | None:
-    head = None
-    for v in reversed(values):
-        head = Node(v, head)
-    return head
-
-
-def to_list(head: Node | None) -> list[int]:
-    out = []
-    while head is not None:
-        out.append(head.value)
-        head = head.next
-    return out
-
-
-def splice(a: Node | None, b: Node | None) -> Node | None:
+def merge_sorted_lists(a: Node | None, b: Node | None) -> Node | None:
     dummy = tail = Node(0)
     while a is not None and b is not None:
         if a.value <= b.value:
@@ -37,12 +22,18 @@ def splice(a: Node | None, b: Node | None) -> Node | None:
     return dummy.next
 
 
-def merge_sorted_lists(a: list[int], b: list[int]) -> list[int]:
-    return to_list(splice(build(a), build(b)))
-
-
-def merge_sorted_lists_collect(a: list[int], b: list[int]) -> list[int]:
-    return sorted(a + b)
+def merge_sorted_lists_collect(a: Node | None, b: Node | None) -> Node | None:
+    nodes = []
+    for node in (a, b):
+        while node is not None:
+            nodes.append(node)
+            node = node.next
+    nodes.sort(key=lambda node: node.value)
+    head = None
+    for node in reversed(nodes):
+        node.next = head
+        head = node
+    return head
 
 
 def random_input(rng: random.Random) -> dict[str, list[int]]:

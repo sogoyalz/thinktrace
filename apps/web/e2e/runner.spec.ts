@@ -119,7 +119,7 @@ test('every reference solution passes all of its tests in the browser runner', a
     }
   }
   expect(failures).toEqual([]);
-  expect(tests).toBe(209);
+  expect(tests).toBe(254);
 });
 
 test('an infinite loop times out and the next run still works', async ({ page }) => {
@@ -137,7 +137,7 @@ test('an infinite loop times out and the next run still works', async ({ page })
 
   const next = await run(page, solve('def solve(x):\n    return x + 1\n'));
   expect(next.status).toBe('pass');
-  expect(next.runner_version).toBe('2+pyodide.314.0.8');
+  expect(next.runner_version).toBe('3+pyodide.314.0.8');
 });
 
 test('state from one run never reaches the next', async ({ page }) => {
@@ -225,6 +225,8 @@ test('each check mode fails a wrong answer', async ({ page }) => {
     'all-subsets': 'def all_subsets(nums):\n    return [[]]\n',
     'top-k-frequent': 'def top_k_frequent(nums, k):\n    return sorted(set(nums))[-k:][::-1]\n',
     'course-order': 'def course_order(n, prereqs):\n    return list(range(n))\n',
+    'reverse-list': 'def reverse_list(head):\n    return head\n',
+    'cycle-check': 'def has_cycle(head):\n    return False\n',
   };
   const modes = new Set<string>();
   for (const [id, code] of Object.entries(wrong)) {
@@ -241,6 +243,8 @@ test('each check mode fails a wrong answer', async ({ page }) => {
   }
   expect([...modes].sort()).toEqual([
     'exact',
+    'linked-cycle',
+    'linked-list',
     'sorted-groups',
     'unordered',
     'valid-pair',

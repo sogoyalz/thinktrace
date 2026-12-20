@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "sorted-pair-sum",
-  "version": 1,
+  "version": 2,
   "title": "Sorted Pair Sum",
   "topic": "two pointers",
   "topics": [

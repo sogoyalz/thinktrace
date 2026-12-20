@@ -15,7 +15,7 @@ from thinktrace_api.content_import import load_content
 from thinktrace_api.judge_fixture import FixtureLocationError, check_location, judge_fixture
 
 runner = CliRunner()
-CHECK_MODES = {"exact", "valid-pair", "sorted-groups", "unordered", "valid-topo"}
+CHECK_MODES = {"exact", "valid-pair", "sorted-groups", "unordered", "valid-topo", "linked-list", "linked-cycle"}
 
 
 @pytest.fixture(scope="module")

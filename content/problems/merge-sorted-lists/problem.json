@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "merge-sorted-lists",
-  "version": 1,
+  "version": 2,
   "title": "Merge Sorted Lists",
   "topic": "linked list merging",
   "topics": [
@@ -11,13 +11,13 @@
   "difficulty": "easy",
   "language": "python",
   "function": "merge_sorted_lists",
-  "signature": "def merge_sorted_lists(a: list[int], b: list[int]) -> list[int]:",
-  "statement": "Two singly linked lists are each sorted in non-decreasing order, given by their values. Merge them into one sorted list by relinking the existing nodes, and return the merged values. The harness builds the nodes and reads the result back.",
+  "signature": "def merge_sorted_lists(a: Node | None, b: Node | None) -> Node | None:",
+  "statement": "You are given the heads of two singly linked lists, each sorted in non-decreasing order. Each node has a value and a next pointer. Merge them into one sorted list by relinking the existing nodes, and return the head of the merged list. In the examples a list is written as its values from head to tail.",
   "input": {
-    "a": "sorted values, may be empty",
-    "b": "sorted values, may be empty"
+    "a": "the first node of the first sorted list, or None when it is empty",
+    "b": "the first node of the second sorted list, or None when it is empty"
   },
-  "output": "sorted merged values",
+  "output": "the first node of the merged list, or None",
   "constraints": [
     "0 <= len(a), len(b) <= 50"
   ],
@@ -25,7 +25,7 @@
     "both inputs are sorted non-decreasing",
     "nodes are relinked, not copied"
   ],
-  "starter_code": "def merge_sorted_lists(a: list[int], b: list[int]) -> list[int]:\n    pass\n",
+  "starter_code": "# Each node has .value and .next.\n# The last node's .next is None.\n# Node(0) makes a new node.\ndef merge_sorted_lists(a: Node | None, b: Node | None) -> Node | None:\n    pass\n",
   "learning_objectives": [
     "use a dummy head to avoid special cases",
     "explain the comparison step and the tail attachment",

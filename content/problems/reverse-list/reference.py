@@ -10,22 +10,7 @@ class Node:
         self.next = next
 
 
-def build(values: list[int]) -> Node | None:
-    head = None
-    for v in reversed(values):
-        head = Node(v, head)
-    return head
-
-
-def to_list(head: Node | None) -> list[int]:
-    out = []
-    while head is not None:
-        out.append(head.value)
-        head = head.next
-    return out
-
-
-def reverse_nodes(head: Node | None) -> Node | None:
+def reverse_list(head: Node | None) -> Node | None:
     prev, current = None, head
     while current is not None:
         following = current.next  # save the rest before relinking
@@ -34,22 +19,14 @@ def reverse_nodes(head: Node | None) -> Node | None:
     return prev
 
 
-def reverse_nodes_recursive(head: Node | None) -> Node | None:
+def reverse_list_recursive(head: Node | None) -> Node | None:
     if head is None or head.next is None:
         return head
-    new_head = reverse_nodes_recursive(head.next)
+    new_head = reverse_list_recursive(head.next)
     head.next.next = head
     head.next = None
     return new_head
 
 
-def reverse_list(values: list[int]) -> list[int]:
-    return to_list(reverse_nodes(build(values)))
-
-
-def reverse_list_recursive(values: list[int]) -> list[int]:
-    return to_list(reverse_nodes_recursive(build(values)))
-
-
 def random_input(rng: random.Random) -> dict[str, list[int]]:
-    return {"values": [rng.randint(0, 9) for _ in range(rng.randint(0, 8))]}
+    return {"head": [rng.randint(0, 9) for _ in range(rng.randint(0, 8))]}

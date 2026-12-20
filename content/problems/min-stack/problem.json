@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "min-stack",
-  "version": 1,
+  "version": 2,
   "title": "Min-Tracking Stack",
   "topic": "stack design",
   "topics": [

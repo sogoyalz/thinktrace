@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "reverse-list",
-  "version": 1,
+  "version": 2,
   "title": "Reverse a Linked List",
   "topic": "pointer updates",
   "topics": [
@@ -12,12 +12,12 @@
   "difficulty": "easy",
   "language": "python",
   "function": "reverse_list",
-  "signature": "def reverse_list(values: list[int]) -> list[int]:",
-  "statement": "A singly linked list is given by its values from head to tail. Reverse the list by changing the next pointers of its nodes, not by copying values, and return the values of the reversed list from its new head. The harness builds the nodes from the input list and reads the result back.",
+  "signature": "def reverse_list(head: Node | None) -> Node | None:",
+  "statement": "You are given the head of a singly linked list: its first node, or None for an empty list. Each node has a value and a next pointer. Reverse the list by changing the next pointers of its nodes, not by copying values, and return the new head. In the examples a list is written as its values from head to tail.",
   "input": {
-    "values": "list of integers from head to tail, may be empty"
+    "head": "the first node of the list, or None when it is empty"
   },
-  "output": "values from the new head to the new tail",
+  "output": "the first node of the reversed list, or None",
   "constraints": [
     "0 <= length <= 5000"
   ],
@@ -25,7 +25,7 @@
     "the list has no cycle",
     "reversal must relink nodes, not create new ones"
   ],
-  "starter_code": "def reverse_list(values: list[int]) -> list[int]:\n    pass\n",
+  "starter_code": "# Each node has .value and .next.\n# The last node's .next is None.\n# Node(0) makes a new node.\ndef reverse_list(head: Node | None) -> Node | None:\n    pass\n",
   "learning_objectives": [
     "name the three pointers and what each means",
     "explain why the next node must be saved before relinking",

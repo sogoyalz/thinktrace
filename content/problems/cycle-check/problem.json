@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "cycle-check",
-  "version": 1,
+  "version": 2,
   "title": "Cycle Check",
   "topic": "fast and slow pointers",
   "topics": [
@@ -11,13 +11,12 @@
   "difficulty": "easy",
   "language": "python",
   "function": "has_cycle",
-  "signature": "def has_cycle(values: list[int], pos: int) -> bool:",
-  "statement": "A singly linked list is built from values, and its tail's next pointer is linked to the node at index pos, or to nothing when pos is -1. Return true if following next pointers from the head ever revisits a node. Use constant extra memory. The harness builds the nodes; your algorithm only follows next pointers.",
+  "signature": "def has_cycle(head: Node | None) -> bool:",
+  "statement": "You are given the head of a singly linked list. Each node has a value and a next pointer, and the tail may point back to an earlier node. Return True if following next pointers from the head ever revisits a node. Use constant extra memory. In the examples, values lists the nodes from the head, and pos is the index of the node that the tail points to, or -1 when it points to nothing. Your function only receives the head.",
   "input": {
-    "values": "node values from head, may be empty",
-    "pos": "index the tail links to, or -1"
+    "head": "the first node of the list, or None when it is empty"
   },
-  "output": "bool",
+  "output": "True or False",
   "constraints": [
     "0 <= len(values) <= 10^4",
     "pos is -1 or a valid index"
@@ -26,7 +25,7 @@
     "values may repeat, so values cannot identify nodes",
     "only next pointers may be followed"
   ],
-  "starter_code": "def has_cycle(values: list[int], pos: int) -> bool:\n    pass\n",
+  "starter_code": "# Each node has .value and .next.\n# The last node's .next is None.\n# Node(0) makes a new node.\ndef has_cycle(head: Node | None) -> bool:\n    pass\n",
   "learning_objectives": [
     "explain why repeated values do not prove a cycle",
     "justify the visited-set solution and its memory",

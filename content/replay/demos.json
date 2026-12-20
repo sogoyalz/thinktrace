@@ -2559,7 +2559,7 @@
      "turn": "cycle-check-strong-09",
      "approach": "floyd",
      "function": "has_cycle",
-     "code": "def has_cycle(values: list[int], pos: int) -> bool:\n    return detect_floyd(build(values, pos))",
+     "code": "def has_cycle(head: Node | None) -> bool:\n    slow = fast = head\n    while fast is not None and fast.next is not None:\n        slow = slow.next  # type: ignore[union-attr]\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False",
      "basis": "reference implementation of the Slow and fast pointers approach described in the interview"
     },
     {
@@ -2681,8 +2681,8 @@
      "type": "test_run",
      "snapshot": "cycle-check-strong-final",
      "turn": "cycle-check-strong-15",
-     "passed": 7,
-     "total": 7,
+     "passed": 10,
+     "total": 10,
      "results": [
       {
        "case": "example-cycle",
@@ -2716,6 +2716,21 @@
       },
       {
        "case": "repeats-no-cycle",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "repeats-with-cycle",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "tail-to-itself",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "long-tail-small-loop",
        "kind": "edge",
        "passed": true
       }
@@ -3490,8 +3505,8 @@
      "type": "test_run",
      "snapshot": "fewest-coins-strong-final",
      "turn": "fewest-coins-strong-12",
-     "passed": 7,
-     "total": 7,
+     "passed": 10,
+     "total": 10,
      "results": [
       {
        "case": "example",
@@ -3525,6 +3540,21 @@
       },
       {
        "case": "mixed",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "amount-below-some-coins",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "unsorted-coins",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "exact-coin",
        "kind": "edge",
        "passed": true
       }
@@ -3916,8 +3946,8 @@
      "type": "test_run",
      "snapshot": "island-count-strong-final",
      "turn": "island-count-strong-14",
-     "passed": 7,
-     "total": 7,
+     "passed": 15,
+     "total": 15,
      "results": [
       {
        "case": "example",
@@ -3951,6 +3981,46 @@
       },
       {
        "case": "ring",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "cup",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "arch",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "hook-left",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "comb",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "spiral",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "one-column",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "steps-of-one",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "steps-of-one-up",
        "kind": "edge",
        "passed": true
       }
@@ -4772,8 +4842,8 @@
      "type": "test_run",
      "snapshot": "longest-unique-window-strong-final",
      "turn": "longest-unique-window-strong-14",
-     "passed": 7,
-     "total": 7,
+     "passed": 10,
+     "total": 10,
      "results": [
       {
        "case": "example",
@@ -4807,6 +4877,21 @@
       },
       {
        "case": "spaces",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "longest-in-middle",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "repeat-after-gap",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "longest-at-end",
        "kind": "edge",
        "passed": true
       }
@@ -5621,8 +5706,8 @@
      "type": "test_run",
      "snapshot": "merge-intervals-strong-final",
      "turn": "merge-intervals-strong-14",
-     "passed": 7,
-     "total": 7,
+     "passed": 10,
+     "total": 10,
      "results": [
       {
        "case": "example",
@@ -5656,6 +5741,21 @@
       },
       {
        "case": "disjoint",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "contained-then-later",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "neighbours-stay-apart",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "zero-length",
        "kind": "edge",
        "passed": true
       }
@@ -6009,7 +6109,7 @@
      "turn": "merge-sorted-lists-strong-12",
      "approach": "splice",
      "function": "merge_sorted_lists",
-     "code": "def merge_sorted_lists(a: list[int], b: list[int]) -> list[int]:\n    return to_list(splice(build(a), build(b)))",
+     "code": "def merge_sorted_lists(a: Node | None, b: Node | None) -> Node | None:\n    dummy = tail = Node(0)\n    while a is not None and b is not None:\n        if a.value <= b.value:\n            tail.next, a = a, a.next\n        else:\n            tail.next, b = b, b.next\n        tail = tail.next\n    tail.next = a if a is not None else b\n    return dummy.next",
      "basis": "reference implementation of the Splice with a dummy head approach described in the interview"
     },
     {
@@ -6055,8 +6155,8 @@
      "type": "test_run",
      "snapshot": "merge-sorted-lists-strong-final",
      "turn": "merge-sorted-lists-strong-14",
-     "passed": 6,
-     "total": 6,
+     "passed": 8,
+     "total": 8,
      "results": [
       {
        "case": "example",
@@ -6085,6 +6185,16 @@
       },
       {
        "case": "uneven",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "other-empty",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "negatives",
        "kind": "edge",
        "passed": true
       }
@@ -6485,8 +6595,8 @@
      "type": "test_run",
      "snapshot": "min-stack-strong-final",
      "turn": "min-stack-strong-14",
-     "passed": 6,
-     "total": 6,
+     "passed": 9,
+     "total": 9,
      "results": [
       {
        "case": "example",
@@ -6515,6 +6625,21 @@
       },
       {
        "case": "ascending",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "negatives",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "new-min-after-pop",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "min-comes-back",
        "kind": "edge",
        "passed": true
       }
@@ -8708,7 +8833,7 @@
      "turn": "reverse-list-strong-08",
      "approach": "iterative",
      "function": "reverse_list",
-     "code": "def reverse_list(values: list[int]) -> list[int]:\n    return to_list(reverse_nodes(build(values)))",
+     "code": "def reverse_list(head: Node | None) -> Node | None:\n    prev, current = None, head\n    while current is not None:\n        following = current.next  # save the rest before relinking\n        current.next = prev\n        prev, current = current, following\n    return prev",
      "basis": "reference implementation of the Three pointers approach described in the interview"
     },
     {
@@ -9235,8 +9360,8 @@
      "type": "test_run",
      "snapshot": "rotated-search-strong-final",
      "turn": "rotated-search-strong-14",
-     "passed": 8,
-     "total": 8,
+     "passed": 14,
+     "total": 14,
      "results": [
       {
        "case": "example",
@@ -9275,6 +9400,36 @@
       },
       {
        "case": "two-elements",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "left-of-middle",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "missing-above",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "last",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "first",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "long-left-part",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "right-part",
        "kind": "edge",
        "passed": true
       }
@@ -9611,8 +9766,8 @@
      "type": "test_run",
      "snapshot": "shortest-grid-route-good-final",
      "turn": "sgr-good-11",
-     "passed": 8,
-     "total": 8,
+     "passed": 12,
+     "total": 12,
      "results": [
       {
        "case": "example-open",
@@ -9651,6 +9806,26 @@
       },
       {
        "case": "two-routes",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "go-left",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "go-up",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "winding",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "winding-back",
        "kind": "edge",
        "passed": true
       }
@@ -9916,8 +10091,8 @@
      "type": "test_run",
      "snapshot": "shortest-grid-route-recover-final",
      "turn": "sgr-recover-08",
-     "passed": 8,
-     "total": 8,
+     "passed": 12,
+     "total": 12,
      "results": [
       {
        "case": "example-open",
@@ -9956,6 +10131,26 @@
       },
       {
        "case": "two-routes",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "go-left",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "go-up",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "winding",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "winding-back",
        "kind": "edge",
        "passed": true
       }
@@ -10992,8 +11187,8 @@
      "type": "test_run",
      "snapshot": "sorted-pair-sum-strong-final",
      "turn": "sorted-pair-sum-strong-14",
-     "passed": 6,
-     "total": 6,
+     "passed": 9,
+     "total": 9,
      "results": [
       {
        "case": "example",
@@ -11022,6 +11217,21 @@
       },
       {
        "case": "negatives",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "close-middle",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "neighbours",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "same-value-once",
        "kind": "edge",
        "passed": true
       }
@@ -12288,8 +12498,8 @@
      "type": "test_run",
      "snapshot": "top-k-frequent-strong-final",
      "turn": "top-k-frequent-strong-14",
-     "passed": 6,
-     "total": 6,
+     "passed": 8,
+     "total": 8,
      "results": [
       {
        "case": "example",
@@ -12318,6 +12528,16 @@
       },
       {
        "case": "one-each-but-one",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "close-counts",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "rare-first",
        "kind": "edge",
        "passed": true
       }
@@ -13748,8 +13968,8 @@
      "type": "test_run",
      "snapshot": "valid-search-tree-strong-final",
      "turn": "valid-search-tree-strong-14",
-     "passed": 7,
-     "total": 7,
+     "passed": 12,
+     "total": 12,
      "results": [
       {
        "case": "example-valid",
@@ -13783,6 +14003,31 @@
       },
       {
        "case": "skewed-valid",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "duplicate-right",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "deep-violation-right",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "deep-equal-right",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "deep-equal-left",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "zero-and-negatives",
        "kind": "edge",
        "passed": true
       }

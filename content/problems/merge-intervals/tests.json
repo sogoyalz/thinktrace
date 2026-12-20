@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "merge-intervals",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -161,6 +161,116 @@
         [
           5,
           6
+        ]
+      ]
+    },
+    {
+      "id": "contained-then-later",
+      "kind": "edge",
+      "input": {
+        "intervals": [
+          [
+            6,
+            7
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            6,
+            10
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          4
+        ],
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    {
+      "id": "neighbours-stay-apart",
+      "kind": "edge",
+      "input": {
+        "intervals": [
+          [
+            5,
+            6
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            9,
+            10
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          3
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    },
+    {
+      "id": "zero-length",
+      "kind": "edge",
+      "input": {
+        "intervals": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
         ]
       ]
     }

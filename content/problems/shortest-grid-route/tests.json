@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "shortest-grid-route",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -220,6 +220,159 @@
         ]
       },
       "expected": 5
+    },
+    {
+      "id": "go-left",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "start": [
+          0,
+          3
+        ],
+        "end": [
+          0,
+          0
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "id": "go-up",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "start": [
+          2,
+          0
+        ],
+        "end": [
+          0,
+          0
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "id": "winding",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          4,
+          4
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "id": "winding-back",
+      "kind": "edge",
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "start": [
+          4,
+          4
+        ],
+        "end": [
+          0,
+          0
+        ]
+      },
+      "expected": 16
     }
   ],
   "review_status": "draft",

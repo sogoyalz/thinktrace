@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "problem_id": "reverse-list",
-  "version": 1,
-  "check": "exact",
+  "version": 2,
+  "check": "linked-list",
   "cases": [
     {
       "id": "example",
       "kind": "example",
       "input": {
-        "values": [
+        "head": [
           1,
           2,
           3,
@@ -28,7 +28,7 @@
       "id": "empty",
       "kind": "edge",
       "input": {
-        "values": []
+        "head": []
       },
       "expected": []
     },
@@ -36,7 +36,7 @@
       "id": "single",
       "kind": "edge",
       "input": {
-        "values": [
+        "head": [
           7
         ]
       },
@@ -48,7 +48,7 @@
       "id": "two",
       "kind": "edge",
       "input": {
-        "values": [
+        "head": [
           1,
           2
         ]
@@ -62,7 +62,7 @@
       "id": "repeats",
       "kind": "edge",
       "input": {
-        "values": [
+        "head": [
           3,
           1,
           3
@@ -78,7 +78,7 @@
       "id": "long",
       "kind": "edge",
       "input": {
-        "values": [
+        "head": [
           0,
           1,
           2,

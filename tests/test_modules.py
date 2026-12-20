@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 
 from tools.audio.scripts import SYMBOL_RE, load_groups
-from tools.problems import load_ref, normalize, passes
+from tools.problems import answer, load_ref, normalize, passes
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
@@ -83,7 +83,7 @@ def test_studio_matches_pack_and_runs(c: dict[str, Any]) -> None:
     rng = random.Random(f"studio-{pid}")
     for _ in range(100):
         inp = ref.random_input(rng)
-        outs = [normalize(f(**json.loads(json.dumps(inp))), tests["check"]) for f in fns]
+        outs = [normalize(answer(f, inp, tests["check"]), tests["check"]) for f in fns]
         assert all(o == outs[0] for o in outs), inp
 
 

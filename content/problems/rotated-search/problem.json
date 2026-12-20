@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "rotated-search",
-  "version": 1,
+  "version": 2,
   "title": "Rotated Search",
   "topic": "modified binary search",
   "topics": [

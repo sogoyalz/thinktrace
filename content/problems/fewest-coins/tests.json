@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "fewest-coins",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -87,6 +87,45 @@
         "amount": 6249
       },
       "expected": 20
+    },
+    {
+      "id": "amount-below-some-coins",
+      "kind": "edge",
+      "input": {
+        "coins": [
+          5,
+          1,
+          6
+        ],
+        "amount": 2
+      },
+      "expected": 2
+    },
+    {
+      "id": "unsorted-coins",
+      "kind": "edge",
+      "input": {
+        "coins": [
+          1,
+          6,
+          4
+        ],
+        "amount": 8
+      },
+      "expected": 2
+    },
+    {
+      "id": "exact-coin",
+      "kind": "edge",
+      "input": {
+        "coins": [
+          2,
+          5,
+          9
+        ],
+        "amount": 9
+      },
+      "expected": 1
     }
   ]
 }
