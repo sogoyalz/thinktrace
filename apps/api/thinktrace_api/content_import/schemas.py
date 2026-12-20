@@ -56,7 +56,7 @@ class TestCase(Open):
 class TestsFile(Open):
     problem_id: Slug
     version: int
-    check: Literal["exact", "unordered", "sorted-groups", "valid-pair", "valid-topo"]
+    check: Literal["exact", "unordered", "sorted-groups", "valid-pair", "valid-topo", "linked-list", "linked-cycle"]
     cases: Annotated[list[TestCase], Field(min_length=1)]
 
 

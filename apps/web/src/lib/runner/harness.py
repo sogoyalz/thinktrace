@@ -23,10 +23,12 @@ from contextlib import contextmanager
 from types import ModuleType
 from typing import Any
 
-VERSION = "2"
+VERSION = "3"
 SOLUTION_FILE = "solution.py"
 SOLUTION_MODULE = "solution"
-CHECK_MODES = ("exact", "valid-pair", "sorted-groups", "unordered", "valid-topo")
+CHECK_MODES = ("exact", "valid-pair", "sorted-groups", "unordered", "valid-topo", "linked-list", "linked-cycle")
+# Their functions are given the head of a linked list made of `Node`s, which their code can use.
+NODE_MODES = ("linked-list", "linked-cycle")
 # Modules that reach the page, the network or package downloads.
 BLOCKED_MODULES = frozenset({"js", "pyodide", "pyodide_js", "_pyodide", "micropip"})
 DEFAULT_OUTPUT_CHARS = 10_240
@@ -63,6 +65,63 @@ def valid_topo(n: int, prereqs: list[list[int]], got: list[int], expected: list[
         return got == []
     pos = {c: i for i, c in enumerate(got)}
     return sorted(got) == list(range(n)) and all(pos[b] < pos[a] for a, b in prereqs)
+
+
+class Node:
+    """One node of a singly linked list, as the linked-list problems describe it."""
+
+    def __init__(self, value: Any = 0, next: Any = None) -> None:  # noqa: A002 - the usual name
+        self.value = value
+        self.next = next
+
+    def __repr__(self) -> str:
+        return f"Node({self.value!r})"
+
+
+def linked(values: list[Any]) -> list[Node]:
+    """New nodes with these values, each pointing at the one after it."""
+    nodes = [Node(value) for value in values]
+    for node, after in zip(nodes, nodes[1:], strict=False):
+        node.next = after
+    return nodes
+
+
+def arguments(case_input: dict[str, Any], check: str) -> tuple[dict[str, Any], list[tuple[Node, Any]]]:
+    """What the solution is called with, and every node it is given with that node's value.
+    "linked-list" turns each list into nodes and passes its head. "linked-cycle" passes one
+    head, with the tail pointing at the node at index `pos`, or at nothing when it is -1."""
+    if check == "linked-list":
+        lists = {name: linked(values) for name, values in case_input.items()}
+        heads = {name: nodes[0] if nodes else None for name, nodes in lists.items()}
+        return heads, [(node, node.value) for nodes in lists.values() for node in nodes]
+    if check == "linked-cycle":
+        nodes = linked(case_input["values"])
+        if nodes and case_input["pos"] >= 0:
+            nodes[-1].next = nodes[case_input["pos"]]
+        return {"head": nodes[0] if nodes else None}, [(node, node.value) for node in nodes]
+    return case_input, []
+
+
+def read_list(head: Any, given: list[tuple[Node, Any]]) -> tuple[list[Any], str | None]:
+    """The values from `head` on, and what is wrong with the list, if anything: it must be made
+    of the given nodes, each with the value it came with."""
+    before = {id(node): value for node, value in given}
+    values: list[Any] = []
+    seen: set[int] = set()
+    problem = None
+    while head is not None:
+        if not (hasattr(head, "value") and hasattr(head, "next")):
+            return values, "A next pointer must lead to a node or to None."
+        if id(head) in seen:
+            return values, "The next pointers go round in a circle, so the list never ends."
+        seen.add(id(head))
+        values.append(head.value)
+        if id(head) not in before:
+            problem = problem or "The list has a node that was not in the input. Relink the nodes you were given."
+        elif head.value != before[id(head)]:
+            problem = problem or "A node's value was changed. Change the next pointers and leave the values alone."
+        head = head.next
+    return values, problem
 
 
 def passes(case_input: dict[str, Any], expected: Any, got: Any, check: str) -> bool:
@@ -199,10 +258,11 @@ def _recursion_limit(limit: int) -> Iterator[None]:
 
 
 @contextmanager
-def _solution_module() -> Iterator[dict[str, Any]]:
-    """A new module for the learner's code, findable by name while it runs: dataclasses and
-    typing look a class's module up in sys.modules."""
+def _solution_module(names: dict[str, Any]) -> Iterator[dict[str, Any]]:
+    """A new module for the learner's code, with `names` ready to use, findable by name while it
+    runs: dataclasses and typing look a class's module up in sys.modules."""
     module = ModuleType(SOLUTION_MODULE)
+    module.__dict__.update(names)
     module.__dict__["__builtins__"] = _learner_builtins()
     before = sys.modules.get(SOLUTION_MODULE)
     sys.modules[SOLUTION_MODULE] = module
@@ -228,21 +288,32 @@ def _run_case(fn: Callable[..., Any], case: dict[str, Any], check: str, output: 
         "note": None,
         "elapsed_ms": 0,
     }
+    given_input, nodes = arguments(json.loads(raw_input), check)  # a fresh copy for each call
     started = time.perf_counter()
     try:
-        got = fn(**json.loads(raw_input))  # a fresh copy for each call
+        got = fn(**given_input)
     except (Exception, SystemExit) as error:
         result["status"] = "error"
         result["error"] = describe(error)
     else:
-        result["got"] = show(got)
+        missing = got is None and expected is not None
+        broken = None  # what is wrong with a returned linked list, whatever its values
+        if check == "linked-list":
+            missing = got is None and expected != []
+            if got is None or (hasattr(got, "value") and hasattr(got, "next")):
+                got, broken = read_list(got, nodes)
+            else:
+                broken = "Return the first node of the list, or None when it is empty."
+        result["got"] = "None" if missing else show(got)
         try:
-            ok = passes(json.loads(raw_input), expected, got, check)
+            ok = broken is None and passes(json.loads(raw_input), expected, got, check)
         except Exception as error:  # the answer has the wrong shape, e.g. None instead of a list
             ok = False
             result["note"] = shorten(f"The answer could not be checked ({type(error).__name__}: {error}).")
-        if not ok and got is None and expected is not None:
+        if not ok and missing:
             result["note"] = NO_RETURN_NOTE
+        elif broken is not None:
+            result["note"] = broken
         result["status"] = "pass" if ok else "fail"
     result["elapsed_ms"] = round((time.perf_counter() - started) * 1000)
     result["stdout"] = output.take()
@@ -275,7 +346,8 @@ def run(request_json: str, report: Callable[[str], object] | None = None) -> str
     started = time.perf_counter()
 
     recursion_limit = int(limits.get("recursion_limit", DEFAULT_RECURSION_LIMIT))
-    with _captured(output), _solution_module() as namespace, _recursion_limit(recursion_limit):
+    ready = {"Node": Node} if check in NODE_MODES else {}
+    with _captured(output), _solution_module(ready) as namespace, _recursion_limit(recursion_limit):
         try:
             exec(compile(code, SOLUTION_FILE, "exec"), namespace)
         except (Exception, SystemExit) as caught:

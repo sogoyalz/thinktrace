@@ -19,7 +19,7 @@ from typing import Any
 
 import pytest
 
-from tools.problems import PROBLEMS, load_ref, passes
+from tools.problems import PROBLEMS, Node, load_ref, passes
 
 HARNESS_FILE = Path(__file__).resolve().parents[1] / "apps" / "web" / "src" / "lib" / "runner" / "harness.py"
 PIDS = sorted(p.name for p in PROBLEMS.iterdir() if (p / "tests.json").is_file())
@@ -116,7 +116,10 @@ def _outcome(check: Callable[[], bool]) -> bool | str:
         return f"raises {type(error).__name__}"
 
 
-@pytest.mark.parametrize("pid", PIDS)
+NODE_PIDS = [pid for pid in PIDS if _pack(pid)[1]["check"] in harness.NODE_MODES]
+
+
+@pytest.mark.parametrize("pid", [pid for pid in PIDS if pid not in NODE_PIDS])
 def test_the_checks_agree_with_the_problem_tools(pid: str) -> None:
     _, tests = _pack(pid)
     check = tests["check"]
@@ -129,6 +132,97 @@ def test_the_checks_agree_with_the_problem_tools(pid: str) -> None:
             assert (actual is True) == (expected is True), (case["id"], got, expected, actual)
             compared += 1
     assert compared > len(tests["cases"]) * 5
+
+
+# Ways to answer Reverse a Linked List, and the note each wrong one gets.
+REVERSALS: dict[str, tuple[str, str | None]] = {
+    "relinks": (
+        "def reverse_list(head):\n    prev = None\n    while head:\n"
+        "        head.next, prev, head = prev, head, head.next\n    return prev\n",
+        None,
+    ),
+    "returns values": (
+        "def reverse_list(head):\n    out = []\n    while head:\n        out.insert(0, head.value)\n"
+        "        head = head.next\n    return out\n",
+        "Return the first node of the list, or None when it is empty.",
+    ),
+    "makes new nodes": (
+        "def reverse_list(head):\n    new = None\n    while head:\n        new = Node(head.value, new)\n"
+        "        head = head.next\n    return new\n",
+        "The list has a node that was not in the input. Relink the nodes you were given.",
+    ),
+    "own node class": (
+        "class Node:\n    def __init__(self, value, next):\n        self.value, self.next = value, next\n\n"
+        "def reverse_list(head):\n    new = None\n    while head:\n        new = Node(head.value, new)\n"
+        "        head = head.next\n    return new\n",
+        "The list has a node that was not in the input. Relink the nodes you were given.",
+    ),
+    "moves the values": (
+        "def reverse_list(head):\n    values, node = [], head\n    while node:\n        values.append(node.value)\n"
+        "        node = node.next\n    node = head\n    while node:\n        node.value = values.pop()\n"
+        "        node = node.next\n    return head\n",
+        "A node's value was changed. Change the next pointers and leave the values alone.",
+    ),
+    "leaves a circle": (
+        "def reverse_list(head):\n    if head is None or head.next is None:\n        return head\n"
+        "    new = reverse_list(head.next)\n    head.next.next = head\n    return new\n",
+        "The next pointers go round in a circle, so the list never ends.",
+    ),
+    "points at a number": (
+        "def reverse_list(head):\n    if head:\n        head.next = 7\n    return head\n",
+        "A next pointer must lead to a node or to None.",
+    ),
+    "returns the old head": (
+        "def reverse_list(head):\n    prev, node = None, head\n    while node:\n"
+        "        node.next, prev, node = prev, node, node.next\n    return head\n",
+        "",
+    ),
+    "returns nothing": ("def reverse_list(head):\n    pass\n", harness.NO_RETURN_NOTE),
+}
+
+
+@pytest.mark.parametrize("name", REVERSALS)
+def test_a_linked_list_is_judged_by_its_nodes(name: str) -> None:
+    code, note = REVERSALS[name]
+    _, tests = _pack("reverse-list")
+    result = _run(code, "reverse_list", tests["check"], _cases(tests))
+    assert result["error"] is None
+    assert (result["status"] == "pass") is (note is None), result["cases"]
+    example = result["cases"][0]
+    assert example["note"] == (note or None)
+    namespace: dict[str, Any] = {"Node": Node}
+    exec(code, namespace)  # tools/problems.py must come to the same answer on every case
+    agreed = [passes("reverse-list", namespace["reverse_list"], case, tests["check"]) for case in tests["cases"]]
+    assert agreed == [case["status"] == "pass" for case in result["cases"]]
+
+
+def test_a_linked_list_is_shown_as_its_values() -> None:
+    cases = [{"case_id": "one", "input": {"head": [1, 2]}, "expected": [2, 1]}]
+    same = _run("def solve(head):\n    print(head)\n    return head\n", check="linked-list", cases=cases)["cases"][0]
+    assert (same["status"], same["got"], same["expected"], same["stdout"]) == ("fail", "[1, 2]", "[2, 1]", "Node(1)\n")
+    none = _run("def solve(head):\n    return None\n", check="linked-list", cases=cases)["cases"][0]
+    assert none["got"] == "None"
+
+
+def test_a_cycle_is_built_at_the_given_place() -> None:
+    code = "def solve(head):\n    return head.next.next.next is head.next\n"
+    cases = [{"case_id": "c", "input": {"values": [1, 2, 3], "pos": 1}, "expected": True}]
+    assert _run(code, check="linked-cycle", cases=cases)["status"] == "pass"
+    open_end = [{"case_id": "c", "input": {"values": [1, 2, 3], "pos": -1}, "expected": False}]
+    assert _run(code, check="linked-cycle", cases=open_end)["status"] == "pass"
+
+
+def test_node_is_only_there_for_linked_list_problems() -> None:
+    result = _run("def solve(x):\n    return Node(x).value + 1\n")
+    assert result["cases"][0]["error"]["type"] == "NameError"
+
+
+@pytest.mark.parametrize("pid", NODE_PIDS)
+def test_the_starter_code_of_a_linked_list_problem_loads(pid: str) -> None:
+    problem, tests = _pack(pid)
+    result = _run(problem["starter_code"], problem["function"], tests["check"], _cases(tests))
+    assert result["error"] is None
+    assert result["status"] == "fail"
 
 
 def test_every_check_mode_is_covered_by_a_problem() -> None:

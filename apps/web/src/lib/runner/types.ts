@@ -11,6 +11,8 @@ export const CHECK_MODES = [
   'sorted-groups',
   'unordered',
   'valid-topo',
+  'linked-list',
+  'linked-cycle',
 ] as const;
 export type CheckMode = (typeof CHECK_MODES)[number];
 

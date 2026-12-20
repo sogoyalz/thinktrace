@@ -24,7 +24,7 @@ from thinktrace_api.models.base import Base, JsonList, JsonObject, created_at, n
 
 RELEASE_STATUSES = ("staged", "active", "retired")
 DIFFICULTIES = ("easy", "medium", "hard")
-CHECK_MODES = ("exact", "unordered", "sorted-groups", "valid-pair", "valid-topo")
+CHECK_MODES = ("exact", "unordered", "sorted-groups", "valid-pair", "valid-topo", "linked-list", "linked-cycle")
 TEST_KINDS = ("example", "edge")
 MODULE_KINDS = (
     "knowledge",
