@@ -56,17 +56,17 @@ After step 23 the look of the whole site was reviewed: one plain typeface for al
 
 | Check | Result |
 |---|---|
-| Content and audio tool tests | 1,238 pass |
-| API tests, with a real database | 898 pass |
-| Website tests | 744 pass |
-| Browser journeys in Chrome | all 57 pass |
+| Content and audio tool tests | 1,377 pass |
+| API tests, with a real database | 977 pass |
+| Website tests | 760 pass |
+| Browser journeys in Chrome | all 58 pass |
 | Speed limits, pages and API | hold (the API's were last measured at step 22) |
 | Lint and type checks | clean |
 | Known problems in packages | none in Python; two in a JavaScript library, reviewed, do not apply |
 | Rehearsal of a deployment, with two journeys on the built site | passes |
 | Clean copy of the repository: install and every check above | passed at step 22, without the private recordings |
 
-These checks ran on one Mac. `.github/workflows/checks.yml` runs the same ones on GitHub, apart from the rehearsal. They passed there at step 22; step 23 has not been there yet. The speech to text journey is skipped there, because it needs a Mac voice and the speech model.
+These checks ran on one Mac. `.github/workflows/checks.yml` runs the same ones on GitHub, apart from the rehearsal. They passed there at steps 22 and 23. The speech to text journey is skipped there, because it needs a Mac voice and the speech model.
 
 ## What is left
 
@@ -74,7 +74,7 @@ No building step is left. What remains needs you, and `LAUNCH_CHECKLIST.md` has 
 
 1. **Listen to the recordings.** All 2,282 clips pass the automatic file checks, but none has a recorded listening review. Use **Audio clips** in the admin pages, which lists the ones to hear first. Start with `sd-leaderboard-walkthrough`, which may drop the word "update".
 2. **Confirm the audio rights** in `content/audio/rights.json`. Public audio stays off until then.
-3. **Choose** how long backups are kept, the hosting, domain name, e-mail sender, who may sign up, and review the draft terms, privacy policy and accessibility statement (decisions D1 to D8 in `WEBSITE_BUILD_PLAN.md`).
+3. **Choose** how long backups are kept, the hosting, domain name, e-mail sender, who may sign up, and read the terms and the privacy notice, then fill in the facts they need in `apps/web/src/lib/siteFacts.ts` (decisions D1 to D8 in `WEBSITE_BUILD_PLAN.md`).
 4. **Try the site with a screen reader and on a real phone.** `ACCESSIBILITY.md` has the checklist.
 5. **Record yourself once with speech to text switched on.** It has only been tried with the computer's own voice. `DEVELOPMENT.md` says how.
 6. **Approve staging.** Nothing is deployed, bought or signed up for until you say so.

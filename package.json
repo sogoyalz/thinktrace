@@ -2,7 +2,7 @@
   "name": "thinktrace",
   "private": true,
   "version": "0.0.1",
-  "description": "Local-first practice for explaining your reasoning in technical interviews",
+  "description": "Practice for explaining your reasoning in technical interviews",
   "license": "UNLICENSED",
   "packageManager": "pnpm@10.18.3",
   "engines": {

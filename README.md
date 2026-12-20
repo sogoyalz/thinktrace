@@ -2,7 +2,13 @@
 
 **Learn to think, code and communicate like a software engineer.**
 
+[![Checks](https://github.com/sogoyalz/thinktrace/actions/workflows/checks.yml/badge.svg)](https://github.com/sogoyalz/thinktrace/actions/workflows/checks.yml)
+
 ThinkTrace is a website for practising technical interviews. It trains the part most coding sites leave out: explaining your thinking while you solve the problem.
+
+![The front page, with an example session that connects what was said to the code](docs/images/home.png)
+
+**Status:** every part is built and tested. It runs on your own computer and is not online yet. [The project report](docs/PROJECT_REPORT.md) says what is left.
 
 - [Why it exists](#why-it-exists)
 - [How it works](#how-it-works)
@@ -11,6 +17,7 @@ ThinkTrace is a website for practising technical interviews. It trains the part 
 - [Run it on your computer](#run-it-on-your-computer)
 - [How it is built](#how-it-is-built)
 - [Tests](#tests)
+- [Contributing](#contributing)
 - [More documents](#more-documents)
 
 ## Why it exists
@@ -52,7 +59,9 @@ You find an input that fails, fix your own copy, run it in the browser and expla
 
 ### The bigger idea
 
-The goal is to connect what you said, what you wrote and which tests you ran on one timeline. Feedback points to the exact moment it is about, and you can replay the session from there. You can take a full mock interview, with an interviewer who responds to what you do, and record yourself while you talk. Written answers are checked against their key points, with your own sentence shown for each one found. [The project report](docs/PROJECT_REPORT.md) says what is ready and what is left.
+The goal is to connect what you said, what you wrote and which tests you ran on one timeline. Feedback points to the exact moment it is about, and you can replay the session from there. You can take a full mock interview, with an interviewer who responds to what you do, and record yourself while you talk. Written answers are checked against their key points, with your own sentence shown for each one found.
+
+![The practice room: the problem, the code editor and the tests](docs/images/practice-room.png)
 
 ## What is inside
 
@@ -127,7 +136,7 @@ Everything also works as text, so sound and a microphone are never required. The
    uv run thinktrace-api import-content --activate
    ```
 
-5. Open http://127.0.0.1:5173. Use this address rather than `localhost`, because the API accepts only this one.
+5. Open http://127.0.0.1:5173.
 
 No settings file is needed. `.env.example` lists every setting, if you want to change one.
 
@@ -143,7 +152,6 @@ No settings file is needed. `.env.example` lists every setting, if you want to c
 |---|---|
 | "Docker is not running" | Start Docker, then run `pnpm dev` again |
 | Pages say there is no content, or that it could not be loaded | Load the content (step 4) |
-| Sign-in fails at `localhost:5173` | Open http://127.0.0.1:5173 instead |
 | "Too many attempts" when signing in | Wait a minute. The API allows five sign-ins a minute from one address. |
 | Lessons have no sound | This is expected: the recordings are not in the repository. Every lesson also works as text. |
 
@@ -178,18 +186,22 @@ Run these from the top folder:
 pnpm check
 
 # API (needs the database: pnpm db:up)
-(cd apps/api && uv run ruff check && uv run mypy && uv run pytest)
+(cd apps/api && uv run ruff check . && uv run mypy && uv run pytest)
 
 # Content and audio tools
 uv run ruff check tools tests && uv run mypy && uv run pytest
 
-# The whole site in Chrome, about 10 minutes (needs Docker and Google Chrome)
+# The whole site in Chrome, about 15 minutes (needs Docker and Google Chrome)
 pnpm test:e2e
 ```
 
 ## Audio
 
 The lessons and prompts also have recordings. They are private and not in this repository, so a copy of it works in text mode only.
+
+## Contributing
+
+This is a private project. People invited to work on it start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, follow the [security policy](.github/SECURITY.md).
 
 ## More documents
 
@@ -203,6 +215,8 @@ The lessons and prompts also have recordings. They are private and not in this r
 | [DEPLOYMENT.md](docs/DEPLOYMENT.md) | How to put the website online, back it up and restore it |
 | [LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md) | What must be decided, checked and approved before learners come in |
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Every command, setting and port, and how the code is organised |
-| [AGENTS.md](AGENTS.md) | Working rules for changes to this repository |
+| [All documents](docs/README.md) | The full list, by subject |
 
-This is a private project with no open licence.
+## Licence
+
+All rights reserved. See [LICENSE](LICENSE).

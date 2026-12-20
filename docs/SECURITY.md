@@ -2,7 +2,7 @@
 
 How ThinkTrace protects learners and their data, what it is held to, and what is still open. Written in step 21, for a site that is not deployed yet.
 
-To report a problem, write to the owner privately rather than opening a public issue. **To do for the owner:** add an address before launch.
+To report a problem, write to the owner privately rather than opening a public issue. [The security policy](../.github/SECURITY.md) says how. It needs a public address before launch.
 
 ## What is protected, and from whom
 
@@ -10,6 +10,7 @@ To report a problem, write to the owner privately rather than opening a public i
 |---|---|
 | Someone guesses a password | argon2id hashes, 5 tries a minute per address and per e-mail, the same answer and the same time for an unknown e-mail |
 | Someone steals a sign-in | The cookie is HttpOnly, SameSite=Lax and, over https, `__Host-` and Secure. Only a hash is stored. Learners see their sign-ins and can end them |
+| Someone at an open computer moves the account to their own address | It needs the password, the old address is told at once, and a new password stops the change |
 | Another site acts as the learner | A signed CSRF token on every change, an origin check, and one allowed origin for CORS |
 | A learner reads someone else's data | Every query is limited to the signed-in user; someone else's id answers 404, like one that does not exist |
 | A script is slipped into a page | React escapes text, and the page policy below refuses inline scripts and scripts from other sites |
@@ -52,6 +53,7 @@ Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail 
 | Use an e-mailed link | 10 a minute per address |
 | Confirmation e-mails | 3 an hour per user |
 | Delete the account (password tries) | 5 an hour per user |
+| Ask to change the e-mail address (password tries) | 5 an hour per user |
 | Copies of the data | 5 a day per user, one at a time |
 | Reports about a clip | 20 an hour per user |
 | Any change by a signed-in user | 600 a minute per user |
@@ -70,7 +72,7 @@ Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail 
 - what an admin did to the account, without naming it;
 - for up to 7 days, the finished job that deleted the files. It holds the user's random id;
 - for about a day, rate-limit counts under a keyed hash;
-- backups, for as long as they are kept. **The owner decides how long** (`LAUNCH_CHECKLIST.md`). Restoring one brings deleted accounts back, so `DEPLOYMENT.md` says how to delete them again.
+- backups, for as long as they are kept. The privacy notice promises at most 30 days. Restoring one brings deleted accounts back, so `DEPLOYMENT.md` says how to delete them again.
 
 **How long things are kept** (`privacy/housekeeping.py`, run by the worker every few minutes): recordings as long as the learner chose (until deleted, or 30, 90, 180 or 365 days), copies 24 hours, ended sign-ins and used e-mail links 30 days. The worker has to be running for any of this to happen.
 

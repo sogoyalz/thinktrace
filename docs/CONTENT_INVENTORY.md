@@ -1,5 +1,7 @@
 # Content inventory
 
+> This is a snapshot from 15 December 2026 and is not updated. The recordings were finished on 18 December with 2,282 clips. [PROJECT_REPORT.md](PROJECT_REPORT.md) has the current numbers.
+
 Snapshot: 2026-12-15 (UTC), after partial batch b49. Every number below comes from the repo or the ledger at that point.
 
 **Sources of truth:**

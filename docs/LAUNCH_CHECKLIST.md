@@ -15,8 +15,8 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 | [ ] | **D5** Any feedback beyond the fixed rules? | None |
 | [ ] | **D6** Which domain, and which e-mail service? Any visitor statistics or error tracker? | No statistics, no tracker. E-mail works with any service that has SMTP |
 | [ ] | **D7** Who may sign up: everyone, people with a code, or nobody yet? | The staging template asks for a code; the production one lets nobody in until you open it |
-| [ ] | **D8** Terms, privacy notice and lowest age | Drafts, marked as drafts on the pages |
-| [ ] | How long backups are kept | Nothing yet. The suggestion is 7 days at the provider, 30 for your own copies |
+| [ ] | **D8** Terms, privacy notice and lowest age | Both texts are written, for people of 18 and over. The pages say the site is not open yet until `siteFacts.ts` names who runs it |
+| [ ] | How long backups are kept | Nothing deletes them by itself. The privacy notice promises at most 30 days (`BACKUP_DAYS` in `siteFacts.ts`): 7 days at the provider and 30 for your own copies fit that |
 
 ## 2. Approve staging
 
@@ -32,7 +32,8 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 - [ ] The API's log does not warn about `TRUSTED_PROXIES`.
 - [ ] A confirmation e-mail and a password reset arrive, and not as spam. Try two different mail providers.
 - [ ] Sign up, solve a problem, record an answer, play it back, download your data, and delete the account. Then look in the bucket: the files are gone.
-- [ ] The uptime check has sent you a test alarm.
+- [ ] The uptime check has sent you a test alarm, and so has the one for the worker (`/health/worker`).
+- [ ] `ALERT_EMAIL` is set for the API and the worker.
 - [ ] A backup was made from staging and `scripts/backup.sh practise` restored it.
 - [ ] Speed measured there: reading routes under 200 ms for 95 of 100 requests, and the pages with Lighthouse.
 
@@ -45,9 +46,10 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 ## 5. Legal and privacy
 
 - [ ] Terms and privacy notice reviewed, if possible by a lawyer. They are not legal advice.
-- [ ] The privacy notice names the hosts, the countries, how long backups are kept, and that recordings are not in them.
-- [ ] The draft notice is taken off the pages (`InfoPage.tsx`), and the versions in `legal.ts` are changed to the date of the final texts.
-- [ ] A real address for questions, privacy requests and security reports.
+- [ ] `apps/web/src/lib/siteFacts.ts` is filled in: who runs the site, a contact address somebody reads, the law that applies, the hosts with the country of the data, and the e-mail company. The note "not open to the public yet" then goes away by itself.
+- [ ] `LEGAL_DATE` there, and the versions in `legal.ts`, are the date of the final texts.
+- [ ] Old backups are really deleted within `BACKUP_DAYS`.
+- [ ] The same contact address is in `.github/SECURITY.md`.
 - [ ] Accessibility statement reviewed.
 
 ## 6. Try it as a person

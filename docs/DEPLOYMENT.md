@@ -92,7 +92,8 @@ For a moment the old version runs on the new tables. So a migration may add thin
 ## Watching it
 
 - **Uptime:** have a service ask for `https://api.example.com/health` every minute or so, and send you an e-mail when it fails. It answers 503 when the database is gone. Watch the website's own address too.
-- **The worker** has no address. If it stops, recordings stay unfinished and deleted files stay in the bucket. The admin page **Overview** shows how many jobs wait and how many failed: look there when something seems slow, and let the host restart the worker if it stops.
+- **The worker:** have the same service ask for `https://api.example.com/health/worker`, as a second check. The worker has no address of its own, so it leaves a sign of life in the database every minute. This answers 503 when none came for 4 minutes (`stopped`), or when a job has been due for an hour (`stuck`). If the worker stops, recordings stay unfinished and deleted files stay in the bucket. Do not let the host restart the API because of this check. The admin page **Overview** shows the same.
+- **Errors:** set `ALERT_EMAIL` to your address for both the API and the worker. The first error is e-mailed at once, and later ones are gathered into at most one e-mail an hour. It goes through the same mail server as everything else, so it cannot tell you that the mail server is down.
 - **Logs** are one JSON object a line, without answers, passwords or visitors' addresses. (The warning about `TRUSTED_PROXIES` names one address, normally the proxy's.) Errors have `"level": "ERROR"`.
 - **Speed:** measure on the real host, since every number so far comes from one Mac. The API does not compress its answers. If the host's proxy does not either, the list of lessons is about 40 kB.
 
@@ -111,7 +112,7 @@ DATABASE_URL="..." bash scripts/backup.sh make
 
 It writes to `.local/backups`, which git ignores. A copy holds learners' addresses and answers: keep it encrypted and somewhere private.
 
-**How long.** To be decided by the owner. The suggestion is 7 days for the provider's and 30 for your own copies. Something that a learner deletes stays in backups until then, so the privacy notice has to name the time.
+**How long.** The privacy notice promises at most 30 days (`BACKUP_DAYS` in `apps/web/src/lib/siteFacts.ts`): 7 days for the provider's and 30 for your own copies fit that. Nothing deletes your own copies by itself, so delete the old ones when you make a new one. Something that a learner deletes stays in backups until then.
 
 **What is not in them.** The bucket. The clips can be uploaded again. Learners' recordings cannot: if the bucket is lost, they are too. Keeping a second copy would also keep what learners delete, so the suggestion is to accept this and say so in the privacy notice.
 
