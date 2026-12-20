@@ -1,16 +1,23 @@
-"""GET /health: is the API up, which version, and which public switches are on. No secrets."""
+"""GET /health: is the API up, which version, and which public switches are on. No secrets.
+
+GET /health/worker: do background jobs run. Apart, so that a stopped worker does not make the
+host restart an API that works.
+"""
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
+from sqlalchemy.exc import SQLAlchemyError
 
 from thinktrace_api import __version__
 from thinktrace_api.db import Database
 from thinktrace_api.deps import AppSettings
 from thinktrace_api.flags import Flags, load_flags_or_defaults
+from thinktrace_api.jobs.heartbeat import worker_status
 
 router = APIRouter(tags=["health"])
 
@@ -50,3 +57,27 @@ async def health(request: Request, response: Response, settings: AppSettings) ->
         database=db_state,
         flags=PublicFlags.model_validate(flags.public()),
     )
+
+
+class WorkerHealth(BaseModel):
+    # "stopped": no sign of life. "stuck": alive, but a job has been due for an hour.
+    worker: Literal["ok", "stopped", "stuck", "unknown"]
+    last_seen_at: datetime | None = None
+
+
+@router.get("/health/worker", response_model=WorkerHealth, responses={503: {"model": WorkerHealth}})
+async def worker_health(request: Request, response: Response) -> WorkerHealth:
+    """503 unless background jobs run, for an uptime check of its own."""
+    database = getattr(request.app.state, "database", None)
+    if isinstance(database, Database):
+        try:
+            async with database.sessions() as db:
+                status = await worker_status(db)
+        except (SQLAlchemyError, OSError):
+            response.status_code = 503
+            return WorkerHealth(worker="unknown")
+        if status.state != "ok":
+            response.status_code = 503
+        return WorkerHealth(worker=status.state, last_seen_at=status.last_seen_at)
+    response.status_code = 503
+    return WorkerHealth(worker="unknown")

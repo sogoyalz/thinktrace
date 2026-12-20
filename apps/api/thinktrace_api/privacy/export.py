@@ -121,7 +121,7 @@ SECTIONS: Sequence[Section] = (
         "emailed_links",
         EmailToken,
         _of_user(EmailToken),
-        "Links we e-mailed you to confirm your address or reset your password.",
+        "Links we e-mailed you to confirm or change your address or reset your password.",
         frozenset({"token_hash"}),
     ),
     Section(

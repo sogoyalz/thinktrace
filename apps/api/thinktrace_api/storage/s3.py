@@ -71,13 +71,13 @@ class S3Storage:
         try:
             response = self.client.get_object(Bucket=self.bucket, Key=validate_key(key))
             return response["Body"].read()
-        except ClientError as error:
+        except (ClientError, BotoCoreError) as error:
             raise StorageError(f"could not read {key!r}: {_code(error)}") from None
 
     def delete(self, key: str) -> None:
         try:
             self.client.delete_object(Bucket=self.bucket, Key=validate_key(key))
-        except ClientError as error:
+        except (ClientError, BotoCoreError) as error:
             raise StorageError(f"could not delete {key!r}: {_code(error)}") from None
 
     def delete_prefix(self, prefix: str) -> None:
@@ -106,11 +106,13 @@ class S3Storage:
             raise StorageError(f"could not sign a link for {key!r}: {_code(error)}") from None
 
     def sha256_of(self, key: str) -> str | None:
-        """The digest stored with the object, if any."""
+        """The digest stored with the object; None when there is no such object or digest."""
         try:
             head = self.client.head_object(Bucket=self.bucket, Key=validate_key(key))
-        except ClientError:
-            return None
+        except (ClientError, BotoCoreError) as error:
+            if _code(error) in _NOT_FOUND:
+                return None
+            raise StorageError(f"could not check {key!r}: {_code(error)}") from None
         return head.get("Metadata", {}).get("sha256")
 
 

@@ -19,6 +19,7 @@ from email_validator import EmailNotValidError, validate_email
 from sqlalchemy import select
 
 from thinktrace_api import audit, migrate
+from thinktrace_api.alerts import alerts_from_settings
 from thinktrace_api.auth.passwords import MAX_LENGTH as MAX_PASSWORD_LENGTH
 from thinktrace_api.auth.passwords import MIN_LENGTH as MIN_PASSWORD_LENGTH
 from thinktrace_api.auth.passwords import hash_password_sync
@@ -30,6 +31,7 @@ from thinktrace_api.db import Database
 from thinktrace_api.jobs.queue import JobContext
 from thinktrace_api.jobs.worker import run_workers
 from thinktrace_api.logging_setup import configure_logging
+from thinktrace_api.mailer import mailer_from_settings
 from thinktrace_api.models import Invite, User, UserSettings
 from thinktrace_api.security import new_token, sha256_hex
 from thinktrace_api.speech.engine import SpeechUnavailable, Whisper
@@ -94,7 +96,11 @@ def worker() -> None:
     """
     settings = get_settings()
     url = _database_url(settings)
-    configure_logging(settings.log_level, include_tracebacks=settings.tracebacks_in_logs)
+    configure_logging(
+        settings.log_level,
+        include_tracebacks=settings.tracebacks_in_logs,
+        alerts=alerts_from_settings(settings, mailer_from_settings(settings)),
+    )
     try:
         asyncio.run(_work(settings, url))
     except StorageError as error:

@@ -18,7 +18,7 @@ from tests.test_config import SAFE_DEPLOYED
 from thinktrace_api import preflight
 from thinktrace_api.cli import cli
 from thinktrace_api.config import Settings
-from thinktrace_api.preflight import check_addresses, check_bucket, check_database, check_email, same_site
+from thinktrace_api.preflight import check_addresses, check_alerts, check_bucket, check_database, check_email, same_site
 
 pytestmark = pytest.mark.anyio
 
@@ -94,6 +94,11 @@ def test_a_missing_bucket_fails_without_naming_the_key(bucket: Any, monkeypatch:
 def test_e_mail_needs_a_server() -> None:
     assert check_email(make_settings()).outcome == "note"
     assert check_email(make_settings(email_backend="provider")).outcome == "FAIL"
+
+
+def test_a_site_that_tells_nobody_about_errors_is_noted() -> None:
+    assert check_alerts(make_settings()).outcome == "note"
+    assert check_alerts(make_settings(alert_email="owner@example.com")).outcome == "ok"
 
 
 async def test_a_database_that_is_ready_but_empty(database_url: str) -> None:

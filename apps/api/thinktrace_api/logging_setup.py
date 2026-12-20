@@ -47,13 +47,15 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(entry, default=str, ensure_ascii=False)
 
 
-def configure_logging(level: str, *, include_tracebacks: bool) -> None:
-    """Send the app's and uvicorn's logs to stdout as JSON. Safe to call more than once."""
+def configure_logging(level: str, *, include_tracebacks: bool, alerts: logging.Handler | None = None) -> None:
+    """Send the app's and uvicorn's logs to stdout as JSON, and errors to `alerts` as well. Safe
+    to call more than once."""
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter(include_tracebacks=include_tracebacks))
     for name in ("thinktrace_api", "uvicorn", "uvicorn.error"):
         logger = logging.getLogger(name)
-        logger.handlers[:] = [handler]
+        # uvicorn.error is under uvicorn, but does not pass its entries on: each has both handlers.
+        logger.handlers[:] = [handler] if alerts is None else [handler, alerts]
         logger.setLevel(level)
         logger.propagate = False
     # The request middleware writes one access line per request; uvicorn's own access log

@@ -193,6 +193,7 @@ async def test_overview_and_statistics_count_the_work(
     found = await owner.get("/admin/overview")
     assert (found["users"], found["new_users"], found["active_users"]) == (2, 2, 1)
     assert (found["failed_jobs"], found["open_disputes"], found["reported_clips"]) == (1, 1, 0)
+    assert (found["worker"], found["worker_seen_at"]) == ("stopped", None)
     assert found["release"]["id"] == str(content.release_id)
     assert len(found["days"]) == 14
     assert (found["days"][-1]["sessions"], found["days"][-1]["attempts"]) == (1, 1)

@@ -45,12 +45,22 @@ class Job(Base):
     updated_at: Mapped[datetime] = updated_at()
 
 
+class WorkerBeat(Base):
+    """When a worker process was last seen. Each one writes its row every minute."""
+
+    __tablename__ = "worker_beats"
+
+    name: Mapped[str] = mapped_column(primary_key=True)
+    started_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
+    seen_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
+
+
 class ClipReport(Base):
     __tablename__ = "clip_reports"
     __table_args__ = (one_of("reason", CLIP_REPORT_REASONS), one_of("status", CLIP_REPORT_STATUSES))
 
     id: Mapped[uuid.UUID] = uuid_pk()
-    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), index=True)
     asset_id: Mapped[str] = mapped_column(index=True)
     reason: Mapped[str]
     note: Mapped[str | None]

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import boto3
 import pytest
+from botocore.config import Config
 from moto import mock_aws
 
 from tests.conftest import make_settings
@@ -142,6 +143,20 @@ def test_s3_errors_name_the_key_but_not_the_credentials(s3_storage: S3Storage, s
     with pytest.raises(StorageError, match="audio/clip.mp3") as caught:
         broken.put_file("audio/clip.mp3", source, content_type="audio/mpeg", sha256=SHA)
     assert "testing" not in str(caught.value)
+
+
+def test_s3_says_so_when_the_connection_is_lost(aws_env: None, source: Path) -> None:
+    # Nothing listens on port 9, and there is no mock here.
+    client = boto3.client(
+        "s3",
+        endpoint_url="http://127.0.0.1:9",
+        region_name="us-east-1",
+        config=Config(connect_timeout=1, retries={"total_max_attempts": 1}),
+    )
+    gone = S3Storage(client, BUCKET)
+    for call in (gone.read_bytes, gone.delete, gone.exists, gone.sha256_of, gone.delete_prefix):
+        with pytest.raises(StorageError, match="audio"):
+            call("audio/" if call == gone.delete_prefix else "audio/clip.mp3")
 
 
 def test_s3_connect_builds_a_working_client(aws_env: None, source: Path) -> None:

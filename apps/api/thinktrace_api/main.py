@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
 from thinktrace_api import __version__
+from thinktrace_api.alerts import alerts_from_settings
 from thinktrace_api.auth.csrf import CSRF_HEADER, csrf_protect
 from thinktrace_api.auth.write_limit import limit_writes
 from thinktrace_api.config import Settings, get_settings
@@ -47,6 +48,7 @@ from thinktrace_api.routers import (
     learn,
     privacy,
     problems,
+    profile,
     questions,
     recordings,
     review,
@@ -104,7 +106,12 @@ def create_app(
     """Build the app. `database`, `storage` and `mailer` override the ones made from the
     settings (used by tests)."""
     settings = settings or get_settings()
-    configure_logging(settings.log_level, include_tracebacks=settings.tracebacks_in_logs)
+    mailer = mailer if mailer is not None else mailer_from_settings(settings)
+    configure_logging(
+        settings.log_level,
+        include_tracebacks=settings.tracebacks_in_logs,
+        alerts=alerts_from_settings(settings, mailer),
+    )
 
     app = FastAPI(
         lifespan=lifespan,
@@ -120,7 +127,7 @@ def create_app(
     # None means "not configured": /health says "unknown" and database routes answer 503.
     app.state.database = database
     app.state.storage = storage if storage is not None else _storage(settings)
-    app.state.mailer = mailer if mailer is not None else mailer_from_settings(settings)
+    app.state.mailer = mailer
 
     install_error_handlers(app)
     app.add_exception_handler(NotModified, not_modified_handler)
@@ -134,6 +141,7 @@ def create_app(
     for router in (
         auth.router,
         account.router,
+        profile.router,
         privacy.router,
         admin.router,
         admin_content.router,

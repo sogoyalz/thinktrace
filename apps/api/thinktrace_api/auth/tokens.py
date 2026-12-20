@@ -1,4 +1,4 @@
-"""Single-use e-mail tokens for verifying an address and resetting a password.
+"""Single-use e-mail tokens for verifying or changing an address and resetting a password.
 
 The raw token goes into the e-mailed link only; the database keeps its SHA-256. A token works
 once, for 30 minutes, and issuing a new one cancels the user's older tokens of the same kind.
@@ -17,7 +17,7 @@ from thinktrace_api.auth.sessions import now
 from thinktrace_api.models import EmailToken
 from thinktrace_api.security import new_token, sha256_hex
 
-Purpose = Literal["verify", "reset"]
+Purpose = Literal["verify", "reset", "change_email"]
 LIFETIME = timedelta(minutes=30)
 MAX_TOKEN_LENGTH = 128
 
@@ -30,10 +30,19 @@ async def cancel_tokens(db: AsyncSession, user_id: uuid.UUID, purpose: Purpose) 
     )
 
 
-async def issue_token(db: AsyncSession, user_id: uuid.UUID, purpose: Purpose) -> str:
+async def issue_token(db: AsyncSession, user_id: uuid.UUID, purpose: Purpose, *, new_email: str | None = None) -> str:
+    """`new_email` is the address a "change_email" link moves the account to."""
     await cancel_tokens(db, user_id, purpose)
     token = new_token()
-    db.add(EmailToken(user_id=user_id, purpose=purpose, token_hash=sha256_hex(token), expires_at=now() + LIFETIME))
+    db.add(
+        EmailToken(
+            user_id=user_id,
+            purpose=purpose,
+            token_hash=sha256_hex(token),
+            new_email=new_email,
+            expires_at=now() + LIFETIME,
+        )
+    )
     await db.flush()
     return token
 

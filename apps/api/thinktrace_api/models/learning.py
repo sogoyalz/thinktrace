@@ -37,6 +37,8 @@ class Attempt(Base):
             ["content_items.release_id", "content_items.module_id", "content_items.id"],
             ondelete="RESTRICT",
         ),
+        # For removing a content release: the database looks for answers that still use it.
+        Index("ix_attempts_item", "release_id", "module_id", "item_id"),
         one_of("answer_mode", ANSWER_MODES),
         rating_check(),
         *non_negative("duration_ms"),

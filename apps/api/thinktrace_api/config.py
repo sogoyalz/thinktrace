@@ -15,7 +15,7 @@ from ipaddress import ip_network
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import EmailStr, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 # apps/api/thinktrace_api/config.py -> repo root. In a container there is no repo root and no
@@ -106,6 +106,8 @@ class Settings(BaseSettings):
     smtp_port: int = Field(default=587, ge=1, le=65535)
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
+    # Who gets an e-mail when something breaks (alerts.py). None: nobody; errors are only logged.
+    alert_email: EmailStr | None = None
 
     # Feature switches
     audio_public: bool = False
@@ -151,6 +153,7 @@ class Settings(BaseSettings):
         "smtp_host",
         "smtp_username",
         "smtp_password",
+        "alert_email",
         "log_tracebacks",
         "cookie_secure",
         "worker_in_api",

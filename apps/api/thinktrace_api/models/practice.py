@@ -61,6 +61,8 @@ class PracticeSession(Base):
         one_of("mode", SESSION_MODES),
         one_of("status", SESSION_STATUSES),
         *non_negative("duration_ms", "final_revision"),
+        # For removing a content release: the database looks for sessions that still use it.
+        Index("ix_practice_sessions_problem", "release_id", "problem_id"),
         Index("ix_practice_sessions_user_recent", "user_id", text("created_at DESC")),
     )
 

@@ -668,6 +668,26 @@
         "title": "BudgetRow",
         "type": "object"
       },
+      "ChangeEmailIn": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": ["email", "password"],
+        "title": "ChangeEmailIn",
+        "type": "object"
+      },
       "ChoiceCheck": {
         "properties": {
           "correct": {
@@ -2047,6 +2067,17 @@
         },
         "required": ["items"],
         "title": "DrillSet",
+        "type": "object"
+      },
+      "EmailChanged": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": ["email"],
+        "title": "EmailChanged",
         "type": "object"
       },
       "EventBatch": {
@@ -4036,6 +4067,23 @@
           "waiting_jobs": {
             "title": "Waiting Jobs",
             "type": "integer"
+          },
+          "worker": {
+            "enum": ["ok", "stopped", "stuck"],
+            "title": "Worker",
+            "type": "string"
+          },
+          "worker_seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker Seen At"
           }
         },
         "required": [
@@ -4045,6 +4093,8 @@
           "days",
           "failed_jobs",
           "waiting_jobs",
+          "worker",
+          "worker_seen_at",
           "reported_clips",
           "open_disputes",
           "release",
@@ -4677,6 +4727,20 @@
         },
         "required": ["name", "solved", "attempted", "total", "by_difficulty", "by_topic"],
         "title": "ProblemsOut",
+        "type": "object"
+      },
+      "ProfilePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": ["display_name"],
+        "title": "ProfilePatch",
         "type": "object"
       },
       "PublicFlags": {
@@ -6988,6 +7052,30 @@
         "required": ["email_verified"],
         "title": "Verified",
         "type": "object"
+      },
+      "WorkerHealth": {
+        "properties": {
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          },
+          "worker": {
+            "enum": ["ok", "stopped", "stuck", "unknown"],
+            "title": "Worker",
+            "type": "string"
+          }
+        },
+        "required": ["worker"],
+        "title": "WorkerHealth",
+        "type": "object"
       }
     }
   },
@@ -8844,6 +8932,45 @@
         "tags": ["audio"]
       }
     },
+    "/api/v1/auth/confirm-email-change": {
+      "post": {
+        "operationId": "confirm_email_change_api_v1_auth_confirm_email_change_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailChanged"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Email Change",
+        "tags": ["account"]
+      }
+    },
     "/api/v1/auth/csrf": {
       "get": {
         "description": "The token to send in X-CSRF-Token with every POST, PUT, PATCH and DELETE.",
@@ -9832,6 +9959,46 @@
         "tags": ["account"]
       }
     },
+    "/api/v1/me/email": {
+      "post": {
+        "description": "Send a link to the new address, after checking the password again.",
+        "operationId": "request_email_change_api_v1_me_email_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeEmailIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Email Change",
+        "tags": ["account"]
+      }
+    },
     "/api/v1/me/export": {
       "post": {
         "description": "Make a copy of everything kept about you, in the background. It replaces the one before.\nWhile one is being made, asking again answers with that one.",
@@ -10024,6 +10191,45 @@
           }
         },
         "summary": "Finish Onboarding",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/profile": {
+      "patch": {
+        "operationId": "change_profile_api_v1_me_profile_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Profile",
         "tags": ["account"]
       }
     },
@@ -12372,6 +12578,36 @@
           }
         },
         "summary": "Health",
+        "tags": ["health"]
+      }
+    },
+    "/health/worker": {
+      "get": {
+        "description": "503 unless background jobs run, for an uptime check of its own.",
+        "operationId": "worker_health_health_worker_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerHealth"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerHealth"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Worker Health",
         "tags": ["health"]
       }
     }

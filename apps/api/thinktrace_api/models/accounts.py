@@ -19,7 +19,7 @@ from thinktrace_api.models.base import Base, created_at, one_of, updated_at, uui
 
 ROLES = ("learner", "admin")
 USER_STATUSES = ("active", "suspended", "deleted")
-EMAIL_TOKEN_PURPOSES = ("verify", "reset")
+EMAIL_TOKEN_PURPOSES = ("verify", "reset", "change_email")
 THEMES = ("system", "light", "dark")
 KEYBINDINGS = ("default", "vim", "emacs")
 CONSENT_KINDS = ("terms", "privacy", "recording", "transcription")
@@ -63,12 +63,17 @@ class AuthSession(Base):
 
 class EmailToken(Base):
     __tablename__ = "email_tokens"
-    __table_args__ = (one_of("purpose", EMAIL_TOKEN_PURPOSES),)
+    __table_args__ = (
+        one_of("purpose", EMAIL_TOKEN_PURPOSES),
+        CheckConstraint("(purpose = 'change_email') = (new_email IS NOT NULL)", name="new_email_for_a_change"),
+    )
 
     id: Mapped[uuid.UUID] = uuid_pk()
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), index=True)
     purpose: Mapped[str]
     token_hash: Mapped[str] = mapped_column(unique=True)
+    # The address a "change_email" link moves the account to.
+    new_email: Mapped[str | None] = mapped_column(CITEXT)
     expires_at: Mapped[datetime]
     used_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = created_at()

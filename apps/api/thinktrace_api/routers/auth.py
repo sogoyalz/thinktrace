@@ -2,8 +2,9 @@
 
 Every route that changes state needs the CSRF token (auth/csrf.py) and writes an audit entry
 without passwords or tokens. Sign-in failures look the same whether the e-mail or the password
-was wrong, and password-reset requests always get the same answer, so nobody can probe which
-accounts exist.
+was wrong, and password-reset requests always get the same answer. Sign-up does say that an
+address has an account, because the person signing up needs to know; it is limited to a few
+tries an hour. Changing a name or an address is in routers/profile.py.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Request, Response
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, model_validator
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -51,6 +52,16 @@ TokenText = Annotated[str, Field(min_length=1, max_length=128)]
 MAX_EMAIL_LENGTH = 254
 
 
+def clean_name(value: str) -> str:
+    value = " ".join(value.split())
+    if not value or any(unicodedata.category(ch).startswith("C") for ch in value):
+        raise ValueError("The name contains characters that cannot be shown")
+    return value
+
+
+DisplayName = Annotated[str, Field(min_length=1, max_length=60), AfterValidator(clean_name)]
+
+
 class CsrfOut(BaseModel):
     csrf_token: str
 
@@ -71,18 +82,10 @@ class RegisterIn(BaseModel):
 
     email: EmailStr = Field(max_length=MAX_EMAIL_LENGTH)
     password: Password
-    display_name: str = Field(min_length=1, max_length=60)
+    display_name: DisplayName
     # The version of the terms and privacy notice the person accepted.
     terms_version: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9._-]+$")
     invite_code: str | None = Field(default=None, min_length=1, max_length=100)
-
-    @field_validator("display_name")
-    @classmethod
-    def _clean_name(cls, value: str) -> str:
-        value = " ".join(value.split())
-        if not value or any(unicodedata.category(ch).startswith("C") for ch in value):
-            raise ValueError("The name contains characters that cannot be shown")
-        return value
 
     @model_validator(mode="after")
     def _password_is_not_the_email(self) -> RegisterIn:
@@ -378,6 +381,8 @@ async def reset_password(
     if user.email_verified_at is None:
         user.email_verified_at = now()  # the link proved the address
     await cancel_tokens(db, user.id, "reset")
+    # Whoever knew the old password may have asked to move the account to their own address.
+    await cancel_tokens(db, user.id, "change_email")
     await revoke_all(db, user.id)
     audit.record(
         db,

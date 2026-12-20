@@ -16,7 +16,7 @@ from thinktrace_api.models.content import (
     SimulatorPolicy,
 )
 from thinktrace_api.models.learning import Attempt, Bookmark, DailyActivity, ItemProgress, LessonProgress
-from thinktrace_api.models.ops import AuditEntry, ClipReport, DataExport, FeatureFlag, Job, RateLimitHit
+from thinktrace_api.models.ops import AuditEntry, ClipReport, DataExport, FeatureFlag, Job, RateLimitHit, WorkerBeat
 from thinktrace_api.models.practice import (
     CodeSnapshot,
     Evaluation,
@@ -70,4 +70,5 @@ __all__ = [
     "TranscriptSegment",
     "User",
     "UserSettings",
+    "WorkerBeat",
 ]

@@ -36,6 +36,7 @@ from thinktrace_api.flags import (
     parse_emails,
 )
 from thinktrace_api.jobs.handlers import HANDLERS
+from thinktrace_api.jobs.heartbeat import worker_status
 from thinktrace_api.jobs.queue import JobContext
 from thinktrace_api.models import (
     Attempt,
@@ -86,6 +87,8 @@ class OverviewOut(BaseModel):
     days: list[DayCount]
     failed_jobs: int
     waiting_jobs: int
+    worker: Literal["ok", "stopped", "stuck"]
+    worker_seen_at: datetime | None
     reported_clips: int
     open_disputes: int
     release: ActiveReleaseOut | None
@@ -125,6 +128,7 @@ async def overview(db: DbSession) -> OverviewOut:
         )
     ).one()
     release = await db.scalar(select(ContentRelease).where(ContentRelease.status == "active"))
+    worker = await worker_status(db)
     return OverviewOut(
         users=users,
         new_users=new_users,
@@ -135,6 +139,8 @@ async def overview(db: DbSession) -> OverviewOut:
         days=await _days(db, OVERVIEW_DAYS),
         failed_jobs=failed,
         waiting_jobs=waiting,
+        worker=worker.state,
+        worker_seen_at=worker.last_seen_at,
         reported_clips=await db.scalar(
             select(func.count(ClipReport.asset_id.distinct())).where(ClipReport.status == "open")
         )

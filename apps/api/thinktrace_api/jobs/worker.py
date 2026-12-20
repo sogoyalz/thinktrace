@@ -17,6 +17,7 @@ from datetime import timedelta
 from sqlalchemy import delete, func, select, update
 
 from thinktrace_api.jobs.handlers import HANDLERS, SLOW_KINDS
+from thinktrace_api.jobs.heartbeat import keep_beating
 from thinktrace_api.jobs.queue import JOB_TIMEOUT_SECONDS, JobContext, JobError, JobKind, Payload
 from thinktrace_api.models import Job
 from thinktrace_api.privacy.housekeeping import keep_house
@@ -146,8 +147,10 @@ class Worker:
             return True
 
         again = error.retry and job.attempts < job.max_attempts
-        logger.warning(
-            "job failed", extra={"job_id": str(job.id), "kind": job.kind, "code": error.code, "will_retry": again}
+        logger.log(
+            logging.WARNING if again else logging.ERROR,
+            "job failed" if again else "job given up",
+            extra={"job_id": str(job.id), "kind": job.kind, "code": error.code, "will_retry": again},
         )
         if not again and kind is not None and kind.gave_up is not None:
             await kind.gave_up(self.context, job.payload, error.code)
@@ -175,6 +178,7 @@ class Worker:
 async def run_workers(context: JobContext, stop: asyncio.Event) -> None:
     """The workers one process needs: one for quick jobs and one for those that take minutes."""
     await asyncio.gather(
+        keep_beating(context.database, f"process-{uuid.uuid4().hex[:8]}", stop),
         Worker(context, without=SLOW_KINDS).run(stop),
         Worker(context, only=SLOW_KINDS).run(stop),
     )

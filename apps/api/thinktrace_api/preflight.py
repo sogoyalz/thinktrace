@@ -160,6 +160,12 @@ def check_email(settings: Settings) -> Result:
     return Result("e-mail", "ok", f"signed in to {settings.smtp_host}; nothing was sent")
 
 
+def check_alerts(settings: Settings) -> Result:
+    if settings.alert_email is None:
+        return Result("alerts", "note", "nobody gets an e-mail when something breaks (ALERT_EMAIL)")
+    return Result("alerts", "ok", "errors are e-mailed to ALERT_EMAIL")
+
+
 def check_tools(settings: Settings) -> Result:
     missing = [tool for tool in ("ffmpeg", "ffprobe") if shutil.which(tool) is None]
     if missing:
@@ -186,6 +192,7 @@ async def run_checks(settings: Settings) -> list[Result]:
         check_database(settings),
         in_thread(check_bucket),
         in_thread(check_email),
+        in_thread(check_alerts),
         in_thread(check_tools),
         in_thread(check_speech),
     ]
