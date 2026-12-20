@@ -14,6 +14,7 @@ from dataclasses import dataclass, replace
 
 from thinktrace_api.feedback import complexity
 from thinktrace_api.feedback.evidence import Evidence, Record, RunFact, Statement
+from thinktrace_api.feedback.growth import UNKNOWN
 from thinktrace_api.feedback.matching import find_point, ideas, share
 
 # The kinds of finding, named as in content/coaching/feedback.json.
@@ -251,7 +252,8 @@ def _correctness(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
 
 def unexpected_times(facts: ProblemFacts, statements: Sequence[Statement]) -> list[tuple[Statement, complexity.Claim]]:
     """The time costs given, when none of them is usual for this problem. With one usual cost
-    among them it is empty: the others may belong to a baseline."""
+    among them it is empty: the others may belong to a baseline. A cost that could not be read is
+    left out: nothing can be said against it."""
     known = {claim.cost for approach in facts.approaches for claim in complexity.claims(approach.time)}
     for criterion in facts.criteria:
         if criterion.id == "complexity":
@@ -261,7 +263,7 @@ def unexpected_times(facts: ProblemFacts, statements: Sequence[Statement]) -> li
         for s in statements
         if not s.text.endswith("?")
         for claim in complexity.claims(s.text)
-        if claim.of == complexity.TIME
+        if claim.of == complexity.TIME and claim.cost != UNKNOWN
     ]
     return times if known and all(claim.cost not in known for _, claim in times) else []
 
@@ -285,9 +287,16 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
     times = unexpected_times(facts, record.statements)
     if times:
         statement, claim = times[0]
-        text = f"At {clock(statement.t_ms)} you gave a {claim.cost} time, which isn't one I expected for the usual "
-        text += "approaches to this problem. It may be right for yours: check it by counting how often each step runs."
+        article = "an" if claim.cost[0] in "aeio" or claim.cost.startswith("n ") else "a"
+        text = f"At {clock(statement.t_ms)} you gave {article} {claim.cost} time, which isn't one I expected for the "
+        text += "usual approaches to this problem. It may be right for yours: check it by counting how often each "
+        text += "step runs."
         return _Judged(GAP, 1, _unique(s for s, _ in times), text)
+    unread = _unique(s for s, claim in stated if claim.cost == UNKNOWN)
+    if unread and not any(c.of == complexity.TIME and c.cost != UNKNOWN for _, c in stated):
+        text = f"At {clock(unread[0].t_ms)} you gave a cost I couldn't read, so I can't say whether it fits. "
+        text += "Check it by counting how often each step runs, and write it in its simplest form, such as O(n log n)."
+        return _Judged(GAP, 1, unread, text)
     both = {claim.of for _, claim in stated} == {complexity.TIME, complexity.SPACE}
     why = any(_has_reason(s) or len(ideas(s.text)) >= 6 for s in quotes)
     if both and why:

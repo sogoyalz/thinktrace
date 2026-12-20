@@ -2,7 +2,7 @@
 the same input always gives the same result.
 
 - matching.py and synonyms.py find expected points in a learner's words;
-- complexity.py reads stated costs;
+- complexity.py finds stated costs, and growth.py reads their formulas;
 - session_rules.py rates a practice session on its rubric's criteria;
 - answer_rules.py compares the answer to a question or drill with its checklist;
 - evidence.py drops whatever does not point at stored data;

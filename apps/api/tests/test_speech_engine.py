@@ -79,6 +79,14 @@ def test_a_model_that_is_not_there_is_never_fetched_by_itself(tmp_path: Path) ->
         ("O of one", "constant"),
         ("O of v plus e", "linear"),
         ("O of two to the n", "exponential"),
+        ("O of three to the power of n", "exponential"),
+        ("O of n cubed", "cubic"),
+        ("O of n to the fourth", "unknown"),
+        ("O of n times n", "quadratic"),
+        ("O of n squared log n", "n squared log n"),
+        ("O of n factorial", "factorial"),
+        ("O of the square root of n", "square root"),
+        ("O of rows squared", "quadratic"),
     ],
 )
 def test_costs_are_understood_as_they_are_said(said: str, cost: str) -> None:

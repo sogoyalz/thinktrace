@@ -185,6 +185,30 @@ def test_an_unexpected_cost_is_questioned_not_called_wrong() -> None:
     assert full.rating == 3
 
 
+@pytest.mark.parametrize(
+    ("cost", "said"),
+    [("O(n^3)", "a cubic time"), ("O(n!)", "a factorial time"), ("O(3^n)", "an exponential time")],
+)
+def test_a_wrong_cost_is_not_praised(cost: str, said: str) -> None:
+    text = f"The total cost is {cost} time and O(1) space because there are three nested loops."
+    finding = judge("complexity", record_of(text))
+    assert (finding.rating, finding.kind) == (1, GAP)
+    assert said in finding.explanation
+
+
+def test_a_denied_cost_is_not_praised() -> None:
+    assert judge("complexity", record_of("It is not O(n) time.")).rating is None
+
+
+def test_a_cost_that_cannot_be_read_is_neither_praised_nor_called_wrong() -> None:
+    finding = judge("complexity", record_of("It runs in O(n / k) time, because each block is read once."))
+    assert (finding.rating, finding.kind) == (1, GAP)
+    assert "couldn't read" in finding.explanation
+    # The usual cost, next to one that cannot be read, still counts.
+    both = judge("complexity", record_of("Each value is visited once, so linear time, and O(n / k) space."))
+    assert both.rating == 3
+
+
 def test_questions_about_the_input_come_before_the_first_run() -> None:
     question = "Can the list contain negative numbers?"
     assert judge("assumptions", record_of(question)).rating is not None
