@@ -191,17 +191,37 @@ describe('Interview', () => {
     expect(recorder.signals().at(-1)).toBe('starts_coding');
   });
 
-  it('responds to test results in the testing stage only: a failure, its fix, then a pass', () => {
+  it('responds to a failure, its fix, then a pass while testing', () => {
     const { interview, recorder, tell } = setup();
-    tell('start', 'proposes_optimal', 'answers');
-    interview.ran(true, 1);
-    expect(recorder.signals().at(-1)).toBe('answers');
-    tell('code_done', 'answers');
+    tell('start', 'proposes_optimal', 'answers', 'code_done', 'answers');
     expect(interview.getView().stage).toBe('testing');
     interview.ran(false, 2);
     interview.ran(true, 3);
     interview.ran(true, 3);
     expect(recorder.signals().slice(-3)).toEqual(['test_fails', 'fixes_bug', 'tests_pass']);
+  });
+
+  it('asks why the code is right when the tests pass before it heard an approach', () => {
+    const { interview, recorder, tell } = setup();
+    tell('start');
+    interview.ran(false, 1);
+    expect(recorder.signals()).toEqual(['start']);
+    interview.ran(true, 2);
+    expect(recorder.signals()).toEqual(['start', 'tests_pass']);
+    expect(recorder.steps.at(-1)?.say).toEqual(['ivb-reason-07']);
+    expect(interview.getView().stage).toBe('implementation');
+    interview.ran(true, 2);
+    expect(recorder.steps.at(-1)?.say).toEqual(['ivb-test-01']);
+    expect(interview.getView().stage).toBe('testing');
+  });
+
+  it('asks about repeated work when a run is too slow, and sees the faster version as a fix', () => {
+    const { interview, recorder, tell } = setup();
+    tell('start', 'proposes_optimal', 'answers', 'code_done', 'answers');
+    interview.ran(false, 2, true);
+    expect(recorder.steps.at(-1)?.say).toEqual(['ivb-optimize-02']);
+    interview.ran(true, 3);
+    expect(recorder.signals().slice(-2)).toEqual(['too_slow', 'fixes_bug']);
   });
 
   it('does not call a pass a fix when the code is the same', () => {

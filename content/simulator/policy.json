@@ -36,6 +36,7 @@
   "test_fails": "a test the learner runs fails",
   "fixes_bug": "learner changes the code after a failure",
   "tests_pass": "the learner's tests pass",
+  "too_slow": "a run passes some tests and then runs out of time",
   "answers": "learner answers the interviewer's last question",
   "time_low": "a few minutes remain",
   "time_up": "the session's time is over",
@@ -137,6 +138,15 @@
    "why": "suggest a hand example, then hints"
   },
   {
+   "stage": "understanding",
+   "event": "tests_pass",
+   "say": [
+    "ivb-reason-07|ivb-reason-04"
+   ],
+   "next": "implementation",
+   "why": "it works before the interviewer heard an approach: ask for the argument, then go on from the code"
+  },
+  {
    "stage": "approach",
    "event": "names_without_reason",
    "say": [
@@ -191,6 +201,15 @@
    "why": "hint ladder, then step back"
   },
   {
+   "stage": "approach",
+   "event": "tests_pass",
+   "say": [
+    "ivb-reason-07|ivb-reason-04"
+   ],
+   "next": "implementation",
+   "why": "it works before the interviewer heard an approach: ask for the argument, then go on from the code"
+  },
+  {
    "stage": "optimization",
    "event": "states_complexity",
    "say": [
@@ -236,6 +255,15 @@
    "why": "accept the slower solution"
   },
   {
+   "stage": "optimization",
+   "event": "tests_pass",
+   "say": [
+    "ivb-reason-07|ivb-reason-04"
+   ],
+   "next": "implementation",
+   "why": "it works before the interviewer heard an approach: ask for the argument, then go on from the code"
+  },
+  {
    "stage": "implementation",
    "event": "coding_silent",
    "say": [
@@ -279,6 +307,15 @@
    ],
    "next": null,
    "why": "re-read, then hints"
+  },
+  {
+   "stage": "implementation",
+   "event": "tests_pass",
+   "say": [
+    "ivb-test-01"
+   ],
+   "next": "testing",
+   "why": "the code works: ask what else to test"
   },
   {
    "stage": "testing",
@@ -418,6 +455,15 @@
    ],
    "next": "done",
    "why": "stop and point to the report"
+  },
+  {
+   "stage": "*",
+   "event": "too_slow",
+   "say": [
+    "ivb-optimize-02|ivb-optimize-03|ivb-optimize-08"
+   ],
+   "next": null,
+   "why": "right but too slow: point at repeated work"
   }
  ]
 }

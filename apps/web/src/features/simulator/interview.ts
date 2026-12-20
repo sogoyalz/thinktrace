@@ -127,9 +127,10 @@ export class Interview {
     this.#stageCode = options.code;
     this.#codingSeen = this.#state.stage === 'understanding' && this.#signals.has('rushes_to_code');
     const tested = steps.findLast((step) =>
-      ['test_fails', 'fixes_bug', 'tests_pass'].includes(step.signal),
+      ['test_fails', 'too_slow', 'fixes_bug', 'tests_pass'].includes(step.signal),
     );
-    this.#failing = tested?.signal === 'test_fails' ? { revision: null } : null;
+    this.#failing =
+      tested?.signal === 'test_fails' || tested?.signal === 'too_slow' ? { revision: null } : null;
     this.#view = {
       stage: this.#state.stage,
       startedAt: steps[0]?.t_ms ?? null,
@@ -194,13 +195,16 @@ export class Interview {
     if (this.#running && !this.#signals.has(signal)) this.#act(signal, true);
   }
 
-  /** The code ran against the examples or every test. */
-  ran(passed: boolean, revision: number): void {
+  /**
+   * The code ran against the examples or every test. `tooSlow` is a run that passed some tests
+   * before it ran out of time.
+   */
+  ran(passed: boolean, revision: number, tooSlow = false): void {
     this.#lastActivity = this.#options.recorder.time();
     if (!this.#running) return;
     if (!passed) {
       this.#failing = { revision };
-      this.#act('test_fails', true);
+      this.#act(tooSlow ? 'too_slow' : 'test_fails', true);
       return;
     }
     const fixed = this.#failing !== null && this.#failing.revision !== revision;

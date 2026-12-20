@@ -229,7 +229,11 @@ function Room({
     recorder.completeRun(started.runId, kind, started.code.revision, result).catch(() => {
       toast.error('This run could not be saved to your session.');
     });
-    interview?.ran(result.status === 'pass', started.code.revision);
+    interview?.ran(
+      result.status === 'pass',
+      started.code.revision,
+      result.status === 'timeout' && result.passed > 0,
+    );
     return { result, runId: started.runId, code: started.code };
   }
 

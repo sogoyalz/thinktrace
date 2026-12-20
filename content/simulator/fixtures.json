@@ -156,6 +156,40 @@
    "states_complexity",
    "answers",
    "finishes"
+  ],
+  "early-pass": [
+   "start",
+   "rushes_to_code",
+   "tests_pass",
+   "answers",
+   "tests_pass",
+   "answers",
+   "states_complexity",
+   "answers",
+   "finishes"
+  ],
+  "pass-before-the-go-ahead": [
+   "start",
+   "proposes_optimal",
+   "names_without_reason",
+   "tests_pass",
+   "tests_pass",
+   "answers",
+   "finishes"
+  ],
+  "slow-but-passing": [
+   "start",
+   "proposes_brute",
+   "states_complexity",
+   "too_slow",
+   "tests_pass",
+   "too_slow",
+   "answers",
+   "tests_pass",
+   "answers",
+   "states_complexity",
+   "answers",
+   "finishes"
   ]
  },
  "fixtures": [
@@ -8229,6 +8263,397 @@
      "say": [
       "ivb-test-14",
       "ivb-conclude-01"
+     ],
+     "stage": "conclusion",
+     "hint_level": 0
+    },
+    {
+     "event": "finishes",
+     "say": [
+      "ivb-conclude-09",
+      "ivb-conclude-12",
+      "ivb-conclude-14"
+     ],
+     "stage": "done",
+     "hint_level": 0
+    }
+   ]
+  },
+  {
+   "id": "pair-sum-early-pass",
+   "problem_id": "pair-sum",
+   "path": "early-pass",
+   "events": [
+    "start",
+    "rushes_to_code",
+    "tests_pass",
+    "answers",
+    "tests_pass",
+    "answers",
+    "states_complexity",
+    "answers",
+    "finishes"
+   ],
+   "expected": [
+    {
+     "event": "start",
+     "say": [
+      "ivb-open-01",
+      "ivb-open-03",
+      "ivb-open-05"
+     ],
+     "stage": "understanding",
+     "hint_level": 0
+    },
+    {
+     "event": "rushes_to_code",
+     "say": [
+      "ivb-open-09",
+      "fu-pair-sum-3"
+     ],
+     "stage": "understanding",
+     "hint_level": 0
+    },
+    {
+     "event": "tests_pass",
+     "say": [
+      "ivb-reason-07"
+     ],
+     "stage": "implementation",
+     "hint_level": 0
+    },
+    {
+     "event": "answers",
+     "say": [
+      "ivb-test-01"
+     ],
+     "stage": "testing",
+     "hint_level": 0
+    },
+    {
+     "event": "tests_pass",
+     "say": [
+      "ivb-test-07"
+     ],
+     "stage": "testing",
+     "hint_level": 0
+    },
+    {
+     "event": "answers",
+     "say": [
+      "ivb-test-14",
+      "ivb-conclude-01"
+     ],
+     "stage": "conclusion",
+     "hint_level": 0
+    },
+    {
+     "event": "states_complexity",
+     "say": [
+      "fu-pair-sum-4"
+     ],
+     "stage": "conclusion",
+     "hint_level": 0
+    },
+    {
+     "event": "answers",
+     "say": [
+      "ivb-conclude-03"
+     ],
+     "stage": "conclusion",
+     "hint_level": 0
+    },
+    {
+     "event": "finishes",
+     "say": [
+      "ivb-conclude-09",
+      "ivb-conclude-12",
+      "ivb-conclude-14"
+     ],
+     "stage": "done",
+     "hint_level": 0
+    }
+   ]
+  },
+  {
+   "id": "valid-search-tree-early-pass",
+   "problem_id": "valid-search-tree",
+   "path": "early-pass",
+   "events": [
+    "start",
+    "rushes_to_code",
+    "tests_pass",
+    "answers",
+    "tests_pass",
+    "answers",
+    "states_complexity",
+    "answers",
+    "finishes"
+   ],
+   "expected": [
+    {
+     "event": "start",
+     "say": [
+      "ivb-open-01",
+      "ivb-open-03",
+      "ivb-open-05"
+     ],
+     "stage": "understanding",
+     "hint_level": 0
+    },
+    {
+     "event": "rushes_to_code",
+     "say": [
+      "ivb-open-09",
+      "fu-valid-search-tree-4"
+     ],
+     "stage": "understanding",
+     "hint_level": 0
+    },
+    {
+     "event": "tests_pass",
+     "say": [
+      "ivb-reason-07"
+     ],
+     "stage": "implementation",
+     "hint_level": 0
+    },
+    {
+     "event": "answers",
+     "say": [
+      "ivb-test-01"
+     ],
+     "stage": "testing",
+     "hint_level": 0
+    },
+    {
+     "event": "tests_pass",
+     "say": [
+      "ivb-test-07"
+     ],
+     "stage": "testing",
+     "hint_level": 0
+    },
+    {
+     "event": "answers",
+     "say": [
+      "ivb-test-14",
+      "ivb-conclude-01"
+     ],
+     "stage": "conclusion",
+     "hint_level": 0
+    },
+    {
+     "event": "states_complexity",
+     "say": [
+      "ivb-conclude-02"
+     ],
+     "stage": "conclusion",
+     "hint_level": 0
+    },
+    {
+     "event": "answers",
+     "say": [
+      "ivb-conclude-03"
+     ],
+     "stage": "conclusion",
+     "hint_level": 0
+    },
+    {
+     "event": "finishes",
+     "say": [
+      "ivb-conclude-09",
+      "ivb-conclude-12",
+      "ivb-conclude-14"
+     ],
+     "stage": "done",
+     "hint_level": 0
+    }
+   ]
+  },
+  {
+   "id": "min-stack-pass-before-the-go-ahead",
+   "problem_id": "min-stack",
+   "path": "pass-before-the-go-ahead",
+   "events": [
+    "start",
+    "proposes_optimal",
+    "names_without_reason",
+    "tests_pass",
+    "tests_pass",
+    "answers",
+    "finishes"
+   ],
+   "expected": [
+    {
+     "event": "start",
+     "say": [
+      "ivb-open-01",
+      "ivb-open-03",
+      "ivb-open-05"
+     ],
+     "stage": "understanding",
+     "hint_level": 0
+    },
+    {
+     "event": "proposes_optimal",
+     "say": [
+      "ivb-reason-03"
+     ],
+     "stage": "approach",
+     "hint_level": 0
+    },
+    {
+     "event": "names_without_reason",
+     "say": [
+      "ivb-reason-07"
+     ],
+     "stage": "approach",
+     "hint_level": 0
+    },
+    {
+     "event": "tests_pass",
+     "say": [
+      "ivb-reason-04"
+     ],
+     "stage": "implementation",
+     "hint_level": 0
+    },
+    {
+     "event": "tests_pass",
+     "say": [
+      "ivb-test-01"
+     ],
+     "stage": "testing",
+     "hint_level": 0
+    },
+    {
+     "event": "answers",
+     "say": [
+      "ivb-test-14",
+      "ivb-conclude-01"
+     ],
+     "stage": "conclusion",
+     "hint_level": 0
+    },
+    {
+     "event": "finishes",
+     "say": [
+      "ivb-conclude-09",
+      "ivb-conclude-12",
+      "ivb-conclude-14"
+     ],
+     "stage": "done",
+     "hint_level": 0
+    }
+   ]
+  },
+  {
+   "id": "duplicate-check-slow-but-passing",
+   "problem_id": "duplicate-check",
+   "path": "slow-but-passing",
+   "events": [
+    "start",
+    "proposes_brute",
+    "states_complexity",
+    "too_slow",
+    "tests_pass",
+    "too_slow",
+    "answers",
+    "tests_pass",
+    "answers",
+    "states_complexity",
+    "answers",
+    "finishes"
+   ],
+   "expected": [
+    {
+     "event": "start",
+     "say": [
+      "ivb-open-01",
+      "ivb-open-03",
+      "ivb-open-05"
+     ],
+     "stage": "understanding",
+     "hint_level": 0
+    },
+    {
+     "event": "proposes_brute",
+     "say": [
+      "ivb-reason-02"
+     ],
+     "stage": "optimization",
+     "hint_level": 0
+    },
+    {
+     "event": "states_complexity",
+     "say": [
+      "fu-duplicate-check-1"
+     ],
+     "stage": "optimization",
+     "hint_level": 0
+    },
+    {
+     "event": "too_slow",
+     "say": [
+      "ivb-optimize-02"
+     ],
+     "stage": "optimization",
+     "hint_level": 0
+    },
+    {
+     "event": "tests_pass",
+     "say": [
+      "ivb-reason-07"
+     ],
+     "stage": "implementation",
+     "hint_level": 0
+    },
+    {
+     "event": "too_slow",
+     "say": [
+      "ivb-optimize-03"
+     ],
+     "stage": "implementation",
+     "hint_level": 0
+    },
+    {
+     "event": "answers",
+     "say": [
+      "ivb-test-01"
+     ],
+     "stage": "testing",
+     "hint_level": 0
+    },
+    {
+     "event": "tests_pass",
+     "say": [
+      "fu-duplicate-check-4"
+     ],
+     "stage": "testing",
+     "hint_level": 0
+    },
+    {
+     "event": "answers",
+     "say": [
+      "ivb-test-14",
+      "ivb-conclude-01"
+     ],
+     "stage": "conclusion",
+     "hint_level": 0
+    },
+    {
+     "event": "states_complexity",
+     "say": [
+      "ivb-conclude-02"
+     ],
+     "stage": "conclusion",
+     "hint_level": 0
+    },
+    {
+     "event": "answers",
+     "say": [
+      "ivb-conclude-03"
      ],
      "stage": "conclusion",
      "hint_level": 0
