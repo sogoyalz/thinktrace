@@ -22,11 +22,11 @@ export function pythonCall(name: string, args: readonly unknown[]): string {
   return `${name}(${args.map(pythonValue).join(', ')})`;
 }
 
-/** The content writes a tree as [value, left, right]; the code takes nodes with val, left, right. */
-export function treeNode(value: unknown): unknown {
-  if (!Array.isArray(value)) return null;
-  const [val, left, right] = value as readonly unknown[];
-  return { val, left: treeNode(left), right: treeNode(right) };
+/** The content writes a tree as [value, left, right]; the code takes nodes with value, left, right, as the problems do. */
+export function treeNode(tree: unknown): unknown {
+  if (!Array.isArray(tree)) return null;
+  const [value, left, right] = tree as readonly unknown[];
+  return { value, left: treeNode(left), right: treeNode(right) };
 }
 
 /** The names of a function's arguments, as its code writes them. */

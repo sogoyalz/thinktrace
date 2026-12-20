@@ -6,7 +6,7 @@ def level_order(root):
         level, next_level = [], []
         while queue:
             node = queue.pop()
-            level.append(node["val"])
+            level.append(node["value"])
             for child in (node["left"], node["right"]):
                 if child:
                     next_level.append(child)

@@ -9,7 +9,7 @@ def level_order(root):
         level = []
         for _ in range(len(queue)):
             node = queue.popleft()
-            level.append(node["val"])
+            level.append(node["value"])
             for child in (node["left"], node["right"]):
                 if child:
                     queue.append(child)

@@ -73,7 +73,7 @@ c = json.loads(sys.stdin.read())
 def to_tree(v):
     if v is None: return None
     val, l, r = v
-    return {"val": val, "left": to_tree(l), "right": to_tree(r)}
+    return {"value": val, "left": to_tree(l), "right": to_tree(r)}
 def load(which):
     ns = {"__name__": "x", "Node": Node}
     path = DIR + "/" + c["id"] + "/" + which + ".py"

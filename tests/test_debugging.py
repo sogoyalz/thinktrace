@@ -48,7 +48,7 @@ def to_tree(v: Any) -> dict[str, Any] | None:
     if v is None:
         return None
     val, left, right = v
-    return {"val": val, "left": to_tree(left), "right": to_tree(right)}
+    return {"value": val, "left": to_tree(left), "right": to_tree(right)}
 
 
 def load(cid: str, which: str, func: str) -> Any:

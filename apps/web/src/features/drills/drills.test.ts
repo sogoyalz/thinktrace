@@ -30,8 +30,8 @@ describe('running a challenge', () => {
 
   it('turns a written tree into nodes', () => {
     expect(treeNode([1, [2, null, null], null])).toEqual({
-      val: 1,
-      left: { val: 2, left: null, right: null },
+      value: 1,
+      left: { value: 2, left: null, right: null },
       right: null,
     });
     expect(treeNode(null)).toBeNull();
@@ -55,7 +55,7 @@ describe('running a challenge', () => {
       '',
       'exact',
     ).cases;
-    expect(first?.input).toEqual({ root: { val: 1, left: null, right: null } });
+    expect(first?.input).toEqual({ root: { value: 1, left: null, right: null } });
     const cycle = { ...content, buggyCode: 'def has_cycle(head):', functionName: 'has_cycle' };
     const [looped] = challengeRequest(
       { ...cycle, cases: [{ args: [[1, 2], 0], expected: true }] },
