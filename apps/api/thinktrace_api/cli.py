@@ -42,6 +42,9 @@ db_cli = typer.Typer(help="Database migrations.", no_args_is_help=True)
 cli.add_typer(db_cli, name="db")
 
 
+KEEP_ALIVE_SECONDS = 125
+
+
 def _database_url(settings: Settings) -> str:
     if settings.database_url is None:
         typer.echo("DATABASE_URL is not set. See .env.example and docs/DEVELOPMENT.md.", err=True)
@@ -71,6 +74,9 @@ def serve(
         server_header=False,
         proxy_headers=True,
         forwarded_allow_ips=settings.trusted_proxies,
+        # A proxy keeps idle connections to use again, often for one or two minutes. If the API
+        # closes one first (uvicorn's own limit is 5 seconds), a request sent at that moment is lost.
+        timeout_keep_alive=KEEP_ALIVE_SECONDS,
         # Requests in progress get this long to finish when the host stops the container.
         timeout_graceful_shutdown=25,
     )
