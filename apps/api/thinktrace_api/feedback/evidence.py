@@ -43,6 +43,12 @@ class RunFact:
 
 
 @dataclass(frozen=True)
+class HintFact:
+    hint_id: str
+    t_ms: int
+
+
+@dataclass(frozen=True)
 class Evidence:
     kind: str
     t_ms: int
@@ -63,6 +69,10 @@ class Record:
     statements: Sequence[Statement]
     code: Sequence[CodeVersion]
     runs: Sequence[RunFact]
+    # The hints that were shown, each once.
+    hints: Sequence[HintFact] = ()
+    # When an interview noticed code being written before any approach was given.
+    rushed_t_ms: int | None = None
 
     def revision_at(self, t_ms: int) -> int | None:
         return max((c.revision for c in self.code if c.t_ms <= t_ms), default=None)

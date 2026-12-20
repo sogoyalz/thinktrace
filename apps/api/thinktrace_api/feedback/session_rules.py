@@ -24,6 +24,10 @@ UNOBSERVED = "unobserved"
 REVISION = "revision"
 
 MAX_EVIDENCE = 4
+# What an interview records when code comes before an approach, and the hint that gives the
+# problem's key idea away (content/simulator/policy.json).
+RUSHED = "rushes_to_code"
+KEY_IDEA = "sim-hint-direct"
 
 _REASON = re.compile(
     r"\b(because|since|so that|that way|which means|that means|otherwise|therefore|hence|the reason|matters|so if|"
@@ -205,6 +209,27 @@ def _approach(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Jud
     return _Judged(GAP, 1, related, text + "why that fits this problem.")
 
 
+def _how_it_went(judged: _Judged, record: Record) -> str:
+    """What the hints and the order of work add to what is said about the approach. They are
+    facts to learn from: they never change the rating."""
+    text = ""
+    rushed = record.rushed_t_ms
+    # The notes may hold a plan from before that the interview was not told about.
+    if rushed is not None and all(s.t_ms > rushed for s in judged.quotes):
+        text += f" You started to write code at {clock(rushed)}, before I saw an approach."
+        if judged.quotes:  # without them, the advice is there already
+            text += " Next time, give the first minutes to the plan: it is easier to change than code."
+    if record.hints:
+        count = len(record.hints)
+        text += f" You used {count} hint{'' if count == 1 else 's'}"
+        if any(h.hint_id == KEY_IDEA for h in record.hints):
+            text += ", including the one that gives the key idea away. That's a fine way to learn. To see whether it "
+            text += "stuck, solve this problem again in a few days without hints."
+        else:
+            text += ". That's what they are for. Next time, try a small example by hand before you ask for one."
+    return text
+
+
 def _argues(text: str) -> bool:
     return _REASON.search(text) is not None and _GENERAL.search(text) is not None
 
@@ -223,6 +248,10 @@ def _correctness(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
     failed = last is not None and last.status != "pass"
     reasons = _unique([*(s for found in covered.values() for s in found), *backed, *argued])
     reasons = [s for s in reasons if len(ideas(s.text)) >= 3]
+    if last is not None and last.status == "timeout" and last.passed > 0:
+        text = f"Your last submit, at {clock(last.t_ms)}, ran out of time after {last.passed} of {last.total} tests. "
+        text += "The idea may be right, but too slow for a large input. Look for work it repeats, and count how often "
+        return _Judged(GAP, 1, reasons, text + "the innermost step runs.", [last])
     if last is not None and failed:
         text = f"Your last submit, at {clock(last.t_ms)}, passed {last.passed} of {last.total} tests. "
         if reasons:
@@ -413,7 +442,7 @@ def evaluate(facts: ProblemFacts, record: Record) -> list[Finding]:
             kind=judged.kind,
             rating=judged.rating,
             evidence=tuple(sorted([*quotes, *runs], key=lambda e: e.t_ms)),
-            explanation=judged.explanation,
+            explanation=judged.explanation + (_how_it_went(judged, record) if criterion.id == "approach" else ""),
         )
         findings.append(_checked(finding, record))
     return findings

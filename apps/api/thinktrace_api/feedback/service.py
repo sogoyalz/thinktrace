@@ -12,13 +12,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from thinktrace_api.auth.sessions import now
 from thinktrace_api.feedback import ENGINE, answer_rules, digest, session_rules
-from thinktrace_api.feedback.evidence import NOTE, TRANSCRIPT, CodeVersion, Record, RunFact, Statement
+from thinktrace_api.feedback.evidence import NOTE, TRANSCRIPT, CodeVersion, HintFact, Record, RunFact, Statement
 from thinktrace_api.feedback.matching import sentences
 from thinktrace_api.ids import uuid7
 from thinktrace_api.jobs.queue import EVALUATE_SESSION, JobContext, Payload, enqueue
@@ -39,6 +39,7 @@ from thinktrace_api.models import (
     Transcript,
     TranscriptSegment,
 )
+from thinktrace_api.simulator.script import STEP_EVENT
 
 COACHING = "coaching"
 # Where to practise a criterion, best first: the module's kind, and which of its items.
@@ -123,11 +124,27 @@ async def load_record(db: AsyncSession, session_id: uuid.UUID) -> Record:
         .order_by(CodeSnapshot.revision)
     )
     runs = await db.scalars(select(Run).where(Run.session_id == session_id).order_by(Run.t_ms, Run.client_run_id))
+    shown: dict[str, HintFact] = {}
+    for event in await db.scalars(
+        select(SessionEvent)
+        .where(SessionEvent.session_id == session_id, SessionEvent.type == "hint.revealed")
+        .order_by(SessionEvent.seq)
+    ):
+        shown.setdefault(event.payload["hint_id"], HintFact(event.payload["hint_id"], event.t_ms))
+    rushed = await db.scalar(
+        select(func.min(SessionEvent.t_ms)).where(
+            SessionEvent.session_id == session_id,
+            SessionEvent.type == STEP_EVENT,
+            SessionEvent.payload["signal"].astext == session_rules.RUSHED,
+        )
+    )
     statements = [*note_statements(notes), *await _spoken_statements(db, session_id)]
     return Record(
         statements=sorted(statements, key=lambda s: s.t_ms),
         code=[CodeVersion(row.revision, row.t_ms) for row in code],
         runs=[RunFact(r.client_run_id, r.t_ms, r.revision, r.kind, r.status, r.passed, r.total) for r in runs],
+        hints=list(shown.values()),
+        rushed_t_ms=rushed,
     )
 
 

@@ -16,9 +16,10 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 from tests import factories as f
 from tests.conftest import client_for
 from tests.content_seed import CLIP_KEY, CLIP_SHA, Seeded, build_app, seed_content
-from tests.test_sessions_api import Learner, event, started
+from tests.test_feedback_api import work
+from tests.test_sessions_api import Learner, event, hint, started
 from thinktrace_api.config import REPO_ROOT
-from thinktrace_api.models import AudioClip, AudioGroup, Problem, SimulatorPolicy, UserSettings
+from thinktrace_api.models import AudioClip, AudioGroup, Problem, Rubric, SimulatorPolicy, UserSettings
 from thinktrace_api.viewer import Viewer
 
 pytestmark = pytest.mark.anyio
@@ -29,6 +30,9 @@ FIXTURE: dict[str, Any] = next(
     x
     for x in json.loads((SIMULATOR / "fixtures.json").read_text())["fixtures"]
     if x["problem_id"] == "pair-sum" and "finishes" in x["events"]
+)
+RUSHED: dict[str, Any] = next(
+    x for x in json.loads((SIMULATOR / "fixtures.json").read_text())["fixtures"] if x["id"] == "pair-sum-early-pass"
 )
 PAIR_SUM = json.loads((REPO_ROOT / "content" / "problems" / "pair-sum" / "problem.json").read_text())
 
@@ -215,3 +219,26 @@ async def test_an_interview_is_private_to_its_learner(
     async with client:
         body = await other.get(f"/sessions/{sid}/interview", status=404)
         assert body["error"]["code"] == "session_not_found"
+
+
+async def test_the_feedback_mentions_the_hints_and_code_before_an_approach(
+    ada: Learner, connection: AsyncConnection, session: AsyncSession, content: Seeded
+) -> None:
+    rubric = await session.get_one(Rubric, (content.release_id, "pair-sum"))
+    rubric.criteria = [{"id": "approach", "name": "Approach", "expected_facts": ["one pass with a map"]}]
+    await session.flush()
+    sid = (await ada.start(mode="simulator", timer_minutes=40))["id"]
+    steps = step_events({"expected": RUSHED["expected"][:2]})
+    assert steps[1]["payload"]["signal"] == "rushes_to_code"
+    # A hint that is shown again is still one hint.
+    hints = [hint(4, "hint-pair-sum-1", 2), hint(5, "hint-pair-sum-1", 2), hint(6, "sim-hint-direct", 4)]
+    events = [started(mode="simulator"), *steps, *hints]
+    await ada.post_events(sid, events)
+    response = await ada.send("POST", f"/sessions/{sid}/finish", {"last_seq": len(events)})
+    assert response.status_code == 200, response.text
+    await work(connection)
+    review = await ada.get(f"/sessions/{sid}/review")
+    approach = next(f for f in review["findings"] if f["criterion_id"] == "approach")
+    assert "before I saw an approach" in approach["explanation"]
+    assert "You used 2 hints" in approach["explanation"] and "key idea" in approach["explanation"]
+    assert approach["rating"] is None

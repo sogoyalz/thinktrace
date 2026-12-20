@@ -15,10 +15,21 @@ import pytest
 from thinktrace_api.config import REPO_ROOT
 from thinktrace_api.feedback import digest
 from thinktrace_api.feedback.answer_rules import check_answer, findings
-from thinktrace_api.feedback.evidence import CODE, NOTE, TRANSCRIPT, CodeVersion, Evidence, Record, RunFact, Statement
+from thinktrace_api.feedback.evidence import (
+    CODE,
+    NOTE,
+    TRANSCRIPT,
+    CodeVersion,
+    Evidence,
+    HintFact,
+    Record,
+    RunFact,
+    Statement,
+)
 from thinktrace_api.feedback.matching import sentences
 from thinktrace_api.feedback.session_rules import (
     GAP,
+    KEY_IDEA,
     REVISION,
     UNOBSERVED,
     Approach,
@@ -298,3 +309,43 @@ def test_review_findings_match_by_place_or_by_words() -> None:
 
 def test_the_digest_depends_on_the_input_alone() -> None:
     assert digest({"a": 1, "b": 2}) == digest({"b": 2, "a": 1}) != digest({"a": 1, "b": 3})
+
+
+# --- hints and the order of work ------------------------------------------------------------
+
+PLAN = "I'll use a hash map of earlier values, because each lookup is constant time."
+
+
+def test_hints_are_mentioned_and_never_change_the_rating() -> None:
+    plain = record_of(PLAN)
+    before = judge("approach", plain)
+    one = judge("approach", replace(plain, hints=[HintFact("hint-pair-sum-1", 500)]))
+    assert "You used 1 hint." in one.explanation
+    many = replace(plain, hints=[HintFact(f"h{n}", n) for n in range(4)] + [HintFact(KEY_IDEA, 9)])
+    all_of_them = judge("approach", many)
+    assert "You used 5 hints" in all_of_them.explanation and "key idea" in all_of_them.explanation
+    assert "hint" not in before.explanation
+    assert before.rating == one.rating == all_of_them.rating
+    others = [f.explanation for f in evaluate(facts("pair-sum"), many) if f.criterion_id != "approach"]
+    assert others and not any("hint" in text for text in others)
+
+
+def test_code_before_an_approach_is_mentioned_once_it_is_true() -> None:
+    silent = judge("approach", replace(record_of(), rushed_t_ms=65_000))
+    assert silent.kind == UNOBSERVED
+    assert "write code at 1:05, before I saw an approach" in silent.explanation
+    later = replace(record_of("Can it be empty?", PLAN), rushed_t_ms=500)
+    assert "before I saw an approach" in judge("approach", later).explanation
+    # The plan was in the notes already, though the interviewer had not been told.
+    assert "before I saw" not in judge("approach", replace(record_of(PLAN), rushed_t_ms=500)).explanation
+
+
+def test_a_submit_that_ran_out_of_time_is_called_slow_not_wrong() -> None:
+    slow = replace(run("submit", 9, 10), status="timeout")
+    found = judge("correctness", record_of(runs=[slow]))
+    assert (found.kind, found.rating) == (GAP, 1)
+    assert "ran out of time after 9 of 10 tests" in found.explanation
+    assert "failing test" not in found.explanation
+    # Nothing passed: more likely a loop that never ends.
+    stuck = replace(run("submit", 0, 10), status="timeout")
+    assert "failing test" in judge("correctness", record_of(runs=[stuck])).explanation
