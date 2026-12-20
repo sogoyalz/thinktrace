@@ -105,45 +105,54 @@ function open(url: string, extra: Record<string, Handler>, on = true) {
   return { ...view, api, user: userEvent.setup() };
 }
 
+/** For tests that wait for the page to ask again, which it does after three seconds. */
+const ASKS_AGAIN = { timeout: 15_000 };
 const REVIEW_URL = `/review/${SESSION_ID}`;
 const words = () => screen.findByRole('list', { name: 'What you said' });
 
 describe('the text of a recording on the review page', () => {
-  it('asks for agreement, then makes the text and reads the feedback again', async () => {
-    let made = false;
-    let reviews = 0;
-    const { api, user, container } = open(REVIEW_URL, {
-      [`GET ${TEXT}/transcript`]: () => Response.json(made ? transcript() : NONE),
-      [`POST ${TEXT}/transcribe`]: () => {
-        made = true;
-        return Response.json({ ...NONE, status: 'working' }, { status: 202 });
-      },
-      'POST /api/v1/me/consents': () => agreed('recording', 'transcription'),
-      [`GET ${SESSION}/review`]: () => {
-        reviews += 1;
-        return Response.json(REVIEW);
-      },
-    });
-    const button = await screen.findByRole('button', { name: 'Turn my recording into text' });
-    expect(button).toBeDisabled();
-    expect(await axeViolations(container, { page: true })).toEqual([]);
-    await user.click(screen.getByRole('checkbox', { name: /turns my recordings into text/ }));
-    const before = reviews;
-    await user.click(button);
-    expect(await screen.findByText(/Turning your recording into text/)).toBeVisible();
-    const sent = api.calls.find(
-      ({ method, path }) => method === 'POST' && path.endsWith('consents'),
-    );
-    expect(JSON.parse(sent?.body ?? '{}')).toMatchObject({ kind: 'transcription', granted: true });
-    expect(
-      within(
-        await screen.findByRole('list', { name: 'What you said' }, { timeout: 5000 }),
-      ).getAllByRole('listitem'),
-    ).toHaveLength(2);
-    await waitFor(() => {
-      expect(reviews).toBeGreaterThan(before);
-    });
-  });
+  it(
+    'asks for agreement, then makes the text and reads the feedback again',
+    ASKS_AGAIN,
+    async () => {
+      let made = false;
+      let reviews = 0;
+      const { api, user, container } = open(REVIEW_URL, {
+        [`GET ${TEXT}/transcript`]: () => Response.json(made ? transcript() : NONE),
+        [`POST ${TEXT}/transcribe`]: () => {
+          made = true;
+          return Response.json({ ...NONE, status: 'working' }, { status: 202 });
+        },
+        'POST /api/v1/me/consents': () => agreed('recording', 'transcription'),
+        [`GET ${SESSION}/review`]: () => {
+          reviews += 1;
+          return Response.json(REVIEW);
+        },
+      });
+      const button = await screen.findByRole('button', { name: 'Turn my recording into text' });
+      expect(button).toBeDisabled();
+      expect(await axeViolations(container, { page: true })).toEqual([]);
+      await user.click(screen.getByRole('checkbox', { name: /turns my recordings into text/ }));
+      const before = reviews;
+      await user.click(button);
+      expect(await screen.findByText(/Turning your recording into text/)).toBeVisible();
+      const sent = api.calls.find(
+        ({ method, path }) => method === 'POST' && path.endsWith('consents'),
+      );
+      expect(JSON.parse(sent?.body ?? '{}')).toMatchObject({
+        kind: 'transcription',
+        granted: true,
+      });
+      expect(
+        within(
+          await screen.findByRole('list', { name: 'What you said' }, { timeout: 5000 }),
+        ).getAllByRole('listitem'),
+      ).toHaveLength(2);
+      await waitFor(() => {
+        expect(reviews).toBeGreaterThan(before);
+      });
+    },
+  );
 
   it('puts the words in the replay at the right time, and leads there', async () => {
     const { user, container } = open(REVIEW_URL, {
@@ -250,7 +259,7 @@ describe('the text of a recording on the review page', () => {
 });
 
 describe('waiting for the text', () => {
-  it('waits, and the review can be opened without it', async () => {
+  it('waits, and the review can be opened without it', ASKS_AGAIN, async () => {
     let ready = false;
     const { router } = open(`/practice/session/${SESSION_ID}/processing`, {
       [`GET ${TEXT}/transcript`]: () =>

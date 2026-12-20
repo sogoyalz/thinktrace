@@ -163,7 +163,11 @@ describe('SessionRecorder', () => {
     const server = new FakeServer();
     const id = sessionId();
     const outbox = await openOutbox(`test-${id}`);
-    const { recorder, restored } = await SessionRecorder.open(start(id), deps(outbox, server));
+    // A clock that stands still: with the real one, opening can take long enough to be 1 ms.
+    const { recorder, restored } = await SessionRecorder.open(
+      start(id),
+      deps(outbox, server, { now: () => 1000 }),
+    );
     expect(restored).toEqual({
       code: STARTER,
       notes: {},

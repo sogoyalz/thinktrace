@@ -96,18 +96,25 @@ function Passage({
     segment.confidence !== null &&
     segment.confidence < UNSURE_BELOW;
 
-  function close() {
-    setEditing(false);
-    // The Correct button comes back only after this is drawn.
-    requestAnimationFrame(() => {
+  // The Correct button comes back when the editor closes. An effect runs once it is on the page;
+  // the next frame can come before that, and the focus would be lost.
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    if (wasEditing.current && !editing) {
       row.current?.querySelector<HTMLButtonElement>('[data-correct]')?.focus();
-    });
-  }
+    }
+    wasEditing.current = editing;
+  }, [editing]);
 
   return (
     <li ref={row} className="flex flex-col gap-2 border-b border-rule py-3">
       {editing ? (
-        <Editor segment={segment} onClose={close} />
+        <Editor
+          segment={segment}
+          onClose={() => {
+            setEditing(false);
+          }}
+        />
       ) : (
         <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
           <Button
