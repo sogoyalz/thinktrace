@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "valid-search-tree",
-  "version": 2,
+  "version": 3,
   "title": "Valid Search Tree",
   "topic": "tree invariants",
   "topics": [
@@ -19,7 +19,8 @@
   },
   "output": "bool",
   "constraints": [
-    "0 <= nodes <= 10^4"
+    "0 <= nodes <= 10^4",
+    "the tree has at most 500 levels"
   ],
   "assumptions": [
     "duplicates make the tree invalid",

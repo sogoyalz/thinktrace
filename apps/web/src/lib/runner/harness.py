@@ -13,6 +13,7 @@ network functions need the browser, so they live in runner.ts and worker.ts.
 from __future__ import annotations
 
 import builtins
+import itertools
 import json
 import linecache
 import sys
@@ -23,7 +24,7 @@ from contextlib import contextmanager
 from types import ModuleType
 from typing import Any
 
-VERSION = "3"
+VERSION = "4"
 SOLUTION_FILE = "solution.py"
 SOLUTION_MODULE = "solution"
 CHECK_MODES = ("exact", "valid-pair", "sorted-groups", "unordered", "valid-topo", "linked-list", "linked-cycle")
@@ -32,10 +33,15 @@ NODE_MODES = ("linked-list", "linked-cycle")
 # Modules that reach the page, the network or package downloads.
 BLOCKED_MODULES = frozenset({"js", "pyodide", "pyodide_js", "_pyodide", "micropip"})
 DEFAULT_OUTPUT_CHARS = 10_240
+# Python's usual limit. Much deeper calls, or much deeper trees, can crash Python in a browser, so
+# the problems keep their trees and recursive lists to 500 levels.
 DEFAULT_RECURSION_LIMIT = 1000
 SHOW_CHARS = 1000
 NO_RETURN_NOTE = (
     "Your function returned None. Check that every path through it ends with a return statement."  # of a value or an error message
+)
+READ_TOO_MUCH_NOTE = (
+    "The answer is right, but your code read too much of the list. Use a search that halves what is left at each step."
 )
 TRACEBACK_CHARS = 4000
 
@@ -43,9 +49,103 @@ TRACEBACK_CHARS = 4000
 # --- The checks: a port of tools/problems.py. Change both together. ----------------------------
 
 
+class CountedList(list[Any]):
+    """A list that counts how many of its values are read, for problems that ask for a search
+    in logarithmic time. Reading a slice, or looping over the list, counts every value in it."""
+
+    reads = 0
+    limit = 0
+
+    def __getitem__(self, index: Any) -> Any:
+        found = super().__getitem__(index)
+        self.reads += len(found) if isinstance(index, slice) else 1
+        return found
+
+    def __iter__(self) -> Iterator[Any]:
+        for value in super().__iter__():
+            self.reads += 1
+            yield value
+
+    def __reversed__(self) -> Iterator[Any]:
+        for value in super().__reversed__():
+            self.reads += 1
+            yield value
+
+    def __contains__(self, value: object) -> bool:
+        self.reads += len(self)
+        return super().__contains__(value)
+
+    def index(self, *args: Any) -> int:
+        self.reads += len(self)
+        return super().index(*args)
+
+    def count(self, value: Any) -> int:
+        self.reads += len(self)
+        return super().count(value)
+
+    def copy(self) -> list[Any]:
+        return list(self)
+
+
+def build(value: Any) -> Any:
+    """A test's input or answer, with the recipes for large values in it made into the values.
+    A recipe is an object with one key:
+    - {"$range": [start, stop, step]}: these numbers, as Python's range gives them;
+    - {"$repeat": [value, times]}: a list or text, repeated;
+    - {"$join": [first, second, ...]}: lists, or texts, one after the other;
+    - {"$zip": [firsts, seconds, ...]}: [first, second, ...] for each place in the lists;
+    - {"$words": [texts, texts, ...]}: every way to join one text of each list;
+    - {"$chain": [side, values]}: a tree with one node on each level, from the root down, each
+      on the "left" or the "right" of the one above;
+    - {"$counted": [list, limit]}: a list of which at most `limit` values may be read."""
+    if isinstance(value, list):
+        return [build(item) for item in value]
+    if not isinstance(value, dict):
+        return value
+    name = next(iter(value), "")
+    if len(value) != 1 or not name.startswith("$"):
+        return {key: build(item) for key, item in value.items()}
+    parts = value[name]
+    if name == "$range":
+        return list(range(*parts))
+    if name == "$repeat":
+        what, times = parts
+        if isinstance(what, str):
+            return what * times
+        return [item for _ in range(times) for item in build(what)]  # built anew: no shared rows
+    if name == "$counted":
+        counted = CountedList(build(parts[0]))
+        counted.limit = parts[1]
+        return counted
+    made = [build(part) for part in parts]
+    if name == "$join":
+        return "".join(made) if isinstance(made[0], str) else [item for part in made for item in part]
+    if name == "$zip":
+        return [list(items) for items in zip(*made, strict=True)]
+    if name == "$words":
+        return ["".join(texts) for texts in itertools.product(*made)]
+    if name == "$chain":
+        side, other = made[0], "right" if made[0] == "left" else "left"
+        tree = None
+        for item in reversed(made[1]):
+            tree = {"value": item, side: tree, other: None}
+        return tree
+    raise ValueError(f"unknown recipe {name}")
+
+
+def read_too_much(given: dict[str, Any]) -> bool:
+    """Whether the solution read more of a counted list than a fast search needs."""
+    return any(isinstance(value, CountedList) and value.reads > value.limit for value in given.values())
+
+
 def valid_pair(nums: list[int], target: int, got: list[int]) -> bool:
     if got == []:
-        return not any(nums[i] + nums[j] == target for i in range(len(nums)) for j in range(i + 1, len(nums)))
+        seen: set[int] = set()
+        for value in nums:
+            if target - value in seen:
+                return False
+            seen.add(value)
+        return True
     return len(got) == 2 and 0 <= got[0] < got[1] < len(nums) and nums[got[0]] + nums[got[1]] == target
 
 
@@ -277,7 +377,7 @@ def _solution_module(names: dict[str, Any]) -> Iterator[dict[str, Any]]:
 
 def _run_case(fn: Callable[..., Any], case: dict[str, Any], check: str, output: Output) -> dict[str, Any]:
     raw_input = json.dumps(case["input"])
-    expected = case["expected"]
+    expected = build(case["expected"])
     result: dict[str, Any] = {
         "case_id": case["case_id"],
         "status": "pass",
@@ -288,7 +388,7 @@ def _run_case(fn: Callable[..., Any], case: dict[str, Any], check: str, output: 
         "note": None,
         "elapsed_ms": 0,
     }
-    given_input, nodes = arguments(json.loads(raw_input), check)  # a fresh copy for each call
+    given_input, nodes = arguments(build(json.loads(raw_input)), check)  # a fresh copy for each call
     started = time.perf_counter()
     try:
         got = fn(**given_input)
@@ -306,7 +406,7 @@ def _run_case(fn: Callable[..., Any], case: dict[str, Any], check: str, output: 
                 broken = "Return the first node of the list, or None when it is empty."
         result["got"] = "None" if missing else show(got)
         try:
-            ok = broken is None and passes(json.loads(raw_input), expected, got, check)
+            ok = broken is None and passes(build(json.loads(raw_input)), expected, got, check)
         except Exception as error:  # the answer has the wrong shape, e.g. None instead of a list
             ok = False
             result["note"] = shorten(f"The answer could not be checked ({type(error).__name__}: {error}).")
@@ -314,6 +414,9 @@ def _run_case(fn: Callable[..., Any], case: dict[str, Any], check: str, output: 
             result["note"] = NO_RETURN_NOTE
         elif broken is not None:
             result["note"] = broken
+        elif ok and read_too_much(given_input):
+            ok = False
+            result["note"] = READ_TOO_MUCH_NOTE
         result["status"] = "pass" if ok else "fail"
     result["elapsed_ms"] = round((time.perf_counter() - started) * 1000)
     result["stdout"] = output.take()

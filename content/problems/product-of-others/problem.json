@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "product-of-others",
-  "version": 1,
+  "version": 2,
   "title": "Product of Others",
   "topic": "prefix and suffix products",
   "topics": [
@@ -41,7 +41,8 @@
       "function": "product_of_others_brute",
       "idea": "nested loop skipping i",
       "time": "O(n^2)",
-      "space": "O(1) besides output"
+      "space": "O(1) besides output",
+      "too_slow": true
     },
     {
       "id": "prefix-suffix",

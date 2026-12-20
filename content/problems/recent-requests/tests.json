@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "recent-requests",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -97,6 +97,28 @@
       "expected": [
         1
       ]
+    },
+    {
+      "id": "large-wide-window",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "times": {
+          "$range": [
+            0,
+            100000,
+            1
+          ]
+        },
+        "window": 1000000000
+      },
+      "expected": {
+        "$range": [
+          1,
+          100001,
+          1
+        ]
+      }
     }
   ]
 }

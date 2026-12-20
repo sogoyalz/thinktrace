@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "duplicate-check",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -193,6 +193,21 @@
           48,
           49
         ]
+      },
+      "expected": false
+    },
+    {
+      "id": "large-no-duplicate",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "nums": {
+          "$range": [
+            0,
+            100000,
+            1
+          ]
+        }
       },
       "expected": false
     }

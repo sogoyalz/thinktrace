@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "sorted-pair-sum",
-  "version": 2,
+  "version": 3,
   "check": "valid-pair",
   "cases": [
     {
@@ -136,6 +136,25 @@
         "target": 8
       },
       "expected": []
+    },
+    {
+      "id": "large-pair-at-the-end",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "nums": {
+          "$range": [
+            0,
+            100000,
+            1
+          ]
+        },
+        "target": 199997
+      },
+      "expected": [
+        99998,
+        99999
+      ]
     }
   ]
 }

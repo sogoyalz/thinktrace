@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "stair-ways",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -59,6 +59,15 @@
         "n": 20
       },
       "expected": 10946
+    },
+    {
+      "id": "large-many-steps",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "n": 75
+      },
+      "expected": 3416454622906707
     }
   ]
 }

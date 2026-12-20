@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "non-adjacent-sum",
-  "version": 1,
+  "version": 2,
   "title": "Non-adjacent Sum",
   "topic": "dynamic programming",
   "topics": [
@@ -38,7 +38,8 @@
       "function": "non_adjacent_sum_brute",
       "idea": "enumerate subsets with no two adjacent",
       "time": "O(2^n)",
-      "space": "O(n)"
+      "space": "O(n)",
+      "too_slow": true
     },
     {
       "id": "dp",

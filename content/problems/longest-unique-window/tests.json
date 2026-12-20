@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "longest-unique-window",
-  "version": 2,
+  "version": 3,
   "check": "exact",
   "cases": [
     {
@@ -83,6 +83,20 @@
         "s": "aabcd"
       },
       "expected": 4
+    },
+    {
+      "id": "large-repeated-alphabet",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "s": {
+          "$repeat": [
+            "abcdefghijklmnopqrstuvwxyz",
+            1900
+          ]
+        }
+      },
+      "expected": 26
     }
   ]
 }

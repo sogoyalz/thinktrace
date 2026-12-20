@@ -119,7 +119,7 @@ test('every reference solution passes all of its tests in the browser runner', a
     }
   }
   expect(failures).toEqual([]);
-  expect(tests).toBe(254);
+  expect(tests).toBe(281);
 });
 
 test('an infinite loop times out and the next run still works', async ({ page }) => {
@@ -137,7 +137,7 @@ test('an infinite loop times out and the next run still works', async ({ page })
 
   const next = await run(page, solve('def solve(x):\n    return x + 1\n'));
   expect(next.status).toBe('pass');
-  expect(next.runner_version).toBe('3+pyodide.314.0.8');
+  expect(next.runner_version).toBe('4+pyodide.314.0.8');
 });
 
 test('state from one run never reaches the next', async ({ page }) => {
@@ -183,6 +183,29 @@ test('deep recursion stops with a RecursionError, not a crash', async ({ page })
   const result = await run(page, solve('def solve(x):\n    return solve(x)\n'));
   expect(result.cases[0]?.error?.type).toBe('RecursionError');
   expect((await run(page, solve('def solve(x):\n    return x + 1\n'))).status).toBe('pass');
+});
+
+test('a slow solution passes the small tests and runs out of time on the large one', async ({
+  page,
+}) => {
+  const slow = [
+    ['lru-cache', 'lru_cache_ops_list'],
+    ['shortest-grid-route', 'shortest_grid_route_relax'],
+    ['pair-sum', 'pair_sum_brute'],
+  ] as const;
+  test.setTimeout(120_000 * PACE);
+  for (const [id, name] of slow) {
+    const p = problems.find((item) => item.id === id);
+    if (p === undefined) throw new Error(`No problem ${id}`);
+    const result = await run(page, {
+      code: p.reference,
+      function_name: name,
+      check_mode: p.check_mode,
+      cases: p.tests.map(({ case_id, input, expected }) => ({ case_id, input, expected })),
+    });
+    expect(result.status, id).toBe('timeout');
+    expect(result.passed, id).toBe(p.tests.length - 1);
+  }
 });
 
 test('the code cannot reach the network', async ({ page }) => {

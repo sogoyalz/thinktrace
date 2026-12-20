@@ -1162,8 +1162,8 @@
      "type": "test_run",
      "snapshot": "anagram-groups-strong-final",
      "turn": "anagram-groups-strong-14",
-     "passed": 6,
-     "total": 6,
+     "passed": 7,
+     "total": 7,
      "results": [
       {
        "case": "example",
@@ -1192,6 +1192,11 @@
       },
       {
        "case": "repeats",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-many-words",
        "kind": "edge",
        "passed": true
       }
@@ -2228,8 +2233,8 @@
      "type": "test_run",
      "snapshot": "course-order-strong-final",
      "turn": "course-order-strong-14",
-     "passed": 7,
-     "total": 7,
+     "passed": 8,
+     "total": 8,
      "results": [
       {
        "case": "example",
@@ -2263,6 +2268,11 @@
       },
       {
        "case": "single",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-long-chain",
        "kind": "edge",
        "passed": true
       }
@@ -3110,8 +3120,8 @@
      "type": "test_run",
      "snapshot": "duplicate-check-strong-final",
      "turn": "duplicate-check-strong-14",
-     "passed": 8,
-     "total": 8,
+     "passed": 9,
+     "total": 9,
      "results": [
       {
        "case": "example-repeat",
@@ -3150,6 +3160,11 @@
       },
       {
        "case": "large-distinct",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-no-duplicate",
        "kind": "edge",
        "passed": true
       }
@@ -3505,8 +3520,8 @@
      "type": "test_run",
      "snapshot": "fewest-coins-strong-final",
      "turn": "fewest-coins-strong-12",
-     "passed": 10,
-     "total": 10,
+     "passed": 11,
+     "total": 11,
      "results": [
       {
        "case": "example",
@@ -3555,6 +3570,11 @@
       },
       {
        "case": "exact-coin",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-amount",
        "kind": "edge",
        "passed": true
       }
@@ -4413,8 +4433,8 @@
      "type": "test_run",
      "snapshot": "level-order-strong-final",
      "turn": "level-order-strong-14",
-     "passed": 6,
-     "total": 6,
+     "passed": 7,
+     "total": 7,
      "results": [
       {
        "case": "example",
@@ -4443,6 +4463,11 @@
       },
       {
        "case": "complete",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-deep-tree",
        "kind": "edge",
        "passed": true
       }
@@ -4842,8 +4867,8 @@
      "type": "test_run",
      "snapshot": "longest-unique-window-strong-final",
      "turn": "longest-unique-window-strong-14",
-     "passed": 10,
-     "total": 10,
+     "passed": 11,
+     "total": 11,
      "results": [
       {
        "case": "example",
@@ -4892,6 +4917,11 @@
       },
       {
        "case": "longest-at-end",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-repeated-alphabet",
        "kind": "edge",
        "passed": true
       }
@@ -5285,8 +5315,8 @@
      "type": "test_run",
      "snapshot": "lru-cache-strong-final",
      "turn": "lru-cache-strong-14",
-     "passed": 6,
-     "total": 6,
+     "passed": 7,
+     "total": 7,
      "results": [
       {
        "case": "example",
@@ -5315,6 +5345,11 @@
       },
       {
        "case": "overwrite",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-full-cache",
        "kind": "edge",
        "passed": true
       }
@@ -5706,8 +5741,8 @@
      "type": "test_run",
      "snapshot": "merge-intervals-strong-final",
      "turn": "merge-intervals-strong-14",
-     "passed": 10,
-     "total": 10,
+     "passed": 11,
+     "total": 11,
      "results": [
       {
        "case": "example",
@@ -5756,6 +5791,11 @@
       },
       {
        "case": "zero-length",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-repeated-intervals",
        "kind": "edge",
        "passed": true
       }
@@ -6595,8 +6635,8 @@
      "type": "test_run",
      "snapshot": "min-stack-strong-final",
      "turn": "min-stack-strong-14",
-     "passed": 9,
-     "total": 9,
+     "passed": 10,
+     "total": 10,
      "results": [
       {
        "case": "example",
@@ -6640,6 +6680,11 @@
       },
       {
        "case": "min-comes-back",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-many-minimums",
        "kind": "edge",
        "passed": true
       }
@@ -7058,8 +7103,8 @@
      "type": "test_run",
      "snapshot": "non-adjacent-sum-strong-final",
      "turn": "non-adjacent-sum-strong-15",
-     "passed": 7,
-     "total": 7,
+     "passed": 8,
+     "total": 8,
      "results": [
       {
        "case": "example",
@@ -7093,6 +7138,11 @@
       },
       {
        "case": "zeros",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-equal-lockers",
        "kind": "edge",
        "passed": true
       }
@@ -7399,8 +7449,8 @@
      "type": "test_run",
      "snapshot": "pair-sum-good-final",
      "turn": "pair-good-11",
-     "passed": 8,
-     "total": 8,
+     "passed": 9,
+     "total": 9,
      "results": [
       {
        "case": "example-basic",
@@ -7439,6 +7489,11 @@
       },
       {
        "case": "late-pair",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-pair-at-the-end",
        "kind": "edge",
        "passed": true
       }
@@ -7704,8 +7759,8 @@
      "type": "test_run",
      "snapshot": "pair-sum-recover-final",
      "turn": "pair-recover-08",
-     "passed": 8,
-     "total": 8,
+     "passed": 9,
+     "total": 9,
      "results": [
       {
        "case": "example-basic",
@@ -7744,6 +7799,11 @@
       },
       {
        "case": "late-pair",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-pair-at-the-end",
        "kind": "edge",
        "passed": true
       }
@@ -8098,8 +8158,8 @@
      "type": "test_run",
      "snapshot": "product-of-others-strong-final",
      "turn": "product-of-others-strong-14",
-     "passed": 7,
-     "total": 7,
+     "passed": 8,
+     "total": 8,
      "results": [
       {
        "case": "example",
@@ -8133,6 +8193,11 @@
       },
       {
        "case": "negatives",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-signs",
        "kind": "edge",
        "passed": true
       }
@@ -8533,8 +8598,8 @@
      "type": "test_run",
      "snapshot": "recent-requests-strong-final",
      "turn": "recent-requests-strong-14",
-     "passed": 6,
-     "total": 6,
+     "passed": 7,
+     "total": 7,
      "results": [
       {
        "case": "example",
@@ -8563,6 +8628,11 @@
       },
       {
        "case": "one",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-wide-window",
        "kind": "edge",
        "passed": true
       }
@@ -8974,8 +9044,8 @@
      "type": "test_run",
      "snapshot": "reverse-list-strong-final",
      "turn": "reverse-list-strong-15",
-     "passed": 6,
-     "total": 6,
+     "passed": 7,
+     "total": 7,
      "results": [
       {
        "case": "example",
@@ -9004,6 +9074,11 @@
       },
       {
        "case": "long",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-long-list",
        "kind": "edge",
        "passed": true
       }
@@ -9360,8 +9435,8 @@
      "type": "test_run",
      "snapshot": "rotated-search-strong-final",
      "turn": "rotated-search-strong-14",
-     "passed": 14,
-     "total": 14,
+     "passed": 16,
+     "total": 16,
      "results": [
       {
        "case": "example",
@@ -9430,6 +9505,16 @@
       },
       {
        "case": "right-part",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-found",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-missing",
        "kind": "edge",
        "passed": true
       }
@@ -9766,8 +9851,8 @@
      "type": "test_run",
      "snapshot": "shortest-grid-route-good-final",
      "turn": "sgr-good-11",
-     "passed": 12,
-     "total": 12,
+     "passed": 13,
+     "total": 13,
      "results": [
       {
        "case": "example-open",
@@ -9826,6 +9911,11 @@
       },
       {
        "case": "winding-back",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-open-grid",
        "kind": "edge",
        "passed": true
       }
@@ -10091,8 +10181,8 @@
      "type": "test_run",
      "snapshot": "shortest-grid-route-recover-final",
      "turn": "sgr-recover-08",
-     "passed": 12,
-     "total": 12,
+     "passed": 13,
+     "total": 13,
      "results": [
       {
        "case": "example-open",
@@ -10151,6 +10241,11 @@
       },
       {
        "case": "winding-back",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-open-grid",
        "kind": "edge",
        "passed": true
       }
@@ -11187,8 +11282,8 @@
      "type": "test_run",
      "snapshot": "sorted-pair-sum-strong-final",
      "turn": "sorted-pair-sum-strong-14",
-     "passed": 9,
-     "total": 9,
+     "passed": 10,
+     "total": 10,
      "results": [
       {
        "case": "example",
@@ -11232,6 +11327,11 @@
       },
       {
        "case": "same-value-once",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-pair-at-the-end",
        "kind": "edge",
        "passed": true
       }
@@ -11631,8 +11731,8 @@
      "type": "test_run",
      "snapshot": "sorted-search-strong-final",
      "turn": "sorted-search-strong-14",
-     "passed": 8,
-     "total": 8,
+     "passed": 10,
+     "total": 10,
      "results": [
       {
        "case": "example-found",
@@ -11671,6 +11771,16 @@
       },
       {
        "case": "below-all",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-found",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-missing",
        "kind": "edge",
        "passed": true
       }
@@ -12063,8 +12173,8 @@
      "type": "test_run",
      "snapshot": "stair-ways-strong-final",
      "turn": "stair-ways-strong-14",
-     "passed": 7,
-     "total": 7,
+     "passed": 8,
+     "total": 8,
      "results": [
       {
        "case": "example-three",
@@ -12098,6 +12208,11 @@
       },
       {
        "case": "twenty",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-many-steps",
        "kind": "edge",
        "passed": true
       }
@@ -12498,8 +12613,8 @@
      "type": "test_run",
      "snapshot": "top-k-frequent-strong-final",
      "turn": "top-k-frequent-strong-14",
-     "passed": 8,
-     "total": 8,
+     "passed": 9,
+     "total": 9,
      "results": [
       {
        "case": "example",
@@ -12538,6 +12653,11 @@
       },
       {
        "case": "rare-first",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-many-values",
        "kind": "edge",
        "passed": true
       }
@@ -12910,8 +13030,8 @@
      "type": "test_run",
      "snapshot": "tree-depth-strong-final",
      "turn": "tree-depth-strong-14",
-     "passed": 6,
-     "total": 6,
+     "passed": 7,
+     "total": 7,
      "results": [
       {
        "case": "example",
@@ -12940,6 +13060,11 @@
       },
       {
        "case": "right-only",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-deep-tree",
        "kind": "edge",
        "passed": true
       }
@@ -13295,8 +13420,8 @@
      "type": "test_run",
      "snapshot": "tree-inorder-good-final",
      "turn": "ti-good-12",
-     "passed": 7,
-     "total": 7,
+     "passed": 9,
+     "total": 9,
      "results": [
       {
        "case": "example-small",
@@ -13330,6 +13455,16 @@
       },
       {
        "case": "full-seven",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-left-chain",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-right-chain",
        "kind": "edge",
        "passed": true
       }
@@ -13575,8 +13710,8 @@
      "type": "test_run",
      "snapshot": "tree-inorder-recover-final",
      "turn": "ti-recover-08",
-     "passed": 7,
-     "total": 7,
+     "passed": 9,
+     "total": 9,
      "results": [
       {
        "case": "example-small",
@@ -13610,6 +13745,16 @@
       },
       {
        "case": "full-seven",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-left-chain",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-right-chain",
        "kind": "edge",
        "passed": true
       }
@@ -13968,8 +14113,8 @@
      "type": "test_run",
      "snapshot": "valid-search-tree-strong-final",
      "turn": "valid-search-tree-strong-14",
-     "passed": 12,
-     "total": 12,
+     "passed": 14,
+     "total": 14,
      "results": [
       {
        "case": "example-valid",
@@ -14028,6 +14173,16 @@
       },
       {
        "case": "zero-and-negatives",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-deep-valid-tree",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "large-deep-invalid-tree",
        "kind": "edge",
        "passed": true
       }

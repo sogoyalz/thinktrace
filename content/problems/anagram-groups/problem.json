@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "anagram-groups",
-  "version": 1,
+  "version": 2,
   "title": "Anagram Groups",
   "topic": "hashing by signature",
   "topics": [
@@ -40,7 +40,8 @@
       "function": "group_anagrams_pairwise",
       "idea": "test the word against one member of each existing group",
       "time": "O(n^2 k)",
-      "space": "O(nk)"
+      "space": "O(nk)",
+      "too_slow": true
     },
     {
       "id": "sorted-key",

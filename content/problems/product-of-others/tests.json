@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "product-of-others",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -121,6 +121,31 @@
         3,
         -2
       ]
+    },
+    {
+      "id": "large-signs",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "nums": {
+          "$repeat": [
+            [
+              1,
+              -1
+            ],
+            50000
+          ]
+        }
+      },
+      "expected": {
+        "$repeat": [
+          [
+            1,
+            -1
+          ],
+          50000
+        ]
+      }
     }
   ]
 }

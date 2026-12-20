@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "sorted-search",
-  "version": 1,
+  "version": 2,
   "title": "Sorted Search",
   "topic": "binary search",
   "topics": [
@@ -39,7 +39,8 @@
       "function": "sorted_search_linear",
       "idea": "check every element",
       "time": "O(n)",
-      "space": "O(1)"
+      "space": "O(1)",
+      "too_slow": true
     },
     {
       "id": "binary",

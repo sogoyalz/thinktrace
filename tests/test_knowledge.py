@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 
 from tools.audio.scripts import SYMBOL_RE, load_groups
-from tools.problems import passes
+from tools.problems import is_large, passes
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
@@ -111,5 +111,5 @@ def test_review(r: dict[str, Any]) -> None:
             assert f["check"]["must_not_contain"] in r["submission"]
             assert f["check"]["must_not_contain"] not in r["improved"]
             assert f["check"]["improved_must_contain"] in r["improved"]
-    if "correctness" not in kinds:  # a review about cost or style: the submission is correct
-        assert all(passes(r["problem_id"], sub, c, check) for c in authored)
+    if "correctness" not in kinds:  # a review about cost or style: correct, though it may be slow
+        assert all(passes(r["problem_id"], sub, c, check) for c in authored if not is_large(c))

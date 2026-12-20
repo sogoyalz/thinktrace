@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "non-adjacent-sum",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -84,6 +84,22 @@
         ]
       },
       "expected": 0
+    },
+    {
+      "id": "large-equal-lockers",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "values": {
+          "$repeat": [
+            [
+              400
+            ],
+            100
+          ]
+        }
+      },
+      "expected": 20000
     }
   ]
 }

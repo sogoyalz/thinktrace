@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "rotated-search",
-  "version": 2,
+  "version": 3,
   "title": "Rotated Search",
   "topic": "modified binary search",
   "topics": [
@@ -39,7 +39,8 @@
       "function": "rotated_search_linear",
       "idea": "check every element",
       "time": "O(n)",
-      "space": "O(1)"
+      "space": "O(1)",
+      "too_slow": true
     },
     {
       "id": "binary",

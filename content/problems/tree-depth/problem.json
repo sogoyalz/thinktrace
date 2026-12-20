@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "tree-depth",
-  "version": 1,
+  "version": 2,
   "title": "Tree Depth",
   "topic": "tree recursion",
   "topics": [
@@ -19,7 +19,8 @@
   },
   "output": "int",
   "constraints": [
-    "0 <= nodes <= 10^4"
+    "0 <= nodes <= 10^4",
+    "the tree has at most 500 levels"
   ],
   "assumptions": [
     "depth counts nodes, not edges",

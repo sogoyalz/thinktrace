@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "fewest-coins",
-  "version": 2,
+  "version": 3,
   "title": "Fewest Coins",
   "topic": "unbounded knapsack DP",
   "topics": [

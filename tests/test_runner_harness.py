@@ -19,7 +19,7 @@ from typing import Any
 
 import pytest
 
-from tools.problems import PROBLEMS, Node, load_ref, passes
+from tools.problems import PROBLEMS, Node, build, cases_for, is_large, load_ref, passes
 
 HARNESS_FILE = Path(__file__).resolve().parents[1] / "apps" / "web" / "src" / "lib" / "runner" / "harness.py"
 PIDS = sorted(p.name for p in PROBLEMS.iterdir() if (p / "tests.json").is_file())
@@ -125,6 +125,8 @@ def test_the_checks_agree_with_the_problem_tools(pid: str) -> None:
     check = tests["check"]
     compared = 0
     for case in tests["cases"]:
+        if is_large(case):
+            continue  # test_large_cases_agree_with_the_problem_tools
         for got in _check_variants(pid, case, check):
             expected = _outcome(lambda got=got, case=case: passes(pid, lambda **_: copy.deepcopy(got), case, check))
             actual = _outcome(lambda got=got, case=case: harness.passes(copy.deepcopy(case["input"]), case["expected"], got, check))
@@ -223,6 +225,43 @@ def test_the_starter_code_of_a_linked_list_problem_loads(pid: str) -> None:
     result = _run(problem["starter_code"], problem["function"], tests["check"], _cases(tests))
     assert result["error"] is None
     assert result["status"] == "fail"
+
+
+LARGE = [(pid, c) for pid in PIDS for c in _pack(pid)[1]["cases"] if is_large(c)]
+
+
+@pytest.mark.parametrize(("pid", "case"), LARGE, ids=[f"{pid}-{c['id']}" for pid, c in LARGE])
+def test_large_cases_agree_with_the_problem_tools(pid: str, case: dict[str, Any]) -> None:
+    """Both judges make the same values from a recipe."""
+    for part in (case["input"], case["expected"]):
+        ours, theirs = build(part), harness.build(part)
+        while isinstance(ours, dict) and "left" in ours:  # too deep to compare in one go
+            assert ours["value"] == theirs["value"]
+            ours, theirs = ours["left"] or ours["right"], theirs["left"] or theirs["right"]
+        if isinstance(ours, dict) and "root" in ours:
+            ours, theirs = ours["root"], theirs["root"]
+            while ours is not None:
+                assert (ours["value"], ours["left"] is None) == (theirs["value"], theirs["left"] is None)
+                ours, theirs = ours["left"] or ours["right"], theirs["left"] or theirs["right"]
+        assert ours == theirs
+
+
+@pytest.mark.parametrize("pid", ["sorted-search", "rotated-search"])
+def test_a_search_that_reads_the_whole_list_fails(pid: str) -> None:
+    problem, tests = _pack(pid)
+    loops = {
+        "for loop": "for i, x in enumerate(nums):\n        if x == target:\n            return i\n    return -1",
+        "index": "return nums.index(target) if target in nums else -1",
+        "copy": "nums = nums[:]\n    return nums.index(target) if target in nums else -1",
+    }
+    for name, body in loops.items():
+        result = _run(f"{problem['signature']}\n    {body}\n", problem["function"], tests["check"], _cases(tests))
+        failed = {c["case_id"]: c["note"] for c in result["cases"] if c["status"] != "pass"}
+        assert failed == dict.fromkeys(["large-found", "large-missing"], harness.READ_TOO_MUCH_NOTE), name
+    ref = load_ref(pid)
+    slow = next(a for a in problem["approaches"] if a.get("too_slow"))
+    assert not any(passes(pid, getattr(ref, slow["function"]), c, tests["check"]) for c in tests["cases"] if is_large(c))
+    assert len(cases_for(slow, tests)) == len(tests["cases"]) - 2
 
 
 def test_every_check_mode_is_covered_by_a_problem() -> None:

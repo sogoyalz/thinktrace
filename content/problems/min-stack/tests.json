@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "min-stack",
-  "version": 2,
+  "version": 3,
   "check": "exact",
   "cases": [
     {
@@ -319,6 +319,66 @@
         null,
         -2
       ]
+    },
+    {
+      "id": "large-many-minimums",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "ops": {
+          "$join": [
+            {
+              "$zip": [
+                {
+                  "$repeat": [
+                    [
+                      "push"
+                    ],
+                    50000
+                  ]
+                },
+                {
+                  "$range": [
+                    50000,
+                    0,
+                    -1
+                  ]
+                }
+              ]
+            },
+            {
+              "$repeat": [
+                [
+                  [
+                    "get_min"
+                  ]
+                ],
+                50000
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "$join": [
+          {
+            "$repeat": [
+              [
+                null
+              ],
+              50000
+            ]
+          },
+          {
+            "$repeat": [
+              [
+                1
+              ],
+              50000
+            ]
+          }
+        ]
+      }
     }
   ]
 }

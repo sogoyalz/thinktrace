@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "merge-intervals",
-  "version": 2,
+  "version": 3,
   "check": "exact",
   "cases": [
     {
@@ -273,6 +273,54 @@
           1
         ]
       ]
+    },
+    {
+      "id": "large-repeated-intervals",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "intervals": {
+          "$repeat": [
+            {
+              "$zip": [
+                {
+                  "$range": [
+                    9998,
+                    -1,
+                    -2
+                  ]
+                },
+                {
+                  "$range": [
+                    9998,
+                    -1,
+                    -2
+                  ]
+                }
+              ]
+            },
+            2
+          ]
+        }
+      },
+      "expected": {
+        "$zip": [
+          {
+            "$range": [
+              0,
+              10000,
+              2
+            ]
+          },
+          {
+            "$range": [
+              0,
+              10000,
+              2
+            ]
+          }
+        ]
+      }
     }
   ]
 }

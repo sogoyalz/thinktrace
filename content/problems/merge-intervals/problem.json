@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "merge-intervals",
-  "version": 2,
+  "version": 3,
   "title": "Merge Intervals",
   "topic": "sorting",
   "topics": [
@@ -39,7 +39,8 @@
       "function": "merge_intervals_repeat",
       "idea": "repeatedly merge any overlapping pair",
       "time": "O(n^3)",
-      "space": "O(n)"
+      "space": "O(n)",
+      "too_slow": true
     },
     {
       "id": "sort-sweep",

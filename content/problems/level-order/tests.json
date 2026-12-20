@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "level-order",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -182,6 +182,36 @@
           7
         ]
       ]
+    },
+    {
+      "id": "large-deep-tree",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "root": {
+          "$chain": [
+            "left",
+            {
+              "$range": [
+                0,
+                500,
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "$zip": [
+          {
+            "$range": [
+              0,
+              500,
+              1
+            ]
+          }
+        ]
+      }
     }
   ]
 }

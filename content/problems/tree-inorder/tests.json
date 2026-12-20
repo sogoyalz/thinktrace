@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "tree-inorder",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -185,6 +185,58 @@
         6,
         7
       ]
+    },
+    {
+      "id": "large-left-chain",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "root": {
+          "$chain": [
+            "left",
+            {
+              "$range": [
+                0,
+                500,
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "$range": [
+          499,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "id": "large-right-chain",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "root": {
+          "$chain": [
+            "right",
+            {
+              "$range": [
+                0,
+                500,
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "$range": [
+          0,
+          500,
+          1
+        ]
+      }
     }
   ],
   "review_status": "draft",

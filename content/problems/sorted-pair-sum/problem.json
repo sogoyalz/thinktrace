@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "sorted-pair-sum",
-  "version": 2,
+  "version": 3,
   "title": "Sorted Pair Sum",
   "topic": "two pointers",
   "topics": [
@@ -39,7 +39,8 @@
       "function": "sorted_pair_sum_brute",
       "idea": "nested loops",
       "time": "O(n^2)",
-      "space": "O(1)"
+      "space": "O(1)",
+      "too_slow": true
     },
     {
       "id": "two-pointers",

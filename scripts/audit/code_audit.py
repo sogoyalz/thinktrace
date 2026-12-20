@@ -27,7 +27,7 @@ try:
 except (ValueError, OSError):
     pass  # macOS does not allow lowering RLIMIT_AS; the CPU limit and timeout still apply
 sys.path.insert(0, ROOT)
-from tools.problems import answer, load_ref, passes, normalize, PROBLEMS
+from tools.problems import answer, cases_for, load_ref, passes, normalize, PROBLEMS
 pid = PID
 problem = json.loads((PROBLEMS / pid / "problem.json").read_text())
 tests = json.loads((PROBLEMS / pid / "tests.json").read_text())
@@ -36,7 +36,7 @@ out = {"pid": pid, "approaches": [], "cases": len(tests["cases"]), "random": Non
 for a in problem["approaches"]:
     fn = getattr(ref, a["function"])
     ok = 0
-    for c in tests["cases"]:
+    for c in cases_for(a, tests):
         try:
             r = passes(pid, fn, c, tests["check"])
         except Exception as e:

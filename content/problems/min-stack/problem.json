@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "min-stack",
-  "version": 2,
+  "version": 3,
   "title": "Min-Tracking Stack",
   "topic": "stack design",
   "topics": [
@@ -18,7 +18,7 @@
   },
   "output": "list with one entry per operation",
   "constraints": [
-    "1 <= len(ops) <= 3 * 10^4",
+    "1 <= len(ops) <= 10^5",
     "values fit in a 32-bit integer"
   ],
   "assumptions": [
@@ -38,7 +38,8 @@
       "function": "min_stack_scan",
       "idea": "get_min scans the whole stack",
       "time": "O(n) for get_min",
-      "space": "O(n)"
+      "space": "O(n)",
+      "too_slow": true
     },
     {
       "id": "pairs",

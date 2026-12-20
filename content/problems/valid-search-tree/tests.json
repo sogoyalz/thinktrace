@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "valid-search-tree",
-  "version": 2,
+  "version": 3,
   "check": "exact",
   "cases": [
     {
@@ -255,6 +255,53 @@
         }
       },
       "expected": true
+    },
+    {
+      "id": "large-deep-valid-tree",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "root": {
+          "$chain": [
+            "right",
+            {
+              "$range": [
+                0,
+                500,
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "expected": true
+    },
+    {
+      "id": "large-deep-invalid-tree",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "root": {
+          "$chain": [
+            "right",
+            {
+              "$join": [
+                {
+                  "$range": [
+                    0,
+                    499,
+                    1
+                  ]
+                },
+                [
+                  5
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "expected": false
     }
   ]
 }

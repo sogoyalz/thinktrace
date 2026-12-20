@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "anagram-groups",
-  "version": 1,
+  "version": 2,
   "check": "sorted-groups",
   "cases": [
     {
@@ -111,6 +111,163 @@
           "ab"
         ]
       ]
+    },
+    {
+      "id": "large-many-words",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "words": {
+          "$words": [
+            [
+              "",
+              "a",
+              "aa",
+              "aaa",
+              "aaaa",
+              "aaaaa",
+              "aaaaaa",
+              "aaaaaaa",
+              "aaaaaaaa",
+              "aaaaaaaaa",
+              "aaaaaaaaaa",
+              "aaaaaaaaaaa",
+              "aaaaaaaaaaaa",
+              "aaaaaaaaaaaaa",
+              "aaaaaaaaaaaaaa",
+              "aaaaaaaaaaaaaaa",
+              "aaaaaaaaaaaaaaaa",
+              "aaaaaaaaaaaaaaaaa",
+              "aaaaaaaaaaaaaaaaaa",
+              "aaaaaaaaaaaaaaaaaaa",
+              "aaaaaaaaaaaaaaaaaaaa"
+            ],
+            [
+              "",
+              "b",
+              "bb",
+              "bbb",
+              "bbbb",
+              "bbbbb",
+              "bbbbbb",
+              "bbbbbbb",
+              "bbbbbbbb",
+              "bbbbbbbbb",
+              "bbbbbbbbbb",
+              "bbbbbbbbbbb",
+              "bbbbbbbbbbbb",
+              "bbbbbbbbbbbbb",
+              "bbbbbbbbbbbbbb",
+              "bbbbbbbbbbbbbbb",
+              "bbbbbbbbbbbbbbbb",
+              "bbbbbbbbbbbbbbbbb",
+              "bbbbbbbbbbbbbbbbbb",
+              "bbbbbbbbbbbbbbbbbbb",
+              "bbbbbbbbbbbbbbbbbbbb"
+            ],
+            [
+              "",
+              "c",
+              "cc",
+              "ccc",
+              "cccc",
+              "ccccc",
+              "cccccc",
+              "ccccccc",
+              "cccccccc",
+              "ccccccccc",
+              "cccccccccc",
+              "ccccccccccc",
+              "cccccccccccc",
+              "ccccccccccccc",
+              "cccccccccccccc",
+              "ccccccccccccccc",
+              "cccccccccccccccc",
+              "ccccccccccccccccc",
+              "cccccccccccccccccc",
+              "ccccccccccccccccccc",
+              "cccccccccccccccccccc"
+            ]
+          ]
+        }
+      },
+      "expected": {
+        "$zip": [
+          {
+            "$words": [
+              [
+                "",
+                "a",
+                "aa",
+                "aaa",
+                "aaaa",
+                "aaaaa",
+                "aaaaaa",
+                "aaaaaaa",
+                "aaaaaaaa",
+                "aaaaaaaaa",
+                "aaaaaaaaaa",
+                "aaaaaaaaaaa",
+                "aaaaaaaaaaaa",
+                "aaaaaaaaaaaaa",
+                "aaaaaaaaaaaaaa",
+                "aaaaaaaaaaaaaaa",
+                "aaaaaaaaaaaaaaaa",
+                "aaaaaaaaaaaaaaaaa",
+                "aaaaaaaaaaaaaaaaaa",
+                "aaaaaaaaaaaaaaaaaaa",
+                "aaaaaaaaaaaaaaaaaaaa"
+              ],
+              [
+                "",
+                "b",
+                "bb",
+                "bbb",
+                "bbbb",
+                "bbbbb",
+                "bbbbbb",
+                "bbbbbbb",
+                "bbbbbbbb",
+                "bbbbbbbbb",
+                "bbbbbbbbbb",
+                "bbbbbbbbbbb",
+                "bbbbbbbbbbbb",
+                "bbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbbbbbbb"
+              ],
+              [
+                "",
+                "c",
+                "cc",
+                "ccc",
+                "cccc",
+                "ccccc",
+                "cccccc",
+                "ccccccc",
+                "cccccccc",
+                "ccccccccc",
+                "cccccccccc",
+                "ccccccccccc",
+                "cccccccccccc",
+                "ccccccccccccc",
+                "cccccccccccccc",
+                "ccccccccccccccc",
+                "cccccccccccccccc",
+                "ccccccccccccccccc",
+                "cccccccccccccccccc",
+                "ccccccccccccccccccc",
+                "cccccccccccccccccccc"
+              ]
+            ]
+          }
+        ]
+      }
     }
   ]
 }

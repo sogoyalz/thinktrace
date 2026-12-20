@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "stair-ways",
-  "version": 1,
+  "version": 2,
   "title": "Stair Ways",
   "topic": "dynamic programming",
   "topics": [
@@ -38,7 +38,8 @@
       "function": "stair_ways_recursive",
       "idea": "ways(n) = ways(n-1) + ways(n-2), recomputed",
       "time": "O(2^n)",
-      "space": "O(n)"
+      "space": "O(n)",
+      "too_slow": true
     },
     {
       "id": "memo",

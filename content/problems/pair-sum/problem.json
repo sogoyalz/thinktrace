@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "pair-sum",
-  "version": 1,
+  "version": 2,
   "title": "Pair Sum",
   "topic": "hash map",
   "difficulty": "easy",
@@ -15,7 +15,7 @@
   },
   "output": "[i, j] with i < j, or [] when no pair exists",
   "constraints": [
-    "0 <= len(nums) <= 10^4",
+    "0 <= len(nums) <= 10^5",
     "-10^9 <= nums[k], target <= 10^9",
     "An index may not be used twice"
   ],
@@ -47,7 +47,8 @@
       "function": "pair_sum_brute",
       "idea": "two nested loops over index pairs",
       "time": "O(n^2)",
-      "space": "O(1)"
+      "space": "O(1)",
+      "too_slow": true
     },
     {
       "id": "hash",

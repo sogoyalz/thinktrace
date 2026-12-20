@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "tree-depth",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -115,6 +115,26 @@
         }
       },
       "expected": 2
+    },
+    {
+      "id": "large-deep-tree",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "root": {
+          "$chain": [
+            "left",
+            {
+              "$range": [
+                0,
+                500,
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "expected": 500
     }
   ]
 }

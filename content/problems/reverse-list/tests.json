@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "reverse-list",
-  "version": 2,
+  "version": 3,
   "check": "linked-list",
   "cases": [
     {
@@ -683,6 +683,27 @@
         1,
         0
       ]
+    },
+    {
+      "id": "large-long-list",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "head": {
+          "$range": [
+            0,
+            500,
+            1
+          ]
+        }
+      },
+      "expected": {
+        "$range": [
+          499,
+          -1,
+          -1
+        ]
+      }
     }
   ]
 }

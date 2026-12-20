@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "fewest-coins",
-  "version": 2,
+  "version": 3,
   "check": "exact",
   "cases": [
     {
@@ -126,6 +126,20 @@
         "amount": 9
       },
       "expected": 1
+    },
+    {
+      "id": "large-amount",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "coins": [
+          23,
+          29,
+          31
+        ],
+        "amount": 10000
+      },
+      "expected": 324
     }
   ]
 }

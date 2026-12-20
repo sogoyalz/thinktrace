@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "lru-cache",
-  "version": 1,
+  "version": 2,
   "check": "exact",
   "cases": [
     {
@@ -247,6 +247,85 @@
         null,
         5
       ]
+    },
+    {
+      "id": "large-full-cache",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "ops": {
+          "$join": [
+            [
+              [
+                "init",
+                10000
+              ]
+            ],
+            {
+              "$zip": [
+                {
+                  "$repeat": [
+                    [
+                      "put"
+                    ],
+                    10000
+                  ]
+                },
+                {
+                  "$range": [
+                    0,
+                    10000,
+                    1
+                  ]
+                },
+                {
+                  "$range": [
+                    0,
+                    10000,
+                    1
+                  ]
+                }
+              ]
+            },
+            {
+              "$repeat": [
+                [
+                  [
+                    "get",
+                    9998
+                  ],
+                  [
+                    "get",
+                    9999
+                  ]
+                ],
+                90000
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "$join": [
+          {
+            "$repeat": [
+              [
+                null
+              ],
+              10001
+            ]
+          },
+          {
+            "$repeat": [
+              [
+                9998,
+                9999
+              ],
+              90000
+            ]
+          }
+        ]
+      }
     }
   ]
 }

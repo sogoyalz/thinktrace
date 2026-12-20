@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "level-order",
-  "version": 1,
+  "version": 2,
   "title": "Level Order",
   "topic": "breadth-first search",
   "topics": [
@@ -19,7 +19,8 @@
   },
   "output": "list of levels, each a list of values",
   "constraints": [
-    "0 <= nodes <= 2000"
+    "0 <= nodes <= 2000",
+    "the tree has at most 500 levels"
   ],
   "assumptions": [
     "an empty tree returns an empty list",

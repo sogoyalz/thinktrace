@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "rotated-search",
-  "version": 2,
+  "version": 3,
   "check": "exact",
   "cases": [
     {
@@ -206,6 +206,70 @@
         "target": 3
       },
       "expected": 4
+    },
+    {
+      "id": "large-found",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "nums": {
+          "$counted": [
+            {
+              "$join": [
+                {
+                  "$range": [
+                    30000,
+                    100000,
+                    1
+                  ]
+                },
+                {
+                  "$range": [
+                    0,
+                    30000,
+                    1
+                  ]
+                }
+              ]
+            },
+            500
+          ]
+        },
+        "target": 29999
+      },
+      "expected": 99999
+    },
+    {
+      "id": "large-missing",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "nums": {
+          "$counted": [
+            {
+              "$join": [
+                {
+                  "$range": [
+                    30000,
+                    100000,
+                    1
+                  ]
+                },
+                {
+                  "$range": [
+                    0,
+                    30000,
+                    1
+                  ]
+                }
+              ]
+            },
+            500
+          ]
+        },
+        "target": 100000
+      },
+      "expected": -1
     }
   ]
 }

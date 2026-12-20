@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "top-k-frequent",
-  "version": 2,
+  "version": 3,
   "check": "unordered",
   "cases": [
     {
@@ -158,6 +158,36 @@
       },
       "expected": [
         1,
+        5
+      ]
+    },
+    {
+      "id": "large-many-values",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "nums": {
+          "$join": [
+            {
+              "$range": [
+                0,
+                99990,
+                1
+              ]
+            },
+            {
+              "$repeat": [
+                [
+                  5
+                ],
+                10
+              ]
+            }
+          ]
+        },
+        "k": 1
+      },
+      "expected": [
         5
       ]
     }

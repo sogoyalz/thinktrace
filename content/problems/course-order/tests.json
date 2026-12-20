@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "course-order",
-  "version": 1,
+  "version": 2,
   "check": "valid-topo",
   "cases": [
     {
@@ -145,6 +145,39 @@
       "expected": [
         0
       ]
+    },
+    {
+      "id": "large-long-chain",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "n": 500,
+        "prereqs": {
+          "$zip": [
+            {
+              "$range": [
+                1,
+                500,
+                1
+              ]
+            },
+            {
+              "$range": [
+                0,
+                499,
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "$range": [
+          0,
+          500,
+          1
+        ]
+      }
     }
   ]
 }

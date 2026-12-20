@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "recent-requests",
-  "version": 1,
+  "version": 2,
   "title": "Recent Requests",
   "topic": "queue-based processing",
   "topics": [
@@ -39,7 +39,8 @@
       "function": "recent_requests_scan",
       "idea": "scan earlier requests for each one",
       "time": "O(n^2)",
-      "space": "O(1) besides output"
+      "space": "O(1) besides output",
+      "too_slow": true
     },
     {
       "id": "queue",

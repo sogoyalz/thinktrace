@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "duplicate-check",
-  "version": 1,
+  "version": 2,
   "title": "Duplicate Check",
   "topic": "sets",
   "topics": [
@@ -39,7 +39,8 @@
       "function": "has_duplicate_brute",
       "idea": "check each pair i < j",
       "time": "O(n^2)",
-      "space": "O(1)"
+      "space": "O(1)",
+      "too_slow": true
     },
     {
       "id": "sort",

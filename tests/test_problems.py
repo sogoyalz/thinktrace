@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import random
 import re
+import signal
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -12,7 +13,17 @@ from typing import Any
 import pytest
 
 from tools.audio.scripts import SYMBOL_RE
-from tools.problems import answer, load_ref, normalize, passes, valid_pair, valid_topo  # noqa: F401 - re-exported
+from tools.problems import (  # noqa: F401 - some are re-exported
+    answer,
+    build,
+    cases_for,
+    is_large,
+    load_ref,
+    normalize,
+    passes,
+    valid_pair,
+    valid_topo,
+)
 
 PROBLEMS = Path(__file__).resolve().parents[1] / "content" / "problems"
 IDS = sorted(p.name for p in PROBLEMS.iterdir() if p.is_dir())
@@ -57,8 +68,58 @@ def test_every_documented_approach_passes(pid: str) -> None:
     ref = load_ref(pid)
     for appr in problem["approaches"]:
         fn = getattr(ref, appr["function"])
-        for case in tests["cases"]:
+        for case in cases_for(appr, tests):
             assert passes(pid, fn, case, tests["check"]), (appr["id"], case["id"])
+
+
+def _approaches(*, slow: bool) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
+    found = []
+    for pid in IDS:
+        tests = json.loads((PROBLEMS / pid / "tests.json").read_text())
+        for appr in json.loads((PROBLEMS / pid / "problem.json").read_text())["approaches"]:
+            if bool(appr.get("too_slow")) is slow:
+                found.append((pid, appr, tests))
+    return found
+
+
+SLOW = _approaches(slow=True)
+# The browser is a few times slower than this and stops a run after five seconds. A slow approach
+# must still be busy after this long, and a good one must be done with every case well before.
+TOO_LONG_S = 1.5
+
+
+@pytest.mark.parametrize(("pid", "appr", "tests"), SLOW, ids=[f"{pid}-{a['id']}" for pid, a, _ in SLOW])
+def test_slow_approaches_do_not_finish_the_large_cases(
+    pid: str, appr: dict[str, Any], tests: dict[str, Any]
+) -> None:
+    class StillBusyError(BaseException):
+        pass
+
+    def stop(*_: object) -> None:
+        raise StillBusyError
+
+    fn = getattr(load_ref(pid), appr["function"])
+    large = [c for c in tests["cases"] if is_large(c)]
+    assert large
+    before = signal.signal(signal.SIGALRM, stop)
+    signal.setitimer(signal.ITIMER_REAL, TOO_LONG_S)
+    try:
+        assert not all(passes(pid, fn, case, tests["check"]) for case in large)
+    except StillBusyError:
+        pass
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, before)
+
+
+@pytest.mark.parametrize("pid", IDS)
+def test_large_cases_are_hidden_and_come_last(pid: str) -> None:
+    """A solution that is too slow still gets the results of every small case first."""
+    cases = json.loads((PROBLEMS / pid / "tests.json").read_text())["cases"]
+    marks = [is_large(c) for c in cases]
+    assert marks == sorted(marks)
+    assert all(c["kind"] != "example" for c in cases if is_large(c))
+    assert all(build(c["input"]) == c["input"] for c in cases if not is_large(c)), "recipes are for large cases"
 
 
 @pytest.mark.parametrize("pid", IDS)
@@ -356,3 +417,18 @@ def without(name: str) -> list[tuple[int, int]]:
 def test_wrong_solution_fails_some_case(pid: str, fn: Callable[..., Any]) -> None:
     tests = json.loads((PROBLEMS / pid / "tests.json").read_text())
     assert not all(passes(pid, fn, c, tests["check"]) for c in tests["cases"])
+
+
+def test_numbers_survive_the_browser() -> None:
+    """The browser reads a test as JSON, where a whole number above two to the 53 loses its last digits."""
+
+    def numbers(value: Any) -> list[int]:
+        if isinstance(value, dict):
+            return [n for item in value.values() for n in numbers(item)]
+        if isinstance(value, list):
+            return [n for item in value for n in numbers(item)]
+        return [value] if isinstance(value, int) else []
+
+    for pid in IDS:
+        for case in json.loads((PROBLEMS / pid / "tests.json").read_text())["cases"]:
+            assert all(abs(n) <= 2**53 for n in numbers(case)), (pid, case["id"])

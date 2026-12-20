@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "course-order",
-  "version": 1,
+  "version": 2,
   "title": "Course Order",
   "topic": "topological sort",
   "topics": [
@@ -22,7 +22,8 @@
   "output": "a valid order of all n courses, or []",
   "constraints": [
     "1 <= n <= 2000",
-    "0 <= len(prereqs) <= 5000"
+    "0 <= len(prereqs) <= 5000",
+    "no chain of prerequisites is longer than 500 courses"
   ],
   "assumptions": [
     "any valid order is accepted",

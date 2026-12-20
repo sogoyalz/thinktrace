@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "problem_id": "shortest-grid-route",
-  "version": 2,
+  "version": 3,
   "check": "exact",
   "cases": [
     {
@@ -373,6 +373,37 @@
         ]
       },
       "expected": 16
+    },
+    {
+      "id": "large-open-grid",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "grid": {
+          "$repeat": [
+            [
+              {
+                "$repeat": [
+                  [
+                    0
+                  ],
+                  200
+                ]
+              }
+            ],
+            200
+          ]
+        },
+        "start": [
+          199,
+          199
+        ],
+        "end": [
+          0,
+          0
+        ]
+      },
+      "expected": 398
     }
   ],
   "review_status": "draft",

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "tree-inorder",
-  "version": 1,
+  "version": 2,
   "title": "Tree Inorder",
   "topic": "recursion / stack",
   "difficulty": "easy",
@@ -15,7 +15,8 @@
   "output": "list of values in inorder",
   "constraints": [
     "0 <= nodes <= 10^4",
-    "height may equal the number of nodes (skewed trees)"
+    "the tree may be skewed: every node may have only one child",
+    "the tree has at most 500 levels"
   ],
   "starter_code": "def tree_inorder(root: dict | None) -> list[int]:\n    pass\n",
   "lessons": [

@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 
 from tools.audio.scripts import SYMBOL_RE, load_groups
-from tools.problems import answer, load_ref, normalize, passes
+from tools.problems import answer, cases_for, load_ref, normalize, passes
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
@@ -77,8 +77,8 @@ def test_studio_matches_pack_and_runs(c: dict[str, Any]) -> None:
     tests = json.loads((CONTENT / "problems" / pid / "tests.json").read_text())
     ref = load_ref(pid)
     fns = [getattr(ref, a["function"]) for a in c["approaches"]]
-    for fn in fns:
-        for case in tests["cases"]:
+    for a, fn in zip(c["approaches"], fns, strict=True):
+        for case in cases_for(pack[a["id"]], tests):
             assert passes(pid, fn, case, tests["check"]), (fn.__name__, case["id"])
     rng = random.Random(f"studio-{pid}")
     for _ in range(100):

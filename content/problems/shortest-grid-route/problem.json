@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "shortest-grid-route",
-  "version": 2,
+  "version": 3,
   "title": "Shortest Grid Route",
   "topic": "breadth-first search",
   "difficulty": "medium",
@@ -48,7 +48,8 @@
       "function": "shortest_grid_route_relax",
       "idea": "lower distances until nothing changes",
       "time": "O(cells squared)",
-      "space": "O(cells)"
+      "space": "O(cells)",
+      "too_slow": true
     },
     {
       "id": "bfs",

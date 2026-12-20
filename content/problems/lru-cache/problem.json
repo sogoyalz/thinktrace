@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "lru-cache",
-  "version": 1,
+  "version": 2,
   "title": "LRU Cache",
   "topic": "data structure design",
   "topics": [
@@ -19,7 +19,7 @@
   },
   "output": "list with one entry per operation",
   "constraints": [
-    "1 <= capacity <= 3000",
+    "1 <= capacity <= 10^4",
     "up to 2 * 10^5 operations"
   ],
   "assumptions": [
@@ -39,7 +39,8 @@
       "function": "lru_cache_ops_list",
       "idea": "keep keys in a list ordered by use; move by search",
       "time": "O(capacity) per operation",
-      "space": "O(capacity)"
+      "space": "O(capacity)",
+      "too_slow": true
     },
     {
       "id": "linked",
