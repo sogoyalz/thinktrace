@@ -1,13 +1,26 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useSessionDetail } from '../features/practice/api.ts';
 import { useToasts } from '../stores/toasts.ts';
 import { ADMIN, LEARNER, signedInAs } from '../test/api.ts';
 import { renderRoutes } from '../test/render.tsx';
+import { Header } from './Header.tsx';
 import { routes } from './routes.ts';
 import { defined } from '../test/defined.ts';
 
 function mainNav() {
   return defined(screen.getAllByRole('navigation', { name: 'Main' })[0], 'main navigation');
+}
+
+/** The header, with a page under it that loads the session as the practice room does. */
+function HeaderWithSession({ id }: { readonly id: string }) {
+  const session = useSessionDetail(id);
+  return (
+    <>
+      <Header />
+      <p>loaded {session.data?.mode}</p>
+    </>
+  );
 }
 
 describe('Header', () => {
@@ -39,6 +52,25 @@ describe('Header', () => {
       'Drills',
       'History',
     ]);
+  });
+
+  it.each([
+    ['simulator', 'Simulator'],
+    ['practice', 'Practice'],
+  ])('marks the right section during a session in %s mode', async (mode, name) => {
+    const id = '00000000-0000-4000-8000-0000000000aa';
+    signedInAs(LEARNER, { [`GET /api/v1/sessions/${id}`]: () => Response.json({ id, mode }) });
+    renderRoutes(
+      [{ path: '*', element: <HeaderWithSession id={id} /> }],
+      `/practice/session/${id}`,
+    );
+    await waitFor(() => {
+      const open = within(mainNav())
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('aria-current') === 'page');
+      expect(open.map((link) => link.textContent)).toEqual([name]);
+    });
+    expect(await screen.findByText(`loaded ${mode}`)).toBeInTheDocument();
   });
 
   it('opens the account menu from the keyboard and closes it with Escape', async () => {

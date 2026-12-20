@@ -1,5 +1,6 @@
 """Reference solutions for anagram-groups."""
 import random
+from collections import Counter
 
 
 def group_anagrams(words: list[str]) -> list[list[str]]:
@@ -13,7 +14,7 @@ def group_anagrams_pairwise(words: list[str]) -> list[list[str]]:
     result: list[list[str]] = []
     for word in words:
         for group in result:
-            if sorted(group[0]) == sorted(word):
+            if Counter(group[0]) == Counter(word):
                 group.append(word)
                 break
         else:

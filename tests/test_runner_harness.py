@@ -514,3 +514,12 @@ def test_names_from_one_solution_do_not_reach_the_next() -> None:
     _run("secret = 1\n\ndef solve(x):\n    return x + 1\n")
     result = _run("def solve(x):\n    return secret + 1\n")
     assert result["cases"][0]["error"]["type"] == "NameError"
+
+
+def test_renamed_parameters_are_explained() -> None:
+    case = _run("def solve(y):\n    return y + 1\n")["cases"][0]
+    assert (case["status"], case["error"]["type"]) == ("error", "TypeError")
+    assert "parameter names: x." in case["note"]
+    # A TypeError of the solution's own is not about its parameters.
+    own = _run("def solve(x):\n    return x + 'a'\n")["cases"][0]
+    assert (own["error"]["type"], own["note"]) == ("TypeError", None)

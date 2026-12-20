@@ -1,9 +1,10 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router';
+import { Link, useLocation, useMatch } from 'react-router';
 import { Icon } from '../components/ui/Icon.tsx';
 import { ButtonLink } from '../components/ui/Link.tsx';
 import { useLeave } from '../features/account/useLeave.tsx';
 import { useSession } from '../features/auth/session.ts';
+import { useLoadedSessionMode } from '../features/practice/api.ts';
 import { cx } from '../lib/cx.ts';
 import { useWideLayout } from './useRouteChrome.ts';
 import { LogoMark } from './Logo.tsx';
@@ -25,6 +26,14 @@ const NAV: readonly NavItem[] = [
   { to: '/history', label: 'History', signedInOnly: true },
 ];
 
+/** The address the menu goes by. A mock interview shares its address with practice sessions. */
+function useOpenSection(): string {
+  const { pathname } = useLocation();
+  const sessionId = useMatch('/practice/session/:sessionId/*')?.params.sessionId;
+  const mode = useLoadedSessionMode(sessionId ?? '');
+  return mode === 'simulator' ? '/simulator' : pathname;
+}
+
 function NavLinks({
   signedIn,
   stacked,
@@ -32,31 +41,28 @@ function NavLinks({
   readonly signedIn: boolean;
   readonly stacked: boolean;
 }) {
+  const section = useOpenSection();
   return (
     <ul className={cx('flex', stacked ? 'flex-col gap-1' : 'items-center')}>
-      {NAV.filter((item) => signedIn || item.signedInOnly !== true).map((item) => (
-        <li key={item.to}>
-          <NavLink
-            to={item.to}
-            className={({ isActive }) =>
-              cx(
+      {NAV.filter((item) => signedIn || item.signedInOnly !== true).map((item) => {
+        const isOpen = section === item.to || section.startsWith(`${item.to}/`);
+        return (
+          <li key={item.to}>
+            <Link
+              to={item.to}
+              aria-current={isOpen ? 'page' : undefined}
+              className={cx(
                 'relative flex min-h-11 items-center rounded-control px-3 font-medium whitespace-nowrap no-underline',
-                isActive
-                  ? 'font-semibold text-ink'
-                  : 'text-graphite hover:bg-sunken hover:text-ink',
-                stacked && isActive && 'bg-pen-soft',
-              )
-            }
-          >
-            {({ isActive }) => (
-              <>
-                {item.label}
-                {isActive && !stacked && <PenUnderline />}
-              </>
-            )}
-          </NavLink>
-        </li>
-      ))}
+                isOpen ? 'font-semibold text-ink' : 'text-graphite hover:bg-sunken hover:text-ink',
+                stacked && isOpen && 'bg-pen-soft',
+              )}
+            >
+              {item.label}
+              {isOpen && !stacked && <PenUnderline />}
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

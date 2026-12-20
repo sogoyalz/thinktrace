@@ -13,6 +13,7 @@ network functions need the browser, so they live in runner.ts and worker.ts.
 from __future__ import annotations
 
 import builtins
+import inspect
 import itertools
 import json
 import linecache
@@ -375,6 +376,17 @@ def _solution_module(names: dict[str, Any]) -> Iterator[dict[str, Any]]:
             sys.modules[SOLUTION_MODULE] = before
 
 
+def accepts(fn: Callable[..., Any], given: dict[str, Any]) -> bool:
+    """Whether the function can be called with these names. True when that cannot be told."""
+    try:
+        inspect.signature(fn).bind(**given)
+    except TypeError:
+        return False
+    except ValueError:
+        return True
+    return True
+
+
 def _run_case(fn: Callable[..., Any], case: dict[str, Any], check: str, output: Output) -> dict[str, Any]:
     raw_input = json.dumps(case["input"])
     expected = build(case["expected"])
@@ -395,6 +407,9 @@ def _run_case(fn: Callable[..., Any], case: dict[str, Any], check: str, output: 
     except (Exception, SystemExit) as error:
         result["status"] = "error"
         result["error"] = describe(error)
+        if isinstance(error, TypeError) and not accepts(fn, given_input):
+            names = ", ".join(given_input)
+            result["note"] = f"The tests call your function with these parameter names: {names}. Keep those names."
     else:
         missing = got is None and expected is not None
         broken = None  # what is wrong with a returned linked list, whatever its values

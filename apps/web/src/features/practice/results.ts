@@ -21,7 +21,9 @@ export function asTestResult(
   result: CaseResult,
   options: { name?: string; hidden?: boolean } = {},
 ): TestResult {
-  const message = result.error ? describeError(result.error) : result.note;
+  // With an error, a note says what to do about it, so it comes first.
+  const parts = [result.note, result.error && describeError(result.error)].filter(Boolean);
+  const message = parts.length === 0 ? null : parts.join('\n\n');
   if (options.hidden === true) {
     return {
       id: result.case_id,

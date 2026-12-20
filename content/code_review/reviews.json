@@ -26,7 +26,7 @@
       "submission": "def pair_sum(nums, target):\n    for i, x in enumerate(nums):\n        if target - x in nums[i + 1:]:\n            return [i, nums.index(target - x, i + 1)]\n    return []\n",
       "findings": [
         {"kind": "complexity", "line": 3, "severity": "major", "comment": "The slice copies the rest of the list and the membership test scans it, on every step: quadratic time and a new list each time. A map from value to index makes one pass."},
-        {"kind": "readability", "line": 4, "severity": "minor", "comment": "The complement is computed three times. Name it once."}
+        {"kind": "readability", "line": 4, "severity": "minor", "comment": "The complement is computed twice, here and in the line above. Name it once."}
       ],
       "improved": "def pair_sum(nums, target):\n    index_of = {}\n    for i, x in enumerate(nums):\n        need = target - x\n        if need in index_of:\n            return [index_of[need], i]\n        index_of[x] = i\n    return []\n",
       "audio": "cr-pair-slices"

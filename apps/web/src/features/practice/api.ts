@@ -1,5 +1,11 @@
 /** Problems and practice sessions: queries and changes for the practice pages. */
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { api, call } from '../../lib/api/client.ts';
 import type { components } from '../../lib/api/schema.ts';
 import type { SessionEvent } from '../../lib/contracts/sessionEvents.ts';
@@ -116,6 +122,12 @@ export function useSessionDetail(sessionId: string | undefined) {
     staleTime: Number.POSITIVE_INFINITY,
     refetchOnWindowFocus: false,
   });
+}
+
+/** The mode of a session that a page has already loaded. Never asks the server itself. */
+export function useLoadedSessionMode(sessionId: string): SessionDetail['mode'] | undefined {
+  return useQuery<SessionDetail>({ queryKey: keys.session(sessionId), queryFn: skipToken }).data
+    ?.mode;
 }
 
 export function useCreateSession() {
