@@ -52,7 +52,11 @@ export function challengeRequest(
   code: string,
   checkMode: string,
 ): RunRequest {
-  const names = argumentNames(challenge.buggyCode, challenge.functionName);
+  // A linked list with a cycle is written as its values and pos; the code only takes its head.
+  const names =
+    checkMode === 'linked-cycle'
+      ? ['values', 'pos']
+      : argumentNames(challenge.buggyCode, challenge.functionName);
   return {
     code,
     function_name: challenge.functionName,

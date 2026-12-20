@@ -921,7 +921,7 @@ exported by the importer; never ship reference.py to users).
 
 **Tests:** each check mode, a timeout, an exception, output truncation, and blocked network access.
 
-**Status:** done 2026-12-17. All 30 reference solutions pass all 209 of their tests in the runner in Chrome. An infinite loop times out, and the next run passes. Notes on what was built:
+**Status:** done 2026-12-17. All 30 reference solutions pass all 209 of their tests in the runner in Chrome. An infinite loop times out, and the next run passes. After the audit of 2026-12-19 there are 254 tests and seven check modes: `linked-list` and `linked-cycle` give the function real nodes. Notes on what was built:
 - **The runner** (`apps/web/src/lib/runner/`):
   - `createRunner()` and the `useRunner()` hook expose `run({ code, function_name, check_mode, cases, limits })`. The result has a status (`pass`, `fail`, `error`, `timeout`), one entry per case (status, answer, expected value, printed output, error, note, time), `elapsed_ms` and `runner_version` (`1+pyodide.314.0.8`). Field names match the `runs` table.
   - Each run gets a fresh Web Worker, which is stopped afterwards (ADR-007). The next worker starts loading straight away, so a run on it waits only for the code: 4 ms for a small problem. The first run of a visit takes about 1.4 s while Python loads. Two runs straight after each other cost 1.2 to 2 s each, because the second waits for its new worker.
@@ -1307,7 +1307,7 @@ rate higher than its weak variant on the relevant criteria.
 **Status:** done 2026-12-19. Finishing a session prepares feedback in the background, and every saved answer with words is checked as it is saved. Everything a finding quotes is in the stored session or answer. Notes on what was built:
 - **The engine** (`thinktrace_api/feedback/`, engine `rules-v1`) uses fixed rules and no AI model. The same input always gives the same result.
   - `matching.py` and `synonyms.py` compare words: endings are removed, words that mean the same are grouped, and a point counts when enough of its ideas are in one sentence.
-  - `complexity.py` reads claims such as "linear time" or "O(n log n)" and compares them with the approaches in the problem file.
+  - `complexity.py` reads claims such as "linear time" or "O(n log n)" and compares them with the approaches in the problem file. Since the audit of 2026-12-19, `growth.py` parses the formula itself: a cost it cannot read is "unknown", never a guess, and a denied cost ("not O(n)") does not count.
   - `session_rules.py` has one rule for each of the six rubric criteria. `answer_rules.py` compares an answer with its item's lists.
   - `evidence.py` holds what is stored about a session. A finding may only point at something in it. Evidence that is not there is dropped, and a finding left without any becomes "not observed".
 - **Ratings** are 1 to 3, or "not observed" when there is nothing to go on, which is never shown as zero. A 0 is given in one case only: the last submission passes fewer than half of the tests, and no reason was given for the approach.

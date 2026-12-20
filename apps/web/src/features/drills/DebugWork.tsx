@@ -118,6 +118,9 @@ export function DebugWork({
           {challenge.trees && (
             <p className={HINT}>A tree is written here as [value, left, right].</p>
           )}
+          {checkMode.startsWith('linked-') && (
+            <p className={HINT}>A linked list is written here as its values, from head to tail.</p>
+          )}
         </>
       )}
     </div>

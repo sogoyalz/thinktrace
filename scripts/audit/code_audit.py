@@ -27,7 +27,7 @@ try:
 except (ValueError, OSError):
     pass  # macOS does not allow lowering RLIMIT_AS; the CPU limit and timeout still apply
 sys.path.insert(0, ROOT)
-from tools.problems import load_ref, passes, normalize, PROBLEMS
+from tools.problems import answer, load_ref, passes, normalize, PROBLEMS
 pid = PID
 problem = json.loads((PROBLEMS / pid / "problem.json").read_text())
 tests = json.loads((PROBLEMS / pid / "tests.json").read_text())
@@ -52,7 +52,7 @@ if hasattr(ref, "random_input") and len(problem["approaches"]) > 1:
     bad = 0
     for _ in range(1000):
         inp = ref.random_input(rng)
-        outs = [normalize(f(**json.loads(json.dumps(inp))), tests["check"]) for f in fns]
+        outs = [normalize(answer(f, inp, tests["check"]), tests["check"]) for f in fns]
         if any(o != outs[0] for o in outs):
             bad += 1
             if bad <= 2: out["failures"].append(["random-disagreement", json.dumps(inp)[:200], str(outs)[:200]])
@@ -61,7 +61,9 @@ print(json.dumps(out))
 '''
 
 DBG_CHILD = r'''
-import copy, json, resource, signal, sys
+import copy, inspect, json, resource, signal, sys
+sys.path.insert(0, ROOT)
+from tools.problems import Node, answer
 resource.setrlimit(resource.RLIMIT_CPU, (30, 30))
 try:
     resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
@@ -73,19 +75,24 @@ def to_tree(v):
     val, l, r = v
     return {"val": val, "left": to_tree(l), "right": to_tree(r)}
 def load(which):
-    ns = {"__name__": "x"}
+    ns = {"__name__": "x", "Node": Node}
     path = DIR + "/" + c["id"] + "/" + which + ".py"
     exec(compile(open(path).read(), path, "exec"), ns)
     return ns[c["function"]]
 class TL(Exception): pass
 def h(s, f): raise TL()
 signal.signal(signal.SIGALRM, h)
+def call(fn, args):
+    if c["input_format"] == "linked-cycle": return answer(fn, {"values": args[0], "pos": args[1]}, "linked-cycle")
+    if c["input_format"] == "linked-list":
+        return answer(fn, dict(zip(inspect.signature(fn).parameters, args)), "linked-list")
+    return fn(*args)
 def run(fn, case):
     args = copy.deepcopy(case["args"])
     if c["input_format"] == "tree": args[0] = to_tree(args[0])
     signal.setitimer(signal.ITIMER_REAL, 2.0)
     try:
-        got = fn(*args)
+        got = call(fn, args)
         return {"kind": "returns", "value": json.loads(json.dumps(got))}
     except TL:
         return {"kind": "timeout"}
@@ -114,7 +121,7 @@ def main() -> int:
     doc = json.loads((ROOT / "content/debugging/challenges.json").read_text())
     dbg_rows = []
     for c in doc["challenges"]:
-        code = DBG_CHILD.replace("DIR", repr(str(ROOT / "content/debugging")))
+        code = DBG_CHILD.replace("DIR", repr(str(ROOT / "content/debugging"))).replace("ROOT", repr(str(ROOT)))
         r = subprocess.run([sys.executable, "-I", "-c", code], input=json.dumps(c), capture_output=True, text=True,
                            timeout=60, check=False)
         try:

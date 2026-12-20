@@ -4,6 +4,7 @@ and passes at least one other, and the metadata matches the files and the proble
 from __future__ import annotations
 
 import copy
+import inspect
 import json
 import re
 import signal
@@ -13,6 +14,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
+from tools.problems import Node, answer, passes
 
 ROOT = Path(__file__).resolve().parent.parent
 DEBUG_DIR = ROOT / "content" / "debugging"
@@ -49,19 +52,28 @@ def to_tree(v: Any) -> dict[str, Any] | None:
 
 
 def load(cid: str, which: str, func: str) -> Any:
-    ns: dict[str, Any] = {"__name__": f"dbg_{cid}_{which}"}
+    ns: dict[str, Any] = {"__name__": f"dbg_{cid}_{which}", "Node": Node}
     path = DEBUG_DIR / cid / f"{which}.py"
     exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), ns)
     return ns[func]
 
 
-def run_case(fn: Any, c: dict[str, Any], case: dict[str, Any]) -> bool:
+def call(fn: Any, c: dict[str, Any], case: dict[str, Any]) -> Any:
     args = copy.deepcopy(case["args"])
     if c["input_format"] == "tree":
         args[0] = to_tree(args[0])
+    if c["input_format"] == "linked-cycle":
+        return answer(fn, {"values": args[0], "pos": args[1]}, "linked-cycle")
+    if c["input_format"] == "linked-list":
+        names = inspect.signature(fn).parameters
+        return answer(fn, dict(zip(names, args, strict=True)), "linked-list")
+    return fn(*args)
+
+
+def run_case(fn: Any, c: dict[str, Any], case: dict[str, Any]) -> bool:
     try:
         with time_limit(TIME_LIMIT_S):
-            got = fn(*args)
+            got = call(fn, c, case)
     except Exception:  # noqa: BLE001 - a crash or a timeout is a failed case
         return False
     # JSON has no tuples: compare in JSON form.
@@ -83,7 +95,7 @@ def test_inventory_shape() -> None:
 def test_metadata(cid: str) -> None:
     c = next(x for x in CHALLENGES if x["id"] == cid)
     assert re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", cid)
-    assert c["input_format"] in {"plain", "tree"}
+    assert c["input_format"] in {"plain", "tree", "linked-list", "linked-cycle"}
     assert len(c["cases"]) >= 2
     assert 0 <= c["reveal_case"] < len(c["cases"])
     for key in ("title", "bug_kind", "question", "hint", "explanation"):
@@ -149,17 +161,27 @@ def test_contract_fields(cid: str) -> None:
     assert c["failing_test"].startswith(f"assert {c['function']}(")
     assert c["failing_test"].endswith(f"== {json.dumps(case['expected'])}")
     fn = load(cid, "buggy", c["function"])
-    args = copy.deepcopy(case["args"])
-    if c["input_format"] == "tree":
-        args[0] = to_tree(args[0])
     actual = c["actual_behaviour"]
     if actual["kind"] == "returns":
         with time_limit(TIME_LIMIT_S):
-            got = json.loads(json.dumps(fn(*args)))
+            got = json.loads(json.dumps(call(fn, c, case)))
         assert got == actual["value"] != case["expected"]
     elif actual["kind"] == "raises":
         with pytest.raises(Exception) as err, time_limit(TIME_LIMIT_S):  # noqa: PT011 - the recorded type is checked below
-            fn(*args)
+            call(fn, c, case)
         assert type(err.value).__name__ == actual["detail"]
     else:
         assert actual["kind"] == "timeout"
+
+
+@pytest.mark.parametrize("cid", [c["id"] for c in CHALLENGES if c["input_format"].startswith("linked")])
+def test_linked_list_challenges_fit_their_problem(cid: str) -> None:
+    """The practice room's debug mode starts with the buggy code and runs the problem's tests."""
+    c = BY_ID[cid]
+    folder = ROOT / "content" / "problems" / c["problem_id"]
+    tests = json.loads((folder / "tests.json").read_text())
+    assert c["function"] == json.loads((folder / "problem.json").read_text())["function"]
+    assert c["input_format"] == tests["check"]
+    passed = {which: [passes(c["problem_id"], load(cid, which, c["function"]), case, tests["check"])
+                      for case in tests["cases"]] for which in ("buggy", "fixed")}
+    assert all(passed["fixed"]) and not all(passed["buggy"]) and any(passed["buggy"])

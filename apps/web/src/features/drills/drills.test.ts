@@ -56,6 +56,13 @@ describe('running a challenge', () => {
       'exact',
     ).cases;
     expect(first?.input).toEqual({ root: { val: 1, left: null, right: null } });
+    const cycle = { ...content, buggyCode: 'def has_cycle(head):', functionName: 'has_cycle' };
+    const [looped] = challengeRequest(
+      { ...cycle, cases: [{ args: [[1, 2], 0], expected: true }] },
+      '',
+      'linked-cycle',
+    ).cases;
+    expect(looped?.input).toEqual({ values: [1, 2], pos: 0 });
   });
 });
 

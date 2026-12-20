@@ -1,11 +1,12 @@
-def merge_sorted(a, b):
-    i = j = 0
-    out = []
-    while i < len(a) and j < len(b):
-        if a[i] <= b[j]:
-            out.append(a[i])
-            i += 1
+# Each node has .value and .next. The tail's next is None.
+def merge_sorted_lists(a, b):
+    dummy = tail = Node(0)
+    while a and b:
+        if a.value <= b.value:
+            smaller, a = a, a.next
         else:
-            out.append(b[j])
-            j += 1
-    return out
+            smaller, b = b, b.next
+        smaller.next = None
+        tail.next = smaller
+        tail = smaller
+    return dummy.next
