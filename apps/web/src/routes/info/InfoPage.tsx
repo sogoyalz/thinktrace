@@ -1,7 +1,8 @@
 /** The frame for the information pages: About, Privacy, Terms and Accessibility. */
 import type { ReactNode } from 'react';
 import { Icon } from '../../components/ui/Icon.tsx';
-import { LEGAL_DATE, SITE, isComplete } from '../../lib/siteFacts.ts';
+import { ExternalLink } from '../../components/ui/Link.tsx';
+import { LEGAL_DATE, SITE, missingFacts } from '../../lib/siteFacts.ts';
 
 interface InfoPageProps {
   readonly title: string;
@@ -11,17 +12,17 @@ interface InfoPageProps {
 }
 
 export function InfoPage({ title, legal = false, children }: InfoPageProps) {
+  const missing = missingFacts(SITE);
   return (
     <article className="flex max-w-prose flex-col gap-6 [&_h2]:mt-4 [&_h2]:text-2xl [&_li]:ml-6 [&_li]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2">
       <h1 className="text-3xl">{title}</h1>
       {legal && <p className="text-graphite">Last changed on {LEGAL_DATE}.</p>}
-      {legal && !isComplete(SITE) && (
+      {legal && missing.length > 0 && (
         <p className="flex items-start gap-2 rounded-panel border border-warn bg-warn-soft p-4">
           <Icon name="info" className="mt-0.5 shrink-0 text-warn" />
           <span>
             <strong>ThinkTrace is not open to the public yet.</strong> Before it opens, this page
-            will also name who runs it, how to reach them, the companies it uses, and the law that
-            applies.
+            will also name {new Intl.ListFormat('en-GB').format(missing)}.
           </span>
         </p>
       )}
@@ -37,7 +38,8 @@ export function Contact({ about }: { readonly about: string }) {
   }
   return (
     <p>
-      For {about}, write to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+      For {about}, write to{' '}
+      <ExternalLink href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</ExternalLink>.
     </p>
   );
 }

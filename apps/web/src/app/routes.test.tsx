@@ -4,6 +4,7 @@ import type { RouteObject } from 'react-router';
 import { ADMIN, LEARNER, signedInAs } from '../test/api.ts';
 import { axeViolations } from '../test/axe.ts';
 import { renderRoutes } from '../test/render.tsx';
+import { SITE } from '../lib/siteFacts.ts';
 import { routes } from './routes.ts';
 import { defined } from '../test/defined.ts';
 
@@ -138,7 +139,10 @@ describe('layout', () => {
       const { container } = renderRoutes(routes, path);
       expect(await screen.findByRole('heading', { level: 1, name: title })).toBeVisible();
       expect(screen.queryByText(/not open to the public yet/) !== null).toBe(legal);
-      expect(screen.getByText(/contact address for/i)).toBeVisible();
+      expect(screen.getByRole('link', { name: SITE.contactEmail ?? 'missing' })).toHaveAttribute(
+        'href',
+        `mailto:${SITE.contactEmail ?? 'missing'}`,
+      );
       expect(container).not.toHaveTextContent(/to do for the owner|null|undefined/i);
       await screen.findByRole('link', { name: 'Sign in' });
       expect(await axeViolations(container, { page: true })).toEqual([]);

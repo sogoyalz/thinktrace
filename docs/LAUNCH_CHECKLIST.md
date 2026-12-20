@@ -15,7 +15,7 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 | [ ] | **D5** Any feedback beyond the fixed rules? | None |
 | [ ] | **D6** Which domain, and which e-mail service? Any visitor statistics or error tracker? | No statistics, no tracker. E-mail works with any service that has SMTP |
 | [ ] | **D7** Who may sign up: everyone, people with a code, or nobody yet? | The staging template asks for a code; the production one lets nobody in until you open it |
-| [ ] | **D8** Terms, privacy notice and lowest age | Both texts are written, for people of 18 and over. The pages say the site is not open yet until `siteFacts.ts` names who runs it |
+| [ ] | **D8** Terms, privacy notice and lowest age | Both texts are written, for people of 18 and over. They name the owner, the contact address and the law. They say the site is not open yet until `siteFacts.ts` names the hosts and the e-mail company |
 | [ ] | How long backups are kept | Nothing deletes them by itself. The privacy notice promises at most 30 days (`BACKUP_DAYS` in `siteFacts.ts`): 7 days at the provider and 30 for your own copies fit that |
 
 ## 2. Approve staging
@@ -46,7 +46,7 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 ## 5. Legal and privacy
 
 - [ ] Terms and privacy notice reviewed, if possible by a lawyer. They are not legal advice.
-- [ ] `apps/web/src/lib/siteFacts.ts` is filled in: who runs the site, a contact address somebody reads, the law that applies, the hosts with the country of the data, and the e-mail company. The note "not open to the public yet" then goes away by itself.
+- [ ] `apps/web/src/lib/siteFacts.ts` is filled in. The owner, the contact address and the law are there; the hosts with the country of the data, and the e-mail company, are not. Somebody reads the contact address. The note "not open to the public yet" then goes away by itself.
 - [ ] `LEGAL_DATE` there, and the versions in `legal.ts`, are the date of the final texts.
 - [ ] Old backups are really deleted within `BACKUP_DAYS`.
 - [ ] The same contact address is in `.github/SECURITY.md`.

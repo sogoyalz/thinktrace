@@ -17,9 +17,9 @@ export interface SiteFacts {
 }
 
 export const SITE: SiteFacts = {
-  operator: null,
-  contactEmail: null,
-  law: null,
+  operator: 'Sourav Goyal',
+  contactEmail: 'souravvv.goyal@gmail.com',
+  law: 'the State of Texas, United States',
   hosting: null,
   emailService: null,
 };
@@ -30,6 +30,17 @@ export const BACKUP_DAYS = 30;
 /** When the terms and the privacy notice last changed. */
 export const LEGAL_DATE = '20 December 2026';
 
-export function isComplete(site: SiteFacts): boolean {
-  return Object.values(site).every((fact) => fact !== null);
+const MISSING: Readonly<Record<keyof SiteFacts, string>> = {
+  operator: 'who runs it',
+  contactEmail: 'how to reach them',
+  law: 'the law that applies',
+  hosting: 'the companies that store your data (with the country)',
+  emailService: 'the company that delivers its e-mails',
+};
+
+/** What the legal pages cannot name yet, in words. Empty once every fact is filled in. */
+export function missingFacts(site: SiteFacts): string[] {
+  return (Object.keys(MISSING) as (keyof SiteFacts)[])
+    .filter((fact) => site[fact] === null)
+    .map((fact) => MISSING[fact]);
 }
