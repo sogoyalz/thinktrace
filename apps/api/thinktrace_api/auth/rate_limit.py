@@ -3,7 +3,8 @@
 Fixed windows: each (rule, key, window) is one row in `rate_limits`, incremented with an
 upsert, so every API process shares the same counts. Keys are HMACs of the IP address,
 e-mail or user id, never the values. The increments are committed before the request goes on,
-so a failed sign-in still counts. About one call in a hundred deletes windows older than a day.
+so a failed sign-in still counts. About one call in a hundred deletes windows older than a day,
+by the same clock as the counting.
 """
 
 from __future__ import annotations
@@ -95,7 +96,8 @@ async def count_and_check(
         if hits > rule.limit:
             retry_after = max(retry_after, math.ceil(start + rule.window_seconds - current))
     if secrets.randbelow(CLEANUP_ONE_IN) == 0:
-        await db.execute(delete(RateLimitHit).where(RateLimitHit.window_start < datetime.now(UTC) - KEEP))
+        cutoff = datetime.fromtimestamp(current, UTC) - KEEP
+        await db.execute(delete(RateLimitHit).where(RateLimitHit.window_start < cutoff))
     await db.commit()
     if retry_after:
         raise RateLimited(max(1, retry_after))

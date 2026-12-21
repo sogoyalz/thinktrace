@@ -446,6 +446,21 @@ async def test_limits_reset_in_the_next_window(session: AsyncSession) -> None:
     assert "k" not in set(keys)
 
 
+async def test_the_cleanup_keeps_the_current_window(session: AsyncSession, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The cleanup goes by the same clock as the counting, so a pinned clock keeps its counts."""
+    monkeypatch.setattr(rate_limit, "CLEANUP_ONE_IN", 1)
+    settings = make_settings()
+    rule = rate_limit.Rule("test:cleanup", 2, 60)
+    long_ago = 1_000_000.0
+    await rate_limit.count_and_check(session, settings, (rule, "k"), at=long_ago - 2 * 24 * 3600)
+    for _ in range(2):
+        await rate_limit.count_and_check(session, settings, (rule, "k"), at=long_ago)
+    with pytest.raises(rate_limit.RateLimited):
+        await rate_limit.count_and_check(session, settings, (rule, "k"), at=long_ago)
+    stored = await session.scalar(select(func.count()).select_from(RateLimitHit))
+    assert stored == 1  # the window two days before is gone, the current one stays
+
+
 # --- E-mail verification ------------------------------------------------------------------
 
 
