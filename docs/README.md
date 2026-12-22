@@ -30,6 +30,7 @@ Start with the [project README](../README.md). These go deeper.
 | [STATUS.md](STATUS.md) | **Start here.** What works, what was checked, what is left, what waits |
 | [OWNER_DECISIONS.md](OWNER_DECISIONS.md) | What only the owner can decide, with the choices |
 | [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) | Each finding of the audit of 22 December 2026, and what became of it |
+| [REMEDIATION_REPORT.md](REMEDIATION_REPORT.md) | The report of that work: results, risks that stay, and every file changed |
 | [PUBLISHING.md](PUBLISHING.md) | The steps to make the repository public |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the parts fit together, with pictures |
 | [PORTFOLIO.md](PORTFOLIO.md) | Showing the project to others: a demo, facts and trade-offs |
