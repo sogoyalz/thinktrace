@@ -2,6 +2,8 @@
 
 What was done about the audit of 22 December 2026, from commit `28d9a47` on. It is a report of that day and is not kept up to date: [STATUS.md](STATUS.md) is.
 
+> **Corrected since.** The checks on GitHub failed on the commit of this report, and TT-03 is mitigated, not resolved: [RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT.md).
+
 ## 1. The findings
 
 | Status | Findings |

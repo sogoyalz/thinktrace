@@ -1,0 +1,61 @@
+# What a person still has to try
+
+Programs cannot answer these. About two hours in all, without the long listening. Write the date and what you saw; "not done" is a fine answer, a guess is not.
+
+**Before you start:** `pnpm dev`, the content imported ([README](../README.md#run-it-on-your-computer)). For sound: `uv run thinktrace-api upload-audio` in `apps/api` (needs the private recordings).
+
+## 1. Listening (30 minutes)
+
+Open the listening page as [CONTENT_REVIEW.md](CONTENT_REVIEW.md#the-sound) says.
+
+| | Try | Good when | Date, result |
+|---|---|---|---|
+| [ ] | The clips it puts first, beginning with `sd-leaderboard-walkthrough` | Every word is there. That one may have dropped "update" | |
+| [ ] | One clip of each of the five voices | The voice fits; no cut at the end | |
+| [ ] | Ten clips with "O of n log n", names of structures, or code | Said as an engineer would | |
+| [ ] | One whole lesson and one whole interview on the site | Words on the page and sound agree | |
+
+All 2,282 clips take about 4.6 hours. This sample is not a review of all of them.
+
+## 2. Your own microphone (20 minutes)
+
+| | Try | Good when | Date, result |
+|---|---|---|---|
+| [ ] | Chrome: start Pair Sum, allow the microphone, talk for two minutes while you code, end the session | The review plays your voice, and the place in the sound fits the code | |
+| [ ] | Reload the page while recording | It says what happened; the part before is kept | |
+| [ ] | Refuse the microphone | You can go on with notes, and it says how to allow it | |
+| [ ] | Pull out or switch the microphone while recording | A clear message, no lost session | |
+| [ ] | Delete the recording | It is gone from the review | |
+| [ ] | The first line again, in Safari | The same | |
+
+## 3. A real phone (20 minutes)
+
+The site only listens on this computer, and phones allow the microphone only over https. Until there is a staging site, use the phone simulator of Xcode or Android Studio for the layout, and leave the rest open.
+
+| | Try | Good when | Date, result |
+|---|---|---|---|
+| [ ] | Front page, a lesson, a question, a drill | No side scrolling; text can be read | |
+| [ ] | Practice room with the keyboard open | You can still see what you type | |
+| [ ] | Turn the phone; text at the largest size | Nothing is cut off | |
+| [ ] | iPhone and Android: record, lock the phone, come back | It says what was kept | |
+
+## 4. Without a mouse, and with a screen reader (40 minutes)
+
+VoiceOver starts with Cmd+F5. [ACCESSIBILITY.md](ACCESSIBILITY.md) has the full list.
+
+| | Try | Good when | Date, result |
+|---|---|---|---|
+| [ ] | Only the keyboard: sign up, solve Pair Sum, end, open the review | You never get stuck, also not in the code editor (Ctrl+M, then Tab) | |
+| [ ] | VoiceOver in Safari: the same way | Each button says what it does; the results of the tests are read out | |
+| [ ] | VoiceOver: play a replay and jump from a finding | You know where you are | |
+| [ ] | Zoom to 200%; then the system setting for less motion | Nothing overlaps; nothing moves by itself | |
+
+## 5. Reading (30 minutes)
+
+| | Try | Good when | Date, result |
+|---|---|---|---|
+| [ ] | Five problems you know well | You would give them to a friend | |
+| [ ] | One session of your own: read the feedback | Each quote is yours, and each remark is fair | |
+| [ ] | Let someone who has never seen the site finish one session, without help | They finish. Write down where they stopped | |
+
+Send what goes wrong as an issue, or write it here.

@@ -1,6 +1,6 @@
 # ThinkTrace website: full build plan
 
-Written 2026-12-17 at the owner's request: "make a plan to build a website where people go and practise; we need back end, front end, database and dashboards for everything; build it one by one later". This was the plan. All 23 steps are built now, and nothing is deployed: [STATUS.md](STATUS.md) has the current state. Where the two differ, for example about ratings in the feedback, STATUS.md and the code are right.
+Written 2026-12-17. This was the plan. All 23 steps are built now, and nothing is deployed: [STATUS.md](STATUS.md) has the current state. Where the two differ, for example about ratings in the feedback, STATUS.md and the code are right.
 
 How to use it:
 1. Read sections 1 to 9 once. They are the shared specification that every step refers to.
@@ -128,7 +128,7 @@ All content is original, versioned JSON in `content/`, and is checked by the Pyt
 
 **Facts the website must respect:**
 - Five clips are flagged for the owner to listen to: `cc-events`, `os-numa`, `db-backups`, `oop-duck-typing` and `oop-factory`.
-- `docs/CONTENT_MODULES.md` says the content is AI-assisted draft material that needs the owner's review.
+- `docs/archive/module-notes/CONTENT_MODULES.md` says the content is AI-assisted draft material that needs the owner's review.
 - The admin dashboard should let the owner record that review.
 
 ---

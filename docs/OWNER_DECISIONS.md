@@ -12,12 +12,14 @@ Each line needs a person who may decide. Nothing here has been decided for you. 
 | [ ] | 4. An address for security reports | S |
 | [ ] | 5. The provider details in the files | S |
 | [ ] | 6. The name and the protection of the main branch | S |
-| [ ] | 7. Making the repository public | S |
+| [ ] | 7. Making the repository public, with your e-mail address in every commit | S |
 | [ ] | 8. Hosting, domain and mail | B, V |
 | [ ] | 9. How long the security log is kept: now 90 days for sign-ins, 365 for the rest | |
 | [ ] | 10. People: reviewers for the content and the feedback, and the consent text | V |
 
 ## 1. A licence for the code
+
+**Ready to approve:** [LICENSING_PROPOSAL.md](LICENSING_PROPOSAL.md) proposes MIT for the code and separate terms for the content, with the exact files and texts. It answers decisions 1 and 2.
 
 | Choice | Others may | Fits when |
 |---|---|---|
@@ -48,7 +50,7 @@ Without this, the site can open in text mode.
 
 ## 4. An address for security reports
 
-Two ways that work: GitHub's private vulnerability reports (Settings, Security; only for public repositories), or an e-mail address you read. The first keeps your address out of it. **To carry it out:** write it into `.github/SECURITY.md` and [SECURITY.md](SECURITY.md).
+Prepared: `.github/SECURITY.md` sends people to GitHub's private form, which keeps your address out of it. GitHub offers the form only for public repositories, so it is turned on right after the switch ([PUBLISHING.md](PUBLISHING.md) has the command). If you would rather have an e-mail address there, say which.
 
 ## 5. Provider details in the files
 
@@ -65,6 +67,8 @@ It is called `phase-0-2/audio-pipeline` and has no protection. Prepared: the che
 ## 7. Making the repository public
 
 [PUBLISHING.md](PUBLISHING.md) has the steps in order. Anyone can copy a public repository at once, history included, and it cannot be taken back. The hidden tests, answers and scripts become readable.
+
+**Your e-mail address** stands in all commits, and the contact address in the legal pages. Both become public. For new commits, GitHub offers an address that hides yours (Settings, Emails). The old ones can only be changed by rewriting the history, or by publishing a new repository that starts with one commit. Choose: leave it, or one of those two.
 
 ## 8. Hosting, domain and mail
 

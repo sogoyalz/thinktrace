@@ -1,5 +1,7 @@
 # Content modules 7, 17–22, 25 and 26
 
+> **Out of date.** Working notes of 15 to 18 December 2026, kept as they were. Numbers and "not generated yet" are of those days. [STATUS.md](../../STATUS.md) says what is true now.
+
 Written 2026-12-15 at the owner's request. All content is an AI-assisted draft for ThinkTrace and needs the owner's review.
 
 **Audio scripts are approved and recorded.** The owner approved recording all 64 clips in chat on 2026-12-15. They were added to the expansion inventory (categories code-review, knowledge and resume) and recorded in batches b110 to b113. Approval to record is not a record of the owner listening to each clip.

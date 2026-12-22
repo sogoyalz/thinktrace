@@ -21,12 +21,16 @@ Prepare: `pnpm dev`, the content imported, one finished session with a wrong fir
 | 2:35 | A limit: nonsense with the right words | "It compares words. I measured how often it is fooled, and took the scores away because of it" |
 | 2:50 | What is next | "People have to check it before I would call it version 1" |
 
-Do not play the recordings in a public video until the right to publish them is settled.
+**If something fails:** the front page's example needs no account and no server work. Keep it open in a second tab.
+
+Run it once from start to end the day before. Use an account made for the demo, with an `example.com` address. Do not play the recordings in a public video until the right to publish them is settled.
 
 ## Three lines for a resume
 
+Each number can be shown: [RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT.md) says where it comes from.
+
 - Built a full-stack interview practice website (React, TypeScript, FastAPI, PostgreSQL) that records code, notes, speech and test runs as an ordered event log and replays a session at any moment.
-- Ran learners' Python in the browser with WebAssembly in a worker under its own security policy, with time and output limits, tested in Chrome and in WebKit; no server runs user code.
+- Ran learners' Python in the browser with WebAssembly in a worker under its own security policy, with time and output limits, tested in Chrome and in WebKit; no server runs user code (61 browser journeys, over 3,200 automated tests).
 - Audited my own rule-based feedback, showed that shuffled answers scored nearly as high as real ones (12.5 against 16.9 of 18), and replaced the scores with quoted evidence; false findings on shuffled answers fell to 0 in a test set of 25 written interviews.
 
 Leave out: numbers of users (there are none), "AI evaluation", "in production", "WCAG compliant", "secure sandbox", "improves interview results".

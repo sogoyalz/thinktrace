@@ -202,8 +202,11 @@ def agreement(
 def rule_levels(samples: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, str]]:
     """What the rules find in each sample, from the API's own code and its own environment."""
     api = ROOT / "apps" / "api"
+    python = api / ".venv" / "bin" / "python"
+    if not python.exists():
+        raise SampleError("the API's packages are not installed: run (cd apps/api && uv sync) first")
     done = subprocess.run(
-        [str(api / ".venv" / "bin" / "python"), "-m", "thinktrace_api.feedback.check_rules", "--samples"],
+        [str(python), "-m", "thinktrace_api.feedback.check_rules", "--samples"],
         input=json.dumps(list(samples)),
         capture_output=True,
         text=True,

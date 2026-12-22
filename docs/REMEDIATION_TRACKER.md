@@ -14,7 +14,7 @@ The audit read about 56 source files in depth and measured the rest by tests and
 |---|---|---|---|---|
 | TT-01 | High | A null character printed by a program locks the session for ever | Resolved | |
 | TT-02 | High | Feedback ratings follow keywords, not reasoning | Mitigated | |
-| TT-03 | Medium | The interviewer praises reasoning nobody showed | Resolved | |
+| TT-03 | Medium | The interviewer praises reasoning nobody showed | Mitigated | |
 | TT-04 | Medium | No limit on what practice sessions store | Resolved | |
 | TT-05 | Medium | A job that kills its worker is tried for ever | Resolved | |
 | TT-06 | Low | Any made-up version of the terms can be agreed to | Resolved | |
@@ -89,7 +89,7 @@ The audit read about 56 source files in depth and measured the rest by tests and
 - **Cause.** The learner presses "I described an efficient approach", and the rules answered with lines such as "That sounds solid. Go ahead and code it."
 - **Fix.** Eight rules now use neutral lines that were already recorded, and three follow-ups that say "your method works" are left out of interviews. "Good catch" stays for one case, which the room sees itself: the tests failed, the code changed, and now they pass. Each step keeps what stood behind it: the room, new notes, a recording, or only the button. The learner sees which stages have something behind them, and the replay says it too. Nothing is held back or counted against anyone, and silence only ever gets a check-in.
 - **Tests.** `tests/test_simulator.py` checks every line that can be reached, and runs the original button-only interview on all 30 problems. `interview.test.ts` covers what stands behind a button.
-- **Limits.** A recording is known to have run, not to hold an answer. Interviews already begun keep the lines of their release; a new content import is needed for the new lines.
+- **Limits.** *Mitigated* since the check of the release: an interview can still be finished with the buttons alone. It hears no praise, and the page says that nothing stands behind those steps. A recording is known to have run, not to hold an answer. Interviews already begun keep the lines of their release; a new content import is needed for the new lines.
 
 ### TT-14. Never compared with people
 
@@ -157,7 +157,8 @@ The audit read about 56 source files in depth and measured the rest by tests and
 
 ### TT-23. Pull requests and the branch
 
-- **Fix.** Pull requests now run the journeys for signing up, practising, running code and security. Whether this works on GitHub is seen only after a push.
+- **Fix.** Pull requests now run the journeys for signing up, practising, running code and security. That part has not run on GitHub yet, because no pull request was opened.
+- **Seen after the push.** The checks failed on `632d856`: two new tests need the API's packages, which that job did not install. It does now.
 - **Blocker.** Renaming and protecting the branch are the owner's, in GitHub's settings.
 
 ### TT-24 to TT-26. Known and accepted

@@ -2,7 +2,7 @@
 
 How ThinkTrace protects learners and their data, what it is held to, and what is still open. Written in step 21, for a site that is not deployed yet.
 
-To report a problem, write to the owner privately rather than opening a public issue. [The security policy](../.github/SECURITY.md) says how. It needs a public address before launch.
+To report a problem, use GitHub's private form rather than a public issue. [The security policy](../.github/SECURITY.md) says how.
 
 ## What is protected, and from whom
 

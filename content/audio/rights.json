@@ -54,6 +54,7 @@
   "public_packaging_decision": "not decided",
   "account_status_on_check": "active",
   "credits_on_check": {
+    "checked_on": "2026-12-14",
     "used": 1631,
     "limit": 131000,
     "next_reset_utc": "2026-12-20T05:24:17Z"

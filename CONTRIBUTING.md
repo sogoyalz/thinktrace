@@ -1,6 +1,6 @@
 # Contributing
 
-ThinkTrace is a private project. This page is for people the owner has invited to work on it.
+Reports of mistakes are welcome: open an issue. Before writing code or content, ask in an issue first, so that no work is wasted. The owner decides what goes in. [LICENSE](LICENSE) says what you may do with the project.
 
 ## Set up
 

@@ -1,5 +1,7 @@
 # Advanced modules and Reasoning Replay
 
+> **Out of date.** Working notes of 15 to 18 December 2026, kept as they were. Numbers and "not generated yet" are of those days. [STATUS.md](../../STATUS.md) says what is true now.
+
 Written 2026-12-15 under the owner directive of that date (sections 10 and 11). All content is an
 AI-assisted draft for ThinkTrace and still needs the owner's review. Audio for the new groups has
 **not** been generated yet; the clips are approved scripts in the queue, inside the module ceilings below.
