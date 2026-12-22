@@ -105,7 +105,7 @@ On 19 December 2026 the Python packages (74 for the audio tools, 92 for the API)
 | GHSA-hrxw-jjj6-2g2j (high) | dompurify 3.4.17, inside monaco-editor 0.58.0 | Needs the option `SAFE_FOR_TEMPLATES`, which neither the editor nor this site uses |
 | GHSA-qm7q-q8h9-jg8q (moderate) | the same | the same |
 
-The editor ships its own copy of that library, so it cannot be replaced from outside. Look again when the editor is upgraded.
+The editor ships its own copy of that library, so it cannot be replaced from outside. 0.58.0 was still the newest editor on 22 December 2026. Look again when it is upgraded.
 
 ## Known limits
 
@@ -114,4 +114,7 @@ The editor ships its own copy of that library, so it cannot be replaced from out
 - Someone with a learner's open browser can download their data without the password. Deleting the account does need it.
 - "Sign out everywhere" clears only the browser it is pressed in. Work kept in another browser stays there until someone signs in and out on it.
 - Signing out in one tab does not stop a practice session open in another tab from keeping its last edits in the browser.
-- Two-step sign-in does not exist.
+- Two-step sign-in does not exist, for admins either. An admin account rests on one long password. Add it before more than one person runs the site.
+- Creating an account says when an address already has one, so someone can ask about 3 addresses an hour from one place. Hiding it would leave people who forgot their account without help. Signing in and asking for a new password do not tell.
+- Results of tests come from the learner's browser and can be faked. They are for the learner alone: nothing is ranked, compared or certified.
+- The browser's worker is not a sandbox for hostile code ([ARCHITECTURE.md](ARCHITECTURE.md)).

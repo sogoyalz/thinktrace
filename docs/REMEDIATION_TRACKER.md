@@ -24,21 +24,21 @@ The audit read about 56 source files in depth and measured the rest by tests and
 | TT-10 | Low | Foreign keys without an index | Resolved | |
 | TT-11 | Low | Unused code and an import cycle | Resolved | |
 | TT-12 | Low | A linear search passes a binary search problem | Resolved | |
-| TT-13 | Medium | Outdated documents | Open | S |
+| TT-13 | Medium | Outdated documents | Resolved | |
 | TT-14 | High | Feedback has never been compared with people | Open: procedure ready, needs people | V |
 | TT-15 | High | No person has reviewed the teaching content | Open: tools ready, needs a person | V |
 | TT-16 | High | Nobody has listened to the audio | Open: tools ready, needs a person | V |
-| TT-17 | High | The right to publish the audio is not settled | Open | B (with audio), V |
-| TT-18 | Medium | No licence chosen | Open | S |
-| TT-19 | Medium | No address for security reports | Open | S |
-| TT-20 | Low | Provider details in tracked files | Open | S |
+| TT-17 | High | The right to publish the audio is not settled | Open: owner decides | B (with audio), V |
+| TT-18 | Medium | No licence chosen | Open: owner decides | S |
+| TT-19 | Medium | No address for security reports | Open: owner decides | S |
+| TT-20 | Low | Provider details in tracked files | Open: owner decides | S |
 | TT-21 | High | Never deployed | Open | B, V |
-| TT-22 | Medium | Firefox, Safari, phones and screen readers untested | Open | V |
-| TT-23 | Medium | Pull requests skip browser tests; branch unprotected and misnamed | Open | S |
-| TT-24 | Info | Sign-up says whether an address has an account; no second step at sign-in | Open | |
-| TT-25 | Info | Results are computed in the learner's browser | Open | |
-| TT-26 | Info | Two advisories in the editor's copy of a library | Open | |
-| TT-27 | Info | API documentation is on in staging | Open | |
+| TT-22 | Medium | Firefox, Safari, phones and screen readers untested | Mitigated | V |
+| TT-23 | Medium | Pull requests skip browser tests; branch unprotected and misnamed | Mitigated: the checks are ready, the branch is the owner's | S |
+| TT-24 | Info | Sign-up says whether an address has an account; no second step at sign-in | Accepted | |
+| TT-25 | Info | Results are computed in the learner's browser | Accepted | |
+| TT-26 | Info | Two advisories in the editor's copy of a library | Accepted | |
+| TT-27 | Info | API documentation is on in staging | Resolved | |
 | TT-28 | Low | No coverage report | Mitigated | |
 
 ## Details
@@ -131,6 +131,39 @@ The audit read about 56 source files in depth and measured the rest by tests and
 - **Tests.** `tests/test_content_review.py`: nothing is approved without a named person.
 - **Blocker.** A person's time. 0 of 966 items are approved and 0 of 2,282 clips are recorded as heard.
 
+### TT-13. Outdated documents
+
+- **Fix.** [STATUS.md](STATUS.md) is the one document on where the project stands. 28 old plans, reports and notes are in [archive](archive), each with its date and the words "Out of date". README, CONTRIBUTING and SECURITY say what is true now, among it that the drafts were made with AI help and the feedback has no score.
+- **Limits.** `WEBSITE_BUILD_PLAN.md` is the plan of each step and still describes ratings; its first lines say that STATUS.md and the code win.
+
+### TT-17 to TT-20. What only the owner can decide
+
+- **Ready.** [OWNER_DECISIONS.md](OWNER_DECISIONS.md) has the choices for the licence, the words, the recordings, the security address and the provider details, and how to carry each out. `THIRD_PARTY_NOTICES.md` lists every package that ships, written and checked by `scripts/third_party.py`. [PUBLISHING.md](PUBLISHING.md) has the steps.
+- **Blocker.** The owner's decisions. Nothing was chosen.
+
+### TT-22. Other browsers and devices
+
+- **Done.** `E2E_BROWSER` runs every browser test in another engine, and `E2E_SLOT` lets two runs go side by side. WebKit 2336, the engine of Safari, ran them on 22 December 2026.
+- **Found and fixed.** Runaway recursion filled the browser's stack before Python's own limit, so the learner read "Python stopped": now `RecursionError`. The development server's policy allowed `ws:`, which by the standard matches every http address, and WebKit follows it: now it names the one socket. The built site never had this.
+- **Tests.** `runner.test.ts`, `securityHeaders.test.ts`, and the journeys themselves. Recording runs in WebKit with a generated sound.
+- **Limits.** *Mitigated*. Firefox is not installed here, and a download needs the owner's yes. Real phones, a real microphone, VoiceOver and Safari itself need a person: [ACCESSIBILITY.md](ACCESSIBILITY.md) has the list. In WebKit a function that recurses through several layers of calls can end at about 200 levels, against 1,000 in Chrome.
+
+### TT-23. Pull requests and the branch
+
+- **Fix.** Pull requests now run the journeys for signing up, practising, running code and security. Whether this works on GitHub is seen only after a push.
+- **Blocker.** Renaming and protecting the branch are the owner's, in GitHub's settings.
+
+### TT-24 to TT-26. Known and accepted
+
+- **TT-24.** Creating an account still says that an address is taken, limited to 3 tries an hour. A second step at sign-in does not exist; it should come before a second admin does. [SECURITY.md](SECURITY.md) says both.
+- **TT-25.** Results come from the learner's browser. They are for the learner alone.
+- **TT-26.** The newest editor (0.58.0) still holds dompurify 3.4.17. The advisories need an option that nothing here uses.
+
+### TT-27. API documentation in staging
+
+- **Fix.** Only a developer's computer serves it.
+- **Tests.** `tests/test_health.py` (staging and production), `tests/test_config.py`.
+
 ## Files read since the audit
 
-`main.py`, `errors.py`, `text_safety.py`, `sessions/` (all), `routers/sessions.py`, `jobs/` (all), `privacy/housekeeping.py`, `recorder/` (all), `useSessionRecorder.ts`, `PracticeRoomPage.tsx`, `ReviewPage.tsx`.
+`main.py`, `errors.py`, `text_safety.py`, `sessions/` (all), `routers/sessions.py`, `jobs/` (all), `privacy/housekeeping.py`, `recorder/` (all), `useSessionRecorder.ts`, `PracticeRoomPage.tsx`, `ReviewPage.tsx`, `feedback/` (all), `simulator/` (all), `storage/` (all), `privacy/export.py`, `routers/recordings.py`, `content_import/`, `harness.py`, `runner.ts`, `worker.ts`, `lib/recorder/`, `securityHeaders.ts`, `tools/audio/review.py`, `scripts/rehearse.sh`. This is still not a line-by-line review of everything.

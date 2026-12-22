@@ -55,7 +55,7 @@ credentials*.json
 .vscode/
 
 # Playwright output (apps/web)
-test-results/
+test-results*/
 playwright-report/
 blob-report/
 

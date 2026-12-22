@@ -64,7 +64,7 @@ def test_web_origin_must_be_scheme_and_host(origin: str) -> None:
 def test_deployed_settings_accept_a_complete_config(env: str) -> None:
     settings = make_settings(app_env=env, **SAFE_DEPLOYED)
     assert settings.is_deployed
-    assert settings.docs_enabled is (env == "staging")
+    assert settings.docs_enabled is False
     assert settings.tracebacks_in_logs is False
 
 

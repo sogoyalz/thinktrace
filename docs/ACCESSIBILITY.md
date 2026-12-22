@@ -2,11 +2,11 @@
 
 The aim is WCAG 2.2 at level AA on every page. This file says what is checked by programs, what a person has looked at, and what nobody has tried yet.
 
-Last updated 19 December 2026 (website step 21).
+Last updated 22 December 2026. Passing these checks is not the same as meeting WCAG: nobody has tested the site with the people it is for, and no claim of conformance is made.
 
 ## Checked by programs
 
-`apps/web/e2e/accessibility.spec.ts` opens every page in Chrome, about 60 in all: public pages, one of each kind of lesson, question and drill, the learner's pages with real sessions in them, and the admin pages. For each page it checks:
+`apps/web/e2e/accessibility.spec.ts` opens every page in Chrome and in WebKit, the engine of Safari, about 60 in all: public pages, one of each kind of lesson, question and drill, the learner's pages with real sessions in them, and the admin pages. For each page it checks:
 
 | Check                                                                              | WCAG          |
 | ---------------------------------------------------------------------------------- | ------------- |
@@ -20,6 +20,16 @@ Last updated 19 December 2026 (website step 21).
 It also goes through the skip link, the shortcuts window and the pane edges with the keyboard alone. The other browser tests run axe on states that this one does not reach, such as open windows, a running interview and a recording. The component tests run axe too.
 
 Programs find only part of the problems. They cannot tell whether words make sense, whether the order of things is logical, or what a screen reader really says.
+
+## Browsers
+
+| Browser | What ran | What was found |
+|---|---|---|
+| Chrome | Every browser test | |
+| WebKit 2336, the engine of Safari, as Playwright ships it | Every browser test but one | Runaway recursion ended Python before it could say why: the learner now reads `RecursionError`. Recording, its file format and playing back work with a generated sound in place of a microphone |
+| Firefox | Nothing yet | It has to be downloaded first, which needs the owner's yes |
+
+The one test that WebKit skips turns a spoken sentence into text: only Chrome can play a file in place of a microphone, and the server does the rest. WebKit on a Mac is close to Safari, but it is not Safari on an iPhone.
 
 ## Found and fixed in step 20
 
@@ -54,7 +64,11 @@ None of these have been done. Please write the date, the browser and what you fo
 | Keyboard alone, without a program      | A whole mock interview, from setup to review                                         | not done |
 | A real phone                           | Text size at its largest, the on-screen keyboard over forms, recording               | not done |
 | Voice Control                          | Say the names of buttons on the practice and review pages                            | not done |
-| Firefox and Safari                     | Every page once. The browser tests use Chrome only                                   | not done |
+| Safari itself, on a Mac                | Every page once; the first question about the microphone; a real recording            | not done |
+| Firefox                                | `E2E_BROWSER=firefox pnpm test:e2e` after `pnpm exec playwright install firefox`      | not done |
+| Recording with a real microphone       | Allow it, refuse it, unplug it while recording, play it back, in each browser        | not done |
+| Recording on a phone                   | Lock the screen and take a call while recording; go offline and come back            | not done |
+| Full keyboard access on a Mac          | Safari's Tab goes past links unless it is turned on in Safari's advanced settings    | not done |
 | Captions match the sound               | While listening to the clips in the admin pages                                      | not done |
 
 ## Known limits

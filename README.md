@@ -8,7 +8,7 @@ ThinkTrace is a website for practising technical interviews. It trains the part 
 
 ![The front page, with an example session that connects what was said to the code](docs/images/home.png)
 
-**Status:** every part is built and tested. It runs on your own computer and is not online yet. [The project report](docs/PROJECT_REPORT.md) says what is left.
+**Status:** it works on your own computer and is not online. No person has approved the teaching content yet, and the feedback has not been compared with what people would say. [STATUS.md](docs/STATUS.md) has the details.
 
 - [Why it exists](#why-it-exists)
 - [How it works](#how-it-works)
@@ -59,7 +59,7 @@ You find an input that fails, fix your own copy, run it in the browser and expla
 
 ### The bigger idea
 
-The goal is to connect what you said, what you wrote and which tests you ran on one timeline. Feedback points to the exact moment it is about, and you can replay the session from there. You can take a full mock interview, with an interviewer who responds to what you do, and record yourself while you talk. Written answers are checked against their key points, with your own sentence shown for each one found.
+The goal is to connect what you said, what you wrote and which tests you ran on one timeline. Feedback points to the exact moment it is about, and you can replay the session from there. You can take a full mock interview, with an interviewer who responds to what you do, and record yourself while you talk. Written answers are compared with their key points, with your own sentence shown for each one found. The comparison follows fixed rules and looks at words, not meaning, so it gives no score.
 
 ![The practice room: the problem, the code editor and the tests](docs/images/practice-room.png)
 
@@ -91,10 +91,14 @@ The goal is to connect what you said, what you wrote and which tests you ran on 
 
 ## What it does not do
 
-- It does not predict whether you will be hired, and its ratings are not a hiring score.
+- It does not predict whether you will be hired, and it gives no score for a session.
+- It cannot tell whether your reasoning is right. It shows which signs of it the rules found, and may miss some or be fooled.
+- No language model reads or judges your answers.
 - It does not judge your accent, emotions or personality.
 - It is for practice, not for help during a real interview.
 - It does not run your code on a server. Your Python runs only in your own browser.
+
+**How it was made:** the problems, lessons and questions are original drafts written with AI help. A program checks their structure, and runs every reference solution. People still have to review them. The voices in the recordings are made by a computer.
 
 Everything also works as text, so sound and a microphone are never required. The pages are built for keyboards, screen readers, phones, and light and dark themes.
 
@@ -177,6 +181,8 @@ The content is kept as files. A command checks them and loads them into the data
 | `infra`, `scripts` | The local database and the start-up scripts |
 | `docs` | Plans, status and guides |
 
+[ARCHITECTURE.md](docs/ARCHITECTURE.md) has pictures of how the parts work together, and what each choice costs.
+
 ## Tests
 
 Run these from the top folder:
@@ -201,14 +207,15 @@ The lessons and prompts also have recordings. They are private and not in this r
 
 ## Contributing
 
-This is a private project. People invited to work on it start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, follow the [security policy](.github/SECURITY.md).
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, follow the [security policy](.github/SECURITY.md).
 
 ## More documents
 
 | Document | What it covers |
 |---|---|
 | [PROJECT_PLAN.md](PROJECT_PLAN.md) | The product idea, its limits and its rules |
-| [PROJECT_REPORT.md](docs/PROJECT_REPORT.md) | What is ready and what is still to come |
+| [STATUS.md](docs/STATUS.md) | What works, what was checked, what is left |
+| [FEEDBACK.md](docs/FEEDBACK.md) | What the feedback says, how it is made, and what it cannot tell |
 | [WEBSITE_BUILD_PLAN.md](docs/WEBSITE_BUILD_PLAN.md) | How the website is designed and built, step by step |
 | [ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | What is checked for accessibility, and what a person still has to try |
 | [SECURITY.md](docs/SECURITY.md) | How learners and their data are protected, and the known limits |
@@ -219,4 +226,4 @@ This is a private project. People invited to work on it start with [CONTRIBUTING
 
 ## Licence
 
-All rights reserved. See [LICENSE](LICENSE).
+All rights reserved. See [LICENSE](LICENSE). The packages it uses keep their own licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

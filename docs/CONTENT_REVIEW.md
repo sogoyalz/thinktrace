@@ -58,4 +58,4 @@ While the audit's findings were fixed, the 30 problems, their solutions and all 
 
 No false statement was found. Four were not exact, and were corrected: how long priority inversion lasts, what happens at a memory limit of a control group, which columns `GROUP BY` allows, and when a frozen dataclass can be a key.
 
-Not read this time: the 90 interviews, the lessons and the drills. Their scripts went through a technical check on 15 December 2026 (`docs/audit/TECHNICAL_CONTENT_AUDIT.md`).
+Not read this time: the 90 interviews, the lessons and the drills. Their scripts went through a technical check on 15 December 2026 (`docs/archive/2026-12-15-audit/TECHNICAL_CONTENT_AUDIT.md`).

@@ -1,6 +1,6 @@
 /**
- * Recording with the microphone (docs/WEBSITE_BUILD_PLAN.md, Step 14). Chrome plays a beeping
- * test sound in place of a real microphone and allows its use. A recording made in a session
+ * Recording with the microphone (docs/WEBSITE_BUILD_PLAN.md, Step 14). A beeping
+ * test sound takes the place of a real microphone. A recording made in a session
  * survives a reload and can be played after finishing; spoken answers are saved on question and
  * drill pages.
  */
@@ -9,10 +9,40 @@ import { API as SERVER, PACE, expectNoAxeViolations, signInAsSharedLearner } fro
 
 const API = `${SERVER}/api/v1`;
 
-test.use({
-  launchOptions: {
-    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
-  },
+/**
+ * Safari and Firefox have no pretend microphone that a test can switch on. There a generated
+ * beep takes its place, so everything after the microphone is the browser's own: recording,
+ * its file format, playing. Asking for permission and a real microphone are for a person to try
+ * (docs/ACCESSIBILITY.md).
+ */
+const BEEPING_MICROPHONE = `
+  // Safari starts sound only inside a click, and asks nothing of a page that has a microphone.
+  let context;
+  addEventListener('click', () => { context ??= new AudioContext(); void context.resume(); }, true);
+  MediaDevices.prototype.getUserMedia = async () => {
+    const tone = context.createOscillator();
+    const beeps = context.createGain();
+    const pulse = context.createOscillator();
+    pulse.type = 'square';
+    pulse.frequency.value = 2;
+    pulse.connect(beeps.gain);
+    const out = context.createMediaStreamDestination();
+    tone.connect(beeps).connect(out);
+    tone.start();
+    pulse.start();
+    return out.stream;
+  };`;
+
+const inChrome = (process.env.E2E_BROWSER ?? 'chromium') === 'chromium';
+if (inChrome) {
+  test.use({
+    launchOptions: {
+      args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+    },
+  });
+}
+test.beforeEach(async ({ page }) => {
+  if (!inChrome) await page.addInitScript(BEEPING_MICROPHONE);
 });
 
 /** The part of an audio element used here (these tests are compiled without the DOM types). */

@@ -2,7 +2,7 @@
 
 What must be true before learners come in. Nothing here is ticked by a program: the owner ticks a line after doing it. `DEPLOYMENT.md` says how each technical step is done.
 
-**Where it stands (19 December 2026):** the files for a deployment exist and work in a rehearsal on one Mac. Nothing is deployed, bought or signed up for.
+**Where it stands (22 December 2026):** the files for a deployment exist and work in a rehearsal on one Mac. Nothing is deployed, bought or signed up for.
 
 ## 1. Decide
 
@@ -28,7 +28,7 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 - [ ] `scripts/rehearse.sh` works on the version to be deployed, and all checks on GitHub pass.
 - [ ] `thinktrace-api preflight` says no `FAIL`.
 - [ ] An admin account exists, with a long password used nowhere else.
-- [ ] A content release is active, and the numbers in the admin pages match `CONTENT_INVENTORY.md`.
+- [ ] A content release is active, and the numbers in the admin pages match `STATUS.md`.
 - [ ] The API's log does not warn about `TRUSTED_PROXIES`.
 - [ ] A confirmation e-mail and a password reset arrive, and not as spam. Try two different mail providers.
 - [ ] Sign up, solve a problem, record an answer, play it back, download your data, and delete the account. Then look in the bucket: the files are gone.

@@ -18,6 +18,12 @@ import {
   type RunnerStatus,
 } from './types.ts';
 
+/**
+ * Safari and Firefox give a worker a smaller stack than Chrome, so runaway recursion can fill
+ * it before Python's own limit is reached. This is what each says then.
+ */
+const STACK_IS_FULL = /call stack size exceeded|too much recursion/i;
+
 /** The parts of a Worker the runner uses, so tests can pass a fake. */
 export interface WorkerLike {
   postMessage(message: RunMessage): void;
@@ -248,11 +254,13 @@ function runOn(
 
     function stoppedEarly(detail: string) {
       clearTimeout(timer);
+      const tooDeep = STACK_IS_FULL.test(detail);
       resolve(
         unfinished('error', {
-          type: 'PythonStopped',
-          message:
-            'Python stopped while running your code. This can happen when code recurses very deeply or uses too much memory.',
+          type: tooDeep ? 'RecursionError' : 'PythonStopped',
+          message: tooDeep
+            ? 'Your code called itself too many times for this browser. Look for a missing or wrong base case.'
+            : 'Python stopped while running your code. This can happen when code uses too much memory.',
           line: null,
           traceback: detail,
         }),

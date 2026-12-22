@@ -1,6 +1,6 @@
 # ThinkTrace website: full build plan
 
-Written 2026-12-17 at the owner's request: "make a plan to build a website where people go and practise; we need back end, front end, database and dashboards for everything; build it one by one later". This was the plan. All 23 steps are built now, and nothing is deployed: `PROJECT_REPORT.md` has the current state.
+Written 2026-12-17 at the owner's request: "make a plan to build a website where people go and practise; we need back end, front end, database and dashboards for everything; build it one by one later". This was the plan. All 23 steps are built now, and nothing is deployed: [STATUS.md](STATUS.md) has the current state. Where the two differ, for example about ratings in the feedback, STATUS.md and the code are right.
 
 How to use it:
 1. Read sections 1 to 9 once. They are the shared specification that every step refers to.

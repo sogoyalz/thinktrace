@@ -6,8 +6,9 @@
  */
 import { type ConsoleMessage, expect, type Page, test } from '@playwright/test';
 import { PACE, expectNoAxeViolations, signInAsAdmin, signInAsSharedLearner } from './support.ts';
+import { API as SERVER, WEB } from './slot.ts';
 
-const API = 'http://127.0.0.1:8766/api/v1';
+const API = `${SERVER}/api/v1`;
 /** Enough to pass the header and reach well into the page. */
 const TAB_STOPS = 45;
 
@@ -114,6 +115,11 @@ const CUT_OFF = `[...document.querySelectorAll('main *, header *, footer *')].fi
     (cuts(style.overflowY) && element.scrollHeight > element.clientHeight + 1);
 }).map((element) => element.tagName + '.' + String(element.className).slice(0, 60))`;
 
+/** Safari's Tab goes past links unless a setting is changed; with Option it stops at everything. */
+function tabKey(page: Page): string {
+  return page.context().browser()?.browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab';
+}
+
 async function audit(page: Page, path: string): Promise<string[]> {
   const found: string[] = [];
   const add = (problem: string) => found.push(`${path}: ${problem}`);
@@ -166,8 +172,13 @@ async function audit(page: Page, path: string): Promise<string[]> {
 
   const visited = new Set<string>();
   for (let stop = 0; stop < TAB_STOPS; stop += 1) {
-    await page.keyboard.press('Tab');
-    const focus = await page.evaluate<Focus | null>(FOCUS);
+    await page.keyboard.press(tabKey(page));
+    let focus = await page.evaluate<Focus | null>(FOCUS);
+    if (focus !== null && focus.problems.length > 0) {
+      // Safari scrolls to the focused thing a moment later. Only what stays wrong counts.
+      await page.waitForTimeout(400);
+      focus = await page.evaluate<Focus | null>(FOCUS);
+    }
     if (focus === null) break;
     for (const problem of focus.problems) visited.add(`${focus.name} ${problem}`);
     // Tab writes in the editor; leaving it has its own key (see the practice journey).
@@ -237,7 +248,7 @@ test('pages for a learner, with work in them', async ({ page }) => {
   const post = async (path: string, data: object) => {
     const answer = await page.request.post(`${API}${path}`, {
       data,
-      headers: { 'X-CSRF-Token': token, Origin: 'http://127.0.0.1:5174' },
+      headers: { 'X-CSRF-Token': token, Origin: WEB },
     });
     expect(answer.ok()).toBe(true);
     return (await answer.json()) as { id: string };
@@ -275,10 +286,10 @@ test('the keyboard alone reaches the page, the shortcuts and the edges between p
   page,
 }) => {
   await open(page, '/practice');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   await expect(
     page.getByRole('main').getByRole('link', { name: 'interview simulator' }),
   ).toBeFocused();

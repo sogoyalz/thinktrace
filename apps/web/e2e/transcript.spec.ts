@@ -29,6 +29,11 @@ function speak(): boolean {
 
 const canSpeak = speak();
 
+test.skip(
+  ({ browserName }) => browserName !== 'chromium',
+  'only Chrome can play a file in place of a microphone; the server does the rest',
+);
+
 test.use({
   launchOptions: {
     args: [

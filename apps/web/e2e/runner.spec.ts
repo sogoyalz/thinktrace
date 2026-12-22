@@ -9,9 +9,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Page, expect, test } from '@playwright/test';
 import { PACE, expectNoAxeViolations } from './support.ts';
+import { SUFFIX, WEB } from './slot.ts';
 
 const REPO = join(import.meta.dirname, '..', '..', '..');
-const FIXTURE = join(REPO, '.local', 'judge-fixture.json');
+const FIXTURE = join(REPO, '.local', `judge-fixture${SUFFIX}.json`);
 
 interface FixtureProblem {
   id: string;
@@ -119,7 +120,7 @@ test('every reference solution passes all of its tests in the browser runner', a
     }
   }
   expect(failures).toEqual([]);
-  expect(tests).toBe(281);
+  expect(tests).toBe(283);
 });
 
 test('an infinite loop times out and the next run still works', async ({ page }) => {
@@ -181,7 +182,8 @@ test('printed output is kept per case and capped at 10 KB', async ({ page }) => 
 
 test('deep recursion stops with a RecursionError, not a crash', async ({ page }) => {
   const result = await run(page, solve('def solve(x):\n    return solve(x)\n'));
-  expect(result.cases[0]?.error?.type).toBe('RecursionError');
+  // Python stops the case, or the browser stops Python: the learner reads the same name.
+  expect((result.cases[0]?.error ?? result.error)?.type).toBe('RecursionError');
   expect((await run(page, solve('def solve(x):\n    return x + 1\n'))).status).toBe('pass');
 });
 
@@ -218,7 +220,7 @@ test('the code cannot reach the network', async ({ page }) => {
   const urllib = await run(
     page,
     solve(
-      'import urllib.request\n\ndef solve(x):\n    return urllib.request.urlopen("http://127.0.0.1:5174/").status\n',
+      `import urllib.request\n\ndef solve(x):\n    return urllib.request.urlopen("${WEB}/").status\n`,
     ),
   );
   expect(urllib.cases[0]?.error?.type).toBe('URLError');

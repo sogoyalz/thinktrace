@@ -6,8 +6,9 @@
  */
 import { type Page, expect, test } from '@playwright/test';
 import { PACE, expectNoAxeViolations, signInAsSharedLearner, typeCode } from './support.ts';
+import { API as SERVER } from './slot.ts';
 
-const API = 'http://127.0.0.1:8766/api/v1';
+const API = `${SERVER}/api/v1`;
 const COUNTS = {
   exercises: 120,
   gym: 30,

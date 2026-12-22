@@ -9,13 +9,14 @@ import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Page, type Route, expect, test } from '@playwright/test';
 import { PACE } from './support.ts';
+import { API, SUFFIX, WEB } from './slot.ts';
 
 const WEB_DIR = join(import.meta.dirname, '..');
-const SITE_DIR = join(WEB_DIR, '..', '..', '.local', 'e2e-site');
+const SITE_DIR = join(WEB_DIR, '..', '..', '.local', `e2e-site${SUFFIX}`);
 const BUILT = 'http://127.0.0.1:5175';
 const ELSEWHERE = 'https://elsewhere.example';
 /** Not an address the page asks for itself, so every request for it comes from the worker. */
-const API_HEALTH = 'http://127.0.0.1:8766/health?from=worker';
+const API_HEALTH = `${API}/health?from=worker`;
 
 /** Everything the browser refused because of a policy while the page was open. */
 function refusals(page: Page): string[] {
@@ -106,7 +107,7 @@ async function answerElsewhere(page: Page): Promise<string[]> {
 }
 
 test.describe('in development', () => {
-  const worker = 'http://127.0.0.1:5174/src/lib/runner/worker.ts?worker_file&type=module';
+  const worker = `${WEB}/src/lib/runner/worker.ts?worker_file&type=module`;
 
   test('the worker cannot import or fetch from anywhere else', async ({ page }) => {
     const asked = await answerElsewhere(page);
@@ -150,7 +151,7 @@ test.describe('the built site', () => {
 
   test.beforeAll(async () => {
     test.setTimeout(120_000 * PACE);
-    const env = { ...process.env, VITE_API_BASE_URL: 'http://127.0.0.1:8766' };
+    const env = { ...process.env, VITE_API_BASE_URL: API };
     const out = ['--outDir', SITE_DIR];
     execFileSync('pnpm', ['exec', 'vite', 'build', ...out, '--emptyOutDir'], {
       cwd: WEB_DIR,

@@ -5,6 +5,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { PACE, expectNoAxeViolations, signInAsAdmin, signInAsSharedLearner } from './support.ts';
+import { API } from './slot.ts';
 
 const PAGES = [
   ['Overview', 'Overview'],
@@ -93,6 +94,6 @@ test('a learner cannot open the admin pages', async ({ page }) => {
   await signInAsSharedLearner(page);
   await page.goto('/admin/users');
   await expect(page.getByRole('heading', { name: 'Admins only' })).toBeVisible();
-  const refused = await page.request.get('http://127.0.0.1:8766/api/v1/admin/users');
+  const refused = await page.request.get(`${API}/api/v1/admin/users`);
   expect(refused.status()).toBe(403);
 });

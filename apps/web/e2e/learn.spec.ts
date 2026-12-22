@@ -10,8 +10,8 @@
  */
 import { type Page, expect, test } from '@playwright/test';
 import { PACE, expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
+import { API } from './slot.ts';
 
-const API = 'http://127.0.0.1:8766';
 const INTERVIEW = '/learn/interviews/pair-sum-good';
 
 interface ListedLesson {

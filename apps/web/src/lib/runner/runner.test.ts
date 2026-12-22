@@ -260,10 +260,25 @@ describe('createRunner', () => {
     await settle();
     workers[0]?.reply({ type: 'loaded', stdout: '' });
     workers[0]?.reply({ type: 'case', case: passed('a') });
-    workers[0]?.reply({ type: 'failed', message: 'RangeError: Maximum call stack size exceeded' });
+    workers[0]?.reply({ type: 'failed', message: 'RuntimeError: memory access out of bounds' });
     const failed = await result;
     expect(failed.status).toBe('error');
     expect(failed.error?.type).toBe('PythonStopped');
+    expect(failed.error?.traceback).toBe('RuntimeError: memory access out of bounds');
+    expect(failed.cases.map((c) => c.status)).toEqual(['pass', 'error', 'not_run']);
+  });
+
+  it('names runaway recursion that the browser stopped before Python did', async () => {
+    const { runner, workers } = setup();
+    const result = runner.run(REQUEST);
+    workers[0]?.ready();
+    await settle();
+    workers[0]?.reply({ type: 'loaded', stdout: '' });
+    workers[0]?.reply({ type: 'case', case: passed('a') });
+    workers[0]?.reply({ type: 'failed', message: 'RangeError: Maximum call stack size exceeded' });
+    const failed = await result;
+    expect(failed.status).toBe('error');
+    expect(failed.error?.type).toBe('RecursionError');
     expect(failed.error?.traceback).toBe('RangeError: Maximum call stack size exceeded');
     expect(failed.cases.map((c) => c.status)).toEqual(['pass', 'error', 'not_run']);
   });

@@ -40,6 +40,15 @@ describe('security headers', () => {
     expect(policy).not.toContain("'unsafe-");
   });
 
+  it('names the one socket that development needs, never every socket', () => {
+    const policy = pagePolicy({ ...SITE, development: true, devHost: '127.0.0.1:5173' });
+    expect(directive(policy, 'connect-src')).toEqual([
+      "'self'",
+      'https://api.thinktrace.example',
+      'ws://127.0.0.1:5173',
+    ]);
+  });
+
   it('knows a worker script in development and in the build', () => {
     expect(isWorkerScript('/src/lib/runner/worker.ts?worker_file&type=module')).toBe(true);
     expect(isWorkerScript('/workers/worker-abc.js')).toBe(true);

@@ -8,7 +8,7 @@
 !content
 !packages/contracts
 !docs/automation/TRANSCRIPT_VERIFICATION.json
-!AUDIO_EXPANSION_STATUS.md
+!docs/audio/AUDIO_EXPANSION_STATUS.md
 
 **/__pycache__
 **/.DS_Store

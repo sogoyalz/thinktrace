@@ -28,7 +28,9 @@ Run the ones for the part you changed, and all of them before a larger pull requ
 
 After changing an API route, run `pnpm gen:api` in `apps/web` and commit the generated files. After changing a table, add an Alembic migration.
 
-GitHub runs the quick checks on every pull request. The browser journeys and the speed limits run after a change lands on the default branch.
+GitHub runs the quick checks and the most important browser journeys on every pull request. All journeys and the speed limits run after a change lands on the default branch.
+
+After adding or updating a package, run `apps/api/.venv/bin/python scripts/third_party.py`.
 
 ## Rules that always hold
 

@@ -7,11 +7,16 @@
 #     is only for this database;
 #   - e-mails written to .local/e2e-outbox, where the tests read the links;
 #   - recordings kept in .local/e2e-storage, away from the development ones;
-#   - port 8766, allowing only the test web server on http://127.0.0.1:5174.
+#   - port 8766, allowing only the test web server on http://127.0.0.1:5174;
+#   - with E2E_SLOT=1 and so on, ports, a database and folders of that slot's own.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+
+# Set by playwright.config.ts for runs at the same time.
+SUFFIX="${E2E_SUFFIX:-}"
+DATABASE="thinktrace_e2e${SUFFIX//-/_}"
 
 COMPOSE=(docker compose --project-directory . -f infra/docker-compose.yml)
 
@@ -22,14 +27,14 @@ fi
 
 "${COMPOSE[@]}" up -d --wait
 "${COMPOSE[@]}" exec -T postgres psql -U thinktrace -d postgres -v ON_ERROR_STOP=1 -q \
-  -c "DROP DATABASE IF EXISTS thinktrace_e2e WITH (FORCE)" \
-  -c "CREATE DATABASE thinktrace_e2e"
+  -c "DROP DATABASE IF EXISTS \"$DATABASE\" WITH (FORCE)" \
+  -c "CREATE DATABASE \"$DATABASE\""
 
-export DATABASE_URL="postgresql://thinktrace:${POSTGRES_PASSWORD:-thinktrace_dev}@127.0.0.1:5433/thinktrace_e2e"
-export WEB_ORIGIN="http://127.0.0.1:5174"
+export DATABASE_URL="postgresql://thinktrace:${POSTGRES_PASSWORD:-thinktrace_dev}@127.0.0.1:5433/$DATABASE"
+export WEB_ORIGIN="http://127.0.0.1:${E2E_WEB_PORT:-5174}"
 export EMAIL_BACKEND=console
-export EMAIL_OUTBOX_DIR="$ROOT/.local/e2e-outbox"
-export STORAGE_LOCAL_DIR="$ROOT/.local/e2e-storage"
+export EMAIL_OUTBOX_DIR="$ROOT/.local/e2e-outbox$SUFFIX"
+export STORAGE_LOCAL_DIR="$ROOT/.local/e2e-storage$SUFFIX"
 export SIGNUP_MODE=open
 export AUDIO_PUBLIC=false
 # On, so that the pages for it can be tried. Only learners who agree to it are transcribed.
@@ -65,4 +70,4 @@ async def accounts(url: str) -> None:
 
 asyncio.run(accounts(os.environ["DATABASE_URL"]))
 PY
-exec uv run thinktrace-api serve --port 8766
+exec uv run thinktrace-api serve --port "${E2E_API_PORT:-8766}"

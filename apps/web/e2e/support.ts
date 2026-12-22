@@ -6,9 +6,12 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
+import { API, SUFFIX, WEB } from './slot.ts';
+
+export { API };
 
 /** scripts/e2e-api.sh writes e-mails here. */
-const OUTBOX = join(import.meta.dirname, '..', '..', '..', '.local', 'e2e-outbox');
+const OUTBOX = join(import.meta.dirname, '..', '..', '..', '.local', `e2e-outbox${SUFFIX}`);
 
 /** Every page is checked against WCAG 2.2 A and AA, colour contrast included. */
 export async function expectNoAxeViolations(page: Page): Promise<void> {
@@ -47,9 +50,6 @@ export async function emailedLink(to: string, path: string, timeoutMs = 10_000):
 /** Time limits are for a developer's computer. GitHub's are several times slower. */
 export const PACE = process.env.CI ? 4 : 1;
 
-/** The test servers, or the rehearsal of a deployment (playwright.rehearsal.config.ts). */
-export const API = process.env.E2E_API ?? 'http://127.0.0.1:8766';
-const WEB = process.env.E2E_WEB ?? 'http://127.0.0.1:5174';
 const PASSWORD = 'a long practice passphrase';
 
 function newAddress(): string {

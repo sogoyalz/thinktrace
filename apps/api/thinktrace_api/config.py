@@ -222,7 +222,8 @@ class Settings(BaseSettings):
 
     @property
     def docs_enabled(self) -> bool:
-        return self.app_env is not Environment.PRODUCTION
+        # A deployed site is open to anyone, staging too.
+        return self.app_env not in (Environment.STAGING, Environment.PRODUCTION)
 
     @property
     def tracebacks_in_logs(self) -> bool:

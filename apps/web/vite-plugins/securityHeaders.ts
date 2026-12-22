@@ -21,6 +21,8 @@ export interface SiteOptions {
   /** Where the API's links to sound lead, when that is not the API itself: the bucket. */
   readonly media?: readonly string[];
   readonly development?: boolean;
+  /** Host and port of the development server, for the socket that reloads pages. */
+  readonly devHost?: string;
   /** Ask search engines to leave the site out: for staging. */
   readonly hidden?: boolean;
 }
@@ -49,7 +51,7 @@ function policy(directives: Readonly<Record<string, readonly string[]>>): string
     .join('; ');
 }
 
-export function pagePolicy({ api, media = [], development = false }: SiteOptions): string {
+export function pagePolicy({ api, media = [], development = false, devHost }: SiteOptions): string {
   const apiOrigin = originOf(api);
   return policy({
     'default-src': ["'none'"],
@@ -60,7 +62,8 @@ export function pagePolicy({ api, media = [], development = false }: SiteOptions
     'img-src': ["'self'", 'data:'],
     // blob: a recording played back before it is sent.
     'media-src': ["'self'", 'blob:', apiOrigin, ...media.map(originOf)],
-    'connect-src': ["'self'", apiOrigin, ...(development ? ['ws:'] : [])],
+    // Never a bare "ws:": the standard lets it match every http address, and Safari does.
+    'connect-src': ["'self'", apiOrigin, ...(devHost === undefined ? [] : [`ws://${devHost}`])],
     'worker-src': ["'self'"],
     'manifest-src': ["'self'"],
     'base-uri': ["'none'"],
@@ -146,7 +149,9 @@ export function securityHeaders(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        for (const [name, value] of Object.entries(headersFor(req.url ?? '/', options))) {
+        for (const [name, value] of Object.entries(
+          headersFor(req.url ?? '/', { ...options, devHost: req.headers.host }),
+        )) {
           res.setHeader(name, value);
         }
         next();

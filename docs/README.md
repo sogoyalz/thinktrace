@@ -27,17 +27,19 @@ Start with the [project README](../README.md). These go deeper.
 
 | Document | What it covers |
 |---|---|
-| [PROJECT_REPORT.md](PROJECT_REPORT.md) | What is ready and what is left |
+| [STATUS.md](STATUS.md) | **Start here.** What works, what was checked, what is left, what waits |
+| [OWNER_DECISIONS.md](OWNER_DECISIONS.md) | What only the owner can decide, with the choices |
 | [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) | Each finding of the audit of 22 December 2026, and what became of it |
-| [STATUS.md](STATUS.md) | The detailed log of each phase |
+| [PUBLISHING.md](PUBLISHING.md) | The steps to make the repository public |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How the parts fit together, with pictures |
+| [PORTFOLIO.md](PORTFOLIO.md) | Showing the project to others: a demo, facts and trade-offs |
 | [AUDIENCE.md](AUDIENCE.md) | Who the site is for |
+| [audit/2026-12-22](audit/2026-12-22) | The reports of that audit, as they were written |
+| [archive](archive) | Old plans and reports. Not updated |
 
 ## Content and recordings
 
 | Document | What it covers |
 |---|---|
 | [CONTENT_REVIEW.md](CONTENT_REVIEW.md) | How a person reviews the words and the sound |
-| [CONTENT_INVENTORY.md](CONTENT_INVENTORY.md) | A count of the content on 15 December 2026, before the last recordings |
-| [COMMUNICATION_COURSE_PLAN.md](COMMUNICATION_COURSE_PLAN.md), [INTERVIEW_LIBRARY_PLAN.md](INTERVIEW_LIBRARY_PLAN.md), [QUESTION_BANK_PLAN.md](QUESTION_BANK_PLAN.md) | Plans for the course, the interviews and the questions |
-| [AUDIO_INTEGRATION_PLAN.md](AUDIO_INTEGRATION_PLAN.md), [OFFLINE_INTERVIEWER_PLAN.md](OFFLINE_INTERVIEWER_PLAN.md) | Plans for sound and the interviewer |
-| [audio](audio), [audit](audit), [automation](automation) | How the recordings were made, and the checks on them |
+| [audio](audio) | How the recordings are made, and what was spent |

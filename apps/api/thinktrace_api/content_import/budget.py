@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 INVENTORY = "content/audio/expansion/inventory.json"
-STATUS = "AUDIO_EXPANSION_STATUS.md"
+STATUS = "docs/audio/AUDIO_EXPANSION_STATUS.md"
 _USED = re.compile(r"([\d,]+) of ([\d,]+) used")
 
 

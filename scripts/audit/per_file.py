@@ -5,7 +5,7 @@
 Reads the audit outputs in private/audit (health_full.json, quality.json, second_opinion_summary.json,
 script_review/findings*.json), the transcript results and the manifest. Writes:
   private/audit/per_file_audit.json   full record (used by the review page)
-  docs/audit/per_file_audit.csv       ids and statuses only: no audio, no paths, no script text
+  docs/archive/2026-12-15-audit/per_file_audit.csv       ids and statuses only: no audio, no paths, no script text
 
 No status here says a person listened to anything. manual_review stays NOT_VERIFIED unless
 content/audio/listening_review.json holds a decision for that exact file.
@@ -167,7 +167,7 @@ def main() -> int:
         records[aid] = rec
 
     (AUD / "per_file_audit.json").write_text(json.dumps({"clips": records}, indent=1, ensure_ascii=False) + "\n")
-    out = ROOT / "docs" / "audit" / "per_file_audit.csv"
+    out = ROOT / "docs" / "archive" / "2026-12-15-audit" / "per_file_audit.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     keys = ["integrity", "audio_quality", "transcript", "technical_accuracy", "speaker",
             "integration_readiness", "manual_review"]

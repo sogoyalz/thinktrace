@@ -1,9 +1,9 @@
 # Agent instructions
 
-Source of truth: `PROJECT_PLAN.md` (§15 holds the full rules) and `AUDIO_GENERATION_PLAN.md`.
+Source of truth: `PROJECT_PLAN.md` (§15 holds the full rules) and `docs/archive/audio-plans/AUDIO_GENERATION_PLAN.md`.
 Progress: `docs/STATUS.md`.
 
-- Work one phase at a time. Write the phase plan in STATUS.md before coding. A phase is `done` only when its gate passes with real command output.
+- Work one phase at a time. A phase is `done` only when its gate passes with real command output.
 - Never push, merge, deploy, publish, spend credits, or change billing without the owner's explicit approval.
   Never run `tools.audio.generate --execute` unless the owner approved that exact cap in this session.
 - Never print, log or commit secrets. `ELEVENLABS_API_KEY` comes from the environment only.

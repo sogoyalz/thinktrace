@@ -5,8 +5,8 @@
  */
 import { expect, type Page, test } from '@playwright/test';
 import { PACE, expectNoAxeViolations, signInAsSharedLearner, typeCode } from './support.ts';
+import { API } from './slot.ts';
 
-const API = 'http://127.0.0.1:8766';
 const EDITOR = 'Solution in Python';
 const WRONG = `def pair_sum(nums, target):
     return [0, 1]`;

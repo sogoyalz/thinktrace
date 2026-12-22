@@ -46,15 +46,16 @@ async def test_health_never_contains_secrets() -> None:
     assert "s" * 40 not in text
 
 
-async def test_docs_are_served_outside_production(client: AsyncClient) -> None:
+async def test_docs_are_served_on_a_developers_computer(client: AsyncClient) -> None:
     assert (await client.get("/api/openapi.json")).status_code == 200
     assert (await client.get("/api/docs")).status_code == 200
 
 
-async def test_docs_are_hidden_in_production() -> None:
+@pytest.mark.parametrize("app_env", ["staging", "production"])
+async def test_docs_are_hidden_once_deployed(app_env: str) -> None:
     from tests.test_config import SAFE_DEPLOYED
 
-    app = create_app(make_settings(app_env="production", **SAFE_DEPLOYED), database=StubDatabase())
+    app = create_app(make_settings(app_env=app_env, **SAFE_DEPLOYED), database=StubDatabase())
     async with client_for(app) as client:
         headers = {"Host": "api.thinktrace.example"}
         assert (await client.get("/api/docs", headers=headers)).status_code == 404

@@ -95,7 +95,7 @@ The API is a separate uv project, not a workspace member of the root project:
 | `uv run thinktrace-api create-invite --uses 1 --days 14` | Make an invite code for `SIGNUP_MODE=invite`. The code is shown once. |
 | `uv run thinktrace-api export-judge-fixture --out ../../.local/judge-fixture.json` | Write every problem's tests with its reference solution, for the browser runner's tests (`pnpm test:e2e` runs it for you). It refuses any place inside the repository except `.local/`, because reference solutions must never be committed or shipped. Needs no database. |
 
-- **Interactive API docs:** http://127.0.0.1:8765/api/docs (not served in production).
+- **Interactive API docs:** http://127.0.0.1:8765/api/docs (not served in staging or production).
 - **Content routes:** `/api/v1/modules`, `/api/v1/search?q=`, `/api/v1/problems`, `/api/v1/lessons/{id}`, `/api/v1/questions/{id}`, `/api/v1/demos` and `/api/v1/audio/{asset_id}`. They need an active content release (`import-content --activate`), and answer 503 with `no_active_release` until there is one.
 - **Account routes:** `/api/v1/auth/*` (sign-up, sign-in, e-mail links), `/api/v1/me/*` (settings, consents, deleting the account) and `/api/v1/admin/*` (admins only). See "Signing in locally" below.
 - **Health check:** http://127.0.0.1:8765/health
@@ -137,7 +137,7 @@ It is off by default. To try it:
 
 ### Admin pages locally
 
-Make an admin with `create-admin` (above), sign in, and open http://127.0.0.1:5173/admin. Playing a clip needs the recordings in local storage (`upload-audio`). Run `import-content` again after changing `AUDIO_EXPANSION_STATUS.md` or the inventory, so the budget page shows the new numbers.
+Make an admin with `create-admin` (above), sign in, and open http://127.0.0.1:5173/admin. Playing a clip needs the recordings in local storage (`upload-audio`). Run `import-content` again after changing `docs/audio/AUDIO_EXPANSION_STATUS.md` or the inventory, so the budget page shows the new numbers.
 
 If maintenance mode locks you out, sign in as an admin: signing in always works.
 
@@ -214,6 +214,8 @@ The web app is in `apps/web/src`:
 | `pnpm test` | Vitest, once. `pnpm exec vitest` keeps watching. |
 | `bash scripts/perf.sh` (repo root) | Speed limits, see [Speed limits](#speed-limits) |
 | `bash scripts/rehearse.sh` (repo root) | The built site and the server image together, behind https, with two journeys in Chrome. See `DEPLOYMENT.md`. The browser tests use the development server, so this is the one that tries what visitors get |
+| `E2E_BROWSER=webkit pnpm test:e2e` | The same tests in Safari's engine (or `firefox`), after `pnpm exec playwright install webkit`. `E2E_EXECUTABLE` names one that is already there |
+| `E2E_SLOT=1 pnpm test:e2e runner.spec` | A second run at the same time, with its own ports (+10), database and folders. Two at once are fine on a fast computer; do not edit `apps/web` while they run, or the pages reload |
 | `pnpm test:e2e` | Playwright browser tests (`e2e/`). Needs Docker running and Google Chrome installed. It starts its own API (port 8766, a fresh `thinktrace_e2e` database each run with `content/` imported, e-mails in `.local/e2e-outbox`, recordings in `.local/e2e-storage`) and web server (port 5174), so `pnpm dev` can keep running. The runner tests also need `uv`: they export the judge fixture to `.local/judge-fixture.json` first. Without Google Chrome, run `pnpm exec playwright install chromium` and set `E2E_CHANNEL=chromium`. With `CI` set, every time limit is four times longer. |
 
 - **Recording** (`lib/recorder/`, `features/recordings/`): `capture.ts` keeps sound in IndexedDB, `upload.ts` sends it, and `RecorderPanel` is the control to put on a page. `test/media.ts` has a fake microphone for tests; Playwright uses Chrome's own fake one.

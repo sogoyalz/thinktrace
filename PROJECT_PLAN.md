@@ -1,7 +1,7 @@
 # ThinkTrace — Master implementation plan
 
 **Version:** 1.0 (proposed) · **Date:** December 14, 2026 · **Owner:** Sourav Goyal  
-**Status:** Planning only; no application code, API calls, repository changes, or credit spending performed.  
+**Status:** The first plan, kept as the product's idea and rules. [docs/STATUS.md](docs/STATUS.md) says what was built.  
 **Tagline:** Learn to think, code, and communicate like a software engineer.
 
 This is a build specification, not a report of completed work. It assumes a single student developer assisted by coding agents, a Mac development environment, and an ElevenLabs paid subscription ending around December 18, 2026. Exact plan, credit balance, billing timezone, hardware resources, existing repository compatibility, and asset distribution rights still need verification. Do not assume a specific credit balance or permission to spend it. The name is provisional; check naming conflicts before public release.

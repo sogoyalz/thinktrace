@@ -25,7 +25,7 @@ RUN uv sync --locked --no-default-groups $([ "$SPEECH" = 1 ] && echo --extra spe
 COPY content /app/content
 COPY packages/contracts /app/packages/contracts
 COPY docs/automation/TRANSCRIPT_VERIFICATION.json /app/docs/automation/
-COPY AUDIO_EXPANSION_STATUS.md /app/
+COPY docs/audio/AUDIO_EXPANSION_STATUS.md /app/docs/audio/
 
 # Only for scripts/rehearse.sh: stand-ins for the bucket and the e-mail server.
 FROM build AS stand-ins
