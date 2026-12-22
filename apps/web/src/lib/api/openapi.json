@@ -5877,6 +5877,18 @@
       "SessionCreate": {
         "additionalProperties": false,
         "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
           "mode": {
             "enum": ["practice", "explain_only", "debug", "simulator"],
             "title": "Mode",
@@ -12004,7 +12016,7 @@
         "tags": ["sessions"]
       },
       "post": {
-        "description": "Start a session on a problem of the active content release.",
+        "description": "Start a session on a problem of the active content release. Asking again with the same `id`\ngives the session that was started.",
         "operationId": "create_session_api_v1_sessions_post",
         "requestBody": {
           "content": {
@@ -12017,6 +12029,16 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "A session with this id was already started"
+          },
           "201": {
             "content": {
               "application/json": {
@@ -12030,6 +12052,12 @@
           "404": {
             "description": "No such problem"
           },
+          "409": {
+            "description": "Too many sessions are open, or another session has this id"
+          },
+          "413": {
+            "description": "No space left (code practice_storage_full)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -12039,6 +12067,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many sessions in a day"
           }
         },
         "summary": "Create Session",

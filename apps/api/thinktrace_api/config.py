@@ -85,6 +85,12 @@ class Settings(BaseSettings):
 
     # Recordings: how much audio each learner may keep, in MB.
     recording_quota_mb: int = Field(default=500, ge=1)
+    # Practice sessions: what one session, and all of a learner's sessions together, may store
+    # (events only; recordings have their own quota), and how many may be open at once.
+    session_max_events: int = Field(default=20_000, ge=100)
+    session_quota_mb: int = Field(default=20, ge=1)
+    practice_quota_mb: int = Field(default=200, ge=1)
+    max_open_sessions: int = Field(default=20, ge=1)
     # Run background jobs inside the API process. None: yes in development, so nothing else has
     # to be started; elsewhere `thinktrace-api worker` runs on its own.
     worker_in_api: bool | None = None
@@ -94,6 +100,11 @@ class Settings(BaseSettings):
     speech_model: str = "small.en"
     speech_threads: int = Field(default=4, ge=1, le=64)
     transcription_minutes_per_day: int = Field(default=60, ge=1)
+
+    # How many days the security log is kept: sign-ins and failed tries, and everything else (what
+    # admins did, changes to accounts). The privacy notice names both; change it there as well.
+    signin_log_days: int = Field(default=90, ge=1, le=3650)
+    admin_log_days: int = Field(default=365, ge=1, le=3650)
 
     # Email
     email_backend: Literal["console", "provider"] = "console"

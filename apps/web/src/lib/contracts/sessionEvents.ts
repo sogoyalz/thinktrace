@@ -10,6 +10,7 @@ export type SessionEvent =
   | SessionStartedEvent
   | SessionGapEvent
   | SessionEndedEvent
+  | SessionEventsLostEvent
   | SessionSubmittedEvent
   | CodeSnapshotEvent
   | RunRequestedEvent
@@ -87,6 +88,27 @@ export interface SessionEndedEvent {
 }
 export interface SessionEndedPayload {
   reason: 'finished';
+}
+export interface SessionEventsLostEvent {
+  schema_version: 1;
+  event_id: Uuid;
+  seq: Seq;
+  t_ms: TimeMs;
+  type: 'session.events_lost';
+  payload: SessionEventsLostPayload;
+}
+/**
+ * Work that could not be saved and that the learner chose to leave out, so that the session could go on or end. It takes the place of the events that were lost.
+ */
+export interface SessionEventsLostPayload {
+  count: number;
+  /**
+   * The kinds of event that were lost, each once.
+   *
+   * @minItems 1
+   * @maxItems 30
+   */
+  types: [string, ...string[]];
 }
 export interface SessionSubmittedEvent {
   schema_version: 1;

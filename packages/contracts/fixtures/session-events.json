@@ -53,7 +53,10 @@
         "kind": "run",
         "revision": 2,
         "sha256": "392c9353cc3b09623f83ae154b88ea47ed6827bff10ee6b0ad55835bbe6a5448",
-        "case_ids": ["example", "edge-1"]
+        "case_ids": [
+          "example",
+          "edge-1"
+        ]
       }
     },
     {
@@ -182,7 +185,9 @@
         "signal": "proposes_brute",
         "stage": "optimization",
         "hint_level": 0,
-        "say": ["ivb-reason-02"]
+        "say": [
+          "ivb-reason-02"
+        ]
       }
     },
     {
@@ -246,6 +251,20 @@
         "recording_id": "0193b3a0-0000-7000-8000-0000000000c1",
         "segment_no": 1,
         "reason": "stopped"
+      }
+    },
+    {
+      "schema_version": 1,
+      "event_id": "0193b3a0-0000-7000-8000-000000000018",
+      "seq": 18,
+      "t_ms": 31000,
+      "type": "session.events_lost",
+      "payload": {
+        "count": 2,
+        "types": [
+          "run.completed",
+          "candidate.note"
+        ]
       }
     }
   ],
@@ -565,7 +584,9 @@
           "signal": "proposes_brute",
           "stage": "optimization",
           "hint_level": -1,
-          "say": ["ivb-reason-02"]
+          "say": [
+            "ivb-reason-02"
+          ]
         }
       }
     },
@@ -633,6 +654,23 @@
           "idx": 0,
           "bytes": 2097153,
           "sha256": "392c9353cc3b09623f83ae154b88ea47ed6827bff10ee6b0ad55835bbe6a5448"
+        }
+      }
+    },
+    {
+      "why": "lost work that lost nothing",
+      "expect": "payload.count must be at least 1",
+      "event": {
+        "schema_version": 1,
+        "event_id": "0193b3a0-0000-7000-8000-000000000117",
+        "seq": 18,
+        "t_ms": 31000,
+        "type": "session.events_lost",
+        "payload": {
+          "count": 0,
+          "types": [
+            "run.completed"
+          ]
         }
       }
     }

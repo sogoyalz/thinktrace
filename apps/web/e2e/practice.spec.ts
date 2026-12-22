@@ -6,7 +6,14 @@
  * reload and is sent afterwards. Runs against a real API and database (see playwright.config.ts).
  */
 import { type Page, expect, test } from '@playwright/test';
-import { API, PACE, expectNoAxeViolations, signUp, typeCode } from './support.ts';
+import {
+  API,
+  PACE,
+  expectNoAxeViolations,
+  signInAsSharedLearner,
+  signUp,
+  typeCode,
+} from './support.ts';
 
 const SOLUTION = `def pair_sum(nums: list[int], target: int) -> list[int]:
     seen = {}
@@ -218,4 +225,100 @@ test('pick a problem, code, run, submit, reload and finish', async ({ page }) =>
   for (const { rating, evidence: proof } of findings) {
     expect(rating === null).toBe(proof.length === 0);
   }
+});
+
+/** Starts a session on Pair Sum, straight from its setup page. */
+async function startPairSum(page: Page): Promise<string> {
+  await page.goto('/practice/pair-sum/setup');
+  await page.getByRole('button', { name: 'Start the session' }).click();
+  await expect(page).toHaveURL(/\/practice\/session\/[0-9a-f-]{36}$/);
+  return page.url().split('/').at(-1) ?? '';
+}
+
+async function endSession(page: Page) {
+  await page.getByRole('button', { name: 'End session' }).click();
+  const dialog = page.getByRole('dialog', { name: 'End this session?' });
+  await dialog.getByRole('button', { name: 'End session' }).click();
+  return dialog;
+}
+
+// TT-01: this left a session that could never be saved or ended, even after a reload.
+test('a program that prints a null character does not lock the session', async ({ page }) => {
+  test.setTimeout(180_000 * PACE);
+  await signInAsSharedLearner(page);
+  const sessionId = await startPairSum(page);
+  const code = `def pair_sum(nums, target):
+    print(chr(0) + "half a pair: " + chr(0xD83D))
+    return chr(0)
+`;
+  await typeCode(page, EDITOR, code);
+  await page.getByRole('button', { name: 'Run examples' }).click();
+  await expect(page.getByRole('region', { name: 'Test results' })).toContainText(
+    /0 of \d+ tests passed/,
+    { timeout: 90_000 },
+  );
+  await expect
+    .poll(async () => (await keptOnDevice(page, sessionId)).events, { timeout: 15_000 })
+    .toBe(0);
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+
+  await page.reload();
+  await expect(page.locator('.view-lines')).toContainText('half a pair', { timeout: 30_000 });
+  await page.getByRole('textbox', { name: 'Your notes' }).fill('Written after the reload.');
+  await endSession(page);
+  await expect(page).toHaveURL(new RegExp(`/review/${sessionId}$`), { timeout: 30_000 });
+  await page.getByRole('slider', { name: 'Time in the session' }).press('End');
+  await expect(page.getByRole('region', { name: 'Your notes' })).toContainText(
+    'Written after the reload.',
+  );
+  const session = await stored(page, sessionId);
+  expect(session.status).not.toBe('active');
+  expect(session.resume.code?.source).toBe(code);
+});
+
+test('a session can end without the one thing the server cannot save', async ({ page }) => {
+  test.setTimeout(180_000 * PACE);
+  await signInAsSharedLearner(page);
+  const sessionId = await startPairSum(page);
+  // Whatever the reason: the server fails on this event, every time.
+  await page.route(`${API}/api/v1/sessions/${sessionId}/events`, async (route) => {
+    if (route.request().postData()?.includes('UNSAVEABLE') !== true) return route.continue();
+    return route.fulfill({
+      status: 500,
+      headers: {
+        'access-control-allow-origin': new URL(page.url()).origin,
+        'access-control-allow-credentials': 'true',
+      },
+      json: {
+        error: {
+          code: 'internal_error',
+          message: 'Something went wrong on our side. Try again later.',
+          retryable: false,
+          request_id: 'e2e',
+        },
+      },
+    });
+  });
+  const notes = page.getByRole('textbox', { name: 'Your notes' });
+  await notes.fill('UNSAVEABLE');
+  await expect(page.getByText('Not saved', { exact: true })).toBeVisible({ timeout: 60_000 });
+  await expectNoAxeViolations(page);
+  await notes.fill('What I meant to keep.');
+
+  // It is still there after a reload, and says so rather than pretending to be offline.
+  await page.reload();
+  await expect(notes).toHaveValue('What I meant to keep.', { timeout: 30_000 });
+  const dialog = await endSession(page);
+  await expect(dialog.getByRole('alert')).toContainText('The session could not be ended', {
+    timeout: 60_000,
+  });
+  await expect(dialog).toContainText('without one version of your notes');
+  await expectNoAxeViolations(page);
+  await dialog.getByRole('button', { name: 'End without it' }).click();
+  await expect(page).toHaveURL(new RegExp(`/review/${sessionId}$`), { timeout: 30_000 });
+  const session = await stored(page, sessionId);
+  expect(session.status).not.toBe('active');
+  expect(session.resume.notes.notes).toBe('What I meant to keep.');
+  await expect(page.getByText(/^Part of this session could not be saved/)).toBeVisible();
+  expect((await keptOnDevice(page, sessionId)).events).toBe(0);
 });

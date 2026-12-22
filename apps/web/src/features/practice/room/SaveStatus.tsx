@@ -6,21 +6,24 @@
 import { Button } from '../../../components/ui/Button.tsx';
 import { Icon, Spinner } from '../../../components/ui/Icon.tsx';
 import type { UploadState } from '../recorder/uploader.ts';
+import { refusedName, stoppedReason, waitingReason } from './saveMessages.ts';
 
 interface SaveStatusProps {
   readonly upload: UploadState;
   readonly onRetry: () => void;
+  /** Go on without the one thing that could not be saved. */
+  readonly onLeaveOut: () => void;
 }
 
 function announcement(upload: UploadState): string {
   if (upload.kind === 'waiting') {
-    return 'Not connected. Your work is kept on this device and will be sent when the connection is back.';
+    return `${waitingReason(upload.error)} Your work is kept on this device and will be sent as soon as that works again.`;
   }
-  if (upload.kind === 'stopped') return `Your work could not be saved. ${upload.error.message}`;
+  if (upload.kind === 'stopped') return stoppedReason(upload);
   return '';
 }
 
-export function SaveStatus({ upload, onRetry }: SaveStatusProps) {
+export function SaveStatus({ upload, onRetry, onLeaveOut }: SaveStatusProps) {
   return (
     <div className="flex items-center gap-2 text-sm">
       {upload.kind === 'saved' && (
@@ -50,6 +53,11 @@ export function SaveStatus({ upload, onRetry }: SaveStatusProps) {
           <Button size="sm" variant="secondary" onClick={onRetry}>
             Try saving again
           </Button>
+          {upload.remedy === 'event' && (
+            <Button size="sm" variant="ghost" onClick={onLeaveOut}>
+              Leave out {refusedName(upload.refused)}
+            </Button>
+          )}
         </>
       )}
       <span role="status" className="sr-only">

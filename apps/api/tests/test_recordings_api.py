@@ -260,7 +260,7 @@ async def test_finishing_needs_every_chunk(ada: Speaker) -> None:
 
 async def test_recording_needs_consent(ada: Speaker, session: AsyncSession) -> None:
     session_id = (await ada.start())["id"]
-    withdrawn = await ada.send("POST", "/me/consents", {"kind": "recording", "version": "v1", "granted": False})
+    withdrawn = await ada.send("POST", "/me/consents", {"kind": "recording", "version": "2026-12-20", "granted": False})
     assert withdrawn.status_code == 200
     assert code(await ada.new(session_id=session_id)) == (403, "recording_consent_required")
     assert (await session.scalars(select(Recording))).all() == []

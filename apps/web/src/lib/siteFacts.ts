@@ -27,8 +27,11 @@ export const SITE: SiteFacts = {
 export const MINIMUM_AGE = 18;
 /** Whoever runs the site must delete its backups by then (docs/DEPLOYMENT.md, "Backups"). */
 export const BACKUP_DAYS = 30;
+/** Days the security log is kept: the API's SIGNIN_LOG_DAYS and ADMIN_LOG_DAYS must match. */
+export const SIGN_IN_LOG_DAYS = 90;
+export const ACCOUNT_LOG_DAYS = 365;
 /** When the terms and the privacy notice last changed. */
-export const LEGAL_DATE = '20 December 2026';
+export const LEGAL_DATE = '22 December 2026';
 
 const MISSING: Readonly<Record<keyof SiteFacts, string>> = {
   operator: 'who runs it',

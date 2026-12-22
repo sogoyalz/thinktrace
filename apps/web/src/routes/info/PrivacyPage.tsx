@@ -1,5 +1,11 @@
 import { TextLink } from '../../components/ui/Link.tsx';
-import { BACKUP_DAYS, MINIMUM_AGE, SITE } from '../../lib/siteFacts.ts';
+import {
+  ACCOUNT_LOG_DAYS,
+  BACKUP_DAYS,
+  MINIMUM_AGE,
+  SIGN_IN_LOG_DAYS,
+  SITE,
+} from '../../lib/siteFacts.ts';
 import { Contact, InfoPage } from './InfoPage.tsx';
 
 export function PrivacyPage() {
@@ -99,8 +105,11 @@ export function PrivacyPage() {
       </p>
       <h2>For how long</h2>
       <ul>
+        <li>Your account, practice and answers: until you delete them or your account.</li>
         <li>
-          Your account, practice, answers and security log: until you delete them or your account.
+          The security log: {SIGN_IN_LOG_DAYS} days for sign-ins and failed tries, and{' '}
+          {ACCOUNT_LOG_DAYS} days for changes to accounts. Deleting your account deletes your part
+          of it earlier.
         </li>
         <li>
           Recordings and their text: until you delete them, or for the time you choose in Settings

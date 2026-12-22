@@ -352,14 +352,6 @@ async def test_session_started_must_match_the_session(ada: Learner) -> None:
     assert body["error"]["code"] == "session_mismatch"
 
 
-async def test_a_session_has_an_event_limit(ada: Learner, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("thinktrace_api.sessions.events.MAX_SESSION_EVENTS", 3)
-    sid = (await ada.start())["id"]
-    await ada.post_events(sid, [started(), note(2, "a")])
-    body = await ada.post_events(sid, [note(3, "b"), note(4, "c")], status=413)
-    assert body["error"]["code"] == "session_too_large"
-
-
 async def test_an_oversized_event_is_413(ada: Learner, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("thinktrace_api.sessions.events.MAX_EVENT_BYTES", 1_000)
     sid = (await ada.start())["id"]

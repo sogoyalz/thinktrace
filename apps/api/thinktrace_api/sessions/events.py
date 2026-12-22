@@ -12,12 +12,17 @@ so the same batch may arrive more than once:
 `code.snapshot` events are also written to `code_snapshots`, and `run.completed` events to
 `runs`, so replay and the history page need not read the whole log. A `session.submitted` event
 marks the session as submitted straight away.
+
+Text the database cannot store (text_safety.py) is replaced rather than refused. Work that still
+cannot be stored must not keep a session open for ever: the learner may leave it out, and the
+browser then sends a `session.events_lost` event in its place.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 import uuid
 from dataclasses import dataclass
 from typing import Any
@@ -25,16 +30,22 @@ from typing import Any
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from thinktrace_api.config import Settings
 from thinktrace_api.errors import AppError
 from thinktrace_api.models import CodeSnapshot, PracticeSession, ProblemTest, Run, SessionEvent
 from thinktrace_api.models.practice import MAX_SNAPSHOT_BYTES
 from thinktrace_api.sessions.contracts import event_problem
+from thinktrace_api.text_safety import REPLACEMENT, storable_code, storable_json
 
 MAX_BATCH_EVENTS = 200
 # One event as canonical JSON. A 64 KiB snapshot fits even when JSON escaping doubles it.
 MAX_EVENT_BYTES = 256 * 1024
-MAX_SESSION_EVENTS = 20_000
+# A full session can still be ended: the batch that ends it may go this far over the limits.
+ENDING_EVENTS = 400
+ENDING_BYTES = 2 * 1024 * 1024
+ENDED = "session.ended"
 MAX_GAPS_REPORTED = 50
+_LONE_SURROGATE = re.compile("[\ud800-\udfff]")
 ENVELOPE = ("schema_version", "event_id", "seq", "t_ms", "type", "payload")
 
 
@@ -50,6 +61,24 @@ class CheckedEvent:
     type: str
     payload: dict[str, Any]
     digest: str
+    size: int
+
+
+@dataclass(frozen=True)
+class Limits:
+    """How much may be stored, in events and bytes of canonical JSON."""
+
+    session_events: int
+    session_bytes: int
+    account_bytes: int
+
+    @classmethod
+    def of(cls, settings: Settings) -> Limits:
+        return cls(
+            session_events=settings.session_max_events,
+            session_bytes=settings.session_quota_mb * 1024 * 1024,
+            account_bytes=settings.practice_quota_mb * 1024 * 1024,
+        )
 
 
 @dataclass(frozen=True)
@@ -65,9 +94,24 @@ def _label(index: int, event: Any) -> str:
     return f"Event {index + 1}" + (f" (seq {seq})" if isinstance(seq, int) else "")
 
 
+def _storable(event: dict[str, Any]) -> dict[str, Any]:
+    """The event without text that the database cannot store. The same event always gives the same
+    result, so one that is sent twice is still recognised."""
+    if event["type"] != "code.snapshot":
+        cleaned: dict[str, Any] = storable_json(event)
+        return cleaned
+    payload = event["payload"]
+    source = storable_code(payload["source"])
+    if source == payload["source"]:
+        return event
+    sha256 = hashlib.sha256(source.encode()).hexdigest()
+    return {**event, "payload": {**payload, "source": source, "sha256": sha256}}
+
+
 def _check_payload(event_type: str, payload: dict[str, Any], label: str, index: int) -> None:
     if event_type == "code.snapshot":
-        source = payload["source"].encode()
+        # As the browser hashes it: half a surrogate pair becomes U+FFFD.
+        source = _LONE_SURROGATE.sub(REPLACEMENT, payload["source"]).encode()
         if len(source) > MAX_SNAPSHOT_BYTES:
             raise AppError(
                 413,
@@ -102,6 +146,8 @@ def check_events(raw: list[Any]) -> list[CheckedEvent]:
         problem = event_problem(event)
         if problem is not None:
             raise AppError(422, "invalid_event", f"{label}: {problem}", details={"index": index})
+        _check_payload(event["type"], event["payload"], label, index)
+        event = _storable(event)
         body = canonical_json({key: event[key] for key in ENVELOPE})
         if len(body) > MAX_EVENT_BYTES:
             raise AppError(
@@ -110,7 +156,6 @@ def check_events(raw: list[Any]) -> list[CheckedEvent]:
                 f"{label} is larger than {MAX_EVENT_BYTES // 1024} KiB.",
                 details={"index": index, "limit_bytes": MAX_EVENT_BYTES},
             )
-        _check_payload(event["type"], event["payload"], label, index)
         event_id = uuid.UUID(event["event_id"])
         if event["seq"] in seqs or event_id in ids:
             raise AppError(
@@ -126,6 +171,7 @@ def check_events(raw: list[Any]) -> list[CheckedEvent]:
                 type=event["type"],
                 payload=event["payload"],
                 digest=hashlib.sha256(body).hexdigest(),
+                size=len(body),
             )
         )
     return sorted(checked, key=lambda e: e.seq)
@@ -242,9 +288,42 @@ async def _case_ids(db: AsyncSession, session: PracticeSession) -> set[str]:
     return set(rows.all())
 
 
-async def store_batch(db: AsyncSession, session: PracticeSession, events: list[CheckedEvent]) -> BatchResult:
-    """Store the new events of a checked batch. The caller holds a lock on the session row and
-    commits; any AppError means nothing should be committed."""
+async def account_bytes(db: AsyncSession, user_id: uuid.UUID) -> int:
+    """What all of a learner's sessions hold."""
+    total = select(func.coalesce(func.sum(PracticeSession.event_bytes), 0)).where(PracticeSession.user_id == user_id)
+    return int(await db.scalar(total) or 0)
+
+
+async def _check_room(db: AsyncSession, session: PracticeSession, new: list[CheckedEvent], limits: Limits) -> int:
+    """Refuse a batch that does not fit. Returns its size. A batch that ends the session may go
+    a little over, or a full session could never be ended."""
+    size = sum(e.size for e in new)
+    ending = any(e.type == ENDED for e in new)
+    spare_events, spare_bytes = (ENDING_EVENTS, ENDING_BYTES) if ending else (0, 0)
+    if (
+        session.event_count + len(new) > limits.session_events + spare_events
+        or session.event_bytes + size > limits.session_bytes + spare_bytes
+    ):
+        raise AppError(
+            413,
+            "session_full",
+            "This session holds as much as one session can. End it, and start a new one to go on.",
+        )
+    if not ending and await account_bytes(db, session.user_id) + size > limits.account_bytes:
+        raise AppError(
+            413,
+            "practice_storage_full",
+            "Your practice sessions use all the space you have. End this session, then delete old ones.",
+        )
+    return size
+
+
+async def store_batch(
+    db: AsyncSession, session: PracticeSession, events: list[CheckedEvent], limits: Limits
+) -> BatchResult:
+    """Store the new events of a checked batch. The caller holds locks on the learner's and the
+    session's rows, so that no other batch is counted at the same time, and commits; any AppError
+    means nothing should be committed."""
     seqs = [e.seq for e in events]
     ids = [e.event_id for e in events]
     rows = (
@@ -277,13 +356,9 @@ async def store_batch(db: AsyncSession, session: PracticeSession, events: list[C
     if new and session.status != "active":
         raise AppError(409, "session_not_active", "This session has ended, so it cannot take new events.")
     if new:
-        count = int(await db.scalar(select(func.count()).where(SessionEvent.session_id == session.id)) or 0)
-        if count + len(new) > MAX_SESSION_EVENTS:
-            raise AppError(
-                413,
-                "session_too_large",
-                f"A session can hold at most {MAX_SESSION_EVENTS} events. End this session and start a new one.",
-            )
+        size = await _check_room(db, session, new, limits)
+        session.event_count += len(new)
+        session.event_bytes += size
         all_case_ids = (
             await _case_ids(db, session)
             if any(e.type == "run.completed" and e.payload["kind"] == "submit" for e in new)

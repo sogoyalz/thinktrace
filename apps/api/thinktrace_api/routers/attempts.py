@@ -19,9 +19,11 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from thinktrace_api.activity import add_activity, local_day, start_of_day, start_of_day_after, user_zone
+from thinktrace_api.auth import rate_limit as limits
 from thinktrace_api.auth.sessions import now
 from thinktrace_api.content_release import ActiveRelease
 from thinktrace_api.db import DbSession
+from thinktrace_api.deps import AppSettings
 from thinktrace_api.errors import AppError
 from thinktrace_api.feedback.service import evaluate_attempt
 from thinktrace_api.models import Attempt, ContentItem, ItemProgress, Module, Recording, User
@@ -306,8 +308,10 @@ async def save_attempt(
     db: DbSession,
     release_id: ActiveRelease,
     viewer: SignedIn,
+    settings: AppSettings,
 ) -> AttemptSaved:
     user_id = require_user_id(viewer)
+    await limits.count_and_check(db, settings, (limits.ATTEMPTS_PER_USER, str(user_id)))
     item, module = await find_item(db, release_id, module_id, item_id)
     self_check = _self_check(item, body.covered)
     given, auto_check = _check_response(item, module, body.response)

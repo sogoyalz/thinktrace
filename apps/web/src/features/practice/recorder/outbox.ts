@@ -34,6 +34,11 @@ export interface Outbox {
   mark(sessionId: string): Promise<SessionMark | undefined>;
   /** Forget events the server has stored. */
   remove(sessionId: string, seqs: readonly number[]): Promise<void>;
+  /**
+   * Put `row` in the place of events that cannot be saved, and move the session's mark back (or
+   * forward) to `lastSeq`, together.
+   */
+  leaveOut(row: OutboxRow, seqs: readonly number[], lastSeq: number): Promise<void>;
   /** Forget everything about a session: after it finishes, or is deleted. */
   clear(sessionId: string): Promise<void>;
   /** Sessions with waiting events, apart from other people's. */
@@ -93,6 +98,15 @@ class IndexedDbOutbox implements Outbox {
 
   async remove(sessionId: string, seqs: readonly number[]): Promise<void> {
     await this.#db.events.bulkDelete(seqs.map((seq): [string, number] => [sessionId, seq]));
+  }
+
+  async leaveOut(row: OutboxRow, seqs: readonly number[], lastSeq: number): Promise<void> {
+    const db = this.#db;
+    await db.transaction('rw', db.events, db.marks, async () => {
+      await db.events.bulkDelete(seqs.map((seq): [string, number] => [row.session_id, seq]));
+      await db.events.put(row);
+      await db.marks.update(row.session_id, { last_seq: lastSeq });
+    });
   }
 
   async clear(sessionId: string): Promise<void> {
@@ -166,6 +180,15 @@ export class MemoryOutbox implements Outbox {
     const rows = this.#rows.get(sessionId);
     for (const seq of seqs) rows?.delete(seq);
     return Promise.resolve();
+  }
+
+  async leaveOut(row: OutboxRow, seqs: readonly number[], lastSeq: number): Promise<void> {
+    await this.remove(row.session_id, seqs);
+    const rows = this.#rows.get(row.session_id) ?? new Map<number, OutboxRow>();
+    rows.set(row.seq, row);
+    this.#rows.set(row.session_id, rows);
+    const mark = this.#marks.get(row.session_id);
+    if (mark !== undefined) this.#marks.set(row.session_id, { ...mark, last_seq: lastSeq });
   }
 
   clear(sessionId: string): Promise<void> {

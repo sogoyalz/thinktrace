@@ -7,6 +7,7 @@ import { useParams } from 'react-router';
 import { usePageTitle } from '../../stores/pageTitle.ts';
 import { Card } from '../../components/ui/Card.tsx';
 import { ErrorState } from '../../components/ui/ErrorState.tsx';
+import { Icon } from '../../components/ui/Icon.tsx';
 import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
 import { type SessionDetail, useProblem, useSessionDetail } from '../../features/practice/api.ts';
@@ -86,8 +87,16 @@ function Reviewed({ detail, events, recordings }: ReviewedProps) {
       ),
     [events],
   );
+  const lost = events.some((event) => event.type === 'session.events_lost');
   return (
     <>
+      {lost && (
+        <p className="flex max-w-3xl items-start gap-2 rounded-control border border-warn bg-warn-soft p-3">
+          <Icon name="alert" className="mt-0.5 shrink-0 text-warn" />
+          Part of this session could not be saved, so the replay and the feedback do not have all of
+          it.
+        </p>
+      )}
       <ReplayView
         {...view}
         speakers={SPEAKERS}

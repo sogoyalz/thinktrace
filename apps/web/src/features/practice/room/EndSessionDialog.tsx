@@ -5,14 +5,17 @@
 import { Button } from '../../../components/ui/Button.tsx';
 import { Dialog } from '../../../components/ui/Dialog.tsx';
 import { Icon } from '../../../components/ui/Icon.tsx';
+import type { UploadState } from '../recorder/uploader.ts';
+import { leaveOutMeaning, waitingReason } from './saveMessages.ts';
 
 interface EndSessionDialogProps {
   readonly open: boolean;
   readonly onClose: () => void;
   readonly onConfirm: () => void;
   readonly ending: boolean;
-  /** Ending is waiting for the connection to come back. */
-  readonly waiting: boolean;
+  readonly upload: UploadState;
+  /** End without the work that the server refuses. */
+  readonly onLeaveOut: () => void;
   readonly error: string | null;
   /** A solution can be submitted in this mode, but none has been. */
   readonly notSubmitted: boolean;
@@ -23,7 +26,8 @@ export function EndSessionDialog({
   onClose,
   onConfirm,
   ending,
-  waiting,
+  upload,
+  onLeaveOut,
   error,
   notSubmitted,
 }: EndSessionDialogProps) {
@@ -48,11 +52,11 @@ export function EndSessionDialog({
         <p>You have not submitted a solution. You can still end the session without one.</p>
       )}
       <div role="status">
-        {ending && waiting && (
+        {ending && upload.kind === 'waiting' && (
           <p className="flex items-start gap-2">
             <Icon name="alert" className="mt-0.5 shrink-0 text-warn" />
-            Not connected. Your work is kept on this device. The session ends as soon as it has been
-            sent, or you can keep working and end it later.
+            {waitingReason(upload.error)} Your work is kept on this device. The session ends as soon
+            as it has been sent, or you can keep working and end it later.
           </p>
         )}
       </div>
@@ -61,6 +65,14 @@ export function EndSessionDialog({
           <Icon name="alert" className="mt-0.5 shrink-0" />
           {error}
         </p>
+      )}
+      {error !== null && upload.kind === 'stopped' && upload.remedy !== null && (
+        <div className="flex flex-col items-start gap-2">
+          <p>{leaveOutMeaning(upload)}</p>
+          <Button variant="secondary" onClick={onLeaveOut}>
+            End without it
+          </Button>
+        </div>
       )}
     </Dialog>
   );

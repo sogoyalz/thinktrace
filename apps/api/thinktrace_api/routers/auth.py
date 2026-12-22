@@ -40,6 +40,7 @@ from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppMailer, AppSettings
 from thinktrace_api.errors import AppError
 from thinktrace_api.flags import Flags, load_flags
+from thinktrace_api.legal import check_version
 from thinktrace_api.mailer import Email, send_quietly
 from thinktrace_api.models import AuthSession, Consent, Invite, User, UserSettings
 from thinktrace_api.security import email_hash, ip_hash, sha256_hex
@@ -208,6 +209,7 @@ async def register(
     settings: AppSettings,
     mailer: AppMailer,
 ) -> UserOut:
+    check_version("terms", body.terms_version)
     await limits.count_and_check(db, settings, (limits.REGISTER_PER_IP, client_ip(request)))
     flags = await load_flags(db, settings)
     if flags.signup_mode is SignupMode.CLOSED:

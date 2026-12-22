@@ -7,6 +7,7 @@
     { "$ref": "#/$defs/SessionStartedEvent" },
     { "$ref": "#/$defs/SessionGapEvent" },
     { "$ref": "#/$defs/SessionEndedEvent" },
+    { "$ref": "#/$defs/SessionEventsLostEvent" },
     { "$ref": "#/$defs/SessionSubmittedEvent" },
     { "$ref": "#/$defs/CodeSnapshotEvent" },
     { "$ref": "#/$defs/RunRequestedEvent" },
@@ -102,6 +103,22 @@
       "additionalProperties": false,
       "required": ["reason"],
       "properties": { "reason": { "enum": ["finished"] } }
+    },
+    "SessionEventsLostPayload": {
+      "description": "Work that could not be saved and that the learner chose to leave out, so that the session could go on or end. It takes the place of the events that were lost.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "types"],
+      "properties": {
+        "count": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "types": {
+          "description": "The kinds of event that were lost, each once.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": { "type": "string", "minLength": 1, "maxLength": 60 }
+        }
+      }
     },
     "SessionSubmittedPayload": {
       "type": "object",
@@ -238,6 +255,19 @@
         "t_ms": { "$ref": "#/$defs/TimeMs" },
         "type": { "const": "session.ended" },
         "payload": { "$ref": "#/$defs/SessionEndedPayload" }
+      }
+    },
+    "SessionEventsLostEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "event_id", "seq", "t_ms", "type", "payload"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "event_id": { "$ref": "#/$defs/Uuid" },
+        "seq": { "$ref": "#/$defs/Seq" },
+        "t_ms": { "$ref": "#/$defs/TimeMs" },
+        "type": { "const": "session.events_lost" },
+        "payload": { "$ref": "#/$defs/SessionEventsLostPayload" }
       }
     },
     "SessionSubmittedEvent": {

@@ -314,7 +314,7 @@ function Room({
     }
   }
 
-  async function endSession() {
+  async function endSession(leaveOut = false) {
     endTry.current += 1;
     const attempt = endTry.current;
     setEnding(true);
@@ -322,6 +322,7 @@ function Room({
     interview?.stopSpeaking();
     try {
       await mic.end();
+      if (leaveOut) await recorder.leaveOutUnsaved();
       const lastSeq = await recorder.end();
       // The learner went back to work while this waited for the connection.
       if (attempt !== endTry.current) return;
@@ -504,6 +505,11 @@ function Room({
             onRetry={() => {
               recorder.retryUpload();
             }}
+            onLeaveOut={() => {
+              recorder.leaveOutUnsaved().catch((error: unknown) => {
+                toast.error(messageFor(error));
+              });
+            }}
           />
           <Button
             variant="secondary"
@@ -544,7 +550,10 @@ function Room({
           void endSession();
         }}
         ending={ending}
-        waiting={upload.kind === 'waiting'}
+        upload={upload}
+        onLeaveOut={() => {
+          void endSession(true);
+        }}
         error={endError}
         notSubmitted={!explainOnly && !submitted}
       />

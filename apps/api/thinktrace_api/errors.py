@@ -18,6 +18,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from thinktrace_api.request_context import REQUEST_ID_HEADER, current_request_id
@@ -151,6 +152,19 @@ def _location(loc: Sequence[int | str]) -> str:
     return ".".join(str(part) for part in loc)
 
 
+async def _handle_data_error(request: Request, exc: Exception) -> JSONResponse:
+    """The database refused a value (a number out of range, text it cannot store). Sending the
+    same thing again cannot help, so the browser must not be told that the server is at fault.
+    Logged as an error: a route should have refused the value itself."""
+    if not isinstance(exc, DataError):  # registered only for this type
+        raise TypeError(type(exc).__name__)
+    logger.error(
+        "the database refused a value",
+        extra={"method": request.method, "path": request.url.path, "sqlstate": getattr(exc.orig, "sqlstate", None)},
+    )
+    return error_response(422, "unstorable_value", "Something in this request cannot be stored.")
+
+
 async def _handle_validation_error(_request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, RequestValidationError):  # registered only for this type
         raise TypeError(type(exc).__name__)
@@ -164,4 +178,5 @@ async def _handle_validation_error(_request: Request, exc: Exception) -> JSONRes
 def install_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, _handle_app_error)
     app.add_exception_handler(StarletteHTTPException, _handle_http_exception)
+    app.add_exception_handler(DataError, _handle_data_error)
     app.add_exception_handler(RequestValidationError, _handle_validation_error)

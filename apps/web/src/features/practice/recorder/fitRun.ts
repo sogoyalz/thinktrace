@@ -5,6 +5,7 @@
  */
 import type { RunCompletedPayload, RunKind } from '../../../lib/contracts/sessionEvents.ts';
 import type { RunResult } from '../../../lib/runner/types.ts';
+import { storableText } from '../../../lib/storableText.ts';
 
 /** Below the server's 256 KiB limit, leaving room for the envelope and escaping. */
 export const RUN_EVENT_BUDGET = 200 * 1024;
@@ -18,7 +19,9 @@ function size(payload: Payload): number {
 }
 
 function shorten(value: string | null, limit: number): string | null {
-  return value !== null && value.length > limit ? `${value.slice(0, limit - 1)}…` : value;
+  return value !== null && value.length > limit
+    ? `${storableText(value.slice(0, limit - 1))}…`
+    : value;
 }
 
 export function runPayload(

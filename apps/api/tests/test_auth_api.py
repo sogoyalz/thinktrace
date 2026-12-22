@@ -41,7 +41,8 @@ pytestmark = pytest.mark.anyio
 API = "/api/v1"
 PASSWORD = "correct horse battery"
 NEW_PASSWORD = "a different long passphrase"
-TERMS = "2026-12"
+TERMS = "2026-12-22"
+RECORDING = "2026-12-20"
 # Pinned so a burst of requests never straddles a rate-limit window: 30 s into a minute.
 PINNED_TIME = 1_800_000_000.0 + 30
 
@@ -221,6 +222,8 @@ async def test_register_creates_the_account_signs_in_and_emails_a_link(
         {"password": "Ada@Example.com"},  # the e-mail address itself
         {"email": "not-an-email"},
         {"terms_version": ""},
+        {"terms_version": "2099-01-01"},  # never published
+        {"terms_version": "2026-12-20"},  # no longer in force
         {"display_name": "Ada\u0000"},
         {"role": "admin"},  # nobody signs up as an admin
     ],
@@ -680,15 +683,32 @@ async def test_settings_can_be_read_and_changed(api: FastAPI) -> None:
 async def test_consents_can_be_given_and_withdrawn(api: FastAPI, session: AsyncSession) -> None:
     async with client_at(api) as client:
         await register(client)
-        given = await send(client, "POST", "/me/consents", {"kind": "recording", "version": "v1"})
+        given = await send(client, "POST", "/me/consents", {"kind": "recording", "version": RECORDING})
         assert {c["kind"] for c in given.json()} == {"terms", "privacy", "recording"}
-        withdrawn = await send(client, "POST", "/me/consents", {"kind": "recording", "version": "v1", "granted": False})
+        withdrawn = await send(
+            client, "POST", "/me/consents", {"kind": "recording", "version": RECORDING, "granted": False}
+        )
         assert {c["kind"] for c in withdrawn.json()} == {"terms", "privacy"}
         refused = await send(client, "POST", "/me/consents", {"kind": "terms", "version": TERMS, "granted": False})
         assert (refused.status_code, refused.json()["error"]["code"]) == (422, "consent_required")
     actions = await audit_actions(session)
     assert "account.consent_given" in actions
     assert "account.consent_withdrawn" in actions
+
+
+async def test_only_published_versions_can_be_agreed_to(api: FastAPI, session: AsyncSession) -> None:
+    async with client_at(api) as client:
+        await register(client)
+        for kind, version in (("recording", "v1"), ("transcription", "2099-01-01"), ("terms", RECORDING)):
+            refused = await send(client, "POST", "/me/consents", {"kind": kind, "version": version})
+            assert (refused.status_code, refused.json()["error"]["code"]) == (422, "unknown_version"), kind
+        # A consent to an older text can still be withdrawn.
+        user = (await fresh(session, User))[0]
+        session.add(Consent(user_id=user.id, kind="recording", version="2025-01-01"))
+        await session.commit()
+        body = {"kind": "recording", "version": "2025-01-01", "granted": False}
+        withdrawn = await send(client, "POST", "/me/consents", body)
+        assert {c["kind"] for c in withdrawn.json()} == {"terms", "privacy"}
 
 
 async def test_onboarding_saves_the_answers_and_the_recording_consent(api: FastAPI, session: AsyncSession) -> None:
@@ -701,7 +721,7 @@ async def test_onboarding_saves_the_answers_and_the_recording_consent(api: FastA
             "daily_goal_minutes": 30,
             "text_only_mode": False,
             "timezone": "Asia/Kolkata",
-            "recording_consent_version": "2026-12-draft",
+            "recording_consent_version": RECORDING,
         }
         done = await send(client, "POST", "/me/onboarding", answers)
         assert done.status_code == 200
@@ -714,7 +734,7 @@ async def test_onboarding_saves_the_answers_and_the_recording_consent(api: FastA
         )
         assert saved["onboarded_at"] is not None
         consents = (await client.get(f"{API}/me/consents")).json()
-        assert ("recording", "2026-12-draft") in {(c["kind"], c["version"]) for c in consents}
+        assert ("recording", RECORDING) in {(c["kind"], c["version"]) for c in consents}
 
         # Answering again changes the answers but keeps the first date, and needs no consent.
         again = await send(

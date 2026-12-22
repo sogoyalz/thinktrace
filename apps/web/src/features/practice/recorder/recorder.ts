@@ -22,10 +22,11 @@ import type {
 } from '../../../lib/contracts/sessionEvents.ts';
 import type { Step, TimedStep } from '../../simulator/engine.ts';
 import type { RunResult } from '../../../lib/runner/types.ts';
+import { storableCode, storableText, storableValue } from '../../../lib/storableText.ts';
 import { SessionClock } from './clock.ts';
 import { browserDrafts, type Draft, type DraftStore } from './drafts.ts';
 import { runPayload } from './fitRun.ts';
-import type { Outbox } from './outbox.ts';
+import type { Outbox, OutboxRow } from './outbox.ts';
 import { type SendBatch, type UploadState, Uploader } from './uploader.ts';
 
 export type ResumeState = components['schemas']['ResumeOut'];
@@ -125,7 +126,7 @@ export class SessionRecorder {
   #seq: number;
   #saved: SavedCode | null;
   #latestSource: string;
-  readonly #savedNotes: Record<string, string>;
+  #savedNotes: Record<string, string>;
   readonly #latestNotes = new Map<string, string>();
   readonly #hints: Set<string>;
   #queue: Promise<unknown> = Promise.resolve();
@@ -286,7 +287,7 @@ export class SessionRecorder {
   /** The editor changed: save it once typing pauses. */
   codeChanged(source: string): void {
     if (this.#closed) return;
-    this.#latestSource = source;
+    this.#latestSource = storableCode(source);
     if (this.#codeTimer !== null) clearTimeout(this.#codeTimer);
     this.#codeTimer = setTimeout(() => {
       this.#codeTimer = null;
@@ -324,7 +325,7 @@ export class SessionRecorder {
   /** A note changed: save it once typing pauses. */
   noteChanged(noteId: string, text: string): void {
     if (this.#closed) return;
-    this.#latestNotes.set(noteId, text.slice(0, MAX_NOTE_CHARS));
+    this.#latestNotes.set(noteId, storableText(text.slice(0, MAX_NOTE_CHARS)));
     const timer = this.#noteTimers.get(noteId);
     if (timer !== undefined) clearTimeout(timer);
     this.#noteTimers.set(
@@ -461,14 +462,14 @@ export class SessionRecorder {
   async #recordDraft(draft: Draft): Promise<void> {
     const code = draft.code;
     if (code !== undefined && this.#saved?.revision === code.base) {
-      this.#latestSource = code.source;
+      this.#latestSource = storableCode(code.source);
       await this.saveCode('hidden').catch((error: unknown) => {
         if (!(error instanceof CodeTooLargeError)) throw error;
       });
     }
     for (const [noteId, note] of Object.entries(draft.notes ?? {})) {
       if ((this.#savedNotes[noteId] ?? '') !== note.base) continue;
-      this.#latestNotes.set(noteId, note.text.slice(0, MAX_NOTE_CHARS));
+      this.#latestNotes.set(noteId, storableText(note.text.slice(0, MAX_NOTE_CHARS)));
       await this.saveNote(noteId);
     }
   }
@@ -504,6 +505,58 @@ export class SessionRecorder {
   /** Send everything now (e.g. before finishing). */
   flush(): Promise<void> {
     return this.#uploader.flush();
+  }
+
+  /**
+   * Go on without what the server refuses, when the learner has chosen to. A
+   * `session.events_lost` event takes its place, so that the session has no hole in it and says
+   * that something is missing. The code and notes as they are now are saved again at the end.
+   */
+  async leaveOutUnsaved(): Promise<void> {
+    const state = this.#uploader.state;
+    if (state.kind !== 'stopped' || state.remedy === null) return;
+    const { remedy } = state;
+    await this.#serial(async () => {
+      const { outbox, readResume } = this.#deps;
+      const rows = await outbox.pending(this.#id);
+      const [first] = rows;
+      if (first === undefined) return;
+      let lost: readonly OutboxRow[] = [first];
+      let { seq } = first;
+      let lastSeq = this.#seq;
+      if (remedy === 'rest') {
+        const resume = await readResume();
+        const unsaved = rows.filter((row) => row.seq > resume.last_seq);
+        lost = unsaved.length > 0 ? unsaved : rows;
+        seq = resume.last_seq + 1;
+        lastSeq = seq;
+        for (const [noteId, text] of Object.entries(this.#savedNotes)) {
+          if (!this.#latestNotes.has(noteId)) this.#latestNotes.set(noteId, text);
+        }
+        this.#savedNotes = { ...resume.notes };
+        this.#saved = resume.code;
+        this.#ended = false;
+      }
+      const event: SessionEvent = {
+        schema_version: 1,
+        event_id: this.#newId(),
+        seq,
+        t_ms: remedy === 'rest' ? this.#clock.read() : first.event.t_ms,
+        type: 'session.events_lost',
+        payload: {
+          count: lost.length,
+          types: [...new Set(lost.map((row) => row.event.type))] as [string, ...string[]],
+        },
+      };
+      const gone = remedy === 'rest' ? rows : lost;
+      await outbox.leaveOut(
+        { session_id: this.#id, seq, event },
+        gone.map((row) => row.seq),
+        lastSeq,
+      );
+      this.#seq = lastSeq;
+    });
+    if (remedy === 'event') this.#uploader.retry();
   }
 
   retryUpload(): void {
@@ -579,7 +632,7 @@ export class SessionRecorder {
       seq,
       t_ms: this.#clock.read(),
       type,
-      payload,
+      payload: storableValue(payload),
     } as SessionEvent;
     await this.#deps.outbox.add(
       { session_id: this.#start.sessionId, seq, event },

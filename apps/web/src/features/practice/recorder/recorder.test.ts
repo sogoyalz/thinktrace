@@ -9,13 +9,20 @@ import { RUN_EVENT_BUDGET, runPayload } from './fitRun.ts';
 import { MemoryOutbox, type Outbox, openOutbox } from './outbox.ts';
 import {
   CodeTooLargeError,
+  NOTES_ID,
   type RecorderDeps,
   type RecorderStart,
   type ResumeState,
   SessionRecorder,
   sha256Hex,
 } from './recorder.ts';
-import { type BatchResult, MAX_BATCH_EVENTS, takeBatch, Uploader } from './uploader.ts';
+import {
+  type BatchResult,
+  MAX_BATCH_EVENTS,
+  SERVER_TRIES,
+  takeBatch,
+  Uploader,
+} from './uploader.ts';
 
 const STARTER = 'def pair_sum(nums, target):\n    pass\n';
 const EMPTY_RESUME: ResumeState = {
@@ -703,6 +710,129 @@ describe('SessionRecorder', () => {
   });
 });
 
+describe('work the server cannot take', () => {
+  const NUL = String.fromCharCode(0);
+  const HALF = '\ud83d';
+
+  it('never writes text the database cannot store', async () => {
+    const server = new FakeServer();
+    const outbox = new MemoryOutbox();
+    const id = sessionId();
+    const { recorder } = await SessionRecorder.open(start(id), deps(outbox, server));
+    recorder.codeChanged(`print('${NUL}${HALF}')`);
+    recorder.noteChanged(NOTES_ID, `a${NUL}b😀`);
+    const { runId, code } = await recorder.startRun('run', ['example-1']);
+    const run = result(['pass']);
+    const [first] = run.cases;
+    if (first === undefined) throw new Error('no case');
+    await recorder.completeRun(runId, 'run', code.revision, {
+      ...run,
+      stdout: `${NUL}\n`,
+      cases: [{ ...first, stdout: `${NUL}\n`, got: HALF }],
+    });
+    await recorder.end();
+    const sent = JSON.stringify(server.events());
+    expect(sent).not.toMatch(/\\u0000|\\ud83d/i);
+    expect(server.resume().notes).toEqual({ notes: 'a\ufffdb😀' });
+    expect(code.source).toBe("print('\ufffd')");
+    expect(code.sha256).toBe(await sha256Hex("print('\ufffd')"));
+    recorder.stop();
+  });
+
+  function refusing(
+    server: FakeServer,
+    isRefused: (event: SessionEvent) => boolean,
+    error: ApiError,
+  ) {
+    return (id: string, events: readonly SessionEvent[]) =>
+      events.some(isRefused) ? Promise.reject(error) : server.send(id, events);
+  }
+
+  it('ends a session without the one event that is refused, also after a reload', async () => {
+    const server = new FakeServer();
+    const outbox = await openOutbox(`left-out-${String(Math.random())}`);
+    const id = sessionId();
+    const error = new ApiError({
+      kind: 'invalid',
+      status: 422,
+      code: 'invalid_event',
+      message: 'Refused.',
+      retryable: false,
+    });
+    const send = refusing(server, (e) => e.type === 'hint.revealed', error);
+    const first = await SessionRecorder.open(start(id), { ...deps(outbox, server), send });
+    await first.recorder.revealHint('hint-1', 1);
+    first.recorder.noteChanged(NOTES_ID, 'typed after it');
+    await expect(first.recorder.end()).rejects.toBe(error);
+    first.recorder.stop();
+
+    const { recorder } = await SessionRecorder.open(start(id, server.resume()), {
+      ...deps(outbox, server),
+      send,
+    });
+    await expect(recorder.end()).rejects.toBe(error);
+    expect(recorder.uploadState).toMatchObject({ remedy: 'event', refused: 'hint.revealed' });
+    await recorder.leaveOutUnsaved();
+    const last = await recorder.end();
+    const events = server.events();
+    expect(events.map((e) => e.seq)).toEqual(Array.from({ length: last }, (_, i) => i + 1));
+    expect(events.find((e) => e.type === 'session.events_lost')?.payload).toEqual({
+      count: 1,
+      types: ['hint.revealed'],
+    });
+    expect(server.resume().notes).toEqual({ notes: 'typed after it' });
+    expect(events.filter((e) => e.type === 'session.ended')).toHaveLength(1);
+    expect(await outbox.pending(id)).toEqual([]);
+    recorder.stop();
+  });
+
+  it('ends a full session with the newest code and notes', async () => {
+    const server = new FakeServer();
+    const outbox = new MemoryOutbox();
+    const id = sessionId();
+    const full = new ApiError({
+      kind: 'too_large',
+      status: 413,
+      code: 'session_full',
+      message: 'This session holds as much as one session can.',
+      retryable: false,
+    });
+    let limit = Number.POSITIVE_INFINITY;
+    const send = (sid: string, events: readonly SessionEvent[]) =>
+      server.stored.size + events.length > limit + 5 ||
+      (server.stored.size + events.length > limit &&
+        !events.some((e) => e.type === 'session.ended'))
+        ? Promise.reject(full)
+        : server.send(sid, events);
+    const { recorder } = await SessionRecorder.open(start(id), { ...deps(outbox, server), send });
+    await recorder.flush();
+    limit = server.stored.size;
+    for (let n = 1; n <= 20; n += 1) await recorder.revealHint(`hint-${String(n)}`, 1);
+    recorder.codeChanged('final = True');
+    recorder.noteChanged(NOTES_ID, 'final words');
+    await expect(recorder.end()).rejects.toBe(full);
+    expect(recorder.uploadState).toMatchObject({ kind: 'stopped', remedy: 'rest' });
+    await recorder.leaveOutUnsaved();
+    const last = await recorder.end();
+    expect(server.events().map((e) => e.seq)).toEqual(
+      Array.from({ length: last }, (_, i) => i + 1),
+    );
+    expect(server.events().map((e) => e.type)).toEqual([
+      'session.started',
+      'code.snapshot',
+      'session.events_lost',
+      'code.snapshot',
+      'candidate.note',
+      'session.ended',
+    ]);
+    expect(server.resume()).toMatchObject({
+      code: { source: 'final = True', revision: 2 },
+      notes: { notes: 'final words' },
+    });
+    recorder.stop();
+  });
+});
+
 describe('Uploader', () => {
   async function waiting(outbox: Outbox, id: string, count: number) {
     for (let seq = 1; seq <= count; seq += 1) {
@@ -756,12 +886,86 @@ describe('Uploader', () => {
       message: 'Event 1 was already saved with different content.',
       retryable: false,
     });
-    server.failures = [conflict];
+    server.failures = [conflict, conflict]; // the two together, then the first on its own
     const uploader = new Uploader({ sessionId: id, outbox, send: server.send });
     await expect(uploader.flush()).rejects.toBe(conflict);
     expect(uploader.state).toMatchObject({ kind: 'stopped', pending: 2 });
     expect(await outbox.pending(id)).toHaveLength(2);
     uploader.retry();
+    await waitFor(() => {
+      expect(uploader.state.kind).toBe('saved');
+    });
+    uploader.dispose();
+  });
+
+  /** A server that cannot take one of the events, whatever it is sent with. */
+  function pickyServer(bad: number, error: ApiError) {
+    const server = new FakeServer();
+    let calls = 0;
+    const send = (id: string, events: readonly SessionEvent[]) => {
+      calls += 1;
+      const refused = events.some((e) => e.seq === bad && e.type !== 'session.events_lost');
+      return refused ? Promise.reject(error) : server.send(id, events);
+    };
+    return { server, send, calls: () => calls };
+  }
+  const broken = new ApiError({
+    kind: 'server',
+    status: 500,
+    code: 'internal_error',
+    message: 'Something went wrong on our side. Try again later.',
+    retryable: false,
+  });
+  const invalid = new ApiError({
+    kind: 'invalid',
+    status: 422,
+    code: 'invalid_event',
+    message: 'Event 1 breaks the contract.',
+    retryable: false,
+  });
+
+  it.each([
+    ['refuses', invalid],
+    ['fails on', broken],
+  ])('saves the events before the one the server %s, then stops', async (_name, error) => {
+    const outbox = new MemoryOutbox();
+    const id = sessionId();
+    await waiting(outbox, id, 200);
+    const { server, send, calls } = pickyServer(150, error);
+    const uploader = new Uploader({ sessionId: id, outbox, send, baseBackoffMs: 1 });
+    await expect(uploader.flush()).rejects.toBe(error);
+    expect(server.events()).toHaveLength(149);
+    expect(uploader.state).toMatchObject({
+      kind: 'stopped',
+      pending: 51,
+      remedy: 'event',
+      refused: 'hint.revealed',
+    });
+    const before = calls();
+    expect(before).toBeLessThan(170);
+    // More events do not start it again: the tries are bounded.
+    uploader.kick();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(calls()).toBe(before);
+    uploader.dispose();
+  });
+
+  it('looks again after a while when the server was at fault', async () => {
+    const server = new FakeServer();
+    const outbox = new MemoryOutbox();
+    const id = sessionId();
+    await waiting(outbox, id, 1);
+    server.failures = Array.from({ length: SERVER_TRIES }, () => broken);
+    const uploader = new Uploader({
+      sessionId: id,
+      outbox,
+      send: server.send,
+      baseBackoffMs: 1,
+      delayMs: 0,
+      lookAgainMs: 0,
+    });
+    await expect(uploader.flush()).rejects.toBe(broken);
+    uploader.kick();
     await waitFor(() => {
       expect(uploader.state.kind).toBe('saved');
     });

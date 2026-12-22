@@ -40,6 +40,7 @@ from thinktrace_api.recordings import SUFFIXES
 from thinktrace_api.recordings.media import NotPlayable, ToolMissing, write_samples
 from thinktrace_api.speech.engine import Passage, SpeechUnavailable, Stopped, Transcriber
 from thinktrace_api.storage import Storage
+from thinktrace_api.text_safety import storable
 
 TranscriptStatus = Literal["none", "working", "ready", "failed"]
 
@@ -226,7 +227,7 @@ async def transcribe_recording(context: JobContext, payload: Payload) -> Payload
                 transcript_id=transcript.id,
                 start_ms=p.start_ms,
                 end_ms=p.end_ms,
-                text=p.text,
+                text=storable(p.text),
                 confidence=p.confidence,
             )
             for p in passages

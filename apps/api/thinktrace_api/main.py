@@ -58,6 +58,7 @@ from thinktrace_api.routers import (
 )
 from thinktrace_api.speech.engine import Whisper
 from thinktrace_api.storage import Storage, StorageError, storage_from_settings
+from thinktrace_api.text_safety import StorableTextMiddleware
 
 API_PREFIX = "/api/v1"
 
@@ -67,6 +68,10 @@ CORS_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"]
 # X-CSRF-Token goes with every state-changing request (auth/csrf.py).
 CORS_HEADERS = ["Content-Type", CSRF_HEADER, REQUEST_ID_HEADER, recordings.CHUNK_SHA_HEADER]
 # Uploads that may be larger than MAX_BODY_BYTES.
+# These clean the text themselves (text_safety.py says why).
+CLEANED_BY_ROUTE = (re.compile(rf"{API_PREFIX}/sessions/[^/]+/events"),)
+# Who somebody is, and how they sign in.
+EXACT_TEXT = (re.compile(rf"{API_PREFIX}/(auth|me)(/.*)?"),)
 LARGER_BODIES = ((re.compile(rf"{API_PREFIX}/recordings/[^/]+/chunks/[^/]+"), MAX_CHUNK_BYTES),)
 
 
@@ -165,6 +170,7 @@ def create_app(
 
     # add_middleware wraps the app, so the last one added runs first (outermost).
     app.add_middleware(UnhandledErrorMiddleware)
+    app.add_middleware(StorableTextMiddleware, leave=CLEANED_BY_ROUTE, refuse=EXACT_TEXT)
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_body_bytes, larger=LARGER_BODIES)
     app.add_middleware(HostCheckMiddleware, allowed_hosts=settings.allowed_hosts)
     app.add_middleware(

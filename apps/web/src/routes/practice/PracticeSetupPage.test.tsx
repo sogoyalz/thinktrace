@@ -62,6 +62,7 @@ describe('PracticeSetupPage', () => {
     expect(router.state.location.pathname).toBe(`/practice/session/${SESSION_ID}`);
     expect(created).toEqual([
       {
+        id: expect.any(String) as string,
         problem_id: 'pair-sum',
         mode: 'practice',
         settings: {
@@ -109,6 +110,7 @@ describe('PracticeSetupPage', () => {
     await waitFor(() => {
       expect(created).toEqual([
         {
+          id: expect.any(String) as string,
           problem_id: 'pair-sum',
           mode: 'debug',
           settings: {

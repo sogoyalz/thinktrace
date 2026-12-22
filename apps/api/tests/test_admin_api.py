@@ -492,7 +492,7 @@ async def test_maintenance_keeps_everyone_but_admins_out(
                     "email": f"{name}@example.com",
                     "password": password,
                     "display_name": name,
-                    "terms_version": "2026-12-17",
+                    "terms_version": "2026-12-22",
                 },
             )
             assert joined.status_code == 201, joined.text

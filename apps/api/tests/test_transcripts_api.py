@@ -156,12 +156,12 @@ async def test_nothing_is_transcribed_without_consent_and_asking_says_so(
     assert code(refused) == (403, "transcription_consent_required")
     assert listener.sizes == []
 
-    agreed = await ada.send("POST", "/me/consents", {"kind": "transcription", "version": "v1", "granted": True})
+    agreed = await ada.send("POST", "/me/consents", {"kind": "transcription", "version": "2026-12-20", "granted": True})
     assert agreed.status_code == 200
     asked = await ada.send("POST", f"/recordings/{recording_id}/transcribe")
     assert (asked.status_code, asked.json()["status"]) == (202, "working")
     # Taken back before the worker got to it.
-    await ada.send("POST", "/me/consents", {"kind": "transcription", "version": "v1", "granted": False})
+    await ada.send("POST", "/me/consents", {"kind": "transcription", "version": "2026-12-20", "granted": False})
     await work(listener)
     assert listener.sizes == []
     assert (await transcript(ada, recording_id))["status"] == "none"

@@ -42,6 +42,7 @@ describe('SimulatorPage', () => {
     await user.click(button);
     expect(await screen.findByRole('heading', { name: 'The room' })).toBeVisible();
     expect(sent()).toEqual({
+      id: expect.any(String) as string,
       problem_id: 'all-subsets',
       mode: 'simulator',
       settings: { answer_mode: 'text', timer_minutes: 40, max_hint_level: 3 },

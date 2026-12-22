@@ -458,6 +458,35 @@ async def test_old_recordings_go_when_the_learner_says_so(
     assert len(stored(store, eve)) == 2
 
 
+async def test_the_security_log_is_forgotten_after_its_time(
+    connection: AsyncConnection, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TT-08: failed sign-ins for unknown addresses belong to nobody and used to stay for ever."""
+    for action, days in (
+        ("auth.login_failed", 91),
+        ("auth.login_failed", 89),
+        ("auth.login", 91),
+        ("admin.role_changed", 91),
+        ("account.deleted", 366),
+        ("account.deleted", 364),
+    ):
+        session.add(AuditEntry(action=action, details={"days": days}, created_at=func.now() - timedelta(days=days)))
+    await session.commit()
+    settings = make_settings(signin_log_days=90, admin_log_days=365)
+    worker = Worker(JobContext(ConnectionDatabase(connection), None, settings))
+
+    async def left() -> set[tuple[str, int]]:
+        session.expire_all()
+        return {(e.action, e.details["days"]) for e in await session.scalars(select(AuditEntry))}
+
+    # A few at a time, so that a long log is not deleted in one go.
+    monkeypatch.setattr("thinktrace_api.privacy.housekeeping.LOG_ENTRIES_AT_A_TIME", 1)
+    await worker.tidy()
+    assert len(await left()) == 4
+    await worker.tidy()
+    assert await left() == {("auth.login_failed", 89), ("admin.role_changed", 91), ("account.deleted", 364)}
+
+
 @pytest.mark.parametrize("days", [-1, 7, None, "soon"])
 async def test_only_the_offered_times_are_accepted(client: AsyncClient, days: object) -> None:
     assert (await send(client, "PATCH", "/me/settings", {"recording_retention_days": days})).status_code == 422

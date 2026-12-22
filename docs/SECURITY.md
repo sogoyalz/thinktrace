@@ -21,6 +21,10 @@ To report a problem, write to the owner privately rather than opening a public i
 
 Admins cannot see learners' answers, code or recordings in the admin pages. Whoever runs the database and the storage can.
 
+## Text that cannot be stored
+
+PostgreSQL refuses null characters and halves of surrogate pairs, and a learner's program can print both. `text_safety.py` replaces them in every JSON body, and refuses them in names, addresses and passwords. Whatever else the database refuses answers 422, not 500, so no browser sends it for ever. When the server will not take an event, the browser finds it, saves everything before it, and lets the learner end the session without it (`session.events_lost`).
+
 ## Headers
 
 **Pages and files** (`apps/web/vite-plugins/securityHeaders.ts`). The development and preview servers send them. The build writes them to `dist/_headers`.
@@ -60,6 +64,12 @@ Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail 
 | Request body | 1 MB; recording parts have their own limit |
 | Recordings | `RECORDING_QUOTA_MB` per user, 30 minutes each |
 | Speech to text | `TRANSCRIPTION_MINUTES_PER_DAY` per user |
+| New practice sessions | 200 a day per user, and `MAX_OPEN_SESSIONS` (20) open at once |
+| Saved answers | 1,000 a day per user |
+| One practice session | `SESSION_MAX_EVENTS` (20,000) events and `SESSION_QUOTA_MB` (20) |
+| All of a learner's sessions | `PRACTICE_QUOTA_MB` (200) |
+
+**Storage limits** are checked while the learner's row is locked, so requests sent together cannot pass a limit that each alone would respect. The batch that ends a session may go up to 400 events and 2 MB over: otherwise a full session could never end. The sizes are those of the events as JSON; the database also keeps each version of the code and each run a second time, so plan for about twice as much.
 
 **Review in step 21:** copies of the data and changes in general had no limit, and now do. Reading has none: the pages are cheap and mostly public, and the host should limit floods. Behind a proxy, `TRUSTED_PROXIES` has to list the proxy's address, or every visitor shares one address and one limit; the API logs a warning when it does not. It refuses `*`: then anybody could make up addresses and get around the limits.
 
@@ -74,7 +84,7 @@ Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail 
 - for about a day, rate-limit counts under a keyed hash;
 - backups, for as long as they are kept. The privacy notice promises at most 30 days. Restoring one brings deleted accounts back, so `DEPLOYMENT.md` says how to delete them again.
 
-**How long things are kept** (`privacy/housekeeping.py`, run by the worker every few minutes): recordings as long as the learner chose (until deleted, or 30, 90, 180 or 365 days), copies 24 hours, ended sign-ins and used e-mail links 30 days. The worker has to be running for any of this to happen.
+**How long things are kept** (`privacy/housekeeping.py`, run by the worker every few minutes): recordings as long as the learner chose (until deleted, or 30, 90, 180 or 365 days), copies 24 hours, ended sign-ins and used e-mail links 30 days, sign-ins and failed tries in the security log `SIGNIN_LOG_DAYS` (90), and the rest of that log `ADMIN_LOG_DAYS` (365). The privacy notice names these times, and a test compares them with the defaults. The worker has to be running for any of this to happen.
 
 **In the browser** (`features/account/deviceData.ts`). Some work exists only there: answers to chapter exercises, answers not saved yet, and anything still being sent. Signing out looks for it. If there is any, the learner chooses to delete it, keep it or stay signed in. Otherwise everything the account left is cleared. Deleting the account clears it without asking. Other people's work in the same browser is left alone.
 

@@ -24,6 +24,7 @@ from thinktrace_api.auth.sessions import clear_session_cookie, now
 from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppSettings
 from thinktrace_api.errors import AppError
+from thinktrace_api.legal import check_version
 from thinktrace_api.models import Consent, User, UserSettings
 from thinktrace_api.privacy.deletion import forget_user
 from thinktrace_api.viewer import SignedIn, require_user_id
@@ -211,6 +212,7 @@ async def finish_onboarding(body: OnboardingIn, viewer: SignedIn, db: DbSession)
 
 async def _grant(db: AsyncSession, user_id: uuid.UUID, kind: str, version: str) -> None:
     """Record consent to one version, unless it is already in force."""
+    check_version(kind, version)
     active = Consent.user_id == user_id, Consent.kind == kind, Consent.revoked_at.is_(None)
     existing = await db.scalar(select(Consent.id).where(*active, Consent.version == version))
     if existing is not None:

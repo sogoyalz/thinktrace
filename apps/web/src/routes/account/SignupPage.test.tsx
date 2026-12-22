@@ -1,3 +1,4 @@
+import { TERMS_VERSION } from '../../lib/legal.ts';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { routes } from '../../app/routes.ts';
@@ -68,7 +69,7 @@ describe('Sign-up page', () => {
       display_name: 'Ada',
       email: 'ada@example.com',
       password: 'correct horse battery',
-      terms_version: '2026-12-20',
+      terms_version: TERMS_VERSION,
     });
     expect(sent?.headers.get('X-CSRF-Token')).toBe('nonce.signature');
     expect(screen.getByText(/We sent a link to ada@example.com/)).toBeInTheDocument();

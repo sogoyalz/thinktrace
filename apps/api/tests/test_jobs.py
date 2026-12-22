@@ -100,6 +100,72 @@ async def test_a_job_whose_worker_died_is_queued_again(connection: AsyncConnecti
     assert {j.kind: j.status for j in await jobs(session)} == {"a": "queued", "b": "running"}
 
 
+async def test_a_job_that_kills_its_worker_uses_up_its_tries(
+    connection: AsyncConnection, session: AsyncSession
+) -> None:
+    """The worker dies in the middle every time, so nothing after the job ever runs (TT-05)."""
+    gave_up: list[str] = []
+
+    async def fatal(*_: Any) -> None:
+        raise AssertionError("never reached: the worker is gone")
+
+    async def note(_: JobContext, __: Payload, code: str) -> None:
+        gave_up.append(code)
+
+    async def fine(*_: Any) -> None:
+        return None
+
+    enqueue(session, "fatal", {}, max_attempts=3).run_after = datetime.now(UTC) - timedelta(minutes=1)
+    enqueue(session, "fine", {})
+    await session.commit()
+    worker = worker_for(connection, fatal=JobKind(fatal, note), fine=JobKind(fine))
+    claimed = 0
+    for _ in range(12):
+        job = await worker._claim()
+        if job is None or job.kind != "fatal":
+            break
+        claimed += 1
+        await session.execute(
+            update(Job).where(Job.kind == "fatal").values(locked_at=func.now() - STALE_AFTER - timedelta(minutes=1))
+        )
+        await session.commit()
+        await worker.tidy()
+        if claimed == 1:  # queued again behind the job that was already waiting
+            assert await worker.run_one() is True
+        await due_now(session)
+    assert claimed == 3
+    assert gave_up == ["worker_died"]
+    fatal_job, fine_job = await jobs(session)
+    assert (fatal_job.status, fatal_job.attempts, fatal_job.error_code) == ("failed", 3, "worker_died")
+    assert (fatal_job.locked_by, fatal_job.locked_at, fine_job.status) == (None, None, "done")
+    await worker.tidy()
+    assert gave_up == ["worker_died"]
+
+
+async def test_giving_up_is_tried_again_and_does_not_stop_the_tidying(
+    connection: AsyncConnection, session: AsyncSession
+) -> None:
+    answers = iter([RuntimeError("the database went away"), None])
+
+    async def run(*_: Any) -> None:
+        return None
+
+    async def note(*_: Any) -> None:
+        if (problem := next(answers)) is not None:
+            raise problem
+
+    for kind in ("broken", "other"):
+        job = enqueue(session, kind, {}, max_attempts=1)
+        job.status, job.attempts = "running", 1
+        job.locked_at = datetime.now(UTC) - STALE_AFTER - timedelta(minutes=1)
+    await session.commit()
+    worker = worker_for(connection, broken=JobKind(run, note), other=JobKind(run))
+    await worker.tidy()
+    assert {j.kind: j.status for j in await jobs(session)} == {"broken": "running", "other": "failed"}
+    await worker.tidy()
+    assert {j.kind: j.status for j in await jobs(session)} == {"broken": "failed", "other": "failed"}
+
+
 async def test_the_worker_stops_when_told_and_survives_a_missing_database() -> None:
     stop = asyncio.Event()
     # A database with no sessions: every look at the queue fails.

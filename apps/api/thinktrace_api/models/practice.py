@@ -60,7 +60,7 @@ class PracticeSession(Base):
         ForeignKeyConstraint(["release_id", "problem_id"], ["problems.release_id", "problems.id"], ondelete="RESTRICT"),
         one_of("mode", SESSION_MODES),
         one_of("status", SESSION_STATUSES),
-        *non_negative("duration_ms", "final_revision"),
+        *non_negative("duration_ms", "final_revision", "event_count", "event_bytes"),
         # For removing a content release: the database looks for sessions that still use it.
         Index("ix_practice_sessions_problem", "release_id", "problem_id"),
         Index("ix_practice_sessions_user_recent", "user_id", text("created_at DESC")),
@@ -81,6 +81,9 @@ class PracticeSession(Base):
     submitted: Mapped[bool] = mapped_column(server_default=text("false"))
     # The setup page's choices (answer mode, timer, hint level, debug challenge); see routers/sessions.py.
     settings: Mapped[JsonObject] = mapped_column(server_default=text("'{}'::jsonb"))
+    # How much the event log holds: kept here so that the limits need not count the log each time.
+    event_count: Mapped[int] = mapped_column(server_default=text("0"))
+    event_bytes: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
     result_summary: Mapped[JsonObject | None]
     client_info: Mapped[JsonObject | None]
     created_at: Mapped[datetime] = created_at()

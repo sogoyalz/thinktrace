@@ -182,6 +182,9 @@ export function sessionReplay(parts: SessionParts): Replay {
         }
         break;
       }
+      case 'session.events_lost':
+        mark(id, atMs, 'Some work here could not be saved');
+        break;
       case 'session.gap':
         mark(id, atMs, 'You come back after the page was closed');
         break;

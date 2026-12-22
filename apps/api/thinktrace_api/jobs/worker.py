@@ -2,7 +2,8 @@
 
 Several workers can share the queue (SELECT ... FOR UPDATE SKIP LOCKED). A job that fails is
 tried again after a growing pause until its attempts run out. A job whose worker died is queued
-again once its lock is old. Logs name the job's id, kind and error code, never its payload.
+again once its lock is old, and that counts as a try, so a job that brings the worker down
+cannot do so for ever. Logs name the job's id, kind and error code, never its payload.
 """
 
 from __future__ import annotations
@@ -30,6 +31,8 @@ KEEP_FINISHED = timedelta(days=7)
 TIDY_EVERY_SECONDS = 300
 FIRST_RETRY_SECONDS = 5
 LONGEST_RETRY_SECONDS = 3600
+WORKER_DIED = "worker_died"
+WORKER_DIED_DETAIL = "The worker stopped while it ran this job."
 
 
 def stale_after(timeout_seconds: int) -> timedelta:
@@ -82,8 +85,9 @@ class Worker:
                     await asyncio.wait_for(stop.wait(), pause)
 
     async def tidy(self) -> None:
-        """Queue jobs again whose worker died, forget old finished ones, and delete what is past
-        the time it is kept for."""
+        """Queue jobs again whose worker died, give up those that have no tries left, forget old
+        finished ones, and delete what is past the time it is kept for."""
+        given_up: list[Job] = []
         async with self.context.database.sessions() as db:
             longer = {name: kind.timeout_seconds for name, kind in self.handlers.items()}
             longer = {name: limit for name, limit in longer.items() if limit != JOB_TIMEOUT_SECONDS}
@@ -91,14 +95,54 @@ class Worker:
                 (Job.kind.not_in(longer), JOB_TIMEOUT_SECONDS),
                 *((Job.kind == name, limit) for name, limit in longer.items()),
             ):
+                stale = (Job.status == "running", kinds, Job.locked_at < func.now() - stale_after(limit))
+                spent = (*stale, Job.attempts >= Job.max_attempts)
+                given_up += (await db.scalars(select(Job).where(*spent).order_by(Job.id))).all()
                 await db.execute(
                     update(Job)
-                    .where(Job.status == "running", kinds, Job.locked_at < func.now() - stale_after(limit))
-                    .values(status="queued", locked_by=None, locked_at=None)
+                    .where(*stale, Job.attempts < Job.max_attempts)
+                    # After jobs that are waiting already: this one may bring the worker down again.
+                    .values(
+                        status="queued",
+                        locked_by=None,
+                        locked_at=None,
+                        run_after=func.now() + timedelta(seconds=FIRST_RETRY_SECONDS),
+                        error_code=WORKER_DIED,
+                        error_detail=WORKER_DIED_DETAIL,
+                    )
                 )
             await db.execute(delete(Job).where(Job.status == "done", Job.updated_at < func.now() - KEEP_FINISHED))
             await db.commit()
-            await keep_house(db)
+        for job in given_up:
+            await self._give_up_on_dead(job)
+        async with self.context.database.sessions() as db:
+            await keep_house(db, self.context.settings)
+
+    async def _give_up_on_dead(self, job: Job) -> None:
+        """End a job that has used up its tries by bringing its worker down every time."""
+        extra = {"job_id": str(job.id), "kind": job.kind, "code": WORKER_DIED, "will_retry": False}
+        kind = self.handlers.get(job.kind)
+        try:
+            if kind is not None and kind.gave_up is not None:
+                await kind.gave_up(self.context, job.payload, WORKER_DIED)
+        except Exception:
+            # Left as it is: the next tidying tries again, and other jobs go on.
+            logger.exception("a job could not be given up", extra=extra)
+            return
+        async with self.context.database.sessions() as db:
+            await db.execute(
+                update(Job)
+                .where(Job.id == job.id, Job.status == "running", Job.attempts == job.attempts)
+                .values(
+                    status="failed",
+                    locked_by=None,
+                    locked_at=None,
+                    error_code=WORKER_DIED,
+                    error_detail=WORKER_DIED_DETAIL,
+                )
+            )
+            await db.commit()
+        logger.error("job given up", extra=extra)
 
     async def _claim(self) -> Job | None:
         async with self.context.database.sessions() as db:

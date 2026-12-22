@@ -7,6 +7,7 @@ side can drift from the other.
 |---|---|
 | `session-events.schema.json` | One event in a practice session's log (JSON Schema 2020-12): the envelope (`schema_version`, `event_id`, `seq`, `t_ms`, `type`, `payload`) and the payload of each event type |
 | `fixtures/session-events.json` | Events that must pass (`valid`) and events that must fail (`invalid`), each with the reason |
+| `legal-versions.json` | The versions of the terms and notices people can agree to. The website sends the current one; the API refuses any other |
 
 ## Who uses them
 

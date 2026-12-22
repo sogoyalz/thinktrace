@@ -4,7 +4,9 @@
  * safe to send again: it answers with the duplicates. When the connection drops or the server is
  * busy, it waits and tries again, doubling the wait each time (with some randomness, up to 30
  * seconds) and trying at once when the browser comes back online. A refusal that retrying cannot
- * fix (a conflict, an invalid event, a finished session) stops it; the events stay on the device.
+ * fix (a conflict, an invalid event, a finished session) stops it, and so does a server that fails
+ * on the same events again and again; the events stay on the device. Before it stops, it sends
+ * smaller batches, so that one bad event does not hold back the others.
  */
 import { ApiError, isApiError, isRetryable } from '../../../lib/api/errors.ts';
 import type { SessionEvent } from '../../../lib/contracts/sessionEvents.ts';
@@ -25,13 +27,24 @@ export type SendBatch = (
 export const MAX_BATCH_EVENTS = 200;
 export const MAX_BATCH_BYTES = 900 * 1024;
 
+/** event: leave out the first waiting event. rest: leave out everything that is waiting. */
+export type Remedy = 'event' | 'rest';
+
 export type UploadState =
   | { readonly kind: 'saved' }
   | { readonly kind: 'saving'; readonly pending: number }
   /** Kept on this device; it will be sent when the connection or the server is back. */
   | { readonly kind: 'waiting'; readonly pending: number; readonly error: ApiError }
   /** Kept on this device, but the server refused it and retrying will not help. */
-  | { readonly kind: 'stopped'; readonly pending: number; readonly error: ApiError };
+  | {
+      readonly kind: 'stopped';
+      readonly pending: number;
+      readonly error: ApiError;
+      /** How the learner can go on without what was refused; null when that would not help. */
+      readonly remedy: Remedy | null;
+      /** The kind of event at the front, which is the one refused when the remedy is "event". */
+      readonly refused: SessionEvent['type'];
+    };
 
 export interface UploaderOptions {
   readonly sessionId: string;
@@ -40,9 +53,25 @@ export interface UploaderOptions {
   readonly onState?: (state: UploadState) => void;
   /** How long to wait after a new event before sending, so events travel together. */
   readonly delayMs?: number;
+  /** How long after the server failed again and again a new event starts another try. */
+  readonly lookAgainMs?: number;
   readonly baseBackoffMs?: number;
   readonly maxBackoffMs?: number;
   readonly random?: () => number;
+}
+
+/** Tries before the server failing (500) is taken for something waiting will not fix. */
+export const SERVER_TRIES = 5;
+const LOOK_AGAIN_MS = 60_000;
+/** Refusals of everything from here on, rather than of one event. */
+const REST_CODES: ReadonlySet<string> = new Set(['session_full', 'practice_storage_full']);
+
+/** What the learner can do about a refusal that sending again does not fix. */
+function remedyFor(error: ApiError): Remedy | null {
+  if (REST_CODES.has(error.code)) return 'rest';
+  if (error.kind === 'conflict') return error.code === 'session_not_active' ? null : 'rest';
+  if (error.kind === 'invalid' || error.kind === 'too_large') return 'event';
+  return error.kind === 'server' && error.status >= 500 ? 'event' : null;
 }
 
 function asApiError(error: unknown): ApiError {
@@ -57,14 +86,17 @@ function asApiError(error: unknown): ApiError {
 }
 
 /** The oldest waiting events that fit in one request. */
-export function takeBatch(rows: readonly OutboxRow[], maxBytes = MAX_BATCH_BYTES): OutboxRow[] {
+export function takeBatch(
+  rows: readonly OutboxRow[],
+  maxBytes = MAX_BATCH_BYTES,
+  most = MAX_BATCH_EVENTS,
+): OutboxRow[] {
   const batch: OutboxRow[] = [];
   let bytes = 0;
   const encoder = new TextEncoder();
   for (const row of rows) {
     const rowBytes = encoder.encode(JSON.stringify(row.event)).length + 1;
-    if (batch.length > 0 && (batch.length >= MAX_BATCH_EVENTS || bytes + rowBytes > maxBytes))
-      break;
+    if (batch.length > 0 && (batch.length >= most || bytes + rowBytes > maxBytes)) break;
     batch.push(row);
     bytes += rowBytes;
   }
@@ -82,6 +114,11 @@ export class Uploader {
   #running = false;
   #disposed = false;
   #attempt = 0;
+  /** Errors on the server's side since everything was last saved. */
+  #serverErrors = 0;
+  /** The most events to send together; fewer while looking for one that is refused. */
+  #most = MAX_BATCH_EVENTS;
+  #stoppedAt = 0;
   #timer: ReturnType<typeof setTimeout> | null = null;
   #wake: (() => void) | null = null;
   #waiters: Waiter[] = [];
@@ -101,7 +138,12 @@ export class Uploader {
   /** New events are waiting: send them soon. */
   kick(): void {
     if (this.#disposed || this.#running || this.#timer !== null) return;
-    if (this.#state.kind === 'stopped') return;
+    if (this.#state.kind === 'stopped') {
+      // An error on the server's side may be over: look again now and then, not every time.
+      const over = Date.now() - this.#stoppedAt >= (this.#options.lookAgainMs ?? LOOK_AGAIN_MS);
+      if (this.#state.error.kind !== 'server' || !over) return;
+      this.#startAfresh();
+    }
     this.#timer = setTimeout(() => {
       this.#timer = null;
       void this.#drain();
@@ -110,7 +152,7 @@ export class Uploader {
 
   /** Send everything now. Resolves when nothing is waiting; rejects if the server refuses. */
   flush(): Promise<void> {
-    if (this.#state.kind === 'stopped') this.#attempt = 0;
+    if (this.#state.kind === 'stopped') this.#startAfresh();
     const done = new Promise<void>((resolve, reject) => {
       this.#waiters.push({ resolve, reject });
     });
@@ -120,7 +162,7 @@ export class Uploader {
 
   /** After a refusal: try again (for example once the learner has signed in again). */
   retry(): void {
-    this.#attempt = 0;
+    this.#startAfresh();
     this.#startNow();
   }
 
@@ -139,6 +181,12 @@ export class Uploader {
         retryable: false,
       }),
     );
+  }
+
+  #startAfresh(): void {
+    this.#attempt = 0;
+    this.#serverErrors = 0;
+    this.#most = MAX_BATCH_EVENTS;
   }
 
   #startNow(): void {
@@ -193,13 +241,14 @@ export class Uploader {
     try {
       while (!this.#disposed) {
         const rows = await outbox.pending(sessionId);
-        if (rows.length === 0) {
-          this.#attempt = 0;
+        const [first] = rows;
+        if (first === undefined) {
+          this.#startAfresh();
           this.#setState({ kind: 'saved' });
           this.#settle(null);
           return;
         }
-        const batch = takeBatch(rows);
+        const batch = takeBatch(rows, MAX_BATCH_BYTES, this.#most);
         this.#setState({ kind: 'saving', pending: rows.length });
         try {
           const result = await send(
@@ -221,8 +270,25 @@ export class Uploader {
           this.#attempt = 0;
         } catch (caught) {
           const error = asApiError(caught);
-          if (!isRetryable(error)) {
-            this.#setState({ kind: 'stopped', pending: rows.length, error });
+          if (error.kind === 'server') this.#serverErrors += 1;
+          const remedy = remedyFor(error);
+          const refused =
+            !isRetryable(error) || (error.kind === 'server' && this.#serverErrors >= SERVER_TRIES);
+          if (refused && remedy !== null && batch.length > 1) {
+            // One event may be what the server cannot take. Smaller batches let the others
+            // through, and end with that event alone at the front.
+            this.#most = Math.ceil(batch.length / 2);
+            continue;
+          }
+          if (refused) {
+            this.#stoppedAt = Date.now();
+            this.#setState({
+              kind: 'stopped',
+              pending: rows.length,
+              error,
+              remedy,
+              refused: first.event.type,
+            });
             this.#settle(error);
             return;
           }

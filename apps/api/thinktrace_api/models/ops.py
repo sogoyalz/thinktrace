@@ -83,7 +83,8 @@ class FeatureFlag(Base):
 
 
 class AuditEntry(Base):
-    """Admin actions, logins and account deletions. Kept when the actor is deleted (SET NULL)."""
+    """Admin actions, logins and account deletions. Kept when the actor is deleted (SET NULL),
+    and deleted by privacy/housekeeping.py after the days in the settings."""
 
     __tablename__ = "audit_log"
     __table_args__ = (Index("ix_audit_log_recent", text("created_at DESC")),)

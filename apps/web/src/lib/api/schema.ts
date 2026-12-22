@@ -1693,7 +1693,8 @@ export interface paths {
     put?: never;
     /**
      * Create Session
-     * @description Start a session on a problem of the active content release.
+     * @description Start a session on a problem of the active content release. Asking again with the same `id`
+     *     gives the session that was started.
      */
     post: operations['create_session_api_v1_sessions_post'];
     delete?: never;
@@ -4196,6 +4197,8 @@ export interface components {
     };
     /** SessionCreate */
     SessionCreate: {
+      /** Id */
+      id?: string | null;
       /**
        * Mode
        * @enum {string}
@@ -8051,6 +8054,15 @@ export interface operations {
       };
     };
     responses: {
+      /** @description A session with this id was already started */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SessionOut'];
+        };
+      };
       /** @description Successful Response */
       201: {
         headers: {
@@ -8067,6 +8079,20 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Too many sessions are open, or another session has this id */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No space left (code practice_storage_full) */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
       /** @description Validation Error */
       422: {
         headers: {
@@ -8075,6 +8101,13 @@ export interface operations {
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
         };
+      };
+      /** @description Too many sessions in a day */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

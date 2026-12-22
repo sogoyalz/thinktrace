@@ -45,6 +45,9 @@ CHANGE_EMAIL_PER_USER = Rule("change-email:user", 5, 3600)
 CLIP_REPORT_PER_USER = Rule("clip-report:user", 20, 3600)
 DELETE_ACCOUNT_PER_USER = Rule("delete-account:user", 5, 3600)
 EXPORT_PER_USER = Rule("export:user", 5, 24 * 3600)
+# New practice sessions and saved answers: many times what a day of practice needs.
+SESSIONS_PER_USER = Rule("sessions:user", 200, 24 * 3600)
+ATTEMPTS_PER_USER = Rule("attempts:user", 1000, 24 * 3600)
 # Every change a signed-in user makes. A practice session sends a batch every few seconds and a
 # recording a piece every five, also after being offline for a while: far below this.
 WRITES_PER_USER = Rule("writes:user", 600, 60)

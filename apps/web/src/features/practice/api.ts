@@ -1,4 +1,5 @@
 /** Problems and practice sessions: queries and changes for the practice pages. */
+import { useRef } from 'react';
 import {
   keepPreviousData,
   skipToken,
@@ -132,9 +133,19 @@ export function useLoadedSessionMode(sessionId: string): SessionDetail['mode'] |
 
 export function useCreateSession() {
   const client = useQueryClient();
+  // The same request keeps its id until it has worked. If the server started the session but its
+  // answer was lost, trying again gives that session instead of a second one.
+  const latest = useRef<{ key: string; id: string } | null>(null);
   return useMutation({
-    mutationFn: (body: SessionCreate) => call(api.POST('/api/v1/sessions', { body })),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['problems'] }),
+    mutationFn: (body: Omit<SessionCreate, 'id'>) => {
+      const key = JSON.stringify(body);
+      if (latest.current?.key !== key) latest.current = { key, id: crypto.randomUUID() };
+      return call(api.POST('/api/v1/sessions', { body: { ...body, id: latest.current.id } }));
+    },
+    onSuccess: () => {
+      latest.current = null;
+      return client.invalidateQueries({ queryKey: ['problems'] });
+    },
   });
 }
 

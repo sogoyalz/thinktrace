@@ -20,17 +20,20 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from thinktrace_api.auth import rate_limit as limits
 from thinktrace_api.auth.sessions import now
+from thinktrace_api.config import Settings
 from thinktrace_api.content_release import ActiveRelease
 from thinktrace_api.db import DbSession
+from thinktrace_api.deps import AppSettings
 from thinktrace_api.errors import AppError
 from thinktrace_api.jobs.queue import delete_files
-from thinktrace_api.models import PracticeSession, Problem, Recording, SessionEvent
+from thinktrace_api.models import PracticeSession, Problem, Recording, SessionEvent, User
 from thinktrace_api.pagination import Page, Paging
 from thinktrace_api.recordings import recording_prefix
 from thinktrace_api.routers.common import SLUG_PATTERN, not_found
 from thinktrace_api.sessions import lifecycle
-from thinktrace_api.sessions.events import MAX_BATCH_EVENTS, check_events, store_batch
+from thinktrace_api.sessions.events import MAX_BATCH_EVENTS, Limits, account_bytes, check_events, store_batch
 from thinktrace_api.simulator import script
 from thinktrace_api.viewer import SignedIn, require_user_id
 
@@ -65,6 +68,8 @@ class SessionSettings(BaseModel):
 class SessionCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    # Made by the browser, so that a repeated request gives the session it already started.
+    id: uuid.UUID | None = None
     problem_id: SlugText
     mode: Mode
     settings: SessionSettings = Field(default_factory=SessionSettings)
@@ -255,9 +260,75 @@ async def _problem(db: AsyncSession, session: PracticeSession) -> Problem:
     return problem
 
 
-@router.post("", status_code=201, response_model=SessionOut, responses={404: {"description": "No such problem"}})
-async def create_session(body: SessionCreate, db: DbSession, viewer: SignedIn, release_id: ActiveRelease) -> SessionOut:
-    """Start a session on a problem of the active content release."""
+async def _lock_learner(db: AsyncSession, user_id: uuid.UUID) -> None:
+    """One change at a time to what a learner stores, so that requests sent together cannot each
+    fit under a limit that they pass as a whole. Always taken before a session's own lock."""
+    await db.execute(select(User.id).where(User.id == user_id).with_for_update(key_share=True))
+
+
+async def _already_started(db: AsyncSession, body: SessionCreate, user_id: uuid.UUID) -> SessionOut | None:
+    existing = None if body.id is None else await db.get(PracticeSession, body.id)
+    if existing is None:
+        return None
+    if (existing.user_id, existing.problem_id, existing.mode) != (user_id, body.problem_id, body.mode):
+        raise AppError(409, "session_id_in_use", "This session could not be started. Try again.")
+    problem = await _problem(db, existing)
+    return _out(existing, problem.title, await _count_recordings(db, existing.id))
+
+
+async def _check_space(db: AsyncSession, settings: Settings, user_id: uuid.UUID) -> None:
+    opened = await db.scalar(
+        select(func.count())
+        .select_from(PracticeSession)
+        .where(PracticeSession.user_id == user_id, PracticeSession.status == lifecycle.ACTIVE)
+    )
+    if int(opened or 0) >= settings.max_open_sessions:
+        raise AppError(
+            409,
+            "too_many_open_sessions",
+            f"You have {opened} sessions open, which is as many as you can have. End or delete one first.",
+        )
+    if await account_bytes(db, user_id) >= Limits.of(settings).account_bytes:
+        raise AppError(
+            413,
+            "practice_storage_full",
+            "Your practice sessions use all the space you have. Delete old ones to start a new one.",
+        )
+
+
+@router.post(
+    "",
+    status_code=201,
+    response_model=SessionOut,
+    responses={
+        200: {"model": SessionOut, "description": "A session with this id was already started"},
+        404: {"description": "No such problem"},
+        409: {"description": "Too many sessions are open, or another session has this id"},
+        413: {"description": "No space left (code practice_storage_full)"},
+        429: {"description": "Too many sessions in a day"},
+    },
+)
+async def create_session(
+    body: SessionCreate,
+    db: DbSession,
+    viewer: SignedIn,
+    release_id: ActiveRelease,
+    settings_: AppSettings,
+    response: Response,
+) -> SessionOut:
+    """Start a session on a problem of the active content release. Asking again with the same `id`
+    gives the session that was started."""
+    user_id = require_user_id(viewer)
+    started_before = await _already_started(db, body, user_id)
+    if started_before is None:
+        await limits.count_and_check(db, settings_, (limits.SESSIONS_PER_USER, str(user_id)))
+        await _lock_learner(db, user_id)
+        # Again, now that a request sent at the same time has finished.
+        started_before = await _already_started(db, body, user_id)
+    if started_before is not None:
+        response.status_code = 200
+        return started_before
+    await _check_space(db, settings_, user_id)
     problem = await db.get(Problem, (release_id, body.problem_id))
     if problem is None:
         raise not_found("problem", "problem_not_found")
@@ -276,7 +347,8 @@ async def create_session(body: SessionCreate, db: DbSession, viewer: SignedIn, r
         settings["challenge_id"] = None
     started = now()
     session = PracticeSession(
-        user_id=require_user_id(viewer),
+        **({} if body.id is None else {"id": body.id}),
+        user_id=user_id,
         mode=body.mode,
         release_id=release_id,
         problem_id=problem.id,
@@ -383,11 +455,15 @@ async def get_session(session_id: uuid.UUID, db: DbSession, viewer: SignedIn, re
         422: {"description": "An event breaks the event contract"},
     },
 )
-async def add_events(session_id: uuid.UUID, body: EventBatch, db: DbSession, viewer: SignedIn) -> EventBatchResult:
+async def add_events(
+    session_id: uuid.UUID, body: EventBatch, db: DbSession, viewer: SignedIn, settings: AppSettings
+) -> EventBatchResult:
     """Store a batch of up to 200 events. Sending a batch again is safe: events already stored
     come back under `duplicates`. `gaps` lists seq ranges that have not arrived."""
     events = check_events(body.events)
-    session = await _owned(db, session_id, require_user_id(viewer), lock=True)
+    user_id = require_user_id(viewer)
+    await _lock_learner(db, user_id)
+    session = await _owned(db, session_id, user_id, lock=True)
     started = next((e for e in events if e.type == "session.started"), None)
     if started is not None and (
         started.payload["mode"] != session.mode or started.payload["problem_id"] != session.problem_id
@@ -395,7 +471,7 @@ async def add_events(session_id: uuid.UUID, body: EventBatch, db: DbSession, vie
         raise AppError(422, "session_mismatch", "session.started names a different mode or problem than this session.")
     if session.mode != script.SIMULATOR and any(e.type == script.STEP_EVENT for e in events):
         raise AppError(422, "session_mismatch", "Only a mock interview can record simulator.step events.")
-    result = await store_batch(db, session, events)
+    result = await store_batch(db, session, events, Limits.of(settings))
     await db.commit()
     return EventBatchResult(
         stored=result.stored, duplicates=result.duplicates, last_seq=result.last_seq, gaps=result.gaps
