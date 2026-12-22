@@ -171,7 +171,8 @@ def _listen(storage: Storage, recording: Recording, speech: Transcriber, stop: t
         raise NotPlayable
     with tempfile.TemporaryDirectory(prefix="thinktrace-speech-") as folder:
         source = Path(folder) / f"audio{SUFFIXES[recording.mime]}"
-        source.write_bytes(storage.read_bytes(recording.storage_key))
+        with source.open("wb") as file:
+            storage.copy_to(recording.storage_key, file)
         samples = Path(folder) / "samples.raw"
         write_samples(source, samples, recording.mime)
         return speech.transcribe(samples, stop.is_set)

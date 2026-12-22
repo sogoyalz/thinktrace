@@ -48,7 +48,7 @@ def _build(storage: Storage, recording: Recording, chunks: list[tuple[int, str]]
         joined = Path(folder) / f"joined{suffix}"
         with joined.open("wb") as out:
             for idx, sha256 in chunks:
-                data = storage.read_bytes(chunk_key(recording.user_id, recording.id, idx))
+                data = storage.read_bytes(chunk_key(recording.user_id, recording.id, idx, sha256))
                 if hashlib.sha256(data).hexdigest() != sha256:
                     raise JobError("chunk_damaged", "A stored part of the recording is damaged.")
                 out.write(data)

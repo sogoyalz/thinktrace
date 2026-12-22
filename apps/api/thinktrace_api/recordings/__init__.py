@@ -33,8 +33,9 @@ def chunks_prefix(user_id: uuid.UUID, recording_id: uuid.UUID) -> str:
     return f"{recording_prefix(user_id, recording_id)}chunks/"
 
 
-def chunk_key(user_id: uuid.UUID, recording_id: uuid.UUID, idx: int) -> str:
-    return f"{chunks_prefix(user_id, recording_id)}{idx:05d}"
+def chunk_key(user_id: uuid.UUID, recording_id: uuid.UUID, idx: int, sha256: str) -> str:
+    """Named by its content too, so that no upload can replace another one's piece."""
+    return f"{chunks_prefix(user_id, recording_id)}{idx:05d}-{sha256[:16]}"
 
 
 def audio_key(user_id: uuid.UUID, recording_id: uuid.UUID, mime: str) -> str:

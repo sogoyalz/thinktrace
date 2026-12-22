@@ -441,6 +441,22 @@ def test_exit_is_an_error_not_the_end_of_the_judge() -> None:
     assert result["cases"][0]["error"]["message"] == "Your code called exit()."
 
 
+@pytest.mark.parametrize(
+    ("raises", "name"),
+    [
+        ("raise KeyboardInterrupt", "KeyboardInterrupt"),
+        ("raise GeneratorExit", "GeneratorExit"),
+        ("raise type('Stop', (BaseException,), {})('enough')", "Stop"),
+    ],
+)
+def test_an_unusual_exception_is_shown_by_its_own_name(raises: str, name: str) -> None:
+    in_a_case = _run(f"def solve(x):\n    {raises}\n")
+    assert (in_a_case["status"], in_a_case["cases"][0]["error"]["type"]) == ("error", name)
+    assert in_a_case["cases"][0]["error"]["line"] == 2
+    while_loading = _run(f"{raises}\ndef solve(x):\n    return x\n")
+    assert (while_loading["status"], while_loading["error"]["type"]) == ("error", name)
+
+
 def test_deep_recursion_stops_at_the_limit_with_a_short_traceback() -> None:
     result = _run("def solve(x):\n    return solve(x)\n", recursion_limit=200)
     error = result["cases"][0]["error"]

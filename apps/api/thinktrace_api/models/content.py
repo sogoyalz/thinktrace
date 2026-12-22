@@ -200,6 +200,8 @@ class ContentItem(Base):
         one_of("kind", ITEM_KINDS),
         *non_negative("position"),
         Index("ix_content_items_module_order", "release_id", "module_id", "position"),
+        Index("ix_content_items_problem", "release_id", "problem_id"),
+        Index("ix_content_items_audio_group", "release_id", "audio_group_id"),
         Index("ix_content_items_search", "search", postgresql_using="gin"),
     )
 
@@ -254,7 +256,7 @@ class ClipReview(Base):
     asset_id: Mapped[str] = mapped_column(primary_key=True)
     status: Mapped[str] = mapped_column(server_default="unheard")
     note: Mapped[str | None]
-    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
     created_at: Mapped[datetime] = created_at()
     updated_at: Mapped[datetime] = updated_at()
 

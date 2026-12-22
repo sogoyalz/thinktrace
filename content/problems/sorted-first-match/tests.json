@@ -130,6 +130,48 @@
         "target": 8
       },
       "expected": 3
+    },
+    {
+      "id": "large-last",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "nums": {
+          "$counted": [
+            {
+              "$range": [
+                0,
+                100000,
+                1
+              ]
+            },
+            500
+          ]
+        },
+        "target": 99999
+      },
+      "expected": 99999
+    },
+    {
+      "id": "large-missing",
+      "kind": "edge",
+      "large": true,
+      "input": {
+        "nums": {
+          "$counted": [
+            {
+              "$range": [
+                0,
+                100000,
+                1
+              ]
+            },
+            500
+          ]
+        },
+        "target": 100000
+      },
+      "expected": -1
     }
   ],
   "review_status": "draft",

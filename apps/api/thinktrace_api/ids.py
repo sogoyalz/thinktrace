@@ -22,7 +22,3 @@ def uuid7(timestamp_ms: int | None = None) -> uuid.UUID:
     rand_b = rand & _MASK_62  # 62 bits
     value = (ms << 80) | (0x7 << 76) | (rand_a << 64) | (0b10 << 62) | rand_b
     return uuid.UUID(int=value)
-
-
-def uuid7_timestamp_ms(value: uuid.UUID) -> int:
-    return value.int >> 80

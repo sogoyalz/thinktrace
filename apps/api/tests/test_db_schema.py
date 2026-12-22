@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from typing import Any
 
 import pytest
 from alembic.autogenerate import compare_metadata
@@ -98,6 +99,24 @@ def test_upgrade_downgrade_upgrade(scratch_database: str) -> None:
     assert migrate.current_revision(scratch_database) is None
     migrate.upgrade(scratch_database)
     assert migrate.current_revision(scratch_database) == migrate.head_revision()
+
+
+def test_every_foreign_key_has_an_index(database_url: str) -> None:
+    """Otherwise deleting a row reads every table that points at it (TT-10)."""
+    engine = create_engine(normalise_url(database_url), poolclass=NullPool)
+    without = []
+    with engine.connect() as conn:
+        inspector = inspect(conn)
+        for name in Base.metadata.tables:
+            leads: list[list[Any]] = [inspector.get_pk_constraint(name)["constrained_columns"]]
+            leads += [list(index["column_names"]) for index in inspector.get_indexes(name)]
+            leads += [unique["column_names"] for unique in inspector.get_unique_constraints(name)]
+            for key in inspector.get_foreign_keys(name):
+                columns = key["constrained_columns"]
+                if not any(set(lead[: len(columns)]) == set(columns) for lead in leads):
+                    without.append(f"{name}: {', '.join(columns)}")
+    engine.dispose()
+    assert without == []
 
 
 # --- constraints ---------------------------------------------------------------------------

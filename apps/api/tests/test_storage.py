@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import io
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any, BinaryIO, cast
 
 import boto3
 import pytest
@@ -104,6 +106,32 @@ def test_every_backend_deletes_one_folder_and_nothing_beside_it(storage: Storage
 def test_a_folder_to_delete_must_be_named_exactly(storage: Storage, prefix: str) -> None:
     with pytest.raises(StorageError, match="invalid storage"):
         storage.delete_prefix(prefix)
+
+
+def test_every_backend_copies_a_large_object_in_pieces(storage: Storage, tmp_path: Path) -> None:
+    """A long recording must not be held in memory whole (TT-09)."""
+    large = tmp_path / "large"
+    block = bytes(range(256)) * 4096  # 1 MB
+    with large.open("wb") as file:
+        for _ in range(8):
+            file.write(block)
+    storage.put_file("recordings/a/large", large, content_type="audio/webm", sha256="0" * 64)
+
+    class Pieces(io.RawIOBase):
+        largest, total = 0, 0
+
+        def writable(self) -> bool:
+            return True
+
+        def write(self, data: Any) -> int:
+            self.largest, self.total = max(self.largest, len(data)), self.total + len(data)
+            return len(data)
+
+    out = Pieces()
+    storage.copy_to("recordings/a/large", cast(BinaryIO, out))
+    assert (out.total, out.largest <= 1024 * 1024) == (8 * len(block), True)
+    with pytest.raises(StorageError):
+        storage.copy_to("recordings/a/none", io.BytesIO())
 
 
 def test_reading_a_missing_object_fails(storage: Storage) -> None:

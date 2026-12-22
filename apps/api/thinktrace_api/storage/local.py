@@ -17,6 +17,7 @@ import shutil
 import tempfile
 import time
 from pathlib import Path
+from typing import BinaryIO
 from urllib.parse import urlencode
 
 from thinktrace_api.storage.base import MAX_LINK_SECONDS, StorageError, validate_key, validate_prefix
@@ -64,6 +65,13 @@ class LocalStorage:
         if not path.is_file():
             raise StorageError(f"no object stored under {key!r}")
         return path.read_bytes()
+
+    def copy_to(self, key: str, out: BinaryIO) -> None:
+        path = self.path_for(key)
+        if not path.is_file():
+            raise StorageError(f"no object stored under {key!r}")
+        with path.open("rb") as source:
+            shutil.copyfileobj(source, out)
 
     def delete(self, key: str) -> None:
         with contextlib.suppress(FileNotFoundError):

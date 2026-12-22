@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from thinktrace_api.content_import import schemas as s
+import thinktrace_api.content_import.schemas as s
 from thinktrace_api.content_import.loaders import MANIFEST, storage_key
 from thinktrace_api.content_import.source import ContentError, ContentSource
 from thinktrace_api.storage import Storage

@@ -339,7 +339,3 @@ class SimulatorPolicyFile(Open):
     events: dict[str, Any]
     hint_ladder: dict[str, Any]
     rules: Annotated[list[Any], Field(min_length=1)]
-
-
-class SimulatorFixturesFile(Open):
-    fixtures: Annotated[list[Any], Field(min_length=1)]

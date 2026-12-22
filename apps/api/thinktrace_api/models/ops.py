@@ -78,7 +78,7 @@ class FeatureFlag(Base):
     enabled: Mapped[bool] = mapped_column(server_default=text("false"))
     value: Mapped[str | None]
     description: Mapped[str | None]
-    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey(USER_FK, ondelete="SET NULL"))
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey(USER_FK, ondelete="SET NULL"), index=True)
     updated_at: Mapped[datetime] = updated_at()
 
 

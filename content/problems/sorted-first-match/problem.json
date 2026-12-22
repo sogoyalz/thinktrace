@@ -46,7 +46,8 @@
       "function": "sorted_first_match_scan",
       "idea": "walk from the left until the first match",
       "time": "O(n)",
-      "space": "O(1)"
+      "space": "O(1)",
+      "too_slow": true
     },
     {
       "id": "lower-bound",

@@ -20,7 +20,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO, cast
 
 from sqlalchemy import ColumnElement, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -243,12 +243,12 @@ async def _write_recordings(db: AsyncSession, storage: Storage, archive: zipfile
         if recording.storage_key is not None:
             keys = [recording.storage_key]
         else:
-            chunks = await db.scalars(
-                select(RecordingChunk.idx)
+            chunks = await db.execute(
+                select(RecordingChunk.idx, RecordingChunk.sha256)
                 .where(RecordingChunk.recording_id == recording.id)
                 .order_by(RecordingChunk.idx)
             )
-            keys = [chunk_key(user_id, recording.id, idx) for idx in chunks]
+            keys = [chunk_key(user_id, recording.id, chunk.idx, chunk.sha256) for chunk in chunks]
         if keys:
             unfinished = "" if recording.storage_key is not None else "-unfinished"
             name = f"recordings/{recording.id}{unfinished}{SUFFIXES[recording.mime]}"
@@ -261,7 +261,7 @@ def _add_sound(storage: Storage, archive: zipfile.ZipFile, name: str, keys: Sequ
     info.compress_type = zipfile.ZIP_STORED
     with archive.open(info, "w") as out:
         for key in keys:
-            out.write(storage.read_bytes(key))
+            storage.copy_to(key, cast(BinaryIO, out))
 
 
 def _store(storage: Storage, key: str, path: Path) -> int:

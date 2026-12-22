@@ -221,7 +221,7 @@ async def test_every_problem_brief_hides_hidden_tests_and_reference_code(api: As
             if len(line) > 25 and not line.startswith(("def ", "#", '"""', "from ", "import ")):
                 assert line not in response.text, (summary["id"], line)
         await get_json(api, f"/problems/{summary['id']}/rubric")
-    assert (examples, hidden) == (49, 232)
+    assert (examples, hidden) == (49, 234)
 
 
 async def test_every_demo_opens(api: AsyncClient) -> None:

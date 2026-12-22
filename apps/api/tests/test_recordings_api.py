@@ -26,6 +26,8 @@ from thinktrace_api.jobs.queue import JobContext
 from thinktrace_api.jobs.worker import Worker
 from thinktrace_api.models import Consent, ContentRelease, Job, Recording, RecordingChunk, User
 from thinktrace_api.recordings import MAX_CHUNK_BYTES, media
+from thinktrace_api.routers import recordings as recordings_router
+from thinktrace_api.routers.common import not_found
 from thinktrace_api.storage import LocalStorage
 from thinktrace_api.viewer import Viewer, get_viewer
 
@@ -222,7 +224,47 @@ async def test_sending_a_chunk_again_changes_nothing(ada: Speaker, store: LocalS
     assert (await ada.put(recording_id, 0, b"one")).json() == {"idx": 0, "stored": False}
     assert code(await ada.put(recording_id, 0, b"two")) == (409, "chunk_conflict")
     assert (await ada.get(f"/recordings/{recording_id}"))["bytes"] == 3
-    assert files(store) == [f"{ada.user.id}/{recording_id}/chunks/00000"]
+    assert files(store) == [f"{ada.user.id}/{recording_id}/chunks/00000-{hashlib.sha256(b'one').hexdigest()[:16]}"]
+
+
+async def test_nothing_is_locked_while_a_chunk_is_stored(ada: Speaker, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Slow storage must not hold up everything else the learner does (TT-09)."""
+    recording_id = (await ada.new(session_id=(await ada.start())["id"])).json()["id"]
+    place, store_chunk = recordings_router._place_for, recordings_router._store_chunk
+    used: list[AsyncSession] = []
+    in_transaction: list[bool] = []
+
+    async def seen(db: AsyncSession, *args: Any) -> Recording | None:
+        used.append(db)
+        return await place(db, *args)
+
+    def watched(*args: Any) -> None:
+        in_transaction.append(used[-1].in_transaction())
+        store_chunk(*args)
+
+    monkeypatch.setattr(recordings_router, "_place_for", seen)
+    monkeypatch.setattr(recordings_router, "_store_chunk", watched)
+    assert (await ada.put(recording_id, 0, b"sound")).status_code == 200
+    assert in_transaction == [False]
+
+
+async def test_a_recording_deleted_while_a_chunk_arrives_leaves_no_file(
+    ada: Speaker, store: LocalStorage, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recording_id = (await ada.new(session_id=(await ada.start())["id"])).json()["id"]
+    real = recordings_router._place_for
+    calls = 0
+
+    async def gone_the_second_time(*args: Any) -> Any:
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise not_found("recording", "recording_not_found")
+        return await real(*args)
+
+    monkeypatch.setattr(recordings_router, "_place_for", gone_the_second_time)
+    assert (await ada.put(recording_id, 0, b"sound")).status_code == 404
+    assert files(store) == []
 
 
 async def test_a_damaged_empty_or_oversized_chunk_is_refused(ada: Speaker, store: LocalStorage) -> None:

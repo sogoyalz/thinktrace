@@ -17,6 +17,7 @@ served through GET /recordings/{id}/audio, which redirects to a link that soon s
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import logging
 import tempfile
@@ -243,6 +244,33 @@ async def start_recording(
     return recording_out(recording)
 
 
+async def _place_for(
+    db: AsyncSession,
+    settings: AppSettings,
+    user_id: uuid.UUID,
+    recording_id: uuid.UUID,
+    idx: int,
+    size: int,
+    sha256: str,
+) -> Recording | None:
+    """The recording, locked, if this chunk may be added to it. None when it is already there."""
+    await _one_at_a_time(db, user_id)
+    recording = await _owned(db, recording_id, user_id, lock=True)
+    known = await db.scalar(
+        select(RecordingChunk.sha256).where(RecordingChunk.recording_id == recording_id, RecordingChunk.idx == idx)
+    )
+    if known is not None:
+        if known != sha256:
+            raise AppError(409, "chunk_conflict", "A different part of the recording already has this number.")
+        return None
+    if recording.status != "uploading":
+        raise AppError(409, "recording_closed", "This recording is already finished.")
+    if recording.bytes + size > MAX_RECORDING_BYTES:
+        raise AppError(413, "recording_too_large", "This recording is too large.")
+    await _check_space(db, settings, user_id, size)
+    return recording
+
+
 def _store_chunk(storage: Storage, key: str, data: bytes, sha256: str) -> None:
     with tempfile.NamedTemporaryFile(prefix="thinktrace-chunk-") as file:
         file.write(data)
@@ -286,23 +314,27 @@ async def put_chunk(
         # Damaged on the way: the same chunk, sent again, should arrive whole.
         raise AppError(422, "chunk_hash_mismatch", "This part of the recording was damaged on the way.", retryable=True)
     user_id = require_user_id(viewer)
-    await _one_at_a_time(db, user_id)
-    recording = await _owned(db, recording_id, user_id, lock=True)
-    known = await db.get(RecordingChunk, (recording_id, idx))
-    if known is not None:
-        if known.sha256 != sha256:
-            raise AppError(409, "chunk_conflict", "A different part of the recording already has this number.")
+    # Checked before the piece is stored, and again after. In between nothing is locked and no
+    # connection to the database is held, however slow the storage is.
+    if await _place_for(db, settings, user_id, recording_id, idx, len(data), sha256) is None:
         return ChunkOut(idx=idx, stored=False)
-    if recording.status != "uploading":
-        raise AppError(409, "recording_closed", "This recording is already finished.")
-    if recording.bytes + len(data) > MAX_RECORDING_BYTES:
-        raise AppError(413, "recording_too_large", "This recording is too large.")
-    await _check_space(db, settings, user_id, len(data))
+    await db.commit()
+    key = chunk_key(user_id, recording_id, idx, sha256)
     try:
-        await asyncio.to_thread(_store_chunk, storage, chunk_key(user_id, recording_id, idx), data, sha256)
+        await asyncio.to_thread(_store_chunk, storage, key, data, sha256)
     except (StorageError, OSError):
         logger.warning("a recording chunk could not be stored", extra={"recording_id": str(recording_id)})
         raise AppError(503, "storage_unavailable", "Recordings cannot be saved right now.") from None
+    try:
+        recording = await _place_for(db, settings, user_id, recording_id, idx, len(data), sha256)
+    except AppError:
+        # Deleted, finished or full meanwhile: nothing will ever point at this piece.
+        await db.rollback()
+        with contextlib.suppress(StorageError, OSError):
+            await asyncio.to_thread(storage.delete, key)
+        raise
+    if recording is None:
+        return ChunkOut(idx=idx, stored=False)
     db.add(RecordingChunk(recording_id=recording_id, idx=idx, bytes=len(data), sha256=sha256))
     recording.bytes += len(data)
     await db.commit()

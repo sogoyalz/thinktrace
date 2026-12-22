@@ -88,7 +88,7 @@ class Invite(Base):
 
     id: Mapped[uuid.UUID] = uuid_pk()
     code_hash: Mapped[str] = mapped_column(unique=True)
-    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey(USER_FK, ondelete="SET NULL"))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey(USER_FK, ondelete="SET NULL"), index=True)
     max_uses: Mapped[int] = mapped_column(server_default=text("1"))
     uses: Mapped[int] = mapped_column(server_default=text("0"))
     expires_at: Mapped[datetime | None]

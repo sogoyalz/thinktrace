@@ -404,7 +404,7 @@ def _run_case(fn: Callable[..., Any], case: dict[str, Any], check: str, output: 
     started = time.perf_counter()
     try:
         got = fn(**given_input)
-    except (Exception, SystemExit) as error:
+    except BaseException as error:  # also exit(), and what a program raises to pass by "except"
         result["status"] = "error"
         result["error"] = describe(error)
         if isinstance(error, TypeError) and not accepts(fn, given_input):
@@ -468,7 +468,7 @@ def run(request_json: str, report: Callable[[str], object] | None = None) -> str
     with _captured(output), _solution_module(ready) as namespace, _recursion_limit(recursion_limit):
         try:
             exec(compile(code, SOLUTION_FILE, "exec"), namespace)
-        except (Exception, SystemExit) as caught:
+        except BaseException as caught:
             error = describe(caught)
         stdout = output.take()
         fn = namespace.get(function_name)

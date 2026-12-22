@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Protocol
+from typing import BinaryIO, Protocol
 
 # Lower-case path segments of letters, digits, dot, dash and underscore. No "..", no leading
 # slash, no backslashes: a key can never point outside the storage root.
@@ -45,7 +45,11 @@ class Storage(Protocol):
         ...
 
     def read_bytes(self, key: str) -> bytes:
-        """The object's content (for tests and small files; audio is served by link)."""
+        """The object's content, whole in memory: for small files and pieces only."""
+        ...
+
+    def copy_to(self, key: str, out: BinaryIO) -> None:
+        """Write the object's content to `out`, a piece at a time, however large it is."""
         ...
 
     def signed_url(self, key: str, *, expires_in: int) -> str:

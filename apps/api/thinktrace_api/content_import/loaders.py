@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from thinktrace_api.content_import import schemas as s
+import thinktrace_api.content_import.schemas as s
 from thinktrace_api.content_import.source import ContentSource
 from thinktrace_api.models.content import STT_STATUSES
 

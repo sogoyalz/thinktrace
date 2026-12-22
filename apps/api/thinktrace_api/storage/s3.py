@@ -8,7 +8,7 @@ as object metadata.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, BinaryIO
 
 import boto3
 from boto3.exceptions import S3UploadFailedError
@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from mypy_boto3_s3 import S3Client
     from mypy_boto3_s3.type_defs import ObjectIdentifierTypeDef
 
+COPY_BYTES = 256 * 1024
 _NOT_FOUND = {"404", "NoSuchKey", "NotFound"}
 
 
@@ -71,6 +72,14 @@ class S3Storage:
         try:
             response = self.client.get_object(Bucket=self.bucket, Key=validate_key(key))
             return response["Body"].read()
+        except (ClientError, BotoCoreError) as error:
+            raise StorageError(f"could not read {key!r}: {_code(error)}") from None
+
+    def copy_to(self, key: str, out: BinaryIO) -> None:
+        try:
+            response = self.client.get_object(Bucket=self.bucket, Key=validate_key(key))
+            for piece in response["Body"].iter_chunks(COPY_BYTES):
+                out.write(piece)
         except (ClientError, BotoCoreError) as error:
             raise StorageError(f"could not read {key!r}: {_code(error)}") from None
 

@@ -142,7 +142,7 @@ async def own_everything(session: AsyncSession, store: LocalStorage, tmp_path: P
         ClipReport(user_id=user.id, asset_id="a", reason="other", note=f"{mark} reported"),
     )  # fmt: skip
     put(store, tmp_path, audio_key(user.id, done, "audio/webm"), SOUND)
-    put(store, tmp_path, chunk_key(user.id, part, 0), PIECE)
+    put(store, tmp_path, chunk_key(user.id, part, 0, "s"), PIECE)
 
 
 @pytest.fixture

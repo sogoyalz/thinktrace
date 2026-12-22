@@ -3,7 +3,7 @@ from __future__ import annotations
 import time
 import uuid
 
-from thinktrace_api.ids import uuid7, uuid7_timestamp_ms
+from thinktrace_api.ids import uuid7
 
 
 def test_uuid7_has_version_and_variant() -> None:
@@ -16,7 +16,7 @@ def test_uuid7_carries_its_creation_time() -> None:
     before = time.time_ns() // 1_000_000
     value = uuid7()
     after = time.time_ns() // 1_000_000
-    assert before <= uuid7_timestamp_ms(value) <= after
+    assert before <= value.int >> 80 <= after
 
 
 def test_uuid7_sorts_by_time() -> None:
