@@ -378,7 +378,7 @@
       "question": "What is priority inversion, and how do systems prevent it?",
       "key_points": [
         "a high-priority task waits for a lock held by a low-priority task",
-        "a medium-priority task then preempts the low-priority holder, so the high-priority task waits indefinitely",
+        "a medium-priority task then preempts the low-priority holder, so the high-priority task waits for as long as such work keeps coming",
         "priority inheritance temporarily raises the holder's priority until it releases the lock",
         "priority ceilings and keeping critical sections short also help"
       ],
@@ -920,7 +920,7 @@
       "question": "How can an operating system limit how much processor time and memory a group of processes uses?",
       "key_points": [
         "Linux uses control groups, which put processes in a group with limits on processor, memory and input and output",
-        "a memory limit means the group's processes are killed or reclaimed when they go over, not the whole machine",
+        "when a group reaches its memory limit, the kernel first reclaims memory from that group and then ends one of its processes, not one of another group",
         "a processor limit or weight decides how much time the group gets when the machine is busy",
         "containers rely on control groups for their resource limits"
       ],

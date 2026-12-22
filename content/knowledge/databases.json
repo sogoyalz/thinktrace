@@ -808,7 +808,7 @@
       "key_points": [
         "GROUP BY puts rows with the same values into one group",
         "aggregates such as COUNT, SUM and MAX are computed once per group",
-        "you can select the grouped columns and aggregates, but not other plain columns",
+        "you can select the grouped columns and aggregates, but not other plain columns, except that some databases allow columns that the grouped key determines",
         "rows with a null in the grouped column are put together in one group of their own"
       ],
       "follow_ups": [

@@ -36,6 +36,7 @@ Start with the [project README](../README.md). These go deeper.
 
 | Document | What it covers |
 |---|---|
+| [CONTENT_REVIEW.md](CONTENT_REVIEW.md) | How a person reviews the words and the sound |
 | [CONTENT_INVENTORY.md](CONTENT_INVENTORY.md) | A count of the content on 15 December 2026, before the last recordings |
 | [COMMUNICATION_COURSE_PLAN.md](COMMUNICATION_COURSE_PLAN.md), [INTERVIEW_LIBRARY_PLAN.md](INTERVIEW_LIBRARY_PLAN.md), [QUESTION_BANK_PLAN.md](QUESTION_BANK_PLAN.md) | Plans for the course, the interviews and the questions |
 | [AUDIO_INTEGRATION_PLAN.md](AUDIO_INTEGRATION_PLAN.md), [OFFLINE_INTERVIEWER_PLAN.md](OFFLINE_INTERVIEWER_PLAN.md) | Plans for sound and the interviewer |

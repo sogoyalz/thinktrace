@@ -1,0 +1,61 @@
+# Reviewing the content
+
+How a person reviews the words and the sound, and what programs have done already. Nobody has approved any of it yet: `python -m tools.content_review status` counts it.
+
+## Three different things
+
+| | Who | What it means |
+|---|---|---|
+| **Checked by programs** | `tests/`, `tools/content_review.py checks`, `tools/audio/validate.py` | The files are complete, the code runs, the answers match the tests. It says nothing about whether a text is true, clear or kind |
+| **Approved words** | A person, on the content review page | Somebody read the whole item and stands behind it. Kept in `content/review/decisions.json` with their name, the date and the exact text |
+| **Heard** | A person, on the listening page | Somebody listened to the whole clip. Kept in `content/audio/listening_review.json` |
+
+`"review_status": "approved"` in the audio scripts is none of these. It is the owner's yes to spending credits on that script.
+
+## The words
+
+```bash
+uv run python -m tools.content_review page --reviewer yourname
+```
+
+Open `private/review/content.html`. It works without a network and keeps your decisions in the browser while you go. The parts are in the order in which they matter:
+
+| Part | Items | Look for |
+|---|---:|---|
+| 1. Problems | 30 | Can it be understood without the examples? Do the limits, the examples and the assumptions agree? |
+| 2. Reference solutions | 30 | Is the argument for correctness sound? Are the costs right, with the space of the call stack? |
+| 3. Knowledge questions | 287 | Is each point true as it stands, and for every system? Is an important point missing? |
+| 4. Strong and weak interviews | 65 | Is the strong one really strong? Is the weak one weak for the reason that is given, and not mocked? |
+| 5. Recovery interviews | 25 | Is the recovery one that a nervous person could copy? |
+| 6. Communication lessons | 16 | Is the advice right for people who pause, stammer or speak English as another language? |
+| 7. AlgoHear lessons | 30 | Can it be followed by ear alone? |
+| 8. Debugging and comparing | 81 | Is the bug the one described? Is the comparison fair? |
+| 9. Everything else | 402 | The same |
+
+Then save the decisions to a file and record them:
+
+```bash
+uv run python -m tools.content_review apply ~/Downloads/thinktrace-content-review.json
+```
+
+A decision counts for the exact text. When the text changes, the item goes back to "changed since". A change must be made in `content/`, checked with the tests, and brought in with a new content import.
+
+The yellow notices on the page are made by a program: absolute words such as "never", names of companies, years, a cost that no listed solution has, long passages. Most of them are fine.
+
+## The sound
+
+```bash
+uv run python -m tools.audio.review build
+```
+
+Open `private/review/index.html`, which lists every recording with what a speech recogniser heard. Start with the clips it marks to be heard first. Listen for the right voice, every word, technical terms such as "log n", a natural pace, and no cut at the end. Record the decisions with `python -m tools.audio.review apply`. A clip that is wrong needs its script changed and a new recording, which costs credits: that needs the owner's yes each time.
+
+All recordings stay private until the question of rights is settled (`content/audio/rights.json`).
+
+## What was read on 22 December 2026
+
+While the audit's findings were fixed, the 30 problems, their solutions and all 287 knowledge answers were read once for technical mistakes, with computer help. This is **not** an approval by a person, and no item is marked because of it.
+
+No false statement was found. Four were not exact, and were corrected: how long priority inversion lasts, what happens at a memory limit of a control group, which columns `GROUP BY` allows, and when a frozen dataclass can be a key.
+
+Not read this time: the 90 interviews, the lessons and the drills. Their scripts went through a technical check on 15 December 2026 (`docs/audit/TECHNICAL_CONTENT_AUDIT.md`).

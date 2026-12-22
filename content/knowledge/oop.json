@@ -860,7 +860,7 @@
       "question": "What does a Python dataclass give you, and when would you write a full class instead?",
       "key_points": [
         "it writes the constructor, a readable printed form and equality for you, from the field list",
-        "it can be frozen so its fields cannot change, which also makes it usable as a dictionary key",
+        "it can be frozen so its fields cannot be reassigned, which also makes it usable as a dictionary key when every field is hashable",
         "mutable defaults such as lists need a default factory, so objects do not share one list",
         "write a full class when the object has real behaviour and rules to protect, not just data"
       ],

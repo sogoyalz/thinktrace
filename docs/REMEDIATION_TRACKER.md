@@ -26,8 +26,8 @@ The audit read about 56 source files in depth and measured the rest by tests and
 | TT-12 | Low | A linear search passes a binary search problem | Resolved | |
 | TT-13 | Medium | Outdated documents | Open | S |
 | TT-14 | High | Feedback has never been compared with people | Open: procedure ready, needs people | V |
-| TT-15 | High | No person has reviewed the teaching content | Open | V |
-| TT-16 | High | Nobody has listened to the audio | Open | V |
+| TT-15 | High | No person has reviewed the teaching content | Open: tools ready, needs a person | V |
+| TT-16 | High | Nobody has listened to the audio | Open: tools ready, needs a person | V |
 | TT-17 | High | The right to publish the audio is not settled | Open | B (with audio), V |
 | TT-18 | Medium | No licence chosen | Open | S |
 | TT-19 | Medium | No address for security reports | Open | S |
@@ -123,6 +123,13 @@ The audit read about 56 source files in depth and measured the rest by tests and
 - **Fix.** `tools/coverage_plugin.py` measures the Python tests with what Python itself offers, so nothing had to be installed. On 22 December 2026 the API tests reached 97.4% of lines (13,948 of 14,316) and 84.2% of the ways out of conditions (3,813 of 4,526) in 131 files.
 - **Least reached.** `cli.py` (73% of lines), `check_rules.py` (82%), `preflight.py` (84%) and `main.py` (90%): commands and start-up. `migrations/env.py` (65%) is run by the migration tests in part.
 - **Limits.** *Mitigated*: reached is not the same as checked. The website has no figure yet: it needs the package `@vitest/coverage-v8`, and installing one needs the owner's yes.
+
+### TT-15 and TT-16. Content nobody approved, sound nobody heard
+
+- **Ready.** `tools/content_review.py` lists all 966 items in the order of their importance, marks what a program noticed, plays the clips, and records who approved which exact text. A changed text loses its approval. The listening page for the sound existed already. [CONTENT_REVIEW.md](CONTENT_REVIEW.md) explains both, and keeps apart what a program checked, what a person read and what a person heard.
+- **Done meanwhile.** The 30 problems and 287 knowledge answers were read once for technical mistakes: no false statement, four inexact ones corrected.
+- **Tests.** `tests/test_content_review.py`: nothing is approved without a named person.
+- **Blocker.** A person's time. 0 of 966 items are approved and 0 of 2,282 clips are recorded as heard.
 
 ## Files read since the audit
 

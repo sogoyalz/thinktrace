@@ -40,7 +40,7 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 ## 4. Content and sound
 
 - [ ] The clips on the admin page **Audio clips** that are listed first have been listened to, starting with `sd-leaderboard-walkthrough`, which may drop the word "update".
-- [ ] The lessons, questions and feedback texts have been read by a person. They are drafts made with AI help, and the pages say so.
+- [ ] The lessons, questions and feedback texts have been read by a person, as `CONTENT_REVIEW.md` describes. They are drafts made with AI help, and the pages say so.
 - [ ] **Before `AUDIO_PUBLIC` is turned on:** the provider's current terms allow this use, and `content/audio/rights.json` says so: `permitted_uses.bundled_in_public_demo` and `public_packaging_decision` filled in, with the date. Until then, leave it off in the settings *and* on the admin page **Switches**, which wins over the settings.
 
 ## 5. Legal and privacy
