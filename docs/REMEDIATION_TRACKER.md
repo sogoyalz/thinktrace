@@ -32,7 +32,7 @@ The audit read about 56 source files in depth and measured the rest by tests and
 | TT-18 | Medium | No licence chosen | Open: owner decides | S |
 | TT-19 | Medium | No address for security reports | Open: owner decides | S |
 | TT-20 | Low | Provider details in tracked files | Open: owner decides | S |
-| TT-21 | High | Never deployed | Open | B, V |
+| TT-21 | High | Never deployed | Open: rehearsed, owner decides | B, V |
 | TT-22 | Medium | Firefox, Safari, phones and screen readers untested | Mitigated | V |
 | TT-23 | Medium | Pull requests skip browser tests; branch unprotected and misnamed | Mitigated: the checks are ready, the branch is the owner's | S |
 | TT-24 | Info | Sign-up says whether an address has an account; no second step at sign-in | Accepted | |
@@ -140,6 +140,12 @@ The audit read about 56 source files in depth and measured the rest by tests and
 
 - **Ready.** [OWNER_DECISIONS.md](OWNER_DECISIONS.md) has the choices for the licence, the words, the recordings, the security address and the provider details, and how to carry each out. `THIRD_PARTY_NOTICES.md` lists every package that ships, written and checked by `scripts/third_party.py`. [PUBLISHING.md](PUBLISHING.md) has the steps.
 - **Blocker.** The owner's decisions. Nothing was chosen.
+
+### TT-21. Never deployed
+
+- **Ready.** `scripts/rehearse.sh` was run on 22 December 2026 and passes: the server image, the built site behind https, migrations, content, a worker, a private bucket, encrypted mail, sign-up with secure cookies, limits that made-up addresses cannot avoid, two journeys in Chrome, and a backup restored with the same rows in all 40 tables. Its own visitor agreed to a made-up version of the terms, which is refused since TT-06; it now sends the real one.
+- **Blocker.** Hosts, a domain and mail cost money or need accounts. [OWNER_DECISIONS.md](OWNER_DECISIONS.md) and [DEPLOYMENT.md](DEPLOYMENT.md) have the rest.
+- **Limits.** The bucket and the mail server are stand-ins, and it all ran on one Mac.
 
 ### TT-22. Other browsers and devices
 

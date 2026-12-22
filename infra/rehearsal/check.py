@@ -20,6 +20,7 @@ from typing import Any
 SITE = "https://thinktrace.localhost:8443"
 API = "https://api.thinktrace.localhost:8443"
 FILES = "https://files.thinktrace.localhost:8443"
+LEGAL = Path(__file__).parents[2] / "packages" / "contracts" / "legal-versions.json"
 PASSWORD = "a long practice passphrase"
 
 Answer = tuple[int, dict[str, str], bytes]
@@ -103,9 +104,10 @@ def check_api(visitor: Visitor, mail: Path) -> None:
 
     visitor.get_token()
     email = f"rehearsal-{int(time.time())}@example.com"
+    terms = json.loads(LEGAL.read_text())["terms"]["current"]
     status, _, body = visitor.ask(
         f"{API}/api/v1/auth/register",
-        {"email": email, "password": PASSWORD, "display_name": "Rehearsal", "terms_version": "rehearsal"},
+        {"email": email, "password": PASSWORD, "display_name": "Rehearsal", "terms_version": terms},
     )
     check("a learner can sign up", status in {200, 201}, (status, body))
     secure = [c for c in visitor.cookies if c.name.startswith("__Host-") and c.secure]

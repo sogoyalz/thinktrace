@@ -53,10 +53,7 @@
         "kind": "run",
         "revision": 2,
         "sha256": "392c9353cc3b09623f83ae154b88ea47ed6827bff10ee6b0ad55835bbe6a5448",
-        "case_ids": [
-          "example",
-          "edge-1"
-        ]
+        "case_ids": ["example", "edge-1"]
       }
     },
     {
@@ -185,9 +182,7 @@
         "signal": "proposes_brute",
         "stage": "optimization",
         "hint_level": 0,
-        "say": [
-          "ivb-reason-02"
-        ]
+        "say": ["ivb-reason-02"]
       }
     },
     {
@@ -261,10 +256,7 @@
       "type": "session.events_lost",
       "payload": {
         "count": 2,
-        "types": [
-          "run.completed",
-          "candidate.note"
-        ]
+        "types": ["run.completed", "candidate.note"]
       }
     }
   ],
@@ -584,9 +576,7 @@
           "signal": "proposes_brute",
           "stage": "optimization",
           "hint_level": -1,
-          "say": [
-            "ivb-reason-02"
-          ]
+          "say": ["ivb-reason-02"]
         }
       }
     },
@@ -668,9 +658,7 @@
         "type": "session.events_lost",
         "payload": {
           "count": 0,
-          "types": [
-            "run.completed"
-          ]
+          "types": ["run.completed"]
         }
       }
     }
