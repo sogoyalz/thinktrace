@@ -10,12 +10,14 @@ from typing import Any
 
 import pytest
 from sqlalchemy import event as sa_event
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
 from tests import factories as f
 from tests.conftest import client_for
 from tests.content_seed import V1, Seeded, build_app
 from tests.test_sessions_api import Learner, ada, content, learners
+from thinktrace_api.feedback import ENGINE
 from thinktrace_api.models import (
     Attempt,
     AudioClip,
@@ -74,7 +76,7 @@ async def reviewed(
     session: AsyncSession,
     user: User,
     release_id: uuid.UUID,
-    ratings: dict[str, int | None],
+    levels: dict[str, str],
     *,
     when: datetime = NOON,
     dispute: str = "none",
@@ -83,7 +85,7 @@ async def reviewed(
     """A finished session on pair-sum with feedback."""
     made = f.practice_session(user.id, release_id, status="review_ready", created_at=when)
     await f.add(session, made)
-    evaluation = Evaluation(session_id=made.id, engine="rules-v1", input_digest="d", output={}, evaluated_at=when)
+    evaluation = Evaluation(session_id=made.id, engine=ENGINE, input_digest="d", output={}, evaluated_at=when)
     await f.add(session, evaluation)
     await f.add(
         session,
@@ -92,14 +94,14 @@ async def reviewed(
                 evaluation_id=evaluation.id,
                 position=at,
                 criterion_id=criterion,
-                kind="unobserved" if rating is None else "observed-gap",
-                rating=rating,
+                kind="unobserved" if level == "not_observed" else "observed-gap",
+                level=level,
                 explanation="e",
                 dispute_status=dispute,
                 suggested_module_id="pressure" if drill else None,
                 suggested_item_id="greedy-coins" if drill else None,
             )
-            for at, (criterion, rating) in enumerate(ratings.items())
+            for at, (criterion, level) in enumerate(levels.items())
         ),
     )
     return made
@@ -298,15 +300,15 @@ async def test_skills_show_each_part_over_time(ada: Learner, session: AsyncSessi
     me, r = ada.user, content.release_id
     rubric = await session.get_one(Rubric, (r, "pair-sum"))
     rubric.criteria = [{"id": "approach", "name": "Approach"}, {"id": "testing", "name": "Testing"}]
-    lately: list[dict[str, int | None]] = [{"approach": 3, "testing": None}, {"approach": 2, "testing": 0}]
-    for days, ratings in enumerate(lately):
-        await reviewed(session, me, r, ratings, when=NOON - timedelta(days=days), drill=True)
-    await reviewed(session, me, r, {"approach": 0}, when=NOON - timedelta(days=3), dispute="accepted")
+    lately = [{"approach": "found", "testing": "not_observed"}, {"approach": "found", "testing": "partly"}]
+    for days, levels in enumerate(lately):
+        await reviewed(session, me, r, levels, when=NOON - timedelta(days=days), drill=True)
+    await reviewed(session, me, r, {"approach": "conflict"}, when=NOON - timedelta(days=3), dispute="accepted")
     found = await ada.get("/dashboard/skills")
     assert found["sessions"] == 2
-    assert [(s["name"], [p["rating"] for p in s["points"]], s["not_observed"]) for s in found["skills"]] == [
-        ("Approach", [2, 3], 0),
-        ("Testing", [0, None], 1),
+    assert [(s["name"], [p["level"] for p in s["points"]], s["not_observed"]) for s in found["skills"]] == [
+        ("Approach", ["found", "found"], 0),
+        ("Testing", ["partly", "not_observed"], 1),
     ]
     first = (await ada.get("/dashboard/recommendations"))[0]
     assert (first["rule"], first["target"]["module_id"], first["target"]["id"]) == (
@@ -314,7 +316,7 @@ async def test_skills_show_each_part_over_time(ada: Learner, session: AsyncSessi
         "pressure",
         "greedy-coins",
     )
-    assert first["reason"].startswith("testing had")
+    assert first["reason"].startswith("feedback found less for testing")
 
 
 async def test_only_the_current_feedback_of_the_newest_sessions_counts(
@@ -322,10 +324,10 @@ async def test_only_the_current_feedback_of_the_newest_sessions_counts(
 ) -> None:
     for days in range(12):
         made = await reviewed(
-            session, ada.user, content.release_id, {"assumptions": 1}, when=NOON - timedelta(days=days)
+            session, ada.user, content.release_id, {"assumptions": "partly"}, when=NOON - timedelta(days=days)
         )
         newer = Evaluation(
-            session_id=made.id, engine="rules-v1", input_digest="e", output={}, evaluated_at=NOON + timedelta(days=1)
+            session_id=made.id, engine=ENGINE, input_digest="e", output={}, evaluated_at=NOON + timedelta(days=1)
         )
         await f.add(session, newer)
         await f.add(
@@ -335,12 +337,24 @@ async def test_only_the_current_feedback_of_the_newest_sessions_counts(
                 position=0,
                 criterion_id="assumptions",
                 kind="observed-gap",
-                rating=2,
+                level="found",
                 explanation="e",
             ),
         )
     found = await ada.get("/dashboard/skills")
-    assert (found["sessions"], [p["rating"] for p in found["skills"][0]["points"]]) == (10, [2] * 10)
+    assert (found["sessions"], [p["level"] for p in found["skills"][0]["points"]]) == (10, ["found"] * 10)
+
+
+async def test_feedback_from_the_earlier_rules_is_not_counted(
+    ada: Learner, session: AsyncSession, content: Seeded
+) -> None:
+    """Its scores followed the words that were used, not the reasoning."""
+    made = await reviewed(session, ada.user, content.release_id, {"approach": "found"})
+    await session.execute(update(Evaluation).values(engine="rules-v1"))
+    await session.commit()
+    assert (await ada.get("/dashboard/skills"))["sessions"] == 0
+    review = await ada.get(f"/sessions/{made.id}/review")
+    assert (review["status"], review["findings"]) == ("outdated", [])
 
 
 # --- lessons, speed -------------------------------------------------------------------------
@@ -376,7 +390,9 @@ async def test_the_number_of_queries_does_not_grow_with_the_learners_work(
     me = ada.user.id
     await active(session, ada.user, *(ago(d) for d in range(30)))
     for days in range(6):
-        await reviewed(session, ada.user, content.release_id, {"assumptions": 1}, when=NOON - timedelta(days=days))
+        await reviewed(
+            session, ada.user, content.release_id, {"assumptions": "partly"}, when=NOON - timedelta(days=days)
+        )
     await f.add(
         session,
         *(

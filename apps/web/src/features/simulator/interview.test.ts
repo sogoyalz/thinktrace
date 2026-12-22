@@ -1,6 +1,6 @@
 import { defined } from '../../test/defined.ts';
 import { interviewScript } from '../../test/interview.ts';
-import type { Step, TimedStep } from './engine.ts';
+import type { Basis, Step, TimedStep } from './engine.ts';
 import { CODING_QUIET_MS, Interview, type InterviewRecorder, QUIET_MS } from './interview.ts';
 import type { Speaker } from './speaker.ts';
 
@@ -18,8 +18,8 @@ class FakeRecorder implements InterviewRecorder {
     this.written.push(text);
     return Promise.resolve();
   }
-  recordStep(step: Step) {
-    this.steps.push({ ...step, t_ms: this.now });
+  recordStep(step: Step, basis: Basis) {
+    this.steps.push({ ...step, t_ms: this.now, basis });
     return this.#write(`step ${step.signal}`);
   }
   revealHint(id: string, level: number) {
@@ -91,7 +91,7 @@ describe('Interview', () => {
       'Line ivb-open-03.',
       'Line ivb-open-05.',
       'I described a simple, slower approach',
-      'Line ivb-reason-02.',
+      'Line ivb-optimize-03.',
     ]);
     expect(recorder.written.slice(0, 3)).toEqual([
       'step start',
@@ -128,10 +128,10 @@ describe('Interview', () => {
     expect(recorder.written).toContain('ended ivb-open-03 shown');
     defined(speaker.done).ended();
     interview.hearAgain();
-    expect(speaker.played).toEqual(['ivb-open-01', 'ivb-reason-02', 'ivb-reason-02']);
-    expect(recorder.written.at(-1)).toBe('started ivb-reason-02 audio (heard_again)');
+    expect(speaker.played).toEqual(['ivb-open-01', 'ivb-optimize-03', 'ivb-optimize-03']);
+    expect(recorder.written.at(-1)).toBe('started ivb-optimize-03 audio (heard_again)');
     interview.setAudible(false);
-    expect(recorder.written.at(-1)).toBe('ended ivb-reason-02 stopped');
+    expect(recorder.written.at(-1)).toBe('ended ivb-optimize-03 stopped');
     expect(interview.getView().speaking).toBe(false);
   });
 
@@ -248,7 +248,7 @@ describe('Interview', () => {
     tell('start');
     passTime(QUIET_MS * 2, false);
     passTime(QUIET_MS - 1000);
-    interview.noteChanged();
+    interview.noteChanged('x');
     passTime(QUIET_MS - 1000);
     expect(recorder.signals()).toEqual(['start']);
   });
@@ -307,6 +307,73 @@ describe('Interview', () => {
     await vi.waitFor(() => {
       expect(onSaveError).toHaveBeenCalled();
     });
+  });
+});
+
+describe('what stands behind a button', () => {
+  const basis = (recorder: FakeRecorder) => recorder.steps.map((step) => step.basis);
+
+  it('says when there is only the button, and carries on all the same', () => {
+    const { interview, recorder, tell } = setup();
+    tell('start', 'proposes_optimal', 'answers');
+    expect(basis(recorder)).toEqual(['button', 'button', 'button']);
+    const { stage, backedStages, conversation } = interview.getView();
+    expect([stage, backedStages.size]).toEqual(['implementation', 0]);
+    expect(
+      conversation.filter((item) => item.who === 'learner').map((item) => item.onlyTold),
+    ).toEqual([true, true]);
+  });
+
+  it('sees new notes since the stage began, and an answer only after its question', () => {
+    const { interview, recorder, tell } = setup();
+    tell('start');
+    interview.noteChanged('Keep earlier values in a map.');
+    tell('proposes_optimal', 'answers');
+    interview.noteChanged('Keep earlier values in a map. Each lookup is O(1).');
+    tell('states_complexity');
+    expect(basis(recorder)).toEqual(['button', 'notes', 'button', 'notes']);
+    // Nothing in the approach stage: its only step was an answer that nobody saw.
+    expect(interview.getView().backedStages).toEqual(new Set(['understanding', 'implementation']));
+  });
+
+  it('counts a recording that ran for a few seconds, not one that has just begun', () => {
+    const { interview, recorder, tell } = setup();
+    tell('start');
+    interview.recordingChanged(true);
+    recorder.now += 1000;
+    tell('restates_problem');
+    recorder.now += 5000;
+    interview.recordingChanged(false);
+    tell('proposes_optimal');
+    expect(basis(recorder)).toEqual(['button', 'button', 'recording']);
+    // The recording ended before this stage began.
+    recorder.now += 60_000;
+    tell('states_complexity');
+    expect(recorder.steps.at(-1)?.basis).toBe('button');
+  });
+
+  it('marks what the room saw, and thinking in silence is never held against anyone', () => {
+    const { interview, recorder, tell, passTime } = setup();
+    tell('start', 'proposes_optimal');
+    passTime(3 * MINUTE);
+    expect(recorder.steps.at(-1)).toMatchObject({
+      signal: 'silent_long',
+      basis: 'room',
+      hint_level: 0,
+    });
+    expect(interview.getView().stage).toBe('approach');
+    interview.codeChanged(CODE);
+    expect(recorder.steps.at(-1)).toMatchObject({ signal: 'starts_coding', basis: 'room' });
+    expect(interview.getView().backedStages).toEqual(new Set(['approach']));
+  });
+
+  it('keeps it after a reload', () => {
+    const first = setup();
+    first.tell('start');
+    first.interview.noteChanged('Return the two positions.');
+    first.tell('proposes_brute');
+    const again = setup({ steps: first.recorder.steps });
+    expect(again.interview.getView().backedStages).toEqual(new Set(['understanding']));
   });
 });
 

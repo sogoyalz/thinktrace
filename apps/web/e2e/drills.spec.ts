@@ -209,6 +209,7 @@ test('consistency: the label is marked by itself', async ({ page }) => {
       choice: { expected: label, correct },
       points: null,
       mistakes: [],
+      readable: true,
     });
   }
   // One of each: a pair shares its claim.

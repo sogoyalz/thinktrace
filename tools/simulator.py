@@ -61,6 +61,11 @@ def follow_ups(problem_id: str) -> list[dict[str, Any]]:
     return fus
 
 
+def askable(problem_id: str, policy: dict[str, Any]) -> list[dict[str, Any]]:
+    """The follow-ups an interview may use: not those that say the learner's method works."""
+    return [fu for fu in follow_ups(problem_id) if fu["id"] not in policy.get("leave_out", [])]
+
+
 def find_rule(policy: dict[str, Any], stage: str, event: str) -> dict[str, Any] | None:
     """The first rule for this exact stage, else the first wildcard rule."""
     for wanted in (stage, "*"):
@@ -113,7 +118,7 @@ def step(session: Session, event: str, policy: dict[str, Any], fus: list[dict[st
 
 def run(problem_id: str, events: list[str], policy: dict[str, Any] | None = None) -> list[Step]:
     policy = policy or load_policy()
-    fus = follow_ups(problem_id)
+    fus = askable(problem_id, policy)
     session = Session(problem_id=problem_id, stage=policy["start_stage"])
     for event in events:
         step(session, event, policy, fus)

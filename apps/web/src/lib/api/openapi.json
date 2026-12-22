@@ -579,6 +579,11 @@
               }
             ],
             "title": "Points"
+          },
+          "readable": {
+            "default": true,
+            "title": "Readable",
+            "type": "boolean"
           }
         },
         "title": "AutoCheck",
@@ -1368,11 +1373,19 @@
         "type": "object"
       },
       "CriterionStats": {
-        "description": "How often feedback gave each rating. Counts only.",
+        "description": "How often feedback had each level. Counts only.",
         "properties": {
+          "conflict": {
+            "title": "Conflict",
+            "type": "integer"
+          },
           "criterion_id": {
             "title": "Criterion Id",
             "type": "string"
+          },
+          "found": {
+            "title": "Found",
+            "type": "integer"
           },
           "name": {
             "title": "Name",
@@ -1382,16 +1395,12 @@
             "title": "Not Observed",
             "type": "integer"
           },
-          "ratings": {
-            "description": "How many times 0, 1, 2 and 3 were given.",
-            "items": {
-              "type": "integer"
-            },
-            "title": "Ratings",
-            "type": "array"
+          "partly": {
+            "title": "Partly",
+            "type": "integer"
           }
         },
-        "required": ["criterion_id", "name", "not_observed", "ratings"],
+        "required": ["criterion_id", "name", "found", "partly", "conflict", "not_observed"],
         "title": "CriterionStats",
         "type": "object"
       },
@@ -1626,6 +1635,19 @@
             "title": "Finding Id",
             "type": "string"
           },
+          "level": {
+            "anyOf": [
+              {
+                "enum": ["found", "partly", "conflict", "not_observed"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for feedback from earlier rules.",
+            "title": "Level"
+          },
           "problem_title": {
             "anyOf": [
               {
@@ -1636,17 +1658,6 @@
               }
             ],
             "title": "Problem Title"
-          },
-          "rating": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rating"
           },
           "reason": {
             "anyOf": [
@@ -1673,7 +1684,7 @@
         "required": [
           "finding_id",
           "criterion",
-          "rating",
+          "level",
           "problem_title",
           "reason",
           "status",
@@ -2167,6 +2178,17 @@
       "EvidenceOut": {
         "description": "Where in the session a finding was seen.",
         "properties": {
+          "concept": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concept"
+          },
           "kind": {
             "enum": ["note", "transcript", "code", "run"],
             "title": "Kind",
@@ -2221,7 +2243,7 @@
             "type": "integer"
           }
         },
-        "required": ["kind", "t_ms", "quote", "revision", "run_id", "source_id"],
+        "required": ["kind", "t_ms", "quote", "revision", "run_id", "source_id", "concept"],
         "title": "EvidenceOut",
         "type": "object"
       },
@@ -2414,16 +2436,10 @@
             "title": "Kind",
             "type": "string"
           },
-          "rating": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rating"
+          "level": {
+            "enum": ["found", "partly", "conflict", "not_observed"],
+            "title": "Level",
+            "type": "string"
           },
           "suggested_drill": {
             "anyOf": [
@@ -2441,7 +2457,7 @@
           "criterion_id",
           "criterion_name",
           "kind",
-          "rating",
+          "level",
           "evidence",
           "explanation",
           "suggested_drill",
@@ -2716,6 +2732,18 @@
       "InterviewStepOut": {
         "description": "A recorded `simulator.step` event.",
         "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "enum": ["room", "notes", "recording", "button"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
           "hint_level": {
             "title": "Hint Level",
             "type": "integer"
@@ -5604,7 +5632,7 @@
             "type": "string"
           },
           "status": {
-            "enum": ["none", "working", "ready", "failed"],
+            "enum": ["none", "working", "ready", "failed", "outdated"],
             "title": "Status",
             "type": "string"
           }
@@ -6576,20 +6604,14 @@
       },
       "SkillPointOut": {
         "properties": {
+          "level": {
+            "enum": ["found", "partly", "conflict", "not_observed"],
+            "title": "Level",
+            "type": "string"
+          },
           "problem_title": {
             "title": "Problem Title",
             "type": "string"
-          },
-          "rating": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rating"
           },
           "session_id": {
             "format": "uuid",
@@ -6602,7 +6624,7 @@
             "type": "string"
           }
         },
-        "required": ["session_id", "problem_title", "when", "rating"],
+        "required": ["session_id", "problem_title", "when", "level"],
         "title": "SkillPointOut",
         "type": "object"
       },

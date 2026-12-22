@@ -567,9 +567,9 @@ describe('SessionRecorder', () => {
         }),
     );
     now = 1000;
-    await first.recorder.recordStep(step('a'));
+    await first.recorder.recordStep(step('a'), 'button');
     now = 2000;
-    await first.recorder.recordStep(step('b'));
+    await first.recorder.recordStep(step('b'), 'room');
     const seq = first.recorder.lastSeq;
     first.recorder.stop();
     const { restored } = await SessionRecorder.open(
@@ -582,8 +582,8 @@ describe('SessionRecorder', () => {
       deps(outbox, new FakeServer()),
     );
     expect(restored.interviewSteps).toEqual([
-      { ...step('a'), t_ms: 1000 },
-      { ...step('b'), t_ms: 2000 },
+      { ...step('a'), t_ms: 1000, basis: 'button' },
+      { ...step('b'), t_ms: 2000, basis: 'room' },
     ]);
   });
 

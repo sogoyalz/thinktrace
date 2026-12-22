@@ -161,6 +161,7 @@ async def test_a_label_is_checked_when_it_is_saved(client: AsyncClient, session:
             "choice": {"expected": expected, "correct": choice == expected},
             "points": None,
             "mistakes": [],
+            "readable": True,
         }
         assert saved["self_check"] == {"covered": {}, "total": 0}
         row = await session.get(Attempt, uuid.UUID(saved["id"]))
@@ -206,6 +207,7 @@ async def test_drills_answered_in_words_only(client: AsyncClient, item: str, cov
     assert saved["attempt"]["response"] is None
     # Only an exercise here has a list that words can be compared with.
     nothing_found: dict[str, Any] = {"choice": None, "points": {"required_concepts": []}, "mistakes": []}
+    nothing_found["readable"] = True
     assert saved["attempt"]["auto_check"] == (nothing_found if "ex-one" in item else None)
     assert saved["progress"]["next_review_at"] is not None
 

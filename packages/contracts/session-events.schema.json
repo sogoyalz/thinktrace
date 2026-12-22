@@ -385,6 +385,10 @@
           "items": {
             "$ref": "#/$defs/Slug"
           }
+        },
+        "basis": {
+          "description": "What the browser had to go on: the room saw it happen, or the learner pressed a button and there were new notes, a recording, or nothing but the button. It never changes the interview. Missing in older sessions.",
+          "enum": ["room", "notes", "recording", "button"]
         }
       }
     },

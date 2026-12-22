@@ -25,6 +25,8 @@ from thinktrace_api.config import Settings, SignupMode
 from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppSettings
 from thinktrace_api.errors import AppError
+from thinktrace_api.feedback import ENGINE
+from thinktrace_api.feedback.session_rules import FindingLevel
 from thinktrace_api.flags import (
     AUDIO_PUBLIC,
     AUDIO_TESTERS,
@@ -55,6 +57,7 @@ from thinktrace_api.models import (
     Run,
     User,
 )
+from thinktrace_api.models.practice import FINDING_LEVELS
 from thinktrace_api.pagination import Page, Paging
 from thinktrace_api.routers.common import NOT_FOUND_ERRORS, not_found
 from thinktrace_api.sessions import lifecycle
@@ -177,12 +180,14 @@ class ModuleStats(BaseModel):
 
 
 class CriterionStats(BaseModel):
-    """How often feedback gave each rating. Counts only."""
+    """How often feedback had each level. Counts only."""
 
     criterion_id: str
     name: str
+    found: int
+    partly: int
+    conflict: int
     not_observed: int
-    ratings: list[int] = Field(description="How many times 0, 1, 2 and 3 were given.")
 
 
 class StatsOut(BaseModel):
@@ -226,11 +231,10 @@ async def session_stats(db: DbSession, days: Annotated[int, Query(ge=1, le=90)] 
     feedback = await db.execute(
         select(
             Finding.criterion_id,
-            func.count().filter(Finding.rating.is_(None)),
-            *(func.count().filter(Finding.rating == n) for n in range(4)),
+            *(func.count().filter(Finding.level == level) for level in FINDING_LEVELS),
         )
         .join(Evaluation, Evaluation.id == Finding.evaluation_id)
-        .where(Evaluation.session_id.is_not(None), Evaluation.evaluated_at >= since)
+        .where(Evaluation.session_id.is_not(None), Evaluation.engine == ENGINE, Evaluation.evaluated_at >= since)
         .group_by(Finding.criterion_id)
         .order_by(func.min(Finding.position))
     )
@@ -255,8 +259,8 @@ async def session_stats(db: DbSession, days: Annotated[int, Query(ge=1, le=90)] 
             for id_, title, n, avg in modules
         ],
         feedback=[
-            CriterionStats(criterion_id=id_, name=names.get(id_, id_), not_observed=unseen, ratings=list(ratings))
-            for id_, unseen, *ratings in feedback
+            CriterionStats(criterion_id=id_, name=names.get(id_, id_), **dict(zip(FINDING_LEVELS, counts, strict=True)))
+            for id_, *counts in feedback
         ],
     )
 
@@ -279,7 +283,7 @@ class DisputeAdminOut(BaseModel):
 
     finding_id: uuid.UUID
     criterion: str
-    rating: int | None
+    level: FindingLevel | None = Field(description="Null for feedback from earlier rules.")
     problem_title: str | None
     reason: str | None
     status: Literal["open", "accepted", "rejected"]
@@ -311,7 +315,7 @@ async def _disputes(db: AsyncSession, *where: Any, offset: int = 0, limit: int =
         DisputeAdminOut(
             finding_id=f.id,
             criterion=names.get(f.criterion_id, f.criterion_id),
-            rating=f.rating,
+            level=cast(FindingLevel | None, f.level),
             problem_title=title,
             reason=f.dispute_reason,
             status=cast(Literal["open", "accepted", "rejected"], f.dispute_status),

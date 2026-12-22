@@ -1,8 +1,8 @@
 """The learner's dashboard (docs/WEBSITE_BUILD_PLAN.md, section 8.1): one route for each panel.
 
 Everything is the signed-in learner's own, read fresh: the web app keeps each answer for a
-minute, and asks again after the learner saves something. There is no overall score anywhere:
-ratings are feedback on one part of one session.
+minute, and asks again after the learner saves something. There is no score anywhere: `rating` is
+the learner's own, of an answer, and `level` says what feedback found in one part of a session.
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ from thinktrace_api.dashboard import queries
 from thinktrace_api.dashboard.recommendations import Place, RuleName, TargetKind, recommend
 from thinktrace_api.db import DbSession
 from thinktrace_api.errors import AppError
+from thinktrace_api.feedback.session_rules import FindingLevel
 from thinktrace_api.models import UserSettings
 from thinktrace_api.viewer import SignedIn, require_user_id
 
@@ -137,7 +138,7 @@ class SkillPointOut(BaseModel):
     problem_title: str
     when: datetime
     # 0-3, or null for "not observed".
-    rating: int | None
+    level: FindingLevel
 
 
 class SkillOut(BaseModel):
@@ -299,10 +300,15 @@ async def skills(db: DbSession, viewer: SignedIn) -> SkillsOut:
                 id=s.id,
                 name=s.name,
                 points=[
-                    SkillPointOut(session_id=p.session_id, problem_title=p.problem_title, when=p.when, rating=p.rating)
+                    SkillPointOut(
+                        session_id=p.session_id,
+                        problem_title=p.problem_title,
+                        when=p.when,
+                        level=cast(FindingLevel, p.level),
+                    )
                     for p in reversed(s.points)
                 ],
-                not_observed=Counter(p.rating is None for p in s.points)[True],
+                not_observed=Counter(p.level == "not_observed" for p in s.points)[True],
             )
             for s in found
         ],

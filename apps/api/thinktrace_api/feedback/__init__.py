@@ -3,7 +3,9 @@ the same input always gives the same result.
 
 - matching.py and synonyms.py find expected points in a learner's words;
 - complexity.py finds stated costs, and growth.py reads their formulas;
-- session_rules.py rates a practice session on its rubric's criteria;
+- sense.py asks first whether the words can be compared at all;
+- code_facts.py reads what the final code visibly does;
+- session_rules.py says what a practice session shows of its rubric's criteria, without a score;
 - answer_rules.py compares the answer to a question or drill with its checklist;
 - evidence.py drops whatever does not point at stored data;
 - service.py reads the input from the database and stores the result.
@@ -15,10 +17,12 @@ import hashlib
 import json
 from typing import Any
 
-ENGINE = "rules-v1"
+# "rules-v1" gave each criterion a score from 0 to 3. Its results are not shown any more: the
+# score followed the words that were used, not the reasoning (docs/FEEDBACK.md).
+ENGINE = "rules-v2"
 # Part of every input digest: raise it when the rules or their word lists change, so that
 # asking for feedback again gives a new result.
-RULES_REVISION = 2
+RULES_REVISION = 3
 
 
 def digest(value: dict[str, Any]) -> str:

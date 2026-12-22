@@ -1,27 +1,41 @@
-"""Rating a practice session on its problem's rubric.
+"""Setting what a practice session shows beside its problem's rubric.
 
-Each criterion gets one finding: 0 (the submitted code clearly did not work, and nothing
-explains it), 1 (partly), 2 (enough), 3 (strong), or None for "not observed". None is never a
-fault: it means that nothing in the notes, the transcript or the runs showed it. The rules see
-words, not meaning, so every explanation says what was found, never that an answer is right.
+Each criterion gets one finding with a level:
+
+- "found": what these rules look for was there;
+- "partly": some of it was;
+- "conflict": two things in the session do not go together, such as a claim and a failed test;
+- "not_observed": nothing to go on. Never a fault.
+
+None of these is a grade. The rules compare words, test runs and the shape of the code. They
+cannot tell whether an argument is right, so no text here may say that it is: only what was
+found, where, and what the learner can check. docs/FEEDBACK.md explains why there is no score.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass, replace
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from typing import Literal
 
-from thinktrace_api.feedback import complexity
+from thinktrace_api.feedback import code_facts, complexity
 from thinktrace_api.feedback.evidence import Evidence, Record, RunFact, Statement
 from thinktrace_api.feedback.growth import UNKNOWN
-from thinktrace_api.feedback.matching import find_point, ideas, share
+from thinktrace_api.feedback.matching import Claim, find_point, ideas, is_denied, read_claims, says_otherwise, share
+from thinktrace_api.feedback.sense import Library, reads_as_sentences
 
 # The kinds of finding, named as in content/coaching/feedback.json.
 STRENGTH = "observed-strength"
 GAP = "observed-gap"
 UNOBSERVED = "unobserved"
 REVISION = "revision"
+
+FindingLevel = Literal["found", "partly", "conflict", "not_observed"]
+FOUND: FindingLevel = "found"
+PARTLY: FindingLevel = "partly"
+CONFLICT: FindingLevel = "conflict"
+NOT_OBSERVED: FindingLevel = "not_observed"
 
 MAX_EVIDENCE = 4
 # What an interview records when code comes before an approach, and the hint that gives the
@@ -76,6 +90,16 @@ _PLAIN_INPUT = frozenset(
 )
 
 
+# Words for inputs that fit any problem, so a question about them is never "off the problem".
+_INPUT_WORDS = frozenset(
+    ideas(
+        "input output empty single duplicate repeat negative positive zero sorted order unique valid invalid null none "
+        "large small size length range limit maximum minimum number integer string character value list array index "
+        "memory change modify in place return answer guarantee contain case overflow"
+    )
+)
+
+
 @dataclass(frozen=True)
 class Criterion:
     id: str
@@ -98,13 +122,30 @@ class ProblemFacts:
     assumptions: Sequence[str] = ()
     edge_cases: Sequence[str] = ()
     correctness: str = ""
+    # Its id and its words, to tell whether the learner's words are about it.
+    id: str = ""
+    title: str = ""
+    statement: str = ""
+
+    def words(self) -> frozenset[str]:
+        """Every idea in what the problem and its rubric say."""
+        texts = [
+            self.title,
+            self.statement,
+            self.correctness,
+            *self.assumptions,
+            *self.edge_cases,
+            *(f"{a.name}. {a.idea}" for a in self.approaches),
+            *(fact for criterion in self.criteria for fact in criterion.expected),
+        ]
+        return frozenset(idea for text in texts for idea in ideas(text)) | _INPUT_WORDS
 
 
 @dataclass(frozen=True)
 class Finding:
     criterion_id: str
     kind: str
-    rating: int | None
+    level: FindingLevel
     evidence: tuple[Evidence, ...]
     explanation: str
 
@@ -112,10 +153,12 @@ class Finding:
 @dataclass(frozen=True)
 class _Judged:
     kind: str
-    rating: int | None
+    level: FindingLevel
     quotes: Sequence[Statement]
     explanation: str
     runs: Sequence[RunFact] = ()
+    # The rubric's point, or the approach, that a sentence was matched with.
+    concepts: Mapping[Statement, str] = field(default_factory=dict)
 
 
 def clock(t_ms: int) -> str:
@@ -124,14 +167,38 @@ def clock(t_ms: int) -> str:
 
 
 def _matched(points: Iterable[str], statements: Sequence[Statement]) -> dict[str, list[Statement]]:
-    """Each point that was covered, with the sentences that cover it."""
+    """Each point that was covered, with the sentences that cover it. A sentence that denies the
+    point does not cover it."""
     texts = [s.text for s in statements]
+    said = read_claims(texts)
     found = {}
     for point in points:
-        match = find_point(point, texts)
+        wanted = read_claims([point])[0]
+
+        def fits(start: int, length: int, wanted: list[Claim] = wanted) -> bool:
+            return not says_otherwise(wanted, [c for claims in said[start : start + length] for c in claims])
+
+        match = find_point(point, texts, fits=fits)
         if match is not None:
             found[point] = list(statements[match.start : match.start + match.length])
     return found
+
+
+def _concepts(*matches: Mapping[str, Sequence[Statement]]) -> dict[Statement, str]:
+    """The first point each sentence was matched with."""
+    named: dict[Statement, str] = {}
+    for found in matches:
+        for point, statements in found.items():
+            for statement in statements:
+                named.setdefault(statement, point)
+    return named
+
+
+def _about(facts: ProblemFacts, statement: Statement) -> bool:
+    """The sentence has something to do with the problem: two of its ideas, and a third of them."""
+    said = set(ideas(statement.text))
+    shared = said & facts.words()
+    return len(shared) >= 2 and len(shared) * 3 >= len(said)
 
 
 def _unique(statements: Iterable[Statement]) -> list[Statement]:
@@ -139,18 +206,23 @@ def _unique(statements: Iterable[Statement]) -> list[Statement]:
 
 
 def _has_reason(statement: Statement) -> bool:
-    return _REASON.search(statement.text) is not None
+    return _REASON.search(statement.text) is not None and not is_denied(statement.text)
 
 
 def _not_seen(text: str) -> _Judged:
-    return _Judged(UNOBSERVED, None, (), text)
+    return _Judged(UNOBSERVED, NOT_OBSERVED, (), text)
 
 
 def _assumptions(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
     first_run = min((r.t_ms for r in record.runs), default=None)
     early = [s for s in record.statements if first_run is None or s.t_ms <= first_run]
     asked = [
-        s for s in early if len(ideas(s.text)) >= 3 and (s.text.endswith("?") or _ASSUME.search(s.text) is not None)
+        s
+        for s in early
+        if len(ideas(s.text)) >= 3
+        and (s.text.endswith("?") or _ASSUME.search(s.text) is not None)
+        and _about(facts, s)
+        and not is_denied(s.text)
     ]
     covered = _matched([*criterion.expected, *facts.assumptions], early)
     if not asked and not covered:
@@ -159,15 +231,48 @@ def _assumptions(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
             "an opportunity. Next time, say in one sentence what the input can and can't contain before you plan."
         )
     quotes = _unique([*asked, *(s for found in covered.values() for s in found)])
+    concepts = _concepts(covered)
     when = clock(quotes[0].t_ms)
     if asked and len(asked) + len(covered) >= 2:
-        text = f"From {when} you settled what the input can contain before relying on it. Keep doing that."
-        return _Judged(STRENGTH, 3, quotes, text)
+        text = f"From {when} you asked about the input or said what you assume, before your first run. Check that "
+        return _Judged(STRENGTH, FOUND, quotes, text + "each assumption agrees with the problem.", concepts=concepts)
     if asked or len(covered) >= 2:
-        text = f"At {when} you pinned down part of the problem. One more question, such as what to do with an "
-        return _Judged(STRENGTH, 2, quotes, text + "empty input, would make the ground firmer.")
+        text = f"At {when} you said something about what the input can contain. One more question, such as what to do "
+        return _Judged(STRENGTH, FOUND, quotes, text + "with an empty input, would add to it.", concepts=concepts)
     text = f"At {when} you touched on what the input can contain, but not as an assumption. Say it as one, so the "
-    return _Judged(GAP, 1, quotes, text + "interviewer can correct you early.")
+    return _Judged(GAP, PARTLY, quotes, text + "interviewer can correct you early.", concepts=concepts)
+
+
+def _not_in_the_code(record: Record, since: int) -> tuple[Statement, str] | None:
+    """A structure the learner said they use, from `since` on, that the final code has no sign of."""
+    if record.final_code is None:
+        return None
+    there = code_facts.structures_in(record.final_code)
+    if there is None:
+        return None
+    later = [s for s in record.statements if s.t_ms >= since]
+    for what, at in code_facts.said_structures([s.text for s in later]).items():
+        if what not in there:
+            return later[at], what
+    return None
+
+
+def _structures(facts: ProblemFacts, record: Record) -> dict[str, list[Statement]]:
+    """The structures the learner said they use that a known approach uses too, or that are in
+    their code. The code can speak for an approach that the rules do not know."""
+    known = {
+        what: approach.name
+        for approach in reversed(facts.approaches)
+        for what in code_facts.structures_named(f"{approach.name}. {approach.idea}")
+    }
+    there = code_facts.structures_in(record.final_code or "") or frozenset()
+    found: dict[str, list[Statement]] = {}
+    for what, at in code_facts.said_structures([s.text for s in record.statements]).items():
+        if what in known:
+            found.setdefault(known[what], []).append(record.statements[at])
+        elif what in there:
+            found.setdefault(f"{what}, which your final code uses", []).append(record.statements[at])
+    return found
 
 
 def _approach(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
@@ -178,40 +283,53 @@ def _approach(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Jud
         if found:
             named[approach.name] = [s for quotes in found.values() for s in quotes]
     covered = _matched(criterion.expected, statements)
-    related = _unique([*(s for q in named.values() for s in q), *(s for q in covered.values() for s in q)])
-    changed = [s for s in statements if _CHANGED.search(s.text) and len(ideas(s.text)) >= 4]
+    structures = _structures(facts, record)
+    concepts = _concepts(named, covered, structures)
+    related = _unique(s for found in (named, covered, structures) for quotes in found.values() for s in quotes)
+    changed = [s for s in statements if _CHANGED.search(s.text) and len(ideas(s.text)) >= 4 and _about(facts, s)]
     if not related and not changed:
-        return _not_seen(
-            "I didn't find a description of your approach. You may have had one clearly in mind. Next time, say the "
-            "idea in a sentence or two before you write the code."
+        text = (
+            "I didn't find a description of an approach that I know for this problem. You may have had one clearly in "
         )
+        text += (
+            "mind, or used one I don't know. Next time, say the idea in a sentence or two before you write the code."
+        )
+        return _not_seen(text)
+    missing = _not_in_the_code(record, changed[0].t_ms if changed else 0)
+    if missing is not None:
+        statement, what = missing
+        text = f"At {clock(statement.t_ms)} you said you use {what}, but I didn't find one in your final code. If you "
+        text += "changed your mind, say so when it happens, and why. If the code does it in another way, say how."
+        return _Judged(GAP, CONFLICT, _unique([statement, *related[:2]]), text, concepts=concepts)
     explained = [s for s in related if _has_reason(s) or len(ideas(s.text)) >= 7]
-    others = [s for s in statements if _OTHER_WAY.search(s.text) and len(ideas(s.text)) >= 4]
+    others = [s for s in statements if _OTHER_WAY.search(s.text) and len(ideas(s.text)) >= 4 and _about(facts, s)]
     if changed:
         reasons = [s for s in statements if changed[0].t_ms - 30_000 <= s.t_ms <= changed[0].t_ms + 30_000]
         why = any(_has_reason(s) for s in reasons) or len(reasons) >= 2
         quotes = _unique([*changed[:2], *explained])
+        when = clock(changed[0].t_ms)
         if why:
-            text = f"At {clock(changed[0].t_ms)} you changed your plan and said why. That's a change of plan with a "
-            return _Judged(
-                REVISION, 3 if explained else 2, quotes, text + "reason, not a contradiction, and it is clear."
-            )
-        text = f"At {clock(changed[0].t_ms)} you changed your plan, but I didn't find the reason. Say what you "
-        return _Judged(REVISION, 2 if explained else 1, quotes, text + "noticed that made you change it.")
+            text = f"At {when} you changed your plan, with words around it that seem to say why. A change of plan is "
+            text += "not a mistake or a contradiction. Check that a listener would hear what made you change it."
+            return _Judged(REVISION, FOUND if related else PARTLY, quotes, text, concepts=concepts)
+        text = f"At {when} you changed your plan, but I didn't find the reason. Say what you noticed that made you "
+        return _Judged(REVISION, PARTLY, quotes, text + "change it.", concepts=concepts)
     when = clock(related[0].t_ms)
     if explained and (others or len(named) > 1):
-        text = f"From {when} you explained your approach and set it beside another way to do it. Showing the "
-        return _Judged(STRENGTH, 3, _unique([*explained, *others]), text + "trade-off is what makes a choice clear.")
+        text = f"From {when} you described an approach and mentioned another way to do it. Check that you said why you "
+        quotes = _unique([*explained, *others])
+        return _Judged(STRENGTH, FOUND, quotes, text + "chose this one, and what it costs.", concepts=concepts)
     if explained:
-        text = f"At {when} you explained your approach. I didn't find an alternative. You may have known one: naming "
-        return _Judged(STRENGTH, 2, explained, text + "it, with its cost, shows that you weighed the choice.")
-    text = f"At {when} you named an approach without saying how it works here. Say what it stores or compares, and "
-    return _Judged(GAP, 1, related, text + "why that fits this problem.")
+        text = f"At {when} you described an approach. I didn't find an alternative. You may have known one: naming it, "
+        text += "with its cost, shows that you weighed the choice."
+        return _Judged(STRENGTH, FOUND, explained, text, concepts=concepts)
+    text = f"At {when} you named an approach, and I didn't find how it works here. Say what it stores or compares, and "
+    return _Judged(GAP, PARTLY, related, text + "why that fits this problem.", concepts=concepts)
 
 
 def _how_it_went(judged: _Judged, record: Record) -> str:
     """What the hints and the order of work add to what is said about the approach. They are
-    facts to learn from: they never change the rating."""
+    facts to learn from: they never change the level."""
     text = ""
     rushed = record.rushed_t_ms
     # The notes may hold a plan from before that the interview was not told about.
@@ -231,7 +349,7 @@ def _how_it_went(judged: _Judged, record: Record) -> str:
 
 
 def _argues(text: str) -> bool:
-    return _REASON.search(text) is not None and _GENERAL.search(text) is not None
+    return _REASON.search(text) is not None and _GENERAL.search(text) is not None and not is_denied(text)
 
 
 def _correctness(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
@@ -241,52 +359,73 @@ def _correctness(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
         for point, found in _matched(criterion.expected, statements).items()
         if any(_has_reason(s) or _GENERAL.search(s.text) for s in found)
     }
-    backed = [s for s in statements if share(facts.correctness, s.text)[1] >= 3 and _GENERAL.search(s.text)]
-    argued = [s for s in statements if _argues(s.text) and len(ideas(s.text)) >= 5]
+    wanted = read_claims([facts.correctness])[0]
+    claims = dict(zip(statements, read_claims([s.text for s in statements]), strict=True))
+    backed = [
+        s
+        for s in statements
+        if share(facts.correctness, s.text)[1] >= 3
+        and _GENERAL.search(s.text)
+        and not says_otherwise(wanted, claims[s])
+    ]
+    argued = [s for s in statements if _argues(s.text) and len(ideas(s.text)) >= 5 and _about(facts, s)]
     submits = [r for r in record.runs if r.kind == "submit"]
     last = submits[-1] if submits else None
-    failed = last is not None and last.status != "pass"
+    concepts = _concepts(covered)
     reasons = _unique([*(s for found in covered.values() for s in found), *backed, *argued])
     reasons = [s for s in reasons if len(ideas(s.text)) >= 3]
     if last is not None and last.status == "timeout" and last.passed > 0:
         text = f"Your last submit, at {clock(last.t_ms)}, ran out of time after {last.passed} of {last.total} tests. "
         text += "The idea may be right, but too slow for a large input. Look for work it repeats, and count how often "
-        return _Judged(GAP, 1, reasons, text + "the innermost step runs.", [last])
-    if last is not None and failed:
+        return _Judged(GAP, CONFLICT, reasons, text + "the innermost step runs.", [last], concepts)
+    if last is not None and last.status != "pass":
         text = f"Your last submit, at {clock(last.t_ms)}, passed {last.passed} of {last.total} tests. "
         if reasons:
-            text += "You did give a reason for your approach; go back to it with the first failing test in hand."
-            return _Judged(GAP, 1, reasons, text, [last])
+            text += "You also gave a reason why it should work, and the two do not agree yet. Go back to the reason "
+            text += "with the first failing test in hand: one of them needs to change."
+            return _Judged(GAP, CONFLICT, reasons, text, [last], concepts)
         text += "I also didn't find a reason why it should work. Trace the first failing test by hand, then say what "
-        return _Judged(GAP, 0 if last.passed * 2 < last.total else 1, (), text + "has to hold at every step.", [last])
+        return _Judged(GAP, CONFLICT, (), text + "has to hold at every step.", [last])
     if not reasons:
         if last is not None:
             text = f"Your submit at {clock(last.t_ms)} passed all {last.total} tests, but I didn't find why it works. "
-            return _Judged(GAP, 1, (), text + "Give one reason that holds for every input, not just the tests.", [last])
+            text += "Give one reason that holds for every input, not just the tests."
+            return _Judged(GAP, PARTLY, (), text, [last])
         return _not_seen(
             "I didn't find a reason why your solution is correct. You may have had one. Next time, say what is always "
             "true while your code runs, and why that gives the right answer."
         )
     runs = [last] if last else []
     when = clock(reasons[0].t_ms)
-    if len(reasons) >= 2 or ((covered or backed) and argued):
-        text = f"From {when} you argued why your approach works for every input, not just the example."
-        return _Judged(STRENGTH, 3, reasons, text, runs)
-    if argued or backed:
-        text = f"At {when} you gave a reason why your approach works. To make it stronger, say what stays true at "
-        return _Judged(STRENGTH, 2, reasons, text + "every step, and why nothing is missed.", runs)
-    text = f"At {when} you came close to saying why this works. Finish the thought: give a reason that holds for "
-    return _Judged(GAP, 1, reasons, text + "every input.", runs)
+    tests = f", and your last submit passed all {last.total} tests" if last else ""
+    if argued or backed or len(reasons) >= 2:
+        text = f"From {when} you gave a reason why your approach should always work{tests}. I can't tell whether the "
+        text += (
+            "reason holds. Test it: does it use something that is true at every step, and does it leave no case out?"
+        )
+        return _Judged(STRENGTH, FOUND, reasons, text, runs, concepts)
+    text = f"At {when} you touched on why this works{tests}. Finish the thought: give a reason that holds for every "
+    return _Judged(GAP, PARTLY, reasons, text + "input.", runs, concepts)
+
+
+def _known_times(facts: ProblemFacts) -> set[str]:
+    known = {claim.cost for approach in facts.approaches for claim in complexity.claims(approach.time)}
+    for criterion in facts.criteria:
+        if criterion.id == "complexity":
+            known |= {c.cost for fact in criterion.expected for c in complexity.claims(fact) if c.of == complexity.TIME}
+    return known
+
+
+def _usual_time(facts: ProblemFacts, stated: Sequence[tuple[Statement, complexity.Claim]]) -> bool:
+    known = _known_times(facts)
+    return any(claim.of == complexity.TIME and claim.cost in known for _, claim in stated)
 
 
 def unexpected_times(facts: ProblemFacts, statements: Sequence[Statement]) -> list[tuple[Statement, complexity.Claim]]:
     """The time costs given, when none of them is usual for this problem. With one usual cost
     among them it is empty: the others may belong to a baseline. A cost that could not be read is
     left out: nothing can be said against it."""
-    known = {claim.cost for approach in facts.approaches for claim in complexity.claims(approach.time)}
-    for criterion in facts.criteria:
-        if criterion.id == "complexity":
-            known |= {c.cost for fact in criterion.expected for c in complexity.claims(fact) if c.of == complexity.TIME}
+    known = _known_times(facts)
     times = [
         (s, claim)
         for s in statements
@@ -302,7 +441,7 @@ def names_without_reason(facts: ProblemFacts, statements: Sequence[Statement]) -
     criterion = next((c for c in facts.criteria if c.id == "approach"), None)
     if criterion is None:
         return False
-    return _approach(facts, criterion, Record(statements=statements, code=(), runs=())).kind == GAP
+    return _approach(facts, criterion, Record(statements=statements, code=(), runs=())).level == PARTLY
 
 
 def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
@@ -320,23 +459,31 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         text = f"At {clock(statement.t_ms)} you gave {article} {claim.cost} time, which isn't one I expected for the "
         text += "usual approaches to this problem. It may be right for yours: check it by counting how often each "
         text += "step runs."
-        return _Judged(GAP, 1, _unique(s for s, _ in times), text)
+        return _Judged(GAP, CONFLICT, _unique(s for s, _ in times), text)
     unread = _unique(s for s, claim in stated if claim.cost == UNKNOWN)
     if unread and not any(c.of == complexity.TIME and c.cost != UNKNOWN for _, c in stated):
         text = f"At {clock(unread[0].t_ms)} you gave a cost I couldn't read, so I can't say whether it fits. "
         text += "Check it by counting how often each step runs, and write it in its simplest form, such as O(n log n)."
-        return _Judged(GAP, 1, unread, text)
+        return _Judged(GAP, PARTLY, unread, text)
+    spaces = [(s, claim) for s, claim in stated if claim.of == complexity.SPACE]
+    if spaces and all(c.cost == "constant" for _, c in spaces) and code_facts.grows(record.final_code or ""):
+        text = (
+            f"At {clock(spaces[0][0].t_ms)} you gave a constant space, but your final code keeps a map or a set. Its "
+        )
+        text += "size may have a fixed limit; if it does, say so. If not, the space grows with the input."
+        return _Judged(GAP, CONFLICT, _unique(s for s, _ in spaces), text)
     both = {claim.of for _, claim in stated} == {complexity.TIME, complexity.SPACE}
-    why = any(_has_reason(s) or len(ideas(s.text)) >= 6 for s in quotes)
+    why = any((_has_reason(s) or len(ideas(s.text)) >= 6) and _about(facts, s) for s in quotes)
+    known = " The time is one of the usual ones for this problem." if _usual_time(facts, stated) else ""
     if both and why:
-        text = f"At {when} you gave the cost in time and in space, and where it comes from. Building the cost from the "
-        return _Judged(STRENGTH, 3, quotes, text + "steps is clearer than quoting a formula.")
+        text = f"At {when} you gave a cost in time and in space, with words about where it comes from.{known} Check "
+        return _Judged(STRENGTH, FOUND, quotes, text + "that it is the cost of the code you wrote, not of the plan.")
     if both or why:
-        missing = "what it comes from" if both else "the other half, time or space"
-        text = f"At {when} you gave a cost. Add {missing}, and the answer is complete."
-        return _Judged(STRENGTH, 2, quotes, text)
-    text = f"At {when} you named a cost without saying what it comes from. Say which step repeats, how often, and what "
-    return _Judged(GAP, 1, quotes, text + "you keep in memory.")
+        missing = "what it comes from" if both else "the other half, time or space,"
+        text = f"At {when} you gave a cost.{known} Add {missing} to complete the answer."
+        return _Judged(GAP, PARTLY, quotes, text)
+    text = f"At {when} you named a cost without saying what it comes from.{known} Say which step repeats, how often, "
+    return _Judged(GAP, PARTLY, quotes, text + "and what you keep in memory.")
 
 
 def _cases_in(text: str, cases: Iterable[str]) -> set[str]:
@@ -351,7 +498,7 @@ def _cases_in(text: str, cases: Iterable[str]) -> set[str]:
 
 
 def _testing(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
-    said = [s for s in record.statements if not s.text.endswith("?")]
+    said = [s for s in record.statements if not s.text.endswith("?") and not is_denied(s.text)]
     cases: set[str] = set()
     quotes = []
     for statement in said:
@@ -370,39 +517,41 @@ def _testing(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judg
         )
     when = clock(min([*(s.t_ms for s in quotes), *(r.t_ms for r in runs)]))
     if len(cases) >= 2:
+        text = f"From {when} you named cases to try. Check that you also said what each of them should give."
         if runs and not tried:
-            text = f"From {when} you named cases that could break your code. You submitted without running the "
-            return _Judged(STRENGTH, 2, quotes, text + "example first; a quick run catches small slips.", runs)
-        text = f"From {when} you named cases that could break your code. Picking tests for a reason beats running "
-        return _Judged(STRENGTH, 3, quotes, text + "random ones.", runs)
+            text += " You submitted without running the examples first; a quick run catches small slips."
+        return _Judged(STRENGTH, FOUND, quotes, text, runs)
     if cases:
         text = f"At {when} you named a case to test. Look for one more that could break your code, such as an empty "
-        return _Judged(STRENGTH if tried else GAP, 2 if tried else 1, quotes, text + "or repeated input.", runs)
+        return _Judged(GAP, PARTLY, quotes, text + "or repeated input.", runs)
     text = f"You ran the tests at {when}, but I didn't find a case of your own. Say out loud which input worries you, "
-    return _Judged(GAP, 1, (), text + "and what it should give.", runs)
+    return _Judged(GAP, PARTLY, (), text + "and what it should give.", runs)
 
 
 def _communication(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
     """Whether decisions come with reasons. Never accent, fluency, speed or silence."""
-    statements = [s for s in record.statements if len(ideas(s.text)) >= 3]
+    statements = [s for s in record.statements if len(ideas(s.text)) >= 3 and _about(facts, s)]
     if not statements:
         return _not_seen(
-            "I didn't find any notes or words to go by, so there is nothing to say about how you explained your work."
+            "I didn't find any notes or words about this problem, so there is nothing to say about how you explained "
+            "your work."
         )
     decisions = [s for s in statements if _DECISION.search(s.text)]
     reasoned = [s for s in statements if _has_reason(s)]
     covered = _matched(criterion.expected, statements)
+    concepts = _concepts(covered)
     both = [s for s in decisions if _has_reason(s)]
     best = _unique([*both, *(s for found in covered.values() for s in found), *reasoned])
-    if len(reasoned) >= 3 and len(decisions) >= 2:
-        text = f"From {clock(best[0].t_ms)} you said what you were doing and why, again and again. That's thinking "
-        return _Judged(STRENGTH, 3, best, text + "aloud that an interviewer can follow.")
-    if len(reasoned) >= 2 or (reasoned and decisions):
+    if len(reasoned) >= 2 and decisions:
+        text = f"From {clock(best[0].t_ms)} I found {len(reasoned)} sentences that give a reason with a word such as "
+        text += "“because” or “so”. Read them again: would someone who can't see your screen follow them?"
+        return _Judged(STRENGTH, FOUND, best, text, concepts=concepts)
+    if reasoned:
         text = f"At {clock(best[0].t_ms)} you gave a reason along with what you did. Do that for each decision, and "
-        return _Judged(STRENGTH, 2, best, text + "end with a short summary.")
-    quotes = _unique([*reasoned, *decisions]) or statements
-    text = f"At {clock(quotes[0].t_ms)} you said what you would do, but rarely why. Add a short reason to each "
-    return _Judged(GAP, 1, quotes, text + "decision.")
+        return _Judged(GAP, PARTLY, best, text + "end with a short summary.", concepts=concepts)
+    quotes = _unique(decisions) or statements
+    text = f"At {clock(quotes[0].t_ms)} you said what you would do, and I didn't find why. Add a short reason to each "
+    return _Judged(GAP, PARTLY, quotes, text + "decision.", concepts=concepts)
 
 
 _RULES: dict[str, Callable[[ProblemFacts, Criterion, Record], _Judged]] = {
@@ -423,26 +572,52 @@ def _checked(finding: Finding, record: Record) -> Finding:
         return finding
     if evidence:
         return replace(finding, evidence=evidence)
-    text = "I couldn't point at what this was based on, so it isn't rated."
-    return replace(finding, kind=UNOBSERVED, rating=None, evidence=(), explanation=text)
+    text = "I couldn't point at what this was based on, so there is nothing to say."
+    return replace(finding, kind=UNOBSERVED, level=NOT_OBSERVED, evidence=(), explanation=text)
 
 
-def evaluate(facts: ProblemFacts, record: Record) -> list[Finding]:
+def _no_use_for_words(facts: ProblemFacts, record: Record, library: Library | None) -> str | None:
+    """Why the learner's words cannot be compared with this problem, or None if they can."""
+    texts = [s.text for s in record.statements]
+    if not reads_as_sentences(texts):
+        return (
+            "The words in your notes or recording are in an order I can't read as sentences, so I didn't compare them. "
+            "If they came from a recording, check its text: you can correct it, then ask for feedback again."
+        )
+    other = library.fits_better(facts.id, texts) if library else None
+    if other is not None:
+        return (
+            f"Your words fit another problem, “{other}”, much better than this one, so I didn't compare them with "
+            "this problem. If they are about this one, name the things in it: what comes in, what you keep, and what "
+            "you return."
+        )
+    return None
+
+
+def evaluate(facts: ProblemFacts, record: Record, library: Library | None = None) -> list[Finding]:
     """One finding for each criterion that has a rule, in the rubric's order."""
+    unusable = _no_use_for_words(facts, record, library)
+    if unusable is not None:
+        record = replace(record, statements=())
     findings = []
     for criterion in facts.criteria:
         rule = _RULES.get(criterion.id)
         if rule is None:
             continue
         judged = rule(facts, criterion, record)
+        if unusable is not None:
+            judged = replace(judged, explanation=unusable) if not judged.runs else judged
         runs = [record.run(r) for r in judged.runs]
-        quotes = [record.quote(s) for s in judged.quotes[: MAX_EVIDENCE - len(runs)]]
+        quotes = [
+            replace(record.quote(s), concept=judged.concepts.get(s)) for s in judged.quotes[: MAX_EVIDENCE - len(runs)]
+        ]
+        went = _how_it_went(judged, record) if criterion.id == "approach" and unusable is None else ""
         finding = Finding(
             criterion_id=criterion.id,
             kind=judged.kind,
-            rating=judged.rating,
+            level=judged.level,
             evidence=tuple(sorted([*quotes, *runs], key=lambda e: e.t_ms)),
-            explanation=judged.explanation + (_how_it_went(judged, record) if criterion.id == "approach" else ""),
+            explanation=judged.explanation + went,
         )
         findings.append(_checked(finding, record))
     return findings

@@ -17,7 +17,11 @@ export function AboutPage() {
           It does not predict whether you will pass an interview or get a job. Feedback describes
           what happened in a practice session, nothing more.
         </li>
-        <li>Feedback comes from fixed rules, so the same session always gets the same feedback.</li>
+        <li>
+          It does not grade you. Feedback comes from fixed rules that compare words, code and test
+          runs. They show you what they found and where. They cannot judge whether your reasoning is
+          right.
+        </li>
         <li>Your code runs in your own browser, never on ThinkTrace’s servers.</li>
       </ul>
       <h2>Who makes it</h2>

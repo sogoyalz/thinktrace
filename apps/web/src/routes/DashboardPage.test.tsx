@@ -57,7 +57,9 @@ describe('the dashboard', () => {
     );
     expect(screen.getByText('Your goal today is 20 minutes')).toBeVisible();
     expect(screen.getByText('Practise on any day to start a streak.')).toBeVisible();
-    expect(await screen.findByText(/After a practice session you get feedback/)).toBeVisible();
+    expect(
+      await screen.findByText(/After a practice session you see what fixed rules found/),
+    ).toBeVisible();
     expect(await screen.findByText(/it comes back here on the day to review it/)).toBeVisible();
     expect(await axeViolations(container)).toEqual([]);
   });
@@ -102,10 +104,12 @@ describe('the dashboard', () => {
       await screen.findByRole('list', { name: 'Testing & edge cases, oldest session first' }),
     );
     expect(trend.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'Pair Sum: Started',
+      'Pair Sum: Some signs',
       'Island Count: Not observed',
     ]);
-    expect(screen.getByText(/Last time: started\. Not observed in 1 session of 2\./)).toBeVisible();
+    expect(
+      screen.getByText(/Last time: some signs\. Not observed in 1 session of 2\./),
+    ).toBeVisible();
     // Once for the easy problems, once for the topic.
     expect(screen.getAllByText('1 solved, 1 tried, 0 not tried')).toHaveLength(2);
     expect(screen.getByText('1 of 2 topics not tried yet.')).toBeVisible();

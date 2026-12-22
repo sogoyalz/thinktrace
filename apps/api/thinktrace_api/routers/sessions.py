@@ -141,6 +141,7 @@ class InterviewStepOut(BaseModel):
     say: list[str]
     stage: str
     hint_level: int
+    basis: script.Basis | None = None
 
 
 class OpenSegmentOut(BaseModel):
@@ -434,6 +435,7 @@ async def get_session(session_id: uuid.UUID, db: DbSession, viewer: SignedIn, re
                     say=list(s.step.say),
                     stage=s.step.stage,
                     hint_level=s.step.hint_level,
+                    basis=s.basis,
                 )
                 for s in steps
             ],

@@ -16,9 +16,20 @@ import type { Interview, InterviewView } from './interview.ts';
 import { useInterviewView } from './useInterview.ts';
 import { helpFor, movesFor, STAGE_LABELS, STAGES } from './labels.ts';
 
-function StageBar({ stage }: { readonly stage: string }) {
+/**
+ * How far the interview is. A finished stage is full when something was written, recorded, coded
+ * or tested in it, and an outline when there is only the learner's word. Neither is a mark.
+ */
+function StageBar({
+  stage,
+  backed,
+}: {
+  readonly stage: string;
+  readonly backed: ReadonlySet<string>;
+}) {
   const at = STAGES.findIndex((item) => item === stage);
   const reached = stage === 'done' ? STAGES.length : at;
+  const told = STAGES.slice(0, Math.max(0, reached)).filter((item) => !backed.has(item));
   return (
     <div className="flex flex-col gap-1.5">
       <p className="font-semibold">
@@ -32,11 +43,23 @@ function StageBar({ stage }: { readonly stage: string }) {
             key={item}
             className={cx(
               'h-1.5 flex-1 rounded-full',
-              index < reached ? 'bg-ok' : index === reached ? 'bg-pen' : 'bg-rule',
+              index === reached
+                ? 'bg-pen'
+                : index > reached
+                  ? 'bg-rule'
+                  : backed.has(item)
+                    ? 'bg-graphite'
+                    : 'border border-graphite',
             )}
           />
         ))}
       </div>
+      {told.length > 0 && (
+        <p className="text-sm text-graphite">
+          Nothing written or recorded in: {told.map((item) => STAGE_LABELS[item]?.name).join(', ')}.
+          That is fine here, but feedback can only use what it can read.
+        </p>
+      )}
     </div>
   );
 }
@@ -100,6 +123,9 @@ function Conversation({ view }: { readonly view: InterviewView }) {
             {remark.who === 'learner' ? 'You told the interviewer: ' : 'Interviewer: '}
           </span>
           {remark.text}
+          {remark.onlyTold && (
+            <span className="block text-graphite">Your word only: no notes or recording</span>
+          )}
         </p>
       ))}
     </div>
@@ -244,7 +270,7 @@ export function InterviewerPane({ interview, headingId, onFinish }: InterviewerP
       <h2 id={headingId} className="text-lg">
         Interviewer
       </h2>
-      <StageBar stage={stage} />
+      <StageBar stage={stage} backed={view.backedStages} />
       <Conversation view={view} />
       {view.keyIdeaShown && keyIdea !== null && <KeyIdeaBox idea={keyIdea} />}
       {startedAt !== null && <Voice interview={interview} view={view} voice={voice} />}
@@ -260,7 +286,9 @@ export function InterviewerPane({ interview, headingId, onFinish }: InterviewerP
           <>
             <p>
               Answer out loud, as you would in a real interview, or in your notes. The interviewer
-              cannot hear you: press a button to say what you did, and they carry on from there.
+              cannot hear you or judge what you say: press a button to say what you did, and they
+              carry on from there. Record yourself or write notes if you want feedback on it
+              afterwards.
             </p>
             <div>
               <Button

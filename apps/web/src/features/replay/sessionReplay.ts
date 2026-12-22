@@ -1,6 +1,6 @@
 /** A learner's own session, from its stored events, as a `Replay`. */
 import type { RunCompletedPayload, SessionEvent } from '../../lib/contracts/sessionEvents.ts';
-import { signalLabel } from '../simulator/labels.ts';
+import { saysExplained, signalLabel } from '../simulator/labels.ts';
 import {
   type CodeVersion,
   type Line,
@@ -143,7 +143,12 @@ export function sessionReplay(parts: SessionParts): Replay {
         const label = signalLabel(event.payload.signal);
         if (label === null) break;
         lines.push({ id, atMs, endMs: atMs, speaker: 'candidate', text: label, about: null });
-        mark(id, atMs, `You tell the interviewer: ${label}`);
+        const only = event.payload.basis === 'button' && saysExplained(event.payload.signal);
+        mark(
+          id,
+          atMs,
+          `You tell the interviewer: ${label}${only ? ' (no notes or recording)' : ''}`,
+        );
         break;
       }
       case 'interviewer.prompt.started': {

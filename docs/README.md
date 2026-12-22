@@ -10,6 +10,8 @@ Start with the [project README](../README.md). These go deeper.
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | How to make and check a change |
 | [WEBSITE_BUILD_PLAN.md](WEBSITE_BUILD_PLAN.md) | How the website is designed, step by step |
 | [ADVANCED_MODULES.md](ADVANCED_MODULES.md), [CONTENT_MODULES.md](CONTENT_MODULES.md) | How the drills and question sets work |
+| [FEEDBACK.md](FEEDBACK.md) | What the feedback on an answer says, how it is made, and what it cannot tell |
+| [evaluation](evaluation) | How people can check the feedback: consent, a guide for reviewers, and the measure of agreement |
 | [adr](adr) | Decisions that shaped the project, and why |
 
 ## Running the site
@@ -26,6 +28,7 @@ Start with the [project README](../README.md). These go deeper.
 | Document | What it covers |
 |---|---|
 | [PROJECT_REPORT.md](PROJECT_REPORT.md) | What is ready and what is left |
+| [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) | Each finding of the audit of 22 December 2026, and what became of it |
 | [STATUS.md](STATUS.md) | The detailed log of each phase |
 | [AUDIENCE.md](AUDIENCE.md) | Who the site is for |
 

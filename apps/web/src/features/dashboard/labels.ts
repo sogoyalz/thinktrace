@@ -3,17 +3,29 @@ import { DRILLS } from '../drills/area.ts';
 import { drillPath, drillRef } from '../drills/drillPath.ts';
 import { QUESTIONS } from '../questions/area.ts';
 import { questionPath } from '../questions/questionSet.ts';
-import type { Recent, Recommendation, ReviewItem, Summary } from './api.ts';
+import type { Recent, Recommendation, ReviewItem, Skill, Summary } from './api.ts';
+
+type SkillLevel = Skill['points'][number]['level'];
 
 export function plural(count: number, word: string): string {
   return `${String(count)} ${word}${count === 1 ? '' : 's'}`;
 }
 
-/** What each rating of a part of an explanation means. Words, because it is not a grade. */
-const RATING_WORDS = ['Missing', 'Started', 'Mostly there', 'Clear'] as const;
+export type FindingLevel = SkillLevel;
 
-export function ratingWord(rating: number | null): string {
-  return rating === null ? 'Not observed' : (RATING_WORDS[rating] ?? 'Not observed');
+/**
+ * What the rules found for one part of an explanation. They compare words, so this says what
+ * was there to see and never how good it was.
+ */
+const LEVEL_WORDS: Readonly<Record<FindingLevel, string>> = {
+  found: 'Signs found',
+  partly: 'Some signs',
+  conflict: 'Check this',
+  not_observed: 'Not observed',
+};
+
+export function levelWord(level: FindingLevel): string {
+  return LEVEL_WORDS[level];
 }
 
 interface Item {

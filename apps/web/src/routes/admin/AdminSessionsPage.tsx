@@ -84,18 +84,20 @@ export function AdminSessionsPage() {
             )}
             {stats.feedback.length > 0 && (
               <Table
-                caption="How often feedback gave each rating"
+                caption="What feedback found"
                 columns={[
                   { label: 'Part of the interview' },
-                  { label: 'Missing', number: true },
-                  { label: 'Started', number: true },
-                  { label: 'Mostly there', number: true },
-                  { label: 'Clear', number: true },
+                  { label: 'Signs found', number: true },
+                  { label: 'Some signs', number: true },
+                  { label: 'Check this', number: true },
                   { label: 'Not observed', number: true },
                 ]}
                 rows={stats.feedback.map((row) => ({
                   key: row.criterion_id,
-                  cells: [row.name, ...row.ratings.map((n) => count(n)), count(row.not_observed)],
+                  cells: [
+                    row.name,
+                    ...[row.found, row.partly, row.conflict, row.not_observed].map((n) => count(n)),
+                  ],
                 }))}
               />
             )}

@@ -135,7 +135,7 @@ const ANSWERS: Record<string, Handler> = {
       {
         finding_id: 'finding-1',
         criterion: 'Testing',
-        rating: 1,
+        level: 'partly',
         problem_title: 'Pair Sum',
         reason: 'I did test it.',
         status: 'open',
@@ -165,7 +165,14 @@ const ANSWERS: Record<string, Handler> = {
       modes: [{ mode: 'practice', started: 4, finished: 3, solved: 1, average_minutes: 22.5 }],
       modules: [{ module_id: 'os', title: 'Operating systems', attempts: 6, average_rating: null }],
       feedback: [
-        { criterion_id: 'testing', name: 'Testing', not_observed: 2, ratings: [1, 0, 3, 4] },
+        {
+          criterion_id: 'testing',
+          name: 'Testing',
+          not_observed: 2,
+          found: 4,
+          partly: 3,
+          conflict: 1,
+        },
       ],
     }),
   [`GET ${API}/jobs`]: () =>

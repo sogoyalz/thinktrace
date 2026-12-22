@@ -189,7 +189,7 @@ async def test_an_attempt_is_saved_with_its_check_and_next_review(
         "duration_ms": 90_000,
         "response": None,
         "self_check": {"covered": {"key_points": [0, 2]}, "total": 3},
-        "auto_check": {"choice": None, "points": {"key_points": []}, "mistakes": []},
+        "auto_check": {"choice": None, "points": {"key_points": []}, "mistakes": [], "readable": True},
         "rating": 3,
         "recording": None,
         "created_at": saved["attempt"]["created_at"],

@@ -122,6 +122,8 @@ class AutoCheck(BaseModel):
     # By list, as in self_check. None when the answer had no words to look at.
     points: dict[str, list[PointFound]] | None = None
     mistakes: list[PossibleMistake] = []
+    # False when the words could not be read as sentences, so nothing was compared.
+    readable: bool = True
 
 
 class AttemptIn(BaseModel):

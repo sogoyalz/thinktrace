@@ -276,15 +276,16 @@ function SkillsPanel() {
       {(data) =>
         data.sessions === 0 ? (
           <p className="max-w-prose">
-            After a practice session you get feedback on six parts of your explanation. How each
-            part changes from session to session shows here.
+            After a practice session you see what fixed rules found in six parts of your
+            explanation. What they found from session to session shows here.
           </p>
         ) : (
           <>
             <p className="max-w-prose text-graphite">
               From your last {data.sessions === 1 ? 'session' : `${String(data.sessions)} sessions`}
-              . A taller step is a clearer explanation. A dashed box means there was nothing to go
-              on, which is not a low mark.
+              . A full box means the rules found what they look for, a low one that they found some
+              of it, and a dashed one that there was nothing to go on. None of these is a grade: the
+              rules see words, not whether your reasoning is right.
             </p>
             <ul>
               {data.skills.map((skill) => (

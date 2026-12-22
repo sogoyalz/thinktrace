@@ -19,7 +19,8 @@ from thinktrace_api.feedback.matching import (
     says_otherwise,
     sentences,
 )
-from thinktrace_api.feedback.session_rules import GAP, STRENGTH, UNOBSERVED
+from thinktrace_api.feedback.sense import reads_as_sentences
+from thinktrace_api.feedback.session_rules import FOUND, GAP, NOT_OBSERVED, PARTLY, STRENGTH, UNOBSERVED, FindingLevel
 
 # The lists in an item's body to look for, and the list of common mistakes, by item kind.
 CHECKED = {
@@ -58,6 +59,8 @@ class AnswerCheck:
     points: Mapping[str, Sequence[PointMatch]]
     sizes: Mapping[str, int]
     mistakes: Sequence[PossibleMistake] = field(default=())
+    # False when the words could not be read as sentences, so nothing was compared.
+    readable: bool = True
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -65,6 +68,7 @@ class AnswerCheck:
                 name: [{"point": m.point, "quote": m.quote} for m in found] for name, found in self.points.items()
             },
             "mistakes": [{"mistake": m.mistake, "quote": m.quote} for m in self.mistakes],
+            "readable": self.readable,
         }
 
 
@@ -72,7 +76,7 @@ class AnswerCheck:
 class ListFinding:
     list_id: str
     kind: str
-    rating: int | None
+    level: FindingLevel
     evidence: list[dict[str, Any]]
     explanation: str
 
@@ -136,6 +140,10 @@ def check_answer(
     lists = {name: body[name] for name in names if body.get(name)}
     if not lists:
         return None
+    if not reads_as_sentences(texts):
+        return AnswerCheck(
+            {name: [] for name in lists}, {name: len(points) for name, points in lists.items()}, (), False
+        )
     question = next((str(body[name]) for name in QUESTION_NAMES if body.get(name)), "")
     mistakes = []
     for mistake in (body.get(mistakes_name) or []) if mistakes_name else []:
@@ -157,9 +165,11 @@ def findings(check: AnswerCheck) -> list[ListFinding]:
         evidence = [{"kind": "answer", "point": m.point, "quote": m.quote} for m in found]
         if not found:
             text = "None of these points were found in your words. You may have made them in another way."
-            made.append(ListFinding(name, UNOBSERVED, None, evidence, text))
+            if not check.readable:
+                text = "Your words are in an order that could not be read as sentences, so they were not compared."
+            made.append(ListFinding(name, UNOBSERVED, NOT_OBSERVED, evidence, text))
             continue
-        rating = 3 if len(found) == size else 2 if len(found) * 2 >= size else 1
-        text = f"Your words seem to cover {len(found)} of {size} points."
-        made.append(ListFinding(name, STRENGTH if rating >= 2 else GAP, rating, evidence, text))
+        level = FOUND if len(found) * 2 >= size else PARTLY
+        text = f"Words from {len(found)} of {size} points were found. Whether you explained them is for you to judge."
+        made.append(ListFinding(name, STRENGTH if level == FOUND else GAP, level, evidence, text))
     return made

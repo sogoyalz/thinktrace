@@ -47,6 +47,7 @@ RECORDING_STATUSES = ("uploading", "processing", "final", "failed")
 TRANSCRIPT_SOURCES = ("asr", "typed", "corrected")
 # As in content/coaching/feedback.json, where "snapshot" is also one.
 FINDING_KINDS = ("observed-strength", "observed-gap", "unobserved", "revision", "snapshot")
+FINDING_LEVELS = ("found", "partly", "conflict", "not_observed")
 DISPUTE_STATUSES = ("none", "open", "accepted", "rejected")
 
 MAX_SNAPSHOT_BYTES = 65_536
@@ -251,6 +252,7 @@ class Finding(Base):
         rating_check(),
         one_of("dispute_status", DISPUTE_STATUSES),
         one_of("kind", FINDING_KINDS),
+        one_of("level", FINDING_LEVELS),
         *non_negative("position"),
     )
 
@@ -261,7 +263,9 @@ class Finding(Base):
     # A rubric criterion for a session, or one of the item's lists for an attempt.
     criterion_id: Mapped[str]
     kind: Mapped[str]
-    # 0-3, or NULL for "not observed" (unknown is not zero).
+    # What was found, never a grade (feedback/session_rules.py). NULL in results of rules-v1.
+    level: Mapped[str | None]
+    # Only in results of rules-v1, which are kept and not shown.
     rating: Mapped[int | None]
     evidence: Mapped[JsonList] = mapped_column(server_default=text("'[]'::jsonb"))
     explanation: Mapped[str]

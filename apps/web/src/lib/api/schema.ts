@@ -2118,6 +2118,11 @@ export interface components {
       points?: {
         [key: string]: components['schemas']['PointFound'][];
       } | null;
+      /**
+       * Readable
+       * @default true
+       */
+      readable: boolean;
     };
     /** Budget */
     Budget: {
@@ -2458,20 +2463,21 @@ export interface components {
     };
     /**
      * CriterionStats
-     * @description How often feedback gave each rating. Counts only.
+     * @description How often feedback had each level. Counts only.
      */
     CriterionStats: {
+      /** Conflict */
+      conflict: number;
       /** Criterion Id */
       criterion_id: string;
+      /** Found */
+      found: number;
       /** Name */
       name: string;
       /** Not Observed */
       not_observed: number;
-      /**
-       * Ratings
-       * @description How many times 0, 1, 2 and 3 were given.
-       */
-      ratings: number[];
+      /** Partly */
+      partly: number;
     };
     /** CsrfOut */
     CsrfOut: {
@@ -2574,10 +2580,13 @@ export interface components {
        * Format: uuid
        */
       finding_id: string;
+      /**
+       * Level
+       * @description Null for feedback from earlier rules.
+       */
+      level: ('found' | 'partly' | 'conflict' | 'not_observed') | null;
       /** Problem Title */
       problem_title: string | null;
-      /** Rating */
-      rating: number | null;
       /** Reason */
       reason: string | null;
       /**
@@ -2770,6 +2779,8 @@ export interface components {
      * @description Where in the session a finding was seen.
      */
     EvidenceOut: {
+      /** Concept */
+      concept: string | null;
       /**
        * Kind
        * @enum {string}
@@ -2876,8 +2887,11 @@ export interface components {
        * @enum {string}
        */
       kind: 'observed-strength' | 'observed-gap' | 'unobserved' | 'revision' | 'snapshot';
-      /** Rating */
-      rating: number | null;
+      /**
+       * Level
+       * @enum {string}
+       */
+      level: 'found' | 'partly' | 'conflict' | 'not_observed';
       suggested_drill: components['schemas']['DrillOut'] | null;
     };
     /** FinishRequest */
@@ -2978,6 +2992,8 @@ export interface components {
      * @description A recorded `simulator.step` event.
      */
     InterviewStepOut: {
+      /** Basis */
+      basis?: ('room' | 'notes' | 'recording' | 'button') | null;
       /** Hint Level */
       hint_level: number;
       /** Say */
@@ -4092,7 +4108,7 @@ export interface components {
        * Status
        * @enum {string}
        */
-      status: 'none' | 'working' | 'ready' | 'failed';
+      status: 'none' | 'working' | 'ready' | 'failed' | 'outdated';
     };
     /** ReviewQueueOut */
     ReviewQueueOut: {
@@ -4465,10 +4481,13 @@ export interface components {
     };
     /** SkillPointOut */
     SkillPointOut: {
+      /**
+       * Level
+       * @enum {string}
+       */
+      level: 'found' | 'partly' | 'conflict' | 'not_observed';
       /** Problem Title */
       problem_title: string;
-      /** Rating */
-      rating: number | null;
       /**
        * Session Id
        * Format: uuid

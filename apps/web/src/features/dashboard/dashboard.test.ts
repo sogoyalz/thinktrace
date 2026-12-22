@@ -1,6 +1,6 @@
 import { BUSY_SUMMARY, NEW_SUMMARY, QUEUE } from '../../test/dashboard.ts';
 import { dayName, weeksOf } from './calendar.ts';
-import { areaTotals, isNew, ratingWord, recentPath, reviewPath } from './labels.ts';
+import { areaTotals, isNew, levelWord, recentPath, reviewPath } from './labels.ts';
 
 describe('the calendar', () => {
   it('puts days into weeks, with how much was done', () => {
@@ -58,7 +58,12 @@ describe('progress', () => {
     expect(isNew(BUSY_SUMMARY)).toBe(false);
   });
 
-  it('never reads "not observed" as a low rating', () => {
-    expect([null, 0, 3].map(ratingWord)).toEqual(['Not observed', 'Missing', 'Clear']);
+  it('says what was found, never how good it was', () => {
+    expect((['found', 'partly', 'conflict', 'not_observed'] as const).map(levelWord)).toEqual([
+      'Signs found',
+      'Some signs',
+      'Check this',
+      'Not observed',
+    ]);
   });
 });

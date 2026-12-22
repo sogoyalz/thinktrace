@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from thinktrace_api.dashboard.recommendations import Facts, Part, Place, Seen, recommend
+from thinktrace_api.feedback.session_rules import CONFLICT, FOUND, NOT_OBSERVED, PARTLY
 
 DRILL = Place("item", "Name the edge cases", module_id="exercises", module_kind="exercises", id="ex-1", position=0)
 OTHER = replace(DRILL, title="Say the cost", id="ex-2", position=1)
@@ -12,8 +13,8 @@ CHAPTER = Place("lesson", "Course 2", module_id="course", module_kind="course", 
 PROBLEM = Place("problem", "Pair Sum", id="pair-sum")
 
 
-def part(name: str, *ratings: int | None, drill: Place | None = DRILL) -> Part:
-    return Part(name.lower(), name, [Seen(r, drill) for r in ratings])
+def part(name: str, *levels: str, drill: Place | None = DRILL) -> Part:
+    return Part(name.lower(), name, [Seen(level, drill) for level in levels])
 
 
 def rules(facts: Facts) -> list[str]:
@@ -32,38 +33,38 @@ def test_reviews_come_first_and_count_themselves() -> None:
 
 
 def test_the_weakest_part_gets_its_own_drill() -> None:
-    facts = Facts(parts=[part("Approach", 2, 2), part("Testing", 1, 2, drill=OTHER)])
+    facts = Facts(parts=[part("Approach", FOUND, PARTLY), part("Testing", CONFLICT, PARTLY, drill=OTHER)])
     (found,) = recommend(facts)
     assert (found.rule, found.target) == ("weakest_part", OTHER)
-    assert found.reason == "testing had the most room to improve in your recent sessions."
+    assert found.reason == "feedback found less for testing than for the other parts of your recent sessions."
 
 
 def test_a_part_that_goes_well_is_left_alone() -> None:
-    assert recommend(Facts(parts=[part("Testing", 3, 3, 2, 3)])) == []
+    assert recommend(Facts(parts=[part("Testing", FOUND, FOUND, PARTLY, FOUND)])) == []
 
 
 def test_only_recent_sessions_count() -> None:
     # Five good sessions since the bad ones.
-    assert recommend(Facts(parts=[part("Testing", 3, 3, 3, 3, 3, 0, 0, 0)])) == []
+    assert recommend(Facts(parts=[part("Testing", *[FOUND] * 5, *[PARTLY] * 3)])) == []
 
 
-def test_not_observed_is_never_read_as_a_low_rating() -> None:
-    assert recommend(Facts(parts=[part("Testing", None, None)])) == []
-    assert recommend(Facts(parts=[part("Testing", None, 3)])) == []
+def test_not_observed_is_never_read_as_a_fault() -> None:
+    assert recommend(Facts(parts=[part("Testing", NOT_OBSERVED, NOT_OBSERVED)])) == []
+    assert recommend(Facts(parts=[part("Testing", NOT_OBSERVED, FOUND)])) == []
 
 
 def test_a_part_unseen_three_times_is_suggested() -> None:
-    (found,) = recommend(Facts(parts=[part("Testing", None, None, None, 1)]))
-    # The 1 is recent enough to be the weakest part, and both lead to the same drill, once.
+    (found,) = recommend(Facts(parts=[part("Testing", *[NOT_OBSERVED] * 3, PARTLY)]))
+    # The last one is recent enough to be the weakest part, and both lead to the same drill, once.
     assert found.rule == "weakest_part"
-    (found,) = recommend(Facts(parts=[part("Testing", None, None, None)]))
+    (found,) = recommend(Facts(parts=[part("Testing", *[NOT_OBSERVED] * 3)]))
     assert found.rule == "not_observed"
     assert found.reason == "your last 3 sessions had nothing to go on for testing."
 
 
 def test_a_part_without_a_drill_is_passed_over() -> None:
-    facts = Facts(parts=[part("Approach", 0, drill=None), part("Testing", 1)])
-    assert recommend(facts)[0].reason.startswith("testing")
+    facts = Facts(parts=[part("Approach", PARTLY, drill=None), part("Testing", PARTLY)])
+    assert recommend(facts)[0].reason.startswith("feedback found less for testing")
 
 
 def test_the_next_chapter_says_what_it_follows() -> None:
@@ -83,7 +84,7 @@ def test_a_new_topic() -> None:
 def test_the_order_and_that_it_never_changes() -> None:
     facts = Facts(
         due=2,
-        parts=[part("Approach", 1), part("Testing", None, None, None, drill=OTHER)],
+        parts=[part("Approach", PARTLY), part("Testing", *[NOT_OBSERVED] * 3, drill=OTHER)],
         next_chapter=CHAPTER,
         new_problem=PROBLEM,
         new_topic="hash map",

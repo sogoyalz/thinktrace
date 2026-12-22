@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from tools.audio.scripts import load_groups
-from tools.simulator import find_rule, follow_ups, load_policy, run
+from tools.simulator import askable, find_rule, follow_ups, load_policy, run
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = load_policy()
@@ -91,3 +92,43 @@ def test_follow_up_selector_uses_the_problem() -> None:
     steps = run("pair-sum", ["start", "proposes_brute", "states_complexity"])
     stages = {f["id"]: f["stage"] for f in follow_ups("pair-sum")}
     assert steps[-1].say and stages[steps[-1].say[0]] == "optimization"
+
+
+TEXTS = {a.asset_id: a.display_text for g in load_groups() for a in g.assets}
+# Words that tell a learner they did well, or that what they have works.
+PRAISE = re.compile(
+    r"\b(good|great|nice|well done|right track|solid|well-chosen|well chosen|clear explanation|clearly|works|"
+    r"correct|perfect|excellent|reasonable|strong(est)?|real progress|that's right)\b",
+    re.IGNORECASE,
+)
+# Not about what the learner did, or a question.
+NOT_PRAISE = {"ivb-conclude-14", "fu-duplicate-check-4", "fu-sorted-first-match-4"}
+# The room sees this one: tests failed, the code changed, and now they pass.
+SEEN_BY_THE_ROOM = {"fixes_bug"}
+
+
+def _reachable(rule: dict[str, Any]) -> set[str]:
+    return {o for selector in rule["say"] for o in selector.split("|") if ":" not in o}
+
+
+def test_the_interviewer_never_praises_what_it_cannot_know() -> None:
+    """A button is the learner's word for it. It must not be answered with "that sounds solid"."""
+    lines = {line for r in POLICY["rules"] if r["event"] not in SEEN_BY_THE_ROOM for line in _reachable(r)}
+    for problem in PROBLEMS:
+        lines |= {fu["id"] for fu in askable(problem, POLICY)}
+        lines |= {rung["clip"].replace("{problem}", problem) for rung in POLICY["hint_ladder"].values()}
+    praising = {line: TEXTS[line] for line in lines - NOT_PRAISE if PRAISE.search(TEXTS[line])}
+    assert praising == {}
+
+
+def test_an_interview_of_buttons_alone_hears_no_praise() -> None:
+    """The path that was found in the audit: every button pressed, nothing said or written."""
+    for problem in PROBLEMS:
+        steps = run(problem, next(f["events"] for f in FIXTURES if f["path"] == "strong"))
+        said = [line for s in steps for line in s.say if line not in NOT_PRAISE]
+        assert [TEXTS[line] for line in said if PRAISE.search(TEXTS[line])] == []
+
+
+def test_every_line_left_out_is_a_follow_up() -> None:
+    known = {fu["id"] for problem in PROBLEMS for fu in follow_ups(problem)}
+    assert set(POLICY["leave_out"]) <= known

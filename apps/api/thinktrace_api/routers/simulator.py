@@ -96,7 +96,7 @@ async def get_interview(session_id: uuid.UUID, db: DbSession, viewer: SignedIn, 
         raise AppError(409, "not_an_interview", "This session is not a mock interview.")
     policy = await script.load_policy(db, session.release_id)
     problem = await db.get_one(Problem, (session.release_id, session.problem_id))
-    interview = script.interview_problem(problem)
+    interview = script.interview_problem(problem, policy)
     lines = await script.load_lines(db, session.release_id, script.line_ids(policy, interview))
     idea = await script.key_idea(db, problem)
     response.headers["Cache-Control"] = "private, no-store"

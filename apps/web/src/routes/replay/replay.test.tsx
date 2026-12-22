@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Review } from '../../features/review/api.ts';
 import { apiError, type Handler, LEARNER, signedInAs } from '../../test/api.ts';
+import { defined } from '../../test/defined.ts';
 import { axeViolations } from '../../test/axe.ts';
 import { PROBLEM, SESSION_ID, sessionDetail } from '../../test/practice.ts';
 import { renderRoutes } from '../../test/render.tsx';
@@ -246,6 +247,50 @@ describe('the review of a session', () => {
       [`POST ${SESSION}/evaluate`]: () => Response.json(REVIEW, { status: 202 }),
     });
     await user.click(await screen.findByRole('button', { name: 'Get feedback' }));
+    expect(await screen.findByRole('list', { name: 'Feedback on each part' })).toBeVisible();
+  });
+
+  it('shows what was matched and what the rules cannot tell, and gives no score', async () => {
+    const base = finding();
+    const [proof] = base.evidence;
+    const evidence = proof === undefined ? [] : [{ ...proof, concept: 'One pass with a map' }];
+    const { user } = open(`/review/${SESSION_ID}`, {
+      [`GET ${SESSION}/review`]: () =>
+        Response.json({
+          ...REVIEW,
+          findings: [
+            { ...base, evidence },
+            {
+              ...base,
+              id: '0193b3a0-0000-7000-8000-00000000f009',
+              criterion_id: 'complexity',
+              criterion_name: 'Complexity',
+              level: 'conflict',
+            },
+          ],
+        } satisfies Review),
+    });
+    const list = await screen.findByRole('list', { name: 'Feedback on each part' });
+    expect(within(list).getByText('Signs found')).toBeVisible();
+    expect(within(list).getByText('Check this')).toBeVisible();
+    expect(within(list).getByText('One pass with a map')).toBeVisible();
+    const [approach] = within(list).getAllByText(/What this can’t tell you/, {
+      selector: 'summary',
+    });
+    await user.click(defined(approach));
+    expect(within(list).getByText(/cannot tell whether your description is right/)).toBeVisible();
+    expect(screen.getByText(/This is not a grade/)).toBeVisible();
+    expect(document.body.textContent).not.toMatch(/\b[0-3] (of|out of|\/) 3\b/);
+  });
+
+  it('offers new feedback in place of scores from the earlier rules', async () => {
+    const { user } = open(`/review/${SESSION_ID}`, {
+      [`GET ${SESSION}/review`]: () =>
+        Response.json({ ...REVIEW, status: 'outdated', findings: [] } satisfies Review),
+      [`POST ${SESSION}/evaluate`]: () => Response.json(REVIEW, { status: 202 }),
+    });
+    expect(await screen.findByText(/gave scores they could not support/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Get feedback' }));
     expect(await screen.findByRole('list', { name: 'Feedback on each part' })).toBeVisible();
   });
 

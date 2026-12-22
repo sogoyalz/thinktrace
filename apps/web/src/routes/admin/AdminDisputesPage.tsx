@@ -2,6 +2,7 @@
  * Disputes (/admin/disputes): feedback a learner says is wrong. Admins see which part of the
  * feedback it is and the reason given, not the learner's answer or who they are.
  */
+import { levelWord } from '../../features/dashboard/labels.ts';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
@@ -22,7 +23,6 @@ import { formatWhen } from '../../lib/format.ts';
 import { toast } from '../../stores/toasts.ts';
 
 const STATUSES = ['open', 'accepted', 'rejected'] as const;
-const RATINGS = ['Missing', 'Started', 'Mostly there', 'Clear'] as const;
 
 function DisputeCard({ dispute }: { readonly dispute: Dispute }) {
   const answer = useAnswerDispute();
@@ -40,10 +40,10 @@ function DisputeCard({ dispute }: { readonly dispute: Dispute }) {
     );
   }
 
-  const rating = dispute.rating === null ? 'Not observed' : RATINGS[dispute.rating];
+  const level = dispute.level === null ? 'From earlier rules' : levelWord(dispute.level);
   return (
     <li>
-      <Card as="article" title={dispute.criterion} aside={<Badge>{`Rated ${rating ?? ''}`}</Badge>}>
+      <Card as="article" title={dispute.criterion} aside={<Badge>{level}</Badge>}>
         <p className="text-sm text-graphite">
           {dispute.problem_title !== null && `${dispute.problem_title}. `}
           {formatWhen(dispute.updated_at)}

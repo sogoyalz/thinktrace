@@ -161,7 +161,9 @@ async def test_an_empty_session_has_feedback_with_nothing_observed(ada: Learner,
     await work(connection)
     review = await ada.get(f"/sessions/{session_id}/review")
     assert review["status"] == "ready"
-    assert [(x["rating"], x["kind"], x["evidence"]) for x in review["findings"]] == [(None, "unobserved", [])] * 3
+    assert [(x["level"], x["kind"], x["evidence"]) for x in review["findings"]] == [
+        ("not_observed", "unobserved", [])
+    ] * 3
     # An example of the same kind of feedback, for the same problem when there is one.
     assert by_criterion(review)["testing"]["example"] == {
         "quote": None,
@@ -202,7 +204,7 @@ async def test_a_transcript_changes_the_feedback(
     mic = {"recording_id": recording_id, "segment_no": 1, "mime": "audio/webm"}
     session_id = await finished(ada, event(2, "mic.segment.started", mic))
     await work(connection)
-    assert all(x["rating"] is None for x in (await ada.get(f"/sessions/{session_id}/review"))["findings"])
+    assert all(x["level"] == "not_observed" for x in (await ada.get(f"/sessions/{session_id}/review"))["findings"])
 
     key = uuid.UUID(recording_id)
     await f.add(
@@ -241,6 +243,7 @@ async def test_a_transcript_changes_the_feedback(
             "revision": None,
             "run_id": None,
             "source_id": str(segments[1].id),
+            "concept": "negative numbers allowed",
         }
     ]
 
@@ -323,7 +326,7 @@ async def test_an_answer_is_checked_as_it_is_saved(ada: Learner, session: AsyncS
     evaluation = (await session.scalars(select(Evaluation))).one()
     assert (str(evaluation.attempt_id), evaluation.engine) == (saved["id"], ENGINE)
     finding = (await session.scalars(select(Finding))).one()
-    assert (finding.criterion_id, finding.rating, len(finding.evidence)) == ("key_points", 2, 2)
+    assert (finding.criterion_id, finding.level, len(finding.evidence)) == ("key_points", "found", 2)
 
 
 async def test_an_answer_said_out_loud_has_nothing_to_check(

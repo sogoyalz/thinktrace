@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,6 +25,8 @@ from thinktrace_api.simulator.engine import FollowUp, InterviewProblem, Step, ch
 SIMULATOR = "simulator"
 STEP_EVENT = "simulator.step"
 STUDIO_MODULE_KIND = "studio"
+
+Basis = Literal["room", "notes", "recording", "button"]
 
 
 @dataclass(frozen=True)
@@ -47,6 +49,8 @@ class RecordedStep:
     seq: int
     t_ms: int
     step: Step
+    # What stood behind the learner's word for it. None in sessions from before it was kept.
+    basis: Basis | None = None
 
 
 async def load_policy(db: AsyncSession, release_id: uuid.UUID) -> dict[str, Any]:
@@ -56,8 +60,11 @@ async def load_policy(db: AsyncSession, release_id: uuid.UUID) -> dict[str, Any]
     return dict(body)
 
 
-def interview_problem(problem: Problem) -> InterviewProblem:
-    return InterviewProblem(problem.id, tuple(FollowUp(f["id"], f["stage"]) for f in problem.follow_ups))
+def interview_problem(problem: Problem, policy: dict[str, Any]) -> InterviewProblem:
+    """The problem as the rules see it, without the follow-ups that the policy leaves out."""
+    left_out = policy.get("leave_out", ())
+    asked = (FollowUp(f["id"], f["stage"]) for f in problem.follow_ups if f["id"] not in left_out)
+    return InterviewProblem(problem.id, tuple(asked))
 
 
 def line_ids(policy: dict[str, Any], problem: InterviewProblem) -> list[str]:
@@ -119,6 +126,7 @@ async def recorded_steps(db: AsyncSession, session_id: uuid.UUID) -> list[Record
                 stage=row.payload["stage"],
                 hint_level=row.payload["hint_level"],
             ),
+            basis=row.payload.get("basis"),
         )
         for row in rows
     ]
@@ -130,7 +138,7 @@ async def interview_summary(db: AsyncSession, session: PracticeSession) -> dict[
     policy = await load_policy(db, session.release_id)
     problem = await db.get_one(Problem, (session.release_id, session.problem_id))
     recorded = await recorded_steps(db, session.id)
-    wrong = check_steps([r.step for r in recorded], policy, interview_problem(problem))
+    wrong = check_steps([r.step for r in recorded], policy, interview_problem(problem, policy))
     prompts = await db.scalar(
         select(func.count()).where(
             SessionEvent.session_id == session.id, SessionEvent.type == "interviewer.prompt.started"

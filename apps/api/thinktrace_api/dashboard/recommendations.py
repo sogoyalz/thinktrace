@@ -4,7 +4,7 @@ No model and no randomness: the same facts always give the same suggestions. The
 the same things a tutor would, in this order:
 
 1. reviews that are due;
-2. the part of explaining that went least well lately, with the drill its feedback suggested;
+2. the part of explaining where feedback found least lately, with the drill it suggested;
 3. a part that the feedback could not see in any of the last few sessions;
 4. the next course chapter;
 5. a problem on a topic the learner has not tried.
@@ -14,16 +14,17 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from statistics import fmean
 from typing import Literal
+
+from thinktrace_api.feedback.session_rules import FOUND, NOT_OBSERVED
 
 RuleName = Literal["reviews_due", "weakest_part", "not_observed", "next_chapter", "new_topic"]
 TargetKind = Literal["reviews", "item", "lesson", "problem"]
 
 # How many recent sessions count as "lately".
 RECENT = 5
-# A part is worth a suggestion while its usual rating is below this.
-GOOD_ENOUGH = 2.5
+# A part is worth a suggestion while what the rules look for was found in fewer sessions than this.
+OFTEN_ENOUGH = 0.7
 # Nothing to see in this many sessions in a row is a habit, not one quiet session.
 UNSEEN = 3
 
@@ -42,9 +43,9 @@ class Place:
 
 @dataclass(frozen=True)
 class Seen:
-    """One part of one session's feedback. `rating` is None for "not observed"."""
+    """One part of one session's feedback, with its level (feedback/session_rules.py)."""
 
-    rating: int | None
+    level: str
     drill: Place | None = None
 
 
@@ -101,18 +102,18 @@ def reviews_due(facts: Facts) -> Recommendation | None:
 def weakest_part(facts: Facts) -> Recommendation | None:
     rated: list[tuple[float, int, Part, list[Seen]]] = []
     for at, part in enumerate(facts.parts):
-        lately = [s for s in part.seen[:RECENT] if s.rating is not None]
+        lately = [s for s in part.seen[:RECENT] if s.level != NOT_OBSERVED]
         if lately:
-            rated.append((fmean(s.rating for s in lately if s.rating is not None), at, part, lately))
-    for mean, _, part, lately in sorted(rated, key=lambda r: r[:2]):
-        if mean >= GOOD_ENOUGH:
+            rated.append((sum(s.level == FOUND for s in lately) / len(lately), at, part, lately))
+    for found, _, part, lately in sorted(rated, key=lambda r: r[:2]):
+        if found >= OFTEN_ENOUGH:
             return None
         drill = next((s.drill for s in lately if s.drill is not None), None)
         if drill is not None:
             return Recommendation(
                 "weakest_part",
                 drill.title,
-                f"{_lower(part.name)} had the most room to improve in your recent sessions.",
+                f"feedback found less for {_lower(part.name)} than for the other parts of your recent sessions.",
                 drill,
             )
     return None
@@ -121,7 +122,7 @@ def weakest_part(facts: Facts) -> Recommendation | None:
 def not_observed(facts: Facts) -> Recommendation | None:
     for part in facts.parts:
         lately = part.seen[:UNSEEN]
-        if len(lately) < UNSEEN or any(s.rating is not None for s in lately):
+        if len(lately) < UNSEEN or any(s.level != NOT_OBSERVED for s in lately):
             continue
         drill = next((s.drill for s in lately if s.drill is not None), None)
         if drill is not None:

@@ -61,6 +61,7 @@ import { useInterview } from '../../features/simulator/useInterview.ts';
 import { useSettings } from '../../features/settings/settings.ts';
 import { useSession } from '../../features/auth/session.ts';
 import { SessionMicBar } from '../../features/recordings/SessionMicBar.tsx';
+import { useRecorderPhase } from '../../features/recordings/useRecorderPhase.ts';
 import { useSessionMic } from '../../features/recordings/useSessionMic.ts';
 import { isApiError, messageFor } from '../../lib/api/errors.ts';
 import type { MonacoApi } from '../../lib/monaco/load.ts';
@@ -149,6 +150,10 @@ function Room({
   const endTry = useRef(0);
   const userId = useSession().user?.id ?? '';
   const mic = useSessionMic(recorder, detail.id, userId);
+  const recordingNow = useRecorderPhase(mic.control).kind === 'recording';
+  useEffect(() => {
+    interview?.recordingChanged(recordingNow);
+  }, [interview, recordingNow]);
   const welcomed = useRef(false);
 
   const explainOnly = detail.mode === 'explain_only';
@@ -178,7 +183,7 @@ function Room({
   function changeNotes(next: string) {
     setNotes(next);
     recorder.noteChanged(NOTES_ID, next);
-    interview?.noteChanged();
+    interview?.noteChanged(next);
   }
 
   async function reveal(hint: Hint) {

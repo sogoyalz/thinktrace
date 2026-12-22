@@ -36,7 +36,7 @@ interface StoredSession {
 interface Review {
   status: string;
   findings: {
-    rating: number | null;
+    level: string;
     evidence: { kind: string; quote: string | null }[];
   }[];
 }
@@ -222,8 +222,8 @@ test('pick a problem, code, run, submit, reload and finish', async ({ page }) =>
   const evidence = findings.flatMap((finding) => finding.evidence);
   expect(evidence.some(({ quote }) => quote !== null && NOTE.includes(quote))).toBe(true);
   expect(evidence.some(({ kind }) => kind === 'run')).toBe(true);
-  for (const { rating, evidence: proof } of findings) {
-    expect(rating === null).toBe(proof.length === 0);
+  for (const { level, evidence: proof } of findings) {
+    expect(level === 'not_observed').toBe(proof.length === 0);
   }
 });
 

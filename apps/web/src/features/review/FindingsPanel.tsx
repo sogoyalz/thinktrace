@@ -1,10 +1,12 @@
 /**
  * Feedback on a session: one finding for each part of explaining a solution, with the words,
- * code or test run it rests on. Each piece of evidence leads to its moment in the replay, and
- * a learner who thinks a finding is wrong can say so.
+ * code or test run it rests on, what those were matched with, and what the rules cannot tell.
+ * There is no score, because fixed rules cannot judge reasoning (docs/FEEDBACK.md). Each piece
+ * of evidence leads to its moment in the replay, and a learner who thinks a finding is wrong can
+ * say so.
  */
 import { useState } from 'react';
-import { Badge } from '../../components/ui/Badge.tsx';
+import { Badge, type BadgeTone } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Dialog } from '../../components/ui/Dialog.tsx';
@@ -14,10 +16,33 @@ import { TextLink } from '../../components/ui/Link.tsx';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatClock } from '../../lib/format.ts';
 import { toast } from '../../stores/toasts.ts';
-import { ratingWord } from '../dashboard/labels.ts';
+import { type FindingLevel, levelWord } from '../dashboard/labels.ts';
 import { type Finding, useAskForFeedback, useDispute, useReview } from './api.ts';
 
 const MAX_REASON = 1000;
+
+const TONES: Readonly<Record<FindingLevel, BadgeTone>> = {
+  found: 'info',
+  partly: 'info',
+  conflict: 'warning',
+  not_observed: 'neutral',
+};
+
+/** What the rules cannot tell about each part, and a question that the learner can answer. */
+const LIMITS: Readonly<Record<string, string>> = {
+  assumptions:
+    'The rules see that you asked or assumed something. They cannot tell whether it was the question that mattered most.',
+  approach:
+    'The rules know the usual approaches to this problem and compare words with them. They cannot tell whether your description is right, and they may not know your approach.',
+  correctness:
+    'The rules see words of reasoning and the results of your tests. They cannot tell whether the argument holds. Passing tests do not prove it either.',
+  complexity:
+    'The rules read the cost you gave and compare it with the usual ones. They do not measure your code.',
+  testing:
+    'The rules see the cases you named and the tests you ran. They cannot tell whether those are the cases that would break your code.',
+  communication:
+    'The rules see sentences with a reason in them. They cannot tell whether a listener would understand, and they never look at accent, speed or pauses.',
+};
 
 const DISPUTE_WORDS = {
   open: 'You said this is wrong. Nobody has looked at it yet.',
@@ -45,6 +70,11 @@ function Evidence({
         <blockquote className="border-l-2 border-rule pl-3 [overflow-wrap:anywhere]">
           {item.quote}
         </blockquote>
+      )}
+      {item.concept !== null && (
+        <p className="text-sm">
+          Shares words with: <span className="font-semibold">{item.concept}</span>
+        </p>
       )}
       <p className="flex flex-wrap items-center gap-x-3 text-sm text-graphite">
         {words}
@@ -97,11 +127,7 @@ function FindingCard({
       <Card
         as="article"
         title={name}
-        aside={
-          <Badge tone={finding.rating === null ? 'neutral' : 'info'}>
-            {ratingWord(finding.rating)}
-          </Badge>
-        }
+        aside={<Badge tone={TONES[finding.level]}>{levelWord(finding.level)}</Badge>}
       >
         <p>{finding.explanation}</p>
         {finding.evidence.length > 0 && (
@@ -111,6 +137,14 @@ function FindingCard({
               <Evidence key={at} item={item} onJump={onJump} />
             ))}
           </ul>
+        )}
+        {LIMITS[finding.criterion_id] !== undefined && (
+          <details>
+            <summary className="cursor-pointer font-semibold text-pen">
+              What this can’t tell you<span className="sr-only">: {name}</span>
+            </summary>
+            <p className="mt-2">{LIMITS[finding.criterion_id]}</p>
+          </details>
         )}
         {example !== null && (
           <details>
@@ -217,7 +251,7 @@ export function FindingsPanel({ sessionId, onJump }: FindingsPanelProps) {
         ask.mutate();
       }}
     >
-      {status === 'none' ? 'Get feedback' : 'Try again'}
+      {status === 'none' || status === 'outdated' ? 'Get feedback' : 'Try again'}
     </Button>
   );
   return (
@@ -227,8 +261,9 @@ export function FindingsPanel({ sessionId, onJump }: FindingsPanelProps) {
           Feedback
         </h2>
         <p>
-          Fixed rules look for certain words, code and test runs. They can miss something you said
-          in your own way. “Not observed” means only that they did not find it.
+          Fixed rules look for certain words, code and test runs, and show you where. This is not a
+          grade: they cannot judge whether your reasoning is right, and they can miss something you
+          said in your own way. “Not observed” means only that they did not find it.
         </p>
       </div>
       <div role="status">
@@ -241,6 +276,15 @@ export function FindingsPanel({ sessionId, onJump }: FindingsPanelProps) {
       {status === 'none' && (
         <>
           <p>This session has no feedback yet.</p>
+          {askButton}
+        </>
+      )}
+      {status === 'outdated' && (
+        <>
+          <p>
+            This session’s feedback came from earlier rules, which gave scores they could not
+            support. Get it again to see what the new rules find.
+          </p>
           {askButton}
         </>
       )}

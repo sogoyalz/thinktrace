@@ -535,7 +535,7 @@ describe('PracticeRoomPage in a mock interview', () => {
               seq: 6,
               t_ms: 9000,
               signal: 'proposes_brute',
-              say: ['ivb-reason-02'],
+              say: ['ivb-optimize-03'],
               stage: 'optimization',
               hint_level: 0,
             },
@@ -553,7 +553,7 @@ describe('PracticeRoomPage in a mock interview', () => {
     );
     await opened();
     expect(screen.getByText('Stage 3 of 6: Optimization')).toBeVisible();
-    expect(screen.getByText('Line ivb-reason-02.')).toBeVisible();
+    expect(screen.getByText('Line ivb-optimize-03.')).toBeVisible();
     await press('Ask for a hint', 'Ask for a hint', 'Ask for a hint');
     expect(screen.getByRole('region', { name: 'The key idea' })).toHaveTextContent(
       'One pass with a complement map',

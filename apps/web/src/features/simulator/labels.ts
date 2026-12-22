@@ -54,6 +54,21 @@ const MOVES: readonly (readonly [signal: string, label: string])[] = [
   ['finishes', 'I am finished'],
 ];
 
+/** Moves that say something was explained. The others need nothing behind them. */
+const EXPLAINED = new Set([
+  'restates_problem',
+  'asks_clarification',
+  'states_assumption',
+  'proposes_brute',
+  'proposes_optimal',
+  'states_complexity',
+  'answers',
+]);
+
+export function saysExplained(signal: string): boolean {
+  return EXPLAINED.has(signal);
+}
+
 export const HELP: readonly (readonly [signal: string, label: string])[] = [
   ['stuck', 'I am stuck'],
   ['asks_for_hint', 'Ask for a hint'],

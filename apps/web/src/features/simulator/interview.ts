@@ -11,12 +11,23 @@
  * a reason, stating a wrong cost, apologising for a pause): those come from the text of a
  * recording, if there is any (useHeardWords.ts), and each at most once. Quiet spells only ever get a check-in, never a hint, and are not counted.
  *
+ * A button is only the learner's word for it, so the interviewer never says that something was
+ * good or right because of one. Each step also keeps what stood behind it: new notes, a
+ * recording, or nothing but the button. Nothing is held back or counted against anyone for it.
+ *
  * Every step is saved as a `simulator.step` event, and each line as interviewer.prompt.started
  * and .ended, so a reload carries on from the same place and a replay can show the interview.
  */
-import { advance, type InterviewState, stateAfter, type Step, type TimedStep } from './engine.ts';
+import {
+  advance,
+  type Basis,
+  type InterviewState,
+  stateAfter,
+  type Step,
+  type TimedStep,
+} from './engine.ts';
 import type { InterviewScript } from './api.ts';
-import { signalLabel } from './labels.ts';
+import { saysExplained, signalLabel } from './labels.ts';
 import type { Speaker } from './speaker.ts';
 
 const MINUTE = 60_000;
@@ -30,6 +41,10 @@ const CODING_EDITS = 20;
 const CODING_CHARS = 20;
 /** Stages that come before testing: only there does "a few minutes left" change anything. */
 const BEFORE_TESTING = new Set(['understanding', 'approach', 'optimization', 'implementation']);
+/** Fewer new characters than this in the notes explain nothing, not even "O(n)". */
+const NOTE_CHARS = 4;
+/** A recording shorter than this has no answer in it. */
+const RECORDED_MS = 3000;
 const KEY_IDEA_LINE = 'sim-hint-direct';
 
 export type PromptOutcome = 'played' | 'shown' | 'stopped' | 'failed';
@@ -37,7 +52,7 @@ export type PromptOutcome = 'played' | 'shown' | 'stopped' | 'failed';
 /** The part of the session recorder an interview writes to. */
 export interface InterviewRecorder {
   time(): number;
-  recordStep(step: Step): Promise<void>;
+  recordStep(step: Step, basis: Basis): Promise<void>;
   revealHint(hintId: string, level: number): Promise<void>;
   promptStarted(prompt: {
     playback_id: string;
@@ -57,6 +72,8 @@ export interface Remark {
   readonly key: string;
   readonly who: 'interviewer' | 'learner';
   readonly text: string;
+  /** The learner said they explained something, and there is no trace of it. */
+  readonly onlyTold?: boolean;
 }
 
 export interface InterviewView {
@@ -64,6 +81,8 @@ export interface InterviewView {
   /** Session time when the interview started, in ms; null before that. */
   readonly startedAt: number | null;
   readonly conversation: readonly Remark[];
+  /** Stages with something behind them: notes, a recording, code or a test run. */
+  readonly backedStages: ReadonlySet<string>;
   readonly speaking: boolean;
   readonly keyIdeaShown: boolean;
   /** The learner's last button got no answer, because everything there has been said. */
@@ -79,6 +98,7 @@ interface InterviewOptions {
   readonly speaker: Speaker;
   readonly steps: readonly TimedStep[];
   readonly code: string;
+  readonly notes?: string;
   readonly limitMs: number | null;
   readonly onSaveError?: () => void;
   readonly newId?: () => string;
@@ -87,6 +107,33 @@ interface InterviewOptions {
 interface Waiting {
   readonly id: string;
   readonly reason: string;
+}
+
+/** Room signals that show work, not the clock or a quiet spell. */
+const WORK = new Set([
+  'rushes_to_code',
+  'starts_coding',
+  'test_fails',
+  'too_slow',
+  'fixes_bug',
+  'tests_pass',
+  'names_without_reason',
+  'complexity_wrong',
+]);
+
+function isBacked(basis: Basis | null | undefined, signal: string): boolean {
+  if (basis === 'room') return WORK.has(signal);
+  return (basis === 'notes' || basis === 'recording') && saysExplained(signal);
+}
+
+function backedStages(start: string, steps: readonly TimedStep[]): ReadonlySet<string> {
+  const backed = new Set<string>();
+  let stage = start;
+  for (const step of steps) {
+    if (isBacked(step.basis, step.signal)) backed.add(stage);
+    stage = step.stage;
+  }
+  return backed;
 }
 
 export class Interview {
@@ -113,6 +160,13 @@ export class Interview {
   #codingSince: number | null = null;
   #failing: { revision: number | null } | null;
 
+  #notes: string;
+  /** The notes and the time when this stage began, and when the interviewer last spoke. */
+  #stageBegan: { notes: string; at: number };
+  #lastTurn: { notes: string; at: number };
+  #recordingSince: number | null = null;
+  readonly #recorded: { from: number; to: number }[] = [];
+
   constructor(options: InterviewOptions) {
     const { script, steps } = options;
     this.#options = options;
@@ -131,7 +185,11 @@ export class Interview {
     );
     this.#failing =
       tested?.signal === 'test_fails' || tested?.signal === 'too_slow' ? { revision: null } : null;
+    this.#notes = options.notes ?? '';
+    this.#stageBegan = { notes: this.#notes, at: this.#lastActivity };
+    this.#lastTurn = this.#stageBegan;
     this.#view = {
+      backedStages: backedStages(script.policy.start_stage, steps),
       stage: this.#state.stage,
       startedAt: steps[0]?.t_ms ?? null,
       conversation: steps.flatMap((step, index) => this.#remarks(step, index)),
@@ -185,9 +243,36 @@ export class Interview {
   }
 
   /** The learner explained something in the notes. */
-  noteChanged(): void {
+  noteChanged(text: string): void {
+    this.#notes = text;
     this.#lastActivity = this.#options.recorder.time();
     this.#codingSince = null;
+  }
+
+  /** The microphone started or stopped. Whether anything was said is not known here. */
+  recordingChanged(on: boolean): void {
+    const now = this.#options.recorder.time();
+    if (on) this.#recordingSince ??= now;
+    else if (this.#recordingSince !== null) {
+      this.#recorded.push({ from: this.#recordingSince, to: now });
+      this.#recordingSince = null;
+    }
+  }
+
+  /** What there is behind a button: what was written or recorded since the stage began or, for
+   * an answer, since the question. */
+  #behind(signal: string): Basis {
+    const { notes, at } = signal === 'answers' ? this.#lastTurn : this.#stageBegan;
+    const now = this.#options.recorder.time();
+    const written = this.#notes.replaceAll(/\s/g, '').length - notes.replaceAll(/\s/g, '').length;
+    if (written >= NOTE_CHARS) return 'notes';
+    const spells = [...this.#recorded];
+    if (this.#recordingSince !== null) spells.push({ from: this.#recordingSince, to: now });
+    const recorded = spells.reduce(
+      (sum, { from, to }) => sum + Math.max(0, to - Math.max(from, at)),
+      0,
+    );
+    return recorded >= RECORDED_MS ? 'recording' : 'button';
   }
 
   /** The text of a recording holds something the interviewer may react to. */
@@ -276,6 +361,7 @@ export class Interview {
     if (fromRoom && !answered) return false;
     const { recorder } = this.#options;
     const now = recorder.time();
+    const basis = fromRoom ? 'room' : this.#behind(signal);
     this.#state = state;
     this.#signals.add(signal);
     this.#lastActivity = now;
@@ -285,8 +371,10 @@ export class Interview {
       this.#edits = 0;
       this.#codingSeen = false;
       this.#codingSince = null;
+      this.#stageBegan = { notes: this.#notes, at: now };
     }
-    this.#save(recorder.recordStep(step));
+    if (step.say.length > 0) this.#lastTurn = { notes: this.#notes, at: now };
+    this.#save(recorder.recordStep(step, basis));
     const hint = step.say.at(-1);
     if (hint !== undefined && step.hint_level > before.hintLevel) {
       this.#save(recorder.revealHint(hint, step.hint_level));
@@ -294,7 +382,10 @@ export class Interview {
     this.#update({
       stage: state.stage,
       startedAt: this.#view.startedAt ?? now,
-      conversation: [...this.#view.conversation, ...this.#remarks(step, this.#steps)],
+      conversation: [...this.#view.conversation, ...this.#remarks({ ...step, basis }, this.#steps)],
+      backedStages: isBacked(basis, signal)
+        ? new Set([...this.#view.backedStages, before.stage])
+        : this.#view.backedStages,
       keyIdeaShown: state.said.has(KEY_IDEA_LINE),
       unanswered: !answered,
     });
@@ -307,12 +398,19 @@ export class Interview {
     return true;
   }
 
-  #remarks(step: Step, index: number): Remark[] {
+  #remarks(step: Step & { readonly basis?: Basis | null }, index: number): Remark[] {
     const told = signalLabel(step.signal);
     return [
       ...(told === null
         ? []
-        : [{ key: `${String(index)}-you`, who: 'learner' as const, text: told }]),
+        : [
+            {
+              key: `${String(index)}-you`,
+              who: 'learner' as const,
+              text: told,
+              onlyTold: step.basis === 'button' && saysExplained(step.signal),
+            },
+          ]),
       ...step.say.map((id) => ({
         key: id,
         who: 'interviewer' as const,

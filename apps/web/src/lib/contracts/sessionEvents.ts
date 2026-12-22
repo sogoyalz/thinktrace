@@ -264,6 +264,10 @@ export interface SimulatorStepPayload {
    * @maxItems 10
    */
   say: Slug[];
+  /**
+   * What the browser had to go on: the room saw it happen, or the learner pressed a button and there were new notes, a recording, or nothing but the button. It never changes the interview. Missing in older sessions.
+   */
+  basis?: 'room' | 'notes' | 'recording' | 'button';
 }
 export interface InterviewerPromptStartedEvent {
   schema_version: 1;

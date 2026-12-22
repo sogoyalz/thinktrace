@@ -13,19 +13,19 @@ The audit read about 56 source files in depth and measured the rest by tests and
 | ID | Severity | Finding | Status | Still blocks |
 |---|---|---|---|---|
 | TT-01 | High | A null character printed by a program locks the session for ever | Resolved | |
-| TT-02 | High | Feedback ratings follow keywords, not reasoning | Open | B, V |
-| TT-03 | Medium | The interviewer praises reasoning nobody showed | Open | B, V |
+| TT-02 | High | Feedback ratings follow keywords, not reasoning | Mitigated | |
+| TT-03 | Medium | The interviewer praises reasoning nobody showed | Resolved | |
 | TT-04 | Medium | No limit on what practice sessions store | Resolved | |
 | TT-05 | Medium | A job that kills its worker is tried for ever | Resolved | |
 | TT-06 | Low | Any made-up version of the terms can be agreed to | Resolved | |
-| TT-07 | Low | Some ways of leaving a program are reported wrongly | Open | |
+| TT-07 | Low | Some ways of leaving a program are reported wrongly | Resolved | |
 | TT-08 | Low | The security log never expires | Resolved | |
-| TT-09 | Low | Large files are read whole into memory | Open | |
-| TT-10 | Low | Foreign keys without an index | Open | |
-| TT-11 | Low | Unused code and an import cycle | Open | |
-| TT-12 | Low | A linear search passes a binary search problem | Open | |
+| TT-09 | Low | Large files are read whole into memory | Resolved | |
+| TT-10 | Low | Foreign keys without an index | Resolved | |
+| TT-11 | Low | Unused code and an import cycle | Resolved | |
+| TT-12 | Low | A linear search passes a binary search problem | Resolved | |
 | TT-13 | Medium | Outdated documents | Open | S |
-| TT-14 | High | Feedback has never been compared with people | Open | V |
+| TT-14 | High | Feedback has never been compared with people | Open: procedure ready, needs people | V |
 | TT-15 | High | No person has reviewed the teaching content | Open | V |
 | TT-16 | High | Nobody has listened to the audio | Open | V |
 | TT-17 | High | The right to publish the audio is not settled | Open | B (with audio), V |
@@ -39,7 +39,7 @@ The audit read about 56 source files in depth and measured the rest by tests and
 | TT-25 | Info | Results are computed in the learner's browser | Open | |
 | TT-26 | Info | Two advisories in the editor's copy of a library | Open | |
 | TT-27 | Info | API documentation is on in staging | Open | |
-| TT-28 | Low | No coverage report | Open | |
+| TT-28 | Low | No coverage report | Mitigated | |
 
 ## Details
 
@@ -74,6 +74,55 @@ The audit read about 56 source files in depth and measured the rest by tests and
 - **Fix.** Sign-ins and failed tries go after `SIGNIN_LOG_DAYS` (90), the rest after `ADMIN_LOG_DAYS` (365). The privacy notice says so and has a new version, 22 December 2026.
 - **Tests.** `tests/test_privacy_api.py`; `tests/test_legal.py` compares the notice with the settings.
 - **For the owner.** Both periods are a proposal. Confirm them before opening the site.
+
+### TT-02. Ratings that follow keywords
+
+- **Cause.** Each part got 0 to 3 from the words it held. Word rules cannot tell a sound argument from one that uses the same words.
+- **Fix.** The numbers are gone. A finding now says "signs found", "some signs", "check this" or "not observed", quotes the learner, names the point it was matched with, and says what the rules cannot tell. Words in no readable order are not compared, words that fit another problem are named as that, denied sentences do not count, and what was said is set beside the final code and the tests. Results of the earlier rules are not shown or counted; the learner can ask again. [FEEDBACK.md](FEEDBACK.md) explains it. Migration 0014.
+- **The original failure, run again.** Strong interviews with their words shuffled scored 12.5 of 18, against 16.9 for the real ones; nonsense with reason words scored 17. Now something is found in 0.0% of the parts of the shuffled ones and 4.4% of the nonsense, against 92.0% for the real ones. Set beside another problem: 0.0%.
+- **Tests.** `tests/test_feedback_validity.py` (shuffled, nonsense, another problem, denied, another correct approach, unfinished, a changed approach, code that contradicts the words, short notes and learners' English) holds the shares that `check_rules` measures.
+- **Limits.** *Mitigated*, not resolved: fluent false statements with the right words are still "signs found", and answers to knowledge questions can still match by listing terms (24% of points when shuffled, 38% as a bag of words). Whether people agree with the findings is TT-14.
+
+### TT-03. Praise for reasoning nobody showed
+
+- **Cause.** The learner presses "I described an efficient approach", and the rules answered with lines such as "That sounds solid. Go ahead and code it."
+- **Fix.** Eight rules now use neutral lines that were already recorded, and three follow-ups that say "your method works" are left out of interviews. "Good catch" stays for one case, which the room sees itself: the tests failed, the code changed, and now they pass. Each step keeps what stood behind it: the room, new notes, a recording, or only the button. The learner sees which stages have something behind them, and the replay says it too. Nothing is held back or counted against anyone, and silence only ever gets a check-in.
+- **Tests.** `tests/test_simulator.py` checks every line that can be reached, and runs the original button-only interview on all 30 problems. `interview.test.ts` covers what stands behind a button.
+- **Limits.** A recording is known to have run, not to hold an answer. Interviews already begun keep the lines of their release; a new content import is needed for the new lines.
+
+### TT-14. Never compared with people
+
+- **Ready.** The procedure, a consent text, a guide for reviewers, a blind review page and the calculation of agreement (`docs/evaluation/`, `tools/evaluation.py`). A learner's session without consent is refused, and results from fewer than 30 learners' sessions say so.
+- **Blocker.** People: at least two reviewers, and learners who agree. The owner must also approve the consent text. No annotation exists, and none was made up.
+
+### TT-07. Unusual exceptions
+
+- **Fix.** The judge catches `BaseException`, while loading the code and in each test.
+- **Tests.** `tests/test_runner_harness.py`: `KeyboardInterrupt`, `GeneratorExit` and an exception of the learner's own, each shown by name with its line.
+
+### TT-09. Large files in memory, and locks during uploads
+
+- **Fix.** Storage can copy an object in pieces (`copy_to`), used by the copy of a learner's data and by speech recognition. Joining a recording reads one piece of at most 2 MB at a time, as before. A piece is now stored with nothing locked and no transaction open; the rules are checked before and again after. A piece's name holds part of its hash, so two uploads cannot replace each other's.
+- **Tests.** `tests/test_storage.py` (folder and S3), `tests/test_recordings_api.py` (no transaction while storing, and nothing left behind when the recording is deleted meanwhile).
+- **Limits.** Many long recordings at once were not measured.
+
+### TT-10. Foreign keys without an index
+
+- **Fix.** Migration 0015 adds five. `tests/test_db_schema.py` now checks every foreign key in the real database.
+
+### TT-11. Unused code and an import cycle
+
+- **Fix.** `AudioPlayer.tsx`, `Tooltip.tsx`, their tests, `uuid7_timestamp_ms` and `SimulatorFixturesFile` are removed (they stay in the history). `content_import` no longer imports itself.
+
+### TT-12. A scan passes the binary search problem
+
+- **Fix.** Two large cases that count how many items are read. The scan is reported as reading too much; `tests/test_problems.py` checks that it fails and that binary search passes.
+
+### TT-28. Coverage
+
+- **Fix.** `tools/coverage_plugin.py` measures the Python tests with what Python itself offers, so nothing had to be installed. On 22 December 2026 the API tests reached 97.4% of lines (13,948 of 14,316) and 84.2% of the ways out of conditions (3,813 of 4,526) in 131 files.
+- **Least reached.** `cli.py` (73% of lines), `check_rules.py` (82%), `preflight.py` (84%) and `main.py` (90%): commands and start-up. `migrations/env.py` (65%) is run by the migration tests in part.
+- **Limits.** *Mitigated*: reached is not the same as checked. The website has no figure yet: it needs the package `@vitest/coverage-v8`, and installing one needs the owner's yes.
 
 ## Files read since the audit
 

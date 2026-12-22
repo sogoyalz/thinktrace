@@ -265,7 +265,7 @@ async def test_a_correction_makes_a_revision_and_new_feedback(
     silent = (await fix(fixed["segments"][1]["id"], "")).json()
     assert (silent["revision"], silent["segments"][1]["corrected_text"]) == (2, "")
     await work(None)
-    assert by_criterion(await ada.get(f"/sessions/{session_id}/review"))["complexity"]["rating"] is None
+    assert by_criterion(await ada.get(f"/sessions/{session_id}/review"))["complexity"]["level"] == "not_observed"
     back = (await fix(fixed["segments"][1]["id"], None)).json()
     assert back["segments"][1]["corrected_text"] is None
     kept = (await session.scalars(select(Transcript.source).order_by(Transcript.revision))).all()

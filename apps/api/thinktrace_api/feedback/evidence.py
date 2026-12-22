@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any
 
 NOTE = "note"
@@ -57,6 +57,8 @@ class Evidence:
     revision: int | None = None
     run_id: str | None = None
     source_id: str | None = None
+    # What a quote was matched with: a point of the rubric, or an approach.
+    concept: str | None = None
 
     def to_json(self) -> dict[str, Any]:
         return asdict(self)
@@ -73,6 +75,8 @@ class Record:
     hints: Sequence[HintFact] = ()
     # When an interview noticed code being written before any approach was given.
     rushed_t_ms: int | None = None
+    # The code as it was at the last submit, or else at the end.
+    final_code: str | None = None
 
     def revision_at(self, t_ms: int) -> int | None:
         return max((c.revision for c in self.code if c.t_ms <= t_ms), default=None)
@@ -94,7 +98,9 @@ class Record:
         if evidence.revision is not None and all(c.revision != evidence.revision for c in self.code):
             return False
         if evidence.kind in (NOTE, TRANSCRIPT):
-            return bool(evidence.quote) and any(evidence == self.quote(s) for s in self.statements)
+            return bool(evidence.quote) and any(
+                replace(evidence, concept=None) == self.quote(s) for s in self.statements
+            )
         if evidence.kind == RUN:
             return any(evidence == self.run(r) for r in self.runs)
         return evidence.kind == CODE and any(

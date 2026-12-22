@@ -30,7 +30,10 @@ FIXTURES: list[dict[str, Any]] = json.loads((CONTENT / "simulator" / "fixtures.j
 @cache
 def problem(problem_id: str) -> InterviewProblem:
     body = json.loads((CONTENT / "problems" / problem_id / "problem.json").read_text())
-    return InterviewProblem(problem_id, tuple(FollowUp(f["id"], f["stage"]) for f in body["follow_ups"]))
+    return InterviewProblem(
+        problem_id,
+        tuple(FollowUp(f["id"], f["stage"]) for f in body["follow_ups"] if f["id"] not in POLICY["leave_out"]),
+    )
 
 
 def steps(fixture: dict[str, Any]) -> list[Step]:

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any, Literal
@@ -20,6 +21,7 @@ from thinktrace_api.auth.sessions import now
 from thinktrace_api.feedback import ENGINE, answer_rules, digest, session_rules
 from thinktrace_api.feedback.evidence import NOTE, TRANSCRIPT, CodeVersion, HintFact, Record, RunFact, Statement
 from thinktrace_api.feedback.matching import sentences
+from thinktrace_api.feedback.sense import Library
 from thinktrace_api.ids import uuid7
 from thinktrace_api.jobs.queue import EVALUATE_SESSION, JobContext, Payload, enqueue
 from thinktrace_api.models import (
@@ -54,7 +56,8 @@ _DRILLS: Mapping[str, Sequence[tuple[str, str | None]]] = {
 # For a problem with no drill of its own.
 _ANY_PROBLEM = {"complexity": ("gym", "complexity"), "communication": ("gym", "explain-30")}
 
-ReviewStatus = Literal["none", "working", "ready", "failed"]
+# outdated: there is only feedback from earlier rules, which is not shown.
+ReviewStatus = Literal["none", "working", "ready", "failed", "outdated"]
 
 
 # --- reading a session ----------------------------------------------------------------------
@@ -123,7 +126,9 @@ async def load_record(db: AsyncSession, session_id: uuid.UUID) -> Record:
         .where(CodeSnapshot.session_id == session_id)
         .order_by(CodeSnapshot.revision)
     )
-    runs = await db.scalars(select(Run).where(Run.session_id == session_id).order_by(Run.t_ms, Run.client_run_id))
+    runs = (
+        await db.scalars(select(Run).where(Run.session_id == session_id).order_by(Run.t_ms, Run.client_run_id))
+    ).all()
     shown: dict[str, HintFact] = {}
     for event in await db.scalars(
         select(SessionEvent)
@@ -145,7 +150,18 @@ async def load_record(db: AsyncSession, session_id: uuid.UUID) -> Record:
         runs=[RunFact(r.client_run_id, r.t_ms, r.revision, r.kind, r.status, r.passed, r.total) for r in runs],
         hints=list(shown.values()),
         rushed_t_ms=rushed,
+        final_code=await _final_code(db, session_id, runs),
     )
+
+
+async def _final_code(db: AsyncSession, session_id: uuid.UUID, runs: Sequence[Run]) -> str | None:
+    """The code of the last submit, or else the newest."""
+    submitted = [run.revision for run in runs if run.kind == "submit"]
+    query = select(CodeSnapshot.source).where(CodeSnapshot.session_id == session_id)
+    if submitted:
+        query = query.where(CodeSnapshot.revision == submitted[-1])
+    source: str | None = await db.scalar(query.order_by(CodeSnapshot.revision.desc()).limit(1))
+    return source
 
 
 def problem_facts(problem: Problem, rubric: Rubric | None) -> session_rules.ProblemFacts:
@@ -161,14 +177,29 @@ def problem_facts(problem: Problem, rubric: Rubric | None) -> session_rules.Prob
         assumptions=problem.body.get("assumptions") or [],
         edge_cases=problem.edge_cases,
         correctness=problem.body.get("correctness") or "",
+        id=problem.id,
+        title=problem.title,
+        statement=problem.body.get("statement") or "",
     )
+
+
+async def _all_problems(db: AsyncSession, release_id: uuid.UUID) -> Library:
+    """The words of every problem in the release, to see which of them the learner's words fit."""
+    rows = await db.execute(
+        select(Problem, Rubric)
+        .outerjoin(Rubric, (Rubric.release_id == Problem.release_id) & (Rubric.problem_id == Problem.id))
+        .where(Problem.release_id == release_id)
+        .order_by(Problem.id)
+    )
+    every = [problem_facts(problem, rubric) for problem, rubric in rows]
+    return Library({f.id: f.title for f in every}, {f.id: f.words() for f in every})
 
 
 # --- what goes with a finding ---------------------------------------------------------------
 
 
 @dataclass(frozen=True)
-class _Library:
+class _Drills:
     """The drills and coaching lines a finding may point to."""
 
     problem_id: str
@@ -198,7 +229,7 @@ class _Library:
         return next((i for i in lines if i.problem_id == self.problem_id), lines[0] if lines else None)
 
 
-async def _library(db: AsyncSession, release_id: uuid.UUID, problem_id: str) -> _Library:
+async def _drills(db: AsyncSession, release_id: uuid.UUID, problem_id: str) -> _Drills:
     kinds = {module for wanted in _DRILLS.values() for module, _ in wanted}
     rows = await db.execute(
         select(ContentItem, Module.kind)
@@ -209,7 +240,7 @@ async def _library(db: AsyncSession, release_id: uuid.UUID, problem_id: str) -> 
         )
         .order_by(Module.position, ContentItem.position, ContentItem.id)
     )
-    return _Library(problem_id, [(row[0], row[1]) for row in rows])
+    return _Drills(problem_id, [(row[0], row[1]) for row in rows])
 
 
 # --- storing --------------------------------------------------------------------------------
@@ -253,7 +284,7 @@ async def _find(db: AsyncSession, values: Mapping[str, Any]) -> uuid.UUID | None
 
 
 async def evaluate_session(db: AsyncSession, session: PracticeSession) -> uuid.UUID:
-    """Rate a finished session, or find the result already stored for the same input."""
+    """Look at a finished session, or find the result already stored for the same input."""
     problem = await db.get_one(Problem, (session.release_id, session.problem_id))
     rubric = await db.get(Rubric, (session.release_id, session.problem_id))
     facts = problem_facts(problem, rubric)
@@ -268,17 +299,18 @@ async def evaluate_session(db: AsyncSession, session: PracticeSession) -> uuid.U
     if found is not None:
         return found
     # A long session takes a moment, and the worker may share its process with the API.
-    judged = await asyncio.to_thread(session_rules.evaluate, facts, record)
-    library = await _library(db, session.release_id, session.problem_id)
+    every = await _all_problems(db, session.release_id)
+    judged = await asyncio.to_thread(session_rules.evaluate, facts, record, every)
+    drills = await _drills(db, session.release_id, session.problem_id)
     findings = []
     for finding in judged:
-        drill = None if finding.rating == 3 else library.drill(finding.criterion_id)
-        line = library.coaching_line(finding.criterion_id, finding.kind)
+        drill = None if finding.level == session_rules.FOUND else drills.drill(finding.criterion_id)
+        line = drills.coaching_line(finding.criterion_id, finding.kind)
         findings.append(
             Finding(
                 criterion_id=finding.criterion_id,
                 kind=finding.kind,
-                rating=finding.rating,
+                level=finding.level,
                 evidence=[e.to_json() for e in finding.evidence],
                 explanation=finding.explanation,
                 suggested_module_id=drill.module_id if drill else None,
@@ -289,8 +321,7 @@ async def evaluate_session(db: AsyncSession, session: PracticeSession) -> uuid.U
     output = {
         "statements": len(record.statements),
         "runs": len(record.runs),
-        "rated": sum(f.rating is not None for f in judged),
-        "not_observed": sum(f.rating is None for f in judged),
+        "levels": dict(Counter(f.level for f in judged)),
     }
     return await _store(db, {**values, "output": output}, findings)
 
@@ -311,7 +342,7 @@ async def evaluate_attempt(db: AsyncSession, attempt: Attempt, item: ContentItem
         "output": output,
     }
     findings = [
-        Finding(criterion_id=f.list_id, kind=f.kind, rating=f.rating, evidence=f.evidence, explanation=f.explanation)
+        Finding(criterion_id=f.list_id, kind=f.kind, level=f.level, evidence=f.evidence, explanation=f.explanation)
         for f in answer_rules.findings(check)
     ]
     await _store(db, values, findings)
@@ -354,7 +385,7 @@ async def review_state(db: AsyncSession, session: PracticeSession) -> tuple[Revi
     """How far the feedback is, and the newest there is."""
     evaluation = await db.scalar(
         select(Evaluation)
-        .where(Evaluation.session_id == session.id)
+        .where(Evaluation.session_id == session.id, Evaluation.engine == ENGINE)
         .order_by(Evaluation.evaluated_at.desc(), Evaluation.id.desc())
         .limit(1)
     )
@@ -363,4 +394,7 @@ async def review_state(db: AsyncSession, session: PracticeSession) -> tuple[Revi
         return "working", evaluation
     if evaluation is not None:
         return "ready", evaluation
-    return ("none" if job is None or job.status == "done" else "failed"), None
+    if job is not None and job.status != "done":
+        return "failed", None
+    earlier = await db.scalar(select(Evaluation.id).where(Evaluation.session_id == session.id).limit(1))
+    return ("none" if earlier is None else "outdated"), None

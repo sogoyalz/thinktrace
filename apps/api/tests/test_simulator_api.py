@@ -104,6 +104,21 @@ def step_events(fixture: dict[str, Any], first_seq: int = 2) -> list[dict[str, A
     ]
 
 
+async def test_what_stood_behind_each_step_is_kept(ada: Learner) -> None:
+    steps = step_events(FIXTURE)
+    bases = ["button", "notes", "recording", "room"]
+    # The steps after these eight are from a browser that does not send it yet.
+    for i, step in enumerate(steps[:8]):
+        step["payload"]["basis"] = bases[i % 4]
+    sid = (await ada.start(mode="simulator"))["id"]
+    await ada.post_events(sid, [started(mode="simulator"), *steps])
+    resumed = (await ada.get(f"/sessions/{sid}"))["resume"]["interview_steps"]
+    assert [s["basis"] for s in resumed[:9]] == [*bases, *bases, None]
+    # It has no part in the rules.
+    response = await ada.send("POST", f"/sessions/{sid}/finish", {"last_seq": len(steps) + 1})
+    assert response.json()["result_summary"]["interview"]["follows_rules"] is True
+
+
 async def test_the_script_has_the_rules_the_lines_and_the_key_idea(ada: Learner) -> None:
     sid = (await ada.start(mode="simulator", timer_minutes=40))["id"]
     body = await ada.get(f"/sessions/{sid}/interview")
@@ -241,4 +256,4 @@ async def test_the_feedback_mentions_the_hints_and_code_before_an_approach(
     approach = next(f for f in review["findings"] if f["criterion_id"] == "approach")
     assert "before I saw an approach" in approach["explanation"]
     assert "You used 2 hints" in approach["explanation"] and "key idea" in approach["explanation"]
-    assert approach["rating"] is None
+    assert approach["level"] == "not_observed"

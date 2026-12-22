@@ -1,0 +1,56 @@
+# Feedback: what the rules do, and what they cannot do
+
+After a practice session ThinkTrace shows what fixed rules found in six parts of an explanation. There is no score, no model that judges answers, and nobody reads the session.
+
+## Why there is no score
+
+Until 22 December 2026 the rules gave each part 0 to 3. The audit showed that the numbers followed words, not reasoning: a strong answer with its words shuffled scored nearly as high as the real one, and an answer about another problem scored almost the same (finding TT-02). No set of word rules can tell a sound argument from one that uses the same words, so the numbers were taken away instead of tuned.
+
+## What a learner sees
+
+| Label | Meaning |
+|---|---|
+| Signs found | The rules found what they look for, and quote it |
+| Some signs | They found part of it |
+| Check this | Two things do not go together, such as a stated cost and the usual one, a structure that was named and the final code, or a reason and failed tests |
+| Not observed | They found nothing. This is not a fault: it may have been said in other words |
+
+Each finding shows the learner's own words, code or test run, the point it was matched with, and a line on what the rules cannot tell. A learner can say that a finding is wrong.
+
+## How it works
+
+The code is in `apps/api/thinktrace_api/feedback/`.
+
+1. `evidence.py` collects what was said (transcript), written (notes), coded and run.
+2. `sense.py` asks first whether the words can be read at all. Words in an order that sentences do not have are not compared. Words that fit another problem much better are named as that. Short notes, pauses, repeated words and learners' English are read as usual: this is about order that means nothing, never about grammar, accent or fluency.
+3. `matching.py` compares sentences with the problem's own points. A denied sentence ("it is not true that…") does not count as the point.
+4. `code_facts.py` reads the final code without running it, to see whether a structure that was named is there.
+5. `session_rules.py` puts this together for each part. When an approach is not one that the rules know, they say so and do not call it wrong. After a change of approach only the new plan is set beside the code.
+
+The same session always gives the same feedback. `ENGINE` names the rules; results of earlier rules are not shown or counted, and a learner can ask again.
+
+## What was measured
+
+`cd apps/api && uv run python -m thinktrace_api.feedback.check_rules` spoils interviews that were written for teaching and counts how often something is still found. On 22 December 2026:
+
+| Words given to the rules | Parts where something was found |
+|---|---|
+| Strong interviews (25) | 92.0% |
+| Interviews that recover (30) | 79.4% |
+| Weak interviews (30) | 5.0% |
+| Strong, all words shuffled | 0.0% |
+| Strong, shuffled inside each sentence | 2.7% |
+| Strong, set beside another problem | 0.0% |
+| Strong, every sentence denied | 16.0% |
+| Nonsense with reason words | 4.4% |
+
+For knowledge answers the check is weaker. Of the key points of 287 questions it matches 24% when their words are shuffled and 38% as a bag of words, so an answer that only lists terms can still match. The page therefore says "words from 3 of 5 points turned up", and the learner's own ticks are what is kept.
+
+**These numbers do not show that the feedback is right or useful.** The interviews were written by the project, partly with the help of AI, and the rules were developed on the same material. Only people judging real answers can show that; [evaluation/README.md](evaluation/README.md) says how, and it has not been done.
+
+## Known limits
+
+- A false statement in fluent sentences with the right words is still "signs found".
+- A right argument in words that the rules do not know is "not observed".
+- Speech recognition makes mistakes, and the rules see only its text.
+- English and Python only.

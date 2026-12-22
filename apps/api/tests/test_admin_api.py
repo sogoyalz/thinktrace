@@ -23,6 +23,7 @@ from thinktrace_api import maintenance
 from thinktrace_api.auth.sessions import now
 from thinktrace_api.content_import import activate_release
 from thinktrace_api.content_import.budget import read_budget
+from thinktrace_api.feedback import ENGINE
 from thinktrace_api.jobs.queue import DELETE_FILES, EVALUATE_SESSION, FINALIZE_RECORDING
 from thinktrace_api.models import (
     Attempt,
@@ -119,7 +120,7 @@ async def _private_work(session: AsyncSession, user: User, release_id: uuid.UUID
     recording = Recording(
         user_id=user.id, session_id=practice.id, mime="audio/webm", status="final", storage_key=f"recordings/{SECRET}"
     )
-    evaluation = Evaluation(session_id=practice.id, engine="rules-v1", input_digest="d", output={"text": SECRET})
+    evaluation = Evaluation(session_id=practice.id, engine=ENGINE, input_digest="d", output={"text": SECRET})
     await f.add(
         session,
         recording,
@@ -151,7 +152,7 @@ async def _private_work(session: AsyncSession, user: User, release_id: uuid.UUID
             position=0,
             criterion_id="testing",
             kind="observed-gap",
-            rating=1,
+            level="partly",
             evidence=[{"kind": "quote", "quote": SECRET}],
             explanation=f"You said {SECRET}",
             dispute_status="open",
@@ -201,9 +202,9 @@ async def test_overview_and_statistics_count_the_work(
     stats = await owner.get("/admin/sessions/stats?days=7")
     assert stats["modes"] == [{"mode": "practice", "started": 1, "finished": 1, "solved": 0, "average_minutes": 1.0}]
     assert [(m["module_id"], m["attempts"], m["average_rating"]) for m in stats["modules"]] == [("os", 1, 2.0)]
-    assert [(c["criterion_id"], c["ratings"], c["not_observed"]) for c in stats["feedback"]] == [
-        ("testing", [0, 1, 0, 0], 0)
-    ]
+    assert [
+        (c["criterion_id"], c["found"], c["partly"], c["conflict"], c["not_observed"]) for c in stats["feedback"]
+    ] == [("testing", 0, 1, 0, 0)]
 
 
 # --- content --------------------------------------------------------------------------------
@@ -378,7 +379,7 @@ def test_a_missing_or_broken_budget_is_not_a_budget(tmp_path: Path) -> None:
 async def test_answering_a_dispute(owner: Learner, ada: Learner, session: AsyncSession, content: Seeded) -> None:
     await _private_work(session, ada.user, content.release_id)
     (found,) = (await owner.get("/admin/disputes"))["items"]
-    assert (found["problem_title"], found["rating"], found["reason"]) == ("Pair Sum", 1, "I did test it.")
+    assert (found["problem_title"], found["level"], found["reason"]) == ("Pair Sum", "partly", "I did test it.")
     path = f"/admin/disputes/{found['finding_id']}"
     assert (await owner.send("PATCH", path, {"status": "accepted"})).json()["status"] == "accepted"
     assert (await owner.get("/admin/disputes"))["total"] == 0

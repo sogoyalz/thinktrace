@@ -12,6 +12,7 @@ from sqlalchemy import ColumnElement, Date, Integer, and_, case, cast, exists, f
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from thinktrace_api.dashboard.recommendations import Facts, Part, Place, Seen
+from thinktrace_api.feedback import ENGINE
 from thinktrace_api.models import (
     Attempt,
     ContentItem,
@@ -327,7 +328,7 @@ class SkillPoint:
     session_id: uuid.UUID
     problem_title: str
     when: datetime
-    rating: int | None
+    level: str
     drill: Place | None
 
 
@@ -352,7 +353,7 @@ async def skills(db: AsyncSession, user_id: uuid.UUID, release_id: uuid.UUID) ->
             .label("place"),
         )
         .join(PracticeSession, PracticeSession.id == Evaluation.session_id)
-        .where(PracticeSession.user_id == user_id)
+        .where(PracticeSession.user_id == user_id, Evaluation.engine == ENGINE)
         .subquery()
     )
     newest = (
@@ -373,7 +374,7 @@ async def skills(db: AsyncSession, user_id: uuid.UUID, release_id: uuid.UUID) ->
         await db.execute(
             select(
                 Finding.criterion_id,
-                Finding.rating,
+                Finding.level,
                 newest.c.session_id,
                 newest.c.created_at,
                 Problem.title,
@@ -404,7 +405,7 @@ async def skills(db: AsyncSession, user_id: uuid.UUID, release_id: uuid.UUID) ->
     names: dict[str, str] = {}
     points: dict[str, list[SkillPoint]] = {}
     for row in rows:
-        criterion, rating, session_id, when, problem, criteria, item_id, module_id, title, position, kind = row
+        criterion, level, session_id, when, problem, criteria, item_id, module_id, title, position, kind = row
         for c in criteria or []:
             names.setdefault(c["id"], c.get("name", c["id"]))
         drill = (
@@ -412,7 +413,7 @@ async def skills(db: AsyncSession, user_id: uuid.UUID, release_id: uuid.UUID) ->
             if item_id is None
             else Place("item", title, module_id=module_id, module_kind=kind, id=item_id, position=position)
         )
-        points.setdefault(criterion, []).append(SkillPoint(session_id, problem, when, rating, drill))
+        points.setdefault(criterion, []).append(SkillPoint(session_id, problem, when, level, drill))
     # In the rubric's order, which is the order the newest session's findings came in.
     return [Skill(id_, names.get(id_, id_), seen) for id_, seen in points.items()]
 
@@ -457,7 +458,7 @@ async def facts(db: AsyncSession, user_id: uuid.UUID, release_id: uuid.UUID, mom
     return Facts(
         due=await count_due(db, user_id, release_id, moment),
         parts=[
-            Part(skill.id, skill.name, [Seen(p.rating, p.drill) for p in skill.points])
+            Part(skill.id, skill.name, [Seen(p.level, p.drill) for p in skill.points])
             for skill in await skills(db, user_id, release_id)
         ],
         next_chapter=chapter,

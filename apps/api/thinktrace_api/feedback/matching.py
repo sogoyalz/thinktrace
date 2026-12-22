@@ -171,6 +171,11 @@ def is_negated(text: str) -> bool:
     return not _NEGATIONS.isdisjoint(_WORD.findall(_plain(text)))
 
 
+def is_denied(text: str) -> bool:
+    """The sentence says that something is not so: "it is not true that ..."."""
+    return _DENIAL.search(_plain(text)) is not None
+
+
 def sentences(text: str) -> list[str]:
     """The text's sentences, word for word."""
     return [part.strip() for part in _SENTENCE_END.split(text) if part.strip()]

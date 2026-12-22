@@ -20,7 +20,7 @@ import type {
   RunKind,
   SessionEvent,
 } from '../../../lib/contracts/sessionEvents.ts';
-import type { Step, TimedStep } from '../../simulator/engine.ts';
+import type { Basis, Step, TimedStep } from '../../simulator/engine.ts';
 import type { RunResult } from '../../../lib/runner/types.ts';
 import { storableCode, storableText, storableValue } from '../../../lib/storableText.ts';
 import { SessionClock } from './clock.ts';
@@ -358,9 +358,9 @@ export class SessionRecorder {
   }
 
   /** A signal in a mock interview, and where it took the interview. */
-  recordStep({ signal, say, stage, hint_level }: Step): Promise<void> {
+  recordStep({ signal, say, stage, hint_level }: Step, basis: Basis): Promise<void> {
     return this.#serial(() =>
-      this.#append('simulator.step', { signal, say: [...say], stage, hint_level }),
+      this.#append('simulator.step', { signal, say: [...say], stage, hint_level, basis }),
     );
   }
 

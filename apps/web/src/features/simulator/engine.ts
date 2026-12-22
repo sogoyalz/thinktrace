@@ -53,9 +53,18 @@ export interface Step {
   readonly hint_level: number;
 }
 
+/**
+ * What there was to go on when a step was taken: the room saw it, or the learner pressed a
+ * button and had written notes or been recording, or there was only the button. The rules never
+ * look at it. The learner does, because feedback can only use what was written or recorded.
+ */
+export type Basis = 'room' | 'notes' | 'recording' | 'button';
+
 /** A recorded step, with the session time it happened at. */
 export interface TimedStep extends Step {
   readonly t_ms: number;
+  /** Null or missing in interviews from before it was kept. */
+  readonly basis?: Basis | null;
 }
 
 export function startState(policy: Policy): InterviewState {

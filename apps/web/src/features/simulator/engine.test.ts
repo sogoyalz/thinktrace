@@ -23,7 +23,10 @@ const POLICY: Policy = {
 };
 
 function problem(id: string): InterviewProblem {
-  return defined(Object.values(problems).find((item) => item.id === id));
+  const found = defined(Object.values(problems).find((item) => item.id === id));
+  // The API leaves these out before the browser sees the problem.
+  const asked = found.follow_ups.filter((item) => !policyFile.leave_out.includes(item.id));
+  return { ...found, follow_ups: asked };
 }
 
 function run(id: string, signals: readonly string[]): Step[] {

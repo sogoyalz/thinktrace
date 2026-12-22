@@ -26,6 +26,7 @@ export function useInterview(
       speaker: new ClipSpeaker(),
       steps: restored.interviewSteps,
       code: restored.code,
+      notes: Object.values(restored.notes).join('\n'),
       limitMs: minutes === null ? null : minutes * 60_000,
       onSaveError: () => {
         toast.error('Part of this interview could not be saved to your session.');

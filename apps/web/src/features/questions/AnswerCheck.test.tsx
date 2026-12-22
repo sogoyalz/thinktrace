@@ -13,10 +13,11 @@ describe('AnswerCheck', () => {
   it('shows each point found with the learner’s own words', async () => {
     const check = {
       points: { clarify: [], components: [{ point: 1, quote: 'Codes go in a key-value store.' }] },
+      readable: true,
       mistakes: [],
     };
     const { container } = render(<AnswerCheck check={check} lists={LISTS} />);
-    expect(screen.getByText(/1 of 3 points seem to be there/)).toBeVisible();
+    expect(screen.getByText(/Words from 1 of 3 points turned up/)).toBeVisible();
     const found = screen.getByRole('list', { name: 'Points found' });
     expect(within(found).getAllByRole('listitem')).toHaveLength(1);
     expect(within(found).getByText('a key-value store')).toBeVisible();
@@ -26,7 +27,12 @@ describe('AnswerCheck', () => {
   });
 
   it('says that finding nothing proves nothing', () => {
-    render(<AnswerCheck check={{ points: { clarify: [] }, mistakes: [] }} lists={LISTS} />);
+    render(
+      <AnswerCheck
+        check={{ points: { clarify: [] }, readable: true, mistakes: [] }}
+        lists={LISTS}
+      />,
+    );
     expect(screen.getByText(/None of the points turned up/)).toBeVisible();
     expect(screen.getByText(/can miss a point you made in your own way/)).toBeVisible();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
@@ -34,7 +40,9 @@ describe('AnswerCheck', () => {
 
   it('shows words close to a mistake as a question, not a verdict', () => {
     const mistakes = [{ mistake: 'no plan for collisions', quote: 'Collisions never happen.' }];
-    render(<AnswerCheck check={{ points: { clarify: [] }, mistakes }} lists={LISTS} />);
+    render(
+      <AnswerCheck check={{ points: { clarify: [] }, readable: true, mistakes }} lists={LISTS} />,
+    );
     const list = screen.getByRole('list', { name: 'Worth a second look' });
     expect(within(list).getByText('Collisions never happen.')).toBeVisible();
     expect(screen.getByText(/You may have meant something else/)).toBeVisible();
@@ -42,12 +50,16 @@ describe('AnswerCheck', () => {
 
   it('leaves out a point that this release of the content no longer has', () => {
     const points = { components: [{ point: 7, quote: 'Something.' }] };
-    render(<AnswerCheck check={{ points, mistakes: [] }} lists={LISTS} />);
+    render(<AnswerCheck check={{ points, readable: true, mistakes: [] }} lists={LISTS} />);
     expect(screen.queryByText('Something.')).not.toBeInTheDocument();
   });
 
   it('shows nothing when there were no words to look at', () => {
-    const check = { choice: { expected: 'consistent', correct: true }, mistakes: [] };
+    const check = {
+      choice: { expected: 'consistent', correct: true },
+      readable: true,
+      mistakes: [],
+    };
     const { container } = render(<AnswerCheck check={check} lists={LISTS} />);
     expect(container).toBeEmptyDOMElement();
     expect(pointsFound(null)).toBeNull();

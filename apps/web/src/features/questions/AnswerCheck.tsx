@@ -36,11 +36,13 @@ export function AnswerCheck({ check, lists }: AnswerCheckProps) {
           What we found in your words
         </h2>
         <p>
-          {found === 0
-            ? 'None of the points turned up in the words you used.'
-            : `${String(found)} of ${String(total)} points seem to be there.`}{' '}
-          This check only compares words, so it can miss a point you made in your own way. Your own
-          ticks are what we keep.
+          {!check.readable
+            ? 'The words are in an order that could not be read as sentences, so they were not compared.'
+            : found === 0
+              ? 'None of the points turned up in the words you used.'
+              : `Words from ${String(found)} of ${String(total)} points turned up.`}{' '}
+          This check only compares words. It can miss a point you made in your own way, and it
+          cannot tell whether you explained one well. Your own ticks are what we keep.
         </p>
       </div>
       {covered.length > 0 && (

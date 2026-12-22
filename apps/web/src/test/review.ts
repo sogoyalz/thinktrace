@@ -54,7 +54,7 @@ export function finding(changes: Partial<Finding> = {}): Finding {
     criterion_id: 'approach',
     criterion_name: 'Approach',
     kind: 'observed-strength',
-    rating: 3,
+    level: 'found',
     evidence: [
       {
         kind: 'note',
@@ -62,6 +62,7 @@ export function finding(changes: Partial<Finding> = {}): Finding {
         quote: 'Remember each value in a map.',
         revision: null,
         run_id: null,
+        concept: null,
         source_id: EVENTS[2]?.event_id ?? null,
       },
     ],
@@ -86,7 +87,7 @@ export const REVIEW: Review = {
       criterion_id: 'complexity',
       criterion_name: 'Complexity',
       kind: 'unobserved',
-      rating: null,
+      level: 'not_observed',
       evidence: [],
       explanation: 'We did not find a time or space cost.',
       suggested_drill: { module_id: 'gym', item_id: 'gym-1', title: 'Say the cost' },

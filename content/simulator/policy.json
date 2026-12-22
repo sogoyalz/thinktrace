@@ -61,6 +61,12 @@
    "kind": "direct: the app then shows the problem's key idea as text"
   }
  },
+ "leave_out": [
+  "fu-cycle-check-2",
+  "fu-anagram-check-1",
+  "fu-merge-sorted-lists-3"
+ ],
+ "leave_out_why": "These follow-ups open by saying that the learner's method works, which the interviewer cannot know. They stay in the problem's own list.",
  "rules": [
   {
    "stage": "opening",
@@ -86,16 +92,16 @@
    "stage": "understanding",
    "event": "asks_clarification",
    "say": [
-    "ivb-understand-14"
+    "ivb-understand-02|ivb-understand-04"
    ],
    "next": null,
-   "why": "answer and encourage questions"
+   "why": "turn the question back to what is on the page"
   },
   {
    "stage": "understanding",
    "event": "states_assumption",
    "say": [
-    "ivb-understand-08"
+    "ivb-understand-10"
    ],
    "next": null,
    "why": "make the assumption explicit"
@@ -105,7 +111,7 @@
    "event": "rushes_to_code",
    "say": [
     "ivb-open-09",
-    "fu:assumption|ivb-understand-02"
+    "fu:assumption|ivb-understand-02|ivb-understand-04"
    ],
    "next": null,
    "why": "slow down and probe an assumption first"
@@ -114,10 +120,10 @@
    "stage": "understanding",
    "event": "proposes_brute",
    "say": [
-    "ivb-reason-02"
+    "ivb-optimize-03"
    ],
    "next": "optimization",
-   "why": "ask the cost of the brute force"
+   "why": "ask where the time goes"
   },
   {
    "stage": "understanding",
@@ -168,10 +174,10 @@
    "stage": "approach",
    "event": "answers",
    "say": [
-    "ivb-reason-13|ivb-implement-14"
+    "ivb-reason-10|ivb-implement-01"
    ],
    "next": "implementation",
-   "why": "go ahead and code"
+   "why": "ask for a short plan summary, then the code"
   },
   {
    "stage": "approach",
@@ -249,10 +255,10 @@
    "stage": "optimization",
    "event": "starts_coding",
    "say": [
-    "ivb-optimize-13"
+    "ivb-reason-10|ivb-implement-01"
    ],
    "next": "implementation",
-   "why": "accept the slower solution"
+   "why": "ask for a short plan summary"
   },
   {
    "stage": "optimization",
@@ -333,7 +339,7 @@
     "ivb-test-11"
    ],
    "next": null,
-   "why": "ask how the fix was checked"
+   "why": "the tests failed, the code changed and now they pass: ask how the fix was checked"
   },
   {
    "stage": "testing",
@@ -348,11 +354,10 @@
    "stage": "testing",
    "event": "answers",
    "say": [
-    "ivb-test-14",
     "ivb-conclude-01"
    ],
    "next": "conclusion",
-   "why": "acknowledge, ask the final cost"
+   "why": "ask the final cost"
   },
   {
    "stage": "testing",
@@ -395,7 +400,6 @@
    "event": "finishes",
    "say": [
     "ivb-conclude-09",
-    "ivb-conclude-12",
     "ivb-conclude-14"
    ],
    "next": "done",
@@ -451,10 +455,10 @@
    "event": "time_up",
    "say": [
     "ivb-conclude-13",
-    "ivb-conclude-12"
+    "ivb-conclude-14"
    ],
    "next": "done",
-   "why": "stop and point to the report"
+   "why": "stop"
   },
   {
    "stage": "*",

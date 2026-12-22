@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from thinktrace_api.db import DbSession
 from thinktrace_api.errors import AppError
 from thinktrace_api.feedback.service import COACHING, ReviewStatus, ask_for_evaluation, review_state
+from thinktrace_api.feedback.session_rules import FindingLevel
 from thinktrace_api.models import Attempt, ContentItem, Evaluation, Finding, Module, PracticeSession, Rubric
 from thinktrace_api.routers.common import not_found
 from thinktrace_api.sessions import lifecycle
@@ -45,6 +46,8 @@ class EvidenceOut(BaseModel):
     run_id: str | None
     # The candidate.note event or the transcript segment.
     source_id: str | None
+    # The point of the rubric, or the approach, that the words were matched with.
+    concept: str | None
 
 
 class DrillOut(BaseModel):
@@ -65,8 +68,8 @@ class FindingOut(BaseModel):
     criterion_id: str
     criterion_name: str
     kind: FindingKind
-    # 0-3, or null for "not observed", which is never a fault.
-    rating: int | None
+    # What the rules found, never a grade. "not_observed" is never a fault.
+    level: FindingLevel
     evidence: list[EvidenceOut]
     explanation: str
     suggested_drill: DrillOut | None
@@ -78,6 +81,7 @@ class FindingOut(BaseModel):
 class ReviewOut(BaseModel):
     session_id: uuid.UUID
     # working: feedback is being prepared; `findings` may still hold the previous one.
+    # outdated: only earlier rules have looked at this session. Ask again to see feedback.
     status: ReviewStatus
     engine: str | None
     evaluated_at: datetime | None
@@ -142,7 +146,7 @@ async def _findings(db: AsyncSession, session: PracticeSession, evaluation: Eval
                 criterion_id=f.criterion_id,
                 criterion_name=names.get(f.criterion_id, f.criterion_id),
                 kind=cast(FindingKind, f.kind),
-                rating=f.rating,
+                level=cast(FindingLevel, f.level),
                 evidence=[EvidenceOut(**e) for e in f.evidence],
                 explanation=f.explanation,
                 suggested_drill=DrillOut(module_id=module_id, item_id=item_id, title=title)

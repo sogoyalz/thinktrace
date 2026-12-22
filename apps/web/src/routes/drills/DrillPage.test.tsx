@@ -380,7 +380,11 @@ describe('earlier answers to a drill', () => {
         answer_text: null,
         answer_mode: 'spoken',
         response: { ...blank, choice: 'consistent' },
-        auto_check: { choice: { expected: 'inconsistent', correct: false }, mistakes: [] },
+        auto_check: {
+          choice: { expected: 'inconsistent', correct: false },
+          readable: true,
+          mistakes: [],
+        },
         self_check: { covered: {}, total: 0 },
       }),
       attempt({
