@@ -11,7 +11,7 @@
 
 | Ready for | Answer |
 |---|---|
-| Publishing the source | Not yet: licence and security contact |
+| Publishing the source | Not yet: licence, green checks on GitHub, and the owner's yes ([RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT.md)) |
 | A private beta | Not yet: no hosting. The code and the steps are rehearsed |
 | Public version 1.0 | Not yet: also needs content review, a check of the feedback by people, and tests on real devices |
 
@@ -50,17 +50,17 @@ Run on 22 December 2026 on one Mac (Apple M5, 16 GB).
 | API tests, with a real database | 1,068 passed |
 | Website unit tests | 771 passed |
 | Content and tool tests | 1,404 passed |
-| Browser journeys in Chrome | 61 passed |
-| The same journeys in WebKit, Safari's engine | Passed in several runs, not one; speech to text is skipped there |
+| Browser journeys in Chrome | All 61 passed; the one for speech to text needs a model that is not in the repository |
+| The same journeys in WebKit, Safari's engine | 60 passed in one run; speech to text is skipped there |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; nobody has listened |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
 | Secrets in the history of this branch | None found |
 | Rehearsal: image, https, database, worker, bucket, mail, backup and restore | Passed, on this Mac |
-| A fresh copy of the repository, without recordings or keys | Installs, builds, passes its tests (one skipped: the optional speech package) and six journeys |
+| A fresh copy of the repository, without recordings or keys | Installs, builds, passes its tests (one skipped: the optional speech package) and the browser journeys (60 passed, one skipped: speech to text) |
 | Coverage of the API | 97.4% of lines, 84.2% of branches, measured before the last small changes. The website is not measured |
 
-The journeys in Chrome ran in full just before a last change to one feedback rule. The journeys it touches were run again after it.
+These were run on this Mac. On GitHub, the checks failed on `632d856`: the job for the content tools lacked the API's packages. The workflow is corrected, but it has not run there yet.
 
 | Speed | Result |
 |---|---|

@@ -31,7 +31,7 @@ Each number can be shown: [RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT
 
 - Built a full-stack interview practice website (React, TypeScript, FastAPI, PostgreSQL) that records code, notes, speech and test runs as an ordered event log and replays a session at any moment.
 - Ran learners' Python in the browser with WebAssembly in a worker under its own security policy, with time and output limits, tested in Chrome and in WebKit; no server runs user code (61 browser journeys, over 3,200 automated tests).
-- Audited my own rule-based feedback, showed that shuffled answers scored nearly as high as real ones (12.5 against 16.9 of 18), and replaced the scores with quoted evidence; false findings on shuffled answers fell to 0 in a test set of 25 written interviews.
+- Audited my own rule-based feedback, showed that answers with their words shuffled still scored about 12 of 18 points, against 17 for the real ones, and replaced the scores with quoted evidence; findings on the shuffled answers fell to 0 in a test set of 25 written interviews.
 
 Leave out: numbers of users (there are none), "AI evaluation", "in production", "WCAG compliant", "secure sandbox", "improves interview results".
 

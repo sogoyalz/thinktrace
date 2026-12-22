@@ -2,7 +2,7 @@
 
 > **Out of date.** From 14 to 18 December 2026, kept as a record and not updated. What is true now is in [STATUS.md](../../STATUS.md).
 
-> This is a snapshot from 15 December 2026 and is not updated. The recordings were finished on 18 December with 2,282 clips. [PROJECT_REPORT.md](PROJECT_REPORT.md) has the current numbers.
+> This is a snapshot from 15 December 2026 and is not updated. The recordings were finished on 18 December with 2,282 clips. [STATUS.md](../../STATUS.md) has the current numbers.
 
 Snapshot: 2026-12-15 (UTC), after partial batch b49. Every number below comes from the repo or the ledger at that point.
 
