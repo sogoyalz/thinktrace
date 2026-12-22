@@ -43,7 +43,29 @@ The words are drafts made with AI help. The voices are made by a computer.
 
 ## Checks
 
-TESTS_TABLE
+Run on 22 December 2026 on one Mac (Apple M5, 16 GB).
+
+| Check | Result |
+|---|---|
+| API tests, with a real database | 1,068 passed |
+| Website unit tests | 771 passed |
+| Content and tool tests | 1,404 passed |
+| Browser journeys in Chrome | 61 passed |
+| The same journeys in WebKit, Safari's engine | Passed in several runs, not one; speech to text is skipped there |
+| Types, lint, format, generated files | Clean |
+| Recordings against their list | 2,282 of 2,282 valid by machine; nobody has listened |
+| Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
+| Secrets in the history of this branch | None found |
+| Rehearsal: image, https, database, worker, bucket, mail, backup and restore | Passed, on this Mac |
+| A fresh copy of the repository, without recordings or keys | Installs, builds, passes its tests (one skipped: the optional speech package) and six journeys |
+| Coverage of the API | 97.4% of lines, 84.2% of branches, measured before the last small changes. The website is not measured |
+
+The journeys in Chrome ran in full just before a last change to one feedback rule. The journeys it touches were run again after it.
+
+| Speed | Result |
+|---|---|
+| API with 20 learners at once | 95 of 100 answers within 21 ms, no errors in 2,287 requests |
+| Largest part of a page visible, on Lighthouse's simulated slow phone | 2.6 to 3.3 seconds on five pages; 2.5 is called good, the limit here is 4 |
 
 ## Version 1.0: what is in and what waits
 

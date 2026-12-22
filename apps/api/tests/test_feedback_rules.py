@@ -226,6 +226,26 @@ def test_questions_about_the_input_come_before_the_first_run() -> None:
     assert judge("assumptions", late).level == NOT_OBSERVED
 
 
+@pytest.mark.parametrize(
+    "question",
+    ["Can the list be empty?", "Are duplicates allowed?", "Can values be negative?", "Is the list sorted?"],
+)
+def test_a_short_question_about_the_input_counts(question: str) -> None:
+    found = judge("assumptions", record_of(question, "I keep each value in a map, because lookups are fast."))
+    assert found.level != NOT_OBSERVED
+    assert [e.quote for e in found.evidence] == [question]
+
+
+def test_the_next_question_is_not_the_one_just_asked() -> None:
+    assert "empty input" not in judge("assumptions", record_of("Can the list be empty?")).explanation
+    assert "empty input" in judge("assumptions", record_of("Is the list sorted?")).explanation
+
+
+@pytest.mark.parametrize("words", ["Is that okay?", "Can the banana be empty?", "The list is empty.", "Empty?"])
+def test_a_short_question_about_something_else_does_not(words: str) -> None:
+    assert judge("assumptions", record_of(words)).level == NOT_OBSERVED
+
+
 def test_evidence_that_is_not_stored_is_dropped() -> None:
     record = record_of("I use a map, because lookups are fast.")
     real = record.quote(record.statements[0])

@@ -100,6 +100,10 @@ _INPUT_WORDS = frozenset(
 )
 
 
+# What a short question asks about those inputs.
+_MAY_BE = frozenset(ideas("allow permit possible expect assume there"))
+
+
 @dataclass(frozen=True)
 class Criterion:
     id: str
@@ -213,13 +217,19 @@ def _not_seen(text: str) -> _Judged:
     return _Judged(UNOBSERVED, NOT_OBSERVED, (), text)
 
 
+def _asks_about_input(text: str) -> bool:
+    """A short question with nothing but input words in it: "Can the list be empty?"."""
+    words = set(ideas(text))
+    return text.endswith("?") and len(words) >= 2 and words <= _INPUT_WORDS | _MAY_BE
+
+
 def _assumptions(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
     first_run = min((r.t_ms for r in record.runs), default=None)
     early = [s for s in record.statements if first_run is None or s.t_ms <= first_run]
     asked = [
         s
         for s in early
-        if len(ideas(s.text)) >= 3
+        if (len(ideas(s.text)) >= 3 or _asks_about_input(s.text))
         and (s.text.endswith("?") or _ASSUME.search(s.text) is not None)
         and _about(facts, s)
         and not is_denied(s.text)
@@ -237,8 +247,10 @@ def _assumptions(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
         text = f"From {when} you asked about the input or said what you assume, before your first run. Check that "
         return _Judged(STRENGTH, FOUND, quotes, text + "each assumption agrees with the problem.", concepts=concepts)
     if asked or len(covered) >= 2:
-        text = f"At {when} you said something about what the input can contain. One more question, such as what to do "
-        return _Judged(STRENGTH, FOUND, quotes, text + "with an empty input, would add to it.", concepts=concepts)
+        said_empty = any("empty" in s.text.lower() for s in early)
+        other = "whether values can repeat" if said_empty else "what to do with an empty input"
+        text = f"At {when} you said something about what the input can contain. One more question, such as {other}, "
+        return _Judged(STRENGTH, FOUND, quotes, text + "would add to it.", concepts=concepts)
     text = f"At {when} you touched on what the input can contain, but not as an assumption. Say it as one, so the "
     return _Judged(GAP, PARTLY, quotes, text + "interviewer can correct you early.", concepts=concepts)
 
