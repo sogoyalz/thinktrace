@@ -77,3 +77,31 @@ def test_a_mistake_that_the_learner_takes_back_is_left_alone() -> None:
 
     assert level(wrong) == "conflict"
     assert level(wrong + back) != "conflict"
+
+
+def _cost(problem: str, words: str) -> str:
+    return next(f.level for f in evaluate(load_facts(problem), record_of(words)) if f.criterion_id == "complexity")
+
+
+@pytest.mark.parametrize(
+    ("problem", "words", "level"),
+    [
+        ("pair-sum", "The map makes it O(n) time, and O(1) space, because each lookup is constant.", "conflict"),
+        ("pair-sum", "The map makes it O(n) time, and O(n) space, because it can hold every value.", "found"),
+        ("pair-sum", "Checking every pair is O(n^2) time and O(1) space, because nothing is stored.", "found"),
+        ("sorted-pair-sum", "The two pointers cross the list once, so O(n) time and O(1) space, with no map.", "found"),
+        ("anagram-check", "The map holds at most 26 letters, so it is O(n) time and O(1) space.", "found"),
+        (
+            "sorted-search",
+            "Binary search on a closed range is O(n) time because it reads half, and O(1) space.",
+            "conflict",
+        ),
+        ("sorted-search", "Binary search halves the range every time, so O(log n) time and O(1) space.", "found"),
+        ("fewest-coins", "For every amount I try every coin, so O(amount times coins) time, O(amount) space.", "found"),
+        ("pair-sum", "O(n) time, O(n) space.", "partly"),
+        ("pair-sum", "I am not sure if it is linear.", "not_observed"),
+        ("pair-sum", "I am sure it is linear, because each value is looked up once.", "partly"),
+    ],
+)
+def test_a_cost_is_doubted_only_when_it_does_not_go_with_what_was_named(problem: str, words: str, level: str) -> None:
+    assert _cost(problem, words) == level

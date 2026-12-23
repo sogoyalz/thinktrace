@@ -32,6 +32,8 @@ _MAYBE = re.compile(
     r"brute|naive|baseline|first thought|or)\b|\?",
     re.IGNORECASE,
 )
+# What takes more memory the more is put in, as it is named to the learner.
+GROWING = {MAP: "a map", SET: "a set", QUEUE: "a queue", STACK: "a stack"}
 # Fewer statements than this is a start, not an answer.
 _LEAST = 3
 

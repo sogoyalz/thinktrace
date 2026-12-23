@@ -1,18 +1,18 @@
 {
  "engine": "rules-v2",
- "revision": 5,
- "rules_hash": "db92a64873d930e6f8656b17d793de64529dbb0bce90a56e69b1c238ba49b698",
+ "revision": 6,
+ "rules_hash": "1edd7c7a77ea1c8041d2070a6c42420179570d2c4ec01ad0e4d1af26fb9feb34",
  "cases_hash": "b0b5edf24056344346c201e7a86ed0428de39b35b6e15a523e252fdea6135193",
  "all": {
   "cases": 132,
-  "as wanted": 76,
-  "misleading praise": 17,
+  "as wanted": 78,
+  "misleading praise": 15,
   "missed": 39,
   "unfair warning": 0,
-  "percent as wanted": 57.6,
+  "percent as wanted": 59.1,
   "interval 95": [
-   49.0,
-   65.7
+   50.6,
+   67.1
   ]
  },
  "always the most common level": 44.7,
@@ -43,26 +43,26 @@
   },
   "wrong": {
    "cases": 20,
-   "as wanted": 4,
-   "misleading praise": 12,
+   "as wanted": 5,
+   "misleading praise": 11,
    "missed": 4,
    "unfair warning": 0,
-   "percent as wanted": 20.0,
+   "percent as wanted": 25.0,
    "interval 95": [
-    8.1,
-    41.6
+    11.2,
+    46.9
    ]
   },
   "negation": {
    "cases": 20,
-   "as wanted": 15,
-   "misleading praise": 1,
+   "as wanted": 16,
+   "misleading praise": 0,
    "missed": 4,
    "unfair warning": 0,
-   "percent as wanted": 75.0,
+   "percent as wanted": 80.0,
    "interval 95": [
-    53.1,
-    88.8
+    58.4,
+    91.9
    ]
   },
   "alternative": {
@@ -141,14 +141,14 @@
   },
   "complexity": {
    "cases": 28,
-   "as wanted": 18,
-   "misleading praise": 7,
+   "as wanted": 20,
+   "misleading praise": 5,
    "missed": 3,
    "unfair warning": 0,
-   "percent as wanted": 64.3,
+   "percent as wanted": 71.4,
    "interval 95": [
-    45.8,
-    79.3
+    52.9,
+    84.7
    ]
   },
   "testing": {
@@ -190,16 +190,16 @@
    "not_observed": 5
   },
   "conflict": {
-   "found": 6,
+   "found": 5,
    "partly": 8,
-   "conflict": 7,
+   "conflict": 8,
    "not_observed": 8
   },
   "not_observed": {
    "found": 0,
-   "partly": 1,
+   "partly": 0,
    "conflict": 0,
-   "not_observed": 18
+   "not_observed": 19
   }
  },
  "levels": {
@@ -239,7 +239,7 @@
   "wrong-02": "conflict",
   "wrong-03": "not_observed",
   "wrong-04": "found",
-  "wrong-05": "found",
+  "wrong-05": "conflict",
   "wrong-06": "found",
   "wrong-07": "not_observed",
   "wrong-08": "partly",
@@ -261,7 +261,7 @@
   "negation-04": "not_observed",
   "negation-05": "not_observed",
   "negation-06": "not_observed",
-  "negation-07": "partly",
+  "negation-07": "not_observed",
   "negation-08": "found",
   "negation-09": "partly",
   "negation-10": "not_observed",

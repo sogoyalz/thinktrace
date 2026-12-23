@@ -31,6 +31,8 @@ _OPPOSITES = (
     (r"larger|largest|bigger|biggest|greater|greatest|maximum", r"smaller|smallest|lower|lowest|minimum"),
     (r"left half|left side", r"right half|right side"),
 )
+# "The front holds the oldest": which end is which is the learner's own choice.
+_PLACE = re.compile(r"\b(front|back|head|tail|start|end|top|bottom)\b", re.IGNORECASE)
 _ALIKE = 2  # ideas that two clauses share besides the opposites, before one can turn the other round
 
 
@@ -68,7 +70,7 @@ def _opposite(said: str, facts: Iterable[str]) -> bool:
             if mine.search(said) is None or wanted.search(said) is not None:
                 continue
             for clause in _clauses(said):
-                if mine.search(clause) is None:
+                if mine.search(clause) is None or _PLACE.search(clause):
                     continue
                 words = set(ideas(mine.sub(" ", clause)))
                 parts = [part for fact in facts for part in _clauses(fact)]

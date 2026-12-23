@@ -66,6 +66,9 @@ _CHANGED = re.compile(
     r"(?:i'll|i will|i'd|let me|i) (?:change|switch|reverse|fix|correct|replace|rewrite|move to))\b",
     re.IGNORECASE,
 )
+_TAKEN_BACK = re.compile(
+    r"\b(wait|nothing says|no,|hold on|scratch that|never mind|not (?:promised|given|guaranteed))", re.IGNORECASE
+)
 _TEST_WORDS = re.compile(r"\b(test\w*|edge|(?<!base )cases?|examples?|try|check with)\b", re.IGNORECASE)
 # "I did not test ...", "I haven't tried ...", "I will not assume anything": it was not done. "I
 # can't assume that it is sorted" does say something about the input.
@@ -273,7 +276,10 @@ def _assumptions(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
     ]
     covered = _matched([*criterion.expected, *facts.assumptions], early)
     problem = [facts.statement, *facts.assumptions, *facts.edge_cases]
+    changed = max((s.t_ms for s in early if _CHANGED.search(s.text) or _TAKEN_BACK.search(s.text)), default=-1)
     for statement in early:
+        if statement.t_ms < changed:
+            continue
         taken = doubts.doubted_assumption(statement.text, problem)
         if taken is not None:
             text = f"At {clock(statement.t_ms)} you took the input to be {taken}. I didn't find that in the problem. "
@@ -506,6 +512,52 @@ def names_without_reason(facts: ProblemFacts, statements: Sequence[Statement]) -
     return _approach(facts, criterion, Record(statements=statements, code=(), runs=())).level == PARTLY
 
 
+def _other_cost(facts: ProblemFacts, statements: Sequence[Statement]) -> tuple[Statement, Approach] | None:
+    """A sentence that names one of the known approaches and gives it another time."""
+    names = {approach.name: set(ideas(approach.name)) for approach in facts.approaches}
+    for statement in statements:
+        times = {c.cost for c in complexity.claims(statement.text) if c.of == complexity.TIME}
+        if not times or UNKNOWN in times or statement.text.endswith("?") or doubts.turned_down(statement.text):
+            continue
+        said = {claim.idea for claim in read_claims([statement.text])[0] if not claim.denied}
+        fits = {name: len(words & said) for name, words in names.items() if len(words & said) * 3 >= len(words) * 2}
+        best = [name for name, count in fits.items() if count == max(fits.values())]
+        if len(best) != 1:
+            continue
+        approach = next(a for a in facts.approaches if a.name == best[0])
+        usual = {claim.cost for claim in complexity.claims(approach.time)}
+        if "+" in approach.time and "log" in approach.time:
+            continue  # its parts are often given one by one: "counting is linear, the heap costs log k"
+        if usual and UNKNOWN not in usual and not times & usual:
+            return statement, approach
+    return None
+
+
+def _stores_for_free(
+    facts: ProblemFacts, stated: Sequence[tuple[Statement, complexity.Claim]]
+) -> tuple[Statement, str] | None:
+    """Constant space, said of something that grows, when no known approach has that time without
+    more space. A map with a fixed size is right for some problems, and those have such an approach."""
+    times = {claim.cost for _, claim in stated if claim.of == complexity.TIME}
+    for approach in facts.approaches:
+        space = {claim.cost for claim in complexity.claims(f"{approach.space} space")}
+        time = {claim.cost for claim in complexity.claims(approach.time)}
+        if (space == {"constant"} or not space) and (not times or times & time):
+            return None
+    spaces = [(s, claim) for s, claim in stated if claim.of == complexity.SPACE]
+    if not spaces or any(claim.cost != "constant" for _, claim in spaces):
+        return None
+    for statement, _ in stated:
+        if doubts.turned_down(statement.text):
+            continue
+        for what, name in code_facts.GROWING.items():
+            if what in code_facts.structures_named(statement.text):
+                return statement, name
+        if re.search(r"\brecurs", statement.text, re.IGNORECASE):
+            return statement, "recursion, which keeps a call for every level"
+    return None
+
+
 def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
     stated = [(s, claim) for s in record.statements if not s.text.endswith("?") for claim in complexity.claims(s.text)]
     if not stated:
@@ -522,6 +574,16 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         text += "usual approaches to this problem. It may be right for yours: check it by counting how often each "
         text += "step runs."
         return _Judged(GAP, CONFLICT, _unique(s for s, _ in times), text)
+    if (other := _other_cost(facts, [s for s, _ in stated])) is not None:
+        statement, approach = other
+        text = f"At {clock(statement.t_ms)} the time you gave isn't the usual one for what you named: I know "
+        text += f"“{approach.name}” with {approach.time}. Yours may differ. Count how often each step runs."
+        return _Judged(GAP, CONFLICT, [statement], text)
+    if (free := _stores_for_free(facts, stated)) is not None:
+        statement, what = free
+        text = f"At {clock(statement.t_ms)} you gave a constant space, and you also named {what}. If it can grow with "
+        text += "the input, the space grows too. If it has a fixed limit, say so."
+        return _Judged(GAP, CONFLICT, [statement], text)
     unread = _unique(s for s, claim in stated if claim.cost == UNKNOWN)
     if unread and not any(c.of == complexity.TIME and c.cost != UNKNOWN for _, c in stated):
         text = f"At {clock(unread[0].t_ms)} you gave a cost I couldn't read, so I can't say whether it fits. "
@@ -535,7 +597,9 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         text += "size may have a fixed limit; if it does, say so. If not, the space grows with the input."
         return _Judged(GAP, CONFLICT, _unique(s for s, _ in spaces), text)
     both = {claim.of for _, claim in stated} == {complexity.TIME, complexity.SPACE}
-    why = any((_has_reason(s) or len(ideas(s.text)) >= 6) and _about(facts, s) for s in quotes)
+    why = any(
+        (_has_reason(s) or len(ideas(complexity.without_costs(s.text))) >= 4) and _about(facts, s) for s in quotes
+    )
     known = " The time is one of the usual ones for this problem." if _usual_time(facts, stated) else ""
     if both and why:
         text = f"At {when} you gave a cost in time and in space, with words about where it comes from.{known} Check "
