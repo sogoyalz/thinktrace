@@ -37,10 +37,8 @@ DEFAULT_OUTPUT_CHARS = 10_240
 # Python's usual limit. Much deeper calls, or much deeper trees, can crash Python in a browser, so
 # the problems keep their trees and recursive lists to 500 levels.
 DEFAULT_RECURSION_LIMIT = 1000
-SHOW_CHARS = 1000
-NO_RETURN_NOTE = (
-    "Your function returned None. Check that every path through it ends with a return statement."  # of a value or an error message
-)
+SHOW_CHARS = 1000  # of a value or an error message
+NO_RETURN_NOTE = "Your function returned None. Check that every path through it ends with a return statement."
 READ_TOO_MUCH_NOTE = (
     "The answer is right, but your code read too much of the list. Use a search that halves what is left at each step."
 )
