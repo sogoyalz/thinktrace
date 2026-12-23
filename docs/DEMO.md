@@ -6,7 +6,7 @@ Four minutes, on your own computer. A browser test (`apps/web/e2e/demo.spec.ts`)
 
 ## Before
 
-1. Start the website: `pnpm dev`. Sign in with an account made for this, with an `example.com` address.
+1. Start the website: `pnpm dev`. Create an account for this, with an `example.com` address. To lose the yellow line about the e-mail, open the link in the newest file in `.local/outbox`.
 2. Go through it once from start to end. Delete both sessions afterwards on the History page.
 3. Make pictures, for when something fails on the day:
 
@@ -23,7 +23,7 @@ Open Practice, Pair Sum, and start the session. Type this in the notes:
 I put each value in the map before I look for its partner, so the partner is always there and no index is used twice.
 ```
 
-And this in the editor. Then press **Submit**. It passes 6 of 9 tests:
+And this in the editor, in place of all that is there. Then press **Submit**. It passes 6 of 9 tests:
 
 <!-- first code -->
 ```python
@@ -46,7 +46,7 @@ End the session. The review opens by itself.
 |---|---|
 | Correctness: "Check this" | "The reason and the tests don't go together. It doesn't say why, because fixed rules can't know" |
 | The question above the findings | "Which indices were in the map when you looked up the first value? With 3, 2, 4 and the target 6, the first 3 finds itself" |
-| Press the moment that a finding rests on | "The code is rebuilt from the events, as it was at that second" |
+| Under that question, beside "In a test run", press **Show … in the replay**. Scroll down to the code | "The code is rebuilt from the events, as it was when the tests ran. These are the ones that failed" |
 | **Back to where you were** | |
 
 ## The second try
@@ -58,7 +58,7 @@ Press **Practise this problem again**. It starts empty, and the first attempt st
 I look for the partner before I store the value, because otherwise a value could pair with itself. When I reach the second value of a pair, the first is always in the map already. O(n) time and O(n) space, because the map can hold every value.
 ```
 
-Code:
+Code, in place of all that is there:
 
 <!-- second code -->
 ```python
