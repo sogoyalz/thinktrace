@@ -1,6 +1,6 @@
 # Phase 2: what was found, changed and measured
 
-Five cards of the engineering plan, worked on 22 and 23 December 2026, each on its own branch. All of them start at `0ee10a4`. Nothing of phase 2 has been pushed, deployed or published, and it cost no credits. One commit left from phase 1, `2216a0c`, was pushed on the owner's word.
+Five cards of the engineering plan, worked on 22 and 23 December 2026, each on its own branch. All of them start at `0ee10a4`. Nothing has been deployed or published, and it cost no credits. It was pushed to the private repository on 23 December, on the owner's word.
 
 **In one line:** the five cards are built and tested together. The feedback rules are much weaker than their own cases made them look, and the browser journeys on GitHub are not green yet.
 
@@ -147,7 +147,7 @@ The simplest way is to merge `tt/phase-2-integration`, where this is done and te
 
 ## What only people can do
 
-The owner: say yes to pushing phase 2, choose hosting. A person who knows the subject: review the 25 starter items. Anyone with ears: the recordings. Two reviewers: compare the feedback with their own judgement ([evaluation/README.md](evaluation/README.md)). Someone with a phone, a microphone and a screen reader: [MANUAL_TESTING.md](MANUAL_TESTING.md).
+The owner: choose hosting. A person who knows the subject: review the 25 starter items. Anyone with ears: the recordings. Two reviewers: compare the feedback with their own judgement ([evaluation/README.md](evaluation/README.md)). Someone with a phone, a microphone and a screen reader: [MANUAL_TESTING.md](MANUAL_TESTING.md).
 
 ## Suggested order for phase 3
 
