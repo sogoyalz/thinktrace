@@ -1,24 +1,24 @@
 # Release readiness report
 
-Written on 22 December 2026 about commit `ea1cc02`, which follows the last pushed commit `632d856`. It is a report of that day; [STATUS.md](STATUS.md) is kept up to date.
+Written on 22 December 2026 and brought up to date the same evening, after the checks on GitHub had run on `739d22e` (`739d22ec9300454e16873ddeca524a9046b6a297`). It is a report of that day; [STATUS.md](STATUS.md) is kept up to date.
 
-## Verdict on publishing the source: NO-GO today
+## Verdict on publishing the source: NO-GO until the licence is applied
 
-Nothing was found that must be hidden, and no known defect in the code stands in the way. Three things do:
+The code is ready: all checks on GitHub are green, two different searches found no secret, and no known defect stands in the way. One thing blocks, and two need a plain yes:
 
-| | What is missing | Who | What ends it |
+| | What is missing | Kind | What ends it |
 |---|---|---|---|
-| 1 | The checks on GitHub failed on `632d856`. The correction is made and tested here, but has not run there | Owner allows a push | All six jobs of *Checks* green on the commit to be published |
-| 2 | `LICENSE` says "This repository is private". That becomes false with the switch | Owner approves a scope | [LICENSING_PROPOSAL.md](LICENSING_PROPOSAL.md), four answers |
-| 3 | An e-mail address of the owner is in every commit and becomes public, as do the provider details (TT-20) | Owner accepts it or chooses another way | [OWNER_DECISIONS.md](OWNER_DECISIONS.md), 5 and 7 |
+| 1 | `LICENSE` says "This repository is private" and gives nobody any right (TT-18) | **Blocker** | The owner approves [LICENSING_PROPOSAL.md](LICENSING_PROPOSAL.md); the tested change is applied |
+| 2 | The owner's e-mail address is in every commit | Needs a yes | [OWNER_DECISIONS.md](OWNER_DECISIONS.md), 7: leave it (suggested), rewrite, or start new |
+| 3 | The plan and credits used for the recordings are in the files (TT-20) | Needs a yes | [OWNER_DECISIONS.md](OWNER_DECISIONS.md), 5 |
 
-When these three are done, the verdict is **GO**. The steps are in [PUBLISHING.md](PUBLISHING.md); private vulnerability reports must be turned on at once after the switch.
+After that, the checks must be green once more on the commit to be published. Then the verdict is **GO**. The checklist is at the end.
 
 ## Five separate decisions
 
 | Decision | Answer | Why |
 |---|---|---|
-| Publishing the source on GitHub | **NO-GO** today | The three points above |
+| Publishing the source on GitHub | **NO-GO** until the licence is applied | The points above. Nothing else blocks it |
 | Private beta | **NO-GO** | No hosting, mail or address exists (TT-21). Real microphones, phones and screen readers are not tried (TT-22). The steps are rehearsed on one Mac |
 | Public website | **NO-GO** | The same, and nobody has reviewed the content (TT-15) or compared the feedback with people (TT-14) |
 | Public audio | **NO-GO** | The right to hand it out is not settled (TT-17), and nobody has listened to it (TT-16) |
@@ -26,13 +26,20 @@ When these three are done, the verdict is **GO**. The steps are in [PUBLISHING.m
 
 ## 1. GitHub Actions
 
-| Commit | Workflow | Result |
-|---|---|---|
-| `632d856`, the last pushed | Checks | **Failed.** Website, API and Server image passed. *Audio and content tools* failed in 2 tests. *Browser journeys* and *Speed limits* did not run |
-| `22c9c02`, `5b9f348` | Checks | Cancelled by newer pushes |
-| `28d9a47`, the audited commit | Checks, Dependency audit | Passed. The last commit that is green in full |
+Run 51218068013 of *Checks*, on `739d22e`, the newest commit on GitHub when it ran:
 
-**Cause.** Two new tests start the API's rules, and that job never installed the API's packages. The test of a fresh copy had installed both and so hid it. **Correction:** the job installs them, and the tool says what to do when they are missing. The new browser journeys and speed limits have therefore not run on GitHub for any commit since the audit.
+| Job | Result |
+|---|---|
+| Website | Passed |
+| Audio and content tools | Passed |
+| API | Passed |
+| Server image | Passed |
+| Browser journeys | Passed: 60, and 1 skipped (speech to text) |
+| Speed limits | Passed |
+
+The run before it, on `632d856`, had failed: two new tests start the API's rules, and the job for the content tools never installed the API's packages. The test of a fresh copy had installed both and so hid it. The job installs them now, and the tool says what to do when they are missing.
+
+*Dependency audit*, a separate workflow that starts only when packages change, was started by hand on the same commit: passed (run 51219668704).
 
 ## 2. The 28 findings
 
@@ -45,7 +52,18 @@ When these three are done, the verdict is **GO**. The steps are in [PUBLISHING.m
 
 **Changed in this check:** TT-03 was called resolved. The praise is gone, but an interview can still be finished with the buttons alone, so it is mitigated. [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) has the cause, fix, tests and limits of each.
 
-Of the outstanding ones, only TT-18 (licence), TT-19 (security contact) and TT-20 (provider details) concern publishing the source. TT-19 is prepared.
+The eight that are outstanding, checked again one by one:
+
+| Finding | True today | Blocks publishing the source |
+|---|---|---|
+| TT-14 Feedback never compared with people | No annotation exists; the procedure is ready | No. It is said openly |
+| TT-15 Content not reviewed by a person | No item is approved | No. It is said openly |
+| TT-16 Audio not listened to | No clip is recorded as heard | No. The audio is not in the repository |
+| TT-17 Right to publish the audio | Not settled | No, for the same reason |
+| TT-18 No licence | Proposal ready, not applied | **Yes** |
+| TT-19 No address for security reports | The policy is written; GitHub offers its form only to public repositories | No. It is the first step after the switch |
+| TT-20 Provider details in the files | No key and no account number | No, but the owner should say yes |
+| TT-21 Never deployed | Rehearsed on one Mac | No |
 
 ## 3. The defects, reproduced
 
@@ -78,11 +96,22 @@ Not run side by side: TT-09 (reading files in pieces) and TT-11 (unused code) ar
 | All 3,211 file versions in 212 commits, 1,235 current files, all commit messages | No key, token, private key, card or phone number |
 | Kinds of files ever committed | No sound, database, archive, log or certificate. One settings file: `.env.example`, without secrets |
 | Passwords found | Only those of the local and test database, meant to be read |
-| `private/`, `.env`, `.local/`, backups | Ignored by git and never committed |
+| `private/`, `.env`, `.local/`, backups, sound files, archives and database copies | Ignored by git and never committed |
 | Pictures | Three, with test accounts at `example.com` |
 | Logs of old workflow runs | Nothing private in the 20 that still exist |
 
-**The limits.** The search used patterns written for this project, not a second tool such as gitleaks, which is not installed. It lowers the risk; it does not prove that nothing is there. The 14 files stored by old workflow runs were not opened: delete them before the switch.
+**Gitleaks 8.30.1**, a tool made for this, read a fresh copy from GitHub: all files and all 213 commits. With its own rules it reported 1,572 places, all of one kind: names of saved transcripts in `docs/automation/TRANSCRIPT_VERIFICATION.json`, which look like keys. All 1,018 different ones were calculated again from the hash they come from, and all agree. `.gitleaks.toml` now names this one exception, for one rule, one file and one shape. With it, both searches find nothing, and planted false keys are still found, also in that file.
+
+**The files of old workflow runs.** All 14 were opened, with the archives inside them. Nothing private; nothing worth keeping:
+
+| What | Holds |
+|---|---|
+| 12 speed reports, about 4 to 5 MB each | Lighthouse pages of the site, times, and logs of a temporary server at `127.0.0.1` |
+| 2 reports of failed browser journeys, 6 and 22 MB | Pictures and requests of test accounts at `example.com`, their sign-in cookies for a database that ended with the run, and three short recordings of Chrome's made-up microphone. Gitleaks points at one 12-character token in them, of the development server |
+
+No recording of the content is among them. They run out by themselves within a week of each run.
+
+**Limits.** Tools lower the risk; they do not prove that nothing is there.
 
 **What does become public:** an e-mail address in every commit, the name and contact address in the legal pages, the hidden tests and answers of the problems, and the plan and credits used for the recordings.
 
@@ -106,7 +135,7 @@ Run in a fresh copy of `ea1cc02` without recordings, settings file or keys, on o
 
 WebKit ran in the older build that is installed on this Mac, not the one this version of Playwright expects. The speed check, the rehearsal and the recordings check used the working copy, which has the same code. **Never run:** Firefox, a real phone, a real microphone, a screen reader used by a person.
 
-The fresh copy was made from the local repository. A copy from GitHub itself is only the same after a push.
+The fresh copy was made from the local repository. The checks on GitHub have since built and tested `739d22e` from GitHub itself.
 
 ## 6. Documents and pictures
 
@@ -118,3 +147,27 @@ The fresh copy was made from the local repository. A copy from GitHub itself is 
 ## 7. What only a person can do
 
 [MANUAL_TESTING.md](MANUAL_TESTING.md) is the list: listening, a real microphone, phones, keyboard and VoiceOver, reading. None of it has been done.
+
+## 8. The checklist for publishing
+
+Before:
+
+- [ ] Owner: the four answers in [LICENSING_PROPOSAL.md](LICENSING_PROPOSAL.md).
+- [ ] Apply the prepared change; push it.
+- [ ] Owner: leave the e-mail address in the history, or choose B or C.
+- [ ] Owner: keep or remove the provider details.
+- [ ] Owner: delete the files of old workflow runs, or let them run out.
+- [ ] All six jobs of *Checks* green, and *Dependency audit* started by hand and green, on the commit to be published.
+- [ ] `gitleaks git .` and `gitleaks dir .` find nothing in a fresh copy of that commit.
+- [ ] `git ls-remote --heads origin` shows one branch.
+
+The switch, by the owner: Settings, General, Danger Zone, Change visibility.
+
+Right after, in this order:
+
+- [ ] Turn on private vulnerability reports, because the security policy points to them.
+- [ ] Turn on secret scanning with push protection, and dependency alerts.
+- [ ] Protect the main branch: no forced push, no deletion, the checks required.
+- [ ] Look at the page without being signed in: README, pictures, links, licence.
+
+[PUBLISHING.md](PUBLISHING.md) has the same steps with the commands.

@@ -11,7 +11,7 @@
 
 | Ready for | Answer |
 |---|---|
-| Publishing the source | Not yet: licence, green checks on GitHub, and the owner's yes ([RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT.md)) |
+| Publishing the source | Not yet: the licence, and the owner's yes ([RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT.md)) |
 | A private beta | Not yet: no hosting. The code and the steps are rehearsed |
 | Public version 1.0 | Not yet: also needs content review, a check of the feedback by people, and tests on real devices |
 
@@ -55,12 +55,12 @@ Run on 22 December 2026 on one Mac (Apple M5, 16 GB).
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; nobody has listened |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
-| Secrets in the history of this branch | None found |
+| Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 and by a search of our own |
 | Rehearsal: image, https, database, worker, bucket, mail, backup and restore | Passed, on this Mac |
 | A fresh copy of the repository, without recordings or keys | Installs, builds, passes its tests (one skipped: the optional speech package) and the browser journeys (60 passed, one skipped: speech to text) |
 | Coverage of the API | 97.4% of lines, 84.2% of branches, measured before the last small changes. The website is not measured |
 
-These were run on this Mac. On GitHub, the checks failed on `632d856`: the job for the content tools lacked the API's packages. The workflow is corrected, but it has not run there yet.
+These were run on this Mac. On GitHub, all six jobs of the checks and the dependency audit passed on `739d22e`.
 
 | Speed | Result |
 |---|---|
