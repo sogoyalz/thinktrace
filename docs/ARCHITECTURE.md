@@ -26,7 +26,7 @@ flowchart LR
   UI -->|short-lived links| ST
 ```
 
-The worker prepares recordings for playing, turns speech into text, makes feedback, builds copies of a learner's data, sends mail and deletes what has expired. Locally it runs inside the API.
+The worker prepares recordings for playing, turns speech into text, makes feedback, builds copies of a learner's data and deletes what has expired. Locally it runs inside the API. E-mails are sent by the API itself, right after it has answered.
 
 ## A practice session
 
