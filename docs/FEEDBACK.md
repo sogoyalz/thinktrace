@@ -48,6 +48,8 @@ For knowledge answers the check is weaker. Of the key points of 287 questions it
 
 **These numbers do not show that the feedback is right or useful.** The interviews were written by the project, partly with the help of AI, and the rules were developed on the same material. Only people judging real answers can show that; [evaluation/README.md](evaluation/README.md) says how, and it has not been done.
 
+On 132 synthetic cases that were written before the rules were run on them, the level was the wanted one in 57%. Wrong reasoning in fluent words was questioned in 3 of 20 cases, and right explanations in plain words were fully seen in 5 of 20 ([evaluation/BASELINE.md](evaluation/BASELINE.md)).
+
 ## Known limits
 
 - A false statement in fluent sentences with the right words is still "signs found".
