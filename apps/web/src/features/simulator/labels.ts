@@ -69,6 +69,20 @@ export function saysExplained(signal: string): boolean {
   return EXPLAINED.has(signal);
 }
 
+/**
+ * After a button with nothing behind it: one question the learner may answer in the notes or
+ * leave. It is about what they said they did, and never says whether that was right.
+ */
+export const PROMPTS: Readonly<Record<string, string>> = {
+  restates_problem: 'What comes in, and what must come out?',
+  asks_clarification: 'Which input made you ask?',
+  states_assumption: 'What did you assume, and where does the problem say it?',
+  proposes_brute: 'What does it do first, and what does it repeat?',
+  proposes_optimal: 'What must stay true after each step?',
+  states_complexity: 'What does n stand for, and what is counted?',
+  answers: 'What was the main point of your answer?',
+};
+
 export const HELP: readonly (readonly [signal: string, label: string])[] = [
   ['stuck', 'I am stuck'],
   ['asks_for_hint', 'Ask for a hint'],

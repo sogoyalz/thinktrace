@@ -58,7 +58,12 @@ test('a whole mock interview, reloaded in the middle, replays exactly', async ({
   await expectNoAxeViolations(page);
 
   // A slow approach first, a hint, then a better one.
-  await press(page, 'I restated the problem', 'I described a simple, slower approach');
+  await press(page, 'I restated the problem');
+  // Nothing was written: one question that may be left, once in this stage.
+  await expect(page.getByText('What comes in, and what must come out?')).toBeInViewport();
+  await expectNoAxeViolations(page);
+  await press(page, 'Skip this question', 'I described a simple, slower approach');
+  await expect(page.getByText(/For your notes, if you like/)).toBeHidden();
   await expect(page.getByText('Stage 3 of 6: Optimization')).toBeVisible();
   await press(page, 'Ask for a hint', 'Ask for a hint');
   await expect(talk).toContainText('which single other value would complete the pair?');

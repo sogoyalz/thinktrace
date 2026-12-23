@@ -14,6 +14,9 @@
  * A button is only the learner's word for it, so the interviewer never says that something was
  * good or right because of one. Each step also keeps what stood behind it: new notes, a
  * recording, or nothing but the button. Nothing is held back or counted against anyone for it.
+ * With nothing but the button, one short question is offered beside the interview, once in each
+ * stage. It is not one of the interviewer's lines, changes nothing in the rules, is not
+ * recorded, and may be left.
  *
  * Every step is saved as a `simulator.step` event, and each line as interviewer.prompt.started
  * and .ended, so a reload carries on from the same place and a replay can show the interview.
@@ -27,7 +30,7 @@ import {
   type TimedStep,
 } from './engine.ts';
 import type { InterviewScript } from './api.ts';
-import { saysExplained, signalLabel } from './labels.ts';
+import { PROMPTS, saysExplained, signalLabel } from './labels.ts';
 import type { Speaker } from './speaker.ts';
 
 const MINUTE = 60_000;
@@ -87,6 +90,8 @@ export interface InterviewView {
   readonly keyIdeaShown: boolean;
   /** The learner's last button got no answer, because everything there has been said. */
   readonly unanswered: boolean;
+  /** A question to write a line about, or null. It may be left. */
+  readonly prompt: string | null;
   readonly audioFailed: boolean;
   /** The interviewer's last turn has a recording. */
   readonly lastHasAudio: boolean;
@@ -124,6 +129,21 @@ const WORK = new Set([
 function isBacked(basis: Basis | null | undefined, signal: string): boolean {
   if (basis === 'room') return WORK.has(signal);
   return (basis === 'notes' || basis === 'recording') && saysExplained(signal);
+}
+
+/** The learner says they explained something, and there is only their word for it. */
+function onlyTold(basis: Basis | null | undefined, signal: string): boolean {
+  return basis === 'button' && saysExplained(signal);
+}
+
+function promptedStages(start: string, steps: readonly TimedStep[]): Set<string> {
+  const prompted = new Set<string>();
+  let stage = start;
+  for (const step of steps) {
+    if (onlyTold(step.basis, step.signal)) prompted.add(stage);
+    stage = step.stage;
+  }
+  return prompted;
 }
 
 function backedStages(start: string, steps: readonly TimedStep[]): ReadonlySet<string> {
@@ -165,6 +185,8 @@ export class Interview {
   #stageBegan: { notes: string; at: number };
   #lastTurn: { notes: string; at: number };
   #recordingSince: number | null = null;
+  /** Stages in which a question was offered already, also before a reload. */
+  readonly #prompted: Set<string>;
   readonly #recorded: { from: number; to: number }[] = [];
 
   constructor(options: InterviewOptions) {
@@ -188,6 +210,7 @@ export class Interview {
     this.#notes = options.notes ?? '';
     this.#stageBegan = { notes: this.#notes, at: this.#lastActivity };
     this.#lastTurn = this.#stageBegan;
+    this.#prompted = promptedStages(script.policy.start_stage, steps);
     this.#view = {
       backedStages: backedStages(script.policy.start_stage, steps),
       stage: this.#state.stage,
@@ -196,6 +219,7 @@ export class Interview {
       speaking: false,
       keyIdeaShown: this.#state.said.has(KEY_IDEA_LINE),
       unanswered: false,
+      prompt: null,
       audioFailed: false,
       lastHasAudio: this.#lastSay.some((id) => this.#lines.get(id)?.has_audio),
     };
@@ -247,6 +271,12 @@ export class Interview {
     this.#notes = text;
     this.#lastActivity = this.#options.recorder.time();
     this.#codingSince = null;
+    if (this.#view.prompt !== null && this.#behind('answers') === 'notes') this.skipPrompt();
+  }
+
+  /** The learner leaves the question, or has written something. */
+  skipPrompt(): void {
+    this.#update({ prompt: null });
   }
 
   /** The microphone started or stopped. Whether anything was said is not known here. */
@@ -388,6 +418,7 @@ export class Interview {
         : this.#view.backedStages,
       keyIdeaShown: state.said.has(KEY_IDEA_LINE),
       unanswered: !answered,
+      ...(fromRoom ? {} : { prompt: this.#promptFor(before.stage, signal, basis) }),
     });
     this.#steps += 1;
     if (step.say.length > 0) {
@@ -396,6 +427,12 @@ export class Interview {
       this.#say(step.say, signal);
     }
     return true;
+  }
+
+  #promptFor(stage: string, signal: string, basis: Basis): string | null {
+    if (!onlyTold(basis, signal) || this.#prompted.has(stage)) return null;
+    this.#prompted.add(stage);
+    return PROMPTS[signal] ?? null;
   }
 
   #remarks(step: Step & { readonly basis?: Basis | null }, index: number): Remark[] {
@@ -408,7 +445,7 @@ export class Interview {
               key: `${String(index)}-you`,
               who: 'learner' as const,
               text: told,
-              onlyTold: step.basis === 'button' && saysExplained(step.signal),
+              onlyTold: onlyTold(step.basis, step.signal),
             },
           ]),
       ...step.say.map((id) => ({

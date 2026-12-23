@@ -2,6 +2,7 @@ import { defined } from '../../test/defined.ts';
 import { interviewScript } from '../../test/interview.ts';
 import type { Basis, Step, TimedStep } from './engine.ts';
 import { CODING_QUIET_MS, Interview, type InterviewRecorder, QUIET_MS } from './interview.ts';
+import { PROMPTS, saysExplained } from './labels.ts';
 import type { Speaker } from './speaker.ts';
 
 const MINUTE = 60_000;
@@ -375,6 +376,79 @@ describe('what stands behind a button', () => {
     const again = setup({ steps: first.recorder.steps });
     expect(again.interview.getView().backedStages).toEqual(new Set(['understanding']));
   });
+});
+
+describe('the question that may be left', () => {
+  it('comes once in a stage, and only when there is nothing but the button', () => {
+    const { interview, recorder, tell } = setup();
+    const prompt = () => interview.getView().prompt;
+    tell('start');
+    expect(prompt()).toBeNull();
+    tell('restates_problem');
+    expect(prompt()).toBe('What comes in, and what must come out?');
+    const written = recorder.written.length;
+    interview.skipPrompt();
+    expect(prompt()).toBeNull();
+    // Leaving it is not recorded, and nothing asks again in this stage.
+    expect(recorder.written).toHaveLength(written);
+    tell('asks_clarification', 'states_assumption');
+    expect(prompt()).toBeNull();
+    // The room's own signals neither bring it nor take it away.
+    tell('proposes_optimal', 'answers');
+    expect(prompt()).toBe('What was the main point of your answer?');
+    interview.codeChanged(CODE);
+    expect(prompt()).not.toBeNull();
+    tell('stuck');
+    expect(prompt()).toBeNull();
+  });
+
+  it('goes when something is written, and does not come after notes or a recording', () => {
+    const { interview, tell } = setup();
+    tell('start', 'proposes_optimal');
+    interview.noteChanged('ab');
+    expect(interview.getView().prompt).not.toBeNull();
+    interview.noteChanged('A map holds every earlier value.');
+    expect(interview.getView().prompt).toBeNull();
+
+    const spoken = setup();
+    spoken.interview.recordingChanged(true);
+    spoken.tell('start');
+    spoken.recorder.now += 5000;
+    spoken.tell('proposes_optimal');
+    expect(spoken.recorder.steps.at(-1)?.basis).toBe('recording');
+    expect(spoken.interview.getView().prompt).toBeNull();
+  });
+
+  it('does not come back after a reload', () => {
+    const first = setup();
+    first.tell('start', 'restates_problem');
+    const again = setup({ steps: first.recorder.steps });
+    expect(again.interview.getView().prompt).toBeNull();
+    again.tell('states_assumption');
+    expect(again.interview.getView().prompt).toBeNull();
+  });
+
+  it('changes nothing in the interview: the same buttons give the same steps', () => {
+    const signals = ['start', 'proposes_optimal', 'answers', 'code_done', 'answers', 'answers'];
+    const quiet = setup();
+    const leaving = setup();
+    quiet.tell(...signals);
+    for (const signal of signals) {
+      leaving.tell(signal);
+      leaving.interview.skipPrompt();
+    }
+    expect(leaving.recorder.steps).toEqual(quiet.recorder.steps);
+    // To the end on buttons alone: every stage is shown as the learner's word only.
+    quiet.tell('finishes');
+    const { stage, backedStages } = quiet.interview.getView();
+    expect([stage, backedStages.size]).toEqual(['done', 0]);
+  });
+});
+
+it('never praises an answer, whatever button is pressed', () => {
+  const said = /\b(right|correct|great|good job|well done|perfect|excellent|exactly)\b/i;
+  expect(Object.keys(PROMPTS).every(saysExplained)).toBe(true);
+  expect(Object.values(PROMPTS).filter((text) => said.test(text))).toEqual([]);
 });
 
 it('reacts to words it hears from a recording, once, and only while the interview runs', () => {

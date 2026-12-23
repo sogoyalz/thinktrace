@@ -13,7 +13,8 @@ A clip is never played twice in one session. The hint level resets when the stag
 
 This is a pure, deterministic reference model for the app. It uses no network and no randomness:
 the same problem and events always give the same clips. Run it with
-`uv run python -m tools.simulator <problem_id> <event> ...`.
+`uv run python -m tools.simulator <problem_id> <event> ...`. With `--table` it writes every rule
+as one readable table to docs/INTERVIEWER.md.
 """
 
 from __future__ import annotations
@@ -27,6 +28,24 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "content" / "simulator" / "policy.json"
 PROBLEMS = ROOT / "content" / "problems"
+MANIFEST = ROOT / "content" / "audio" / "manifest.json"
+TABLE = ROOT / "docs" / "INTERVIEWER.md"
+
+TABLE_INTRO = """# What the interviewer does, rule by rule
+
+Written by `uv run python -m tools.simulator --table` from `content/simulator/policy.json`. Do not change it by hand.
+
+The interviewer follows these rules and nothing else. It does not understand speech, and it never says that an answer was right. What sets a rule off is a button that the learner presses, or something that the room sees: code, a test run, the clock, a quiet spell, or certain words in the text of a recording. The first rule for the stage counts, and else the one for any stage.
+
+- **or** between two lines: the first one that has not been said yet in this interview. No line is said twice.
+- **the problem's own question**: the next follow-up that belongs to the problem and that stage.
+- **the next hint**: one step up the ladder below. A new stage starts it again.
+- When nothing is left to say, the learner is told so and carries on.
+
+Three programs run these rules: this repository's reference (`tools/simulator.py`), the website (`apps/web/src/features/simulator/engine.ts`) and the API (`apps/api/thinktrace_api/simulator/engine.py`). All three are tested against the same interviews in `content/simulator/fixtures.json`. A session keeps the rules of the content release that it began with.
+
+What stood behind each step is kept with it as `basis`: `room`, `notes`, `recording` or `button`. A recording shows that the microphone was on, not that the answer was right. With only a button, the website offers one short question to answer in the notes, once in each stage. It may be left, and changes none of this.
+"""  # noqa: E501
 
 
 @dataclass
@@ -125,11 +144,39 @@ def run(problem_id: str, events: list[str], policy: dict[str, Any] | None = None
     return session.steps
 
 
+def table() -> str:
+    """Every rule with the words that are said, as Markdown."""
+    policy = load_policy()
+    assets = json.loads(MANIFEST.read_text(encoding="utf-8"))["assets"]
+    words = {asset["asset_id"]: asset["display_text"] for asset in assets}
+
+    def say(option: str) -> str:
+        if option.startswith("fu:"):
+            return f"the problem's own question about {option[3:]}"
+        return "the next hint" if option == "hint:next" else f"“{words[option]}”"
+
+    rows = [TABLE_INTRO, "## The rules\n", "| Stage | When | The interviewer says | Next stage | Why |", "|" + "---|" * 5]
+    for rule in policy["rules"]:
+        lines = "<br>".join(" **or** ".join(map(say, selector.split("|"))) for selector in rule["say"])
+        stage = "any" if rule["stage"] == "*" else rule["stage"]
+        when = policy["events"][rule["event"]]
+        rows.append(f"| {stage} | {when} | {lines} | {rule['next'] or 'the same'} | {rule['why']} |")
+    rows += ["\n## The hints\n", "| Step | What it is |", "|---|---|"]
+    rows += [f"| {level} | {rung['kind']} |" for level, rung in policy["hint_ladder"].items()]
+    return "\n".join(rows) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("problem_id")
-    ap.add_argument("events", nargs="+")
+    ap.add_argument("problem_id", nargs="?")
+    ap.add_argument("events", nargs="*")
+    ap.add_argument("--table", action="store_true", help="write docs/INTERVIEWER.md")
     args = ap.parse_args(argv)
+    if args.table:
+        TABLE.write_text(table(), encoding="utf-8")
+        return 0
+    if not args.problem_id or not args.events:
+        ap.error("give a problem and at least one event, or --table")
     for s in run(args.problem_id, args.events):
         print(f"{s.event:<28} -> {s.stage:<15} hint {s.hint_level}  {' '.join(s.say) or '(no clip)'}")
     return 0
