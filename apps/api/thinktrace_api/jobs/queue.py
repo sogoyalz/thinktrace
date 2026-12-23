@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,6 +23,8 @@ TRANSCRIBE_RECORDING = "recording.transcribe"
 BUILD_EXPORT = "account.export"
 
 JOB_TIMEOUT_SECONDS = 600
+# Longer than any job that stores files may run, its worker's death included.
+DELETE_AGAIN_AFTER = timedelta(hours=2)
 
 
 class JobError(Exception):
@@ -81,3 +83,10 @@ def delete_files(db: AsyncSession, prefix: str, *, at: datetime | None = None) -
     job = enqueue(db, DELETE_FILES, {"prefix": prefix}, max_attempts=100)
     if at is not None:
         job.run_after = at
+
+
+def delete_files_for_good(db: AsyncSession, prefix: str) -> None:
+    """Remove a folder whose owner is gone: now, and once more later. A job that ran out of time
+    may still be storing a file, and no job is left that knows of it."""
+    delete_files(db, prefix)
+    delete_files(db, prefix, at=datetime.now(UTC) + DELETE_AGAIN_AFTER)

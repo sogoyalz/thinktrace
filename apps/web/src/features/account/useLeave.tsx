@@ -4,25 +4,28 @@
  * time. Otherwise everything the account left in this browser goes, with no question asked.
  */
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { Button } from '../../components/ui/Button.tsx';
 import { Dialog } from '../../components/ui/Dialog.tsx';
 import { toast } from '../../stores/toasts.ts';
 import { useSession, useSignOut } from '../auth/session.ts';
 import { describeOnlyHere } from './onlyHere.ts';
+import { useGoHome } from './useGoHome.ts';
 
 const deviceData = () => import('./deviceData.ts');
 
 export function useLeave() {
   const userId = useSession().user?.id ?? null;
   const signOut = useSignOut();
-  const navigate = useNavigate();
+  const goHome = useGoHome();
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<{ everywhere: boolean; items: string[] } | null>(null);
 
   async function go(everywhere: boolean, clear: boolean) {
     setAsking(null);
     setBusy(true);
+    // Leave first. A page for signed-in people would otherwise send them to sign in again, and a
+    // page that keeps drafts could write one after this browser was cleared.
+    await goHome();
     try {
       if (clear && userId !== null) {
         await deviceData()
@@ -43,7 +46,6 @@ export function useLeave() {
       );
     } finally {
       setBusy(false);
-      void navigate('/');
     }
   }
 

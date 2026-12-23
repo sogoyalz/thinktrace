@@ -301,6 +301,8 @@ async def forget_words(db: AsyncSession, recording: Recording) -> None:
     since = await db.scalar(select(func.min(Transcript.created_at)).where(Transcript.recording_id == recording.id))
     if since is None or recording.session_id is None:
         return
+    # Held first, so that feedback being stored right now is seen, and deleted, below.
+    await db.execute(select(PracticeSession.id).where(PracticeSession.id == recording.session_id).with_for_update())
     await db.execute(
         delete(Evaluation).where(Evaluation.session_id == recording.session_id, Evaluation.created_at >= since)
     )

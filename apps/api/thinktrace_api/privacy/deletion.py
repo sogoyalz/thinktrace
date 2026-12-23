@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from thinktrace_api import audit
 from thinktrace_api.config import Settings
-from thinktrace_api.jobs.queue import DELETE_FILES, delete_files
+from thinktrace_api.jobs.queue import DELETE_FILES, delete_files_for_good
 from thinktrace_api.models import AuditEntry, Job, User
 from thinktrace_api.privacy.export import exports_prefix
 from thinktrace_api.recordings import user_prefix
@@ -38,5 +38,5 @@ async def forget_user(db: AsyncSession, settings: Settings, user: User) -> None:
         # export after its 24 hours.
         planned = Job.payload["prefix"].astext.startswith(prefix, autoescape=True)
         await db.execute(delete(Job).where(Job.kind == DELETE_FILES, Job.status != "running", planned))
-        delete_files(db, prefix)
+        delete_files_for_good(db, prefix)
     audit.record(db, "account.deleted")

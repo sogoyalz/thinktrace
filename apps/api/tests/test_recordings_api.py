@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient, Response
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
 from tests import factories as f
@@ -25,7 +25,7 @@ from thinktrace_api.auth.passwords import hash_password
 from thinktrace_api.jobs.queue import JobContext
 from thinktrace_api.jobs.worker import Worker
 from thinktrace_api.models import Consent, ContentRelease, Job, Recording, RecordingChunk, User
-from thinktrace_api.recordings import MAX_CHUNK_BYTES, media
+from thinktrace_api.recordings import MAX_CHUNK_BYTES, audio_key, media
 from thinktrace_api.routers import recordings as recordings_router
 from thinktrace_api.routers.common import not_found
 from thinktrace_api.storage import LocalStorage
@@ -441,6 +441,38 @@ async def test_deleting_a_recording_while_it_is_joined_leaves_no_file(
     session_id = (await ada.start())["id"]
     recording_id = await ada.record(pieces(tone(tmp_path, "audio/webm")), session_id=session_id)
     assert (await ada.send("DELETE", f"/recordings/{recording_id}")).status_code == 204
+    await work(connection, store)
+    assert files(store) == []
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("whole_account", [False, True])
+async def test_a_file_stored_after_everything_was_deleted_goes_as_well(
+    ada: Speaker,
+    connection: AsyncConnection,
+    store: LocalStorage,
+    session: AsyncSession,
+    tmp_path: Path,
+    whole_account: bool,
+) -> None:
+    """A job that ran out of time, or whose worker died, may still have a thread that is storing
+    its file. By then the recording is gone, and the job that deletes its files has already run."""
+    recording_id = await ada.record(pieces(tone(tmp_path, "audio/webm")), session_id=(await ada.start())["id"])
+    if whole_account:
+        ada.user.password_hash = await hash_password("a long enough password")
+        await session.commit()
+        deleted = await ada.send("DELETE", "/me", {"password": "a long enough password"})
+    else:
+        deleted = await ada.send("DELETE", f"/recordings/{recording_id}")
+    assert deleted.status_code == 204, deleted.text
+    await work(connection, store)
+    assert files(store) == []
+    late = tmp_path / "late"
+    late.write_bytes(b"sound")
+    key = audio_key(ada.user.id, uuid.UUID(recording_id), "audio/webm")
+    store.put_file(key, late, content_type="audio/webm", sha256="")
+    await session.execute(update(Job).values(run_after=func.now()))  # some hours later
+    await session.commit()
     await work(connection, store)
     assert files(store) == []
 

@@ -1,6 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { type SubmitEvent, useId, useState } from 'react';
-import { useNavigate } from 'react-router';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Dialog } from '../../components/ui/Dialog.tsx';
@@ -12,10 +11,11 @@ import { toast } from '../../stores/toasts.ts';
 import { type User, switchUser } from '../auth/session.ts';
 import { SignInAgain } from './SignInAgain.tsx';
 import { asksToSignInAgain, useDeleteAccount } from './api.ts';
+import { useGoHome } from './useGoHome.ts';
 
 export function DeleteAccountCard({ user }: { readonly user: User }) {
   const client = useQueryClient();
-  const navigate = useNavigate();
+  const goHome = useGoHome();
   const remove = useDeleteAccount();
   const formId = useId();
   const [open, setOpen] = useState(false);
@@ -51,7 +51,7 @@ export function DeleteAccountCard({ user }: { readonly user: User }) {
       .then((device) => device.clearDeviceData(user.id))
       .catch(() => undefined);
     // Leave first: this page is only for people who are signed in, and would ask them to sign in.
-    await navigate('/');
+    await goHome();
     forgetCsrfToken();
     switchUser(client, null);
     toast.success('Your account and everything in it are deleted.');
