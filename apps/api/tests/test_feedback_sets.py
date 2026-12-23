@@ -1,0 +1,40 @@
+"""The sets of cases stay what they were, and apart from each other. The rules are not run here."""
+
+import json
+from typing import Any
+
+from tests.unseen_feedback import DATA, LEVELS, cases_hash, moved
+
+# Sealed on 23 December 2026, before any rule was changed for docs/FEEDBACK_IMPROVEMENT_PLAN.md.
+HOLDOUT = "1cd326771e65dc482dca7910903d4c610a132bb0448e913600a0a59784a67f3d"
+UNSEEN = "b0b5edf24056344346c201e7a86ed0428de39b35b6e15a523e252fdea6135193"
+
+
+def _load(name: str) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads((DATA / f"feedback_{name}.json").read_text(encoding="utf-8"))
+    return data
+
+
+def test_the_frozen_sets_are_unchanged() -> None:
+    assert cases_hash(_load("holdout")) == HOLDOUT
+    assert cases_hash(_load("unseen")) == UNSEEN
+
+
+def test_no_problem_is_in_two_sets() -> None:
+    problems = [{case["problem"] for case in _load(name)["cases"]} for name in ("unseen", "dev", "holdout")]
+    assert sum(len(found) for found in problems) == len(set.union(*problems)) == 30
+
+
+def test_every_case_is_whole() -> None:
+    for name in ("unseen", "dev", "holdout"):
+        data = _load(name)
+        cases = data["cases"]
+        assert len({case["id"] for case in cases}) == len(cases)
+        assert all(case["wanted"] in LEVELS and case["words"] and case["reason"] for case in cases)
+        assert all(case["code"] is None or case["code"] in data["codes"] for case in cases)
+
+
+def test_what_moved_says_if_it_was_meant_to() -> None:
+    cases = [{"id": "a", "part": "approach", "wanted": "conflict", "words": "x"}]
+    assert moved(cases, {"a": "found"}, {"a": "found"}) == []
+    assert "misleading praise -> as wanted" in moved(cases, {"a": "found"}, {"a": "conflict"})[0]
