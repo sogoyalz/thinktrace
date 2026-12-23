@@ -27,7 +27,7 @@ The audit read about 56 source files in depth and measured the rest by tests and
 | TT-13 | Medium | Outdated documents | Resolved | |
 | TT-14 | High | Feedback has never been compared with people | Open: procedure ready, needs people | V |
 | TT-15 | High | No person has reviewed the teaching content | Open: tools ready, needs a person | V |
-| TT-16 | High | Nobody has listened to the audio | Open: tools ready, needs a person | V |
+| TT-16 | High | Nobody has listened to the audio | Open: 2 of 2,282 heard, on 23 December 2026; the rest needs a person | V |
 | TT-17 | High | The right to publish the audio is not settled | Open: playing on the site is decided, the provider's terms are not settled | B (with audio), V |
 | TT-18 | Medium | No licence chosen | Resolved | |
 | TT-19 | Medium | No address for security reports | Open: prepared, turned on right after the switch | |

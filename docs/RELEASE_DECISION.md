@@ -63,4 +63,4 @@ Any of these stops the release, however good the rest is.
 
 ## What was not done, and by whom it can be
 
-No person has been watched, no feedback was compared with a person's judgement, no content approved, no clip listened to for approval, no account opened, nothing bought or deployed. Real Google sign-in, Safari, VoiceOver, real microphones and phones are open ([MANUAL_TESTING.md](MANUAL_TESTING.md)).
+No person has been watched, no feedback was compared with a person's judgement, no content approved, two of 2,282 clips heard and approved, no account opened, nothing bought or deployed. Real Google sign-in, Safari, VoiceOver, real microphones and phones are open ([MANUAL_TESTING.md](MANUAL_TESTING.md)).

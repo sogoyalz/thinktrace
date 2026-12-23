@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "note": "decisions from an actual listening session in tools/audio/review.py; clips not listed here have not been reviewed by ear",
+  "decisions": {
+    "course-03-initial-approach-02": {
+      "decision": "approved",
+      "reason": "heard to the end by the owner on the website's front page, not on the listening page; confirmed in chat on 2026-12-23",
+      "action": "",
+      "file_sha256": "1426a90f14bfa716b286a9756b3626e6927ceb054c971721cc54189fa76755aa",
+      "reviewed_at": "2026-12-23T22:06:00Z"
+    },
+    "course-03-initial-approach-03": {
+      "decision": "approved",
+      "reason": "heard to the end by the owner on the website's front page, not on the listening page; confirmed in chat on 2026-12-23",
+      "action": "",
+      "file_sha256": "c65329dd646c3c5b8f7a5bf41a12f48553c41819a17be0cf5f74228756275902",
+      "reviewed_at": "2026-12-23T22:06:00Z"
+    }
+  },
+  "updated_at": "2026-12-23T22:09:25Z"
+}
