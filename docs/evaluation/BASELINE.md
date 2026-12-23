@@ -48,3 +48,16 @@ The strong interviews here are the 25 scripts named `-strong`. The five older on
 ## Changing a rule
 
 `tests/test_feedback_cases.py` compares every number with `tests/data/feedback_baseline.json`. When a change is meant, raise `RULES_REVISION`, freeze the numbers again and say here what moved.
+
+## Unseen cases: written before they were run
+
+132 cases about ten other problems are in `apps/api/tests/data/feedback_unseen.json`. They, their labels and the program that counts (`tests/unseen_feedback.py`) were committed before the rules were run on them. Rules: revision 4, files `fcb87a91eef106c3`.
+
+How they were labelled, for the part that the case is about:
+
+| Label | When |
+|---|---|
+| Found | The part is explained with what it needs: how the method works, why the answer is right, time and space that fit the code, two test cases with results, or decisions with reasons |
+| Partly | Something true is there and something needed is missing |
+| Check this | It does not go with the problem, the code or a plain fact |
+| Not observed | Nothing about this part, or only that it was not done |
