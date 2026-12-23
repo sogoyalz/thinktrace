@@ -74,12 +74,19 @@ test('the Pair Sum demonstration', async ({ page }) => {
   await toFeedback(page);
   await picture(page, '2-review');
 
-  // From the evidence to its moment, and back.
+  // From the failed run to its moment, where the code is, and back.
   await page
+    .getByRole('list', { name: 'What the question is about' })
+    .getByRole('listitem')
+    .filter({ hasText: 'In a test run' })
     .getByRole('button', { name: /in the replay$/ })
-    .first()
     .click();
-  await expect(page.getByRole('button', { name: 'Back to where you were' })).toBeVisible();
+  const code = page.getByRole('group', { name: 'Code, in Python' });
+  await expect(code).toContainText('seen[value] = i');
+  await expect(page.getByText('6 of 9 tests passed', { exact: true })).toBeVisible();
+  await code.evaluate((element) => {
+    element.scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
   await picture(page, '3-the-moment');
   await page.getByRole('button', { name: 'Back to where you were' }).click();
 
