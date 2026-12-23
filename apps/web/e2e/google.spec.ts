@@ -4,7 +4,8 @@
  * password, and stopping halfway.
  */
 import { type Page, expect, test } from '@playwright/test';
-import { API, expectNoAxeViolations } from './support.ts';
+import { API, expectNoAxeViolations, signInAs } from './support.ts';
+import { GOOGLE_PORT } from './slot.ts';
 
 /** The API counts new accounts and password tries by address. These come from one of their own. */
 test.beforeEach(async ({ page }) => {
@@ -59,7 +60,24 @@ test('somebody new gets an account, and comes back to it with one button', async
   await expect(page.getByRole('heading', { level: 1, name: 'Create your account' })).toBeVisible();
 });
 
+/** Who is signed in, and the ids of their practice sessions. */
+async function whose(page: Page) {
+  const me = (await (await page.request.get(`${API}/api/v1/auth/me`)).json()) as { id: string };
+  const list = (await (await page.request.get(`${API}/api/v1/sessions`)).json()) as {
+    items: { id: string }[];
+  };
+  return { id: me.id, sessions: list.items.map(({ id }) => id) };
+}
+
 test('an account with a password is connected once the password is typed', async ({ page }) => {
+  await signInAs(page, 'e2e-connects@gmail.com');
+  await page.goto('/practice/pair-sum/setup');
+  await page.getByRole('button', { name: 'Start the session' }).click();
+  await expect(page).toHaveURL(/\/practice\/session\/[0-9a-f-]{36}$/);
+  const before = await whose(page);
+  expect(before.sessions).toHaveLength(1);
+  await page.context().clearCookies();
+
   await page.goto('/login');
   await chooseAtGoogle(page, 'e2e-connects@gmail.com');
   await expect(
@@ -73,11 +91,31 @@ test('an account with a password is connected once the password is typed', async
   await password.fill('a long practice passphrase');
   await page.getByRole('button', { name: 'Connect and sign in' }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
+  expect(await whose(page)).toEqual(before);
 
   await page.context().clearCookies();
   await page.goto('/login?next=%2Fsettings');
   await chooseAtGoogle(page, 'e2e-connects@gmail.com');
   await expect(page).toHaveURL(/\/settings$/);
+  expect(await whose(page)).toEqual(before);
+
+  // With Google away, the password still opens the same account.
+  await page.context().clearCookies();
+  await page.route(`http://127.0.0.1:${String(GOOGLE_PORT)}/**`, (route) => route.abort());
+  await page.goto('/login?next=%2Fsettings');
+  const refused = page.waitForEvent('requestfailed', (request) =>
+    request.url().includes(`:${String(GOOGLE_PORT)}/`),
+  );
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await refused;
+  // The browser's own page for a site that cannot be reached.
+  await page.waitForURL(/^chrome-error:/);
+  await page.goto('/login?next=%2Fsettings');
+  await page.getByLabel('E-mail address').fill('e2e-connects@gmail.com');
+  await page.getByLabel('Password', { exact: true }).fill('a long practice passphrase');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  expect(await whose(page)).toEqual(before);
 });
 
 test('stopping at Google, or an address it has not checked, signs nobody in', async ({ page }) => {

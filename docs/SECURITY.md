@@ -95,6 +95,10 @@ Off until the API has both keys. It follows OpenID Connect, with the code flow a
 
 **What is kept:** Google's number, next to the user. The key to the profile that Google sends along is dropped, and no lasting access is asked for. The signature of the ID token is not checked, because it comes straight from Google over https in answer to our own request; [Google's documentation](https://developers.google.com/identity/openid-connect/openid-connect) allows that.
 
+**Status: tried with the stand-in only.** Nobody has written down a sign-in with a real Google account yet ([MANUAL_TESTING.md](MANUAL_TESTING.md), section 6). Without the two keys the button is not there, and signing in with a password does not depend on Google.
+
+**Who can take access away.** Learners end their own sign-ins in Settings. An admin can suspend an account, which ends its sign-ins at once. Whoever owns the project at Google can delete the client or its secret, which stops Google sign-in for everybody; accounts with a password carry on, and the others get one with a password reset.
+
 **Checks:** `tests/test_google_api.py` and `e2e/google.spec.ts` use a stand-in for Google (`tests/google_server.py`) and try forged, expired, changed, reused and stolen replies. The stand-in can only be on the same computer, and staging and production refuse to start with it. Neither can say whether the real keys are right: the owner tries that by hand ([MANUAL_TESTING.md](MANUAL_TESTING.md)).
 
 ## Privacy
