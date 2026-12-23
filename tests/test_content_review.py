@@ -29,7 +29,11 @@ def test_everything_is_listed_once_in_the_order_of_the_review() -> None:
     assert [i.step for i in found] == sorted(i.step for i in found)
     counts = Counter(i.step for i in found)
     assert set(counts) == set(range(len(review.STEPS)))
-    assert (counts[0], counts[1], counts[2], counts[3] + counts[4], counts[5], counts[6]) == (30, 30, 287, 90, 16, 30)
+    assert (counts[0], counts[1], counts[2], counts[3], counts[4], counts[5], counts[6]) == (
+        *(30, 30, 287),
+        *(60, 30),  # a strong and a weak interview for each problem, and a recovery
+        *(16, 30),
+    )
 
 
 def test_nothing_counts_until_a_person_decides() -> None:
@@ -100,3 +104,23 @@ def test_the_record_in_the_repository_is_sound() -> None:
         assert decision["reviewer"].strip()
         assert len(decision["sha256"]) == 64
     json.dumps(load_record())
+
+
+def test_every_problem_has_one_interview_of_each_kind() -> None:
+    kinds: dict[str, list[str]] = {}
+    for item in items():
+        if item.step in (3, 4):
+            kinds.setdefault(item.body["problem_id"], []).append(item.id.rsplit("-", 1)[1].replace("good", "strong"))
+    assert len(kinds) == 30
+    assert all(sorted(found) == ["recover", "strong", "weak"] for found in kinds.values())
+
+
+def test_the_starter_page_has_five_whole_problems_and_approves_nothing() -> None:
+    few, look_at = review.starter(items())
+    assert Counter(i.step for i in few) == {0: 5, 1: 5, 3: 10, 4: 5}
+    assert "problem/pair-sum" in look_at and set(look_at) <= {i.id for i in few}
+    record = empty()
+    made = page(few, record, "Ann", {}, look_at)
+    assert "Hint 2 comes close to naming the map" in made
+    assert "knowledge/" not in made
+    assert {state(i, record) for i in few} == {"not reviewed"}
