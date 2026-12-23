@@ -122,6 +122,7 @@ function deps(outbox: Outbox, server: FakeServer, extra: Partial<RecorderDeps> =
     noteDelayMs: 20,
     uploadDelayMs: 5,
     baseBackoffMs: 5,
+    storeAgainMs: 20,
     newId: () => {
       ids += 1;
       return `0193b3a0-0000-7000-9000-${String(ids).padStart(12, '0')}`;
@@ -628,7 +629,10 @@ describe('SessionRecorder', () => {
     const id = sessionId();
     const { recorder } = await SessionRecorder.open(start(id), deps(outbox, server));
     const add = vi.spyOn(outbox, 'add').mockRejectedValueOnce(new Error('QuotaExceededError'));
-    await expect(recorder.revealHint('hint-1', 1)).rejects.toThrow('QuotaExceededError');
+    await expect(recorder.revealHint('hint-1', 1)).rejects.toMatchObject({
+      code: 'not_stored',
+      cause: { message: 'QuotaExceededError' },
+    });
     await recorder.revealHint('hint-2', 2);
     add.mockRestore();
     await recorder.flush();
@@ -1030,5 +1034,130 @@ describe('runPayload', () => {
     expect(payload.cases[0]?.got).toHaveLength(200);
     expect(payload.passed).toBe(0);
     expect(payload.total).toBe(100);
+  });
+});
+
+describe('work the device cannot keep, and work from elsewhere', () => {
+  /** An outbox whose device refuses to store or read while `broken` says so. */
+  class FailingOutbox extends MemoryOutbox {
+    broken: 'add' | 'pending' | null = null;
+
+    override add(...args: Parameters<MemoryOutbox['add']>): Promise<void> {
+      if (this.broken === 'add') return Promise.reject(new Error('QuotaExceededError'));
+      return super.add(...args);
+    }
+
+    override pending(id: string): ReturnType<MemoryOutbox['pending']> {
+      if (this.broken === 'pending') return Promise.reject(new Error('The database is closed'));
+      return super.pending(id);
+    }
+  }
+
+  it('never says "saved" while an edit could not be stored, and stores it by itself later', async () => {
+    const outbox = new FailingOutbox();
+    const server = new FakeServer();
+    const states: string[] = [];
+    const { recorder } = await SessionRecorder.open(
+      start(sessionId()),
+      deps(outbox, server, { onUpload: (state) => states.push(state.kind) }),
+    );
+    await recorder.flush();
+    outbox.broken = 'add';
+    recorder.codeChanged('typed while the disk is full');
+    recorder.noteChanged(NOTES_ID, 'a note while the disk is full');
+    await waitFor(() => {
+      expect(recorder.uploadState.kind).toBe('unstored');
+    });
+    expect(states.at(-1)).toBe('unstored');
+
+    outbox.broken = null;
+    await waitFor(() => {
+      expect(server.resume().code?.source).toBe('typed while the disk is full');
+      expect(server.resume().notes[NOTES_ID]).toBe('a note while the disk is full');
+    });
+    await waitFor(() => {
+      expect(recorder.uploadState.kind).toBe('saved');
+    });
+    expect(states.at(-1)).toBe('saved');
+    await recorder.close();
+  });
+
+  it('gives an answer when the device cannot read what is waiting, and can try again', async () => {
+    const outbox = new FailingOutbox();
+    const server = new FakeServer();
+    const { recorder } = await SessionRecorder.open(start(sessionId()), deps(outbox, server));
+    await recorder.flush();
+    outbox.broken = 'pending';
+    const ended = recorder.end().then(
+      () => 'ended',
+      () => 'refused',
+    );
+    const waited = new Promise((resolve) => setTimeout(resolve, 500, 'hangs'));
+    expect(await Promise.race([ended, waited])).toBe('refused');
+    outbox.broken = null;
+    await recorder.end();
+    expect(server.events().at(-1)?.type).toBe('session.ended');
+    expect(server.events().filter((event) => event.type === 'session.ended')).toHaveLength(1);
+    await recorder.close();
+  });
+
+  it('stores work once when the answer to a batch is lost', async () => {
+    const outbox = new MemoryOutbox();
+    const server = new FakeServer();
+    let lose = false;
+    const send: RecorderDeps['send'] = async (id, events) => {
+      const answer = await server.send(id, events);
+      if (!lose) return answer;
+      lose = false;
+      throw offline();
+    };
+    const { recorder } = await SessionRecorder.open(
+      start(sessionId()),
+      deps(outbox, server, { send }),
+    );
+    await recorder.flush();
+    lose = true;
+    recorder.codeChanged('the final code');
+    await recorder.end();
+    const code = server.events().filter((event) => event.type === 'code.snapshot');
+    expect(code.map((event) => event.payload.source)).toEqual([STARTER, 'the final code']);
+    expect(server.events().map((event) => event.seq)).toEqual([1, 2, 3, 4]);
+    expect(await outbox.pending(server.batches[0]?.[0]?.event_id ?? '')).toEqual([]);
+    await recorder.close();
+  });
+
+  it('does not bring back an old note over a newer one written on another device', async () => {
+    const id = sessionId();
+    const outbox = new MemoryOutbox();
+    const server = new FakeServer();
+    // The server stored the note, but the page closed before the answer came.
+    let lost = false;
+    const send: RecorderDeps['send'] = async (session, events) => {
+      const answer = await server.send(session, events);
+      if (lost) throw offline();
+      return answer;
+    };
+    const here = await SessionRecorder.open(start(id), deps(outbox, server, { send }));
+    await here.recorder.flush();
+    lost = true;
+    here.recorder.noteChanged(NOTES_ID, 'written here first');
+    await waitFor(() => {
+      expect(server.resume().notes[NOTES_ID]).toBe('written here first');
+    });
+    here.recorder.stop();
+    // The learner goes on at another device.
+    const there = await SessionRecorder.open(
+      start(id, server.resume()),
+      deps(new MemoryOutbox(), server),
+    );
+    there.recorder.noteChanged(NOTES_ID, 'written there later');
+    await there.recorder.close();
+
+    const back = await SessionRecorder.open(start(id, server.resume()), deps(outbox, server));
+    expect(back.restored.notes[NOTES_ID]).toBe('written there later');
+    await back.recorder.end();
+    expect(server.resume().notes[NOTES_ID]).toBe('written there later');
+    const seqs = server.events().map((event) => event.seq);
+    expect(seqs).toEqual(seqs.map((_, index) => index + 1));
   });
 });

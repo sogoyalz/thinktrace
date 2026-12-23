@@ -49,6 +49,8 @@ import { EndSessionDialog } from '../../features/practice/room/EndSessionDialog.
 import { ProblemPane } from '../../features/practice/room/ProblemPane.tsx';
 import { type Outcome, ResultsPane } from '../../features/practice/room/ResultsPane.tsx';
 import { RoomPanes, WIDE_QUERY } from '../../features/practice/room/RoomPanes.tsx';
+import { LeftBehindNotice } from '../../features/practice/room/LeftBehindNotice.tsx';
+import { UNSTORED } from '../../features/practice/room/saveMessages.ts';
 import { SaveStatus } from '../../features/practice/room/SaveStatus.tsx';
 import { SessionTimer } from '../../features/practice/room/SessionTimer.tsx';
 import { forgetRecorder, useSessionRecorder } from '../../features/practice/useSessionRecorder.ts';
@@ -527,6 +529,13 @@ function Room({
         </div>
       </div>
 
+      {upload.kind === 'unstored' && (
+        <p className="flex items-start gap-2 rounded-control border border-bad bg-bad-soft p-3 text-sm">
+          <Icon name="alert" className="mt-0.5 shrink-0 text-bad" />
+          {UNSTORED}
+        </p>
+      )}
+
       {!persistent && (
         <p className="flex items-start gap-2 rounded-control border border-warn bg-warn-soft p-3 text-sm">
           <Icon name="alert" className="mt-0.5 shrink-0" />
@@ -609,6 +618,7 @@ function SessionClosed({ detail }: { readonly detail: SessionDetail }) {
           </ButtonLink>
         </div>
       </Card>
+      <LeftBehindNotice detail={detail} />
     </div>
   );
 }

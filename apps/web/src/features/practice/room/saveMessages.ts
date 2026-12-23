@@ -11,6 +11,9 @@ export function waitingReason(error: ApiError): string {
   return 'ThinkTrace is having trouble saving.';
 }
 
+export const UNSTORED =
+  'Your newest edits are only on this page: this browser could not store them, and its storage may be full. Keep the page open. Saving is tried again every few seconds.';
+
 const NAMES: Partial<Record<SessionEvent['type'], string>> = {
   'code.snapshot': 'one version of your code',
   'candidate.note': 'one version of your notes',

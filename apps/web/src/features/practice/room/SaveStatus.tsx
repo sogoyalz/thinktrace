@@ -6,7 +6,7 @@
 import { Button } from '../../../components/ui/Button.tsx';
 import { Icon, Spinner } from '../../../components/ui/Icon.tsx';
 import type { UploadState } from '../recorder/uploader.ts';
-import { refusedName, stoppedReason, waitingReason } from './saveMessages.ts';
+import { refusedName, stoppedReason, UNSTORED, waitingReason } from './saveMessages.ts';
 
 interface SaveStatusProps {
   readonly upload: UploadState;
@@ -16,6 +16,7 @@ interface SaveStatusProps {
 }
 
 function announcement(upload: UploadState): string {
+  if (upload.kind === 'unstored') return UNSTORED;
   if (upload.kind === 'waiting') {
     return `${waitingReason(upload.error)} Your work is kept on this device and will be sent as soon as that works again.`;
   }
@@ -42,6 +43,12 @@ export function SaveStatus({ upload, onRetry, onLeaveOut }: SaveStatusProps) {
         <span className="flex items-center gap-1.5 font-semibold text-ink">
           <Icon name="alert" className="text-warn" />
           Kept on this device
+        </span>
+      )}
+      {upload.kind === 'unstored' && (
+        <span className="flex items-center gap-1.5 font-semibold text-bad">
+          <Icon name="alert" />
+          Newest edits not saved
         </span>
       )}
       {upload.kind === 'stopped' && (
