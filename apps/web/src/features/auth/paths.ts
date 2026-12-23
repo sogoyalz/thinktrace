@@ -6,7 +6,9 @@ export function loginPath(next: string): string {
 
 /** A path inside this site to go to after signing in, or "/" for anything suspicious. */
 export function safeNext(next: string | null | undefined): string {
-  if (!next?.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return '/';
+  if (!next?.startsWith('/') || next.startsWith('//')) return '/';
+  // Browsers read a backslash as a slash, and leave out tabs and line ends.
+  if (/[\\\p{Cc}]/u.test(next)) return '/';
   if (/^\/(login|signup|google)(?![\w-])/.test(next)) return '/';
   return next;
 }
