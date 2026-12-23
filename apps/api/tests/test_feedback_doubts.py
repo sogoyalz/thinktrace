@@ -1,0 +1,79 @@
+"""When the rules ask for a second look: only with something definite on both sides."""
+
+import pytest
+
+from thinktrace_api.feedback.check_rules import load_facts, record_of
+from thinktrace_api.feedback.doubts import doubted_assumption, doubted_reason
+from thinktrace_api.feedback.session_rules import evaluate
+
+FACTS = [
+    "Checking before inserting means that a value never pairs with itself.",
+    "It evicts the least recently used key.",
+]
+MISTAKES = ["greedy choice of the largest coin", "moving both pointers at once", "pushing right before left"]
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "I always insert before I check.",
+        "I always evict the most recently used key.",
+        "Taking the largest coin first is always best.",
+        "I am moving both pointers at once, always.",
+        "I always push the right child before the left one.",
+    ],
+)
+def test_a_statement_that_turns_a_fact_round_is_doubted(words: str) -> None:
+    assert doubted_reason(words, FACTS, MISTAKES)
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "I always check before I insert.",
+        "I always evict the least recently used key.",
+        "The key that is evicted is never the most recently used one, it is the least recently used one.",
+        "Taking the largest coin first can fail, so I always try every coin.",
+        "I can't just insert before I check, because a value would pair with itself.",
+        "Moving both pointers at once would skip a pair.",
+        "I always push the left child before the right one.",
+        "Should I evict the most recently used key?",
+        "The bigger the list, the longer it always takes.",
+    ],
+)
+def test_the_right_statement_or_one_that_rejects_the_mistake_is_not(words: str) -> None:
+    assert doubted_reason(words, FACTS, MISTAKES) is None
+
+
+@pytest.mark.parametrize(
+    ("words", "problem", "doubted"),
+    [
+        ("I assume the list is sorted.", ["Given a list of integers."], True),
+        ("I assume the list is sorted.", ["Given a list sorted in ascending order."], False),
+        ("I assume the list is not sorted.", ["Given a list sorted in ascending order."], True),
+        ("I assume the list is not sorted.", ["Given a list of integers."], False),
+        ("I don't assume the list is sorted.", ["Given a list of integers."], False),
+        ("I assume the list may be sorted.", ["Given a list of integers."], False),
+        ("Is the list sorted?", ["Given a list of integers."], False),
+        ("I assume all numbers are positive.", ["Given integers.", "negative values"], True),
+        ("I assume all numbers are positive.", ["Given integers."], False),  # nothing speaks against it
+        ("I assume it is a search tree.", ["The tree is not necessarily a search tree."], True),
+        ("I assume the values are distinct.", ["Given a list of distinct integers.", "duplicate"], False),
+    ],
+)
+def test_an_assumption_is_doubted_only_when_the_problem_speaks_against_it(
+    words: str, problem: list[str], doubted: bool
+) -> None:
+    assert (doubted_assumption(words, problem) is not None) is doubted
+
+
+def test_a_mistake_that_the_learner_takes_back_is_left_alone() -> None:
+    facts = load_facts("fewest-coins")
+    wrong = "I always take the largest coin first, because a big coin covers more of the amount."
+    back = " Actually, that is wrong for some coins, so I will change to a table of the fewest coins for each amount."
+
+    def level(words: str) -> str:
+        return next(f.level for f in evaluate(facts, record_of(words)) if f.criterion_id == "correctness")
+
+    assert level(wrong) == "conflict"
+    assert level(wrong + back) != "conflict"

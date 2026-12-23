@@ -50,6 +50,7 @@ def load_facts(problem_id: str) -> ProblemFacts:
         assumptions=problem["assumptions"],
         edge_cases=problem["edge_cases"],
         correctness=problem["correctness"],
+        common_mistakes=problem["common_mistakes"],
         id=problem_id,
         title=problem["title"],
         statement=problem.get("statement", ""),

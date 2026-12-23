@@ -19,7 +19,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
-from thinktrace_api.feedback import code_facts, complexity
+from thinktrace_api.feedback import code_facts, complexity, doubts
 from thinktrace_api.feedback.evidence import Evidence, Record, RunFact, Statement
 from thinktrace_api.feedback.growth import UNKNOWN
 from thinktrace_api.feedback.matching import Claim, find_point, ideas, is_denied, read_claims, says_otherwise, share
@@ -143,6 +143,8 @@ class ProblemFacts:
     assumptions: Sequence[str] = ()
     edge_cases: Sequence[str] = ()
     correctness: str = ""
+    # What people often get wrong here. Only ever used to ask for a second look.
+    common_mistakes: Sequence[str] = ()
     # Its id and its words, to tell whether the learner's words are about it.
     id: str = ""
     title: str = ""
@@ -240,6 +242,23 @@ def _asks_about_input(text: str) -> bool:
     return text.endswith("?") and len(words) >= 2 and words <= _INPUT_WORDS | _MAY_BE
 
 
+def _reason_to_check(
+    facts: ProblemFacts, statements: Sequence[Statement], record: Record
+) -> tuple[Statement, str] | None:
+    """The first reason that turns round what the problem's own facts say. One from before a change
+    of plan is left alone: the learner has moved on from it."""
+    changed = max((s.t_ms for s in record.statements if _CHANGED.search(s.text)), default=-1)
+    criterion = next((c for c in facts.criteria if c.id == "correctness"), None)
+    known = [facts.correctness, *(criterion.expected if criterion else ()), *(a.idea for a in facts.approaches)]
+    for statement in statements:
+        if statement.t_ms < changed or not (_has_reason(statement) or _GENERAL.search(statement.text)):
+            continue
+        why = doubts.doubted_reason(statement.text, known, facts.common_mistakes)
+        if why is not None:
+            return statement, why
+    return None
+
+
 def _assumptions(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
     first_run = min((r.t_ms for r in record.runs), default=None)
     early = [s for s in record.statements if first_run is None or s.t_ms <= first_run]
@@ -253,6 +272,13 @@ def _assumptions(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
         and (s.text.endswith("?") or _NOT_DONE.search(s.text) is None)
     ]
     covered = _matched([*criterion.expected, *facts.assumptions], early)
+    problem = [facts.statement, *facts.assumptions, *facts.edge_cases]
+    for statement in early:
+        taken = doubts.doubted_assumption(statement.text, problem)
+        if taken is not None:
+            text = f"At {clock(statement.t_ms)} you took the input to be {taken}. I didn't find that in the problem. "
+            text += "Read it again, or ask: if it isn't promised, your plan has to work without it."
+            return _Judged(GAP, CONFLICT, [statement], text)
     if not asked and not covered:
         return _not_seen(
             "I didn't find a question or an assumption about the input. That isn't a mistake in what you said; it's "
@@ -416,6 +442,12 @@ def _correctness(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
             return _Judged(GAP, CONFLICT, reasons, text, [last], concepts)
         text += "I also didn't find a reason why it should work. Trace the first failing test by hand, then say what "
         return _Judged(GAP, CONFLICT, (), text + "has to hold at every step.", [last])
+    doubted = _reason_to_check(facts, statements, record)
+    if doubted is not None:
+        statement, why = doubted
+        text = f"At {clock(statement.t_ms)} you gave a reason that {why}. I may have read it wrongly. Look for a "
+        text += "small input where it would give the wrong answer; if there is none, say why."
+        return _Judged(GAP, CONFLICT, [statement], text, [last] if last else [])
     if not reasons:
         if last is not None:
             text = f"Your submit at {clock(last.t_ms)} passed all {last.total} tests, but I didn't find why it works. "
