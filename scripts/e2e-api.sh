@@ -68,6 +68,7 @@ async def accounts(url: str) -> None:
             ("e2e-leaver@example.com", "Leaver"),
             ("e2e-connects@gmail.com", "Connects"),
             ("e2e-retry@example.com", "Tries Again"),
+            ("e2e-demo@example.com", "Demo"),
             ("e2e-forgets@example.com", "Forgets"),
             ("e2e-keyboard@example.com", "Keyboard"),
         ):

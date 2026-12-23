@@ -12,6 +12,7 @@ Start with the [project README](../README.md). These go deeper.
 | [INTERVIEWER.md](INTERVIEWER.md) | Every rule of the mock interviewer, as one table |
 | [FEEDBACK.md](FEEDBACK.md) | What the feedback on an answer says, how it is made, and what it cannot tell |
 | [evaluation](evaluation) | How people can check the feedback: consent, a guide for reviewers, and the measure of agreement |
+| [DEMO.md](DEMO.md) | The Pair Sum demonstration: what to type, show and say |
 | [FEEDBACK_REPORT.md](FEEDBACK_REPORT.md) | What was changed in the feedback in December 2026, measured before and after |
 | [FEEDBACK_IMPROVEMENT_PLAN.md](FEEDBACK_IMPROVEMENT_PLAN.md) | What is weak in the feedback, why, and in which order to mend it |
 | [pilot](pilot) | Watching five people practise: permission, script, sheet, and what the numbers decide |
