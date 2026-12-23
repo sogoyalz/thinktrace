@@ -15,6 +15,8 @@ class FakeServer {
   /** Errors to answer with first, in order. */
   errors: Error[] = [];
   refuseId = '';
+  /** The server fails on the parts of this one, every time. */
+  brokenId = '';
 
   #answer(line: string) {
     const error = this.errors.shift();
@@ -27,6 +29,7 @@ class FakeServer {
       ? Promise.reject(problem('recording_quota_reached', 'invalid'))
       : this.#answer(`start ${recording.id}`);
   putChunk = async (id: string, idx: number, data: ArrayBuffer) => {
+    if (id === this.brokenId) throw problem('internal_error', 'server');
     await this.#answer(`chunk ${id} ${String(idx)}`);
     this.stored.set(`${id}/${String(idx)}`, new TextDecoder().decode(data));
   };
@@ -145,6 +148,18 @@ describe('RecordingUploader', () => {
     server.refuseId = '';
     uploader.retry();
     await gone('full');
+  });
+
+  it('sends the others when the server fails on one of them', async () => {
+    await keep('broken', ['one']);
+    await keep('ok', ['two'], { segment_no: 2 });
+    server.brokenId = 'broken';
+    uploader.setUser(USER);
+    await gone('ok');
+    // It is still kept, and tried again.
+    expect(await store.chunks('broken')).toHaveLength(1);
+    server.brokenId = '';
+    await gone('broken');
   });
 
   it('forgets a recording whose session was deleted', async () => {
