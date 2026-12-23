@@ -222,6 +222,25 @@ function Voice({ interview, view, voice }: VoiceProps) {
   );
 }
 
+/** Room for a question that may be left. It is there from the start, so that it is read out. */
+function Prompt({ text, onSkip }: { readonly text: string | null; readonly onSkip: () => void }) {
+  return (
+    <div role="status">
+      {text !== null && (
+        <div className="flex items-start gap-2 text-sm">
+          <p className="min-w-0 flex-1 py-1.5">
+            <span className="font-semibold">For your notes, if you like: </span>
+            {text}
+          </p>
+          <Button variant="ghost" size="sm" onClick={onSkip}>
+            Skip<span className="sr-only"> this question</span>
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface InterviewerPaneProps {
   readonly interview: Interview;
   readonly headingId: string;
@@ -272,6 +291,13 @@ export function InterviewerPane({ interview, headingId, onFinish }: InterviewerP
       </h2>
       <StageBar stage={stage} backed={view.backedStages} />
       <Conversation view={view} />
+      <Prompt
+        text={stage === 'done' ? null : view.prompt}
+        onSkip={() => {
+          interview.skipPrompt();
+          actions.current?.focus();
+        }}
+      />
       {view.keyIdeaShown && keyIdea !== null && <KeyIdeaBox idea={keyIdea} />}
       {startedAt !== null && <Voice interview={interview} view={view} voice={voice} />}
 

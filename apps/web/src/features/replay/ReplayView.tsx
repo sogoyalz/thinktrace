@@ -9,7 +9,14 @@ import { Icon } from '../../components/ui/Icon.tsx';
 import { cx } from '../../lib/cx.ts';
 import { formatClock } from '../../lib/format.ts';
 import { PLAYBACK_RATES } from '../settings/choices.ts';
-import { type Line, type Replay, type Run, stateAt } from './replay.ts';
+import {
+  type CodeVersion,
+  codeOfRun,
+  type Line,
+  type Replay,
+  type Run,
+  stateAt,
+} from './replay.ts';
 import { ReplayCode } from './ReplayCode.tsx';
 import { ReplayTimeline } from './ReplayTimeline.tsx';
 import type { ReplayClock } from './useReplayClock.ts';
@@ -30,6 +37,8 @@ interface ReplayViewProps {
   readonly onSound: (on: boolean) => void;
   /** Focus lands here when a finding sends the learner to a moment. */
   readonly headingRef: RefObject<HTMLHeadingElement | null>;
+  /** Back to the button that sent the learner to this moment; null when none did. */
+  readonly onBack: (() => void) | null;
   /** About the code shown, when it needs saying. */
   readonly codeNote?: ReactNode;
   /** Said when nothing was said. */
@@ -91,7 +100,13 @@ function Words({
   );
 }
 
-function RunResult({ run }: { readonly run: Run }) {
+const NOT_THIS_CODE = {
+  earlier: 'These results are from earlier code. It has changed since.',
+  unknown: 'The code that these tests ran was not saved.',
+} as const;
+
+function RunResult({ run, code }: { readonly run: Run; readonly code: CodeVersion | null }) {
+  const belongsTo = codeOfRun(run, code);
   const all = run.total > 0 && run.passed === run.total;
   return (
     <div className="flex flex-col gap-1">
@@ -106,6 +121,7 @@ function RunResult({ run }: { readonly run: Run }) {
       {run.error !== null && (
         <p className="font-mono text-sm [overflow-wrap:anywhere]">{run.error}</p>
       )}
+      {belongsTo !== 'shown' && <p className="text-sm font-semibold">{NOT_THIS_CODE[belongsTo]}</p>}
       {run.failed.length > 0 && <p className="text-sm">Did not pass: {run.failed.join(', ')}.</p>}
     </div>
   );
@@ -120,6 +136,7 @@ export function ReplayView({
   soundOn,
   onSound,
   headingRef,
+  onBack,
   codeNote,
   noWords,
 }: ReplayViewProps) {
@@ -138,6 +155,11 @@ export function ReplayView({
       <h2 id="replay-heading" ref={headingRef} tabIndex={-1} className="scroll-mt-4 text-2xl">
         Replay
       </h2>
+      {onBack !== null && (
+        <Button variant="secondary" size="sm" className="self-start" onClick={onBack}>
+          Back to where you were
+        </Button>
+      )}
       <div className="studio flex flex-col gap-4 rounded-dialog border border-rule bg-surface p-4 shadow-lift sm:p-6">
         <ReplayTimeline replay={replay} tMs={tMs} onSeek={seek} />
         <div className="flex flex-wrap items-center gap-2">
@@ -265,7 +287,7 @@ export function ReplayView({
                 {codeNote}
               </>
             )}
-            {state.run !== null && <RunResult run={state.run} />}
+            {state.run !== null && <RunResult run={state.run} code={state.code} />}
           </section>
         </div>
       </div>

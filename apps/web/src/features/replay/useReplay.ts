@@ -1,5 +1,5 @@
 /** A replay with its clock, the learner's choices about sound, and a way to jump to a moment. */
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useMayPlayAudio } from '../auth/useMayPlayAudio.ts';
 import { useListening } from '../learn/listening.ts';
 import { useSettings } from '../settings/settings.ts';
@@ -11,6 +11,8 @@ export function useReplay(replay: Replay) {
   const listening = useListening();
   const mayPlay = useMayPlayAudio();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  /** The button that sent the learner here. */
+  const [cameFrom, setCameFrom] = useState<HTMLElement | null>(null);
 
   const rate = listening.rate ?? settings?.playback_rate ?? 1;
   const wantsSound = listening.audio ?? settings?.audio_enabled ?? true;
@@ -37,10 +39,19 @@ export function useReplay(replay: Replay) {
         listening.choose({ audio: on });
       },
       headingRef,
+      onBack:
+        cameFrom === null
+          ? null
+          : () => {
+              cameFrom.focus();
+              setCameFrom(null);
+            },
     },
     /** Shows a moment and takes the learner to it. */
     jump: (tMs: number) => {
       clock.seek(tMs);
+      const { activeElement } = document;
+      setCameFrom(activeElement instanceof HTMLElement ? activeElement : null);
       headingRef.current?.focus();
     },
   };

@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from tools.audio.scripts import load_groups
-from tools.simulator import askable, find_rule, follow_ups, load_policy, run
+from tools.simulator import TABLE, askable, find_rule, follow_ups, load_policy, run, table
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = load_policy()
@@ -132,3 +132,7 @@ def test_an_interview_of_buttons_alone_hears_no_praise() -> None:
 def test_every_line_left_out_is_a_follow_up() -> None:
     known = {fu["id"] for problem in PROBLEMS for fu in follow_ups(problem)}
     assert set(POLICY["leave_out"]) <= known
+
+
+def test_the_table_of_rules_is_the_one_in_force() -> None:
+    assert TABLE.read_text(encoding="utf-8") == table()
