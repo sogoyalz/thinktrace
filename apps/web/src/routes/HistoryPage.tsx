@@ -28,6 +28,7 @@ import { STAGE_LABELS } from '../features/simulator/labels.ts';
 import { messageFor } from '../lib/api/errors.ts';
 import { cx } from '../lib/cx.ts';
 import { formatMinutes, formatWhen } from '../lib/format.ts';
+import { useLastPage } from '../lib/useLastPage.ts';
 import { toast } from '../stores/toasts.ts';
 
 type StatusFilter = 'active' | 'finished';
@@ -147,17 +148,23 @@ export function HistoryPage() {
   const remove = useDeleteSession();
   const [deleting, setDeleting] = useState<SessionOut | null>(null);
 
-  function update(changes: Record<string, string | null>) {
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      for (const [key, value] of Object.entries(changes)) {
-        if (value === null || value === '' || (key === 'page' && value === '1')) next.delete(key);
-        else next.set(key, value);
-      }
-      if (!('page' in changes)) next.delete('page');
-      return next;
-    });
+  function update(changes: Record<string, string | null>, replace = false) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const [key, value] of Object.entries(changes)) {
+          if (value === null || value === '' || (key === 'page' && value === '1')) next.delete(key);
+          else next.set(key, value);
+        }
+        if (!('page' in changes)) next.delete('page');
+        return next;
+      },
+      { replace },
+    );
   }
+  useLastPage(sessions.data, (page) => {
+    update({ page: String(page) }, true);
+  });
 
   function confirmDelete() {
     if (deleting === null) return;

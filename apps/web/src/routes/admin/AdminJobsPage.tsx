@@ -11,6 +11,7 @@ import { PageHeading } from '../../features/admin/PageHeading.tsx';
 import { useFilters } from '../../features/admin/useFilters.ts';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatWhen } from '../../lib/format.ts';
+import { useLastPage } from '../../lib/useLastPage.ts';
 import { toast } from '../../stores/toasts.ts';
 
 const STATUSES = ['queued', 'running', 'failed', 'cancelled', 'done'] as const;
@@ -74,6 +75,7 @@ export function AdminJobsPage() {
   const filters = useFilters();
   const status = filters.choice('status', STATUSES);
   const jobs = useJobs(status, filters.page);
+  useLastPage(jobs.data, filters.replacePage);
   return (
     <>
       <PageHeading title="Jobs">

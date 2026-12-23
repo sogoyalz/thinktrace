@@ -27,6 +27,7 @@ import { HearClip } from '../../features/questions/HearClip.tsx';
 import { useSettings } from '../../features/settings/settings.ts';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatClock } from '../../lib/format.ts';
+import { useLastPage } from '../../lib/useLastPage.ts';
 import { toast } from '../../stores/toasts.ts';
 
 const SHOW = [
@@ -154,6 +155,7 @@ export function AdminClipsPage() {
     ...(search === '' ? {} : { q: search }),
   };
   const clips = useClips(query, filters.page);
+  useLastPage(clips.data, filters.replacePage);
 
   /** A clip that the filters would no longer find: the next pages have moved up by one. */
   const left = (clip: Clip) =>

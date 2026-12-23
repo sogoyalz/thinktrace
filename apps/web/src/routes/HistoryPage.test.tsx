@@ -207,6 +207,28 @@ describe('HistoryPage', () => {
     expect(browserDrafts.read('finished-1')).toBeNull();
   });
 
+  it('goes to the page before when the last session of a page is deleted', async () => {
+    let left = [OPEN];
+    const { user, router } = setup([OPEN, FINISHED], '/history?page=2', {
+      'GET /api/v1/sessions': (request) => {
+        const page = Number(new URL(request.url).searchParams.get('page'));
+        const items = page === 1 ? [FINISHED] : left;
+        return Response.json({ items, page, page_size: 1, total: 1 + left.length });
+      },
+      [`DELETE /api/v1/sessions/${OPEN.id}`]: () => {
+        left = [];
+        return new Response(null, { status: 204 });
+      },
+    });
+    await user.click(
+      await screen.findByRole('button', { name: 'Delete the session on Island Count' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Delete session' }));
+    expect(await screen.findByRole('heading', { name: FINISHED.problem_title })).toBeVisible();
+    expect(screen.queryByText('No sessions yet')).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
+  });
+
   it('keeps the session when the learner changes their mind, or the delete fails', async () => {
     const { deleted, user } = setup([FINISHED], '/history', {
       'DELETE /api/v1/sessions/finished-1': () =>

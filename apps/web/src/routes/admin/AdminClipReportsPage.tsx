@@ -18,6 +18,7 @@ import { useFilters } from '../../features/admin/useFilters.ts';
 import { HearClip } from '../../features/questions/HearClip.tsx';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatWhen } from '../../lib/format.ts';
+import { useLastPage } from '../../lib/useLastPage.ts';
 import { toast } from '../../stores/toasts.ts';
 
 const STATUSES = ['open', 'resolved', 'dismissed'] as const;
@@ -95,6 +96,8 @@ function ReportCard({ clip }: { readonly clip: ReportedClip }) {
 export function AdminClipReportsPage() {
   const filters = useFilters();
   const status = filters.choice('status', STATUSES) ?? 'open';
+  const reports = useClipReports(status, filters.page);
+  useLastPage(reports.data, filters.replacePage);
   return (
     <>
       <PageHeading title="Clip reports">
@@ -116,7 +119,7 @@ export function AdminClipReportsPage() {
           }}
         />
       </div>
-      <Loaded query={useClipReports(status, filters.page)} what="the reports">
+      <Loaded query={reports} what="the reports">
         {(page) =>
           page.items.length === 0 ? (
             <EmptyState title={status === 'open' ? 'No open reports' : `No ${status} reports`} />

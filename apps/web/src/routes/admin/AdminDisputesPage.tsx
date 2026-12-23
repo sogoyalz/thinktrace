@@ -20,6 +20,7 @@ import { PageHeading } from '../../features/admin/PageHeading.tsx';
 import { useFilters } from '../../features/admin/useFilters.ts';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatWhen } from '../../lib/format.ts';
+import { useLastPage } from '../../lib/useLastPage.ts';
 import { toast } from '../../stores/toasts.ts';
 
 const STATUSES = ['open', 'accepted', 'rejected'] as const;
@@ -85,6 +86,8 @@ function DisputeCard({ dispute }: { readonly dispute: Dispute }) {
 export function AdminDisputesPage() {
   const filters = useFilters();
   const status = filters.choice('status', STATUSES) ?? 'open';
+  const disputes = useDisputes(status, filters.page);
+  useLastPage(disputes.data, filters.replacePage);
   return (
     <>
       <PageHeading title="Disputes">
@@ -106,7 +109,7 @@ export function AdminDisputesPage() {
           }}
         />
       </div>
-      <Loaded query={useDisputes(status, filters.page)} what="the disputes">
+      <Loaded query={disputes} what="the disputes">
         {(page) =>
           page.items.length === 0 ? (
             <EmptyState title={status === 'open' ? 'No open disputes' : 'None here'} />
