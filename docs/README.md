@@ -28,6 +28,7 @@ Start with the [project README](../README.md). These go deeper.
 |---|---|
 | [STATUS.md](STATUS.md) | **Start here.** What works, what was checked, what is left, what waits |
 | [OWNER_DECISIONS.md](OWNER_DECISIONS.md) | What only the owner can decide, with the choices |
+| [PHASE_2_REPORT.md](PHASE_2_REPORT.md) | Sessions, Python, data, feedback and content: what was wrong, what changed, what was measured |
 | [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) | Each finding of the audit of 22 December 2026, and what became of it |
 | [REMEDIATION_REPORT.md](REMEDIATION_REPORT.md) | The report of that work: results, risks that stay, and every file changed |
 | [RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT.md) | May the source be published? The answer, with the evidence |
