@@ -55,7 +55,7 @@ Each decision has a default, so the build can start before it is settled. Steps 
 
 | # | Decision | Default used by this plan | Needed before |
 |---|---|---|---|
-| D1 | **Audio rights for a public site.** `content/audio/rights.json` says "bundled_in_public_demo: unknown - verify before publishing". | Audio stays off for the public (`AUDIO_PUBLIC=false`). Every audio feature falls back to text and captions. Audio plays only for the owner, and for allow-listed testers if the owner approves. | Step 23 (launch) |
+| D1 | **Audio rights for a public site.** Decided on 22 December 2026: every visitor can hear the lessons (`content/audio/rights.json`). | `AUDIO_PUBLIC` is on by default. Every audio feature still has text and captions, and falls back to them where there are no files. | Decided |
 | D2 | Hosting | Web: a static host with a CDN. API and worker: one container host. Database: managed Postgres (the Neon connector is already set up). Files: a private S3-compatible bucket. | Step 23 |
 | D3 | Sign-in method | Own email and password (argon2 hashes, server-side sessions in an httpOnly cookie), plus email verification and password reset. Google sign-in was added on 22 December 2026 (`docs/SECURITY.md`, "Signing in with Google"). | Step 5 |
 | D4 | Transcribing speech | Typed answers and recordings work without transcription at launch. Step 19 adds server-side transcription with an open-source Whisper model behind a feature flag, limited per user per day. | Step 19 |
@@ -809,8 +809,10 @@ Keep the existing health check visible in a "System status" footer link.
 - **Packages (exact versions):** React Router 8.5.5, TanStack Query 5.108.8, Zustand 5.1.0, Tailwind 4.3.5, openapi-fetch 0.17.0 with openapi-typescript 7.13.0, Monaco 0.58.0, and self-hosted fonts from Fontsource (Recursive and Schibsted Grotesk, Latin only, about 250 kB in all).
 - **Design system:**
   - The tokens live in `src/styles/index.css`. They are CSS variables for a light and a dark theme, mapped to Tailwind colours (`paper`, `surface`, `ink`, `graphite`, `pen`, `mark`, `ok`, `bad`, `warn` and others); every text and background pair meets WCAG AA.
+  - The look was redone on 22 December 2026. From back to front there are three quiet shades: `base` (the window), `paper` (the panel a page sits in) and `surface` (a card on it). Blue is for what to press, amber for what to look at. The front page and the account forms have a floating menu, the practice room a bar at the top, and every other page a menu down the side from 1280 px (`layout` in `app/handle.ts`). Lists of things to work through are sheets, one row each with its state at the end (`Sheet`). The replay panels carry the class `studio`, which sets the dark values again, so they are dark in both themes.
+  - Two sets of drawings, both plain SVG in the code: `SectionArt` for the top of each section, made of voice bars, lines of code and test marks, and `GlyphTile` for each problem and subject. A problem's drawing comes from its topics (`features/practice/glyph.ts`).
   - Headings and body text use Schibsted Grotesk, and code uses Recursive Mono (since the design review of 19 December 2026; headings used Recursive's casual style before). One focus style is used everywhere: a 3 px ring in the pen colour.
-  - The one decorative idea is a pen trace: the logo, the underline under the current page, the progress ring and the timeline line.
+  - The logo and the progress ring are a pen trace. The replays show speech as the bars of a sound recording. The bars are a picture, not a measurement (`lib/voice.ts`).
 - **Components** (`src/components/ui`): Button, links (`TextLink`, `ExternalLink`, `ButtonLink`), Input, Textarea, Select, Checkbox, RadioGroup, Tabs, Dialog (native `<dialog>`), Toast, Tooltip, Card, Badge, ProgressRing, Timeline, AudioPlayer, Recorder, CodeEditor, TestResults, EmptyState, ErrorState, Skeleton, Pagination and SearchBox. Each has Testing Library tests with keyboard checks, and most run axe-core.
   - AudioPlayer never autoplays. Captions are on by default, the full transcript is one click away, and K, J and L work inside the player. With no audio (`src` null), it shows the transcript instead.
   - Recorder only draws the controls: the start button stays off until the consent box is ticked. Step 14 connects the microphone.
@@ -1594,7 +1596,7 @@ Stop and ask the owner before any deploy, domain purchase, paid plan or account 
 
 | Risk | Handling |
 |---|---|
-| Audio rights unclear for public use | `AUDIO_PUBLIC` flag defaults off; text and captions everywhere; launch checklist requires confirmation (D1) |
+| Audio rights unclear for public use | The owner decided to play it on the site (D1); text and captions everywhere; the `AUDIO_PUBLIC` flag turns it off at once |
 | Running untrusted code | Browser worker only, timeouts, no network, worker recreated after each run |
 | Server costs of transcription | Flagged, per-user limits, optional at launch (D4) |
 | Content is AI-assisted draft material | Admin review statuses; the owner reviews before public launch; disclosures shown on lesson pages |

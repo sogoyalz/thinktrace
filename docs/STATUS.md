@@ -49,10 +49,10 @@ Run on 22 December 2026 on one Mac (Apple M5, 16 GB).
 | Check | Result |
 |---|---|
 | API tests, with a real database | 1,155 passed |
-| Website unit tests | 795 passed |
+| Website unit tests | 802 passed |
 | Content and tool tests | 1,404 passed |
 | Browser journeys in Chrome | All 64 passed; the one for speech to text needs a model that is not in the repository |
-| The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there |
+| The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there. Not run in full on the new look |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; nobody has listened |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |

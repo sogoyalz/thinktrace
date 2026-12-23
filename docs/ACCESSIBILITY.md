@@ -50,6 +50,15 @@ Screenshots of these were looked at during step 20. This is not the same as usin
 - problem list, demo and dashboard in high-contrast colours
 - settings at 200% zoom in the dark theme
 
+The look was redone on 22 December 2026. These were looked at again in the new one:
+
+- every main page in the light and dark themes, and at 390 px
+- home, Learn, problem list, a demo and dashboard in high-contrast colours
+
+In high-contrast colours the chosen tab looked like the others. It now has a line around it.
+
+WebKit has not run the whole suite on the new look. A run on 22 December 2026 was stopped part of the way, at the owner's wish. It had one finding: with a long lesson scrolled down, a turn button half under the player's bar counts as too small.
+
 ## Still to do by a person
 
 None of these have been done. Please write the date, the browser and what you found next to each one.

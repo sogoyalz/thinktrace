@@ -205,7 +205,7 @@ pnpm test:e2e
 
 ## Audio
 
-The lessons and prompts also have recordings. They are private and not in this repository, so a copy of it works in text mode only.
+Sound is what sets ThinkTrace apart: every visitor can hear the lessons, with a weak and a strong answer side by side. The recordings are not in this repository, so a fresh copy of it is silent and works as text until they are added ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) says how).
 
 ## Contributing
 
