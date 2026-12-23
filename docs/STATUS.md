@@ -11,7 +11,7 @@
 
 | Ready for | Answer |
 |---|---|
-| Publishing the source | Not yet: the licence, and the owner's yes ([RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT.md)) |
+| Publishing the source | Not yet: the owner's yes to two questions ([RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT.md)) |
 | A private beta | Not yet: no hosting. The code and the steps are rehearsed |
 | Public version 1.0 | Not yet: also needs content review, a check of the feedback by people, and tests on real devices |
 

@@ -2,6 +2,7 @@
 name = "thinktrace-api"
 version = "0.0.1"
 description = "ThinkTrace website backend: API, database and background jobs"
+license = "MIT"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic==1.20.1",

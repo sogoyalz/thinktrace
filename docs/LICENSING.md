@@ -1,10 +1,10 @@
-# Licensing proposal
+# Licensing
 
-**A proposal. Nothing here is in force.** Until the owner approves the scope below, [LICENSE](../LICENSE) stands: all rights reserved. This is not legal advice.
+**In force since 22 December 2026**, approved by the owner. [LICENSE](../LICENSE) and [content/LICENSE.md](../content/LICENSE.md) count; this page says why they are as they are and which file belongs where. It is not legal advice.
 
 ## In short
 
-| Part | Proposed terms |
+| Part | Terms |
 |---|---|
 | 1. Source code | MIT |
 | 2. Teaching content | CC BY-NC-SA 4.0: use and change it with credit, not for money, under the same terms |
@@ -28,7 +28,7 @@
 
 ## 1. The code: MIT
 
-The text that would replace `LICENSE`:
+The text of `LICENSE`:
 
 ```text
 MIT License
@@ -54,23 +54,23 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-`LICENSE` would hold only this text, so that GitHub recognises it. The exceptions would stand in `content/LICENSE.md` and in the README.
+`LICENSE` holds only this text, so that GitHub recognises it. The exceptions stand in `content/LICENSE.md` and in the README.
 
 **What it means.** Anyone may use, sell or close the code if they keep the notice. A copy given under MIT keeps it, also if the project changes its licence later. The packages in use allow it. Two have terms of their own that stay with them: Pyodide (MPL-2.0) and psycopg (LGPL-3.0).
 
-## 2. The content: three choices
+## 2. The content: the choice made
 
 | Choice | Others may | Fits when |
 |---|---|---|
-| **CC BY-NC-SA 4.0** (proposed) | Practise with it, copy and change it with credit, not for money, under the same terms | The site should run from a copy, and nobody should sell the questions |
+| **CC BY-NC-SA 4.0** (chosen) | Practise with it, copy and change it with credit, not for money, under the same terms | The site should run from a copy, and nobody should sell the questions |
 | CC BY 4.0 | The same, also for money and closed | You want it to spread as far as possible |
 | All rights reserved | Read it on GitHub, nothing more | You may want to sell it. A stranger then has no clear right to run the site with its content |
 
 - A licence "not for money" is not an open licence. Call the **code** open source, not the whole project.
 - The content is a draft made with AI help. In some countries parts of it may have weak copyright protection or none, and then any licence for those parts binds nobody.
-- No person has reviewed it. `content/LICENSE.md` would say so.
+- No person has reviewed it. `content/LICENSE.md` says so.
 
-The text of `content/LICENSE.md`, for the proposed choice:
+The text of `content/LICENSE.md`:
 
 ```text
 The teaching content of ThinkTrace (c) 2026 Sourav Goyal is licensed under
@@ -99,7 +99,7 @@ So nothing is promised. The files stay private and out of the repository, `AUDIO
 
 Nobody may present another product as ThinkTrace or use its logo. Saying where code came from is always allowed, and the MIT notice asks for it. This is a statement, not a registered trademark, and nobody has searched whether others use the name.
 
-## 5. What the README would say
+## 5. What the README says
 
 ```text
 - **Code:** MIT, see LICENSE.
@@ -109,16 +109,3 @@ Nobody may present another product as ThinkTrace or use its logo. Saying where c
   notice, and the recordings, which are not in this repository.
 - **Packages of others** keep their own licences: THIRD_PARTY_NOTICES.md.
 ```
-
-## To approve
-
-The owner's answer to each, in their own words:
-
-1. MIT for part 1, with exactly the paths in the table?
-2. Which of the three choices for part 2?
-3. No licence for the recordings, the name and the logo?
-4. "Sourav Goyal" as the name in the copyright line?
-
-## What then changes
-
-The change is written and tested on a copy, and waits outside the repository. It touches `LICENSE`, a new `content/LICENSE.md`, the licence section of `README.md`, one sentence in `CONTRIBUTING.md` (what someone sends in is under the same licences), `"license": "MIT"` in `package.json`, `license = "MIT"` in the two `pyproject.toml` files, and the first paragraph of `THIRD_PARTY_NOTICES.md` with `scripts/third_party.py`, which writes it.

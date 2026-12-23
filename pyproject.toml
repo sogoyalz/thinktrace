@@ -2,6 +2,7 @@
 name = "thinktrace-tools"
 version = "0.0.1"
 description = "ThinkTrace content and offline audio-generation tooling"
+license = "MIT"
 requires-python = ">=3.12,<3.13"
 dependencies = []
 

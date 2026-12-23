@@ -228,4 +228,7 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, fol
 
 ## Licence
 
-All rights reserved. See [LICENSE](LICENSE). The packages it uses keep their own licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Code:** MIT, see [LICENSE](LICENSE).
+- **Teaching content** (`content/` and `docs/automation/`, except Python files): CC BY-NC-SA 4.0, see [content/LICENSE.md](content/LICENSE.md). It is a draft that no person has reviewed in full.
+- **Not licensed:** the ThinkTrace name and logo, the wording of the terms and the privacy notice, and the recordings, which are not in this repository.
+- **Packages of others** keep their own licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

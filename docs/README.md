@@ -31,7 +31,7 @@ Start with the [project README](../README.md). These go deeper.
 | [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) | Each finding of the audit of 22 December 2026, and what became of it |
 | [REMEDIATION_REPORT.md](REMEDIATION_REPORT.md) | The report of that work: results, risks that stay, and every file changed |
 | [RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT.md) | May the source be published? The answer, with the evidence |
-| [LICENSING_PROPOSAL.md](LICENSING_PROPOSAL.md) | A proposal for the licences. Not in force |
+| [LICENSING.md](LICENSING.md) | Which licence covers which part, and why |
 | [PUBLISHING.md](PUBLISHING.md) | The steps to make the repository public |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the parts fit together, with pictures |
 | [PORTFOLIO.md](PORTFOLIO.md) | Showing the project to others: a demo, facts and trade-offs |

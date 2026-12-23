@@ -1,6 +1,6 @@
 # Contributing
 
-Reports of mistakes are welcome: open an issue. Before writing code or content, ask in an issue first, so that no work is wasted. The owner decides what goes in. [LICENSE](LICENSE) says what you may do with the project.
+Reports of mistakes are welcome: open an issue. Before writing code or content, ask in an issue first, so that no work is wasted. The owner decides what goes in. The [licence section of the README](README.md#licence) says what you may do with the project. What you send in is under the same licences.
 
 ## Set up
 

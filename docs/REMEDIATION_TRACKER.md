@@ -29,7 +29,7 @@ The audit read about 56 source files in depth and measured the rest by tests and
 | TT-15 | High | No person has reviewed the teaching content | Open: tools ready, needs a person | V |
 | TT-16 | High | Nobody has listened to the audio | Open: tools ready, needs a person | V |
 | TT-17 | High | The right to publish the audio is not settled | Open: owner decides | B (with audio), V |
-| TT-18 | Medium | No licence chosen | Open: owner decides | S |
+| TT-18 | Medium | No licence chosen | Resolved | |
 | TT-19 | Medium | No address for security reports | Open: prepared, turned on right after the switch | |
 | TT-20 | Low | Provider details in tracked files | Open: harmless, owner accepts or removes | |
 | TT-21 | High | Never deployed | Open: rehearsed, owner decides | B, V |
@@ -139,8 +139,8 @@ The audit read about 56 source files in depth and measured the rest by tests and
 
 ### TT-17 to TT-20. What only the owner can decide
 
-- **What really blocks the source.** Only TT-18: the licence file says things that are false in a public repository. TT-19 can only be finished once the repository is public, because GitHub offers the form only there. TT-20 names a plan, credits and public ids of voices, no key and no account; it needs a yes, not a repair. TT-17 is about the recordings, which are not in the repository.
-- **Ready.** [LICENSING_PROPOSAL.md](LICENSING_PROPOSAL.md) has the exact texts for TT-18, tested on a copy. [OWNER_DECISIONS.md](OWNER_DECISIONS.md) has the choices for the licence, the words, the recordings, the security address and the provider details, and how to carry each out. `THIRD_PARTY_NOTICES.md` lists every package that ships, written and checked by `scripts/third_party.py`. [PUBLISHING.md](PUBLISHING.md) has the steps.
+- **What really blocks the source.** Nothing of these any more. TT-18 did: the licence file said things that would be false in a public repository. The owner chose MIT for the code and CC BY-NC-SA 4.0 for the content on 22 December 2026, and both are applied. TT-19 can only be finished once the repository is public, because GitHub offers the form only there. TT-20 names a plan, credits and public ids of voices, no key and no account; it needs a yes, not a repair. TT-17 is about the recordings, which are not in the repository.
+- **Ready.** [LICENSING.md](LICENSING.md) has the licences and their scope. [OWNER_DECISIONS.md](OWNER_DECISIONS.md) has the choices for the recordings, the security address and the provider details, and how to carry each out. `THIRD_PARTY_NOTICES.md` lists every package that ships, written and checked by `scripts/third_party.py`. [PUBLISHING.md](PUBLISHING.md) has the steps.
 - **Blocker.** The owner's decisions. Nothing was chosen.
 
 ### TT-21. Never deployed

@@ -2,23 +2,22 @@
 
 Written on 22 December 2026 and brought up to date the same evening, after the checks on GitHub had run on `739d22e` (`739d22ec9300454e16873ddeca524a9046b6a297`). It is a report of that day; [STATUS.md](STATUS.md) is kept up to date.
 
-## Verdict on publishing the source: NO-GO until the licence is applied
+## Verdict on publishing the source: NO-GO until two questions are answered
 
-The code is ready: all checks on GitHub are green, two different searches found no secret, and no known defect stands in the way. One thing blocks, and two need a plain yes:
+The code is ready. Two different searches found no secret, no known defect stands in the way, and the licences are in place (TT-18). What is left are two answers only the owner can give, because they cannot be taken back:
 
-| | What is missing | Kind | What ends it |
-|---|---|---|---|
-| 1 | `LICENSE` says "This repository is private" and gives nobody any right (TT-18) | **Blocker** | The owner approves [LICENSING_PROPOSAL.md](LICENSING_PROPOSAL.md); the tested change is applied |
-| 2 | The owner's e-mail address is in every commit | Needs a yes | [OWNER_DECISIONS.md](OWNER_DECISIONS.md), 7: leave it (suggested), rewrite, or start new |
-| 3 | The plan and credits used for the recordings are in the files (TT-20) | Needs a yes | [OWNER_DECISIONS.md](OWNER_DECISIONS.md), 5 |
+| | Question | Where |
+|---|---|---|
+| 1 | The owner's e-mail address is in every commit: leave it (suggested), rewrite, or start new? | [OWNER_DECISIONS.md](OWNER_DECISIONS.md), 7 |
+| 2 | The plan and credits used for the recordings are in the files (TT-20): keep them (harmless), or remove them? | [OWNER_DECISIONS.md](OWNER_DECISIONS.md), 5 |
 
-After that, the checks must be green once more on the commit to be published. Then the verdict is **GO**. The checklist is at the end.
+With both answered and the checks green on the commit to be published, the verdict is **GO**. The checklist is at the end.
 
 ## Five separate decisions
 
 | Decision | Answer | Why |
 |---|---|---|
-| Publishing the source on GitHub | **NO-GO** until the licence is applied | The points above. Nothing else blocks it |
+| Publishing the source on GitHub | **NO-GO** until two questions are answered | The two above. Nothing else blocks it |
 | Private beta | **NO-GO** | No hosting, mail or address exists (TT-21). Real microphones, phones and screen readers are not tried (TT-22). The steps are rehearsed on one Mac |
 | Public website | **NO-GO** | The same, and nobody has reviewed the content (TT-15) or compared the feedback with people (TT-14) |
 | Public audio | **NO-GO** | The right to hand it out is not settled (TT-17), and nobody has listened to it (TT-16) |
@@ -45,14 +44,14 @@ The run before it, on `632d856`, had failed: two new tests start the API's rules
 
 | Status | Findings |
 |---|---|
-| Resolved (12) | TT-01, TT-04 to TT-13, TT-27 |
+| Resolved (13) | TT-01, TT-04 to TT-13, TT-18, TT-27 |
 | Mitigated (5) | TT-02, TT-03, TT-22, TT-23, TT-28 |
 | Accepted, limits written down (3) | TT-24, TT-25, TT-26 |
-| Outstanding (8) | TT-14 to TT-21 |
+| Outstanding (7) | TT-14 to TT-17, TT-19 to TT-21 |
 
 **Changed in this check:** TT-03 was called resolved. The praise is gone, but an interview can still be finished with the buttons alone, so it is mitigated. [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) has the cause, fix, tests and limits of each.
 
-The eight that are outstanding, checked again one by one:
+TT-18 was resolved last, when the owner chose the licences. The seven that are outstanding, checked again one by one:
 
 | Finding | True today | Blocks publishing the source |
 |---|---|---|
@@ -60,7 +59,6 @@ The eight that are outstanding, checked again one by one:
 | TT-15 Content not reviewed by a person | No item is approved | No. It is said openly |
 | TT-16 Audio not listened to | No clip is recorded as heard | No. The audio is not in the repository |
 | TT-17 Right to publish the audio | Not settled | No, for the same reason |
-| TT-18 No licence | Proposal ready, not applied | **Yes** |
 | TT-19 No address for security reports | The policy is written; GitHub offers its form only to public repositories | No. It is the first step after the switch |
 | TT-20 Provider details in the files | No key and no account number | No, but the owner should say yes |
 | TT-21 Never deployed | Rehearsed on one Mac | No |
@@ -139,7 +137,7 @@ The fresh copy was made from the local repository. The checks on GitHub have sin
 
 ## 6. Documents and pictures
 
-- `README.md`, its pictures and the project description on GitHub agree with what the site does. The licence section waits for decision 2.
+- `README.md`, its pictures and the project description on GitHub agree with what the site does. The licence section says what [LICENSING.md](LICENSING.md) explains.
 - The security policy now sends people to GitHub's private form. The contributing guide no longer calls the project private.
 - Two outdated descriptions of the content modules and two generation logs moved to [archive](archive); nothing was deleted, and the history is unchanged.
 - `AGENTS.md` and short notes on decisions "in chat" inside audio scripts are working notes. They are harmless, but look unfinished to a visitor. They were left as they are.
@@ -152,8 +150,7 @@ The fresh copy was made from the local repository. The checks on GitHub have sin
 
 Before:
 
-- [ ] Owner: the four answers in [LICENSING_PROPOSAL.md](LICENSING_PROPOSAL.md).
-- [ ] Apply the prepared change; push it.
+- [x] The licences are chosen and applied.
 - [ ] Owner: leave the e-mail address in the history, or choose B or C.
 - [ ] Owner: keep or remove the provider details.
 - [ ] Owner: delete the files of old workflow runs, or let them run out.

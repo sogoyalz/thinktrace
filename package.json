@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.1",
   "description": "Practice for explaining your reasoning in technical interviews",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "packageManager": "pnpm@10.18.3",
   "engines": {
     "node": ">=24"

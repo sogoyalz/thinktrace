@@ -6,8 +6,8 @@ Each line needs a person who may decide. Nothing here has been decided for you. 
 
 | | Decision | Blocks |
 |---|---|---|
-| [ ] | 1. A licence for the code | S |
-| [ ] | 2. A licence for the words of the content | S |
+| [x] | 1. A licence for the code: MIT | |
+| [x] | 2. A licence for the words of the content: CC BY-NC-SA 4.0 | |
 | [ ] | 3. The recordings | B with sound, V |
 | [ ] | 4. An address for security reports | S |
 | [ ] | 5. The provider details in the files | S |
@@ -17,24 +17,9 @@ Each line needs a person who may decide. Nothing here has been decided for you. 
 | [ ] | 9. How long the security log is kept: now 90 days for sign-ins, 365 for the rest | |
 | [ ] | 10. People: reviewers for the content and the feedback, and the consent text | V |
 
-## 1. A licence for the code
+## 1 and 2. The licences
 
-**Ready to approve:** [LICENSING_PROPOSAL.md](LICENSING_PROPOSAL.md) proposes MIT for the code and separate terms for the content, with the exact files and texts. It answers decisions 1 and 2.
-
-| Choice | Others may | Fits when |
-|---|---|---|
-| None (as now) | Read it on GitHub, nothing more | It is a portfolio piece and you want to keep every right |
-| MIT | Do anything, if they keep the notice | You want it to be used, also in closed products |
-| Apache-2.0 | The same, with a clear patent grant | As MIT, with more legal detail |
-| AGPL-3.0 | Use and change it, but must publish their changes, also when they only run it as a website | You want it open and do not want a closed copy as a service |
-
-A public repository needs no licence, but without one nobody may use or change the code, and it should not be called open source. None of the packages in use stands in the way of any choice; [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) lists them. Once others have a copy under a licence, that copy keeps it.
-
-**To carry it out:** replace `LICENSE`, and change the last section of `README.md` and the first paragraph of `CONTRIBUTING.md`.
-
-## 2. A licence for the words
-
-Problems, lessons, questions and scripts can have another licence than the code: all rights reserved, CC BY 4.0 (use with credit), or CC BY-NC-SA 4.0 (with credit, not for money, under the same terms). They are drafts made with AI help. In some countries such text may have little or no copyright protection; ask a lawyer if that matters to you.
+**Decided on 22 December 2026 and carried out:** MIT for the code, CC BY-NC-SA 4.0 for the teaching content, no licence for the recordings, the name and the logo. [LICENSING.md](LICENSING.md) says which file belongs where. Once others have a copy under a licence, that copy keeps it.
 
 ## 3. The recordings
 

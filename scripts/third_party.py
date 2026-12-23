@@ -21,7 +21,7 @@ OUT = ROOT / "THIRD_PARTY_NOTICES.md"
 
 HEAD = """# Third-party notices
 
-ThinkTrace is built with the packages below. Each keeps its own licence; the full texts come with the packages. ThinkTrace's own code and content are covered by [LICENSE](LICENSE), not by these.
+ThinkTrace is built with the packages below. Each keeps its own licence; the full texts come with the packages. ThinkTrace's own code and content have [licences of their own](README.md#licence).
 
 Written by `scripts/third_party.py`. Do not edit by hand.
 

@@ -1,10 +1,10 @@
 # Making the repository public
 
-Do these in order. Nothing here has been done. Decisions 1, 2 and 4 to 7 in [OWNER_DECISIONS.md](OWNER_DECISIONS.md) come first.
+Do these in order. Nothing here has been done. Decisions 4 to 7 in [OWNER_DECISIONS.md](OWNER_DECISIONS.md) come first.
 
 ## Before
 
-- [ ] Licence chosen; `LICENSE`, `README.md` and `CONTRIBUTING.md` changed.
+- [x] Licence chosen; `LICENSE`, `README.md` and `CONTRIBUTING.md` changed.
 - [x] `.github/SECURITY.md` names GitHub's private form.
 - [ ] Provider details: kept or removed.
 - [ ] Every check on GitHub is green on the commit to be published.
