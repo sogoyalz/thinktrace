@@ -2,6 +2,7 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Drill } from '../../features/drills/api.ts';
 import type { AttemptInput } from '../../features/questions/api.ts';
+import { RecorderControl } from '../../features/recordings/recorderControl.ts';
 import { LEARNER, type Handler, apiError, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
 import {
@@ -295,6 +296,26 @@ describe('a code review drill', () => {
         ],
       },
     });
+  });
+
+  it('adds what was written once, also when checking is pressed twice', async () => {
+    let kept: () => void = () => undefined;
+    const keeping = new Promise<void>((resolve) => {
+      kept = resolve;
+    });
+    const stop = vi.spyOn(RecorderControl.prototype, 'stop').mockReturnValue(keeping);
+    const { sent, user } = setup(REVIEW);
+    await user.type(
+      await screen.findByRole('textbox', { name: /What would you change/ }),
+      'Bad name',
+    );
+    await check(user);
+    await check(user);
+    kept();
+    await screen.findByRole('heading', { name: 'Check your answer' });
+    stop.mockRestore();
+    await save(user);
+    expect(sent()[0]?.response?.findings).toHaveLength(1);
   });
 
   it('can be answered out loud', async () => {
