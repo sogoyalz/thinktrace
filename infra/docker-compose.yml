@@ -16,7 +16,9 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U thinktrace -d thinktrace']
+      # Over the network, not the socket: a new database first runs a short-lived server for its
+      # setup, which answers on the socket only and then stops.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U thinktrace -d thinktrace']
       interval: 2s
       timeout: 3s
       retries: 30
