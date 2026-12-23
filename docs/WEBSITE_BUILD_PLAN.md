@@ -57,7 +57,7 @@ Each decision has a default, so the build can start before it is settled. Steps 
 |---|---|---|---|
 | D1 | **Audio rights for a public site.** `content/audio/rights.json` says "bundled_in_public_demo: unknown - verify before publishing". | Audio stays off for the public (`AUDIO_PUBLIC=false`). Every audio feature falls back to text and captions. Audio plays only for the owner, and for allow-listed testers if the owner approves. | Step 23 (launch) |
 | D2 | Hosting | Web: a static host with a CDN. API and worker: one container host. Database: managed Postgres (the Neon connector is already set up). Files: a private S3-compatible bucket. | Step 23 |
-| D3 | Sign-in method | Own email and password (argon2 hashes, server-side sessions in an httpOnly cookie), plus email verification and password reset. Google or GitHub sign-in can be added later. | Step 5 |
+| D3 | Sign-in method | Own email and password (argon2 hashes, server-side sessions in an httpOnly cookie), plus email verification and password reset. Google sign-in was added on 22 December 2026 (`docs/SECURITY.md`, "Signing in with Google"). | Step 5 |
 | D4 | Transcribing speech | Typed answers and recordings work without transcription at launch. Step 19 adds server-side transcription with an open-source Whisper model behind a feature flag, limited per user per day. | Step 19 |
 | D5 | Optional AI feedback | None at launch: only the deterministic rule-based engine (ADR-003, ADR-006). | Later |
 | D6 | Domain name, email sender, privacy-friendly analytics | No analytics at launch. An email provider is needed for verification emails. | Step 23 |
@@ -276,8 +276,9 @@ The tables are grouped by area. Rules for all of them:
 
 | Table | Columns | Notes |
 |---|---|---|
-| `users` | id, email (citext, unique), password_hash (argon2id), display_name, role (`learner`, `admin`), email_verified_at, status (`active`, `suspended`, `deleted`), last_login_at | |
+| `users` | id, email (citext, unique), password_hash (argon2id; empty for somebody who only signs in with Google), display_name, role (`learner`, `admin`), email_verified_at, status (`active`, `suspended`, `deleted`), last_login_at | |
 | `auth_sessions` | id, user_id, token_hash, created_at, expires_at, last_seen_at, ip_hash, user_agent, revoked_at | Only a SHA-256 hash of the token is stored. The cookie holds the raw token. |
+| `google_accounts` | subject (Google's number for the person) PK, user_id (unique), created_at | Which Google account opens which account |
 | `email_tokens` | id, user_id, purpose (`verify`, `reset`), token_hash, expires_at, used_at | Single use, valid for 30 minutes |
 | `invites` | code_hash, created_by, max_uses, uses, expires_at | Used when `SIGNUP_MODE=invite` |
 | `user_settings` | user_id PK, audio_enabled, playback_rate, captions_on, text_only_mode, theme, reduced_motion, editor_font_size, keybindings, daily_goal_minutes, timezone | |
@@ -341,7 +342,7 @@ All routes are under `/api/v1`, except `/health`.
 | Area | Method and route | Purpose |
 |---|---|---|
 | Health | GET `/health` | version, database reachable, feature flags that are safe to show |
-| Auth | POST `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/verify-email`, `/auth/request-verification`, `/auth/request-reset`, `/auth/reset-password`; GET `/auth/me`; GET `/auth/csrf` | Rate-limited by IP and email (Step 5) |
+| Auth | POST `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/verify-email`, `/auth/request-verification`, `/auth/request-reset`, `/auth/reset-password`; GET `/auth/me`; GET `/auth/csrf`; POST `/auth/google/start`, `/auth/google/signup`, `/auth/google/link`; GET `/auth/google/callback`, `/auth/google/pending` | Rate-limited by IP and email (Step 5) |
 | Account | GET/PATCH `/me/settings`; GET/POST `/me/consents`; POST `/me/export` (starts a job); GET `/me/exports`, `/me/exports/{id}` and `/me/exports/{id}/download`; GET `/me/sessions`, DELETE `/me/sessions/{id}`, POST `/me/sessions/sign-out`; DELETE `/me` (asks for the password again) | The export and sign-in routes were built in Step 21 |
 | Catalog | GET `/modules`; GET `/modules/{id}`; GET `/modules/{id}/items?level=&q=&show=&page=`; GET `/modules/{id}/items/{item_id}`; PUT/DELETE `/modules/{id}/items/{item_id}/bookmark`; GET `/progress/modules`; GET `/search?q=&module=` | Includes the user's progress on each item when signed in. Items are addressed through their module, because slugs repeat across modules (Step 3). |
 | Problems | GET `/problems?topic=&difficulty=&q=`; GET `/problems/{id}` (statement, starter code, visible tests, hints); GET `/problems/{id}/judge-bundle?session_id=` (all tests, for the runner, only during the caller's active session); GET `/problems/{id}/rubric` | |
@@ -369,7 +370,7 @@ All routes are under `/api/v1`, except `/health`.
 |---|---|---|
 | `/` | Landing | What ThinkTrace is, the three ways to use it (Learn, Practise, Review), a short demo replay as text and animation, sign-up. No claims about hiring outcomes. |
 | `/about`, `/privacy`, `/terms`, `/accessibility` | Static pages | Drafts for the owner to review (Step 21) |
-| `/signup`, `/login`, `/verify`, `/reset`, `/reset/confirm` | Account | |
+| `/signup`, `/login`, `/google`, `/verify`, `/reset`, `/reset/confirm` | Account | |
 | `/onboarding` | First run | Goals, daily minutes, microphone check (optional), and a choice between text-only and speaking |
 | `/dashboard` | Learner dashboard | Section 8.1 |
 | `/learn` | Learn hub | Course chapters, AlgoHear lessons, worked and contrast interviews |

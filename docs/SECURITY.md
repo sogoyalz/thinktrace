@@ -11,6 +11,7 @@ To report a problem, use GitHub's private form rather than a public issue. [The 
 | Someone guesses a password | argon2id hashes, 5 tries a minute per address and per e-mail, the same answer and the same time for an unknown e-mail |
 | Someone steals a sign-in | The cookie is HttpOnly, SameSite=Lax and, over https, `__Host-` and Secure. Only a hash is stored. Learners see their sign-ins and can end them |
 | Someone at an open computer moves the account to their own address | It needs the password, the old address is told at once, and a new password stops the change |
+| Someone gets in through Google with an address that is not theirs | Accounts are found by Google's number for the person, not by the address. An address that already has an account needs that account's password once. See "Signing in with Google" |
 | Another site acts as the learner | A signed CSRF token on every change, an origin check, and one allowed origin for CORS |
 | A learner reads someone else's data | Every query is limited to the signed-in user; someone else's id answers 404, like one that does not exist |
 | A script is slipped into a page | React escapes text, and the page policy below refuses inline scripts and scripts from other sites |
@@ -54,6 +55,7 @@ Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail 
 | Sign in | 5 a minute per address, 5 a minute per e-mail |
 | Create an account | 3 an hour per address |
 | Ask for a password reset | 3 an hour per e-mail, 10 an hour per address |
+| Continue with Google | 10 starts and 10 returns a minute per address. The password asked for when connecting counts as signing in, and a new account as any other |
 | Use an e-mailed link | 10 a minute per address |
 | Confirmation e-mails | 3 an hour per user |
 | Delete the account (password tries) | 5 an hour per user |
@@ -73,11 +75,33 @@ Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail 
 
 **Review in step 21:** copies of the data and changes in general had no limit, and now do. Reading has none: the pages are cheap and mostly public, and the host should limit floods. Behind a proxy, `TRUSTED_PROXIES` has to list the proxy's address, or every visitor shares one address and one limit; the API logs a warning when it does not. It refuses `*`: then anybody could make up addresses and get around the limits.
 
+## Signing in with Google
+
+Off until the API has both keys. It follows OpenID Connect, with the code flow and PKCE (`auth/google.py`, `routers/google.py`).
+
+1. The website asks the API for the address at Google. The API makes three random values (state, nonce and PKCE verifier) and leaves them in a signed cookie that lasts 10 minutes and that scripts cannot read.
+2. Google sends the browser back to the API with a code. The API goes on only if this browser has the cookie and the state fits, and it drops the cookie at once, so each try works once. A link from a stranger does nothing.
+3. The API swaps the code at Google, over https, with the client secret. The secret never reaches the browser, and the request follows no redirects.
+4. It checks what Google says: written by Google, for this app, not expired, with this sign-in's nonce, and an address that Google has confirmed. Anything else ends at the sign-in page, with a reason in plain words. The log says which check failed, without the code, the token or the person.
+5. The person then gets the same session cookie as with a password.
+
+**Who gets which account.** Google's number for the person decides (`google_accounts`). Somebody new first agrees to the terms; nothing is stored before that. If the address already has an account, its password is asked for once, and its owner gets an e-mail. Closed and invite-only sign-up hold for Google too.
+
+**Addresses.** Only when Google runs the mailbox (gmail.com, or a company's or school's own domain at Google) does a new account count as confirmed. For any other address Google only knows that it was the person's once, so the usual e-mail is sent.
+
+**Accounts without a password.** Deleting the account or changing its address then needs a sign-in from the last 10 minutes (`auth/confirm.py`). A password reset gives such an account a password as well.
+
+**After a break-in.** A new password also disconnects Google when there was an old password, or when the address had never been confirmed: a stranger may have connected their own Google account. The owner connects theirs again with the new password.
+
+**What is kept:** Google's number, next to the user. The key to the profile that Google sends along is dropped, and no lasting access is asked for. The signature of the ID token is not checked, because it comes straight from Google over https in answer to our own request; [Google's documentation](https://developers.google.com/identity/openid-connect/openid-connect) allows that.
+
+**Checks:** `tests/test_google_api.py` and `e2e/google.spec.ts` use a stand-in for Google (`tests/google_server.py`) and try forged, expired, changed, reused and stolen replies. The stand-in can only be on the same computer, and staging and production refuse to start with it. Neither can say whether the real keys are right: the owner tries that by hand ([MANUAL_TESTING.md](MANUAL_TESTING.md)).
+
 ## Privacy
 
 **A copy of the data** (`privacy/export.py`). Settings makes a ZIP file with `data.json`, a `README.txt` and, if wanted, the sound. A job builds it. It can be downloaded for 24 hours by the signed-in owner, and the file is then deleted. `SECTIONS` lists every table that holds a learner's data, and `NOT_EXPORTED` says why any other table is left out. A test compares both with the database, so a new table cannot be forgotten.
 
-**Deleting the account** (`privacy/deletion.py`) asks for the password. In one transaction it deletes the user, every row they own, their waiting jobs, and their entries in the security log. A job then deletes their files. What stays:
+**Deleting the account** (`privacy/deletion.py`) asks for the password, or for a fresh sign-in with Google when there is none. In one transaction it deletes the user, every row they own, their waiting jobs, and their entries in the security log. A job then deletes their files. What stays:
 - one log entry, `account.deleted`, without whose it was;
 - what an admin did to the account, without naming it;
 - for up to 7 days, the finished job that deleted the files. It holds the user's random id;
@@ -112,9 +136,10 @@ The editor ships its own copy of that library, so it cannot be replaced from out
 - No outside expert has tested the site.
 - A learner can see the hidden tests of a problem: they run in the browser. Nothing depends on them being secret.
 - Someone with a learner's open browser can download their data without the password. Deleting the account does need it.
+- An account cannot be disconnected from Google in Settings yet. A password reset does it when the account has a password.
 - "Sign out everywhere" clears only the browser it is pressed in. Work kept in another browser stays there until someone signs in and out on it.
 - Signing out in one tab does not stop a practice session open in another tab from keeping its last edits in the browser.
-- Two-step sign-in does not exist, for admins either. An admin account rests on one long password. Add it before more than one person runs the site.
+- Two-step sign-in does not exist, for admins either. An admin account rests on one long password, and on the Google account if one is connected. Add it before more than one person runs the site.
 - Creating an account says when an address already has one, so someone can ask about 3 addresses an hour from one place. Hiding it would leave people who forgot their account without help. Signing in and asking for a new password do not tell.
 - Results of tests come from the learner's browser and can be faked. They are for the learner alone: nothing is ranked, compared or certified.
 - The browser's worker is not a sandbox for hostile code ([ARCHITECTURE.md](ARCHITECTURE.md)).

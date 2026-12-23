@@ -1,6 +1,6 @@
 # What a person still has to try
 
-Programs cannot answer these. About two hours in all, without the long listening. Write the date and what you saw; "not done" is a fine answer, a guess is not.
+Programs cannot answer these. About two and a quarter hours in all, without the long listening. Write the date and what you saw; "not done" is a fine answer, a guess is not.
 
 **Before you start:** `pnpm dev`, the content imported ([README](../README.md#run-it-on-your-computer)). For sound: `uv run thinktrace-api upload-audio` in `apps/api` (needs the private recordings).
 
@@ -59,3 +59,14 @@ VoiceOver starts with Cmd+F5. [ACCESSIBILITY.md](ACCESSIBILITY.md) has the full 
 | [ ] | Let someone who has never seen the site finish one session, without help | They finish. Write down where they stopped | |
 
 Send what goes wrong as an issue, or write it here.
+
+## 6. Your own Google account (10 minutes)
+
+Needs the two Google keys in `.env` ([DEVELOPMENT.md](DEVELOPMENT.md#signing-in-locally)). The automatic tests use a stand-in, so only this shows that the keys and the address at Google are right.
+
+| | Try | Good when | Date, result |
+|---|---|---|---|
+| [ ] | Continue with Google on the sign-up page, with an address that has no account yet | Google names the right app. You agree to the terms, and the account is there without a password | |
+| [ ] | Sign out, then continue with Google again | You are in at once, in the same account | |
+| [ ] | With an address that has a password account | It asks for that password once. The next time it does not | |
+| [ ] | Press Cancel, or go back, at Google | The sign-in page says so in plain words, and nobody is signed in | |

@@ -97,7 +97,7 @@ The API is a separate uv project, not a workspace member of the root project:
 
 - **Interactive API docs:** http://127.0.0.1:8765/api/docs (not served in staging or production).
 - **Content routes:** `/api/v1/modules`, `/api/v1/search?q=`, `/api/v1/problems`, `/api/v1/lessons/{id}`, `/api/v1/questions/{id}`, `/api/v1/demos` and `/api/v1/audio/{asset_id}`. They need an active content release (`import-content --activate`), and answer 503 with `no_active_release` until there is one.
-- **Account routes:** `/api/v1/auth/*` (sign-up, sign-in, e-mail links), `/api/v1/me/*` (settings, consents, deleting the account) and `/api/v1/admin/*` (admins only). See "Signing in locally" below.
+- **Account routes:** `/api/v1/auth/*` (sign-up, sign-in, e-mail links, Google), `/api/v1/me/*` (settings, consents, deleting the account) and `/api/v1/admin/*` (admins only). See "Signing in locally" below.
 - **Health check:** http://127.0.0.1:8765/health
 - **Logs:** one JSON object per line, with a request ID. Every response carries the same ID in `X-Request-ID`, so you can match a browser error to its log line.
 
@@ -108,6 +108,13 @@ The `thinktrace-api db` commands and Alembic read `DATABASE_URL`. For the local 
 - **CSRF:** every POST, PUT, PATCH and DELETE under `/api/v1` needs the `X-CSRF-Token` header. Get the token from GET `/api/v1/auth/csrf`, which also sets the matching `tt_csrf` cookie, and send both. Interactive API docs cannot do this, so use the web app or a script with a cookie jar.
 - **E-mails:** with `EMAIL_BACKEND=console`, each e-mail is a text file in `.local/outbox/`. Open the newest one and follow its link to verify an address or reset a password.
 - **Sessions:** the `tt_session` cookie lasts 30 days from its last use. Without `SESSION_SECRET` the server makes a random secret on each start; that does not sign you out (sessions are looked up by token hash), but storage links and CSRF tokens from before the restart stop working.
+- **Continue with Google** shows up once `.env` has `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and the API has restarted. They come from the [Google Cloud console](https://console.cloud.google.com/auth/clients): make a client of the type "Web application" with this redirect URI, exactly as written:
+
+  ```text
+  http://127.0.0.1:8765/api/v1/auth/google/callback
+  ```
+
+  Google shows the secret once. Keep it in `.env` only. A new or changed client can take from five minutes to a few hours to work. If Google says `redirect_uri_mismatch`, the address there is not the one above. If the site says that it did not work, the API's log has a line that starts with "a sign-in with Google failed" and says why.
 - **Rate limits:** five sign-in attempts a minute from one address. If you hit one while testing, wait for the time in `Retry-After`.
 
 ### Recordings locally
@@ -238,7 +245,7 @@ The web app is in `apps/web/src`:
 - **The drill pages** (`routes/drills/`, `features/drills/`): `content.ts` turns each kind's content into a checked shape. `DrillWork.tsx` is what shows before the answer and `DrillReveal.tsx` what shows after it. `python.ts` writes values as Python does and turns a debugging challenge into a run. Make links with `drillRef`, which hides the ids that give an answer away. `test/drills.ts` has one drill of each kind.
 - **The interview simulator** (`features/simulator/`): `engine.ts` holds the rules and nothing else. `interview.ts` is one running interview: it turns buttons, code, test runs and the clock into signals, says the lines and records them. The API has its own copy of the rules (`thinktrace_api/simulator/engine.py`) and replays every finished interview with it. Change both copies together; both are tested with `content/simulator/fixtures.json`. `test/interview.ts` gives the real rules to the web tests.
 - **Review dates** are worked out in the API only (`spaced_review.py`, no database needed), and `activity.py` finds the learner's own day for both reviews and daily activity.
-- **Browser tests and sign-up:** the API allows three new accounts an hour from one address, and the suite uses all three. A new journey should run signed out or use `signInAsSharedLearner` in `e2e/support.ts`, which keeps one session because sign-ins are limited too.
+- **Browser tests and sign-up:** the API allows three new accounts an hour from one address, and the suite uses all three. A new journey should run signed out or use `signInAsSharedLearner` in `e2e/support.ts`, which keeps one session because sign-ins are limited too. `e2e/google.spec.ts` makes one more account, and says it comes from another address.
 - **Testing the practice room:** `PracticeRoomPage` takes `createWorker` (a fake Python worker: `FakePython` in `src/test/practice.ts`) and `loadEditor={null}` (the plain text box instead of Monaco). `FakeEvents` stands in for the events and finish endpoints and keeps what it was sent. jsdom has no layout, so the room's tests use the stacked layout of a narrow screen. `fake-indexeddb` provides IndexedDB in the tests.
 - **The code editor** (`components/ui/CodeEditor.tsx`) passes each edit up with `onChange`. When the page shows back an edit it was sent, the editor ignores it, because by then more may have been typed; any other `value` replaces the text. While Monaco loads, a plain text box takes typing, and it hands the focus and the cursor to the editor once it is ready. In a browser test, type into Monaco with a short delay between keys and let it indent, as `typeCode` in `e2e/support.ts` does: `keyboard.insertText` of several lines comes out indented unpredictably.
 - **Bundle size:** `vite-plugins/chunkBudget.ts` warns when one of the app's own chunks passes 500 kB, or one of the code editor's on-demand chunks passes 2,500 kB.

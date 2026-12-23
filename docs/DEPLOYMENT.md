@@ -141,4 +141,5 @@ They live in the host's secret store and nowhere else. To change one:
 | Secret | What happens |
 |---|---|
 | `SESSION_SECRET` | Open pages must be reloaded. Sign-in limits start again |
+| `GOOGLE_CLIENT_SECRET` | Add a second secret in the Google Cloud console, set it, restart the API, try it, then delete the old one there. Nobody is signed out |
 | `DATABASE_URL`, `S3_*`, `SMTP_*` | Make the new one, set it, restart the API and the worker, run `preflight`, then delete the old one |

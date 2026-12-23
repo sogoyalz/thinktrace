@@ -32,6 +32,7 @@ The words are drafts made with AI help. The voices are made by a computer.
 | Part of the website | State |
 |---|---|
 | Accounts, settings, a copy of one's data, deleting the account | Works |
+| Continue with Google | Works with a stand-in for Google. With the real one: the owner still has to try it ([MANUAL_TESTING.md](MANUAL_TESTING.md)) |
 | Practice room: Python in the browser, tests, notes, history | Works |
 | Interview simulator: an interviewer who follows fixed rules | Works |
 | Recording spoken answers, playing them back, deleting them | Works in Chrome; other browsers with a real microphone are not tried |
@@ -47,11 +48,11 @@ Run on 22 December 2026 on one Mac (Apple M5, 16 GB).
 
 | Check | Result |
 |---|---|
-| API tests, with a real database | 1,068 passed |
-| Website unit tests | 771 passed |
+| API tests, with a real database | 1,155 passed |
+| Website unit tests | 795 passed |
 | Content and tool tests | 1,404 passed |
-| Browser journeys in Chrome | All 61 passed; the one for speech to text needs a model that is not in the repository |
-| The same journeys in WebKit, Safari's engine | 60 passed in one run; speech to text is skipped there |
+| Browser journeys in Chrome | All 64 passed; the one for speech to text needs a model that is not in the repository |
+| The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; nobody has listened |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |

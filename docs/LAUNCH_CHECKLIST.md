@@ -10,7 +10,7 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 |---|---|---|
 | [ ] | **D1** Are the recordings allowed on a public site? | Public sound is off. Everything has text |
 | [ ] | **D2** Which hosts for the website, the API, the database and the files, and in which region? | Works with any. `DEPLOYMENT.md` lists what each must offer |
-| [ ] | **D3** Is signing in with e-mail and password enough for launch? | That is what exists |
+| [ ] | **D3** Offer "Continue with Google" at launch, next to e-mail and password? | Both exist. Google is off until the API has its two keys |
 | [ ] | **D4** Offer speech to text at launch? It needs a bigger server | Off |
 | [ ] | **D5** Any feedback beyond the fixed rules? | None |
 | [ ] | **D6** Which domain, and which e-mail service? Any visitor statistics or error tracker? | No statistics, no tracker. E-mail works with any service that has SMTP |
@@ -30,6 +30,7 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 - [ ] An admin account exists, with a long password used nowhere else.
 - [ ] A content release is active, and the numbers in the admin pages match `STATUS.md`.
 - [ ] The API's log does not warn about `TRUSTED_PROXIES`.
+- [ ] If Google is on: a client of its own for staging and one for production, each with its `https://…/api/v1/auth/google/callback`. A new person, a known person and an account with a password all get in. For production, the app is published in the Google Cloud console, with the site's name, its privacy page and its terms.
 - [ ] A confirmation e-mail and a password reset arrive, and not as spam. Try two different mail providers.
 - [ ] Sign up, solve a problem, record an answer, play it back, download your data, and delete the account. Then look in the bucket: the files are gone.
 - [ ] The uptime check has sent you a test alarm, and so has the one for the worker (`/health/worker`).
