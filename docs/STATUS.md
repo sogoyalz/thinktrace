@@ -7,7 +7,7 @@
 - The website is built and runs on a developer's computer. It has never been deployed.
 - An audit on 22 December 2026 found 28 problems. [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) says what became of each.
 - Of the engineering plan, phases 1 and 2 are closed: all six jobs passed on GitHub on `4bc1a11` ([PHASE_2_REPORT.md](PHASE_2_REPORT.md)). Phase 3 is built and pushed ([PHASE_3_REPORT.md](PHASE_3_REPORT.md)). On GitHub one browser test failed there through a fault of its own, since mended, and all the code was then reviewed ([FULL_REVIEW.md](FULL_REVIEW.md)). Of phases 4 and 5, what a program can prepare is ready; the rest needs people and hosting ([RELEASE_DECISION.md](RELEASE_DECISION.md)).
-- No person has approved the teaching content or compared the feedback with their own judgement. The owner has heard and approved two of the 2,282 recordings, the two answers on the front page (`content/audio/listening_review.json`).
+- No person has approved the teaching content or compared the feedback with their own judgement. The owner has heard ten of the 2,282 recordings: eight are approved, and two are said wrong and wait to be recorded again, `dbg-3-10-hint` and `ex-compare-1-09` (`content/audio/listening_review.json`).
 - What only the owner can decide is in [OWNER_DECISIONS.md](OWNER_DECISIONS.md).
 
 | Ready for | Answer |
@@ -55,7 +55,7 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 23 Decem
 | Browser journeys in Chrome | 74 passed; the one for speech to text is skipped, because it needs a model that is not in the repository |
 | The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there. **Not run in full on the new look, nor on anything of phases 2 and 3**, on the owner's decision |
 | Types, lint, format, generated files | Clean |
-| Recordings against their list | 2,282 of 2,282 valid by machine; a second recogniser agrees, with eight clips to hear first ([MANUAL_TESTING.md](MANUAL_TESTING.md)); two heard and approved by the owner, 2,280 heard by nobody |
+| Recordings against their list | 2,282 of 2,282 valid by machine; a second recogniser agrees, apart from eight doubtful clips ([MANUAL_TESTING.md](MANUAL_TESTING.md)); ten heard by the owner (eight approved, two to record again), 2,272 heard by nobody |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
 | Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 and by a search of our own, on 23 December 2026 |
 | Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac |
