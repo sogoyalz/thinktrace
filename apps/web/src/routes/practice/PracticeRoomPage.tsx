@@ -70,10 +70,12 @@ import {
   type RunCase,
   RunnerBusyError,
   type RunnerOptions,
+  RunnerStoppedError,
   RunnerUnavailableError,
   type RunResult,
   useRunner,
 } from '../../lib/runner/index.ts';
+import { storableCode } from '../../lib/storableText.ts';
 import { useMediaQuery } from '../../lib/useMediaQuery.ts';
 import { toast } from '../../stores/toasts.ts';
 
@@ -90,6 +92,7 @@ function runProblem(error: unknown): string {
   if (error instanceof RunnerUnavailableError) {
     return `Python could not start in this browser, so your code was not run. ${error.message}`;
   }
+  if (error instanceof RunnerStoppedError) return 'You stopped this run, so it has no result.';
   if (error instanceof RunnerBusyError)
     return 'Your code is already running. Wait for it to finish.';
   if (isApiError(error)) return messageFor(error);
@@ -126,7 +129,7 @@ function Room({
   const client = useQueryClient();
   const settings = useSettings();
   const wide = useMediaQuery(WIDE_QUERY);
-  const { run, status: runnerStatus } = useRunner(createWorker);
+  const { run, stop, status: runnerStatus } = useRunner(createWorker);
   const ids = {
     problem: useId(),
     code: useId(),
@@ -260,6 +263,7 @@ function Room({
       const position = new Map(cases.map((item, index) => [item.case_id, index + 1]));
       setOutcome({
         kind: 'run',
+        source: done.code.source,
         result: done.result,
         rows: done.result.cases.map((item) =>
           asTestResult(item, { name: `Example ${String(position.get(item.case_id) ?? '')}` }),
@@ -305,6 +309,7 @@ function Room({
       );
       setOutcome({
         kind: 'submit',
+        source: done.code.source,
         result: done.result,
         rows: done.result.cases.map((item) =>
           asTestResult(item, names.get(item.case_id) ?? { name: item.case_id }),
@@ -466,6 +471,11 @@ function Room({
         >
           Submit
         </Button>
+        {runnerStatus !== 'idle' && (
+          <Button variant="ghost" onClick={stop}>
+            Stop
+          </Button>
+        )}
         <p role="status" className={HINT}>
           {runnerText}
         </p>
@@ -478,6 +488,7 @@ function Room({
       <ResultsPane
         headingId={ids.tests}
         outcome={outcome}
+        changed={outcome !== null && outcome.source !== storableCode(code)}
         error={runError}
         exampleCount={problem.examples.length}
         hiddenCount={problem.hidden_test_count}

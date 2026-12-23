@@ -178,6 +178,46 @@ describe('PracticeRoomPage', () => {
     expect(await axeViolations(container, { page: true })).toEqual([]);
   });
 
+  it('says when the results are of older code', async () => {
+    const { user } = setup();
+    const editor = await opened();
+    await user.click(screen.getByRole('button', { name: 'Run examples' }));
+    await screen.findByRole('region', { name: 'Test results' });
+    const changed = /You have changed your code since/;
+    expect(screen.queryByText(changed)).not.toBeInTheDocument();
+    await user.type(editor, '#');
+    expect(screen.getByText(changed)).toBeVisible();
+    await user.type(editor, '{Backspace}');
+    expect(screen.queryByText(changed)).not.toBeInTheDocument();
+    await user.type(editor, '# better');
+    await user.click(screen.getByRole('button', { name: 'Run examples' }));
+    await waitFor(() => {
+      expect(screen.queryByText(changed)).not.toBeInTheDocument();
+    });
+  });
+
+  it('stops a run that is going, records that it has no result, and can run again', async () => {
+    const answer = vi
+      .spyOn(FakePython.prototype, 'postMessage')
+      .mockImplementation(() => undefined);
+    const { user, server } = setup();
+    await opened();
+    expect(screen.queryByRole('button', { name: 'Stop' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Run examples' }));
+    await user.click(await screen.findByRole('button', { name: 'Stop' }));
+    expect(await screen.findByText('You stopped this run, so it has no result.')).toBeVisible();
+    await waitFor(() => {
+      expect(server.last('run.failed')?.payload.run_id).toBe(
+        server.last('run.requested')?.payload.run_id,
+      );
+    });
+    expect(server.last('run.completed')).toBeUndefined();
+    answer.mockRestore();
+    await user.click(screen.getByRole('button', { name: 'Run examples' }));
+    expect(await screen.findByRole('region', { name: 'Test results' })).toBeVisible();
+    expect(screen.queryByText(/You stopped this run/)).not.toBeInTheDocument();
+  });
+
   it('says so when the tests cannot be loaded, and runs nothing', async () => {
     const { server, user, workers } = setup(sessionDetail(), {
       extra: {

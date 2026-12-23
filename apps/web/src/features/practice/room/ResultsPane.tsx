@@ -8,6 +8,8 @@ import { describeError } from '../results.ts';
 
 export interface Outcome {
   readonly kind: RunKind;
+  /** The code that was run. */
+  readonly source: string;
   readonly result: RunResult;
   readonly rows: readonly TestResult[];
 }
@@ -15,6 +17,8 @@ export interface Outcome {
 interface ResultsPaneProps {
   readonly headingId: string;
   readonly outcome: Outcome | null;
+  /** The code in the editor is not the code that gave this outcome. */
+  readonly changed: boolean;
   readonly error: string | null;
   readonly exampleCount: number;
   readonly hiddenCount: number;
@@ -32,6 +36,7 @@ function summary({ kind, result }: Outcome): string | null {
 export function ResultsPane({
   headingId,
   outcome,
+  changed,
   error,
   exampleCount,
   hiddenCount,
@@ -54,6 +59,12 @@ export function ResultsPane({
         </p>
       ) : (
         <div className="flex flex-col gap-3">
+          {changed && (
+            <p className="flex items-start gap-2 text-sm">
+              <Icon name="alert" className="mt-0.5 shrink-0 text-warn" />
+              You have changed your code since. These are the results of the code as it was then.
+            </p>
+          )}
           {summary(outcome) !== null && <p className="font-semibold">{summary(outcome)}</p>}
           {outcome.result.error !== null && (
             <pre className="overflow-x-auto rounded-control bg-bad-soft p-3 font-mono text-sm whitespace-pre-wrap">

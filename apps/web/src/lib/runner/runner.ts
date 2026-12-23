@@ -42,7 +42,9 @@ export interface Runner {
   run(request: RunRequest): Promise<RunResult>;
   /** Starts Python now, so the first run does not wait for it. */
   prepare(): Promise<void>;
-  /** Stops the worker. The runner cannot be used afterwards. */
+  /** Stops the run that is going, also while Python loads: it rejects with RunnerStoppedError. */
+  stop(): void;
+  /** Stops everything, a run included. The runner cannot be used afterwards. */
   dispose(): void;
 }
 
@@ -54,6 +56,11 @@ export class RunnerUnavailableError extends Error {
 /** A run was asked for while another was still going. */
 export class RunnerBusyError extends Error {
   override readonly name = 'RunnerBusyError';
+}
+
+/** The run was stopped before it gave a result. */
+export class RunnerStoppedError extends Error {
+  override readonly name = 'RunnerStoppedError';
 }
 
 function defaultWorker(): WorkerLike {
@@ -144,6 +151,7 @@ export function createRunner({
 }: RunnerOptions = {}): Runner {
   let spare: PythonWorker | null = null;
   let busy = false;
+  let stopRun: (() => void) | null = null;
   let disposed = false;
   // A function, because dispose() may be called while a run awaits.
   const isDisposed = () => disposed;
@@ -168,18 +176,28 @@ export function createRunner({
     busy = true;
     const limits = resolveLimits(request.limits);
     const python = take();
+    const stopped = new Promise<never>((_, reject) => {
+      stopRun = () => {
+        python.stop();
+        reject(new RunnerStoppedError('The run was stopped before it finished.'));
+      };
+    });
     try {
       onStatus?.('starting');
-      const versions = await python.ready;
+      const versions = await Promise.race([python.ready, stopped]);
       onStatus?.('running');
-      return await runOn(
-        python,
-        request,
-        limits,
-        `${versions.harness_version}+pyodide.${versions.pyodide_version}`,
-      );
+      return await Promise.race([
+        runOn(
+          python,
+          request,
+          limits,
+          `${versions.harness_version}+pyodide.${versions.pyodide_version}`,
+        ),
+        stopped,
+      ]);
     } finally {
       python.stop();
+      stopRun = null;
       busy = false;
       onStatus?.('idle');
       if (!isDisposed()) warm();
@@ -192,8 +210,12 @@ export function createRunner({
       if (disposed) return;
       await warm().ready;
     },
+    stop() {
+      stopRun?.();
+    },
     dispose() {
       disposed = true;
+      stopRun?.();
       spare?.stop();
       spare = null;
     },

@@ -29,5 +29,9 @@ export function useRunner(createWorker?: RunnerOptions['createWorker']) {
   const run = useCallback((request: RunRequest): Promise<RunResult> => get().run(request), [get]);
   const prepare = useCallback(() => get().prepare(), [get]);
 
-  return { run, prepare, status };
+  const stop = useCallback(() => {
+    runner.current?.stop();
+  }, []);
+
+  return { run, prepare, stop, status };
 }
