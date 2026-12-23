@@ -77,7 +77,7 @@ def test_the_known_mistakes_are_counted_by_kind() -> None:
             kinds["unfair warning"] += 1
         else:
             kinds["misleading praise" if PRAISE[today] > PRAISE[case["wanted"]] else "missed"] += 1
-    assert kinds == {"as wanted": 39, "misleading praise": 2, "missed": 2}
+    assert kinds == {"as wanted": 40, "misleading praise": 1, "missed": 2}
 
 
 def test_the_measured_numbers_are_the_frozen_ones() -> None:

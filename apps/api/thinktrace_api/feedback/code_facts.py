@@ -32,6 +32,8 @@ _MAYBE = re.compile(
     r"brute|naive|baseline|first thought|or)\b|\?",
     re.IGNORECASE,
 )
+# What takes more memory the more is put in, as it is named to the learner.
+GROWING = {MAP: "a map", SET: "a set", QUEUE: "a queue", STACK: "a stack"}
 # Fewer statements than this is a start, not an answer.
 _LEAST = 3
 
@@ -86,6 +88,34 @@ def structures_in(source: str) -> frozenset[str] | None:
     if names & {"sorted", "sort", "insort", "bisect"} or HEAP in found:
         found.add(SORT)
     return frozenset(found)
+
+
+def _runs_over(loop: ast.For) -> str | None:
+    """The name of the list that a loop goes through from end to end, as far as that is certain."""
+    over: ast.expr = loop.iter
+    while isinstance(over, ast.Call) and isinstance(over.func, ast.Name) and over.args:
+        if over.func.id not in {"range", "enumerate", "len"}:
+            return None
+        if over.func.id == "range" and len(over.args) > 2:
+            return None
+        over = over.args[-1]
+    return over.id if isinstance(over, ast.Name) else None
+
+
+def loops_over_itself(source: str) -> bool:
+    """A for loop over a list inside a for loop over the same list, with no way out of the inner one."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return False
+    for outer in ast.walk(tree):
+        if not isinstance(outer, ast.For) or (name := _runs_over(outer)) is None:
+            continue
+        for inner in (n for part in outer.body for n in ast.walk(part)):
+            if isinstance(inner, ast.For) and _runs_over(inner) == name:
+                if not any(isinstance(n, ast.Break) for n in ast.walk(inner)):
+                    return True
+    return False
 
 
 def grows(source: str) -> bool:

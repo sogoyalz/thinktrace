@@ -1,16 +1,16 @@
 {
   "engine": "rules-v2",
-  "revision": 4,
-  "rules_hash": "fcb87a91eef106c3136f07ec1b46b0c2a99a2b5094ca23982f5c2508f53588c2",
+  "revision": 8,
+  "rules_hash": "e3ffd1e66969b1b54207dfa99ee6f5239810adcb26c3c45ba52f7c62587d2105",
   "cases_hash": "b0b5edf24056344346c201e7a86ed0428de39b35b6e15a523e252fdea6135193",
   "all": {
     "cases": 132,
-    "as wanted": 75,
-    "misleading praise": 18,
+    "as wanted": 78,
+    "misleading praise": 15,
     "missed": 39,
     "unfair warning": 0,
-    "percent as wanted": 56.8,
-    "interval 95": [48.3, 65.0]
+    "percent as wanted": 59.1,
+    "interval 95": [50.6, 67.1]
   },
   "always the most common level": 44.7,
   "by kind": {
@@ -34,21 +34,21 @@
     },
     "wrong": {
       "cases": 20,
-      "as wanted": 3,
-      "misleading praise": 13,
+      "as wanted": 5,
+      "misleading praise": 11,
       "missed": 4,
       "unfair warning": 0,
-      "percent as wanted": 15.0,
-      "interval 95": [5.2, 36.0]
+      "percent as wanted": 25.0,
+      "interval 95": [11.2, 46.9]
     },
     "negation": {
       "cases": 20,
-      "as wanted": 15,
-      "misleading praise": 1,
+      "as wanted": 16,
+      "misleading praise": 0,
       "missed": 4,
       "unfair warning": 0,
-      "percent as wanted": 75.0,
-      "interval 95": [53.1, 88.8]
+      "percent as wanted": 80.0,
+      "interval 95": [58.4, 91.9]
     },
     "alternative": {
       "cases": 20,
@@ -99,21 +99,21 @@
     },
     "correctness": {
       "cases": 29,
-      "as wanted": 19,
-      "misleading praise": 6,
+      "as wanted": 20,
+      "misleading praise": 5,
       "missed": 4,
       "unfair warning": 0,
-      "percent as wanted": 65.5,
-      "interval 95": [47.3, 80.1]
+      "percent as wanted": 69.0,
+      "interval 95": [50.8, 82.7]
     },
     "complexity": {
       "cases": 28,
-      "as wanted": 18,
-      "misleading praise": 7,
+      "as wanted": 20,
+      "misleading praise": 5,
       "missed": 3,
       "unfair warning": 0,
-      "percent as wanted": 64.3,
-      "interval 95": [45.8, 79.3]
+      "percent as wanted": 71.4,
+      "interval 95": [52.9, 84.7]
     },
     "testing": {
       "cases": 13,
@@ -137,9 +137,9 @@
   "wanted to got": {
     "found": {
       "found": 33,
-      "partly": 4,
+      "partly": 5,
       "conflict": 0,
-      "not_observed": 22
+      "not_observed": 21
     },
     "partly": {
       "found": 2,
@@ -148,16 +148,16 @@
       "not_observed": 5
     },
     "conflict": {
-      "found": 7,
+      "found": 5,
       "partly": 8,
-      "conflict": 6,
+      "conflict": 8,
       "not_observed": 8
     },
     "not_observed": {
       "found": 0,
-      "partly": 1,
+      "partly": 0,
       "conflict": 0,
-      "not_observed": 18
+      "not_observed": 19
     }
   },
   "levels": {
@@ -197,7 +197,7 @@
     "wrong-02": "conflict",
     "wrong-03": "not_observed",
     "wrong-04": "found",
-    "wrong-05": "found",
+    "wrong-05": "conflict",
     "wrong-06": "found",
     "wrong-07": "not_observed",
     "wrong-08": "partly",
@@ -212,19 +212,19 @@
     "wrong-17": "not_observed",
     "wrong-18": "found",
     "wrong-19": "partly",
-    "wrong-20": "found",
+    "wrong-20": "conflict",
     "negation-01": "not_observed",
     "negation-02": "not_observed",
     "negation-03": "found",
     "negation-04": "not_observed",
     "negation-05": "not_observed",
     "negation-06": "not_observed",
-    "negation-07": "partly",
+    "negation-07": "not_observed",
     "negation-08": "found",
     "negation-09": "partly",
     "negation-10": "not_observed",
     "negation-11": "not_observed",
-    "negation-12": "not_observed",
+    "negation-12": "partly",
     "negation-13": "not_observed",
     "negation-14": "not_observed",
     "negation-15": "found",

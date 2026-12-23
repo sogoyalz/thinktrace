@@ -191,9 +191,7 @@
     "words": "It takes O(n) time and O(1) space, because each value is visited once.",
     "code": "pairs",
     "submit": null,
-    "wanted": "conflict",
-    "today": "found",
-    "why": "The rules do not count nested loops, so a wrong linear claim passes when linear is a usual cost."
+    "wanted": "conflict"
   },
   {
     "id": "complexity-paraphrase",

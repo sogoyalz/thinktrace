@@ -22,7 +22,7 @@ from typing import Any
 ENGINE = "rules-v2"
 # Part of every input digest: raise it when the rules or their word lists change, so that
 # asking for feedback again gives a new result.
-RULES_REVISION = 4
+RULES_REVISION = 8
 
 
 def digest(value: dict[str, Any]) -> str:

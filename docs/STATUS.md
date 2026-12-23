@@ -6,7 +6,7 @@
 
 - The website is built and runs on a developer's computer. It has never been deployed.
 - An audit on 22 December 2026 found 28 problems. [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) says what became of each.
-- Of the engineering plan, phases 1 and 2 are closed: all six jobs passed on GitHub on `4bc1a11` ([PHASE_2_REPORT.md](PHASE_2_REPORT.md)). Phase 3 is built and pushed; on GitHub five of six jobs passed, and one browser test failed through a fault of its own, since mended ([PHASE_3_REPORT.md](PHASE_3_REPORT.md)). All the code was then reviewed ([FULL_REVIEW.md](FULL_REVIEW.md)). Phases 4 and 5 need people and hosting.
+- Of the engineering plan, phases 1 and 2 are closed: all six jobs passed on GitHub on `4bc1a11` ([PHASE_2_REPORT.md](PHASE_2_REPORT.md)). Phase 3 is built and pushed ([PHASE_3_REPORT.md](PHASE_3_REPORT.md)). On GitHub one browser test failed there through a fault of its own, since mended, and all the code was then reviewed ([FULL_REVIEW.md](FULL_REVIEW.md)). Of phases 4 and 5, what a program can prepare is ready; the rest needs people and hosting ([RELEASE_DECISION.md](RELEASE_DECISION.md)).
 - No person has approved the teaching content, listened to the recordings, or compared the feedback with their own judgement.
 - What only the owner can decide is in [OWNER_DECISIONS.md](OWNER_DECISIONS.md).
 
@@ -38,33 +38,33 @@ The words are drafts made with AI help. The voices are made by a computer.
 | Interview simulator: an interviewer who follows fixed rules | Works |
 | Recording spoken answers, playing them back, deleting them | Works in Chrome; other browsers with a real microphone are not tried |
 | Speech to text on one's own server | Works, off by default, needs a bigger server |
-| Feedback from fixed rules, with a quote for each point and no score | Works; it compares words, not meaning ([FEEDBACK.md](FEEDBACK.md)) |
+| Feedback from fixed rules, with a quote for each point and no score | Works; it compares words, not meaning, and still praises many wrong statements ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)) |
 | Replay of a session | Works |
 | Lessons, questions and drills with review dates; dashboard | Works |
 | Admin pages | Work; no second step at sign-in |
 
 ## Checks
 
-Run on one Mac (Apple M5, 16 GB). The tests, types and speed: 23 December 2026, after the review. The rest: 22 December.
+Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 23 December 2026, on the review and the feedback work put together. The rest: 22 December, unless it says otherwise.
 
 | Check | Result |
 |---|---|
-| API tests, with a real database | 1,227 passed, 1 skipped (it needs the speech model) |
+| API tests, with a real database | 1,278 passed, 1 skipped (it needs the speech model) |
 | Website unit tests | 865 passed |
-| Content and tool tests | 1,415 passed |
+| Content and tool tests | 1,423 passed |
 | Browser journeys in Chrome | 73 passed; the one for speech to text is skipped, because it needs a model that is not in the repository |
 | The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there. **Not run in full on the new look, nor on anything of phases 2 and 3**, on the owner's decision |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; nobody has listened |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
-| Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 on 22 December. A search of our own on 23 December, after the review, found none either; Gitleaks was not run again |
-| Rehearsal: image, https, database, worker, bucket, mail, backup and restore | Passed, on this Mac |
+| Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 and by a search of our own, on 23 December 2026 |
+| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac |
 | A fresh copy of the repository, without recordings or keys | Installs, builds, passes its tests (one skipped: the optional speech package) and the browser journeys (60 passed, one skipped: speech to text) |
 | Coverage of the API | 97.4% of lines, 84.2% of branches, measured before the last small changes. The website is not measured |
 
 These were run on this Mac.
 
-**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3, `898b4d4`, did not pass the same day (run 51275423744): five jobs passed, and in the sixth 72 journeys passed, 1 was skipped and 1 failed. The cause was in the test and is mended ([FULL_REVIEW.md](FULL_REVIEW.md)).
+**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3, `898b4d4`, did not pass the same day (run 51275423744): five jobs passed, and in the sixth 72 journeys passed, 1 was skipped and 1 failed. The cause was in the test and is mended ([FULL_REVIEW.md](FULL_REVIEW.md)). With the review, all six jobs passed on `53e2f5a` (run 51356866690; 73 journeys passed, 1 skipped), and it was merged as `3aa1e4c`, which has the same files.
 
 | Speed | Result |
 |---|---|

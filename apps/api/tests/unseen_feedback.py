@@ -2,17 +2,22 @@
 
     python -m tests.unseen_feedback            # the counts, and every case that differs
     python -m tests.unseen_feedback --json     # for data/feedback_unseen_results.json
+    python -m tests.unseen_feedback --set dev  # another set: data/feedback_dev.json
+    python -m tests.unseen_feedback --set dev --against before.json   # what moved since then
 
 The cases and this file were committed before the rules were run on them. They measure one state of
 the rules, named by `rules_hash`. After a rule changes, they are seen, and a new set is needed.
+
+The sets: `unseen` (seen by now), `dev` (rules may be mended on it) and `holdout` (run
+once, on revision 8, and seen since then).
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import math
-import sys
 from collections import Counter
 from dataclasses import replace
 from pathlib import Path
@@ -107,14 +112,39 @@ def run(path: Path = UNSEEN) -> dict[str, Any]:
     }
 
 
+def moved(cases: list[dict[str, Any]], before: dict[str, str], after: dict[str, str]) -> list[str]:
+    """Every case whose level changed, and whether that is what its label asks for."""
+    lines = []
+    for case in cases:
+        old, new = before[case["id"]], after[case["id"]]
+        if old != new:
+            change = f"{outcome(case['wanted'], old)} -> {outcome(case['wanted'], new)}"
+            lines.append(f"{case['id']:17} {case['part']:13} {old:12} -> {new:12} {change} | {case['words']}")
+    return lines
+
+
 def main() -> None:
-    result = run()
-    if "--json" in sys.argv:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--set", default="unseen", choices=("unseen", "dev", "holdout"))
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--against", type=Path, help="An earlier --json of the same set.")
+    chosen = parser.parse_args()
+    path = DATA / f"feedback_{chosen.set}.json"
+    cases = json.loads(path.read_text(encoding="utf-8"))["cases"]
+    result = run(path)
+    if chosen.json:
         print(json.dumps(result, indent=1))
         return
     levels = result.pop("levels")
+    if chosen.against:
+        before = json.loads(chosen.against.read_text(encoding="utf-8"))
+        if before["cases_hash"] != result["cases_hash"]:
+            raise SystemExit("These are not the same cases.")
+        print("before", before["all"], "\nafter ", result["all"])
+        print("\n".join(moved(cases, before["levels"], levels)))
+        return
     print(json.dumps(result, indent=1))
-    for case in json.loads(UNSEEN.read_text(encoding="utf-8"))["cases"]:
+    for case in cases:
         if (got := levels[case["id"]]) != case["wanted"]:
             print(f"{case['id']:17} {case['part']:13} {case['wanted']:12} got {got:12} | {case['words']}")
 

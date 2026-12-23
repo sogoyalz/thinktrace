@@ -52,6 +52,10 @@ They were not mended here: the first and third need more than another word in a 
 
 The strong interviews here are the 25 scripts named `-strong`. The five older ones are named `-good` and are not part of the numbers.
 
+## After revision 8
+
+The tables on this page are of **revision 4** and stay as they are. The files in `tests/data/` hold the numbers of today. What moved, on 23 December 2026: strong interviews 92.0% to 91.3%, interviews that recover 79.4% to 77.2%, denied ones 16.0% to 14.7%. The first of the four cases above that were wrong, two nested loops with a linear time, is now asked about. All of it: [FEEDBACK_REPORT.md](../FEEDBACK_REPORT.md).
+
 ## Changing a rule
 
 `tests/test_feedback_cases.py` compares every number with `tests/data/feedback_baseline.json`. When a change is meant, raise `RULES_REVISION`, freeze the numbers again and say here what moved.

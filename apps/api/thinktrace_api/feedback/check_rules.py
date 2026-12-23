@@ -50,6 +50,7 @@ def load_facts(problem_id: str) -> ProblemFacts:
         assumptions=problem["assumptions"],
         edge_cases=problem["edge_cases"],
         correctness=problem["correctness"],
+        common_mistakes=problem["common_mistakes"],
         id=problem_id,
         title=problem["title"],
         statement=problem.get("statement", ""),
@@ -189,7 +190,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--samples", action="store_true", help="read samples as JSON and print what the rules find")
     args = parser.parse_args(argv)
     if args.samples:
-        print(json.dumps(levels_of(json.load(sys.stdin))))
+        found = levels_of(json.load(sys.stdin))
+        print(json.dumps({"engine": ENGINE, "rules_revision": RULES_REVISION, "levels": found}))
         return
     result = measure()
     if args.json:

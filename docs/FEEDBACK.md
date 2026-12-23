@@ -17,7 +17,7 @@ Until 22 December 2026 the rules gave each part 0 to 3. The audit showed that th
 
 Each finding shows the learner's own words, code or test run, the point it was matched with, and a line on what the rules cannot tell. A learner can say that a finding is wrong.
 
-Where words were found, a line beside them says that nobody checked whether they are right. It has to: of 20 wrong statements that the rules had not seen, 13 were called "Signs found" or "Some signs" ([BASELINE.md](evaluation/BASELINE.md)).
+Where words were found, a line beside them says that nobody checked whether they are right. It has to: of 24 wrong statements in a set kept apart until the rules were finished, 16 were still called "Signs found" or "Some signs" ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)).
 
 Above the findings stands one question to think about, about the learner's own words where there are any (`apps/web/src/features/review/oneQuestion.ts`). It starts with a failed test, then with what does not go together, then with a reason that was found, because a wrong reason does the most harm. It asks for a check and never says whether the words were right. On Pair Sum, when a run failed and the learner spoke of using an index twice, it shows both and asks about the map; it does not say that one caused the other. What a learner called wrong is left out of it. Whether the question helps anyone has not been tried with learners.
 
@@ -29,30 +29,31 @@ The code is in `apps/api/thinktrace_api/feedback/`.
 2. `sense.py` asks first whether the words can be read at all. Words in an order that sentences do not have are not compared. Words that fit another problem much better are named as that. Short notes, pauses, repeated words and learners' English are read as usual: this is about order that means nothing, never about grammar, accent or fluency.
 3. `matching.py` compares sentences with the problem's own points. A denied sentence ("it is not true that…") does not count as the point.
 4. `code_facts.py` reads the final code without running it, to see whether a structure that was named is there.
-5. `session_rules.py` puts this together for each part. When an approach is not one that the rules know, they say so and do not call it wrong. After a change of approach only the new plan is set beside the code.
+5. `doubts.py` asks for a second look when a statement turns round a fact of the problem, is one of its listed mistakes, or takes something for granted that the problem does not promise. It needs something definite on both sides. A learner who names a mistake to reject it, or takes it back, is not asked.
+6. `session_rules.py` puts this together for each part. When an approach is not one that the rules know, they say so and do not call it wrong. After a change of approach only the new plan is set beside the code.
 
 The same session always gives the same feedback. `ENGINE` names the rules; results of earlier rules are not shown or counted, and a learner can ask again.
 
 ## What was measured
 
-`cd apps/api && uv run python -m thinktrace_api.feedback.check_rules` spoils interviews that were written for teaching and counts how often something is still found. On 22 December 2026:
+`cd apps/api && uv run python -m thinktrace_api.feedback.check_rules` spoils interviews that were written for teaching and counts how often something is still found. On 23 December 2026, revision 8:
 
 | Words given to the rules | Parts where something was found |
 |---|---|
-| Strong interviews (25) | 92.0% |
-| Interviews that recover (30) | 79.4% |
+| Strong interviews (25) | 91.3% |
+| Interviews that recover (30) | 77.2% |
 | Weak interviews (30) | 5.0% |
 | Strong, all words shuffled | 0.0% |
 | Strong, shuffled inside each sentence | 2.7% |
 | Strong, set beside another problem | 0.0% |
-| Strong, every sentence denied | 16.0% |
+| Strong, every sentence denied | 14.7% |
 | Nonsense with reason words | 4.4% |
 
 For knowledge answers the check is weaker. Of the key points of 287 questions it matches 24% when their words are shuffled and 38% as a bag of words, so an answer that only lists terms can still match. The page therefore says "words from 3 of 5 points turned up", and the learner's own ticks are what is kept.
 
 **These numbers do not show that the feedback is right or useful.** The interviews were written by the project, partly with the help of AI, and the rules were developed on the same material. Only people judging real answers can show that; [evaluation/README.md](evaluation/README.md) says how, and it has not been done.
 
-On 132 synthetic cases that were written before the rules were run on them, the level was the wanted one in 57%. Wrong reasoning in fluent words was questioned in 3 of 20 cases, and right explanations in plain words were fully seen in 5 of 20 ([evaluation/BASELINE.md](evaluation/BASELINE.md)).
+On 106 synthetic cases that were sealed before the rules were changed, the level was the wanted one in 58%. Wrong statements were questioned in 8 of 24 cases, and right explanations in plain words were fully seen in 2 of 18. Nobody was warned without a reason ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)).
 
 ## Known limits
 

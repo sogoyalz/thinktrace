@@ -179,6 +179,7 @@ def problem_facts(problem: Problem, rubric: Rubric | None) -> session_rules.Prob
         assumptions=problem.body.get("assumptions") or [],
         edge_cases=problem.edge_cases,
         correctness=problem.body.get("correctness") or "",
+        common_mistakes=problem.body.get("common_mistakes") or [],
         id=problem.id,
         title=problem.title,
         statement=problem.body.get("statement") or "",

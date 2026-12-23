@@ -1,10 +1,10 @@
 {
   "engine": "rules-v2",
-  "rules_revision": 4,
+  "rules_revision": 8,
   "sessions": {
     "strong": {
       "cases": 25,
-      "found_share": 0.92,
+      "found_share": 0.913,
       "levels": {
         "assumptions": {
           "found": 24,
@@ -17,8 +17,8 @@
           "found": 25
         },
         "complexity": {
-          "partly": 10,
-          "found": 15
+          "partly": 11,
+          "found": 14
         },
         "testing": {
           "found": 25
@@ -93,7 +93,7 @@
     },
     "strong, every sentence denied": {
       "cases": 25,
-      "found_share": 0.16,
+      "found_share": 0.147,
       "levels": {
         "assumptions": {
           "not_observed": 19,
@@ -110,8 +110,9 @@
           "found": 5
         },
         "complexity": {
-          "partly": 10,
-          "found": 15
+          "partly": 11,
+          "found": 13,
+          "conflict": 1
         },
         "testing": {
           "not_observed": 25,
@@ -155,7 +156,7 @@
     },
     "recover": {
       "cases": 30,
-      "found_share": 0.794,
+      "found_share": 0.772,
       "levels": {
         "assumptions": {
           "partly": 6,
@@ -167,12 +168,13 @@
           "partly": 2
         },
         "correctness": {
-          "found": 29,
-          "not_observed": 1
+          "found": 27,
+          "not_observed": 1,
+          "conflict": 2
         },
         "complexity": {
-          "partly": 15,
-          "found": 11,
+          "partly": 17,
+          "found": 9,
           "not_observed": 4
         },
         "testing": {
@@ -217,7 +219,7 @@
     },
     "recover, shuffled in each sentence": {
       "cases": 30,
-      "found_share": 0.1,
+      "found_share": 0.094,
       "levels": {
         "assumptions": {
           "not_observed": 26,
@@ -231,7 +233,8 @@
         },
         "correctness": {
           "not_observed": 25,
-          "found": 5
+          "found": 4,
+          "conflict": 1
         },
         "complexity": {
           "not_observed": 26,
@@ -251,7 +254,7 @@
     },
     "recover, every sentence denied": {
       "cases": 30,
-      "found_share": 0.072,
+      "found_share": 0.067,
       "levels": {
         "assumptions": {
           "not_observed": 23,
@@ -264,13 +267,14 @@
           "found": 3
         },
         "correctness": {
-          "not_observed": 28,
-          "found": 2
+          "not_observed": 27,
+          "found": 2,
+          "conflict": 1
         },
         "complexity": {
-          "partly": 14,
+          "partly": 15,
           "not_observed": 9,
-          "found": 7
+          "found": 6
         },
         "testing": {
           "not_observed": 30,

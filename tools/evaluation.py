@@ -32,9 +32,12 @@ CHOICES = {
     "not_there": "Not there",
     "cannot_tell": "Cannot tell",
 }
-# What the rules say, in the reviewers' words.
-RULES = {"found": "shown", "partly": "partly", "conflict": "wrong", "not_observed": "not_there"}
+# What the rules say, in the reviewers' words. "conflict" ("Check this") has no such word: it asks
+# the learner to look again and does not say that something is wrong. It is counted apart.
+RULES = {"found": "shown", "partly": "partly", "not_observed": "not_there"}
 ENOUGH = 30
+ENOUGH_PEOPLE = 10
+ENOUGH_PROBLEMS = 8
 
 
 class SampleError(ValueError):
@@ -50,6 +53,8 @@ def check_sample(sample: Mapping[str, Any]) -> None:
     consent = sample.get("consent") or {}
     if sample["source"] == "learner" and not (consent.get("version") and consent.get("date")):
         raise SampleError(f"{sample['id']}: a learner's session needs their consent (docs/evaluation/CONSENT.md)")
+    if sample["source"] == "learner" and not sample.get("person"):
+        raise SampleError(f"{sample['id']}: no person: give everyone a random code, such as p-07, and never a name")
 
 
 def load_samples(folder: Path) -> list[dict[str, Any]]:
@@ -73,6 +78,12 @@ def written_samples() -> list[dict[str, Any]]:
             if said and group.get("problem_id"):
                 found.append({"id": name, "source": "written", "problem_id": group["problem_id"], "statements": said})
     return found
+
+
+def samples_hash(samples: Sequence[Mapping[str, Any]]) -> str:
+    """Names a set of samples, whatever their order. Answers belong to one set."""
+    ordered = sorted(samples, key=lambda s: str(s["id"]))
+    return hashlib.sha256(json.dumps(ordered, sort_keys=True).encode()).hexdigest()
 
 
 def page(samples: Sequence[Mapping[str, Any]], reviewer: str) -> str:
@@ -100,13 +111,17 @@ def page(samples: Sequence[Mapping[str, Any]], reviewer: str) -> str:
             f"<h3>What was said and written</h3><ol>{said}</ol>{code}{tests}{parts}"
             f'<label>Comment<textarea name="{sid}|comment" rows="2"></textarea></label></section>'
         )
-    script = PAGE_SCRIPT.replace("REVIEWER", json.dumps(reviewer)).replace("TOTAL", str(len(order) * len(PARTS))).replace("</", "<\\/")
+    script = PAGE_SCRIPT.replace("REVIEWER", json.dumps(reviewer)).replace("SAMPLES", json.dumps(samples_hash(samples)))
+    script = script.replace("</", "<\\/")
     return (
         "<!DOCTYPE html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width'>"
         f"<title>Review by {html.escape(reviewer)}</title><style>{PAGE_STYLE}</style>"
         "<main><h1>What do you see in these explanations?</h1><p>Read docs/evaluation/ANNOTATION_GUIDE.md first. "
         "Work alone. Your choices stay in this browser until you save the file.</p>"
-        f"{''.join(blocks)}<p id='left' role='status'></p><button type='button' id='save'>Save my answers</button>"
+        f"{''.join(blocks)}<p id='left' role='status'></p><p id='trouble' role='alert'></p>"
+        "<p><button type='button' id='next'>Go to the next open choice</button> "
+        "<button type='button' id='save'>Save my answers</button></p>"
+        "<p><label>Go on from a saved file <input type='file' id='load' accept='.json,application/json'></label></p>"
         f"</main><script>{script}</script></html>"
     )
 
@@ -118,12 +133,20 @@ PAGE_STYLE = (
     "padding:.75rem}textarea{display:block;width:100%;font:inherit}button{font:inherit;padding:.6rem 1rem}"
 )
 PAGE_SCRIPT = """
-const reviewer = REVIEWER, total = TOTAL, key = 'review-' + reviewer;
-const fields = [...document.querySelectorAll('input,textarea')];
-const saved = JSON.parse(localStorage.getItem(key) || '{}');
-for (const f of fields) {
-  if (f.type === 'radio') f.checked = saved[f.name] === f.value;
-  else f.value = saved[f.name] || '';
+const reviewer = REVIEWER, samples = SAMPLES, key = 'review-' + reviewer + '-' + samples.slice(0, 12);
+const fields = [...document.querySelectorAll('input[type=radio],textarea')];
+const groups = [...document.querySelectorAll('fieldset')];
+const trouble = document.getElementById('trouble');
+function fill(saved) {
+  for (const f of fields) {
+    if (f.type === 'radio') f.checked = saved[f.name] === f.value;
+    else f.value = saved[f.name] || '';
+  }
+}
+try {
+  fill(JSON.parse(localStorage.getItem(key) || '{}'));
+} catch {
+  trouble.textContent = 'Your earlier choices could not be read in this browser. Load your saved file, if you have one.';
 }
 function read() {
   const out = {};
@@ -132,14 +155,38 @@ function read() {
 }
 function show() {
   const now = read();
-  localStorage.setItem(key, JSON.stringify(now));
-  const done = Object.keys(now).filter((name) => !name.endsWith('|comment')).length;
-  document.getElementById('left').textContent = done + ' of ' + total + ' choices made.';
+  try {
+    localStorage.setItem(key, JSON.stringify(now));
+  } catch {
+    trouble.textContent = 'This browser does not keep your choices. Save the file before you close the page.';
+  }
+  const done = groups.filter((g) => g.querySelector('input:checked')).length;
+  document.getElementById('left').textContent = done + ' of ' + groups.length + ' choices made.';
 }
+document.getElementById('next').addEventListener('click', () => {
+  const open = groups.find((g) => !g.querySelector('input:checked'));
+  (open ? open.querySelector('input') : document.getElementById('save')).focus();
+});
+document.getElementById('load').addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const body = JSON.parse(await file.text());
+    if (body.reviewer !== reviewer || body.samples !== samples) throw new Error('other');
+    if (Object.keys(read()).length && !confirm('Replace the choices on this page with those in the file?')) return;
+    fill(body.answers);
+    trouble.textContent = '';
+    show();
+  } catch {
+    trouble.textContent = 'This file was not loaded: it is not from this page, or cannot be read. Nothing was changed.';
+  } finally {
+    event.target.value = '';
+  }
+});
 document.addEventListener('input', show);
 show();
 document.getElementById('save').addEventListener('click', () => {
-  const body = JSON.stringify({ reviewer, answers: read() }, null, 1);
+  const body = JSON.stringify({ reviewer, samples, answers: read() }, null, 1);
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
   link.download = 'answers-' + reviewer + '.json';
@@ -167,8 +214,27 @@ def _row(pairs: Sequence[tuple[str, str]]) -> dict[str, Any]:
     }
 
 
+def _share(cases: Sequence[bool]) -> dict[str, int]:
+    """How many of how many. Never a share alone: "0 of 0" is not a good result."""
+    return {"count": sum(cases), "of": len(cases)}
+
+
+def mistakes(cases: Sequence[tuple[str, str]]) -> dict[str, dict[str, int]]:
+    """The rules' mistakes, each kind apart. `cases`: what all reviewers chose, what the rules said."""
+    return {
+        # "Signs found" or "Some signs", where people agree that it is wrong or not there.
+        "misleading_praise": _share([p in ("wrong", "not_there") for p, r in cases if r in ("found", "partly")]),
+        # "Not observed", where people agree that it was shown.
+        "missed": _share([r == "not_observed" for p, r in cases if p == "shown"]),
+        # "Check this", where people agree that it was shown.
+        "unfounded_warnings": _share([p == "shown" for p, r in cases if r == "conflict"]),
+    }
+
+
 def agreement(
-    answers: Mapping[str, Mapping[str, str]], rules: Mapping[str, Mapping[str, str]], sources: Mapping[str, str]
+    answers: Mapping[str, Mapping[str, str]],
+    rules: Mapping[str, Mapping[str, str]],
+    samples: Sequence[Mapping[str, Any]],
 ) -> dict[str, Any]:
     """Reviewers with each other, then the rules with the choice that every reviewer made.
 
@@ -177,30 +243,62 @@ def agreement(
         raise SampleError("Agreement needs answers from at least two reviewers.")
     parts: dict[str, Any] = {}
     used: set[str] = set()
+    every_case: list[tuple[str, str]] = []
     for part in PARTS:
         people: list[tuple[str, str]] = []
-        with_rules: list[tuple[str, str]] = []
-        for sample in sources:
+        cases: list[tuple[str, str]] = []
+        left_out: Counter[str] = Counter(too_few_choices=0, reviewers_differ=0)
+        chosen: Counter[str] = Counter()
+        for sample in (str(s["id"]) for s in samples):
             given = [a[f"{sample}|{part}"] for _, a in sorted(answers.items()) if f"{sample}|{part}" in a]
+            chosen.update(given)
             given = [choice for choice in given if choice != "cannot_tell"]
             people += combinations(given, 2)
             if len(given) >= 2:
                 used.add(sample)
-                if len(set(given)) == 1 and part in rules.get(sample, {}):
-                    with_rules.append((given[0], RULES[rules[sample][part]]))
-        parts[part] = {"reviewers": _row(people), "rules": _row(with_rules)}
-    learners = sum(sources[s] == "learner" for s in used)
+                if len(set(given)) > 1:
+                    left_out["reviewers_differ"] += 1
+                elif part in rules.get(sample, {}):
+                    cases.append((given[0], rules[sample][part]))
+            else:
+                left_out["too_few_choices"] += 1
+        every_case += cases
+        parts[part] = {
+            "reviewers": _row(people),
+            "rules": _row([(person, RULES[rule]) for person, rule in cases if rule in RULES]),
+            "check_this": sum(rule == "conflict" for _, rule in cases),
+            "mistakes": mistakes(cases),
+            "left_out": dict(left_out),
+            "choices": {choice: chosen[choice] for choice in CHOICES},
+        }
+    seen = [s for s in samples if str(s["id"]) in used]
+    learners = sum(s["source"] == "learner" for s in seen)
+    persons = len({s["person"] for s in seen if s.get("person")})
+    problems = len({s["problem_id"] for s in seen})
     if learners != len(used) or not used:
         standing = "procedure only: not made with learners' sessions, says nothing about the feedback"
     elif learners < ENOUGH:
         standing = f"too few sessions ({learners} of {ENOUGH}) to say anything about the feedback"
+    elif persons < ENOUGH_PEOPLE or problems < ENOUGH_PROBLEMS:
+        standing = (
+            f"too narrow ({persons} of {ENOUGH_PEOPLE} people, {problems} of {ENOUGH_PROBLEMS} problems) "
+            "to say anything about the feedback"
+        )
     else:
         standing = "enough sessions; read it with docs/evaluation/README.md"
-    return {"reviewers": len(answers), "samples": len(used), "standing": standing, "parts": parts}
+    return {
+        "standing": standing,
+        "reviewers": len(answers),
+        "samples": len(used),
+        "people": persons,
+        "problems": problems,
+        "mistakes": mistakes(every_case),
+        "parts": parts,
+    }
 
 
-def rule_levels(samples: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, str]]:
-    """What the rules find in each sample, from the API's own code and its own environment."""
+def rule_levels(samples: Sequence[Mapping[str, Any]]) -> tuple[str, dict[str, dict[str, str]]]:
+    """The version of the rules, and what they find in each sample. From the API's own code and environment."""
     api = ROOT / "apps" / "api"
     python = api / ".venv" / "bin" / "python"
     if not python.exists():
@@ -213,19 +311,32 @@ def rule_levels(samples: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, str
         cwd=api,
         check=True,
     )
-    levels: dict[str, dict[str, str]] = json.loads(done.stdout)
-    return levels
+    found = json.loads(done.stdout)
+    levels: dict[str, dict[str, str]] = found["levels"]
+    return f"{found['engine']}, revision {found['rules_revision']}", levels
 
 
-def load_answers(folder: Path) -> dict[str, dict[str, str]]:
+def load_answers(folder: Path, samples: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, str]]:
+    """Every reviewer's choices. A file about other samples is refused: its names could fit by chance."""
+    names = {f"{s['id']}|{part}" for s in samples for part in PARTS}
+    wanted = samples_hash(samples)
     found: dict[str, dict[str, str]] = {}
     for path in sorted(folder.glob("*.json")):
-        body = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            body = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as error:
+            raise SampleError(f"{path.name}: cannot be read") from error
+        if not isinstance(body, dict) or not body.get("reviewer") or not isinstance(body.get("answers"), dict):
+            raise SampleError(f"{path.name}: not a file of answers")
+        if body.get("samples") != wanted:
+            raise SampleError(f"{path.name}: made for other samples, or the samples were changed since")
         if body["reviewer"] in found:
             raise SampleError(f"two files from reviewer {body['reviewer']}")
         choices = {k: v for k, v in body["answers"].items() if not k.endswith("|comment")}
         if unknown := set(choices.values()) - set(CHOICES):
             raise SampleError(f"{path.name}: unknown choices {sorted(unknown)}")
+        if strange := set(choices) - names:
+            raise SampleError(f"{path.name}: choices for {sorted(strange)[0]}, which is not in the samples")
         found[body["reviewer"]] = choices
     return found
 
@@ -247,12 +358,14 @@ def main(argv: list[str] | None = None) -> int:
             out.write_text(page(samples, args.reviewer), encoding="utf-8")
             print(f"{len(samples)} samples: {out}")
             return 0
-        report = agreement(load_answers(args.folder / "answers"), rule_levels(samples), {s["id"]: s["source"] for s in samples})
+        answers = load_answers(args.folder / "answers", samples)
+        version, levels = rule_levels(samples)
+        report = agreement(answers, levels, samples)
     except SampleError as error:
         print(error, file=sys.stderr)
         return 1
-    digest = hashlib.sha256(json.dumps(samples, sort_keys=True).encode()).hexdigest()
-    print(json.dumps({**report, "samples_sha256": digest}, indent=1))
+    files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((args.folder / "answers").glob("*.json"))}
+    print(json.dumps({"rules": version, **report, "samples_sha256": samples_hash(samples), "answers_sha256": files}, indent=1))
     return 0
 
 

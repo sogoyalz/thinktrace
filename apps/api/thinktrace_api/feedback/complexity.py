@@ -40,6 +40,8 @@ _DENIED = re.compile(
     r"\b(?:better|faster|less) than\s+(?:big\s*)?$",
     re.IGNORECASE,
 )
+# "I am not sure if it is linear", "I don't know whether ...": nothing is claimed.
+_OPEN = re.compile(r"\b(?:whether|(?:sure|know|say|tell|checked) (?:if|that))\b[^.;,]*$", re.IGNORECASE)
 _SPACE_WORD = re.compile(r"\b(space|memory|storage|stack|extra)\b", re.IGNORECASE)
 _TIME_WORD = re.compile(r"\b(time|runs?|steps?|lookups?|passe?s?|operations?|scan|visit\w*)\b", re.IGNORECASE)
 _CLAUSE = re.compile(r"[,;:.]\s|\band\b|\bwith\b|\bplus\b", re.IGNORECASE)
@@ -64,7 +66,7 @@ def claims(text: str) -> list[Claim]:
     found: list[Claim] = []
     for hit in _CLAIM.finditer(text):
         before = _CLAUSE.split(text[: hit.start()])[-1]
-        if _DENIED.search(before):
+        if _DENIED.search(before) or _OPEN.search(text[: hit.start()]):
             continue
         if hit.group("body") is not None:
             cost = growth_of(hit.group("body"))
@@ -76,6 +78,11 @@ def claims(text: str) -> list[Claim]:
         of = next((kind for part in (after, before) if (kind := _kind(part)) is not None), TIME)
         found.append(Claim(cost, of))
     return found
+
+
+def without_costs(text: str) -> str:
+    """What is left when the costs and the words "time" and "space" are taken out."""
+    return re.sub(r"\b(?:time|space|memory|extra|complexity|cost)\b", " ", _CLAIM.sub(" ", text), flags=re.IGNORECASE)
 
 
 def _kind(words: str) -> str | None:

@@ -8,6 +8,9 @@
 #                                     about the certificate): https://thinktrace.localhost:8443
 #   bash scripts/rehearse.sh --stop   take down what --keep left
 #
+# BACK_TO=<commit> also rehearses going back: that version's image takes over the database that
+# the new one has written to.
+#
 # The bucket and the e-mail server are stand-ins, so this says nothing about a real provider's.
 # `thinktrace-api preflight` checks those once they exist.
 set -euo pipefail
@@ -89,12 +92,46 @@ python3 infra/rehearsal/check.py "$WORK"
 step "Practise and record in Chrome, on the built site"
 (cd apps/web && pnpm exec playwright test -c playwright.rehearsal.config.ts)
 
+answers() {
+  for _ in $(seq 60); do
+    curl -fsS -o /dev/null --cacert "$WORK/certs/ca.pem" https://api.thinktrace.localhost:8443/health 2>/dev/null && return
+    sleep 0.5
+  done
+}
+sql() { "${COMPOSE[@]}" exec -T database psql -U thinktrace -d thinktrace -XqAt -v ON_ERROR_STOP=1 -c "$1"; }
+step "Sound: on, stopped at once with the switch, and off by the setting"
+clip="$(sql "SELECT asset_id FROM audio_clips LIMIT 1")"
+python3 infra/rehearsal/check.py --sound "$clip" "$WORK"
+sql "INSERT INTO feature_flags (key, enabled, updated_at) VALUES ('AUDIO_PUBLIC', false, now())"
+python3 infra/rehearsal/check.py --silent "$clip" "$WORK"
+sql "DELETE FROM feature_flags WHERE key = 'AUDIO_PUBLIC'"
+REHEARSAL_AUDIO_PUBLIC=false "${COMPOSE[@]}" up -d api worker >/dev/null 2>&1
+answers
+python3 infra/rehearsal/check.py --silent "$clip" "$WORK"
+
 step "Back up the database, and restore the copy"
 made="$(DATABASE_URL=postgresql://thinktrace:rehearsal@127.0.0.1:5434/thinktrace bash scripts/backup.sh make)"
 echo "$made"
 file="$(sed -E 's/^Wrote (.*) \(.*$/\1/' <<<"$made")"
 bash scripts/backup.sh practise "$file"
 rm "$file"
+
+if [[ -n "${BACK_TO:-}" ]]; then
+  step "Go back to $BACK_TO, on the same database"
+  docker tag thinktrace-api:rehearsal thinktrace-api:rehearsal-new
+  # Only what is in that commit, whatever this folder looks like.
+  git archive "$BACK_TO" | docker build -q -f infra/Dockerfile --build-arg SOURCE_COMMIT="$BACK_TO" -t thinktrace-api:rehearsal -
+  started=$SECONDS
+  "${COMPOSE[@]}" up -d api worker >/dev/null 2>&1
+  answers
+  echo "It answers after $((SECONDS - started)) s"
+  python3 infra/rehearsal/check.py --back "$WORK"
+  docker tag thinktrace-api:rehearsal-new thinktrace-api:rehearsal
+  "${COMPOSE[@]}" up -d api worker >/dev/null 2>&1
+  answers
+  echo "And forward again:"
+  python3 infra/rehearsal/check.py --back "$WORK"
+fi
 
 step "Stopping takes no longer than it should"
 started=$SECONDS
