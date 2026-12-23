@@ -8,6 +8,7 @@ private/
 *.mp3
 *.wav
 *.zip
+*.dump
 
 # Local data
 .local/

@@ -18,12 +18,13 @@
 |---|---|
 | `apps/`, `packages/`, `tools/`, `tests/`, `infra/`, `scripts/`, `.github/` and the settings files in the top folder | 1. MIT |
 | The Python files in `content/` (reference solutions, and the code of the debugging drills) | 1. MIT |
-| `docs/`, `README.md` and the other documents in the top folder | 1. MIT |
+| `docs/`, `README.md` and the other documents in the top folder, except the next line | 1. MIT |
+| `docs/automation/`: it holds the words of the scripts | 2. Content |
 | Everything else in `content/`: problems, tests, rubrics, lessons, questions, drills, interview scripts, replays | 2. Content |
 | Pieces of that content that tests or pages in `apps/` and `tests/` repeat | 2. Content |
 | The wording of the terms and the privacy notice in `apps/web` | Not licensed. They are about this one site; another site needs its own |
 | Any sound file made from the scripts, wherever it is | 3. Recordings |
-| "ThinkTrace", the logo and `apps/web/public/favicon.svg` | 4. Name and logo |
+| "ThinkTrace", the drawing in `apps/web/src/app/Logo.tsx` and `apps/web/public/favicon.svg` | 4. Name and logo |
 
 ## 1. The code: MIT
 
@@ -76,7 +77,7 @@ The teaching content of ThinkTrace (c) 2026 Sourav Goyal is licensed under
 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International:
 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
-It covers the files in this folder, except the Python files,
+It covers the files in this folder and in docs/automation, except the Python files,
 which are under the MIT License in the top folder.
 
 It is a draft written with AI help. No person has reviewed all of it.
@@ -94,6 +95,21 @@ They were made with ElevenLabs on a paid plan. What was found on its pages on 22
 
 So nothing is promised. The files stay private and out of the repository, `AUDIO_PUBLIC` stays off, and the owner reads the current terms before that changes. Whoever makes new recordings from the scripts needs their own account and has their own terms to follow.
 
+## 4. The name and the logo
+
+Nobody may present another product as ThinkTrace or use its logo. Saying where code came from is always allowed, and the MIT notice asks for it. This is a statement, not a registered trademark, and nobody has searched whether others use the name.
+
+## 5. What the README would say
+
+```text
+- **Code:** MIT, see LICENSE.
+- **Teaching content** (content/ and docs/automation/, except Python files):
+  CC BY-NC-SA 4.0, see content/LICENSE.md. It is a draft that no person has reviewed in full.
+- **Not licensed:** the ThinkTrace name and logo, the wording of the terms and the privacy
+  notice, and the recordings, which are not in this repository.
+- **Packages of others** keep their own licences: THIRD_PARTY_NOTICES.md.
+```
+
 ## To approve
 
 The owner's answer to each, in their own words:
@@ -105,4 +121,4 @@ The owner's answer to each, in their own words:
 
 ## What then changes
 
-`LICENSE`, a new `content/LICENSE.md`, the licence section of `README.md`, `"license": "MIT"` in `package.json`, `license = "MIT"` in the two `pyproject.toml` files, the first paragraph of `THIRD_PARTY_NOTICES.md` (in `scripts/third_party.py`), and [OWNER_DECISIONS.md](OWNER_DECISIONS.md).
+The change is written and tested on a copy, and waits outside the repository. It touches `LICENSE`, a new `content/LICENSE.md`, the licence section of `README.md`, one sentence in `CONTRIBUTING.md` (what someone sends in is under the same licences), `"license": "MIT"` in `package.json`, `license = "MIT"` in the two `pyproject.toml` files, and the first paragraph of `THIRD_PARTY_NOTICES.md` with `scripts/third_party.py`, which writes it.

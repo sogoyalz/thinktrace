@@ -9,9 +9,9 @@ Do these in order. Nothing here has been done. Decisions 1, 2 and 4 to 7 in [OWN
 - [ ] Provider details: kept or removed.
 - [ ] Every check on GitHub is green on the commit to be published.
 - [ ] `git ls-files | grep -Ei '\.(mp3|wav|webm|m4a|pem|key|env)$'` prints nothing.
-- [ ] A search for secrets in the files **and the whole history** finds nothing, on that very commit. If one is ever found: withdraw the secret at its provider first. Removing it from the files is not enough.
+- [ ] A search for secrets in the files **and the whole history** finds nothing, on that very commit: `gitleaks git .` and `gitleaks dir .` in a fresh copy from GitHub. If one is ever found: withdraw the secret at its provider first. Removing it from the files is not enough.
 - [ ] `git ls-remote --heads origin` shows only the branches meant for the public. `backup/before-clean-history` is not among them.
-- [ ] The files that old workflow runs stored are deleted (GitHub: Actions, each run, Artifacts). They hold test reports and pictures of test accounts. The logs were searched on 22 December 2026: nothing private.
+- [ ] The files that old workflow runs stored are deleted, or have expired. They were looked through on 22 December 2026: nothing private, and nothing worth keeping. Runs since then store new ones of the same kind.
 - [ ] You are fine with your e-mail address in every commit, or have chosen another way ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 7).
 - [ ] A fresh copy, made without being signed in to anything, starts with the steps in the README.
 

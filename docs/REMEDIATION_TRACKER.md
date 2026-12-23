@@ -30,8 +30,8 @@ The audit read about 56 source files in depth and measured the rest by tests and
 | TT-16 | High | Nobody has listened to the audio | Open: tools ready, needs a person | V |
 | TT-17 | High | The right to publish the audio is not settled | Open: owner decides | B (with audio), V |
 | TT-18 | Medium | No licence chosen | Open: owner decides | S |
-| TT-19 | Medium | No address for security reports | Open: owner decides | S |
-| TT-20 | Low | Provider details in tracked files | Open: owner decides | S |
+| TT-19 | Medium | No address for security reports | Open: prepared, turned on right after the switch | |
+| TT-20 | Low | Provider details in tracked files | Open: harmless, owner accepts or removes | |
 | TT-21 | High | Never deployed | Open: rehearsed, owner decides | B, V |
 | TT-22 | Medium | Firefox, Safari, phones and screen readers untested | Mitigated | V |
 | TT-23 | Medium | Pull requests skip browser tests; branch unprotected and misnamed | Mitigated: the checks are ready, the branch is the owner's | S |
@@ -139,7 +139,8 @@ The audit read about 56 source files in depth and measured the rest by tests and
 
 ### TT-17 to TT-20. What only the owner can decide
 
-- **Ready.** [OWNER_DECISIONS.md](OWNER_DECISIONS.md) has the choices for the licence, the words, the recordings, the security address and the provider details, and how to carry each out. `THIRD_PARTY_NOTICES.md` lists every package that ships, written and checked by `scripts/third_party.py`. [PUBLISHING.md](PUBLISHING.md) has the steps.
+- **What really blocks the source.** Only TT-18: the licence file says things that are false in a public repository. TT-19 can only be finished once the repository is public, because GitHub offers the form only there. TT-20 names a plan, credits and public ids of voices, no key and no account; it needs a yes, not a repair. TT-17 is about the recordings, which are not in the repository.
+- **Ready.** [LICENSING_PROPOSAL.md](LICENSING_PROPOSAL.md) has the exact texts for TT-18, tested on a copy. [OWNER_DECISIONS.md](OWNER_DECISIONS.md) has the choices for the licence, the words, the recordings, the security address and the provider details, and how to carry each out. `THIRD_PARTY_NOTICES.md` lists every package that ships, written and checked by `scripts/third_party.py`. [PUBLISHING.md](PUBLISHING.md) has the steps.
 - **Blocker.** The owner's decisions. Nothing was chosen.
 
 ### TT-21. Never deployed
@@ -158,7 +159,7 @@ The audit read about 56 source files in depth and measured the rest by tests and
 ### TT-23. Pull requests and the branch
 
 - **Fix.** Pull requests now run the journeys for signing up, practising, running code and security. That part has not run on GitHub yet, because no pull request was opened.
-- **Seen after the push.** The checks failed on `632d856`: two new tests need the API's packages, which that job did not install. It does now.
+- **Seen after the push.** The checks failed on `632d856`: two new tests need the API's packages, which that job did not install. It does now, and the job passes on `739d22e`.
 - **Blocker.** Renaming and protecting the branch are the owner's, in GitHub's settings.
 
 ### TT-24 to TT-26. Known and accepted

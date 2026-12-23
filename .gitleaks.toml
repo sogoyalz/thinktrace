@@ -1,0 +1,14 @@
+# Settings for Gitleaks, which looks for secrets: `gitleaks git .` for the history, `gitleaks dir .` for the files.
+
+[extend]
+useDefault = true
+
+# Names of saved transcripts are the first 24 hex digits of a hash (cache_key in tools/audio/transcript.py).
+# Only this rule, only this file and only this shape: every other rule still reads the file.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+condition = "AND"
+paths = ['''docs/automation/TRANSCRIPT_VERIFICATION\.json$''']
+regexes = ['''^[0-9a-f]{24}$''']

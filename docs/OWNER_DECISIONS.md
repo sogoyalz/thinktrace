@@ -68,7 +68,15 @@ It is called `phase-0-2/audio-pipeline` and has no protection. Prepared: the che
 
 [PUBLISHING.md](PUBLISHING.md) has the steps in order. Anyone can copy a public repository at once, history included, and it cannot be taken back. The hidden tests, answers and scripts become readable.
 
-**Your e-mail address** stands in all commits, and the contact address in the legal pages. Both become public. For new commits, GitHub offers an address that hides yours (Settings, Emails). The old ones can only be changed by rewriting the history, or by publishing a new repository that starts with one commit. Choose: leave it, or one of those two.
+**Your e-mail address** stands in all commits, as author and as committer. No file holds that address; the legal pages name another one, on purpose. It is not new: several public repositories of the same account already show it in their commits.
+
+| Choice | What it does | What it costs |
+|---|---|---|
+| A. Leave the history, hide the address from now on (suggested) | New commits use GitHub's address for you | Nothing. The old commits show it, as your other repositories do |
+| B. Rewrite the authors of all commits | Every commit gets the hidden address. Tried on a copy: all commits kept, files exactly the same | Every commit gets a new number, so the reports that name commits are wrong until they are corrected. Needs a forced push. GitHub may keep the old commits reachable by their number until its support removes them, so a new repository is cleaner |
+| C. A new repository that starts with one commit | Nothing old becomes public, also not the provider details | The history of the work is gone from view, and with it a good part of what a portfolio shows |
+
+For A, once, in this repository: `git config user.email "<the address GitHub shows under Settings, Emails>"`, and turn on "Block command line pushes that expose my email". B and C need a separate yes.
 
 ## 8. Hosting, domain and mail
 
