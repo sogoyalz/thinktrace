@@ -378,6 +378,8 @@ async def _create_admin(url: str, email: str, name: str, password: str | None) -
             if user is not None:
                 if user.role == "admin" and user.status == "active":
                     return "unchanged"
+                if user.email_verified_at is None:
+                    return "unconfirmed"  # whoever signed up may not own the address
                 audit.record(
                     session,
                     "admin.role_changed",
@@ -452,6 +454,13 @@ def create_admin(
     }
     if outcome == "needs_password":  # the account was deleted between the two steps
         typer.echo("The account changed while this ran; run the command again.", err=True)
+        raise typer.Exit(code=1)
+    if outcome == "unconfirmed":
+        typer.echo(
+            f"{email} has an account, but the address has not been confirmed, so it may be somebody else's. "
+            "Open the link in the confirmation e-mail (or reset the password), then run the command again.",
+            err=True,
+        )
         raise typer.Exit(code=1)
     typer.echo(messages[outcome])
 

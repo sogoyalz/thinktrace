@@ -147,13 +147,19 @@ def user_out(user: User, flags: Flags) -> UserOut:
     )
 
 
+def greeting(user: User) -> str:
+    """With the name only when the address is known to be theirs. Otherwise a stranger could sign
+    up with somebody's address and have us send them words of the stranger's choice."""
+    return f"Hi {user.display_name}," if user.email_verified_at is not None else "Hello,"
+
+
 def verification_email(settings: Settings, user: User, token: str) -> Email:
     link = f"{settings.web_origin}/verify#token={token}"
     return Email(
         to=user.email,
         subject="Confirm your e-mail for ThinkTrace",
         text=(
-            f"Hi {user.display_name},\n\n"
+            f"{greeting(user)}\n\n"
             "Confirm your e-mail address by opening this link within 30 minutes:\n"
             f"{link}\n\n"
             "If you did not create a ThinkTrace account, you can ignore this e-mail."
@@ -167,7 +173,7 @@ def _reset_email(settings: Settings, user: User, token: str) -> Email:
         to=user.email,
         subject="Reset your ThinkTrace password",
         text=(
-            f"Hi {user.display_name},\n\n"
+            f"{greeting(user)}\n\n"
             "Choose a new password by opening this link within 30 minutes:\n"
             f"{link}\n\n"
             "If you did not ask for this, ignore this e-mail; your password stays the same."
@@ -195,6 +201,18 @@ async def consume_invite(db: AsyncSession, code: str | None) -> None:
 def add_consents(db: AsyncSession, user_id: uuid.UUID, terms_version: str) -> None:
     for kind in ("terms", "privacy"):
         db.add(Consent(user_id=user_id, kind=kind, version=terms_version))
+
+
+async def unchanged_since(db: AsyncSession, user: User) -> bool:
+    """Whether the account still has the password and the status that were just checked, and hold
+    it so. Checking takes a moment on purpose, and a password reset or a suspension in that moment
+    ends every sign-in: one more must not slip in behind it."""
+    held = (
+        await db.execute(
+            select(User.password_hash, User.status).where(User.id == user.id).with_for_update(key_share=True)
+        )
+    ).first()
+    return held is not None and (held.password_hash, held.status) == (user.password_hash, user.status)
 
 
 async def start_session(db: AsyncSession, settings: Settings, request: Request, user: User) -> tuple[str, AuthSession]:
@@ -245,7 +263,7 @@ async def register(
         raise AppError(409, "email_taken", "An account with this e-mail already exists. Sign in instead.") from None
     db.add(UserSettings(user_id=user.id))
     add_consents(db, user.id, body.terms_version)
-    token, session = await create_session(db, settings, user.id, request)
+    token, session = await start_session(db, settings, request, user)
     verify_token = await issue_token(db, user.id, "verify")
     audit.record(
         db,
@@ -292,6 +310,8 @@ async def login(body: LoginIn, request: Request, response: Response, db: DbSessi
         await db.commit()
         raise AppError(403, "account_suspended", "This account is suspended. Contact the site owner.")
 
+    if not await unchanged_since(db, user):
+        raise AppError(401, "invalid_credentials", "The e-mail or password is not right.")
     if new_hash is not None:
         user.password_hash = new_hash
     token, session = await start_session(db, settings, request, user)
@@ -386,7 +406,8 @@ async def reset_password(
     """Set a new password with an e-mailed token. Signs the user out everywhere."""
     await limits.count_and_check(db, settings, (limits.TOKEN_PER_IP, client_ip(request)))
     token = await use_token(db, body.token, "reset")
-    user = await db.get(User, token.user_id) if token else None
+    # Held until the end, so that no sign-in with the old password can begin meanwhile.
+    user = await db.get(User, token.user_id, with_for_update={"key_share": True}) if token else None
     if token is None or user is None:
         raise AppError(400, "invalid_token", "This link has expired or was already used. Ask for a new one.")
     if body.password.strip().lower() == user.email.lower():

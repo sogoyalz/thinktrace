@@ -10,6 +10,10 @@ describe('safeNext', () => {
     ['https://elsewhere.example/steal', '/'],
     ['//elsewhere.example', '/'],
     ['/\\elsewhere.example', '/'],
+    // Browsers leave tabs and line ends out of an address, which makes these "//elsewhere".
+    ['/\t/elsewhere.example', '/'],
+    ['/\n/elsewhere.example', '/'],
+    ['/practice\\..\\', '/'],
     ['javascript:alert(1)', '/'],
     ['/login?next=/x', '/'],
     ['/signup', '/'],

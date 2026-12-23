@@ -48,7 +48,7 @@ Everything else is `'none'` by default. All files also get `nosniff`, `X-Frame-O
 
 ## Limits
 
-Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail or user. Answers are 429 with `Retry-After`.
+Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail or user. An IPv6 address counts as its /64 network, because one line has all of them to choose from. Answers are 429 with `Retry-After`.
 
 | What | Limit |
 |---|---|
@@ -136,13 +136,15 @@ Off until the API has both keys. It follows OpenID Connect, with the code flow a
 
 - **Settings:** the API refuses to start in staging or production without https addresses, a long secret, a bucket and an e-mail server (`config.py`). `thinktrace-api preflight` then tries them, and fails if a stranger can read the bucket.
 - **The image** (`infra/Dockerfile`) runs as a user without rights and cannot change its own code. `.dockerignore` lists the only files that get in, so recordings and `.env` cannot. The base images are pinned to exact contents.
-- **E-mail** goes out only over an encrypted connection to a server whose certificate is valid. The password is never sent otherwise.
+- **Passwords** are checked four at a time in each process, because each check takes 64 MB on purpose. A flood of sign-ins waits instead of using up the memory.
+- **The first admin** is made on the server. `create-admin` promotes an account that exists only when its address has been confirmed: anybody could have signed up with it.
+- **E-mail** to an address that nobody has confirmed does not repeat the name typed at sign-up, which could be a stranger's advertisement. E-mail goes out only over an encrypted connection to a server whose certificate is valid. The password is never sent otherwise.
 
 ## Dependencies
 
 `bash scripts/audit-deps.sh` looks up every Python and JavaScript package in public lists of known problems. `.github/workflows/dependency-audit.yml` runs it when packages change and every Monday. The workflow needs no secrets and can only read the code, and its actions are pinned to commits.
 
-On 19 December 2026 the Python packages (74 for the audio tools, 92 for the API) had no known problems. JavaScript had two, reviewed and listed in `pnpm-workspace.yaml`:
+On 23 December 2026 the Python packages (74 for the audio tools, 115 for the API with its development tools) had no known problems. JavaScript had two, reviewed and listed in `pnpm-workspace.yaml`:
 
 | Advisory | Package | Why it does not apply |
 |---|---|---|
@@ -154,6 +156,8 @@ The editor ships its own copy of that library, so it cannot be replaced from out
 ## Known limits
 
 - No outside expert has tested the site.
+- A sign-in lasts `SESSION_DAYS` (30) from its last use, with no longest time: whoever comes back every month stays signed in. Learners can end it in Settings, and a new password ends all of them.
+- While maintenance mode is on, nobody but an admin gets further than signing in or up, but new accounts can still be made. Close sign-up as well if that matters.
 - A learner can see the hidden tests of a problem: they run in the browser. Nothing depends on them being secret.
 - Someone with a learner's open browser can download their data without the password. Deleting the account does need it.
 - An account cannot be disconnected from Google in Settings yet. A password reset does it when the account has a password.

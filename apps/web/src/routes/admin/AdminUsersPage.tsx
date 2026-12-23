@@ -21,6 +21,7 @@ import { useFilters } from '../../features/admin/useFilters.ts';
 import { useSession } from '../../features/auth/session.ts';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatWhen } from '../../lib/format.ts';
+import { useLastPage } from '../../lib/useLastPage.ts';
 import { toast } from '../../stores/toasts.ts';
 
 type Action = 'make-admin' | 'make-learner' | 'suspend' | 'reactivate';
@@ -143,6 +144,7 @@ export function AdminUsersPage() {
     ...(search === '' ? {} : { q: search }),
     ...(status === null ? {} : { status }),
   });
+  useLastPage(users.data, filters.replacePage);
   const asked = pending && ACTIONS[pending.action];
 
   function confirm() {

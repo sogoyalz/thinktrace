@@ -544,6 +544,35 @@ describe('SessionRecorder', () => {
     await recorder.close();
   });
 
+  it('keeps a copy of what was typed while an earlier edit was still being stored', async () => {
+    const drafts = new MemoryDrafts();
+    const outbox = new MemoryOutbox();
+    const id = sessionId();
+    const { recorder } = await SessionRecorder.open(
+      start(id),
+      deps(outbox, new FakeServer(), { drafts, snapshotDelayMs: 60_000 }),
+    );
+    let stored: (() => void) | null = null;
+    const add = outbox.add.bind(outbox);
+    outbox.add = async (...row) => {
+      await new Promise<void>((resolve) => {
+        stored = resolve;
+      });
+      await add(...row);
+    };
+    recorder.codeChanged('x = 1');
+    const saving = recorder.saveAll('blur');
+    await waitFor(() => {
+      expect(stored).not.toBeNull();
+    });
+    recorder.codeChanged('x = 12');
+    recorder.keepDraft();
+    (stored as (() => void) | null)?.();
+    await saving;
+    expect(drafts.read(id)?.code).toEqual({ source: 'x = 12', base: 2 });
+    recorder.stop();
+  });
+
   it('restores an interview from the server and this device, each step once and in order', async () => {
     const id = sessionId();
     const server = new FakeServer();

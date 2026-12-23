@@ -9,15 +9,13 @@ Over https the cookie is `__Host-tt_csrf` (see auth/sessions.py).
 
 from __future__ import annotations
 
-import hmac
-
 from fastapi import Request, Response
 
 from thinktrace_api.auth.sessions import SECURE_PREFIX
 from thinktrace_api.config import Settings
 from thinktrace_api.deps import AppSettings
 from thinktrace_api.errors import AppError
-from thinktrace_api.security import derive_key, keyed_hash, new_token
+from thinktrace_api.security import derive_key, keyed_hash, new_token, same_text
 
 CSRF_COOKIE = "tt_csrf"
 CSRF_HEADER = "X-CSRF-Token"
@@ -43,7 +41,7 @@ def csrf_token_valid(settings: Settings, token: str | None) -> bool:
     if not token or len(token) > MAX_TOKEN_LENGTH:
         return False
     nonce, _, signature = token.partition(".")
-    return bool(nonce) and hmac.compare_digest(signature, _signature(settings, nonce))
+    return bool(nonce) and same_text(signature, _signature(settings, nonce))
 
 
 def set_csrf_cookie(response: Response, settings: Settings, token: str) -> None:
@@ -72,5 +70,5 @@ async def csrf_protect(request: Request, settings: AppSettings) -> None:
         raise _failed()
     cookie = request.cookies.get(csrf_cookie_name(settings))
     header = request.headers.get(CSRF_HEADER)
-    if not cookie or not header or not hmac.compare_digest(cookie, header) or not csrf_token_valid(settings, cookie):
+    if not cookie or not header or not same_text(cookie, header) or not csrf_token_valid(settings, cookie):
         raise _failed()

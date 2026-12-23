@@ -137,7 +137,9 @@ describe('Reset password pages', () => {
     const user = userEvent.setup();
     const { router } = renderRoutes(routes, '/reset/confirm#token=reset-token');
     const field = await screen.findByLabelText('New password');
-    expect(router.state.location.hash).toBe('');
+    await waitFor(() => {
+      expect(router.state.location.hash).toBe('');
+    });
     await user.type(field, 'short');
     await user.click(screen.getByRole('button', { name: 'Change password' }));
     expect(screen.getByRole('link', { name: /Use at least 12 characters/ })).toBeVisible();

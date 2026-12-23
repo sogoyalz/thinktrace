@@ -151,6 +151,7 @@ async def test_finishing_a_session_prepares_feedback_that_points_at_it(
     assert testing["suggested_drill"] == {
         "module_id": "exercises",
         "item_id": "ex-edge-1",
+        "position": 0,
         "title": "Which inputs would you try?",
     }
     assert (await ada.get(f"/sessions/{session_id}"))["status"] == "review_ready"

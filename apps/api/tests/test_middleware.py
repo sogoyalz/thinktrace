@@ -282,13 +282,27 @@ async def ask_through_proxy(proxy: str, forwarded: str, trusted: str) -> tuple[s
     [
         ("203.0.113.7", "203.0.113.7"),
         ("203.0.113.7:5555", "203.0.113.7"),
-        ("[2001:db8::7]:5555", "2001:db8::7"),
+        ("[2001:db8::7]:5555", "2001:db8::/64"),
         # The visitor made up the first one; the proxy added the second.
         ("198.51.100.1, 203.0.113.7", "203.0.113.7"),
     ],
 )
 async def test_a_trusted_proxy_says_who_the_visitor_is(forwarded: str, visitor: str) -> None:
     assert await ask_through_proxy("10.0.0.1", forwarded, "10.0.0.0/8") == (visitor, [])
+
+
+@pytest.mark.parametrize(
+    ("address", "counted"),
+    [
+        ("203.0.113.10", "203.0.113.10"),
+        ("2001:db8:1:2:3:4:5:6", "2001:db8:1:2::/64"),
+        # IPv4 written as IPv6: each visitor still counts apart.
+        ("::ffff:203.0.113.10", "203.0.113.10"),
+        ("testclient", "testclient"),
+    ],
+)
+def test_whose_tries_count_together(address: str, counted: str) -> None:
+    assert client_ip(Request({"type": "http", "client": (address, 1), "headers": []})) == counted
 
 
 async def test_any_other_is_not_believed_and_is_named_once_in_the_log() -> None:

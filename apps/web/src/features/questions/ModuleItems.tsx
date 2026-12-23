@@ -34,6 +34,7 @@ import { StartSet } from './StartSet.tsx';
 import { useSettings } from '../settings/settings.ts';
 import { isApiError } from '../../lib/api/errors.ts';
 import { formatDay } from '../../lib/format.ts';
+import { useLastPage } from '../../lib/useLastPage.ts';
 import { usePageTitle } from '../../stores/pageTitle.ts';
 
 type FilterKey = 'level' | 'show' | 'q' | 'page';
@@ -105,17 +106,23 @@ function ItemList({ area, module }: { readonly area: StudyArea; readonly module:
   const filtered = filters.level !== null || filters.show !== null || filters.q !== '';
   usePageTitle(module.title);
 
-  function update(changes: Partial<Record<FilterKey, string>>) {
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      for (const [key, value] of Object.entries(changes)) {
-        if (value === '' || (key === 'page' && value === '1')) next.delete(key);
-        else next.set(key, value);
-      }
-      if (!('page' in changes)) next.delete('page');
-      return next;
-    });
+  function update(changes: Partial<Record<FilterKey, string>>, replace = false) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const [key, value] of Object.entries(changes)) {
+          if (value === '' || (key === 'page' && value === '1')) next.delete(key);
+          else next.set(key, value);
+        }
+        if (!('page' in changes)) next.delete('page');
+        return next;
+      },
+      { replace },
+    );
   }
+  useLastPage(items.data, (page) => {
+    update({ page: String(page) }, true);
+  });
   const clear = () => {
     setSearch('');
     setParams(new URLSearchParams());

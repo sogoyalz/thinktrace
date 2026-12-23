@@ -584,8 +584,8 @@ export class SessionRecorder {
       this.#unstored = false;
       this.#report();
     }
-    // Everything typed so far is in the outbox now; a copy taken on the way out is not needed.
-    if (!this.#closed) this.#drafts.clear(this.#id);
+    // The copy taken on the way out goes, unless something was typed while this was being stored.
+    this.keepDraft();
   }
 
   /**

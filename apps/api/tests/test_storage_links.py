@@ -50,6 +50,11 @@ def test_local_link_is_bound_to_its_key_expiry_and_signing_key(local: LocalStora
     assert not other.link_is_valid(KEY, expires, sig, now=NOW)
 
 
+def test_a_signature_with_other_letters_is_only_wrong(local: LocalStorage) -> None:
+    key, expires, _ = _parts(local.signed_url("audio/a.mp3", expires_in=60))
+    assert not local.link_is_valid(key, expires, "caf\u00e9")
+
+
 def test_local_links_cannot_be_made_to_last_long(local: LocalStorage) -> None:
     with pytest.raises(StorageError):
         local.signed_url(KEY, expires_in=3601)

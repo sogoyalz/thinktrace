@@ -219,6 +219,23 @@ describe('the review of a session', () => {
     expect(await screen.findByRole('link', { name: DEMO.title })).toBeVisible();
   });
 
+  it('links to a drill by its number when its id would give the answer away', async () => {
+    const drill = {
+      module_id: 'consistency',
+      item_id: 'self-pair-buggy',
+      position: 4,
+      title: 'The claim',
+    };
+    open(`/review/${SESSION_ID}`, {
+      [`GET ${SESSION}/review`]: () =>
+        Response.json({ ...REVIEW, findings: [finding({ suggested_drill: drill })] }),
+    });
+    expect(await screen.findByRole('link', { name: 'The claim' })).toHaveAttribute(
+      'href',
+      '/drills/consistency/5',
+    );
+  });
+
   it('asks one question about the learner’s own words, and leads to their moment', async () => {
     const { user, container } = open(`/review/${SESSION_ID}`);
     const about = await screen.findByRole('list', { name: 'What the question is about' });
