@@ -16,7 +16,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Request, Response
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, model_validator
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -42,7 +42,7 @@ from thinktrace_api.errors import AppError
 from thinktrace_api.flags import Flags, load_flags
 from thinktrace_api.legal import check_version
 from thinktrace_api.mailer import Email, send_quietly
-from thinktrace_api.models import AuthSession, Consent, Invite, User, UserSettings
+from thinktrace_api.models import AuthSession, Consent, GoogleAccount, Invite, User, UserSettings
 from thinktrace_api.security import email_hash, ip_hash, sha256_hex
 from thinktrace_api.viewer import SignedIn, Viewer
 
@@ -73,6 +73,8 @@ class UserOut(BaseModel):
     display_name: str
     role: str
     email_verified: bool
+    # False for somebody who only signs in with Google.
+    has_password: bool
     created_at: datetime
     # Whether /audio will play for this user (admins, testers, or everyone when audio is public).
     can_play_audio: bool
@@ -139,6 +141,7 @@ def user_out(user: User, flags: Flags) -> UserOut:
         display_name=user.display_name,
         role=user.role,
         email_verified=user.email_verified_at is not None,
+        has_password=user.password_hash is not None,
         created_at=user.created_at,
         can_play_audio=flags.can_play_audio(viewer),
     )
@@ -172,7 +175,7 @@ def _reset_email(settings: Settings, user: User, token: str) -> Email:
     )
 
 
-async def _consume_invite(db: AsyncSession, code: str | None) -> None:
+async def consume_invite(db: AsyncSession, code: str | None) -> None:
     if not code:
         raise AppError(403, "invite_required", "Sign-up needs an invite code right now.")
     used = await db.scalar(
@@ -187,6 +190,20 @@ async def _consume_invite(db: AsyncSession, code: str | None) -> None:
     )
     if used is None:
         raise AppError(403, "invite_invalid", "This invite code is not valid or has been used up.")
+
+
+def add_consents(db: AsyncSession, user_id: uuid.UUID, terms_version: str) -> None:
+    for kind in ("terms", "privacy"):
+        db.add(Consent(user_id=user_id, kind=kind, version=terms_version))
+
+
+async def start_session(db: AsyncSession, settings: Settings, request: Request, user: User) -> tuple[str, AuthSession]:
+    """Sign the user in on this browser; the caller commits and sets the cookie."""
+    old = session_token(request, settings)
+    if old:
+        await revoke_token(db, old)  # never carry a session over a sign-in
+    user.last_login_at = now()
+    return await create_session(db, settings, user.id, request)
 
 
 @router.get("/csrf", response_model=CsrfOut)
@@ -215,7 +232,7 @@ async def register(
     if flags.signup_mode is SignupMode.CLOSED:
         raise AppError(403, "signup_closed", "Sign-up is closed at the moment.")
     if flags.signup_mode is SignupMode.INVITE:
-        await _consume_invite(db, body.invite_code)
+        await consume_invite(db, body.invite_code)
     email = str(body.email)
     if await db.scalar(select(User.id).where(User.email == email)) is not None:
         raise AppError(409, "email_taken", "An account with this e-mail already exists. Sign in instead.")
@@ -227,8 +244,7 @@ async def register(
     except IntegrityError:  # the same e-mail registered a moment ago
         raise AppError(409, "email_taken", "An account with this e-mail already exists. Sign in instead.") from None
     db.add(UserSettings(user_id=user.id))
-    for kind in ("terms", "privacy"):
-        db.add(Consent(user_id=user.id, kind=kind, version=body.terms_version))
+    add_consents(db, user.id, body.terms_version)
     token, session = await create_session(db, settings, user.id, request)
     verify_token = await issue_token(db, user.id, "verify")
     audit.record(
@@ -278,11 +294,7 @@ async def login(body: LoginIn, request: Request, response: Response, db: DbSessi
 
     if new_hash is not None:
         user.password_hash = new_hash
-    old = session_token(request, settings)
-    if old:
-        await revoke_token(db, old)  # never carry a session over a sign-in
-    token, session = await create_session(db, settings, user.id, request)
-    user.last_login_at = now()
+    token, session = await start_session(db, settings, request, user)
     audit.record(db, "auth.login", actor_id=user.id, target_type="user", target_id=user.id, details=details)
     await db.commit()
     set_session_cookie(response, settings, token, session.expires_at)
@@ -379,6 +391,10 @@ async def reset_password(
         raise AppError(400, "invalid_token", "This link has expired or was already used. Ask for a new one.")
     if body.password.strip().lower() == user.email.lower():
         raise AppError(422, "weak_password", "The password cannot be your e-mail address.")
+    if user.password_hash is not None or user.email_verified_at is None:
+        # Whoever knew the old password, or signed up with an address that is not theirs, may have
+        # connected their own Google account. Its owner connects theirs again with the new password.
+        await db.execute(delete(GoogleAccount).where(GoogleAccount.user_id == user.id))
     user.password_hash = await hash_password(body.password)
     if user.email_verified_at is None:
         user.email_verified_at = now()  # the link proved the address

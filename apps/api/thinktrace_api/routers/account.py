@@ -19,7 +19,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from thinktrace_api import audit
 from thinktrace_api.auth import rate_limit as limits
-from thinktrace_api.auth.passwords import MAX_LENGTH, verify_password
+from thinktrace_api.auth.confirm import confirm_owner
+from thinktrace_api.auth.passwords import MAX_LENGTH
 from thinktrace_api.auth.sessions import clear_session_cookie, now
 from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppSettings
@@ -140,7 +141,8 @@ class ConsentOut(BaseModel):
 class DeleteAccountIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    password: str = Field(min_length=1, max_length=MAX_LENGTH)
+    # Left out by somebody who only signs in with Google (auth/confirm.py).
+    password: str | None = Field(default=None, min_length=1, max_length=MAX_LENGTH)
 
 
 async def _settings_row(db: AsyncSession, user_id: uuid.UUID) -> UserSettings:
@@ -265,13 +267,10 @@ async def change_consent(body: ConsentIn, viewer: SignedIn, db: DbSession) -> li
 async def delete_account(
     body: DeleteAccountIn, request: Request, response: Response, viewer: SignedIn, db: DbSession, settings: AppSettings
 ) -> None:
-    """Delete the account and everything it owns, after checking the password again."""
+    """Delete the account and everything it owns, after asking for the password again."""
     user_id = require_user_id(viewer)
     await limits.count_and_check(db, settings, (limits.DELETE_ACCOUNT_PER_USER, str(user_id)))
-    user = await db.get(User, user_id)
-    matches, _ = await verify_password(user.password_hash if user else None, body.password)
-    if user is None or not matches:
-        raise AppError(403, "wrong_password", "The password is not right.")
+    user = await confirm_owner(db, viewer, await db.get(User, user_id), body.password)
     await forget_user(db, settings, user)
     await db.commit()
     clear_session_cookie(response, settings)

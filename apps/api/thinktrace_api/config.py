@@ -8,6 +8,7 @@ defaults so `pnpm dev` works without a `.env` file.
 
 from __future__ import annotations
 
+import re
 import secrets
 from enum import StrEnum
 from functools import lru_cache
@@ -72,6 +73,13 @@ class Settings(BaseSettings):
     session_days: int = Field(default=30, ge=1, le=365)
     # Send cookies over https only. None: on in staging and production, off locally (http).
     cookie_secure: bool | None = None
+
+    # "Continue with Google": both from the project's page in the Google Cloud console. Without
+    # them the button is not shown and the routes answer 404.
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+    # For tests only: a stand-in for Google on this computer (tests/google_server.py).
+    google_stand_in: str | None = None
 
     # Files
     storage_backend: Literal["local", "s3"] = "local"
@@ -157,6 +165,9 @@ class Settings(BaseSettings):
     @field_validator(
         "database_url",
         "session_secret",
+        "google_client_id",
+        "google_client_secret",
+        "google_stand_in",
         "s3_endpoint",
         "s3_bucket",
         "s3_access_key",
@@ -174,6 +185,14 @@ class Settings(BaseSettings):
     def _empty_is_unset(cls, value: object) -> object:
         # .env.example leaves some values as `NAME=`; treat that as "not set", not as an empty value.
         return None if value == "" else value
+
+    @field_validator("google_stand_in")
+    @classmethod
+    def _stand_in_is_on_this_computer(cls, value: str | None) -> str | None:
+        # Whoever answers there decides who is signed in.
+        if value is not None and not re.fullmatch(r"http://127\.0\.0\.1:\d{1,5}", value):
+            raise ValueError("GOOGLE_STAND_IN must look like http://127.0.0.1:8767")
+        return value
 
     @model_validator(mode="after")
     def _check_deployed_settings(self) -> Settings:
@@ -202,6 +221,10 @@ class Settings(BaseSettings):
             problems.append("EMAIL_BACKEND=provider needs SMTP_HOST, SMTP_USERNAME and SMTP_PASSWORD")
         if self.email_from.rstrip(">").endswith(".invalid"):
             problems.append("EMAIL_FROM must be an address on a domain you own")
+        if (self.google_client_id is None) != (self.google_client_secret is None):
+            problems.append("GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET go together: set both or neither")
+        if self.google_stand_in is not None:
+            problems.append("GOOGLE_STAND_IN is only for tests")
         if self.s3_endpoint is not None and not self.s3_endpoint.startswith("https://"):
             problems.append("S3_ENDPOINT must use https")
         if problems:
@@ -215,6 +238,10 @@ class Settings(BaseSettings):
     @property
     def secure_cookies(self) -> bool:
         return self.cookie_secure if self.cookie_secure is not None else self.is_deployed
+
+    @property
+    def google_sign_in(self) -> bool:
+        return self.google_client_id is not None and self.google_client_secret is not None
 
     @property
     def runs_worker(self) -> bool:

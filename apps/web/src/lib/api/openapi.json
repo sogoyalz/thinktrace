@@ -683,13 +683,20 @@
             "type": "string"
           },
           "password": {
-            "maxLength": 256,
-            "minLength": 1,
-            "title": "Password",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
           }
         },
-        "required": ["email", "password"],
+        "required": ["email"],
         "title": "ChangeEmailIn",
         "type": "object"
       },
@@ -1478,13 +1485,19 @@
         "additionalProperties": false,
         "properties": {
           "password": {
-            "maxLength": 256,
-            "minLength": 1,
-            "title": "Password",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
           }
         },
-        "required": ["password"],
         "title": "DeleteAccountIn",
         "type": "object"
       },
@@ -2585,6 +2598,54 @@
         },
         "required": ["id", "stage"],
         "title": "FollowUpOut",
+        "type": "object"
+      },
+      "GoogleLinkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "password": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": ["password"],
+        "title": "GoogleLinkIn",
+        "type": "object"
+      },
+      "GoogleSignupIn": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "invite_code": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invite Code"
+          },
+          "terms_version": {
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "title": "Terms Version",
+            "type": "string"
+          }
+        },
+        "required": ["display_name", "terms_version"],
+        "title": "GoogleSignupIn",
         "type": "object"
       },
       "GroupOut": {
@@ -4287,6 +4348,40 @@
         "title": "Page[ReportedClip]",
         "type": "object"
       },
+      "PendingOut": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "step": {
+            "enum": ["none", "signup", "link"],
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": ["step"],
+        "title": "PendingOut",
+        "type": "object"
+      },
       "PlaceOut": {
         "description": "Something to open. `position` is there because some drills are addressed by number.",
         "properties": {
@@ -4777,6 +4872,10 @@
             "title": "Audio Public",
             "type": "boolean"
           },
+          "google_sign_in": {
+            "title": "Google Sign In",
+            "type": "boolean"
+          },
           "maintenance": {
             "title": "Maintenance",
             "type": "boolean"
@@ -4791,7 +4890,13 @@
             "type": "boolean"
           }
         },
-        "required": ["audio_public", "signup_mode", "transcription_enabled", "maintenance"],
+        "required": [
+          "audio_public",
+          "signup_mode",
+          "transcription_enabled",
+          "maintenance",
+          "google_sign_in"
+        ],
         "title": "PublicFlags",
         "type": "object"
       },
@@ -6661,6 +6766,30 @@
         "title": "SnippetPart",
         "type": "object"
       },
+      "StartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "next": {
+            "default": "/",
+            "maxLength": 1000,
+            "title": "Next",
+            "type": "string"
+          }
+        },
+        "title": "StartIn",
+        "type": "object"
+      },
+      "StartOut": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": ["url"],
+        "title": "StartOut",
+        "type": "object"
+      },
       "StatsOut": {
         "properties": {
           "by_day": {
@@ -7018,6 +7147,10 @@
             "title": "Email Verified",
             "type": "boolean"
           },
+          "has_password": {
+            "title": "Has Password",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -7034,6 +7167,7 @@
           "display_name",
           "role",
           "email_verified",
+          "has_password",
           "created_at",
           "can_play_audio"
         ],
@@ -9025,6 +9159,146 @@
         "tags": ["auth"]
       }
     },
+    "/api/v1/auth/google/link": {
+      "post": {
+        "description": "Connect Google to the account that already has this address, once its password is typed.",
+        "operationId": "link_api_v1_auth_google_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link",
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/google/pending": {
+      "get": {
+        "description": "What is left to do after coming back from Google.",
+        "operationId": "pending_api_v1_auth_google_pending_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pending",
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/google/signup": {
+      "post": {
+        "description": "Create the account of somebody new, once they agree to the terms.",
+        "operationId": "signup_api_v1_auth_google_signup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleSignupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Signup",
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/google/start": {
+      "post": {
+        "description": "Begin a sign-in: the address at Google to send this browser to.",
+        "operationId": "start_api_v1_auth_google_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start",
+        "tags": ["auth"]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "login_api_v1_auth_login_post",
@@ -9897,7 +10171,7 @@
     },
     "/api/v1/me": {
       "delete": {
-        "description": "Delete the account and everything it owns, after checking the password again.",
+        "description": "Delete the account and everything it owns, after asking for the password again.",
         "operationId": "delete_account_api_v1_me_delete",
         "requestBody": {
           "content": {

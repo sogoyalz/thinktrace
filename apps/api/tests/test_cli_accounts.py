@@ -57,6 +57,7 @@ def test_create_admin_asks_for_the_password_twice_and_never_prints_it(engine: En
     assert user is not None
     assert (user.role, user.status) == ("admin", "active")
     assert user.email_verified_at is not None
+    assert user.password_hash is not None
     assert PasswordHasher().verify(user.password_hash, PASSWORD)
     assert _actions(engine) == [("admin.created", {"via": "command line"})]
 

@@ -37,6 +37,9 @@ class Rule:
 LOGIN_PER_IP = Rule("login:ip", 5, 60)
 LOGIN_PER_EMAIL = Rule("login:email", 5, 60)
 REGISTER_PER_IP = Rule("register:ip", 3, 3600)
+# Starting a sign-in with Google, and coming back from it.
+GOOGLE_START_PER_IP = Rule("google-start:ip", 10, 60)
+GOOGLE_RETURN_PER_IP = Rule("google-return:ip", 10, 60)
 RESET_PER_EMAIL = Rule("reset:email", 3, 3600)
 RESET_PER_IP = Rule("reset:ip", 10, 3600)
 TOKEN_PER_IP = Rule("token:ip", 10, 60)

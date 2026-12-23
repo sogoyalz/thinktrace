@@ -17,7 +17,13 @@ async def test_health_reports_version_and_public_flags(client: AsyncClient) -> N
         "status": "ok",
         "version": __version__,
         "database": "unknown",
-        "flags": {"audio_public": False, "signup_mode": "open", "transcription_enabled": False, "maintenance": False},
+        "flags": {
+            "audio_public": False,
+            "signup_mode": "open",
+            "transcription_enabled": False,
+            "maintenance": False,
+            "google_sign_in": False,
+        },
     }
 
 
@@ -32,7 +38,13 @@ async def test_health_reflects_feature_switches() -> None:
     app = create_app(make_settings(audio_public=True, signup_mode="invite", transcription_enabled=True))
     async with client_for(app) as client:
         flags = (await client.get("/health")).json()["flags"]
-    assert flags == {"audio_public": True, "signup_mode": "invite", "transcription_enabled": True, "maintenance": False}
+    assert flags == {
+        "audio_public": True,
+        "signup_mode": "invite",
+        "transcription_enabled": True,
+        "maintenance": False,
+        "google_sign_in": False,
+    }
 
 
 async def test_health_never_contains_secrets() -> None:

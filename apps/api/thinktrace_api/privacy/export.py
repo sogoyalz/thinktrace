@@ -40,6 +40,7 @@ from thinktrace_api.models import (
     EmailToken,
     Evaluation,
     Finding,
+    GoogleAccount,
     ItemProgress,
     LessonProgress,
     PracticeSession,
@@ -110,6 +111,12 @@ SECTIONS: Sequence[Section] = (
     Section("account", User, lambda u: User.id == u, "Your account.", frozenset({"password_hash"})),
     Section("settings", UserSettings, _of_user(UserSettings), "Your settings."),
     Section("consents", Consent, _of_user(Consent), "What you agreed to, and when."),
+    Section(
+        "google_sign_in",
+        GoogleAccount,
+        _of_user(GoogleAccount),
+        "The Google account you sign in with. subject is the number Google gives it.",
+    ),
     Section(
         "sign_ins",
         AuthSession,

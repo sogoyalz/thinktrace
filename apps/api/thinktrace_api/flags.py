@@ -46,6 +46,8 @@ class Flags:
     signup_mode: SignupMode
     audio_testers: frozenset[str] = field(default=frozenset())
     maintenance: bool = False
+    # Not a switch: on when the environment has the keys for it.
+    google_sign_in: bool = False
 
     @classmethod
     def from_settings(cls, settings: Settings) -> Flags:
@@ -53,6 +55,7 @@ class Flags:
             audio_public=settings.audio_public,
             transcription_enabled=settings.transcription_enabled,
             signup_mode=settings.signup_mode,
+            google_sign_in=settings.google_sign_in,
         )
 
     def public(self) -> dict[str, object]:
@@ -62,6 +65,7 @@ class Flags:
             "signup_mode": self.signup_mode.value,
             "transcription_enabled": self.transcription_enabled,
             "maintenance": self.maintenance,
+            "google_sign_in": self.google_sign_in,
         }
 
     def can_play_audio(self, viewer: Viewer) -> bool:
@@ -99,6 +103,7 @@ async def load_flags(db: AsyncSession, settings: Settings) -> Flags:
         signup_mode=signup_mode,
         audio_testers=parse_emails(testers.value) if testers is not None and testers.enabled else frozenset(),
         maintenance=MAINTENANCE in rows and rows[MAINTENANCE].enabled,
+        google_sign_in=flags.google_sign_in,
     )
 
 

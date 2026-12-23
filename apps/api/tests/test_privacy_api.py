@@ -45,6 +45,7 @@ from thinktrace_api.models import (
     EmailToken,
     Evaluation,
     Finding,
+    GoogleAccount,
     ItemProgress,
     Job,
     LessonProgress,
@@ -122,6 +123,7 @@ async def own_everything(session: AsyncSession, store: LocalStorage, tmp_path: P
     await f.add(
         session,
         Consent(user_id=user.id, kind="recording", version="v1"),
+        GoogleAccount(subject=f"{mark} at Google", user_id=user.id),
         EmailToken(user_id=user.id, purpose="verify", token_hash=digest, expires_at=now),
         SessionEvent(
             id=uuid7(), session_id=practice.id, seq=0, t_ms=0, type="note.saved", payload={"text": f"{mark} wrote"},

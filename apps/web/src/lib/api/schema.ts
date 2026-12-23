@@ -594,6 +594,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/auth/google/link': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Link
+     * @description Connect Google to the account that already has this address, once its password is typed.
+     */
+    post: operations['link_api_v1_auth_google_link_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/google/pending': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pending
+     * @description What is left to do after coming back from Google.
+     */
+    get: operations['pending_api_v1_auth_google_pending_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/google/signup': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Signup
+     * @description Create the account of somebody new, once they agree to the terms.
+     */
+    post: operations['signup_api_v1_auth_google_signup_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/google/start': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start
+     * @description Begin a sign-in: the address at Google to send this browser to.
+     */
+    post: operations['start_api_v1_auth_google_start_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/auth/login': {
     parameters: {
       query?: never;
@@ -1006,7 +1086,7 @@ export interface paths {
     post?: never;
     /**
      * Delete Account
-     * @description Delete the account and everything it owns, after checking the password again.
+     * @description Delete the account and everything it owns, after asking for the password again.
      */
     delete: operations['delete_account_api_v1_me_delete'];
     options?: never;
@@ -2163,7 +2243,7 @@ export interface components {
        */
       email: string;
       /** Password */
-      password: string;
+      password?: string | null;
     };
     /** ChoiceCheck */
     ChoiceCheck: {
@@ -2520,7 +2600,7 @@ export interface components {
     /** DeleteAccountIn */
     DeleteAccountIn: {
       /** Password */
-      password: string;
+      password?: string | null;
     };
     /** DemoDetail */
     DemoDetail: {
@@ -2933,6 +3013,20 @@ export interface components {
       id: string;
       /** Stage */
       stage: string;
+    };
+    /** GoogleLinkIn */
+    GoogleLinkIn: {
+      /** Password */
+      password: string;
+    };
+    /** GoogleSignupIn */
+    GoogleSignupIn: {
+      /** Display Name */
+      display_name: string;
+      /** Invite Code */
+      invite_code?: string | null;
+      /** Terms Version */
+      terms_version: string;
     };
     /** GroupOut */
     GroupOut: {
@@ -3614,6 +3708,18 @@ export interface components {
       /** Total */
       total: number;
     };
+    /** PendingOut */
+    PendingOut: {
+      /** Display Name */
+      display_name?: string | null;
+      /** Email */
+      email?: string | null;
+      /**
+       * Step
+       * @enum {string}
+       */
+      step: 'none' | 'signup' | 'link';
+    };
     /**
      * PlaceOut
      * @description Something to open. `position` is there because some drills are addressed by number.
@@ -3797,6 +3903,8 @@ export interface components {
     PublicFlags: {
       /** Audio Public */
       audio_public: boolean;
+      /** Google Sign In */
+      google_sign_in: boolean;
       /** Maintenance */
       maintenance: boolean;
       /**
@@ -4513,6 +4621,19 @@ export interface components {
       /** Text */
       text: string;
     };
+    /** StartIn */
+    StartIn: {
+      /**
+       * Next
+       * @default /
+       */
+      next: string;
+    };
+    /** StartOut */
+    StartOut: {
+      /** Url */
+      url: string;
+    };
     /** StatsOut */
     StatsOut: {
       /** By Day */
@@ -4663,6 +4784,8 @@ export interface components {
       email: string;
       /** Email Verified */
       email_verified: boolean;
+      /** Has Password */
+      has_password: boolean;
       /**
        * Id
        * Format: uuid
@@ -5842,6 +5965,125 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['CsrfOut'];
+        };
+      };
+    };
+  };
+  link_api_v1_auth_google_link_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GoogleLinkIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  pending_api_v1_auth_google_pending_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PendingOut'];
+        };
+      };
+    };
+  };
+  signup_api_v1_auth_google_signup_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GoogleSignupIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  start_api_v1_auth_google_start_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StartIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StartOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };

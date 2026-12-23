@@ -14,7 +14,8 @@ from sqlalchemy.exc import IntegrityError
 
 from thinktrace_api import audit
 from thinktrace_api.auth import rate_limit as limits
-from thinktrace_api.auth.passwords import MAX_LENGTH, verify_password
+from thinktrace_api.auth.confirm import confirm_owner
+from thinktrace_api.auth.passwords import MAX_LENGTH
 from thinktrace_api.auth.sessions import client_ip, now
 from thinktrace_api.auth.tokens import cancel_tokens, issue_token, use_token
 from thinktrace_api.config import Settings
@@ -40,7 +41,8 @@ class ChangeEmailIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     email: EmailStr = Field(max_length=MAX_EMAIL_LENGTH)
-    password: str = Field(min_length=1, max_length=MAX_LENGTH)
+    # Left out by somebody who only signs in with Google (auth/confirm.py).
+    password: str | None = Field(default=None, min_length=1, max_length=MAX_LENGTH)
 
 
 class EmailChanged(BaseModel):
@@ -100,14 +102,11 @@ async def request_email_change(
     """Send a link to the new address, after checking the password again."""
     user_id = require_user_id(viewer)
     await limits.count_and_check(db, settings, (limits.CHANGE_EMAIL_PER_USER, str(user_id)))
-    user = await db.get(User, user_id)
-    matches, _ = await verify_password(user.password_hash if user else None, body.password)
-    if user is None or not matches:
-        raise AppError(403, "wrong_password", "The password is not right.")
+    user = await confirm_owner(db, viewer, await db.get(User, user_id), body.password)
     email = str(body.email)
     if email.lower() == user.email.lower():
         raise AppError(422, "same_email", "This is already the address of your account.")
-    if body.password.strip().lower() == email.lower():
+    if body.password is not None and body.password.strip().lower() == email.lower():
         raise AppError(422, "weak_password", "The password cannot be your e-mail address.")
     if await db.scalar(select(User.id).where(User.email == email)) is not None:
         raise AppError(409, "email_taken", "Another account uses this e-mail address.")

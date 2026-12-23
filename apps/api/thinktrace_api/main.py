@@ -44,6 +44,7 @@ from thinktrace_api.routers import (
     catalog,
     dashboard,
     drills,
+    google,
     health,
     learn,
     privacy,
@@ -145,6 +146,7 @@ def create_app(
     )
     for router in (
         auth.router,
+        google.router,
         account.router,
         profile.router,
         privacy.router,

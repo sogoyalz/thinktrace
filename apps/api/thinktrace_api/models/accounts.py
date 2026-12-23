@@ -37,7 +37,8 @@ class User(Base):
 
     id: Mapped[uuid.UUID] = uuid_pk()
     email: Mapped[str] = mapped_column(CITEXT, unique=True)
-    password_hash: Mapped[str]
+    # None for somebody who only signs in with Google. A password reset gives them one.
+    password_hash: Mapped[str | None]
     display_name: Mapped[str]
     role: Mapped[str] = mapped_column(server_default="learner")
     status: Mapped[str] = mapped_column(server_default="active")
@@ -45,6 +46,17 @@ class User(Base):
     last_login_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = created_at()
     updated_at: Mapped[datetime] = updated_at()
+
+
+class GoogleAccount(Base):
+    """Which Google account opens which account here. At most one each way."""
+
+    __tablename__ = "google_accounts"
+
+    # Google's own number for the account ("sub"): it stays when the address changes.
+    subject: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), unique=True)
+    created_at: Mapped[datetime] = created_at()
 
 
 class AuthSession(Base):

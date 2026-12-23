@@ -163,6 +163,7 @@ def test_deployment_templates_name_real_settings_and_hold_no_secrets(name: str) 
     lines = (REPO_ROOT / "infra" / "env" / f"{name}.env.example").read_text().splitlines()
     values = dict(line.split("=", 1) for line in lines if "=" in line and not line.startswith("#"))
     secrets = {"DATABASE_URL", "SESSION_SECRET", "S3_ACCESS_KEY", "S3_SECRET_KEY", "SMTP_USERNAME", "SMTP_PASSWORD"}
+    secrets |= {"GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"}
     assert set(values) <= {field.upper() for field in Settings.model_fields}
     assert {key for key, value in values.items() if value == ""} == secrets
     assert values["APP_ENV"] == name

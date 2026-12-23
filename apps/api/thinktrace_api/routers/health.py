@@ -27,6 +27,8 @@ class PublicFlags(BaseModel):
     signup_mode: Literal["open", "invite", "closed"]
     transcription_enabled: bool
     maintenance: bool
+    # Whether to offer "Continue with Google".
+    google_sign_in: bool
 
 
 class Health(BaseModel):
