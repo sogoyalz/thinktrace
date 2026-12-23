@@ -93,7 +93,7 @@ They were made with ElevenLabs on a paid plan. What was found on its pages on 22
 - Its help pages say that paid plans come with a commercial licence, and that this licence stays for what was made while the plan was paid. The second page was several years old.
 - No clear rule was found on handing out speech as single files.
 
-So nothing is promised. The files stay private and out of the repository, `AUDIO_PUBLIC` stays off, and the owner reads the current terms before that changes. Whoever makes new recordings from the scripts needs their own account and has their own terms to follow.
+The terms of use (last updated 9 October 2026) let a paid user use the service commercially. On 22 December 2026 the owner decided that every visitor can hear the lessons on the website, so `AUDIO_PUBLIC` is on by default. The files stay out of the repository and carry no licence. Still open: the terms do not say clearly what happens when the paid plan ends. Whoever makes new recordings from the scripts needs their own account and has their own terms to follow.
 
 ## 4. The name and the logo
 

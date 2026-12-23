@@ -277,11 +277,9 @@ The development server sends the same kind of security policy as the built site 
 
 The local setup has no S3 container. The MinIO image is no longer published on Docker Hub, so the S3 adapter is tested against a mocked S3 (moto) instead.
 
-To fill local storage with the recorded clips, run `uv run thinktrace-api upload-audio` in `apps/api`. It copies about 270 MB into `.local/storage/audio`, named `<asset id>.<sha256>.mp3`. With `STORAGE_BACKEND=s3` the same command uploads to the bucket, after asking. The bucket must be private: the audio is not cleared for public use.
+To fill local storage with the recorded clips, run `uv run thinktrace-api upload-audio` in `apps/api`. It copies about 270 MB into `.local/storage/audio`, named `<asset id>.<sha256>.mp3`. With `STORAGE_BACKEND=s3` the same command uploads to the bucket, after asking. The bucket must be private: the website plays the clips through links that last five minutes.
 
-**Hearing audio locally.** `GET /api/v1/audio/{asset_id}` refuses everyone but admins while `AUDIO_PUBLIC` is off, which is the default (decision D1). To hear clips on your own machine without an admin account (`create-admin`):
-- set `AUDIO_PUBLIC=true` in your local `.env` (never in staging or production until the owner has cleared the audio rights);
-- restart the API.
+**Hearing audio locally.** `GET /api/v1/audio/{asset_id}` plays for everyone, because `AUDIO_PUBLIC` is on by default (decision D1). The clips are not in the repository: a fresh clone is silent until `upload-audio` has run, or `.local/storage/audio` has been copied from a computer that has them. With `AUDIO_PUBLIC=false` only admins and testers hear anything.
 
 With local storage the API redirects to a signed link on itself (`/api/v1/storage/...`), valid for five minutes, and serves the file with range requests.
 

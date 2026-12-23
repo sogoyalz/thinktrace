@@ -129,7 +129,7 @@ class Settings(BaseSettings):
     alert_email: EmailStr | None = None
 
     # Feature switches
-    audio_public: bool = False
+    audio_public: bool = True
     transcription_enabled: bool = False
 
     @field_validator("allowed_hosts", "trusted_proxies", mode="before")

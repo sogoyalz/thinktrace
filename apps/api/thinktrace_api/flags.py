@@ -3,7 +3,7 @@
 The admin dashboard (Step 18) edits the rows, so the owner can turn a switch on or off without
 a redeploy. Keys:
 
-- AUDIO_PUBLIC (enabled): anyone may play audio (decision D1; off by default);
+- AUDIO_PUBLIC (enabled): anyone may play audio (decision D1; on by default);
 - AUDIO_TESTERS (enabled + value): e-mail addresses, separated by commas or spaces, of signed-in
   testers with a verified address who may play audio while AUDIO_PUBLIC is off;
 - TRANSCRIPTION (enabled): server-side transcription (decision D4);

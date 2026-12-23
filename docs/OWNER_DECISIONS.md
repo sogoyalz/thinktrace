@@ -23,15 +23,13 @@ Each line needs a person who may decide. Nothing here has been decided for you. 
 
 ## 3. The recordings
 
-They were made with ElevenLabs on a paid plan, with ready-made voices. `content/audio/rights.json` holds what was looked up. **Public use is not confirmed**, so public sound is off and the files are not in the repository.
+They were made with ElevenLabs on a paid plan, with ready-made voices. `content/audio/rights.json` holds what was looked up. **Decided on 22 December 2026:** sound is what sets ThinkTrace apart, so every visitor can hear it on the website. The files are not in the repository.
 
-- [ ] Read the provider's current terms: commercial use after the plan ends, use inside a public website, and the rule for people under 18.
-- [ ] Write the answer, the date and the address of the terms into `rights.json` (`bundled_in_public_demo`, `public_packaging_decision`).
+- [ ] Before the site goes live: ask the provider in writing whether use may go on after the paid plan ends, and check the prohibited use policy and the rule for people under 18.
+- [x] Write the answer, the date and the address of the terms into `rights.json` (`bundled_in_public_demo`, `public_packaging_decision`).
 - [ ] Keep single files from being handed out in bulk: "standalone redistribution" is a separate question.
 - [ ] Listen to the clips ([CONTENT_REVIEW.md](CONTENT_REVIEW.md)).
-- [ ] Only then turn on `AUDIO_PUBLIC`.
-
-Without this, the site can open in text mode.
+- [x] Turn on `AUDIO_PUBLIC`. It is now the default. Set it to `false` for text only.
 
 ## 4. An address for security reports
 

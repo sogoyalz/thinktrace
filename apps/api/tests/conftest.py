@@ -28,8 +28,13 @@ def anyio_backend() -> str:
 
 
 def make_settings(**overrides: Any) -> Settings:
-    """Settings for tests: never read the developer's .env file."""
-    values: dict[str, Any] = {"app_env": Environment.TEST, "web_origin": WEB_ORIGIN, **overrides}
+    """Settings for tests: never read the developer's .env file. Sound is off unless a test turns it on."""
+    values: dict[str, Any] = {
+        "app_env": Environment.TEST,
+        "web_origin": WEB_ORIGIN,
+        "audio_public": False,
+        **overrides,
+    }
     return Settings(_env_file=None, **values)  # type: ignore[call-arg]
 
 

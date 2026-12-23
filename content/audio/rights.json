@@ -6,7 +6,7 @@
   "plan_name": "Creator (monthly)",
   "plan_verified_on": "2026-12-14",
   "subscription_end_utc": null,
-  "commercial_use_on_plan": "Creator is a paid plan; confirm commercial-use terms in the account",
+  "commercial_use_on_plan": "Yes, on a paid plan: terms of use, section 1(c), last updated 2026-10-09, read 2026-12-22. Uses must also keep to the prohibited use policy, which was not read again.",
   "voices": {
     "interviewer": {
       "voice_id": "XrExE9yKIg1WjnnlVkGX",
@@ -40,8 +40,8 @@
     }
   },
   "permitted_uses": {
-    "private_playback_in_thinktrace": "assumed ok on a paid plan; confirm",
-    "bundled_in_public_demo": "unknown - verify before publishing",
+    "private_playback_in_thinktrace": "yes, on a paid plan",
+    "bundled_in_public_demo": "playing inside the public website: yes, by the owner's decision of 2026-12-22. No rule against it was found in the terms; whether anything changes when the paid plan ends is not stated clearly",
     "standalone_audio_redistribution": "unknown - do not publish",
     "ai_training_or_evaluation_dataset": "not permitted by default (use policy)"
   },
@@ -49,9 +49,10 @@
   "sources_checked": [
     "https://elevenlabs.io/docs/overview/administration/billing",
     "https://elevenlabs.io/pricing/api",
-    "https://elevenlabs.io/use-policy"
+    "https://elevenlabs.io/use-policy",
+    "https://elevenlabs.io/terms-of-use"
   ],
-  "public_packaging_decision": "not decided",
+  "public_packaging_decision": "2026-12-22, owner: every visitor can hear the lessons on the website. The files stay out of the repository and are not offered for download",
   "account_status_on_check": "active",
   "credits_on_check": {
     "checked_on": "2026-12-14",

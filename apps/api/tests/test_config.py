@@ -30,16 +30,16 @@ def test_development_defaults_need_no_env_file() -> None:
     settings = Settings(_env_file=None)  # type: ignore[call-arg]
     assert settings.app_env is Environment.DEVELOPMENT
     assert settings.api_port == 8765
-    assert settings.audio_public is False
+    assert settings.audio_public is True
     assert settings.docs_enabled
 
 
 def test_reads_environment_variables(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("AUDIO_PUBLIC", "true")
+    monkeypatch.setenv("AUDIO_PUBLIC", "false")
     monkeypatch.setenv("ALLOWED_HOSTS", "a.example, b.example")
     monkeypatch.setenv("SIGNUP_MODE", "invite")
     settings = Settings(_env_file=None)  # type: ignore[call-arg]
-    assert settings.audio_public is True
+    assert settings.audio_public is False
     assert settings.allowed_hosts == ["a.example", "b.example"]
     assert settings.signup_mode.value == "invite"
 
@@ -167,7 +167,7 @@ def test_deployment_templates_name_real_settings_and_hold_no_secrets(name: str) 
     assert set(values) <= {field.upper() for field in Settings.model_fields}
     assert {key for key, value in values.items() if value == ""} == secrets
     assert values["APP_ENV"] == name
-    assert values["AUDIO_PUBLIC"] == "false"
+    assert values["AUDIO_PUBLIC"] == "true"
     # As it is, it does not start: the secrets are missing. With them, it does.
     given = {key.lower(): value for key, value in values.items()}
     with pytest.raises(ValidationError, match="DATABASE_URL"):
