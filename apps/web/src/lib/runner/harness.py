@@ -25,7 +25,7 @@ from contextlib import contextmanager
 from types import ModuleType
 from typing import Any
 
-VERSION = "4"
+VERSION = "5"
 SOLUTION_FILE = "solution.py"
 SOLUTION_MODULE = "solution"
 CHECK_MODES = ("exact", "valid-pair", "sorted-groups", "unordered", "valid-topo", "linked-list", "linked-cycle")
@@ -286,8 +286,18 @@ def show(value: Any) -> str:
     """A value as Python would print it in a list, shortened."""
     try:
         return shorten(repr(value))
-    except Exception:  # a broken __repr__ in the learner's own class
+    except BaseException:  # a broken __repr__ in the learner's own class
         return "(a value that cannot be shown)"
+
+
+def _words(error: BaseException) -> str:
+    """The error's message. A learner's own exception can have a __str__ that fails."""
+    if isinstance(error, SystemExit):
+        return "Your code called exit()."
+    try:
+        return str(error)
+    except BaseException as problem:
+        return f"This error has no message: its own __str__ failed ({type(problem).__name__})."
 
 
 def describe(error: BaseException) -> dict[str, Any]:
@@ -297,13 +307,15 @@ def describe(error: BaseException) -> dict[str, Any]:
     line = frames[-1].lineno if frames else None
     if isinstance(error, SyntaxError) and error.filename == SOLUTION_FILE:
         line = error.lineno
-    message = "Your code called exit()." if isinstance(error, SystemExit) else str(error)
-    text = "".join(traceback.format_exception_only(type(error), error))
+    try:
+        text = "".join(traceback.format_exception_only(type(error), error))
+    except BaseException:
+        text = f"{type(error).__name__}\n"
     if frames:
         text = "Traceback (most recent call last):\n" + "".join(traceback.StackSummary.from_list(frames).format()) + text
     return {
         "type": type(error).__name__,
-        "message": shorten(message),
+        "message": shorten(_words(error)),
         "line": line,
         "traceback": shorten(text, TRACEBACK_CHARS),
     }
@@ -422,9 +434,9 @@ def _run_case(fn: Callable[..., Any], case: dict[str, Any], check: str, output: 
         result["got"] = "None" if missing else show(got)
         try:
             ok = broken is None and passes(build(json.loads(raw_input)), expected, got, check)
-        except Exception as error:  # the answer has the wrong shape, e.g. None instead of a list
+        except BaseException as error:  # the answer has the wrong shape, e.g. None instead of a list
             ok = False
-            result["note"] = shorten(f"The answer could not be checked ({type(error).__name__}: {error}).")
+            result["note"] = shorten(f"The answer could not be checked ({type(error).__name__}: {_words(error)}).")
         if not ok and missing:
             result["note"] = NO_RETURN_NOTE
         elif broken is not None:

@@ -2,6 +2,7 @@ export {
   createRunner,
   resolveLimits,
   RunnerBusyError,
+  RunnerStoppedError,
   RunnerUnavailableError,
   type Runner,
   type RunnerOptions,

@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Page, expect, test } from '@playwright/test';
-import { PACE, expectNoAxeViolations } from './support.ts';
+import { PACE, expectNoAxeViolations, signInAsSharedLearner, typeCode } from './support.ts';
 import { SUFFIX, WEB } from './slot.ts';
 
 const REPO = join(import.meta.dirname, '..', '..', '..');
@@ -138,7 +138,7 @@ test('an infinite loop times out and the next run still works', async ({ page })
 
   const next = await run(page, solve('def solve(x):\n    return x + 1\n'));
   expect(next.status).toBe('pass');
-  expect(next.runner_version).toBe('4+pyodide.314.0.8');
+  expect(next.runner_version).toBe('5+pyodide.314.0.8');
 });
 
 test('state from one run never reaches the next', async ({ page }) => {
@@ -208,6 +208,45 @@ test('a slow solution passes the small tests and runs out of time on the large o
     expect(result.status, id).toBe('timeout');
     expect(result.passed, id).toBe(p.tests.length - 1);
   }
+});
+
+test('code that takes all the memory ends its own run only', async ({ page }) => {
+  const hungry = await run(
+    page,
+    solve(
+      'def solve(x):\n    kept = []\n    while True:\n        kept.append(bytes(50_000_000))\n',
+    ),
+  );
+  // Python says so, the browser stops Python, or time runs out: never a page that is stuck.
+  expect(['error', 'timeout']).toContain(hungry.status);
+  expect(hungry.cases).toHaveLength(2);
+  expect((await run(page, solve('def solve(x):\n    return x + 1\n'))).status).toBe('pass');
+});
+
+test('a learner stops a run, edits, and gets the results of the new code', async ({ page }) => {
+  test.setTimeout(120_000 * PACE);
+  await signInAsSharedLearner(page);
+  await page.goto('/practice/pair-sum/setup');
+  await page.getByRole('button', { name: 'Start the session' }).click();
+  await typeCode(
+    page,
+    'Solution in Python',
+    'def pair_sum(nums, target):\n    while True:\n        pass\n',
+  );
+  await page.getByRole('button', { name: 'Run examples' }).click();
+  await expect(page.getByText('Running the examples…')).toBeVisible({ timeout: 60_000 });
+  await expectNoAxeViolations(page);
+  await page.getByRole('button', { name: 'Stop' }).click();
+  await expect(page.getByText('You stopped this run, so it has no result.')).toBeVisible();
+  await typeCode(page, 'Solution in Python', 'def pair_sum(nums, target):\n    return [0, 0]\n');
+  await page.getByRole('button', { name: 'Run examples' }).click();
+  const results = page.getByRole('region', { name: 'Test results' });
+  await expect(results).toContainText(/of \d+ tests passed/, { timeout: 60_000 });
+  await expect(page.getByText(/You have changed your code since/)).toHaveCount(0);
+  await page.getByRole('textbox', { name: 'Solution in Python' }).focus();
+  await page.keyboard.type('# changed');
+  await expect(page.getByText(/You have changed your code since/)).toBeVisible();
+  await expectNoAxeViolations(page);
 });
 
 test('the code cannot reach the network', async ({ page }) => {

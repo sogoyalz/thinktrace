@@ -7,6 +7,7 @@ import {
   createRunner,
   resolveLimits,
   RunnerBusyError,
+  RunnerStoppedError,
   RunnerUnavailableError,
   type WorkerLike,
 } from './runner.ts';
@@ -346,7 +347,54 @@ describe('createRunner', () => {
     await settle();
     runner.dispose();
     workers[0]?.reply({ type: 'done', result: DONE });
-    await result;
+    await expect(result).rejects.toBeInstanceOf(RunnerStoppedError);
+    expect(workers).toHaveLength(1);
+  });
+});
+
+describe('stopping a run', () => {
+  it('stops at once, says so, and is ready for the next run', async () => {
+    const { runner, workers, statuses } = setup();
+    const result = runner.run(REQUEST);
+    workers[0]?.ready();
+    await settle();
+    runner.stop();
+    await expect(result).rejects.toBeInstanceOf(RunnerStoppedError);
+    expect(workers[0]?.terminated).toBe(true);
+    expect(statuses.at(-1)).toBe('idle');
+    // A late answer from the stopped run must not become the next run's.
+    const next = runner.run(REQUEST);
+    workers[0]?.reply({ type: 'done', result: { ...DONE, status: 'fail', passed: 0 } });
+    workers[1]?.ready();
+    await settle();
+    workers[1]?.reply({ type: 'done', result: DONE });
+    expect((await next).status).toBe('pass');
+  });
+
+  it('gives up on Python that never finishes loading', async () => {
+    const { runner, workers } = setup();
+    const result = runner.run(REQUEST);
+    await settle();
+    runner.stop();
+    await expect(result).rejects.toBeInstanceOf(RunnerStoppedError);
+    expect(workers[0]?.terminated).toBe(true);
+    expect(workers).toHaveLength(2);
+  });
+
+  it('does nothing when nothing runs', () => {
+    const { runner, workers } = setup();
+    runner.stop();
+    expect(workers).toHaveLength(0);
+  });
+
+  it('does not leave code running when the page goes away', async () => {
+    const { runner, workers } = setup();
+    const result = runner.run(REQUEST);
+    workers[0]?.ready();
+    await settle();
+    runner.dispose();
+    expect(workers[0]?.terminated).toBe(true);
+    await expect(result).rejects.toBeInstanceOf(RunnerStoppedError);
     expect(workers).toHaveLength(1);
   });
 });

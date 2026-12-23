@@ -539,3 +539,30 @@ def test_renamed_parameters_are_explained() -> None:
     # A TypeError of the solution's own is not about its parameters.
     own = _run("def solve(x):\n    return x + 'a'\n")["cases"][0]
     assert (own["error"]["type"], own["note"]) == ("TypeError", None)
+
+
+TWO = [{"case_id": "a", "input": {"x": 1}, "expected": 2}, {"case_id": "b", "input": {"x": 2}, "expected": 3}]
+
+
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [("return None", "E"), ("return 1 / 0", "E"), ("raise SystemExit", "E"), ("return 'my words'", "my words")],
+)
+def test_an_exception_that_cannot_be_put_into_words_stops_only_its_case(text: str, shown: str) -> None:
+    """A learner's own exception may have a __str__ that forgets to return, or fails itself."""
+    code = (
+        f"class E(Exception):\n    def __str__(self):\n        {text}\n\n"
+        "def solve(x):\n    if x == 1:\n        raise E()\n    return x + 1\n"
+    )
+    result = _run(code, cases=TWO)
+    assert [case["status"] for case in result["cases"]] == ["error", "pass"]
+    error = result["cases"][0]["error"]
+    assert (error["type"], error["line"]) == ("E", 7)
+    assert shown in error["traceback"] and (error["message"] == shown or "no message" in error["message"])
+
+
+@pytest.mark.parametrize("method", ["__eq__(self, other)", "__repr__(self)"])
+def test_a_value_that_stops_the_program_when_looked_at_fails_only_its_case(method: str) -> None:
+    code = f"class V:\n    def {method}:\n        raise SystemExit\n\ndef solve(x):\n    return V() if x == 1 else x + 1\n"
+    result = _run(code, cases=TWO)
+    assert [case["status"] for case in result["cases"]] == ["fail", "pass"]
