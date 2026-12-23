@@ -3554,11 +3554,6 @@
        "passed": true
       },
       {
-       "case": "mixed",
-       "kind": "edge",
-       "passed": true
-      },
-      {
        "case": "amount-below-some-coins",
        "kind": "edge",
        "passed": true
@@ -3570,6 +3565,11 @@
       },
       {
        "case": "exact-coin",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "mixed",
        "kind": "edge",
        "passed": true
       },

@@ -1,6 +1,5 @@
 """Reference solutions for fewest-coins."""
 import random
-from functools import cache
 
 
 def fewest_coins(coins: list[int], amount: int) -> int:
@@ -14,7 +13,7 @@ def fewest_coins(coins: list[int], amount: int) -> int:
 
 
 def fewest_coins_brute(coins: list[int], amount: int) -> int:
-    @cache
+    # Nothing is kept, so the same amounts are worked out again and again: exponential, as it says.
     def go(rest: int) -> float:
         if rest == 0:
             return 0

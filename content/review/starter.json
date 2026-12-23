@@ -39,7 +39,6 @@
    "id": "fewest-coins",
    "pattern": "build on smaller answers",
    "look_at": [
-    "The first solution is called exponential, which is right for plain recursion. The reference code keeps its results, to be quick in the tests, so the code itself is not exponential. Learners do not see this code.",
     "Hint 1 says that the largest coin first can fail, and to start with small amounts. Is that too much for a first hint?",
     "The rubric for communication asks for the sentinel, which only some solutions have."
    ]
