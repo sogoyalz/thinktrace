@@ -1,11 +1,11 @@
 /**
  * /signup: create an account with a name, an e-mail address and a password, or with Google. Sign-up can be
  * open, by invite code only, or closed (the API's SIGNUP_MODE); the page follows /health.
- * On success the learner is signed in and goes to onboarding; a link to confirm the address
- * is e-mailed at the same time.
+ * On success the learner is signed in and goes to the page they came for (?next=) or, without one,
+ * to onboarding; a link to confirm the address is e-mailed at the same time.
  */
 import { type SubmitEvent, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Button } from '../../components/ui/Button.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { ErrorSummary } from '../../components/ui/ErrorSummary.tsx';
@@ -13,6 +13,7 @@ import { Input, PasswordInput } from '../../components/ui/FormField.tsx';
 import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
 import { AuthFrame } from '../../features/auth/AuthFrame.tsx';
 import { GoogleButton } from '../../features/auth/GoogleButton.tsx';
+import { loginPath, safeNext } from '../../features/auth/paths.ts';
 import { useRegister, useSession } from '../../features/auth/session.ts';
 import { useSiteFlags } from '../../features/auth/siteFlags.ts';
 import { isApiError } from '../../lib/api/errors.ts';
@@ -39,6 +40,8 @@ export function SignupPage() {
   const { user } = useSession();
   const register = useRegister();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = safeNext(params.get('next'));
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -61,7 +64,7 @@ export function SignupPage() {
   };
   const form = useFormValidation(errors);
 
-  if (register.isSuccess) return null; // on the way to onboarding
+  if (register.isSuccess) return null; // on the way to the next page
 
   if (user !== null) {
     return (
@@ -103,7 +106,8 @@ export function SignupPage() {
       {
         onSuccess: (created) => {
           toast.success(`Account created. We sent a link to ${created.email} to confirm it.`);
-          void navigate('/onboarding', { replace: true });
+          // The page they came for, or else the first questions, as after signing in.
+          void navigate(next === '/' ? '/onboarding' : next, { replace: true });
         },
         onError: () => {
           form.focusSummary();
@@ -126,7 +130,7 @@ export function SignupPage() {
       }
       footer={
         <p>
-          Already have an account? <TextLink to="/login">Sign in</TextLink>
+          Already have an account? <TextLink to={loginPath(next)}>Sign in</TextLink>
         </p>
       }
     >
@@ -142,14 +146,14 @@ export function SignupPage() {
         >
           {emailTaken && (
             <p>
-              <TextLink to="/login">Sign in with this address</TextLink> or{' '}
+              <TextLink to={loginPath(next)}>Sign in with this address</TextLink> or{' '}
               <TextLink to="/reset">reset its password</TextLink>.
             </p>
           )}
         </ErrorSummary>
       )}
 
-      <GoogleButton next="/" divider="below" />
+      <GoogleButton next={next} divider="below" />
       <form noValidate onSubmit={submit} className="flex flex-col gap-5">
         <Input
           id={idFor('display_name')}

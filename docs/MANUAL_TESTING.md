@@ -70,3 +70,13 @@ Needs the two Google keys in `.env` ([DEVELOPMENT.md](DEVELOPMENT.md#signing-in-
 | [ ] | Sign out, then continue with Google again | You are in at once, in the same account | |
 | [ ] | With an address that has a password account | It asks for that password once. The next time it does not | |
 | [ ] | Press Cancel, or go back, at Google | The sign-in page says so in plain words, and nobody is signed in | |
+
+## Tried without a person, 23 December 2026
+
+None of this ticks a box above. It only says what is left for the person.
+
+| Part | What was tried | What it leaves open |
+|---|---|---|
+| 2, microphone | Chrome with a recording in place of the microphone: recorded, kept over a reload, played in the review, turned into text by the real speech model, and quoted in the feedback (`recording.spec.ts`, `transcript.spec.ts`) | A real voice in a real room, refusing or pulling out the microphone, Safari |
+| 5, reading | The front page, signing up and starting Pair Sum, clicking only what the pages offer. Two things were wrong and are mended: signing up forgot the chosen problem, and the front page said that everything opens without an account | Whether a person who does not know the site understands it. This was not a participant of [the pilot](pilot/README.md) |
+| 6, Google | The button opens Google's own page, which names ThinkTrace and takes the return address. Google accepts both keys: a made-up code is refused as `invalid_grant`, not `invalid_client` | Signing in with a real account, and each row of the table |

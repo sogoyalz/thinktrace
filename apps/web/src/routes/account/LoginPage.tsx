@@ -13,7 +13,7 @@ import { Skeleton } from '../../components/ui/Skeleton.tsx';
 import { AuthFrame } from '../../features/auth/AuthFrame.tsx';
 import { GoogleButton } from '../../features/auth/GoogleButton.tsx';
 import { googleProblem } from '../../features/auth/google.ts';
-import { safeNext } from '../../features/auth/paths.ts';
+import { safeNext, signupPath } from '../../features/auth/paths.ts';
 import { useSession, useSignIn } from '../../features/auth/session.ts';
 import { useDestination } from '../../features/auth/useDestination.ts';
 import {
@@ -79,10 +79,15 @@ export function LoginPage() {
   return (
     <AuthFrame
       title="Sign in"
+      intro={
+        next === '/' ? undefined : (
+          <p>The page you chose needs an account. It opens once you are signed in.</p>
+        )
+      }
       footer={
         <>
           <p>
-            New to ThinkTrace? <TextLink to="/signup">Create an account</TextLink>
+            New to ThinkTrace? <TextLink to={signupPath(next)}>Create an account</TextLink>
           </p>
           <p>
             <TextLink to="/reset">Forgot your password?</TextLink>

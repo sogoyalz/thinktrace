@@ -15,7 +15,7 @@ import { Skeleton } from '../../components/ui/Skeleton.tsx';
 import { AuthFrame } from '../../features/auth/AuthFrame.tsx';
 import { GoogleButton } from '../../features/auth/GoogleButton.tsx';
 import { useGoogleLink, useGooglePending, useGoogleSignup } from '../../features/auth/google.ts';
-import { safeNext } from '../../features/auth/paths.ts';
+import { safeNext, signupPath } from '../../features/auth/paths.ts';
 import { useSession } from '../../features/auth/session.ts';
 import { useSiteFlags } from '../../features/auth/siteFlags.ts';
 import { useDestination } from '../../features/auth/useDestination.ts';
@@ -165,7 +165,8 @@ function NewAccount({ email, name: suggested, next }: StepProps & { readonly nam
       }
       footer={
         <p>
-          Not the address you want? <TextLink to="/signup">Create an account another way</TextLink>
+          Not the address you want?{' '}
+          <TextLink to={signupPath(next)}>Create an account another way</TextLink>
         </p>
       }
     >

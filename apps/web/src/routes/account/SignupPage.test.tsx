@@ -53,6 +53,26 @@ describe('Sign-up page', () => {
     expect(screen.getByLabelText('Password')).toHaveFocus();
   });
 
+  it('goes on to the problem that a visitor had chosen before they had an account', async () => {
+    signedInAs(null, {
+      'POST /api/v1/auth/register': () => Response.json(NEW_USER, { status: 201 }),
+      'GET /api/v1/me/settings': () => Response.json(NEW_SETTINGS),
+    });
+    const user = userEvent.setup();
+    const { router } = renderRoutes(routes, '/practice/pair-sum/setup');
+    expect(await screen.findByText(/The page you chose needs an account/)).toBeVisible();
+    await user.click(screen.getByRole('link', { name: 'Create an account' }));
+    await fillIn(user);
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      '/login?next=%2Fpractice%2Fpair-sum%2Fsetup',
+    );
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/practice/pair-sum/setup');
+    });
+  });
+
   it('creates the account, signs in and goes to onboarding', async () => {
     const api = signedInAs(null, {
       'POST /api/v1/auth/register': () => Response.json(NEW_USER, { status: 201 }),
