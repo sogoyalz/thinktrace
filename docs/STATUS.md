@@ -64,7 +64,7 @@ Run on one Mac (Apple M5, 16 GB). The tests, types and speed: 23 December 2026, 
 
 These were run on this Mac.
 
-**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3 has not run there.
+**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). For phase 3 (`898b4d4`, run 51275423744) five of six had passed at the last look, and the browser journeys were still running.
 
 | Speed | Result |
 |---|---|
