@@ -127,6 +127,11 @@ async function audit(page: Page, path: string): Promise<string[]> {
   const found: string[] = [];
   const add = (problem: string) => found.push(`${path}: ${problem}`);
   const check = async (what: string) => {
+    // From the top, always. Where Tab leaves the page depends on the fonts, and a button that is
+    // halfway under the player's sticky bar at that moment counts as too small to touch.
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+    });
     try {
       await expectNoAxeViolations(page);
     } catch (error) {
