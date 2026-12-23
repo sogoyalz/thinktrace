@@ -48,7 +48,7 @@ Everything else is `'none'` by default. All files also get `nosniff`, `X-Frame-O
 
 ## Limits
 
-Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail or user. Answers are 429 with `Retry-After`.
+Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail or user. An IPv6 address counts as its /64 network, because one line has all of them to choose from. Answers are 429 with `Retry-After`.
 
 | What | Limit |
 |---|---|
@@ -136,7 +136,9 @@ Off until the API has both keys. It follows OpenID Connect, with the code flow a
 
 - **Settings:** the API refuses to start in staging or production without https addresses, a long secret, a bucket and an e-mail server (`config.py`). `thinktrace-api preflight` then tries them, and fails if a stranger can read the bucket.
 - **The image** (`infra/Dockerfile`) runs as a user without rights and cannot change its own code. `.dockerignore` lists the only files that get in, so recordings and `.env` cannot. The base images are pinned to exact contents.
-- **E-mail** goes out only over an encrypted connection to a server whose certificate is valid. The password is never sent otherwise.
+- **Passwords** are checked four at a time in each process, because each check takes 64 MB on purpose. A flood of sign-ins waits instead of using up the memory.
+- **The first admin** is made on the server. `create-admin` promotes an account that exists only when its address has been confirmed: anybody could have signed up with it.
+- **E-mail** to an address that nobody has confirmed does not repeat the name typed at sign-up, which could be a stranger's advertisement. E-mail goes out only over an encrypted connection to a server whose certificate is valid. The password is never sent otherwise.
 
 ## Dependencies
 

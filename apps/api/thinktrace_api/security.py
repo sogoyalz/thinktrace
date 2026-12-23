@@ -29,6 +29,12 @@ def sha256_hex(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
 
 
+def same_text(one: str, other: str) -> bool:
+    """Compare in constant time. Whatever a visitor sends may be compared: hmac.compare_digest
+    alone raises an error for text with letters outside ASCII."""
+    return hmac.compare_digest(one.encode(errors="surrogatepass"), other.encode(errors="surrogatepass"))
+
+
 def keyed_hash(key: bytes, value: str) -> str:
     """An HMAC of a value such as an IP address or e-mail: stable for counting and matching,
     useless to anyone without the key."""

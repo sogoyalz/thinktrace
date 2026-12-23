@@ -2,7 +2,7 @@
 
 Every log entry of level ERROR counts. The first is sent at once; those that follow within the
 hour are gathered into one e-mail, so a site that is down does not fill the inbox. An e-mail says
-what the log says: the message, the kind of error and the request id, never a learner's data.
+what the log says: the message and the kind of error, never a learner's data.
 """
 
 from __future__ import annotations

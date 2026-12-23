@@ -49,6 +49,7 @@ from thinktrace_api.routers.auth import (
     clean_name,
     consume_invite,
     start_session,
+    unchanged_since,
     user_out,
     verification_email,
 )
@@ -392,6 +393,8 @@ async def link(
         await db.commit()
         if reason == "suspended":
             raise AppError(403, "account_suspended", "This account is suspended. Contact the site owner.")
+        raise AppError(403, "wrong_password", "The password is not right.")
+    if not await unchanged_since(db, user):
         raise AppError(403, "wrong_password", "The password is not right.")
     await _connect(db, user.id, note["subject"])
     if new_hash is not None:
