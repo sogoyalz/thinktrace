@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import uuid
 import zoneinfo
+from collections import Counter
 from collections.abc import AsyncIterator, Callable
 from typing import Any
 
@@ -587,8 +588,10 @@ async def test_the_catalog_shows_modes_and_estimated_times(connection: AsyncConn
         assert [by_id[p]["estimated_minutes"] for p in ("pair-sum", "all-subsets", "word-ladder")] == [15, 25, 40]
         assert all(item["progress"] is None for item in items)
         listed = (await client.get(f"{V1}/problems?difficulty=easy")).json()
-        every_topic = {item["topic"] for item in items} | {t for item in items for t in item["topics"]}
-        assert listed["topics"] == sorted(every_topic, key=str.casefold)
+        by_topic = Counter(t for item in items for t in set(item["topics"]))
+        shared = sorted((t for t, problems in by_topic.items() if problems > 1), key=str.casefold)
+        assert listed["topics"] == shared
+        assert 0 < len(shared) < len(by_topic)
         assert listed["difficulties"] == [
             d for d in ("easy", "medium", "hard") if d in {i["difficulty"] for i in items}
         ]

@@ -187,4 +187,44 @@ describe('PracticeSetupPage', () => {
       '/practice',
     );
   });
+
+  it('lets a visitor read the whole problem, and asks for an account only to work on it', async () => {
+    const asked: string[] = [];
+    signedInAs(null, {
+      'GET /api/v1/problems/pair-sum': () => Response.json(PROBLEM),
+      'GET /api/v1/sessions': () => {
+        asked.push('sessions');
+        return apiError(401, 'not_signed_in', 'Sign in first.');
+      },
+    });
+    const { container } = renderRoutes(
+      [{ path: '/practice/:problemId/setup', element: <PracticeSetupPage /> }],
+      '/practice/pair-sum/setup',
+    );
+    expect(await screen.findByRole('heading', { level: 2, name: 'Problem' })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'Pair Sum' })).toBeVisible();
+    // All of the statement, not only its first lines, with the examples.
+    expect(screen.getByText('Any pair will do.')).toBeVisible();
+    expect(screen.getByText('Example 1')).toBeVisible();
+    // The hints are for a session, and so is the form.
+    expect(screen.queryByText(/hint/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start the session' })).not.toBeInTheDocument();
+    const next = '?next=%2Fpractice%2Fpair-sum%2Fsetup';
+    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
+      'href',
+      `/signup${next}`,
+    );
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', `/login${next}`);
+    expect(asked).toEqual([]);
+    expect(await axeViolations(container, { page: true })).toEqual([]);
+  });
+
+  it('shows the problem and a way to try again when the sign-in cannot be checked', async () => {
+    setup({ extra: { 'GET /api/v1/auth/me': () => apiError(500, 'internal_error', 'No.') } });
+    expect(
+      await screen.findByRole('heading', { name: 'We could not check your sign-in' }),
+    ).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'Pair Sum' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Create an account' })).not.toBeInTheDocument();
+  });
 });

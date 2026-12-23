@@ -2,6 +2,7 @@
  * The problem in the practice room: statement, function, inputs and output, examples,
  * constraints and the hints. Hints open one at a time, up to the level set for the session;
  * each one opened is recorded, and focus moves to it so screen-reader users hear it.
+ * ProblemStatement is all of it but the hints, for reading a problem before starting.
  */
 import { useRef, useState } from 'react';
 import { Button } from '../../../components/ui/Button.tsx';
@@ -117,12 +118,15 @@ function Hints({
   );
 }
 
-export function ProblemPane({ problem, headingId, hints, revealed, onReveal }: ProblemPaneProps) {
+export function ProblemStatement({
+  problem,
+  headingId,
+}: Pick<ProblemPaneProps, 'problem' | 'headingId'>) {
   const inputs = inputSpec(problem.input_spec);
   const constraints = textList(problem.constraints);
   const assumptions = textList(problem.assumptions);
   return (
-    <div className="flex flex-col gap-5">
+    <>
       <h2 id={headingId} className="text-lg">
         Problem
       </h2>
@@ -198,7 +202,14 @@ export function ProblemPane({ problem, headingId, hints, revealed, onReveal }: P
           </ul>
         </section>
       )}
+    </>
+  );
+}
 
+export function ProblemPane({ problem, headingId, hints, revealed, onReveal }: ProblemPaneProps) {
+  return (
+    <div className="flex flex-col gap-5">
+      <ProblemStatement problem={problem} headingId={headingId} />
       {hints !== null && (
         <section className="flex flex-col gap-2" aria-labelledby={`${headingId}-hints`}>
           <h3 id={`${headingId}-hints`} className="text-base">

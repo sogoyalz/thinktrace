@@ -461,7 +461,7 @@ describe('PracticeRoomPage', () => {
       within(sizes)
         .getAllByRole('button')
         .map((button) => button.textContent),
-    ).toEqual(['Default', 'Wider code', 'Wider problem']);
+    ).toEqual(['Default', 'Wider code', 'Wider problem', 'Wider notes']);
     await user.click(within(sizes).getByRole('button', { name: 'Wider code' }));
     expect(screen.getByRole('textbox', { name: 'Solution in Python' })).toBeInTheDocument();
   });

@@ -17,7 +17,7 @@ from typing import Annotated, Any, Literal, get_args
 
 from fastapi import APIRouter, Query, Response
 from pydantic import BaseModel
-from sqlalchemy import ColumnElement, any_, case, func, literal, or_, select, union
+from sqlalchemy import ColumnElement, any_, case, func, literal, or_, select
 
 from thinktrace_api.content_release import ActiveRelease
 from thinktrace_api.db import DbSession
@@ -61,7 +61,8 @@ class ProblemSummary(BaseModel):
 
 
 class ProblemPage(Page[ProblemSummary]):
-    # Every topic in the release, main or listed, for a topic filter. The filters do not change it.
+    # The topics that at least two problems list, for a topic filter: one that finds a single problem
+    # only makes the list longer, and the search finds it too. The filters do not change it.
     topics: list[str]
     # The difficulties the release has problems of, easiest first. The filters do not change it.
     difficulties: list[Difficulty]
@@ -243,11 +244,11 @@ async def list_problems(
         )
         for row in rows
     ]
-    every_topic = union(
-        select(func.unnest(Problem.topics).label("name")).where(Problem.release_id == release_id),
-        select(Problem.topic.label("name")).where(Problem.release_id == release_id),
+    listed = (
+        select(Problem.id, func.unnest(Problem.topics).label("name")).where(Problem.release_id == release_id).subquery()
     )
-    topics = sorted((await db.scalars(select(every_topic.subquery().c.name))).all(), key=str.casefold)
+    shared = select(listed.c.name).group_by(listed.c.name).having(func.count(listed.c.id.distinct()) > 1)
+    topics = sorted((await db.scalars(shared)).all(), key=str.casefold)
     present = set(await db.scalars(select(Problem.difficulty).where(Problem.release_id == release_id).distinct()))
     return ProblemPage(
         items=items,

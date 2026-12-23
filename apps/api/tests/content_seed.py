@@ -69,7 +69,7 @@ async def seed_content(session: AsyncSession, *, status: str = "active", title_s
             "word-ladder",
             title="Word Ladder",
             topic="graphs",
-            topics=["graphs", "breadth-first search"],
+            topics=["graphs", "breadth-first search", "hashing"],
             difficulty="hard",
             statement="Find the shortest transformation sequence.",
         ),

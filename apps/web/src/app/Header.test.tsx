@@ -36,6 +36,18 @@ describe('Header', () => {
     expect(screen.getByRole('link', { name: 'ThinkTrace, home' })).toHaveAttribute('href', '/');
   });
 
+  it('brings a visitor back to the problem they were reading', async () => {
+    signedInAs(null);
+    renderRoutes(routes, '/practice/pair-sum/setup');
+    const next = '?next=%2Fpractice%2Fpair-sum%2Fsetup';
+    expect(await screen.findByRole('link', { name: 'Create account' })).toHaveAttribute(
+      'href',
+      `/signup${next}`,
+    );
+    const banner = within(screen.getByRole('banner'));
+    expect(banner.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', `/login${next}`);
+  });
+
   it('shows every section to a signed-in learner', async () => {
     signedInAs(LEARNER);
     renderRoutes(routes, '/learn');

@@ -112,6 +112,9 @@ const publicPages: RouteObject[] = [
   page('practice', 'Practice problems', async () => ({
     Component: (await import('../routes/practice/PracticeCatalogPage.tsx')).PracticeCatalogPage,
   })),
+  page('practice/:problemId/setup', 'Practice problem', async () => ({
+    Component: (await import('../routes/practice/PracticeSetupPage.tsx')).PracticeSetupPage,
+  })),
   page('questions', 'Questions', async () => ({
     Component: (await import('../routes/questions/QuestionsPage.tsx')).QuestionsPage,
   })),
@@ -141,9 +144,6 @@ const signedInPages: RouteObject[] = [
   })),
   page('settings', 'Settings', async () => ({
     Component: (await import('../routes/SettingsPage.tsx')).SettingsPage,
-  })),
-  page('practice/:problemId/setup', 'Set up a practice session', async () => ({
-    Component: (await import('../routes/practice/PracticeSetupPage.tsx')).PracticeSetupPage,
   })),
   page(
     'practice/session/:sessionId',

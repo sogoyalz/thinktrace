@@ -2,9 +2,11 @@
  * Set up a practice session (/practice/:problemId/setup): how to practise, a timer, how many
  * hints to allow, and what is saved. Starting creates the session (POST /sessions) and opens
  * the practice room. A session already in progress on the problem can be continued instead.
+ * A visitor without an account reads the whole problem here, and is asked for an account only
+ * to work on it.
  */
-import { type SubmitEvent, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { type SubmitEvent, useId, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { Band } from '../../components/ui/Band.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
@@ -17,6 +19,8 @@ import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
 import { RadioGroup } from '../../components/ui/RadioGroup.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
 import { HINT } from '../../components/ui/styles.ts';
+import { loginPath, signupPath } from '../../features/auth/paths.ts';
+import { useSession } from '../../features/auth/session.ts';
 import {
   type PracticeMode,
   type ProblemDetail,
@@ -26,6 +30,7 @@ import {
 } from '../../features/practice/api.ts';
 import { MODE_LABELS, difficultyLabel } from '../../features/practice/labels.ts';
 import { parseHints } from '../../features/practice/problem.ts';
+import { ProblemStatement } from '../../features/practice/room/ProblemPane.tsx';
 import { type AnswerMode, AnswerModeChoice } from '../../features/recordings/AnswerModeChoice.tsx';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatWhen } from '../../lib/format.ts';
@@ -198,20 +203,69 @@ function SetupForm({ problem }: { readonly problem: ProblemDetail }) {
   );
 }
 
+/** For a signed-in learner: the session to go on with, if there is one, and the form. */
+function StartOrContinue({ problem }: { readonly problem: ProblemDetail }) {
+  const active = useSessions({ problemId: problem.id, status: 'active' });
+  const open = active.data?.items[0];
+  return (
+    <>
+      {open && (
+        <Card title="You have a session in progress on this problem" headingLevel={2}>
+          <div className="flex flex-col items-start gap-3">
+            <p>
+              You started it {formatWhen(open.started_at ?? open.created_at)}. Its code and notes
+              are saved. Starting a new session leaves it in your history.
+            </p>
+            <ButtonLink to={`/practice/session/${open.id}`} variant="secondary">
+              Continue that session
+            </ButtonLink>
+          </div>
+        </Card>
+      )}
+
+      <SetupForm problem={problem} />
+    </>
+  );
+}
+
+/** For a visitor: the whole problem, and what an account is for. */
+function ReadFirst({ problem }: { readonly problem: ProblemDetail }) {
+  const { pathname } = useLocation();
+  const headingId = useId();
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
+      <section
+        aria-labelledby={headingId}
+        className="flex flex-col gap-5 rounded-panel border border-rule bg-surface p-5 sm:p-6"
+      >
+        <ProblemStatement problem={problem} headingId={headingId} />
+      </section>
+      <Card title="Solve it and explain it" headingLevel={2}>
+        <div className="flex flex-col items-start gap-4">
+          <p>
+            With an account you can write and run your code here, explain your thinking, and get
+            feedback on both. Your work is kept, and you come straight back to this problem.
+          </p>
+          <ButtonLink to={signupPath(pathname)}>Create an account</ButtonLink>
+          <p>
+            Already have one? <TextLink to={loginPath(pathname)}>Sign in</TextLink>
+          </p>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
 export function PracticeSetupPage() {
   const { problemId } = useParams();
   const problem = useProblem(problemId);
-  const active = useSessions({
-    ...(problemId === undefined ? {} : { problemId }),
-    status: 'active',
-  });
-  const open = active.data?.items[0];
+  const { user, status, error, retry } = useSession();
 
   if (problem.isPending) return <Skeleton label="Loading the problem" lines={8} />;
   if (problem.isError) {
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-3xl">Set up a practice session</h1>
+        <h1 className="text-3xl">Practice problem</h1>
         <ErrorState
           title="This problem could not be loaded"
           error={problem.error}
@@ -241,29 +295,27 @@ export function PracticeSetupPage() {
           <span className="inline-block text-graphite first-letter:uppercase">{detail.topic}</span>
           <span className="text-graphite">About {detail.estimated_minutes} minutes</span>
         </div>
-        <p className="max-w-prose whitespace-pre-line">{intro}</p>
-        <p className={HINT}>
-          {detail.examples.length} example test{detail.examples.length === 1 ? '' : 's'} to run as
-          you go, and {detail.hidden_test_count} more test
-          {detail.hidden_test_count === 1 ? '' : 's'} when you submit.
-        </p>
+        {user !== null && (
+          <>
+            <p className="max-w-prose whitespace-pre-line">{intro}</p>
+            <p className={HINT}>
+              {detail.examples.length} example test{detail.examples.length === 1 ? '' : 's'} to run
+              as you go, and {detail.hidden_test_count} more test
+              {detail.hidden_test_count === 1 ? '' : 's'} when you submit.
+            </p>
+          </>
+        )}
       </Band>
 
-      {open && (
-        <Card title="You have a session in progress on this problem" headingLevel={2}>
-          <div className="flex flex-col items-start gap-3">
-            <p>
-              You started it {formatWhen(open.started_at ?? open.created_at)}. Its code and notes
-              are saved. Starting a new session leaves it in your history.
-            </p>
-            <ButtonLink to={`/practice/session/${open.id}`} variant="secondary">
-              Continue that session
-            </ButtonLink>
-          </div>
-        </Card>
+      {status === 'pending' ? (
+        <Skeleton label="Checking that you are signed in" lines={6} />
+      ) : status === 'error' ? (
+        <ErrorState title="We could not check your sign-in" error={error} onRetry={retry} />
+      ) : user === null ? (
+        <ReadFirst problem={detail} />
+      ) : (
+        <StartOrContinue problem={detail} />
       )}
-
-      <SetupForm problem={detail} />
     </div>
   );
 }
