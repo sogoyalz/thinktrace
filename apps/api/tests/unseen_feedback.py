@@ -40,6 +40,11 @@ def rules_hash() -> str:
     return digest.hexdigest()
 
 
+def cases_hash(data: dict[str, Any]) -> str:
+    """The cases themselves, however the file is laid out."""
+    return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
 def outcome(wanted: str, got: str) -> str:
     if got == wanted:
         return "as wanted"
@@ -90,7 +95,7 @@ def run(path: Path = UNSEEN) -> dict[str, Any]:
         "engine": feedback.ENGINE,
         "revision": feedback.RULES_REVISION,
         "rules_hash": rules_hash(),
-        "cases_hash": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "cases_hash": cases_hash(data),
         "all": count(cases),
         "always the most common level": round(100 * max(wanted.values()) / len(cases), 1),
         "by kind": by("kind"),
