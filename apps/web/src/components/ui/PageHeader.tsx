@@ -1,32 +1,36 @@
-/** The top of a page: where it sits, its title, what it is for, and the main thing to do. */
+/**
+ * The top of a section's page: where the page sits, its title, what it is for, the main thing to
+ * do and a drawing.
+ */
 import type { ReactNode } from 'react';
+import { Band } from './Band.tsx';
 import { TextLink } from './Link.tsx';
+import type { SectionArtKind } from './SectionArt.tsx';
 
 interface PageHeaderProps {
   readonly title: string;
+  readonly art?: SectionArtKind;
   /** The page above this one. */
   readonly parent?: { readonly to: string; readonly label: string };
   /** What the page is for, in a sentence or two. */
   readonly children?: ReactNode;
-  /** The main action, to the right of the title on a wide screen. */
+  /** The main action. */
   readonly actions?: ReactNode;
 }
 
-export function PageHeader({ title, parent, children, actions }: PageHeaderProps) {
+export function PageHeader({ title, art, parent, children, actions }: PageHeaderProps) {
   return (
-    <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-      <div className="flex max-w-prose flex-col gap-2">
-        {parent && (
-          <p className="text-sm font-semibold">
-            <TextLink to={parent.to}>{parent.label}</TextLink>
-          </p>
-        )}
-        <h1 className="text-3xl">{title}</h1>
-        {children !== undefined && (
-          <div className="flex flex-col gap-2 text-graphite">{children}</div>
-        )}
-      </div>
-      {actions !== undefined && <div className="shrink-0">{actions}</div>}
-    </div>
+    <Band {...(art && { art })}>
+      {parent && (
+        <p className="text-sm font-semibold">
+          <TextLink to={parent.to}>{parent.label}</TextLink>
+        </p>
+      )}
+      <h1 className="text-4xl">{title}</h1>
+      {children !== undefined && (
+        <div className="flex flex-col gap-2 text-graphite">{children}</div>
+      )}
+      {actions !== undefined && <div className="mt-2">{actions}</div>}
+    </Band>
   );
 }

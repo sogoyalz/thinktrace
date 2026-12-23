@@ -51,21 +51,28 @@ function fullHex(colour: string): string {
   return colour.replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i, '#$1$1$2$2$3$3');
 }
 
-/** Editor colours from the design tokens, so the editor matches the page in both themes. */
-function defineThemes(monaco: MonacoApi) {
+/** The dark one is the editor's own dark theme with the page's colours put into it. */
+const EDITOR_THEMES = { light: 'thinktrace', dark: 'vs-dark' } as const;
+
+/**
+ * Editor colours from the design tokens, so the editor matches the page. Only the theme the page
+ * has now can be read from it.
+ */
+function defineTheme(monaco: MonacoApi, theme: 'light' | 'dark') {
   const css = getComputedStyle(document.documentElement);
   const read = (name: string, fallback: string) =>
     fullHex(css.getPropertyValue(name).trim() || fallback);
-  monaco.editor.defineTheme('thinktrace', {
-    base: 'vs',
+  const dark = theme === 'dark';
+  monaco.editor.defineTheme(EDITOR_THEMES[theme], {
+    base: dark ? 'vs-dark' : 'vs',
     inherit: true,
     rules: [],
     colors: {
-      'editor.background': read('--tt-surface', '#FFFFFF'),
-      'editor.foreground': read('--tt-ink', '#14213D'),
-      'editorLineNumber.foreground': read('--tt-graphite', '#535C72'),
-      'editorCursor.foreground': read('--tt-pen', '#2F45C8'),
-      'editor.selectionBackground': read('--tt-pen-soft', '#E6EAFB'),
+      'editor.background': dark ? read('--tt-sunken', '#070A1C') : read('--tt-surface', '#FFFFFF'),
+      'editor.foreground': read('--tt-ink', dark ? '#F0F2FF' : '#0D1230'),
+      'editorLineNumber.foreground': read('--tt-graphite', dark ? '#AEB7DE' : '#4A5378'),
+      'editorCursor.foreground': read('--tt-pen', dark ? '#A9B8FF' : '#2036D6'),
+      'editor.selectionBackground': read('--tt-pen-soft', dark ? '#222B66' : '#E3E8FF'),
     },
   });
 }
@@ -114,13 +121,13 @@ export function CodeEditor({
     loader()
       .then((monaco) => {
         if (disposed || host.current === null) return;
-        defineThemes(monaco);
+        defineTheme(monaco, theme);
         const editor = monaco.editor.create(host.current, {
           value: currentValue(),
           language,
           readOnly,
           ariaLabel: `${label}. ${TAB_HINT}`,
-          theme: theme === 'dark' ? 'vs-dark' : 'thinktrace',
+          theme: EDITOR_THEMES[theme],
           fontFamily: "'TT Code', ui-monospace, monospace",
           // Recursive draws letters of different widths unless its MONO axis is on.
           fontVariations: "'MONO' 1",
@@ -204,9 +211,9 @@ export function CodeEditor({
   useEffect(() => {
     if (status !== 'ready') return;
     void loader?.().then((monaco) => {
-      // The light theme is read from the page, which may have been dark when the editor was made.
-      if (theme === 'light') defineThemes(monaco);
-      monaco.editor.setTheme(theme === 'dark' ? 'vs-dark' : 'thinktrace');
+      // Its colours are read from the page, which may have had the other theme until now.
+      defineTheme(monaco, theme);
+      monaco.editor.setTheme(EDITOR_THEMES[theme]);
     });
   }, [theme, status, loader]);
 

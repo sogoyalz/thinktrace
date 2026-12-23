@@ -40,7 +40,7 @@ function ErrorBody({ error }: { readonly error: unknown }) {
           onClick={() => {
             window.location.reload();
           }}
-          className="inline-flex min-h-11 items-center rounded-control bg-pen px-4 font-semibold text-on-pen hover:bg-pen-strong"
+          className="inline-flex min-h-11 items-center rounded-control border border-transparent bg-act px-4 font-semibold text-on-act hover:bg-act-strong"
         >
           Reload the page
         </button>

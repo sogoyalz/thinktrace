@@ -12,7 +12,7 @@ const BUTTON_BASE =
   'disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'border-transparent bg-pen text-on-pen hover:bg-pen-strong',
+  primary: 'border-transparent bg-act text-on-act hover:bg-act-strong',
   secondary: 'border-edge bg-surface text-ink hover:border-pen hover:text-pen',
   ghost: 'border-transparent text-pen hover:bg-pen-soft',
   danger: 'border-transparent bg-bad text-paper hover:opacity-90',

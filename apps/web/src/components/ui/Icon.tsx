@@ -22,7 +22,14 @@ export type IconName =
   | 'captions'
   | 'bookmark'
   | 'repeat'
-  | 'sound';
+  | 'sound'
+  | 'dashboard'
+  | 'book'
+  | 'code'
+  | 'people'
+  | 'question'
+  | 'target'
+  | 'history';
 
 const PATHS: Record<IconName, string> = {
   check: 'M4 12.5l5 5L20 6.5',
@@ -43,6 +50,14 @@ const PATHS: Record<IconName, string> = {
   bookmark: 'M6.5 4h11v16L12 15.5 6.5 20V4z',
   repeat: 'M5 12a7 7 0 107-7H7M10 2L7 5l3 3',
   sound: 'M4 9.5v5h3.5L12 19V5L7.5 9.5H4zM15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11',
+  dashboard: 'M4 4h7v9H4zM14 4h6v5h-6zM14 12h6v8h-6zM4 16h7v4H4z',
+  book: 'M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13C17 4.5 14 5 12 6.500zM12 6.500v13',
+  code: 'M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14',
+  people:
+    'M9 11.500a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 19.500c0-3.5 2.5-5.5 6.5-5.500s6.5 2 6.5 5.500M16 4.800a3.5 3.5 0 010 6.400M18 14.300c2.2.7 3.5 2.5 3.5 5.2',
+  question: 'M4 5h16v11.500h-8L7 20.500v-4H4zM10 9a2 2 0 113 1.700c-.7.4-1 .7-1 1.300M12 14v.01',
+  target: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16.500a4.5 4.5 0 100-9 4.5 4.5 0 000 9zM12 12v.01',
+  history: 'M4 12a8 8 0 108-8 8 8 0 00-7 4.200M4.5 4v4.500H9M12 8v4.500l3 1.8',
 };
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {

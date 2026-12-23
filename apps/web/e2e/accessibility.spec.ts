@@ -52,6 +52,8 @@ const ADMIN = [
 async function open(page: Page, path: string) {
   await page.goto(path);
   await expect(page.locator('h1')).toBeVisible({ timeout: 30_000 });
+  // The front page holds back its lower parts until the reader scrolls or uses the keyboard.
+  await page.keyboard.press('Shift');
   await expect(page.locator('[data-skeleton]')).toHaveCount(0, { timeout: 30_000 });
 }
 
@@ -328,14 +330,14 @@ test('the page and the code editor change theme together, both ways', async ({ p
   await open(page, '/drills/debugging/self-pair');
   await expect(page.locator('.monaco-editor .view-line').first()).toBeVisible({ timeout: 30_000 });
   for (const [scheme, editor, ink] of [
-    ['light', 'rgb(255, 255, 255)', 'rgb(20, 27, 45)'],
-    ['dark', 'rgb(30, 30, 30)', 'rgb(233, 236, 243)'],
-    ['light', 'rgb(255, 255, 255)', 'rgb(20, 27, 45)'],
+    ['light', 'rgb(255, 255, 255)', 'rgb(21, 23, 28)'],
+    ['dark', 'rgb(10, 11, 13)', 'rgb(244, 245, 247)'],
+    ['light', 'rgb(255, 255, 255)', 'rgb(21, 23, 28)'],
   ] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     // With reduced motion the whole page changes at once, however deep the text is.
     expect(
-      await page.evaluate<string>(`getComputedStyle(document.querySelector('h1')).color`),
+      await page.evaluate<string>(`getComputedStyle(document.querySelector('main h2')).color`),
     ).toBe(ink);
     await expect.poll(() => background('.monaco-editor-background')).toBe(editor);
     await expectNoAxeViolations(page);

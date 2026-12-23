@@ -6,7 +6,7 @@ import { ModuleHub } from '../../features/questions/ModuleHub.tsx';
 export function DrillsPage() {
   return (
     <div className="flex flex-col gap-10">
-      <PageHeader title="Drills">
+      <PageHeader title="Drills" art="drill">
         <p>
           Short exercises for one skill at a time. Answer first, then see one good way to do it.
           Drills come back for review after a few days, sooner if they were hard.

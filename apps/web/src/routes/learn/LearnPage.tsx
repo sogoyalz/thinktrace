@@ -11,8 +11,9 @@ import { Icon } from '../../components/ui/Icon.tsx';
 import { RowLink, TextLink } from '../../components/ui/Link.tsx';
 import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { SearchBox } from '../../components/ui/SearchBox.tsx';
+import { Sheet, SheetRow } from '../../components/ui/Sheet.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
-import { LIST, ROW } from '../../components/ui/styles.ts';
+import { LIST } from '../../components/ui/styles.ts';
 import { Tabs } from '../../components/ui/Tabs.tsx';
 import { type LessonKind, type LessonSummary, useLessons } from '../../features/learn/api.ts';
 import {
@@ -24,7 +25,6 @@ import {
   placeLabel,
   shortTitle,
 } from '../../features/learn/labels.ts';
-import { cx } from '../../lib/cx.ts';
 import { formatMinutes } from '../../lib/format.ts';
 
 const KINDS: readonly LessonKind[] = ['course', 'algohear', 'interviews'];
@@ -65,22 +65,24 @@ function CourseSection({ lessons }: { readonly lessons: readonly LessonSummary[]
         summary. Each one shows a weak and a strong example, then gives you an exercise.
       </p>
       <CompleteCount lessons={lessons} />
-      <ol className={LIST}>
+      <Sheet ordered>
         {lessons.map((lesson, at) => (
-          <li key={lesson.id} className={cx(ROW, 'flex items-baseline gap-4')}>
-            <span
-              aria-hidden="true"
-              className="w-6 shrink-0 text-right font-semibold text-graphite tabular-nums"
-            >
-              {at + 1}
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-x-6 gap-y-1 sm:flex-row sm:items-baseline sm:justify-between">
-              <RowLink to={lessonPath(lesson)}>{shortTitle(lesson)}</RowLink>
-              <LessonMeta lesson={lesson} />
-            </div>
-          </li>
+          <SheetRow
+            key={lesson.id}
+            to={lessonPath(lesson)}
+            title={shortTitle(lesson)}
+            start={
+              <span
+                aria-hidden="true"
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-pen-soft font-semibold text-pen tabular-nums"
+              >
+                {at + 1}
+              </span>
+            }
+            end={<LessonMeta lesson={lesson} />}
+          />
         ))}
-      </ol>
+      </Sheet>
     </div>
   );
 }
@@ -94,7 +96,7 @@ function AlgoHearSection({ lessons }: { readonly lessons: readonly LessonSummary
         use it, what it costs and the mistake to avoid.
       </p>
       <CompleteCount lessons={lessons} />
-      <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-x-10 rounded-panel border border-rule bg-surface px-6 py-3 sm:grid-cols-2 lg:grid-cols-3">
         {sorted.map((lesson) => (
           <li
             key={lesson.id}
@@ -240,7 +242,7 @@ export function LearnPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Learn">
+      <PageHeader title="Learn" art="voice">
         <p>
           Hear and read how a clear explanation sounds before you give your own. Every lesson has
           its full words on the page.

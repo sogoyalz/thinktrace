@@ -4,6 +4,7 @@
  */
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
+import { Band } from '../../components/ui/Band.tsx';
 import { usePageTitle } from '../../stores/pageTitle.ts';
 import { Card } from '../../components/ui/Card.tsx';
 import { ErrorState } from '../../components/ui/ErrorState.tsx';
@@ -124,17 +125,17 @@ function ReviewOf({ detail }: { readonly detail: SessionDetail }) {
   const started = detail.started_at ?? detail.created_at;
   return (
     <div className="flex flex-col gap-10">
-      <div className="flex flex-col items-start gap-3">
+      <Band>
         <TextLink to="/history" className="text-sm">
           History
         </TextLink>
-        <h1 className="text-3xl">{detail.problem_title}</h1>
+        <h1 className="text-4xl">{detail.problem_title}</h1>
         <p className="text-graphite">
           {MODE_LABELS[detail.mode].name}. Started {formatWhen(started)}
           {detail.duration_ms !== null && <>. Took {formatMinutes(detail.duration_ms)}</>}.
         </p>
         {!open && <TextLink to={againPath(detail)}>Practise this problem again</TextLink>}
-      </div>
+      </Band>
       {open ? (
         <Card title="This session is still open">
           <p>You can replay it and see its feedback when you have ended it.</p>

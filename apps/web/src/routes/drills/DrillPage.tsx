@@ -5,6 +5,7 @@
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
+import { Band } from '../../components/ui/Band.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { EmptyState } from '../../components/ui/EmptyState.tsx';
@@ -409,7 +410,7 @@ function DrillView({
 
   return (
     <div className="flex max-w-4xl flex-col gap-8">
-      <header className="flex max-w-prose flex-col items-start gap-3">
+      <Band>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           <TextLink to={`/drills/${drill.module_id}`}>{drill.module_title}</TextLink>
           <span className="font-semibold">
@@ -426,7 +427,7 @@ function DrillView({
           <BookmarkButton item={drill} />
         </div>
         <HearClip clipId={drill.prompt_clip} label="Hear it" />
-      </header>
+      </Band>
       <div className="flex flex-col gap-4">
         <DrillSetup drill={drill} content={content} />
         <Hints hints={hints} clipId={drill.hint_clip} />

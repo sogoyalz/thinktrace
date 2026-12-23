@@ -140,7 +140,7 @@ export function SimulatorPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Interview simulator">
+      <PageHeader title="Interview simulator" art="interview">
         <p>
           A full mock interview on one problem. The interviewer opens, asks about your approach,
           watches you code and test, and closes. What they say depends on what you do.

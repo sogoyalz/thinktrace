@@ -182,7 +182,7 @@ export function HistoryPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="History">
+      <PageHeader title="History" art="sessions">
         <p>Your practice sessions, newest first.</p>
       </PageHeader>
 

@@ -73,7 +73,7 @@ function Words({
             key={line.id}
             className={cx(
               'border-l-4 px-3 py-2',
-              now ? 'rounded-control border-pen bg-pen-soft' : 'border-transparent',
+              now ? 'rounded-control border-voice bg-pen-soft' : 'border-transparent',
             )}
           >
             <p className="text-sm">
@@ -138,8 +138,8 @@ export function ReplayView({
       <h2 id="replay-heading" ref={headingRef} tabIndex={-1} className="scroll-mt-4 text-2xl">
         Replay
       </h2>
-      <div className="flex flex-col gap-4 rounded-panel border border-rule bg-surface p-4">
-        <ReplayTimeline replay={replay} tMs={tMs} moment={state.moment} onSeek={seek} />
+      <div className="studio flex flex-col gap-4 rounded-dialog border border-rule bg-surface p-4 shadow-lift sm:p-6">
+        <ReplayTimeline replay={replay} tMs={tMs} onSeek={seek} />
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="secondary"
@@ -218,56 +218,56 @@ export function ReplayView({
             Try the sound again
           </Button>
         )}
-      </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-5">
-          <section aria-labelledby="replay-words" className="flex flex-col gap-2">
-            <h3 id="replay-words" className={HEADING}>
-              What was said
-            </h3>
-            <Words
-              said={state.said}
-              speaking={state.speaking}
-              speakers={speakers}
-              noWords={noWords}
-            />
-          </section>
-          {replay.notes.length > 0 && (
-            <section aria-labelledby="replay-notes" className="flex flex-col gap-2">
-              <h3 id="replay-notes" className={HEADING}>
-                Your notes
+        <div className="grid gap-6 border-t border-rule pt-5 lg:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-5">
+            <section aria-labelledby="replay-words" className="flex flex-col gap-2">
+              <h3 id="replay-words" className={HEADING}>
+                What was said
               </h3>
-              {state.notes === null || state.notes === '' ? (
-                <p className={EMPTY}>No notes yet.</p>
-              ) : (
-                <p className="rounded-control border border-rule bg-surface p-4 [overflow-wrap:anywhere] whitespace-pre-wrap">
-                  {state.notes}
-                </p>
-              )}
+              <Words
+                said={state.said}
+                speaking={state.speaking}
+                speakers={speakers}
+                noWords={noWords}
+              />
             </section>
-          )}
-        </div>
-        <section aria-labelledby="replay-code" className="flex min-w-0 flex-col gap-3">
-          <h3 id="replay-code" className={HEADING}>
-            The code
-            {state.code?.revision != null && (
-              <span className="text-base font-normal text-graphite">
-                {' '}
-                version {state.code.revision}
-              </span>
+            {replay.notes.length > 0 && (
+              <section aria-labelledby="replay-notes" className="flex flex-col gap-2">
+                <h3 id="replay-notes" className={HEADING}>
+                  Your notes
+                </h3>
+                {state.notes === null || state.notes === '' ? (
+                  <p className={EMPTY}>No notes yet.</p>
+                ) : (
+                  <p className="rounded-control border border-rule bg-surface p-4 [overflow-wrap:anywhere] whitespace-pre-wrap">
+                    {state.notes}
+                  </p>
+                )}
+              </section>
             )}
-          </h3>
-          {state.code === null ? (
-            <p className={EMPTY}>No code yet.</p>
-          ) : (
-            <>
-              <ReplayCode code={state.code} before={state.codeBefore} />
-              {codeNote}
-            </>
-          )}
-          {state.run !== null && <RunResult run={state.run} />}
-        </section>
+          </div>
+          <section aria-labelledby="replay-code" className="flex min-w-0 flex-col gap-3">
+            <h3 id="replay-code" className={HEADING}>
+              The code
+              {state.code?.revision != null && (
+                <span className="text-base font-normal text-graphite">
+                  {' '}
+                  version {state.code.revision}
+                </span>
+              )}
+            </h3>
+            {state.code === null ? (
+              <p className={EMPTY}>No code yet.</p>
+            ) : (
+              <>
+                <ReplayCode code={state.code} before={state.codeBefore} />
+                {codeNote}
+              </>
+            )}
+            {state.run !== null && <RunResult run={state.run} />}
+          </section>
+        </div>
       </div>
 
       <details>

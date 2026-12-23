@@ -5,6 +5,7 @@
  */
 import { type SubmitEvent, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import { Band } from '../../components/ui/Band.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
@@ -230,11 +231,11 @@ export function PracticeSetupPage() {
   const intro = detail.statement.split(/\n\s*\n/)[0] ?? '';
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
+      <Band art="code">
         <p className="text-sm font-semibold">
           <TextLink to="/practice">Problems</TextLink>
         </p>
-        <h1 className="text-3xl">{detail.title}</h1>
+        <h1 className="text-4xl">{detail.title}</h1>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Badge tone={difficulty.tone}>{difficulty.name}</Badge>
           <span className="inline-block text-graphite first-letter:uppercase">{detail.topic}</span>
@@ -246,7 +247,7 @@ export function PracticeSetupPage() {
           you go, and {detail.hidden_test_count} more test
           {detail.hidden_test_count === 1 ? '' : 's'} when you submit.
         </p>
-      </div>
+      </Band>
 
       {open && (
         <Card title="You have a session in progress on this problem" headingLevel={2}>

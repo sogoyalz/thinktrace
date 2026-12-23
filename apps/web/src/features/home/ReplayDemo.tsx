@@ -83,8 +83,55 @@ export function ReplayDemo({
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-panel border border-rule bg-surface p-4 sm:p-5">
-      <div className="grid gap-5 lg:min-h-[22rem] lg:grid-cols-2">
+    <div className="studio flex flex-col gap-5 rounded-dialog border border-rule bg-surface p-4 shadow-lift sm:p-6">
+      <Timeline
+        label="Moments in the example session"
+        events={steps}
+        durationMs={durationMs}
+        selectedId={current.id}
+        onSelect={select}
+      />
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={() => {
+            if (!playing && index >= last) setIndex(0);
+            setPlaying(!playing);
+          }}
+        >
+          <Icon name={playing ? 'pause' : 'play'} size={16} />
+          {playing ? 'Pause' : index >= last ? 'Play again' : 'Play'}
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-disabled={index === 0}
+          onClick={() => {
+            if (index > 0) select(steps[index - 1]?.id ?? current.id);
+          }}
+        >
+          <Icon name="chevron-left" size={16} />
+          Previous
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-disabled={index >= last}
+          onClick={() => {
+            if (index < last) select(steps[index + 1]?.id ?? current.id);
+          }}
+        >
+          Next
+          <Icon name="chevron-right" size={16} />
+        </Button>
+        <p role="status" className="text-sm text-graphite">
+          {`Moment ${String(index + 1)} of ${String(steps.length)}, ${formatClock(current.atMs)}: ${current.label}`}
+        </p>
+      </div>
+
+      <div className="grid gap-6 border-t border-rule pt-5 lg:min-h-[27rem] lg:grid-cols-2">
         <section aria-labelledby="replay-said" className="flex min-w-0 flex-col gap-2">
           <h3 id="replay-said" className="text-base">
             What was said
@@ -95,7 +142,7 @@ export function ReplayDemo({
                 key={step.id}
                 className={
                   step.id === current.id
-                    ? 'rounded-control border-l-4 border-pen bg-pen-soft px-3 py-2'
+                    ? 'rounded-control border-l-4 border-voice bg-pen-soft px-3 py-2'
                     : 'border-l-4 border-transparent px-3 py-2 text-graphite'
                 }
               >
@@ -154,53 +201,6 @@ export function ReplayDemo({
             </p>
           )}
         </section>
-      </div>
-
-      <Timeline
-        label="Moments in the example session"
-        events={steps}
-        durationMs={durationMs}
-        selectedId={current.id}
-        onSelect={select}
-      />
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={() => {
-            if (!playing && index >= last) setIndex(0);
-            setPlaying(!playing);
-          }}
-        >
-          <Icon name={playing ? 'pause' : 'play'} size={16} />
-          {playing ? 'Pause' : index >= last ? 'Play again' : 'Play'}
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          aria-disabled={index === 0}
-          onClick={() => {
-            if (index > 0) select(steps[index - 1]?.id ?? current.id);
-          }}
-        >
-          <Icon name="chevron-left" size={16} />
-          Previous
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          aria-disabled={index >= last}
-          onClick={() => {
-            if (index < last) select(steps[index + 1]?.id ?? current.id);
-          }}
-        >
-          Next
-          <Icon name="chevron-right" size={16} />
-        </Button>
-        <p role="status" className="text-sm text-graphite">
-          {`Moment ${String(index + 1)} of ${String(steps.length)}, ${formatClock(current.atMs)}: ${current.label}`}
-        </p>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
+import { Band } from '../../components/ui/Band.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { EmptyState } from '../../components/ui/EmptyState.tsx';
@@ -256,7 +257,7 @@ function QuestionView({
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex max-w-prose flex-col items-start gap-3">
+      <Band>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           <TextLink to={`/questions/${question.module_id}`}>{question.module_title}</TextLink>
           {place !== null && (
@@ -277,7 +278,7 @@ function QuestionView({
           <BookmarkButton item={question} />
         </div>
         <HearClip clipId={question.question_clip} label="Hear the question" />
-      </header>
+      </Band>
 
       {(question.framing !== null || question.structure.length > 0) && (
         <details className="max-w-prose">

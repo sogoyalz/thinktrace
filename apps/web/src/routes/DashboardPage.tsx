@@ -59,7 +59,7 @@ function Section({
         className,
       )}
     >
-      <h2 id={heading} className="text-lg">
+      <h2 id={heading} className="text-xl">
         {title}
       </h2>
       {children}
@@ -177,11 +177,11 @@ function Suggestions({ newHere }: { readonly newHere: boolean }) {
               <TextLink to="/drills">the drills</TextLink>.
             </p>
           ) : (
-            <ul className="flex flex-col">
+            <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-3">
               {found.map((item) => (
                 <li
                   key={item.rule}
-                  className="relative flex flex-col gap-0.5 border-t border-rule py-3 first:border-t-0 first:pt-0"
+                  className="relative flex flex-col gap-1 rounded-control bg-pen-soft p-4 transition-colors hover:bg-sunken"
                 >
                   <RowLink to={targetPath(item.target, due.data?.items ?? [])}>
                     {item.title}
@@ -344,18 +344,17 @@ export function DashboardPage() {
   const newHere = summary.data !== undefined && isNew(summary.data);
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
-      <h1 className="mb-2 text-3xl">Dashboard</h1>
+      <h1 className="text-4xl">Dashboard</h1>
 
-      <div className="grid gap-5 sm:gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <Section title="Today">
-          <Loaded query={summary} what="Today">
-            {(data) => <Today summary={data} />}
-          </Loaded>
-        </Section>
-        <Section title={newHere ? 'Where to start' : 'What to do next'}>
-          <Suggestions newHere={newHere} />
-        </Section>
-      </div>
+      <Section title="Today">
+        <Loaded query={summary} what="Today">
+          {(data) => <Today summary={data} />}
+        </Loaded>
+      </Section>
+
+      <Section title={newHere ? 'Where to start' : 'What to do next'}>
+        <Suggestions newHere={newHere} />
+      </Section>
 
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
         <Section title="Your last 12 weeks">

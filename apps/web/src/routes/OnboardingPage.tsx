@@ -6,6 +6,7 @@
  */
 import { type SubmitEvent, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { Band } from '../components/ui/Band.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { Checkbox } from '../components/ui/Checkbox.tsx';
 import { ErrorState } from '../components/ui/ErrorState.tsx';
@@ -66,13 +67,13 @@ export function OnboardingPage({ openMicrophone }: OnboardingPageProps) {
   const settings = useSettings();
   return (
     <div className="flex max-w-2xl flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl">Getting started</h1>
+      <Band>
+        <h1 className="text-4xl">Getting started</h1>
         <p className="text-graphite">
           Three questions, so ThinkTrace fits the way you want to practise. You can change every
           answer later in Settings.
         </p>
-      </div>
+      </Band>
       {settings.isPending ? (
         <Skeleton label="Loading your settings" lines={6} />
       ) : settings.isError ? (

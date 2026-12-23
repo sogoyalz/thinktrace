@@ -9,13 +9,15 @@ import { Badge } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { EmptyState } from '../../components/ui/EmptyState.tsx';
 import { ErrorState } from '../../components/ui/ErrorState.tsx';
+import { GlyphTile } from '../../components/ui/Glyph.tsx';
 import { Select } from '../../components/ui/FormField.tsx';
-import { RowLink, TextLink } from '../../components/ui/Link.tsx';
+import { TextLink } from '../../components/ui/Link.tsx';
 import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { Pagination } from '../../components/ui/Pagination.tsx';
 import { SearchBox } from '../../components/ui/SearchBox.tsx';
+import { Sheet, SheetRow } from '../../components/ui/Sheet.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
-import { LIST, ROW, ROW_EXTRA } from '../../components/ui/styles.ts';
+import { ROW_EXTRA } from '../../components/ui/styles.ts';
 import {
   type Difficulty,
   PROBLEM_PAGE_SIZE,
@@ -24,6 +26,7 @@ import {
   type ProblemSummary,
   useProblems,
 } from '../../features/practice/api.ts';
+import { problemGlyph } from '../../features/practice/glyph.ts';
 import { MODE_LABELS, PROGRESS_LABELS, difficultyLabel } from '../../features/practice/labels.ts';
 import { cx } from '../../lib/cx.ts';
 
@@ -52,40 +55,40 @@ function ProblemRow({ problem }: { readonly problem: ProblemSummary }) {
   const progress = problem.progress;
   const others = problem.topics.filter((topic) => topic !== problem.topic);
   return (
-    <li
-      className={cx(
-        ROW,
-        'grid gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center md:grid-cols-[minmax(0,1fr)_16.5rem]',
-      )}
-    >
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <h2 className="text-base">
-          <RowLink to={`/practice/${problem.id}/setup`}>{problem.title}</RowLink>
-        </h2>
-        <p className="text-sm text-graphite first-letter:uppercase">
-          {[problem.topic, ...others].join(', ')}
-          {problem.modes.includes('debug') && '. Has a debugging version.'}
-        </p>
-        {progress?.active_session_id && (
-          <p className={cx(ROW_EXTRA, 'self-start text-sm font-semibold')}>
-            <TextLink to={`/practice/session/${progress.active_session_id}`}>
-              Continue your session
-            </TextLink>
+    <SheetRow
+      to={`/practice/${problem.id}/setup`}
+      title={problem.title}
+      level={2}
+      start={<GlyphTile name={problemGlyph(problem)} />}
+      about={
+        <>
+          <p className="text-sm text-graphite first-letter:uppercase">
+            {[problem.topic, ...others].join(', ')}
+            {problem.modes.includes('debug') && '. Has a debugging version.'}
           </p>
-        )}
-      </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:justify-end">
-        {progress && (
-          <Badge tone={PROGRESS_LABELS[progress.status].tone}>
-            {PROGRESS_LABELS[progress.status].name}
-          </Badge>
-        )}
-        <Badge tone={difficulty.tone}>{difficulty.name}</Badge>
-        <span className="text-sm whitespace-nowrap text-graphite tabular-nums md:w-24 md:text-right">
-          About {problem.estimated_minutes} min
-        </span>
-      </div>
-    </li>
+          {progress?.active_session_id && (
+            <p className={cx(ROW_EXTRA, 'self-start text-sm font-semibold')}>
+              <TextLink to={`/practice/session/${progress.active_session_id}`}>
+                Continue your session
+              </TextLink>
+            </p>
+          )}
+        </>
+      }
+      end={
+        <>
+          {progress && (
+            <Badge tone={PROGRESS_LABELS[progress.status].tone}>
+              {PROGRESS_LABELS[progress.status].name}
+            </Badge>
+          )}
+          <Badge tone={difficulty.tone}>{difficulty.name}</Badge>
+          <span className="whitespace-nowrap sm:min-w-20 sm:text-right">
+            About {problem.estimated_minutes} min
+          </span>
+        </>
+      }
+    />
   );
 }
 
@@ -126,7 +129,7 @@ export function PracticeCatalogPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Practice problems">
+      <PageHeader title="Practice problems" art="code">
         <p>
           Solve a coding problem while you explain your thinking. Your code runs here in your
           browser, and the session is saved as you go.
@@ -245,11 +248,11 @@ export function PracticeCatalogPage() {
         </EmptyState>
       ) : (
         <>
-          <ul aria-label="Problems" className={LIST}>
+          <Sheet label="Problems">
             {data.items.map((problem) => (
               <ProblemRow key={problem.id} problem={problem} />
             ))}
-          </ul>
+          </Sheet>
           <Pagination
             label="Problem pages"
             page={data.page}

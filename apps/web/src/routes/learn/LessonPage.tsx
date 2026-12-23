@@ -5,6 +5,7 @@
  */
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router';
+import { Band } from '../../components/ui/Band.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { EmptyState } from '../../components/ui/EmptyState.tsx';
@@ -166,11 +167,11 @@ function Player({ lesson }: { readonly lesson: Lesson }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex max-w-prose flex-col items-start gap-3">
+      <Band>
         <TextLink to={`/learn?show=${lesson.module_kind}`} className="text-sm">
           {SECTION_NAMES[lesson.module_kind]}
         </TextLink>
-        <h1 className="text-3xl">{title}</h1>
+        <h1 className="text-4xl">{title}</h1>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-graphite">
           {lesson.turns.length} turns, {minutes}
           {complete && <Badge tone="success">Complete</Badge>}
@@ -197,7 +198,7 @@ function Player({ lesson }: { readonly lesson: Lesson }) {
             pace.
           </p>
         )}
-      </header>
+      </Band>
 
       <div
         className={

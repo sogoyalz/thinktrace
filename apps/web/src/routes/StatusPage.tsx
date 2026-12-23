@@ -1,5 +1,6 @@
 /** Is the API up? Kept from the first version of the site, now behind the footer's "System status" link. */
 import { useEffect, useState } from 'react';
+import { Band } from '../components/ui/Band.tsx';
 import { API_BASE_URL } from '../lib/config.ts';
 import { type ApiStatus, fetchHealth } from '../lib/health.ts';
 
@@ -29,7 +30,9 @@ export function StatusPage({ apiBaseUrl = API_BASE_URL }: { readonly apiBaseUrl?
 
   return (
     <div className="flex max-w-prose flex-col gap-4">
-      <h1 className="text-3xl">System status</h1>
+      <Band>
+        <h1 className="text-4xl">System status</h1>
+      </Band>
       <p role="status" className="flex items-center gap-2 font-semibold">
         <span
           aria-hidden="true"

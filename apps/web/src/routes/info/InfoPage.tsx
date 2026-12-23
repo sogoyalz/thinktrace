@@ -1,5 +1,6 @@
 /** The frame for the information pages: About, Privacy, Terms and Accessibility. */
 import type { ReactNode } from 'react';
+import { Band } from '../../components/ui/Band.tsx';
 import { Icon } from '../../components/ui/Icon.tsx';
 import { ExternalLink } from '../../components/ui/Link.tsx';
 import { LEGAL_DATE, SITE, missingFacts } from '../../lib/siteFacts.ts';
@@ -15,8 +16,10 @@ export function InfoPage({ title, legal = false, children }: InfoPageProps) {
   const missing = missingFacts(SITE);
   return (
     <article className="flex max-w-prose flex-col gap-6 [&_h2]:mt-4 [&_h2]:text-2xl [&_li]:ml-6 [&_li]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2">
-      <h1 className="text-3xl">{title}</h1>
-      {legal && <p className="text-graphite">Last changed on {LEGAL_DATE}.</p>}
+      <Band>
+        <h1 className="text-4xl">{title}</h1>
+        {legal && <p className="text-graphite">Last changed on {LEGAL_DATE}.</p>}
+      </Band>
       {legal && missing.length > 0 && (
         <p className="flex items-start gap-2 rounded-panel border border-warn bg-warn-soft p-4">
           <Icon name="info" className="mt-0.5 shrink-0 text-warn" />

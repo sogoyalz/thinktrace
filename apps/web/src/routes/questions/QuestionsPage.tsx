@@ -14,7 +14,11 @@ export function QuestionsPage() {
 
   return (
     <div className="flex flex-col gap-10">
-      <PageHeader title="Questions" actions={<StartSet area={QUESTIONS} due={due} />}>
+      <PageHeader
+        title="Questions"
+        art="question"
+        actions={<StartSet area={QUESTIONS} due={due} />}
+      >
         <p>
           Answer an interview question out loud or in writing, then check it against the key points.
           Questions come back for review after a few days, sooner if they were hard.

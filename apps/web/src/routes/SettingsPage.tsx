@@ -4,6 +4,7 @@
  * sign-ins and deleting the account are at the end (features/account).
  */
 import { useId, useState } from 'react';
+import { Band } from '../components/ui/Band.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { Card } from '../components/ui/Card.tsx';
 import { Checkbox } from '../components/ui/Checkbox.tsx';
@@ -62,7 +63,9 @@ export function SettingsPage() {
         'lg:[&>section>*]:col-start-2 lg:[&>section>:first-child]:col-start-1 lg:[&>section>:nth-child(2)]:row-start-1',
       )}
     >
-      <h1 className="text-3xl">Settings</h1>
+      <Band>
+        <h1 className="text-4xl">Settings</h1>
+      </Band>
       {user === null || settings.isPending ? (
         <Skeleton label="Loading your settings" lines={8} />
       ) : settings.isError ? (

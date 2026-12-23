@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /*
- * ThinkTrace design tokens: ink on cool paper.
+ * ThinkTrace design tokens: a pen, a highlighter and a session on tracks.
  *
  * - Colours are semantic CSS variables, switched by theme; Tailwind utilities read them
  *   (bg-paper, text-ink, border-rule, ...). Every text pairing meets WCAG AA; most meet AAA.
@@ -47,79 +47,116 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-:root {
+/*
+ * Two parts of the page can have their own tokens, and everything in them follows:
+ *   .studio     the replay and code panels, dark in both themes;
+ *   .off-field  back to the page's own tokens, for a menu or a dialog that opens inside one.
+ *
+ * From back to front: base is the window, paper the panel a page sits in, surface a card on it.
+ */
+:root,
+.off-field {
   color-scheme: light;
-  --tt-paper: #f6f7f9;
+  --tt-base: #e9ebf0;
+  --tt-paper: #f7f8fa;
   --tt-surface: #ffffff;
-  --tt-sunken: #eef0f4;
-  --tt-ink: #141b2d;
-  --tt-graphite: #525b6e;
-  --tt-rule: #dde1e8;
-  --tt-edge: #7b8496;
-  --tt-pen: #2a43c4;
-  --tt-pen-strong: #1f3499;
+  --tt-sunken: #edeff3;
+  --tt-ink: #15171c;
+  --tt-graphite: #525866;
+  --tt-rule: #dcdfe6;
+  --tt-edge: #747b8a;
+  --tt-pen: #2450cc;
+  --tt-pen-strong: #193b9c;
   --tt-on-pen: #ffffff;
-  --tt-pen-soft: #e9edfb;
-  --tt-mark: #ffe45c;
-  --tt-on-mark: #141b2d;
+  --tt-pen-soft: #e5ecfd;
+  --tt-act: #2c5ce6;
+  --tt-act-strong: #1f49c4;
+  --tt-on-act: #ffffff;
+  --tt-mark: #f7cf5c;
+  --tt-on-mark: #1b1503;
+  --tt-voice: #2c5ce6;
+  --tt-code: #9a6700;
+  --tt-test: #17704a;
   --tt-ok: #17704a;
-  --tt-ok-soft: #e3f3ea;
+  --tt-ok-soft: #dcf3e6;
   --tt-bad: #b3261e;
-  --tt-bad-soft: #fbe9e7;
-  --tt-warn: #8a5a00;
-  --tt-warn-soft: #fcf1dc;
-  --tt-shadow: 0 18px 40px -18px rgb(20 33 61 / 0.35);
+  --tt-bad-soft: #fde7e4;
+  --tt-warn: #855600;
+  --tt-warn-soft: #fff0cc;
+  --tt-shadow: 0 24px 48px -24px rgb(20 24 36 / 0.3);
 }
 
 /* Dark values appear twice: for an explicit choice, and for "system" on a dark OS. Keep them in step. */
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+:root[data-theme='dark'] .off-field,
+.studio {
   color-scheme: dark;
-  --tt-paper: #0f131b;
-  --tt-surface: #171c27;
-  --tt-sunken: #0b0e15;
-  --tt-ink: #e9ecf3;
-  --tt-graphite: #a8b0c0;
-  --tt-rule: #2a3140;
-  --tt-edge: #747e93;
-  --tt-pen: #9db0ff;
-  --tt-pen-strong: #bccaff;
-  --tt-on-pen: #0f131b;
-  --tt-pen-soft: #202a4a;
-  --tt-mark: #f2d64b;
-  --tt-on-mark: #141b2d;
-  --tt-ok: #62d39c;
-  --tt-ok-soft: #12352c;
-  --tt-bad: #ff8f85;
-  --tt-bad-soft: #3d1c24;
-  --tt-warn: #f2c46b;
-  --tt-warn-soft: #3a2e12;
-  --tt-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  --tt-base: #060608;
+  --tt-paper: #0f1012;
+  --tt-surface: #17181b;
+  --tt-sunken: #0a0b0d;
+  --tt-ink: #f4f5f7;
+  --tt-graphite: #a6aab5;
+  --tt-rule: #282a30;
+  --tt-edge: #717784;
+  --tt-pen: #8fb2ff;
+  --tt-pen-strong: #bcd0ff;
+  --tt-on-pen: #0a0f1f;
+  --tt-pen-soft: #1b2540;
+  --tt-act: #3567ec;
+  --tt-act-strong: #2a55cc;
+  --tt-on-act: #ffffff;
+  --tt-mark: #f2c24f;
+  --tt-on-mark: #1b1503;
+  --tt-voice: #6f9bff;
+  --tt-code: #f2c24f;
+  --tt-test: #55d39a;
+  --tt-ok: #62dba5;
+  --tt-ok-soft: #12302a;
+  --tt-bad: #ff9a90;
+  --tt-bad-soft: #3d1c1e;
+  --tt-warn: #f2c24f;
+  --tt-warn-soft: #33290f;
+  --tt-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.8);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
+  :root:not([data-theme='light']),
+  :root:not([data-theme='light']) .off-field {
     color-scheme: dark;
-    --tt-paper: #0f131b;
-    --tt-surface: #171c27;
-    --tt-sunken: #0b0e15;
-    --tt-ink: #e9ecf3;
-    --tt-graphite: #a8b0c0;
-    --tt-rule: #2a3140;
-    --tt-edge: #747e93;
-    --tt-pen: #9db0ff;
-    --tt-pen-strong: #bccaff;
-    --tt-on-pen: #0f131b;
-    --tt-pen-soft: #202a4a;
-    --tt-mark: #f2d64b;
-    --tt-on-mark: #141b2d;
-    --tt-ok: #62d39c;
-    --tt-ok-soft: #12352c;
-    --tt-bad: #ff8f85;
-    --tt-bad-soft: #3d1c24;
-    --tt-warn: #f2c46b;
-    --tt-warn-soft: #3a2e12;
-    --tt-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.7);
+    --tt-base: #060608;
+    --tt-paper: #0f1012;
+    --tt-surface: #17181b;
+    --tt-sunken: #0a0b0d;
+    --tt-ink: #f4f5f7;
+    --tt-graphite: #a6aab5;
+    --tt-rule: #282a30;
+    --tt-edge: #717784;
+    --tt-pen: #8fb2ff;
+    --tt-pen-strong: #bcd0ff;
+    --tt-on-pen: #0a0f1f;
+    --tt-pen-soft: #1b2540;
+    --tt-act: #3567ec;
+    --tt-act-strong: #2a55cc;
+    --tt-on-act: #ffffff;
+    --tt-mark: #f2c24f;
+    --tt-on-mark: #1b1503;
+    --tt-voice: #6f9bff;
+    --tt-code: #f2c24f;
+    --tt-test: #55d39a;
+    --tt-ok: #62dba5;
+    --tt-ok-soft: #12302a;
+    --tt-bad: #ff9a90;
+    --tt-bad-soft: #3d1c1e;
+    --tt-warn: #f2c24f;
+    --tt-warn-soft: #33290f;
+    --tt-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.8);
   }
+}
+
+.studio,
+.off-field {
+  color: var(--tt-ink);
 }
 
 @theme inline {
@@ -136,6 +173,12 @@
   --color-pen-soft: var(--tt-pen-soft);
   --color-mark: var(--tt-mark);
   --color-on-mark: var(--tt-on-mark);
+  --color-act: var(--tt-act);
+  --color-act-strong: var(--tt-act-strong);
+  --color-on-act: var(--tt-on-act);
+  --color-voice: var(--tt-voice);
+  --color-code: var(--tt-code);
+  --color-test: var(--tt-test);
   --color-ok: var(--tt-ok);
   --color-ok-soft: var(--tt-ok-soft);
   --color-bad: var(--tt-bad);
@@ -158,14 +201,19 @@
   --text-lg--line-height: 1.45;
   --text-xl: 1.3125rem;
   --text-xl--line-height: 1.3;
-  --text-2xl: 1.625rem;
+  --text-2xl: 1.5rem;
   --text-2xl--line-height: 1.25;
-  --text-3xl: 2.125rem;
-  --text-3xl--line-height: 1.15;
+  --text-3xl: clamp(1.625rem, 1.45rem + 0.7vw, 2rem);
+  --text-3xl--line-height: 1.2;
+  /* The title of a section's own page, and the front page's headline. */
+  --text-4xl: clamp(1.875rem, 1.6rem + 1vw, 2.375rem);
+  --text-4xl--line-height: 1.15;
+  --text-5xl: clamp(2.25rem, 1.5rem + 2.8vw, 3.75rem);
+  --text-5xl--line-height: 1.08;
 
-  --radius-control: 0.5rem;
-  --radius-panel: 0.75rem;
-  --radius-dialog: 1rem;
+  --radius-control: 0.625rem;
+  --radius-panel: 1rem;
+  --radius-dialog: 1.25rem;
 
   --ease-pen: cubic-bezier(0.2, 0, 0, 1);
 }
@@ -201,8 +249,10 @@
 
 @layer base {
   html {
-    background-color: var(--tt-paper);
+    background-color: var(--tt-base);
     color: var(--tt-ink);
+    /* What is scrolled to stays clear of the front page's floating header. */
+    scroll-padding-top: 6rem;
     font-family: var(--font-sans);
     font-size: 100%;
     -webkit-text-size-adjust: 100%;
@@ -217,12 +267,16 @@
   h1,
   h2,
   h3 {
-    font-weight: 650;
-    letter-spacing: -0.018em;
+    font-weight: 600;
+    letter-spacing: -0.015em;
     text-wrap: balance;
     /* A long word may break when a reader uses wide letter spacing or large text. */
     overflow-wrap: break-word;
     max-width: 100%;
+  }
+
+  h1 {
+    letter-spacing: -0.025em;
   }
 
   p {
@@ -298,6 +352,26 @@
   }
 }
 
+/* A bar of a drawn voice, growing to its height once. */
+@keyframes tt-speak {
+  from {
+    transform: scaleY(0.12);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* The colour that moves along a drawn voice while it plays. */
+@keyframes tt-hear {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
 @keyframes tt-shimmer {
   from {
     opacity: 0.55;
@@ -328,7 +402,25 @@
 
 /* High-contrast mode drops fills, so what is chosen or switched on gets a line around it. */
 @media (forced-colors: active) {
-  :is([aria-current]:not([aria-current='false']), [aria-pressed='true']):not(:focus-visible) {
+  /* The colours inside drawings are not replaced by the browser. */
+  :root,
+  .studio,
+  .off-field {
+    --tt-voice: CanvasText !important;
+    --tt-code: CanvasText !important;
+    --tt-test: CanvasText !important;
+  }
+  .studio {
+    --tt-ink: CanvasText !important;
+    --tt-graphite: CanvasText !important;
+    --tt-rule: GrayText !important;
+  }
+
+  :is(
+    [aria-current]:not([aria-current='false']),
+    [aria-pressed='true'],
+    [role='tab'][aria-selected='true']
+  ):not(:focus-visible) {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }

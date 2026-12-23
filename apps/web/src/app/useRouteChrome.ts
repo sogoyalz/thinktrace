@@ -17,10 +17,13 @@ export function useRouteTitle(): string | undefined {
   return undefined;
 }
 
-/** True when the page asks for the whole window width. */
-export function useWideLayout(): boolean {
+/** The frame the page asks for. */
+export function useLayout(): 'panel' | 'wide' | 'front' {
   const matches = useMatches();
-  return matches.some((match) => isRouteHandle(match.handle) && match.handle.layout === 'wide');
+  for (const { handle } of matches) {
+    if (isRouteHandle(handle) && handle.layout !== undefined) return handle.layout;
+  }
+  return 'panel';
 }
 
 export function useRouteChrome(main: React.RefObject<HTMLElement | null>): void {

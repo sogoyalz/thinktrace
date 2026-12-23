@@ -7,7 +7,8 @@ import type { KeyboardEvent } from 'react';
 import type { TimelineKind } from '../../components/ui/Timeline.tsx';
 import { cx } from '../../lib/cx.ts';
 import { formatClock } from '../../lib/format.ts';
-import type { Moment, Replay } from './replay.ts';
+import { loudness } from '../../lib/voice.ts';
+import type { Replay } from './replay.ts';
 
 const STEP_MS = 1000;
 const ARROW_MS = 5000;
@@ -19,21 +20,50 @@ interface LaneStyle {
 }
 
 const LANES: readonly LaneStyle[] = [
-  { kind: 'prompt', name: 'Interviewer', colour: 'bg-warn' },
-  { kind: 'speech', name: 'Words', colour: 'bg-pen' },
-  { kind: 'code', name: 'Code', colour: 'bg-ink' },
-  { kind: 'run', name: 'Tests', colour: 'bg-ok' },
-  { kind: 'marker', name: 'Other', colour: 'bg-graphite' },
+  { kind: 'prompt', name: 'Interviewer', colour: 'text-ink' },
+  { kind: 'speech', name: 'Words', colour: 'text-voice' },
+  { kind: 'code', name: 'Code', colour: 'text-code' },
+  { kind: 'run', name: 'Tests', colour: 'text-test' },
+  { kind: 'marker', name: 'Other', colour: 'text-graphite' },
 ];
+
+/** How many bars a voice would have that spoke from the start to the end. */
+const BARS = 150;
+
+/** Somebody talking, as the bars of a sound recording. */
+function Voice({ from, bars }: { readonly from: number; readonly bars: number }) {
+  return (
+    <svg
+      viewBox={`0 0 ${String(bars)} 20`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+      className="size-full"
+    >
+      {Array.from({ length: bars }, (_, bar) => {
+        const tall = 20 * loudness(from + bar);
+        return (
+          <rect
+            key={bar}
+            x={bar + 0.2}
+            y={10 - tall / 2}
+            width="0.6"
+            height={tall}
+            fill="currentColor"
+          />
+        );
+      })}
+    </svg>
+  );
+}
 
 interface ReplayTimelineProps {
   readonly replay: Replay;
   readonly tMs: number;
-  readonly moment: Moment | null;
   readonly onSeek: (tMs: number) => void;
 }
 
-export function ReplayTimeline({ replay, tMs, moment, onSeek }: ReplayTimelineProps) {
+export function ReplayTimeline({ replay, tMs, onSeek }: ReplayTimelineProps) {
   const { durationMs, moments, sounds } = replay;
   const span = Math.max(1, durationMs);
   const place = (atMs: number) => `${String(Math.min(100, (atMs / span) * 100))}%`;
@@ -63,22 +93,22 @@ export function ReplayTimeline({ replay, tMs, moment, onSeek }: ReplayTimelinePr
       <div className="grid grid-cols-[5.25rem_minmax(0,1fr)]">
         <ul aria-hidden="true" className="flex flex-col">
           {lanes.map(({ kind, name }) => (
-            <li key={kind} className="flex h-7 items-center text-sm text-graphite">
+            <li key={kind} className="flex h-9 items-center text-sm text-graphite">
               {name}
             </li>
           ))}
         </ul>
         {/* Tall enough to hold and to see, also when nothing happened in the session. */}
-        <div className="relative min-h-7">
+        <div className="relative min-h-9">
           <div aria-hidden="true" className="mx-1.5 flex flex-col">
             {lanes.map(({ kind, colour }) => (
-              <div key={kind} className="relative h-7">
+              <div key={kind} className="relative h-9">
                 <div className="absolute inset-x-0 top-1/2 border-t border-rule" />
                 {kind === 'speech' &&
                   recordings.map((sound) => (
                     <div
                       key={sound.id}
-                      className="absolute top-1 h-5 rounded-sm border border-pen bg-pen-soft"
+                      className="absolute inset-y-0.5 rounded-sm border border-pen bg-pen-soft"
                       style={{
                         left: place(sound.atMs),
                         width: place(sound.endMs - sound.atMs),
@@ -91,12 +121,21 @@ export function ReplayTimeline({ replay, tMs, moment, onSeek }: ReplayTimelinePr
                     <div
                       key={item.id}
                       className={cx(
-                        'absolute top-1.5 h-4 min-w-1 rounded-[2px] forced-color-adjust-none',
+                        'absolute inset-y-1 min-w-1 forced-color-adjust-none',
                         colour,
-                        item.id !== moment?.id && 'opacity-60',
+                        item.atMs > tMs && 'opacity-50',
                       )}
                       style={{ left: place(item.atMs), width: place(item.endMs - item.atMs) }}
-                    />
+                    >
+                      {kind === 'prompt' || kind === 'speech' ? (
+                        <Voice
+                          from={Math.round((item.atMs / span) * BARS)}
+                          bars={Math.max(1, Math.round(((item.endMs - item.atMs) / span) * BARS))}
+                        />
+                      ) : (
+                        <div className="h-full rounded-[3px] bg-current" />
+                      )}
+                    </div>
                   ))}
               </div>
             ))}

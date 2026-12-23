@@ -42,7 +42,7 @@ export function Dialog({ open, onClose, title, description, children, footer }: 
         event.preventDefault(); // Escape: let the parent decide, so state and the dialog agree
         onClose();
       }}
-      className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-dialog border border-rule bg-surface p-0 text-ink shadow-lift backdrop:bg-ink/40"
+      className="off-field m-auto w-[min(34rem,calc(100vw-2rem))] rounded-dialog border border-rule bg-surface p-0 text-ink shadow-lift backdrop:bg-ink/40"
     >
       {open && (
         <div className="flex flex-col gap-4 p-6">

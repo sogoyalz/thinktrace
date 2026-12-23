@@ -1,29 +1,29 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useMatch } from 'react-router';
-import { Icon } from '../components/ui/Icon.tsx';
+import { Icon, type IconName } from '../components/ui/Icon.tsx';
 import { ButtonLink } from '../components/ui/Link.tsx';
 import { useLeave } from '../features/account/useLeave.tsx';
 import { useSession } from '../features/auth/session.ts';
 import { useLoadedSessionMode } from '../features/practice/api.ts';
 import { cx } from '../lib/cx.ts';
-import { useWideLayout } from './useRouteChrome.ts';
+import { useLayout } from './useRouteChrome.ts';
 import { LogoMark } from './Logo.tsx';
-import { PenUnderline } from './PenUnderline.tsx';
 
 interface NavItem {
   readonly to: string;
   readonly label: string;
+  readonly icon: IconName;
   readonly signedInOnly?: boolean;
 }
 
 const NAV: readonly NavItem[] = [
-  { to: '/dashboard', label: 'Dashboard', signedInOnly: true },
-  { to: '/learn', label: 'Learn' },
-  { to: '/practice', label: 'Practice' },
-  { to: '/simulator', label: 'Simulator', signedInOnly: true },
-  { to: '/questions', label: 'Questions' },
-  { to: '/drills', label: 'Drills' },
-  { to: '/history', label: 'History', signedInOnly: true },
+  { to: '/dashboard', label: 'Dashboard', icon: 'dashboard', signedInOnly: true },
+  { to: '/learn', label: 'Learn', icon: 'book' },
+  { to: '/practice', label: 'Practice', icon: 'code' },
+  { to: '/simulator', label: 'Simulator', icon: 'people', signedInOnly: true },
+  { to: '/questions', label: 'Questions', icon: 'question' },
+  { to: '/drills', label: 'Drills', icon: 'target' },
+  { to: '/history', label: 'History', icon: 'history', signedInOnly: true },
 ];
 
 /** The address the menu goes by. A mock interview shares its address with practice sessions. */
@@ -34,16 +34,19 @@ function useOpenSection(): string {
   return mode === 'simulator' ? '/simulator' : pathname;
 }
 
-function NavLinks({
-  signedIn,
-  stacked,
-}: {
-  readonly signedIn: boolean;
-  readonly stacked: boolean;
-}) {
+/** Where the links go: in a row, in the front page's shorter row, down the side of a wide window, or in the small-screen menu. */
+type NavPlace = 'row' | 'narrow row' | 'side' | 'menu';
+
+function NavLinks({ signedIn, place }: { readonly signedIn: boolean; readonly place: NavPlace }) {
   const section = useOpenSection();
   return (
-    <ul className={cx('flex', stacked ? 'flex-col gap-1' : 'items-center')}>
+    <ul
+      className={cx(
+        'flex',
+        place === 'menu' ? 'flex-col gap-1' : 'items-center gap-0.5',
+        place === 'side' && 'xl:flex-col xl:items-stretch xl:gap-1',
+      )}
+    >
       {NAV.filter((item) => signedIn || item.signedInOnly !== true).map((item) => {
         const isOpen = section === item.to || section.startsWith(`${item.to}/`);
         return (
@@ -52,13 +55,25 @@ function NavLinks({
               to={item.to}
               aria-current={isOpen ? 'page' : undefined}
               className={cx(
-                'relative flex min-h-11 items-center rounded-control px-3 font-medium whitespace-nowrap no-underline',
-                isOpen ? 'font-semibold text-ink' : 'text-graphite hover:bg-sunken hover:text-ink',
-                stacked && isOpen && 'bg-pen-soft',
+                'flex min-h-11 items-center gap-2 rounded-control px-3 font-medium whitespace-nowrap no-underline transition-colors',
+                place === 'side' && 'xl:gap-3',
+                place === 'narrow row' && signedIn && 'max-xl:px-2',
+                isOpen ? 'bg-pen-soft text-ink' : 'text-graphite hover:bg-sunken hover:text-ink',
               )}
             >
+              <Icon
+                name={item.icon}
+                size={18}
+                className={cx(
+                  'shrink-0',
+                  isOpen && 'text-pen',
+                  // Seven links in a row leave no room for drawings on a small laptop.
+                  place === 'row' && signedIn && 'hidden xl:block',
+                  place === 'narrow row' && signedIn && 'hidden',
+                  place === 'side' && signedIn && 'max-xl:hidden',
+                )}
+              />
               {item.label}
-              {isOpen && !stacked && <PenUnderline />}
             </Link>
           </li>
         );
@@ -73,6 +88,7 @@ function Disclosure({
   buttonContent,
   align,
   compact = false,
+  side = false,
   children,
 }: {
   readonly label: string;
@@ -80,6 +96,8 @@ function Disclosure({
   readonly align: 'left' | 'right';
   /** On phones, show only the button content (no arrow) to save width. */
   readonly compact?: boolean;
+  /** At the foot of the menu down the side of a wide window, where the panel opens upwards. */
+  readonly side?: boolean;
   readonly children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -114,7 +132,7 @@ function Disclosure({
   }, [open]);
 
   return (
-    <div ref={root} className="relative">
+    <div ref={root} className={cx('relative', side && 'xl:w-full')}>
       <button
         ref={button}
         type="button"
@@ -124,13 +142,22 @@ function Disclosure({
         onClick={() => {
           setOpen((value) => !value);
         }}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 font-semibold text-ink hover:bg-sunken sm:px-3"
+        className={cx(
+          'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 font-semibold text-ink hover:bg-sunken sm:px-3',
+          side && 'xl:w-full xl:justify-start',
+        )}
       >
         {buttonContent}
         <Icon
           name="chevron-down"
           size={18}
-          className={cx('transition-transform', open && 'rotate-180', compact && 'hidden sm:block')}
+          className={cx(
+            'transition-transform',
+            open && 'rotate-180',
+            compact && 'hidden sm:block',
+            side && 'xl:ml-auto xl:-rotate-180',
+            side && open && 'xl:rotate-0',
+          )}
         />
       </button>
       <div
@@ -139,6 +166,7 @@ function Disclosure({
         className={cx(
           'absolute top-full z-30 mt-2 w-max max-w-[min(20rem,calc(100vw-2rem))] min-w-56 rounded-panel border border-rule bg-surface p-2 shadow-lift',
           align === 'right' ? 'right-0' : 'left-0',
+          side && 'xl:top-auto xl:right-auto xl:bottom-full xl:left-0 xl:mt-0 xl:mb-2',
         )}
       >
         {children}
@@ -147,17 +175,19 @@ function Disclosure({
   );
 }
 
-function UserArea() {
+function UserArea({ side }: { readonly side: boolean }) {
   const { user, status } = useSession();
   const { leave, busy, dialog } = useLeave();
 
   if (status === 'pending') return <span className="text-sm text-graphite">Checking sign-in…</span>;
   if (user === null) {
     return (
-      <div className="flex items-center gap-2">
+      <div
+        className={cx('flex items-center gap-2', side && 'xl:flex-col-reverse xl:items-stretch')}
+      >
         <Link
           to="/login"
-          className="inline-flex min-h-11 items-center rounded-control px-3 font-semibold text-pen hover:bg-pen-soft"
+          className="inline-flex justify-center min-h-11 items-center rounded-control px-3 font-semibold text-ink hover:bg-sunken"
         >
           Sign in
         </Link>
@@ -177,6 +207,7 @@ function UserArea() {
         label={`Account menu for ${user.display_name}`}
         align="right"
         compact
+        side={side}
         buttonContent={
           <>
             {/* The initial is drawn by CSS, not written as text, so the button's visible text is
@@ -219,37 +250,67 @@ function UserArea() {
   );
 }
 
+/**
+ * The site's menu: a floating bar at the top of the front page and in the practice room, and a
+ * panel down the side of every other page once the window is wide enough for both.
+ */
 export function Header() {
   const { user } = useSession();
   const signedIn = user !== null;
-  const wide = useWideLayout();
+  const layout = useLayout();
+  const side = layout === 'panel';
   return (
-    <header className="border-b border-rule bg-surface">
+    <header
+      className={cx(
+        side && 'xl:sticky xl:top-2 xl:h-[calc(100dvh-1rem)] xl:w-60 xl:shrink-0',
+        layout === 'front' &&
+          'mx-auto w-full max-w-[74rem] px-2 pt-2 sm:px-4 lg:sticky lg:top-0 lg:z-20 lg:pt-4',
+        layout === 'wide' && 'px-2 pt-2',
+      )}
+    >
       <div
         className={cx(
-          'mx-auto flex min-h-16 flex-wrap items-center gap-x-2 px-4 sm:gap-x-3 sm:px-6',
-          wide ? 'max-w-[1800px]' : 'max-w-6xl',
+          'flex min-h-14 flex-wrap items-center gap-x-2 rounded-dialog border border-rule bg-surface px-3 py-1 sm:gap-x-3 sm:px-4',
+          side && 'xl:h-full xl:flex-col xl:flex-nowrap xl:items-stretch xl:gap-4 xl:px-3 xl:py-4',
+          layout === 'front' && 'shadow-lift',
         )}
       >
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center gap-2 rounded-control text-ink no-underline sm:mr-2"
+          className={cx(
+            'inline-flex min-h-11 items-center gap-2 rounded-control text-ink no-underline sm:mr-2',
+            side && 'xl:px-2',
+          )}
         >
-          <LogoMark />
-          <span className="text-lg font-bold tracking-[-0.02em] max-[359px]:sr-only sm:text-xl">
+          <LogoMark size={28} />
+          <span className="text-lg font-semibold tracking-[-0.02em] max-[359px]:sr-only">
             ThinkTrace
           </span>
           <span className="sr-only">, home</span>
         </Link>
-        <nav aria-label="Main" className="hidden lg:block">
-          <NavLinks signedIn={signedIn} stacked={false} />
+        <nav
+          aria-label="Main"
+          className={cx(
+            'hidden lg:block',
+            side && 'xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:border-t xl:border-rule xl:pt-4',
+          )}
+        >
+          <NavLinks
+            signedIn={signedIn}
+            place={side ? 'side' : layout === 'front' ? 'narrow row' : 'row'}
+          />
         </nav>
-        <div className="ml-auto flex items-center gap-1">
-          <UserArea />
+        <div
+          className={cx(
+            'ml-auto flex items-center gap-1',
+            side && 'xl:ml-0 xl:block xl:border-t xl:border-rule xl:pt-3',
+          )}
+        >
+          <UserArea side={side} />
           <div className="lg:hidden">
             <Disclosure label="Main menu" align="right" buttonContent="Menu">
               <nav aria-label="Main">
-                <NavLinks signedIn={signedIn} stacked />
+                <NavLinks signedIn={signedIn} place="menu" />
               </nav>
             </Disclosure>
           </div>

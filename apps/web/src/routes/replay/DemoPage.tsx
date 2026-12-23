@@ -1,6 +1,7 @@
 /** One example session, replayed (/demos/:demoId). */
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
+import { Band } from '../../components/ui/Band.tsx';
 import { usePageTitle } from '../../stores/pageTitle.ts';
 import { Button } from '../../components/ui/Button.tsx';
 import { ErrorState } from '../../components/ui/ErrorState.tsx';
@@ -22,11 +23,11 @@ function DemoReplay({ demo }: { readonly demo: Demo }) {
   const findings = demoFindings(demo.feedback, replay.moments);
   return (
     <div className="flex flex-col gap-10">
-      <div className="flex flex-col gap-3">
+      <Band>
         <TextLink to="/demos" className="self-start text-sm">
           Replay library
         </TextLink>
-        <h1 className="text-3xl">{demo.title}</h1>
+        <h1 className="text-4xl">{demo.title}</h1>
         <p className="max-w-prose">
           A made-up interview, written to show a way of explaining. The test results are real.
         </p>
@@ -38,7 +39,7 @@ function DemoReplay({ demo }: { readonly demo: Demo }) {
             <TextLink to={`/learn/interviews/${demo.group_id}`}>Listen to it as a lesson</TextLink>
           )}
         </div>
-      </div>
+      </Band>
       <ReplayView
         {...view}
         speakers={SPEAKERS}

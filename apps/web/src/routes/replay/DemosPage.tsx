@@ -39,7 +39,7 @@ export function DemosPage() {
   const shown = DEMO_KINDS.filter(({ category }) => kind === '' || category === kind);
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Replay library">
+      <PageHeader title="Replay library" art="replay">
         <p>
           Example interviews you can play, pause and move through. The words, the code and the tests
           stay together, as they do when you replay your own sessions.

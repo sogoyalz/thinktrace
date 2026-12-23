@@ -78,7 +78,7 @@ export function PlayerControls({
         <button
           type="button"
           onClick={player.toggle}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-pen px-4 font-semibold text-on-pen hover:bg-pen-strong"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-transparent bg-act px-4 font-semibold text-on-act hover:bg-act-strong"
         >
           <Icon name={playing ? 'pause' : 'play'} />
           {playLabel}

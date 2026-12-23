@@ -27,7 +27,7 @@ const lessonPage = async () => ({
 const publicPages: RouteObject[] = [
   {
     index: true,
-    handle: { title: 'ThinkTrace' } satisfies RouteHandle,
+    handle: { title: 'ThinkTrace', layout: 'front' } satisfies RouteHandle,
     lazy: async () => ({ Component: (await import('../routes/HomePage.tsx')).HomePage }),
   },
   page('about', 'About ThinkTrace', async () => ({
@@ -42,27 +42,62 @@ const publicPages: RouteObject[] = [
   page('accessibility', 'Accessibility', async () => ({
     Component: (await import('../routes/info/AccessibilityPage.tsx')).AccessibilityPage,
   })),
-  page('signup', 'Create an account', async () => ({
-    Component: (await import('../routes/account/SignupPage.tsx')).SignupPage,
-  })),
-  page('login', 'Sign in', async () => ({
-    Component: (await import('../routes/account/LoginPage.tsx')).LoginPage,
-  })),
-  page('google', 'Continue with Google', async () => ({
-    Component: (await import('../routes/account/GooglePage.tsx')).GooglePage,
-  })),
-  page('verify', 'Confirm your e-mail', async () => ({
-    Component: (await import('../routes/account/VerifyPage.tsx')).VerifyPage,
-  })),
-  page('change-email', 'Change your e-mail', async () => ({
-    Component: (await import('../routes/account/ChangeEmailPage.tsx')).ChangeEmailPage,
-  })),
-  page('reset', 'Reset your password', async () => ({
-    Component: (await import('../routes/account/ResetRequestPage.tsx')).ResetRequestPage,
-  })),
-  page('reset/confirm', 'Choose a new password', async () => ({
-    Component: (await import('../routes/account/ResetConfirmPage.tsx')).ResetConfirmPage,
-  })),
+  page(
+    'signup',
+    'Create an account',
+    async () => ({
+      Component: (await import('../routes/account/SignupPage.tsx')).SignupPage,
+    }),
+    'front',
+  ),
+  page(
+    'login',
+    'Sign in',
+    async () => ({
+      Component: (await import('../routes/account/LoginPage.tsx')).LoginPage,
+    }),
+    'front',
+  ),
+  page(
+    'google',
+    'Continue with Google',
+    async () => ({
+      Component: (await import('../routes/account/GooglePage.tsx')).GooglePage,
+    }),
+    'front',
+  ),
+  page(
+    'verify',
+    'Confirm your e-mail',
+    async () => ({
+      Component: (await import('../routes/account/VerifyPage.tsx')).VerifyPage,
+    }),
+    'front',
+  ),
+  page(
+    'change-email',
+    'Change your e-mail',
+    async () => ({
+      Component: (await import('../routes/account/ChangeEmailPage.tsx')).ChangeEmailPage,
+    }),
+    'front',
+  ),
+  page(
+    'reset',
+    'Reset your password',
+    async () => ({
+      Component: (await import('../routes/account/ResetRequestPage.tsx')).ResetRequestPage,
+    }),
+    'front',
+  ),
+  page(
+    'reset/confirm',
+    'Choose a new password',
+    async () => ({
+      Component: (await import('../routes/account/ResetConfirmPage.tsx')).ResetConfirmPage,
+    }),
+    'front',
+  ),
   {
     path: 'status',
     handle: { title: 'System status' } satisfies RouteHandle,
