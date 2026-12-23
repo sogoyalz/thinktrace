@@ -437,6 +437,73 @@ describe('PracticeRoomPage', () => {
   });
 });
 
+describe('PracticeRoomPage when work cannot be kept', () => {
+  async function waitingHere(text: string) {
+    const outbox = await deviceOutbox();
+    const event = {
+      schema_version: 1 as const,
+      event_id: '0193b3a0-0000-7000-9000-000000000001',
+      seq: 7,
+      t_ms: 5000,
+      type: 'candidate.note' as const,
+      payload: { note_id: 'notes', text, source: 'typed' as const },
+    };
+    await outbox.add({ session_id: SESSION_ID, seq: 7, event }, Date.now());
+    return outbox;
+  }
+  const ended = sessionDetail({ status: 'review_ready', ended_at: '2026-12-17T10:20:00Z' });
+
+  it('says so when this browser cannot store an edit, and stops saying so when it can', async () => {
+    const outbox = await deviceOutbox();
+    const { user } = setup();
+    await opened();
+    const add = vi.spyOn(outbox, 'add').mockRejectedValue(new Error('QuotaExceededError'));
+    const notes = screen.getByRole('textbox', { name: 'Your notes' });
+    await user.type(notes, 'x');
+    await user.tab();
+    expect(await screen.findByText('Newest edits not saved')).toBeVisible();
+    expect(screen.queryByText('Saved')).not.toBeInTheDocument();
+    add.mockRestore();
+    await user.type(notes, 'y');
+    await user.click(screen.getByRole('textbox', { name: 'Solution in Python' }));
+    await user.tab();
+    expect(await screen.findByText('Saved', undefined, { timeout: 8000 })).toBeVisible();
+    expect(screen.queryByText('Newest edits not saved')).not.toBeInTheDocument();
+  }, 15_000);
+
+  it('shows work that an ended session does not have, until it is removed', async () => {
+    const outbox = await waitingHere('Written on the train.');
+    const { user, container } = setup(ended, {
+      extra: {
+        [`POST /api/v1/sessions/${SESSION_ID}/events`]: () =>
+          apiError(409, 'session_not_active', 'This session has ended.'),
+      },
+    });
+    expect(await screen.findByRole('textbox', { name: 'Your notes on this device' })).toHaveValue(
+      'Written on the train.',
+    );
+    expect(await axeViolations(container)).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'Remove it from this device' }));
+    await waitFor(() => {
+      expect(screen.queryByText(/work that is not in the session/)).not.toBeInTheDocument();
+    });
+    expect(await outbox.pending(SESSION_ID)).toEqual([]);
+  });
+
+  it('quietly forgets work the ended session already has', async () => {
+    const outbox = await waitingHere('Already there.');
+    setup({
+      ...ended,
+      resume: { ...ended.resume, last_seq: 7, notes: { notes: 'Already there.' } },
+    });
+    await screen.findByRole('heading', { name: 'This session has ended' });
+    await waitFor(async () => {
+      expect(await outbox.pending(SESSION_ID)).toEqual([]);
+    });
+    expect(screen.queryByText(/work that is not in the session/)).not.toBeInTheDocument();
+  });
+});
+
 describe('PracticeRoomPage in a mock interview', () => {
   const INTERVIEW = sessionDetail({ mode: 'simulator' });
 

@@ -32,6 +32,8 @@ export type Remedy = 'event' | 'rest';
 
 export type UploadState =
   | { readonly kind: 'saved' }
+  /** The newest edits are only on the page: this device refused to store them (it may be full). */
+  | { readonly kind: 'unstored' }
   | { readonly kind: 'saving'; readonly pending: number }
   /** Kept on this device; it will be sent when the connection or the server is back. */
   | { readonly kind: 'waiting'; readonly pending: number; readonly error: ApiError }
@@ -80,7 +82,18 @@ function asApiError(error: unknown): ApiError {
     kind: 'server',
     status: 0,
     code: 'upload_failed',
-    message: error instanceof Error ? error.message : 'The events could not be sent.',
+    message: 'Something in this browser went wrong while saving.',
+    retryable: false,
+  });
+}
+
+/** The browser cannot read what waits on this device: its storage was closed or is damaged. */
+function unreadable(): ApiError {
+  return new ApiError({
+    kind: 'server',
+    status: 0,
+    code: 'device_unreadable',
+    message: 'This browser could not read the work it keeps on this device. Try again.',
     retryable: false,
   });
 }
@@ -240,7 +253,21 @@ export class Uploader {
     const { outbox, sessionId, send } = this.#options;
     try {
       while (!this.#disposed) {
-        const rows = await outbox.pending(sessionId);
+        const rows = await outbox.pending(sessionId).catch(() => null);
+        if (rows === null) {
+          // Whoever waits for the work to be sent must hear that it was not.
+          const error = unreadable();
+          this.#stoppedAt = Date.now();
+          this.#setState({
+            kind: 'stopped',
+            pending: 0,
+            error,
+            remedy: null,
+            refused: 'code.snapshot',
+          });
+          this.#settle(error);
+          return;
+        }
         const [first] = rows;
         if (first === undefined) {
           this.#startAfresh();

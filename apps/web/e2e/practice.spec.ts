@@ -322,3 +322,101 @@ test('a session can end without the one thing the server cannot save', async ({ 
   await expect(page.getByText(/^Part of this session could not be saved/)).toBeVisible();
   expect((await keptOnDevice(page, sessionId)).events).toBe(0);
 });
+
+test('work is stored once when an answer is lost, and a second tab is kept out', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(180_000 * PACE);
+  await signInAsSharedLearner(page);
+  const sessionId = await startPairSum(page);
+  const events = `${API}/api/v1/sessions/${sessionId}/events`;
+  const notes = page.getByRole('textbox', { name: 'Your notes' });
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+
+  // The server stores the note, but its answer never arrives, and then the page is reloaded.
+  await page.route(events, async (route) => {
+    await route.fetch();
+    await route.abort('connectionreset');
+  });
+  await notes.fill('Stored, though nobody said so.');
+  await expectStored(
+    page,
+    sessionId,
+    (session) => session.resume.notes.notes,
+    'Stored, though nobody said so.',
+  );
+  expect((await keptOnDevice(page, sessionId)).events).toBeGreaterThan(0);
+  await page.unroute(events);
+  await page.reload();
+  await expect(notes).toHaveValue('Stored, though nobody said so.', { timeout: 30_000 });
+  await expect
+    .poll(async () => (await keptOnDevice(page, sessionId)).events, { timeout: 15_000 })
+    .toBe(0);
+  const log = async () => {
+    const response = await page.request.get(events);
+    return ((await response.json()) as { events: { seq: number; type: string }[] }).events;
+  };
+  const stored = await log();
+  expect(stored.map(({ seq }) => seq)).toEqual(stored.map((_, index) => index + 1));
+  expect(stored.filter(({ type }) => type === 'candidate.note')).toHaveLength(1);
+
+  // Another tab cannot write to the session while this one has it.
+  const second = await context.newPage();
+  await second.goto(page.url());
+  await expect(second.getByText('This session is open in another tab')).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(second.getByRole('textbox')).toHaveCount(0);
+
+  // This tab loses its connection, and the learner ends the session elsewhere.
+  await page.route(events, (route) => route.abort('internetdisconnected'));
+  await notes.fill('Typed on the train, after it ended.');
+  await expect(page.getByText('Kept on this device', { exact: true })).toBeVisible({
+    timeout: 15_000,
+  });
+  const token = (await (await page.request.get(`${API}/api/v1/auth/csrf`)).json()) as {
+    csrf_token: string;
+  };
+  const finished = await page.request.post(`${API}/api/v1/sessions/${sessionId}/finish`, {
+    data: { last_seq: stored.length },
+    headers: { 'X-CSRF-Token': token.csrf_token, Origin: new URL(page.url()).origin },
+  });
+  expect(finished.ok()).toBe(true);
+  await page.unroute(events);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'This session has ended' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Your notes on this device' })).toHaveValue(
+    'Typed on the train, after it ended.',
+  );
+  await expectNoAxeViolations(page);
+  await page.getByRole('button', { name: 'Remove it from this device' }).click();
+  await expect(page.getByRole('textbox')).toHaveCount(0);
+  expect((await keptOnDevice(page, sessionId)).events).toBe(0);
+});
+
+test('a full disk is not called saved', async ({ page }) => {
+  test.setTimeout(120_000 * PACE);
+  await signInAsSharedLearner(page);
+  const sessionId = await startPairSum(page);
+  const notes = page.getByRole('textbox', { name: 'Your notes' });
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+  await page.evaluate(`{
+    window.realAdd = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add = function () {
+      throw new DOMException('The disk is full', 'QuotaExceededError');
+    };
+  }`);
+  await notes.fill('Nowhere to keep this.');
+  await expect(page.getByText('Newest edits not saved', { exact: true })).toBeVisible();
+  await expect(page.getByText('Saved', { exact: true })).toHaveCount(0);
+  await expectNoAxeViolations(page);
+  await page.evaluate('IDBObjectStore.prototype.add = window.realAdd');
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible({ timeout: 15_000 });
+  await expectStored(
+    page,
+    sessionId,
+    (session) => session.resume.notes.notes,
+    'Nowhere to keep this.',
+  );
+});

@@ -10,6 +10,8 @@
  * - Notes are saved 1 s after typing stops and when the box loses focus.
  * - Opening a session that already has events (after a reload) restores the newest code, notes
  *   and hints from the server and the outbox, and records a `session.gap`.
+ * - When the device refuses to store an edit (its storage may be full), the upload state says so,
+ *   the edit is copied like the ones below, and storing it is tried again until it works.
  * - When the page is hidden or closed, edits not saved yet are also copied synchronously
  *   (drafts.ts), because the outbox write may not finish; the next open records them.
  */
@@ -22,12 +24,13 @@ import type {
 } from '../../../lib/contracts/sessionEvents.ts';
 import type { Basis, Step, TimedStep } from '../../simulator/engine.ts';
 import type { RunResult } from '../../../lib/runner/types.ts';
+import { ApiError } from '../../../lib/api/errors.ts';
 import { storableCode, storableText, storableValue } from '../../../lib/storableText.ts';
 import { SessionClock } from './clock.ts';
 import { browserDrafts, type Draft, type DraftStore } from './drafts.ts';
 import { runPayload } from './fitRun.ts';
-import type { Outbox, OutboxRow } from './outbox.ts';
-import { type SendBatch, type UploadState, Uploader } from './uploader.ts';
+import type { Outbox, OutboxRow, SessionMark } from './outbox.ts';
+import { type SendBatch, takeBatch, type UploadState, Uploader } from './uploader.ts';
 
 export type ResumeState = components['schemas']['ResumeOut'];
 export type SnapshotReason = CodeSnapshotPayload['reason'];
@@ -73,6 +76,8 @@ export interface RecorderDeps {
   readonly noteDelayMs?: number;
   readonly uploadDelayMs?: number;
   readonly baseBackoffMs?: number;
+  /** How long after the device refused to store an edit to try again. */
+  readonly storeAgainMs?: number;
 }
 
 /** What the page shows when it opens: the newest saved code, notes and hints. */
@@ -96,6 +101,21 @@ export class CodeTooLargeError extends Error {
   }
 }
 
+/** The device refused to store something. */
+export class NotStoredError extends ApiError {
+  constructor(cause: unknown) {
+    super({
+      kind: 'server',
+      status: 0,
+      code: 'not_stored',
+      message: 'This browser could not store your work. Its storage may be full.',
+      retryable: true,
+      cause,
+    });
+    this.name = 'NotStoredError';
+  }
+}
+
 type PayloadOf<T extends SessionEvent['type']> = Extract<SessionEvent, { type: T }>['payload'];
 
 export async function sha256Hex(text: string): Promise<string> {
@@ -105,6 +125,22 @@ export async function sha256Hex(text: string): Promise<string> {
 
 function utf8Bytes(text: string): number {
   return new TextEncoder().encode(text).length;
+}
+
+/**
+ * True when the server has another text for a note than the one that still waits here, though it
+ * has passed that event's number: either it stored the event and the answer was lost, and the
+ * note was changed on another device since, or another device used the number first.
+ */
+function olderNoteWaits(rows: readonly OutboxRow[], resume: ResumeState): boolean {
+  const waiting = new Map<string, { seq: number; text: string }>();
+  for (const { event, seq } of rows) {
+    if (event.type === 'candidate.note')
+      waiting.set(event.payload.note_id, { seq, text: event.payload.text });
+  }
+  return [...waiting].some(
+    ([id, note]) => note.seq <= resume.last_seq && resume.notes[id] !== note.text,
+  );
 }
 
 interface Opening {
@@ -132,6 +168,8 @@ export class SessionRecorder {
   #queue: Promise<unknown> = Promise.resolve();
   #codeTimer: ReturnType<typeof setTimeout> | null = null;
   readonly #noteTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  #storeTimer: ReturnType<typeof setTimeout> | null = null;
+  #unstored = false;
   #closed = false;
   #ended: boolean;
   #lastSegmentNo: number;
@@ -151,7 +189,9 @@ export class SessionRecorder {
       sessionId: start.sessionId,
       outbox: deps.outbox,
       send: deps.send,
-      ...(deps.onUpload === undefined ? {} : { onState: deps.onUpload }),
+      onState: () => {
+        this.#report();
+      },
       ...(deps.uploadDelayMs === undefined ? {} : { delayMs: deps.uploadDelayMs }),
       ...(deps.baseBackoffMs === undefined ? {} : { baseBackoffMs: deps.baseBackoffMs }),
     });
@@ -163,16 +203,39 @@ export class SessionRecorder {
     deps: RecorderDeps,
   ): Promise<{ recorder: SessionRecorder; restored: Restored }> {
     const { outbox } = deps;
-    const [rows, mark] = await Promise.all([
+    const [waiting, mark] = await Promise.all([
       outbox.pending(start.sessionId),
       outbox.mark(start.sessionId),
     ]);
+    let rows = waiting;
     // The page may hold a copy of the session from before this device's last events were sent,
     // for example after leaving the room by a link and coming back. Opening with it would show
     // old work, and save that over the newer work.
     const covered = (rows[0]?.seq ?? Number.POSITIVE_INFINITY) <= start.resume.last_seq + 1;
     const outOfDate = (mark?.last_seq ?? 0) > start.resume.last_seq && !covered;
-    const resume = outOfDate ? await deps.readResume() : start.resume;
+    let resume = outOfDate ? await deps.readResume() : start.resume;
+    if (olderNoteWaits(rows, resume)) {
+      // Sending tells the two apart: what the server already has, it calls a duplicate.
+      const known = rows.filter((row) => row.seq <= resume.last_seq);
+      try {
+        for (let rest = known; rest.length > 0;) {
+          const batch = takeBatch(rest);
+          await deps.send(
+            start.sessionId,
+            batch.map((row) => row.event),
+          );
+          rest = rest.slice(batch.length);
+        }
+        await outbox.remove(
+          start.sessionId,
+          known.map((row) => row.seq),
+        );
+        rows = rows.filter((row) => row.seq > resume.last_seq);
+        resume = await deps.readResume();
+      } catch {
+        // Offline, or a conflict: what waits here is shown, and the uploader says what is wrong.
+      }
+    }
     const drafts = deps.drafts ?? browserDrafts;
     const draft = drafts.read(start.sessionId);
     let code: SavedCode | null = resume.code;
@@ -226,29 +289,12 @@ export class SessionRecorder {
       lastSegmentNo,
     });
 
-    if (lastSeq === 0) {
-      await recorder.#serial(() =>
-        recorder.#append('session.started', {
-          mode: start.mode,
-          problem_id: start.problemId,
-          problem_version: start.problemVersion,
-          language: 'python',
-        }),
-      );
-    } else {
-      const wallGap = mark === undefined ? null : Math.max(0, recorder.#wallNow() - mark.wall_ms);
-      await recorder.#serial(() =>
-        recorder.#append('session.gap', {
-          reason: 'reload',
-          previous_t_ms: lastT,
-          resumed_t_ms: lastT,
-          wall_gap_ms: wallGap,
-        }),
-      );
+    try {
+      await recorder.#begin(lastSeq, lastT, mark, openSegment, code === null, draft);
+    } catch (error) {
+      recorder.stop();
+      throw error;
     }
-    if (openSegment !== null) await recorder.micEnded({ ...openSegment, reason: 'page_closed' });
-    if (code === null) await recorder.saveCode('start');
-    else if (draft !== null) await recorder.#recordDraft(draft);
     drafts.clear(start.sessionId);
     return {
       recorder,
@@ -260,6 +306,41 @@ export class SessionRecorder {
         resumed: lastSeq > 0,
       },
     };
+  }
+
+  /** The first events of this page: a new session's start, or a gap and what a reload cut off. */
+  async #begin(
+    lastSeq: number,
+    lastT: number,
+    mark: SessionMark | undefined,
+    openSegment: ResumeState['mic']['open'],
+    isNew: boolean,
+    draft: Draft | null,
+  ): Promise<void> {
+    if (lastSeq === 0) {
+      const start = this.#start;
+      await this.#serial(() =>
+        this.#append('session.started', {
+          mode: start.mode,
+          problem_id: start.problemId,
+          problem_version: start.problemVersion,
+          language: 'python',
+        }),
+      );
+    } else {
+      const wallGap = mark === undefined ? null : Math.max(0, this.#wallNow() - mark.wall_ms);
+      await this.#serial(() =>
+        this.#append('session.gap', {
+          reason: 'reload',
+          previous_t_ms: lastT,
+          resumed_t_ms: lastT,
+          wall_gap_ms: wallGap,
+        }),
+      );
+    }
+    if (openSegment !== null) await this.micEnded({ ...openSegment, reason: 'page_closed' });
+    if (isNew) await this.saveCode('start');
+    else if (draft !== null) await this.#recordDraft(draft);
   }
 
   /** Session time now, in ms. */
@@ -281,7 +362,23 @@ export class SessionRecorder {
   }
 
   get uploadState(): UploadState {
-    return this.#uploader.state;
+    return this.#unstored ? { kind: 'unstored' } : this.#uploader.state;
+  }
+
+  #report(): void {
+    this.#deps.onUpload?.(this.uploadState);
+  }
+
+  /** The device refused to store an edit: say so, keep a copy, and try again until it works. */
+  #couldNotStore(): void {
+    if (this.#closed) return;
+    this.keepDraft();
+    this.#unstored = true;
+    this.#report();
+    this.#storeTimer ??= setTimeout(() => {
+      this.#storeTimer = null;
+      this.saveAll('edit').catch(() => undefined);
+    }, this.#deps.storeAgainMs ?? 5000);
   }
 
   /** The editor changed: save it once typing pauses. */
@@ -310,7 +407,7 @@ export class SessionRecorder {
         source,
         sha256: await sha256Hex(source),
       };
-      await this.#append('code.snapshot', {
+      await this.#appendEdit('code.snapshot', {
         language: 'python',
         source: code.source,
         revision: code.revision,
@@ -344,7 +441,7 @@ export class SessionRecorder {
     return this.#serial(async () => {
       const text = this.#latestNotes.get(noteId);
       if (text === undefined || text === (this.#savedNotes[noteId] ?? '')) return;
-      await this.#append('candidate.note', { note_id: noteId, text, source: 'typed' });
+      await this.#appendEdit('candidate.note', { note_id: noteId, text, source: 'typed' });
       this.#savedNotes[noteId] = text;
     });
   }
@@ -475,7 +572,7 @@ export class SessionRecorder {
   }
 
   /** Save the code and every note now (the editor lost focus, or the page is being hidden). */
-  async saveAll(reason: 'blur' | 'hidden' | 'end'): Promise<void> {
+  async saveAll(reason: 'edit' | 'blur' | 'hidden' | 'end'): Promise<void> {
     const notes = [...new Set([...this.#latestNotes.keys(), ...this.#noteTimers.keys()])];
     await Promise.all([
       this.saveCode(reason).catch((error: unknown) => {
@@ -483,6 +580,10 @@ export class SessionRecorder {
       }),
       ...notes.map((noteId) => this.saveNote(noteId)),
     ]);
+    if (this.#unstored) {
+      this.#unstored = false;
+      this.#report();
+    }
     // Everything typed so far is in the outbox now; a copy taken on the way out is not needed.
     if (!this.#closed) this.#drafts.clear(this.#id);
   }
@@ -587,6 +688,8 @@ export class SessionRecorder {
     this.#closed = true;
     if (this.#codeTimer !== null) clearTimeout(this.#codeTimer);
     this.#codeTimer = null;
+    if (this.#storeTimer !== null) clearTimeout(this.#storeTimer);
+    this.#storeTimer = null;
     for (const timer of this.#noteTimers.values()) clearTimeout(timer);
     this.#noteTimers.clear();
     this.#uploader.dispose();
@@ -622,6 +725,19 @@ export class SessionRecorder {
     return run;
   }
 
+  /** The same for an edit, which can be stored later when the device refuses it now. */
+  async #appendEdit<T extends 'code.snapshot' | 'candidate.note'>(
+    type: T,
+    payload: PayloadOf<T>,
+  ): Promise<void> {
+    try {
+      await this.#append(type, payload);
+    } catch (error) {
+      if (error instanceof NotStoredError) this.#couldNotStore();
+      throw error;
+    }
+  }
+
   /** Write the next event to the outbox. Only call inside #serial. */
   async #append<T extends SessionEvent['type']>(type: T, payload: PayloadOf<T>): Promise<void> {
     if (this.#closed) throw new Error('This session is no longer being recorded on this page.');
@@ -634,11 +750,11 @@ export class SessionRecorder {
       type,
       payload: storableValue(payload),
     } as SessionEvent;
-    await this.#deps.outbox.add(
-      { session_id: this.#start.sessionId, seq, event },
-      this.#wallNow(),
-      this.#start.userId,
-    );
+    await this.#deps.outbox
+      .add({ session_id: this.#start.sessionId, seq, event }, this.#wallNow(), this.#start.userId)
+      .catch((error: unknown) => {
+        throw new NotStoredError(error);
+      });
     this.#seq = seq;
     this.#uploader.kick();
   }

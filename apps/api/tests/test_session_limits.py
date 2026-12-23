@@ -20,7 +20,7 @@ from tests.test_sessions_api import Learner, event, note, started
 from thinktrace_api.auth import rate_limit
 from thinktrace_api.db import Database
 from thinktrace_api.main import create_app
-from thinktrace_api.models import PracticeSession, SessionEvent
+from thinktrace_api.models import DailyActivity, Job, PracticeSession, SessionEvent
 from thinktrace_api.sessions.events import ENDING_EVENTS, Limits
 from thinktrace_api.viewer import Viewer, get_viewer
 
@@ -231,3 +231,47 @@ async def test_batches_sent_at_once_cannot_pass_the_account_limit(
     async with AsyncSession(db_engine) as db:
         assert await db.scalar(select(func.count()).select_from(SessionEvent)) == 3
         assert int(await db.scalar(select(func.sum(PracticeSession.event_bytes))) or 0) <= 25_000
+
+
+async def test_ending_at_once_counts_the_session_once(crowd: Make, db_engine: AsyncEngine) -> None:
+    """The page tries again when an answer is lost, and a second device can end it too."""
+    ada = await crowd()
+    sid = (await ada.start())["id"]
+    await ada.post_events(sid, [started(), note(2, "kept"), ended(3)])
+    answers = await asyncio.gather(*(ada.send("POST", f"/sessions/{sid}/finish", {"last_seq": 3}) for _ in range(8)))
+    assert [a.status_code for a in answers] == [200] * 8
+    assert len({a.text for a in answers}) == 1
+    async with AsyncSession(db_engine) as db:
+        assert (await db.scalars(select(DailyActivity.sessions))).all() == [1]
+        assert await db.scalar(select(func.count()).select_from(Job)) == 1
+
+
+async def test_one_batch_sent_at_once_is_stored_once(crowd: Make, db_engine: AsyncEngine) -> None:
+    ada = await crowd()
+    sid = (await ada.start())["id"]
+    batch = {"events": [started(), note(2, "one"), note(3, "two")]}
+    answers = [
+        a.json() for a in await asyncio.gather(*(ada.send("POST", f"/sessions/{sid}/events", batch) for _ in range(8)))
+    ]
+    assert sorted(len(a["stored"]) for a in answers) == [0] * 7 + [3]
+    assert all(sorted(a["stored"] + a["duplicates"]) == [1, 2, 3] for a in answers)
+
+
+async def test_work_that_arrives_while_a_session_ends_is_kept_whole_or_refused(
+    crowd: Make, db_engine: AsyncEngine
+) -> None:
+    """A late batch either makes the end wait for it, or is refused: it is never half in."""
+    ada = await crowd()
+    for _ in range(6):
+        sid = (await ada.start())["id"]
+        await ada.post_events(sid, [started(), ended(2)])
+        finish, late = await asyncio.gather(
+            ada.send("POST", f"/sessions/{sid}/finish", {"last_seq": 2}),
+            ada.send("POST", f"/sessions/{sid}/events", {"events": [note(3, "late"), note(4, "later")]}),
+        )
+        assert (finish.status_code, late.status_code) in {(200, 409), (409, 200)}
+        async with AsyncSession(db_engine) as db:
+            held = await db.scalar(
+                select(func.count()).select_from(SessionEvent).where(SessionEvent.session_id == uuid.UUID(sid))
+            )
+        assert held == (2 if finish.status_code == 200 else 4)
