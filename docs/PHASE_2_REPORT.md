@@ -2,7 +2,7 @@
 
 Five cards of the engineering plan, worked on 22 and 23 December 2026, each on its own branch. All of them start at `0ee10a4`. Nothing has been deployed or published, and it cost no credits. It was pushed to the private repository on 23 December, on the owner's word.
 
-**In one line:** the five cards are built and tested together. The feedback rules are much weaker than their own cases made them look, and the browser journeys on GitHub are not green yet.
+**In one line:** the five cards are built and tested together. The feedback rules are much weaker than their own cases made them look. All six jobs passed on GitHub on `4bc1a11`, so phases 1 and 2 are closed.
 
 **No person has reviewed the teaching content, listened to the recordings, tried the site with learners or compared the feedback with their own judgement.** Everything below was measured by programs, on one Mac.
 
@@ -118,7 +118,7 @@ Run 51257360237 on `0ee10a4`: **five of six jobs passed, the browser journeys fa
 - **What failed.** "Pages that are open to everyone": the button of turn 10 in an interview counted as smaller than 24 pixels on a phone.
 - **Why.** Every one of those buttons is 44 by 36 pixels. The check measured the page where the Tab key had left it, and there the button was halfway under the player's sticky bar. The same happens on the Mac at 5 of 63 scroll positions. Other fonts move the page a little, so it depends on the computer.
 - **Mended** in `tt/01-journey-scroll`: the check measures from the top of the page. Tried both ways: nothing on the page as it is, and 9 found when the buttons are really made 16 pixels high.
-- **Still open.** It was pushed on 23 December, and run 51265469920 is testing it. Until all six jobs pass, **phase 1 is not closed**.
+- **Closed.** Run 51267177510 on `4bc1a11`, with all of phase 2: **all six jobs passed** on 23 December 2026 (67 journeys passed, 1 skipped). The run before it stopped at the format of four data files; only their layout was changed.
 
 **Not tested: Safari.** The full run in WebKit, Safari's engine, was left out on the owner's decision. The new parts of B05, B06 and B07 (full storage, Stop, signing out) have never run there. Before a beta that allows Safari, run `E2E_BROWSER=webkit pnpm test:e2e`. Real phones, real microphones and screen readers were not tried either.
 
@@ -143,7 +143,6 @@ The simplest way is to merge `tt/phase-2-integration`, where this is done and te
 | Code that replaces Python's `json.dumps` or `time.perf_counter` breaks the judge | Low: only that learner's own run | Accepted |
 | Work that never reached any storage is lost if the browser crashes | Low: the page says that it is not stored | Accepted |
 | A file that arrives over two hours after a deletion | Low | Look again with a real bucket (B18) |
-| The journeys have not passed on GitHub yet | Blocks closing phase 1 | Run 51265469920 |
 
 ## What only people can do
 
@@ -151,7 +150,7 @@ The owner: choose hosting. A person who knows the subject: review the 25 starter
 
 ## Suggested order for phase 3
 
-Phase 3 has not begun. The cards are those of the plan; the order follows from what was measured here.
+Written before phase 3 began; what came of it is in [PHASE_3_REPORT.md](PHASE_3_REPORT.md). The cards are those of the plan; the order follows from what was measured here.
 
 1. **Feedback wording first (from B11).** With praise for 13 of 20 wrong statements, "Signs found" says too much. Say that the words were there and that nobody checked the argument, and ask one question instead. This needs no better rules.
 2. **B09, from a finding to the replay.** When the rules cannot judge, showing the learner the exact moment is worth more.

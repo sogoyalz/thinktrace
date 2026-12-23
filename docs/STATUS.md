@@ -1,11 +1,12 @@
 # Status
 
-**This is the one document that says where the project stands.** Last changed 22 December 2026. Older reports are in [archive](archive) and are not updated.
+**This is the one document that says where the project stands.** Last changed 23 December 2026. Older reports are in [archive](archive) and are not updated.
 
 ## In short
 
 - The website is built and runs on a developer's computer. It has never been deployed.
 - An audit on 22 December 2026 found 28 problems. [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) says what became of each.
+- Of the engineering plan, phases 1 and 2 are closed: all six jobs passed on GitHub on `4bc1a11` ([PHASE_2_REPORT.md](PHASE_2_REPORT.md)). Phase 3 is built and tested on one Mac ([PHASE_3_REPORT.md](PHASE_3_REPORT.md)). Phases 4 and 5 need people and hosting.
 - No person has approved the teaching content, listened to the recordings, or compared the feedback with their own judgement.
 - What only the owner can decide is in [OWNER_DECISIONS.md](OWNER_DECISIONS.md).
 
@@ -44,15 +45,15 @@ The words are drafts made with AI help. The voices are made by a computer.
 
 ## Checks
 
-Run on 22 December 2026 on one Mac (Apple M5, 16 GB).
+Run on one Mac (Apple M5, 16 GB). The tests, types and speed: 23 December 2026, with phase 3. The rest: 22 December.
 
 | Check | Result |
 |---|---|
-| API tests, with a real database | 1,155 passed |
-| Website unit tests | 803 passed |
-| Content and tool tests | 1,404 passed |
-| Browser journeys in Chrome | All 64 passed; the one for speech to text needs a model that is not in the repository |
-| The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there. Not run in full on the new look |
+| API tests, with a real database | 1,209 passed, 1 skipped (it needs the speech model) |
+| Website unit tests | 857 passed |
+| Content and tool tests | 1,415 passed |
+| Browser journeys in Chrome | 73 passed; the one for speech to text is skipped, because it needs a model that is not in the repository |
+| The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there. **Not run in full on the new look, nor on anything of phases 2 and 3**, on the owner's decision |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; nobody has listened |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
@@ -63,12 +64,12 @@ Run on 22 December 2026 on one Mac (Apple M5, 16 GB).
 
 These were run on this Mac.
 
-**On GitHub:** all six jobs passed on `7f97a71`. On `5879473`, the new look, five passed. The sixth, the browser journeys, was ended after 13 minutes by an internal error of GitHub, so it has no result for that commit.
+**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3 has not run there.
 
 | Speed | Result |
 |---|---|
-| API with 20 learners at once | 95 of 100 answers within 21 ms, no errors in 2,287 requests |
-| Largest part of a page visible, on Lighthouse's simulated slow phone | 2.6 to 3.3 seconds on five pages; 2.5 is called good, the limit here is 4 |
+| API with 20 learners at once | 95 of 100 answers within 20 ms, no errors in 2,220 requests |
+| Largest part of a page visible, on Lighthouse's simulated slow phone | 2.4 to 3.2 seconds on five pages, the middle of three runs; 2.5 is called good, the limit here is 4 |
 
 ## Version 1.0: what is in and what waits
 

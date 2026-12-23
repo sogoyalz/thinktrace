@@ -82,7 +82,7 @@ The audit read about 56 source files in depth and measured the rest by tests and
 - **The original failure, run again.** Strong interviews with their words shuffled scored 12.5 of 18, against 16.9 for the real ones; nonsense with reason words scored 17. Now something is found in 0.0% of the parts of the shuffled ones and 4.4% of the nonsense, against 92.0% for the real ones. Set beside another problem: 0.0%.
 - **Tests.** `tests/test_feedback_validity.py` (shuffled, nonsense, another problem, denied, another correct approach, unfinished, a changed approach, code that contradicts the words, short notes and learners' English) holds the shares that `check_rules` measures.
 - **Found while checking.** "Can the list be empty?" was "not observed", because it has too few words of its own. Short questions made only of input words now count, and the advice no longer suggests the question just asked. The shares above did not change. `tests/test_feedback_rules.py` has the cases.
-- **Limits.** *Mitigated*, not resolved: fluent false statements with the right words are still "signs found", and answers to knowledge questions can still match by listing terms (24% of points when shuffled, 38% as a bag of words). Whether people agree with the findings is TT-14.
+- **Limits.** *Mitigated*, not resolved: fluent false statements with the right words are still "signs found", and answers to knowledge questions can still match by listing terms (24% of points when shuffled, 38% as a bag of words). On 132 unseen cases the rules were right in 57%, and 13 of 20 fluent wrong statements got praise ([evaluation/BASELINE.md](evaluation/BASELINE.md)). Since then, a finding that quotes the learner's words says that nobody checked them, and one question is asked about them; the rules are the same. Whether people agree with the findings is TT-14.
 
 ### TT-03. Praise for reasoning nobody showed
 
@@ -159,7 +159,7 @@ The audit read about 56 source files in depth and measured the rest by tests and
 ### TT-23. Pull requests and the branch
 
 - **Fix.** Pull requests now run the journeys for signing up, practising, running code and security. That part has not run on GitHub yet, because no pull request was opened.
-- **Seen after the push.** The checks failed on `632d856`: two new tests need the API's packages, which that job did not install. It does now, and the job passes on `739d22e`.
+- **Seen after the push.** The checks failed on `632d856`: two new tests need the API's packages, which that job did not install. It does now, and the job passes on `739d22e`. On `4bc1a11` all six jobs passed, every journey among them.
 - **Blocker.** Renaming and protecting the branch are the owner's, in GitHub's settings.
 
 ### TT-24 to TT-26. Known and accepted

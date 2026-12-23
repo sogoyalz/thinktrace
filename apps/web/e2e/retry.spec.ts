@@ -104,3 +104,37 @@ test('a second attempt starts empty, and the first one stays as it was', async (
   expect((await page.request.get(`${API}/api/v1/sessions/${second}`)).status()).toBe(404);
   expect(await whole(page, first)).toEqual(before);
 });
+
+test('a second mock interview from the review of the first is another session', async ({
+  page,
+}) => {
+  test.setTimeout(120_000 * PACE);
+  await signInAs(page, 'e2e-retry@example.com');
+  await page.goto('/simulator?problem=pair-sum');
+  await page.getByRole('button', { name: 'Go to the interview' }).click();
+  await expect(page).toHaveURL(/\/practice\/session\/[0-9a-f-]{36}$/);
+  const first = idOf(page);
+  await notes(page).fill(FIRST_NOTE);
+  await end(page, first);
+  const before = await whole(page, first);
+  const count = await sessionCount(page);
+
+  const again = page.getByRole('link', { name: 'Practise this problem again' }).last();
+  await again.click();
+  await expect(page).toHaveURL(/\/simulator\?problem=pair-sum$/);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`/review/${first}$`));
+  expect(await sessionCount(page)).toBe(count);
+
+  await again.click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Go to the interview' }).click();
+  await expect(page).toHaveURL(/\/practice\/session\/[0-9a-f-]{36}$/);
+  const second = idOf(page);
+  expect(second).not.toBe(first);
+  await expect(notes(page)).toHaveValue('');
+  await notes(page).fill(SECOND_NOTE);
+  await end(page, second);
+  expect(await whole(page, second)).toMatchObject({ detail: { mode: 'simulator' } });
+  expect(await whole(page, first)).toEqual(before);
+});
