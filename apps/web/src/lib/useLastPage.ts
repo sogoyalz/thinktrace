@@ -14,9 +14,7 @@ interface Listed {
 export function useLastPage(list: Listed | undefined, goTo: (page: number) => void): void {
   const go = useEffectEvent(goTo);
   const last =
-    list?.items.length === 0 && list.total > 0
-      ? Math.ceil(list.total / list.page_size)
-      : null;
+    list?.items.length === 0 && list.total > 0 ? Math.ceil(list.total / list.page_size) : null;
   useEffect(() => {
     if (last !== null) go(last);
   }, [last]);
