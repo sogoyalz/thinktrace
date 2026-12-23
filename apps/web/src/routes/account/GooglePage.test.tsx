@@ -66,7 +66,7 @@ describe('Continue with Google', () => {
       expect(leaveTo).toHaveBeenCalledExactlyOnceWith(GOOGLE);
     });
     expect(sent(api, '/api/v1/auth/google/start')).toEqual([{ next: '/' }]);
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('remembers the page the learner was heading for', async () => {
@@ -101,6 +101,7 @@ describe('Continue with Google', () => {
     await user.click(await googleButton());
     expect(await screen.findByText('Too many attempts.')).toHaveAttribute('role', 'alert');
     expect(await googleButton()).toBeEnabled();
+    expect(await googleButton()).not.toHaveAttribute('aria-disabled');
     expect(leaveTo).not.toHaveBeenCalled();
   });
 
@@ -111,11 +112,12 @@ describe('Continue with Google', () => {
     await user.click(await googleButton());
     const button = await googleButton();
     await waitFor(() => {
-      expect(button).toBeDisabled();
+      expect(button).toHaveAttribute('aria-disabled', 'true');
     });
     window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
     await waitFor(() => {
       expect(button).toBeEnabled();
+      expect(button).not.toHaveAttribute('aria-disabled');
     });
   });
 
@@ -259,6 +261,7 @@ describe('Coming back from Google', () => {
     renderRoutes(routes, '/google');
     expect(await screen.findByText(/Nothing is waiting here/)).toBeVisible();
     expect(await googleButton()).toBeEnabled();
+    expect(await googleButton()).not.toHaveAttribute('aria-disabled');
   });
 
   it('can check again when the API does not answer', async () => {

@@ -28,10 +28,63 @@ describe('Button', () => {
       </Button>,
     );
     const button = screen.getByRole('button', { name: 'Saving' });
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(button).toHaveAttribute('aria-busy', 'true');
     await user.click(button);
+    button.focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('keeps the focus while loading, and works again afterwards', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const { rerender } = render(<Button onClick={onClick}>Run</Button>);
+    await user.tab();
+    rerender(
+      <Button loading onClick={onClick}>
+        Run
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Run' });
+    expect(button).toHaveFocus();
+    rerender(<Button onClick={onClick}>Run</Button>);
+    expect(button).toHaveFocus();
+    expect(button).not.toHaveAttribute('aria-disabled');
+    await user.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('is really disabled when it is not available, also while loading', () => {
+    render(
+      <Button disabled loading>
+        Send
+      </Button>,
+    );
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+  });
+
+  it('does not send a form again while it is loading', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => {
+      event.preventDefault();
+    });
+    const form = (loading: boolean) => (
+      <form onSubmit={onSubmit}>
+        <input aria-label="Name" />
+        <Button type="submit" loading={loading}>
+          Send
+        </Button>
+      </form>
+    );
+    const { rerender } = render(form(true));
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Asha{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    rerender(form(false));
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), '{Enter}');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it('can submit a form', () => {
