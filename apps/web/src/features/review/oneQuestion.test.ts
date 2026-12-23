@@ -2,6 +2,9 @@ import { finding } from '../../test/review.ts';
 import type { Finding } from './api.ts';
 import { oneQuestion } from './oneQuestion.ts';
 
+const ELSEWHERE = { problemId: 'fewest-coins', failedAtMs: null };
+const ask = (findings: readonly Finding[]) => oneQuestion(findings, ELSEWHERE);
+
 const words = (quote: string): Finding['evidence'] => [
   {
     kind: 'transcript',
@@ -28,11 +31,11 @@ const run: Finding['evidence'] = [
 describe('oneQuestion', () => {
   it('doubts a reason that was found, because the rules praise wrong ones too', () => {
     const wrong = 'Taking the largest coin first is always right, because a big coin covers more.';
-    const { text, about } = oneQuestion([
+    const { text, about } = ask([
       finding(),
       finding({ criterion_id: 'correctness', level: 'found', evidence: words(wrong) }),
     ]);
-    expect(about?.quote).toBe(wrong);
+    expect(about[0]?.quote).toBe(wrong);
     expect(text).toMatch(/Try to find one where it is not/);
   });
 
@@ -43,24 +46,47 @@ describe('oneQuestion', () => {
       evidence: words('O(n)'),
     });
     const reason = finding({ criterion_id: 'correctness', level: 'found', evidence: words('So') });
-    expect(oneQuestion([reason, cost]).about?.quote).toBe('O(n)');
+    expect(ask([reason, cost]).about[0]?.quote).toBe('O(n)');
     const failed = finding({ criterion_id: 'correctness', level: 'conflict', evidence: run });
-    expect(oneQuestion([cost, failed])).toMatchObject({ about: { kind: 'run', t_ms: 9000 } });
+    expect(ask([cost, failed])).toMatchObject({ about: [{ kind: 'run', t_ms: 9000 }] });
   });
 
   it('asks about a test when nothing was found, and does not mind the silence', () => {
     const silent = finding({ level: 'not_observed', evidence: [] });
-    expect(oneQuestion([silent])).toEqual({
+    expect(ask([silent])).toEqual({
       text: 'Which input would be most likely to break your solution, and what should it give?',
-      about: null,
+      about: [],
     });
-    expect(oneQuestion([finding({ level: 'partly', evidence: run })]).about).toBeNull();
+    expect(ask([finding({ level: 'partly', evidence: run })]).about).toEqual([]);
   });
 
   it.each(['open', 'accepted'] as const)(
     'leaves out what the learner called wrong: %s',
     (status) => {
-      expect(oneQuestion([finding({ dispute_status: status })]).about).toBeNull();
+      expect(ask([finding({ dispute_status: status })]).about).toEqual([]);
     },
   );
+
+  describe('on Pair Sum, after a failed run', () => {
+    const said = (quote: string) =>
+      finding({ criterion_id: 'assumptions', level: 'found', evidence: words(quote) });
+    const after = { problemId: 'pair-sum', failedAtMs: 5000 };
+
+    it('sets what was said about indices beside the run, and does not call it the cause', () => {
+      const { text, about } = oneQuestion([said('The two indices must be different.')], after);
+      expect(text).toMatch(/^If your code keeps a map: which indices were already in it/);
+      expect(about.map(({ kind, t_ms }) => [kind, t_ms])).toEqual([
+        ['transcript', 1000],
+        ['run', 5000],
+      ]);
+    });
+
+    it.each([
+      ['no run failed', 'Use each index once, never twice.', { ...after, failedAtMs: null }],
+      ['nothing was said about indices', 'The list may be empty.', after],
+      ['it is another problem', 'The two indices must be different.', { ...after, problemId: 'x' }],
+    ])('asks something else when %s', (_why, quote, session) => {
+      expect(oneQuestion([said(quote)], session).text).not.toMatch(/map/);
+    });
+  });
 });

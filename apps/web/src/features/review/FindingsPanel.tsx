@@ -246,18 +246,22 @@ function FindingCard({
 
 function OneQuestion({
   findings,
+  session,
   onJump,
 }: {
   readonly findings: readonly Finding[];
+  readonly session: Parameters<typeof oneQuestion>[1];
   readonly onJump: (tMs: number) => void;
 }) {
-  const { text, about } = oneQuestion(findings);
+  const { text, about } = oneQuestion(findings, session);
   return (
     <Card title="One question to think about">
-      {about !== null && (
-        <ul aria-label="What the question is about">
+      {about.length > 0 && (
+        <ul aria-label="What the question is about" className="flex flex-col gap-3">
           {/* Without the point it was matched with, which would read as a yes. */}
-          <Evidence item={{ ...about, concept: null }} onJump={onJump} />
+          {about.map((item, at) => (
+            <Evidence key={at} item={{ ...item, concept: null }} onJump={onJump} />
+          ))}
         </ul>
       )}
       <p className="text-lg">{text}</p>
@@ -267,10 +271,13 @@ function OneQuestion({
 
 interface FindingsPanelProps {
   readonly sessionId: string;
+  readonly problemId: string;
+  /** When a test run last failed, or null. */
+  readonly failedAtMs: number | null;
   readonly onJump: (tMs: number) => void;
 }
 
-export function FindingsPanel({ sessionId, onJump }: FindingsPanelProps) {
+export function FindingsPanel({ sessionId, problemId, failedAtMs, onJump }: FindingsPanelProps) {
   const review = useReview(sessionId);
   const ask = useAskForFeedback(sessionId);
   const status = review.data?.status;
@@ -334,7 +341,7 @@ export function FindingsPanel({ sessionId, onJump }: FindingsPanelProps) {
       )}
       {findings.length > 0 && (
         <>
-          <OneQuestion findings={findings} onJump={onJump} />
+          <OneQuestion findings={findings} session={{ problemId, failedAtMs }} onJump={onJump} />
           <ul aria-label="Feedback on each part" className="grid gap-4 lg:grid-cols-2">
             {findings.map((finding) => (
               <FindingCard

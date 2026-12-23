@@ -10,8 +10,15 @@ type Evidence = Finding['evidence'][number];
 
 export interface Question {
   readonly text: string;
-  /** What it is about, when there is something to show. */
-  readonly about: Evidence | null;
+  /** What it is about, in the order it happened. Empty when there is nothing to show. */
+  readonly about: readonly Evidence[];
+}
+
+/** What the question may use besides the findings. */
+interface Session {
+  readonly problemId: string;
+  /** When a test run last failed, in session time, also if a later one passed. */
+  readonly failedAtMs: number | null;
 }
 
 /** The parts in order: where a wrong idea does most harm comes first. */
@@ -32,7 +39,38 @@ const FAILED_RUN =
 
 const ANY = 'Which input would be most likely to break your solution, and what should it give?';
 
-export function oneQuestion(findings: readonly Finding[]): Question {
+/**
+ * A question of its own for one mistake that Pair Sum is known for: a value paired with itself.
+ * It is asked only when a run failed and the learner wrote or said something about using an
+ * index twice. Whether that is why the run failed is not known, so it is not said.
+ */
+const PAIR_SUM = 'pair-sum';
+const INDEX_REUSE =
+  /\b(?:same|twice|distinct|different|reus\w+|earlier)\b.*\b(?:index|indices|position|positions|element)\b|\b(?:index|indices|position|positions|element)\b.*\b(?:same|twice|distinct|different|reus\w+|earlier)\b/i;
+const WHICH_INDICES =
+  'If your code keeps a map: which indices were already in it when you looked up the first value?';
+
+function aboutIndices(usable: readonly Finding[], failedAtMs: number): Question | null {
+  const words = usable
+    .flatMap(({ evidence }) => evidence)
+    .find(({ quote }) => quote !== null && INDEX_REUSE.test(quote));
+  if (words === undefined) return null;
+  const run: Evidence = {
+    kind: 'run',
+    t_ms: failedAtMs,
+    quote: null,
+    revision: null,
+    run_id: null,
+    concept: null,
+    source_id: null,
+  };
+  return { text: WHICH_INDICES, about: [words, run].sort((a, b) => a.t_ms - b.t_ms) };
+}
+
+export function oneQuestion(
+  findings: readonly Finding[],
+  { problemId, failedAtMs }: Session,
+): Question {
   // What the learner called wrong is not used against them.
   const usable = findings.filter(({ dispute_status: status }) =>
     ['none', 'rejected'].includes(status),
@@ -41,16 +79,19 @@ export function oneQuestion(findings: readonly Finding[]): Question {
     for (const [criterion, text] of ABOUT_WORDS) {
       const finding = usable.find((one) => one.criterion_id === criterion && level(one));
       const about = finding?.evidence.find(({ quote }) => quote !== null);
-      if (about !== undefined) return { text, about };
+      if (about !== undefined) return { text, about: [about] };
     }
     return null;
   };
+  const indices =
+    problemId === PAIR_SUM && failedAtMs !== null ? aboutIndices(usable, failedAtMs) : null;
+  if (indices !== null) return indices;
   const failed = usable
     .find((one) => one.criterion_id === 'correctness' && one.level === 'conflict')
     ?.evidence.find(({ kind }) => kind === 'run');
-  if (failed !== undefined) return { text: FAILED_RUN, about: failed };
+  if (failed !== undefined) return { text: FAILED_RUN, about: [failed] };
   return (
     quoted(({ level }) => level === 'conflict') ??
-    quoted(({ level }) => level === 'found' || level === 'partly') ?? { text: ANY, about: null }
+    quoted(({ level }) => level === 'found' || level === 'partly') ?? { text: ANY, about: [] }
   );
 }

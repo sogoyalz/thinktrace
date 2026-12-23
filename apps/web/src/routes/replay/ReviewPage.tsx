@@ -111,7 +111,12 @@ function Reviewed({ detail, events, recordings }: ReviewedProps) {
         <p role="alert">The text of your recording could not be loaded. {messageFor(noText)}</p>
       )}
       <TranscriptPanel transcripts={transcripts} startsAt={startsAt} onJump={jump} />
-      <FindingsPanel sessionId={detail.id} onJump={jump} />
+      <FindingsPanel
+        sessionId={detail.id}
+        problemId={detail.problem_id}
+        failedAtMs={replay.runs.findLast(({ passed, total }) => passed < total)?.atMs ?? null}
+        onJump={jump}
+      />
       <Comparisons problemId={detail.problem_id} />
     </>
   );
