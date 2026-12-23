@@ -250,10 +250,14 @@ async def _drills(db: AsyncSession, release_id: uuid.UUID, problem_id: str) -> _
 
 
 async def _store(db: AsyncSession, values: dict[str, Any], findings: Sequence[Finding]) -> uuid.UUID:
-    """Save an evaluation, unless one with its digest was saved meanwhile. Returns its id."""
+    """Save an evaluation, unless one with its digest was saved meanwhile. Returns its id.
+
+    `created_at` is the time of this moment and not, as by default, of the transaction's start:
+    words that arrived in between may be quoted, and forget_words (speech/service.py) finds what
+    may quote them by comparing times."""
     made: uuid.UUID | None = await db.scalar(
         insert(Evaluation)
-        .values(id=uuid7(), evaluated_at=now(), **values)
+        .values(id=uuid7(), evaluated_at=now(), created_at=func.clock_timestamp(), **values)
         .on_conflict_do_nothing()
         .returning(Evaluation.id)
     )

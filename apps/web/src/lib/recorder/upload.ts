@@ -207,7 +207,9 @@ export class RecordingUploader {
   }
 
   /** Send what can be sent. Returns the error when the server could not be reached. */
+  /** What has to be tried again after a pause; null when nothing has. */
   async #sendAll(store: RecordingStore, user: string): Promise<unknown> {
+    let failed: unknown = null;
     for (const recording of await store.list(user)) {
       if (user !== this.#user) return null;
       if (!hasOwner(recording) || this.#refused.has(recording.id)) continue;
@@ -216,13 +218,16 @@ export class RecordingUploader {
       try {
         await this.#send(store, recording);
       } catch (error) {
-        if (isRetryable(error)) return error;
-        if (isApiError(error) && GONE.has(error.code)) await store.remove(recording.id);
+        if (isRetryable(error)) {
+          // Without a connection nothing gets through. The server may fail on this one alone.
+          if (!isApiError(error) || error.kind !== 'server') return error;
+          failed ??= error;
+        } else if (isApiError(error) && GONE.has(error.code)) await store.remove(recording.id);
         else if (isApiError(error)) this.#refused.set(recording.id, messageFor(error));
         else throw error;
       }
     }
-    return null;
+    return failed;
   }
 
   async #send(store: RecordingStore, recording: StoredRecording): Promise<void> {

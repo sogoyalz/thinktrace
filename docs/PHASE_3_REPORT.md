@@ -1,6 +1,6 @@
 # Phase 3: what was changed and measured
 
-Six cards of the engineering plan, worked on 23 December 2026. All start at `4bc1a11`, the end of phase 2. Nothing has been pushed, deployed or published, and it cost no credits.
+Six cards of the engineering plan, worked on 23 December 2026. All start at `4bc1a11`, the end of phase 2. It was pushed to the private repository as `898b4d4` the same day. Nothing has been deployed or published, and it cost no credits.
 
 **In one line:** the way from an attempt to its feedback, to the moment in the replay and to a second attempt works and is tested together on one Mac. The feedback rules are as weak as before; the page is now honest about it.
 
@@ -67,7 +67,8 @@ On `679f396`. After that only documents changed, and one browser test was added;
 
 The front page, 3.5 seconds in phase 2, took 3.1 this time.
 
-- **GitHub:** phase 3 has not run there. Phase 2 passed all six jobs on `4bc1a11`.
+- **GitHub:** phase 3 ran there on `898b4d4` (run 51275423744, 23 December 2026) and **did not pass**. Five of the six jobs passed: website, API, content and tools, server image, and speed limits. The browser journeys ended with 72 passed, 1 skipped and 1 failed: "work is stored once when an answer is lost, and a second tab is kept out".
+- **Why it failed.** The fault was in the test, not in the site. The test answers for the server, and reloaded the page while one of its own answers was halfway, because the page tries again by itself. On this Mac that moment is too short to notice. With a pause put into it, the test failed here twice out of twice with the same message, and passed twice out of twice after the change ([FULL_REVIEW.md](FULL_REVIEW.md)). GitHub has not run the change on the default branch yet.
 - **Not run:** Safari's engine, on the owner's decision, and Firefox, which is not installed. Nothing of phases 2 and 3 has run in full in either.
 
 ## What it means for data and going back

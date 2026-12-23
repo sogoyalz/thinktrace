@@ -34,6 +34,7 @@ from thinktrace_api.models import (
     User,
     UserSettings,
 )
+from thinktrace_api.routers import auth as auth_routes
 from thinktrace_api.security import sha256_hex
 
 pytestmark = pytest.mark.anyio
@@ -170,6 +171,17 @@ async def test_state_changing_requests_need_the_csrf_token(api: FastAPI, case: s
         response = await _post_login(client, headers)
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "csrf_failed"
+
+
+async def test_a_csrf_token_with_other_letters_is_refused_like_any_wrong_one(api: FastAPI) -> None:
+    async with client_at(api) as client:
+        raw = "caf\u00e9.token".encode()
+        headers = {b"cookie": b"tt_csrf=" + raw, b"x-csrf-token": raw}
+        refused = await client.post(f"{API}/auth/logout", headers=headers)
+        assert (refused.status_code, refused.json()["error"]["code"]) == (403, "csrf_failed")
+        given = await client.get(f"{API}/auth/csrf", headers={b"cookie": b"tt_csrf=" + raw})
+        assert given.status_code == 200
+        assert given.json()["csrf_token"].isascii()
 
 
 async def test_the_web_origin_and_reads_pass_the_csrf_check(api: FastAPI) -> None:
@@ -423,6 +435,17 @@ async def test_login_is_limited_per_email_across_addresses(api: FastAPI, session
             assert (await login(client, password="not the right password")).status_code == 401
     async with client_at(api, "192.0.2.99") as client:
         assert (await login(client)).status_code == 429
+
+
+async def test_addresses_of_one_ipv6_network_share_their_limits(api: FastAPI) -> None:
+    """A single line has 2^64 of them, so counting each apart would be no limit at all."""
+    for number in range(5):
+        async with client_at(api, ip=f"2001:db8:1:2::{number + 1:x}") as client:
+            assert (await login(client, f"someone{number}@example.com")).status_code == 401
+    async with client_at(api, ip="2001:db8:1:2:aaaa::1") as client:
+        assert (await login(client, "another@example.com")).status_code == 429
+    async with client_at(api, ip="2001:db8:1:3::1") as client:
+        assert (await login(client, "another@example.com")).status_code == 401
 
 
 async def test_register_is_limited_per_ip_address(api: FastAPI) -> None:
@@ -797,3 +820,48 @@ async def test_deleting_the_account_needs_the_password_and_removes_it(api: FastA
     entries = await fresh(session, AuditEntry)
     assert "account.deleted" in [e.action for e in entries]
     assert all(e.actor_id is None and e.target_id is None for e in entries)
+
+
+async def test_a_link_to_an_address_nobody_confirmed_repeats_no_name(
+    api: FastAPI, session: AsyncSession, mailer: MemoryMailer
+) -> None:
+    """Anyone can sign up with somebody else's address, and would choose what we write to them."""
+    async with client_at(api) as client:
+        assert (await register(client, display_name="Win at evil.example")).status_code == 201
+        assert (await send(client, "POST", "/auth/request-reset", {"email": "ada@example.com"})).status_code == 202
+        assert len(mailer.sent) == 2
+        assert all("evil.example" not in email.text for email in mailer.sent)
+        await session.execute(update(User).values(email_verified_at=now()))
+        await session.commit()
+        await send(client, "POST", "/auth/request-reset", {"email": "ada@example.com"})
+        assert "Hi Win at evil.example," in mailer.sent[-1].text
+
+
+@pytest.mark.parametrize("meanwhile", ["reset", "suspended"])
+async def test_a_sign_in_does_not_outlive_a_change_made_while_the_password_was_checked(
+    api: FastAPI, session: AsyncSession, connection: AsyncConnection, monkeypatch: pytest.MonkeyPatch, meanwhile: str
+) -> None:
+    """Checking a password takes a moment. A new password chosen in it signs everyone out."""
+    user = await add_user(session)
+    check = passwords.verify_password
+
+    async def slowly(stored: str | None, password: str) -> tuple[bool, str | None]:
+        found = await check(stored, password)
+        change = {"password_hash": "another"} if meanwhile == "reset" else {"status": "suspended"}
+        await connection.execute(update(User).where(User.id == user.id).values(**change))
+        return found
+
+    monkeypatch.setattr(auth_routes, "verify_password", slowly)
+    async with client_at(api) as client:
+        assert (await login(client)).status_code in (401, 403)
+        assert (await me(client)).status_code == 401
+    assert await fresh(session, AuthSession) == []
+
+
+async def test_signing_up_ends_the_sign_in_that_was_there(api: FastAPI, session: AsyncSession) -> None:
+    async with client_at(api) as client:
+        await register(client)
+        await register(client, "bob@example.com")
+        assert (await me(client)).json()["email"] == "bob@example.com"
+    live = await fresh(session, AuthSession, AuthSession.revoked_at.is_(None))
+    assert len(live) == 1

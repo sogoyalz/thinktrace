@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from thinktrace_api.content_release import active_release_id
 from thinktrace_api.db import DbSession
 from thinktrace_api.errors import AppError
 from thinktrace_api.feedback.service import COACHING, ReviewStatus, ask_for_evaluation, review_state
@@ -51,8 +52,12 @@ class EvidenceOut(BaseModel):
 
 
 class DrillOut(BaseModel):
+    """A drill as it is now, so that a link to it opens."""
+
     module_id: str
     item_id: str
+    # Its place in the module, from 0: some drills are addressed by number (routers/drills.py).
+    position: int
     title: str
 
 
@@ -115,10 +120,10 @@ async def _findings(db: AsyncSession, session: PracticeSession, evaluation: Eval
     rubric = await db.get(Rubric, (session.release_id, session.problem_id))
     names = {c["id"]: c.get("name", c["id"]) for c in (rubric.criteria if rubric else [])}
     drills = {
-        (item.module_id, item.id): item.title
+        (item.module_id, item.id): item
         for item in await db.scalars(
             select(ContentItem).where(
-                ContentItem.release_id == session.release_id,
+                ContentItem.release_id == await active_release_id(db),
                 ContentItem.id.in_([f.suggested_item_id for f in rows if f.suggested_item_id]),
             )
         )
@@ -138,7 +143,7 @@ async def _findings(db: AsyncSession, session: PracticeSession, evaluation: Eval
     found = []
     for f in rows:
         module_id, item_id = f.suggested_module_id, f.suggested_item_id
-        title = drills.get((module_id, item_id)) if module_id and item_id else None
+        drill = drills.get((module_id, item_id)) if module_id and item_id else None
         example = examples.get(f.coaching_id or "")
         found.append(
             FindingOut(
@@ -149,9 +154,9 @@ async def _findings(db: AsyncSession, session: PracticeSession, evaluation: Eval
                 level=cast(FindingLevel, f.level),
                 evidence=[EvidenceOut(**e) for e in f.evidence],
                 explanation=f.explanation,
-                suggested_drill=DrillOut(module_id=module_id, item_id=item_id, title=title)
-                if module_id and item_id and title
-                else None,
+                suggested_drill=None
+                if drill is None
+                else DrillOut(module_id=drill.module_id, item_id=drill.id, position=drill.position, title=drill.title),
                 example=CoachingExampleOut(quote=(example.get("segment") or {}).get("quote"), line=example["line"])
                 if example
                 else None,

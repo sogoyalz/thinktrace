@@ -349,7 +349,8 @@ test('work is stored once when an answer is lost, and a second tab is kept out',
     'Stored, though nobody said so.',
   );
   expect((await keptOnDevice(page, sessionId)).events).toBeGreaterThan(0);
-  await page.unroute(events);
+  // The page tries again by itself, so a try may be halfway: let it end before the page goes.
+  await page.unrouteAll({ behavior: 'wait' });
   await page.reload();
   await expect(notes).toHaveValue('Stored, though nobody said so.', { timeout: 30_000 });
   await expect
