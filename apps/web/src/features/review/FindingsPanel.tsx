@@ -18,6 +18,7 @@ import { messageFor } from '../../lib/api/errors.ts';
 import { formatClock } from '../../lib/format.ts';
 import { toast } from '../../stores/toasts.ts';
 import { type FindingLevel, levelWord } from '../dashboard/labels.ts';
+import { drillPath, drillRef } from '../drills/drillPath.ts';
 import { type Finding, useAskForFeedback, useDispute, useReview } from './api.ts';
 import { oneQuestion } from './oneQuestion.ts';
 
@@ -174,7 +175,14 @@ function FindingCard({
         {drill !== null && (
           <p>
             To practise this:{' '}
-            <TextLink to={`/drills/${drill.module_id}/${drill.item_id}`}>{drill.title}</TextLink>
+            <TextLink
+              to={drillPath(
+                drill.module_id,
+                drillRef(drill.module_id, { id: drill.item_id, position: drill.position }),
+              )}
+            >
+              {drill.title}
+            </TextLink>
           </p>
         )}
         {status !== 'none' && (

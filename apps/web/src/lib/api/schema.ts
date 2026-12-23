@@ -2775,12 +2775,17 @@ export interface components {
       /** Title */
       title: string;
     };
-    /** DrillOut */
+    /**
+     * DrillOut
+     * @description A drill as it is now, so that a link to it opens.
+     */
     DrillOut: {
       /** Item Id */
       item_id: string;
       /** Module Id */
       module_id: string;
+      /** Position */
+      position: number;
       /** Title */
       title: string;
     };

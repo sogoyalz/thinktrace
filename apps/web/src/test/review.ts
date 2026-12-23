@@ -90,7 +90,7 @@ export const REVIEW: Review = {
       level: 'not_observed',
       evidence: [],
       explanation: 'We did not find a time or space cost.',
-      suggested_drill: { module_id: 'gym', item_id: 'gym-1', title: 'Say the cost' },
+      suggested_drill: { module_id: 'gym', item_id: 'gym-1', position: 0, title: 'Say the cost' },
     }),
   ],
 };

@@ -1967,6 +1967,7 @@
         "type": "object"
       },
       "DrillOut": {
+        "description": "A drill as it is now, so that a link to it opens.",
         "properties": {
           "item_id": {
             "title": "Item Id",
@@ -1976,12 +1977,16 @@
             "title": "Module Id",
             "type": "string"
           },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
           "title": {
             "title": "Title",
             "type": "string"
           }
         },
-        "required": ["module_id", "item_id", "title"],
+        "required": ["module_id", "item_id", "position", "title"],
         "title": "DrillOut",
         "type": "object"
       },
