@@ -1,6 +1,6 @@
 {
  "engine": "rules-v2",
- "rules_revision": 7,
+ "rules_revision": 8,
  "sessions": {
   "strong": {
    "cases": 25,

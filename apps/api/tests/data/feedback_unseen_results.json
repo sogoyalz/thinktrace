@@ -1,7 +1,7 @@
 {
  "engine": "rules-v2",
- "revision": 7,
- "rules_hash": "d894cd278b4273f241c7f4ee0475bf537b771bf93b1206e95c6777b7b7ce47ee",
+ "revision": 8,
+ "rules_hash": "e3ffd1e66969b1b54207dfa99ee6f5239810adcb26c3c45ba52f7c62587d2105",
  "cases_hash": "b0b5edf24056344346c201e7a86ed0428de39b35b6e15a523e252fdea6135193",
  "all": {
   "cases": 132,
@@ -179,9 +179,9 @@
  "wanted to got": {
   "found": {
    "found": 33,
-   "partly": 4,
+   "partly": 5,
    "conflict": 0,
-   "not_observed": 22
+   "not_observed": 21
   },
   "partly": {
    "found": 2,
@@ -266,7 +266,7 @@
   "negation-09": "partly",
   "negation-10": "not_observed",
   "negation-11": "not_observed",
-  "negation-12": "not_observed",
+  "negation-12": "partly",
   "negation-13": "not_observed",
   "negation-14": "not_observed",
   "negation-15": "found",

@@ -7,7 +7,7 @@ import pytest
 from thinktrace_api.feedback.check_rules import load_facts, record_of
 from thinktrace_api.feedback.code_facts import loops_over_itself
 from thinktrace_api.feedback.doubts import doubted_assumption, doubted_reason
-from thinktrace_api.feedback.evidence import CodeVersion
+from thinktrace_api.feedback.evidence import CodeVersion, RunFact
 from thinktrace_api.feedback.session_rules import evaluate
 
 FACTS = [
@@ -140,3 +140,19 @@ def test_a_linear_time_is_set_beside_the_code() -> None:
 
     assert level(None) == "found"
     assert level(nested) == "conflict"
+
+
+def test_a_way_that_the_rules_do_not_know_counts_only_when_the_tests_passed() -> None:
+    facts = load_facts("top-k-frequent")
+    record = record_of("I count and then run quickselect on the counts until the k largest are on one side.")
+
+    def approach(status: str | None) -> tuple[str, str]:
+        runs = [RunFact("run", 1_000_000, 1, "submit", status, 9 if status == "pass" else 3, 9)] if status else []
+        found = next(f for f in evaluate(facts, replace(record, runs=runs)) if f.criterion_id == "approach")
+        return found.level, found.explanation
+
+    level, text = approach(None)
+    assert level == "not_observed"
+    assert "I can't tell whether it works" in text
+    assert approach("fail")[0] == "not_observed"
+    assert approach("pass")[0] == "found"

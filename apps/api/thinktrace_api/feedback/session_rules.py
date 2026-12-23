@@ -69,7 +69,11 @@ _CHANGED = re.compile(
 _TAKEN_BACK = re.compile(
     r"\b(wait|nothing says|no,|hold on|scratch that|never mind|not (?:promised|given|guaranteed))", re.IGNORECASE
 )
-_TEST_WORDS = re.compile(r"\b(test\w*|edge|(?<!base )cases?|examples?|try|check with)\b", re.IGNORECASE)
+_TEST_WORDS = re.compile(
+    r"\b(test\w*|edge|(?<!base )cases?|examples?|try|check (?:with|an?|the)|"
+    r"(?:has|have|ought) to (?:pass|fail|give|say)|should (?:pass|fail|give|return|be))\b",
+    re.IGNORECASE,
+)
 # "I did not test ...", "I haven't tried ...", "I will not assume anything": it was not done. "I
 # can't assume that it is sorted" does say something about the input.
 _NOT_DONE = re.compile(
@@ -337,6 +341,24 @@ def _structures(facts: ProblemFacts, record: Record) -> dict[str, list[Statement
     return found
 
 
+_DOES = re.compile(r"\b(?:i|we)(?:'ll| will| would| can| then| first| only| just| also| simply)* [a-z]+", re.IGNORECASE)
+
+
+def _unknown_way(facts: ProblemFacts, statements: Sequence[Statement]) -> list[Statement]:
+    """Sentences that tell how the learner goes about it, in words that fit no known approach."""
+    return [
+        s
+        for s in statements
+        if _DOES.search(s.text)
+        and len(ideas(s.text)) >= 7
+        and _about(facts, s)
+        and not s.text.endswith("?")
+        and not is_denied(s.text)
+        and _NOT_DONE.search(s.text) is None
+        and not complexity.claims(s.text)
+    ]
+
+
 def _approach(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
     statements = record.statements
     named: dict[str, list[Statement]] = {}
@@ -350,6 +372,18 @@ def _approach(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Jud
     related = _unique(s for found in (named, covered, structures) for quotes in found.values() for s in quotes)
     changed = [s for s in statements if _CHANGED.search(s.text) and len(ideas(s.text)) >= 4 and _about(facts, s)]
     missing = _not_in_the_code(record, changed[0].t_ms if changed else 0)
+    if not related and not changed and missing is None and (told := _unknown_way(facts, statements)):
+        when = clock(told[0].t_ms)
+        submits = [r for r in record.runs if r.kind == "submit"]
+        text = f"At {when} you told how you would solve it, in a way that I don't know for this problem. "
+        if submits and submits[-1].status == "pass":
+            text += (
+                f"Your last submit passed all {submits[-1].total} tests, so it may well work. Say what it stores or "
+            )
+            return _Judged(STRENGTH, FOUND, told, text + "compares at each step, and what it costs.", submits[-1:])
+        # Naming a method says nothing about whether it fits. Without a passed submit, nothing here does.
+        text += "I can't tell whether it works. Try it on a small example, step by step, and say what it stores or "
+        return _not_seen(text + "compares at each one.")
     if not related and not changed and missing is None:
         text = (
             "I didn't find a description of an approach that I know for this problem. You may have had one clearly in "
