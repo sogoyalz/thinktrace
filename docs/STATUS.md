@@ -55,7 +55,7 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 23 Decem
 | Browser journeys in Chrome | 74 passed; the one for speech to text is skipped, because it needs a model that is not in the repository |
 | The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there. **Not run in full on the new look, nor on anything of phases 2 and 3**, on the owner's decision |
 | Types, lint, format, generated files | Clean |
-| Recordings against their list | 2,282 of 2,282 valid by machine; two heard and approved by the owner, 2,280 heard by nobody |
+| Recordings against their list | 2,282 of 2,282 valid by machine; a second recogniser agrees, with eight clips to hear first ([MANUAL_TESTING.md](MANUAL_TESTING.md)); two heard and approved by the owner, 2,280 heard by nobody |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
 | Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 and by a search of our own, on 23 December 2026 |
 | Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac |
