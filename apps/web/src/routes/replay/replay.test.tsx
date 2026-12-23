@@ -360,6 +360,19 @@ describe('the review of a session', () => {
     expect(await screen.findByRole('list', { name: 'Feedback on each part' })).toBeVisible();
   });
 
+  it.each([
+    ['practice', '/practice/pair-sum/setup'],
+    ['simulator', '/simulator?problem=pair-sum'],
+  ] as const)('offers a new attempt after the feedback of a %s session', async (mode, path) => {
+    open(`/review/${SESSION_ID}`, {
+      [`GET ${SESSION}`]: () =>
+        Response.json(sessionDetail({ mode, status: 'review_ready', duration_ms: 120_000 })),
+    });
+    expect(await screen.findByText(/what changed in my explanation\?/)).toBeVisible();
+    const again = screen.getAllByRole('link', { name: 'Practise this problem again' });
+    expect(again.map((link) => link.getAttribute('href'))).toEqual([path, path]);
+  });
+
   it('sends a learner with an open session back to it', async () => {
     open(`/review/${SESSION_ID}`, { [`GET ${SESSION}`]: () => Response.json(sessionDetail()) });
     expect(await screen.findByRole('link', { name: 'Continue the session' })).toHaveAttribute(

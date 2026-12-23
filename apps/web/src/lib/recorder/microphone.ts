@@ -21,7 +21,7 @@ export const MIC_PROBLEMS: Record<MicProblem, string> = {
   unsupported:
     'This browser cannot use a microphone here. You can still type your answers everywhere.',
   blocked:
-    'The microphone is blocked for this site. Allow it in your browser’s site settings (often the icon next to the address), then try again.',
+    'The microphone is blocked for this site. Allow it in your browser’s site settings (often the icon next to the address) and try again, or type your answers instead.',
   missing: 'No microphone was found. Connect one and try again, or type your answers instead.',
   failed:
     'The microphone could not be started. Close other apps that are using it, then try again.',

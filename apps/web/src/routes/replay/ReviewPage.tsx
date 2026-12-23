@@ -46,6 +46,20 @@ function Comparisons({ problemId }: { readonly problemId: string }) {
   );
 }
 
+function TryAgain({ detail }: { readonly detail: SessionDetail }) {
+  return (
+    <Card title="Try it again">
+      <p className="max-w-prose">
+        A new session starts empty, and this one stays as it is. Afterwards, open both from your{' '}
+        <TextLink to="/history">history</TextLink> and ask yourself: what changed in my explanation?
+      </p>
+      <ButtonLink to={againPath(detail)} variant="secondary" className="self-start">
+        Practise this problem again
+      </ButtonLink>
+    </Card>
+  );
+}
+
 interface ReviewedProps {
   readonly detail: SessionDetail;
   readonly events: readonly SessionEvent[];
@@ -117,6 +131,7 @@ function Reviewed({ detail, events, recordings }: ReviewedProps) {
         failedAtMs={replay.runs.findLast(({ passed, total }) => passed < total)?.atMs ?? null}
         onJump={jump}
       />
+      <TryAgain detail={detail} />
       <Comparisons problemId={detail.problem_id} />
     </>
   );
