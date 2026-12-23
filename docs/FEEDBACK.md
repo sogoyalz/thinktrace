@@ -17,6 +17,10 @@ Until 22 December 2026 the rules gave each part 0 to 3. The audit showed that th
 
 Each finding shows the learner's own words, code or test run, the point it was matched with, and a line on what the rules cannot tell. A learner can say that a finding is wrong.
 
+Where words were found, a line beside them says that nobody checked whether they are right. It has to: of 20 wrong statements that the rules had not seen, 13 were called "Signs found" or "Some signs" ([BASELINE.md](evaluation/BASELINE.md)).
+
+Above the findings stands one question to think about, about the learner's own words where there are any (`apps/web/src/features/review/oneQuestion.ts`). It starts with a failed test, then with what does not go together, then with a reason that was found, because a wrong reason does the most harm. It asks for a check and never says whether the words were right. What a learner called wrong is left out of it. Whether the question helps anyone has not been tried with learners.
+
 ## How it works
 
 The code is in `apps/api/thinktrace_api/feedback/`.

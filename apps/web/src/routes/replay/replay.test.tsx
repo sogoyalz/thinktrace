@@ -219,6 +219,31 @@ describe('the review of a session', () => {
     expect(await screen.findByRole('link', { name: DEMO.title })).toBeVisible();
   });
 
+  it('asks one question about the learner’s own words, and leads to their moment', async () => {
+    const { user, container } = open(`/review/${SESSION_ID}`);
+    const about = await screen.findByRole('list', { name: 'What the question is about' });
+    expect(screen.getByText(/Does each step do what you say here\?/)).toBeVisible();
+    expect(within(about).getByText('Remember each value in a map.')).toBeVisible();
+    await user.click(within(about).getByRole('button', { name: 'Show 0:20 in the replay' }));
+    expect(slider()).toHaveAttribute('aria-valuetext', '0:20 of 2:00');
+    expect(await axeViolations(container, { page: true })).toEqual([]);
+  });
+
+  it('casts no doubt on a test run, only on words', async () => {
+    const run = { kind: 'run', t_ms: 90_000, quote: null, revision: 2, run_id: null } as const;
+    open(`/review/${SESSION_ID}`, {
+      [`GET ${SESSION}/review`]: () =>
+        Response.json({
+          ...REVIEW,
+          findings: [
+            finding({ level: 'partly', evidence: [{ ...run, concept: null, source_id: null }] }),
+          ],
+        } satisfies Review),
+    });
+    expect(await screen.findByText('Some signs')).toBeVisible();
+    expect(screen.queryByText(/Nobody has checked whether/)).not.toBeInTheDocument();
+  });
+
   it('asks for a reason when a finding is wrong, and sends it', async () => {
     const id = finding().id;
     const { user, api } = open(`/review/${SESSION_ID}`, {
@@ -274,12 +299,16 @@ describe('the review of a session', () => {
     expect(within(list).getByText('Signs found')).toBeVisible();
     expect(within(list).getByText('Check this')).toBeVisible();
     expect(within(list).getByText('One pass with a map')).toBeVisible();
+    const about = screen.getByRole('list', { name: 'What the question is about' });
+    expect(within(about).queryByText(/Shares words with/)).not.toBeInTheDocument();
     const [approach] = within(list).getAllByText(/What this can’t tell you/, {
       selector: 'summary',
     });
     await user.click(defined(approach));
     expect(within(list).getByText(/cannot tell whether your description is right/)).toBeVisible();
     expect(screen.getByText(/This is not a grade/)).toBeVisible();
+    // Said without a click, beside what was found and not beside a warning.
+    expect(within(list).getAllByText(/Nobody has checked whether this is right/)).toHaveLength(1);
     expect(document.body.textContent).not.toMatch(/\b[0-3] (of|out of|\/) 3\b/);
   });
 

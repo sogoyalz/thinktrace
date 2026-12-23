@@ -1,7 +1,8 @@
 /**
  * Feedback on a session: one finding for each part of explaining a solution, with the words,
  * code or test run it rests on, what those were matched with, and what the rules cannot tell.
- * There is no score, because fixed rules cannot judge reasoning (docs/FEEDBACK.md). Each piece
+ * There is no score, because fixed rules cannot judge reasoning (docs/FEEDBACK.md). What was
+ * found says beside it that nobody checked it, and one question asks the learner to. Each piece
  * of evidence leads to its moment in the replay, and a learner who thinks a finding is wrong can
  * say so.
  */
@@ -18,6 +19,7 @@ import { formatClock } from '../../lib/format.ts';
 import { toast } from '../../stores/toasts.ts';
 import { type FindingLevel, levelWord } from '../dashboard/labels.ts';
 import { type Finding, useAskForFeedback, useDispute, useReview } from './api.ts';
+import { oneQuestion } from './oneQuestion.ts';
 
 const MAX_REASON = 1000;
 
@@ -28,7 +30,7 @@ const TONES: Readonly<Record<FindingLevel, BadgeTone>> = {
   not_observed: 'neutral',
 };
 
-/** What the rules cannot tell about each part, and a question that the learner can answer. */
+/** What the rules cannot tell about each part. */
 const LIMITS: Readonly<Record<string, string>> = {
   assumptions:
     'The rules see that you asked or assumed something. They cannot tell whether it was the question that mattered most.',
@@ -107,6 +109,11 @@ function FindingCard({
   const [missing, setMissing] = useState(false);
   const { criterion_name: name, dispute_status: status, suggested_drill: drill, example } = finding;
 
+  // A test run needs no such line: what is in doubt is the learner's words.
+  const quotedAsFound =
+    (finding.level === 'found' || finding.level === 'partly') &&
+    finding.evidence.some(({ quote }) => quote !== null);
+
   function send() {
     const words = reason.trim();
     setMissing(words === '');
@@ -137,6 +144,11 @@ function FindingCard({
               <Evidence key={at} item={item} onJump={onJump} />
             ))}
           </ul>
+        )}
+        {quotedAsFound && (
+          <p className="font-semibold">
+            Nobody has checked whether this is right. Wrong ideas can have the same words.
+          </p>
         )}
         {LIMITS[finding.criterion_id] !== undefined && (
           <details>
@@ -232,6 +244,27 @@ function FindingCard({
   );
 }
 
+function OneQuestion({
+  findings,
+  onJump,
+}: {
+  readonly findings: readonly Finding[];
+  readonly onJump: (tMs: number) => void;
+}) {
+  const { text, about } = oneQuestion(findings);
+  return (
+    <Card title="One question to think about">
+      {about !== null && (
+        <ul aria-label="What the question is about">
+          {/* Without the point it was matched with, which would read as a yes. */}
+          <Evidence item={{ ...about, concept: null }} onJump={onJump} />
+        </ul>
+      )}
+      <p className="text-lg">{text}</p>
+    </Card>
+  );
+}
+
 interface FindingsPanelProps {
   readonly sessionId: string;
   readonly onJump: (tMs: number) => void;
@@ -262,8 +295,8 @@ export function FindingsPanel({ sessionId, onJump }: FindingsPanelProps) {
         </h2>
         <p>
           Fixed rules look for certain words, code and test runs, and show you where. This is not a
-          grade: they cannot judge whether your reasoning is right, and they can miss something you
-          said in your own way. “Not observed” means only that they did not find it.
+          grade. “Signs found” means that the words were there, not that they were right. “Not
+          observed” means only that the rules did not find it: you may have said it in your own way.
         </p>
       </div>
       <div role="status">
@@ -300,11 +333,19 @@ export function FindingsPanel({ sessionId, onJump }: FindingsPanelProps) {
         </p>
       )}
       {findings.length > 0 && (
-        <ul aria-label="Feedback on each part" className="grid gap-4 lg:grid-cols-2">
-          {findings.map((finding) => (
-            <FindingCard key={finding.id} finding={finding} sessionId={sessionId} onJump={onJump} />
-          ))}
-        </ul>
+        <>
+          <OneQuestion findings={findings} onJump={onJump} />
+          <ul aria-label="Feedback on each part" className="grid gap-4 lg:grid-cols-2">
+            {findings.map((finding) => (
+              <FindingCard
+                key={finding.id}
+                finding={finding}
+                sessionId={sessionId}
+                onJump={onJump}
+              />
+            ))}
+          </ul>
+        </>
       )}
     </section>
   );
