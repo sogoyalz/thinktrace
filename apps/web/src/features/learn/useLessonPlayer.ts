@@ -37,12 +37,16 @@ interface PlayerOptions {
   readonly rate: number;
   /** Play sound: the learner wants it and may have it. */
   readonly sound: boolean;
+  /** Finish after this turn; left out, after the last one. */
+  readonly stopAfter?: number | undefined;
 }
 
 export interface LessonPlayer extends PlayerState {
   readonly last: number;
   /** Sound is wanted but a clip could not be played, so the lesson went on as text. */
   readonly soundFailed: boolean;
+  /** The clip is still on its way, so nothing is heard yet. */
+  readonly loading: boolean;
   /** The current turn has (or would have) sound. */
   readonly audible: boolean;
   toggle: () => void;
@@ -53,8 +57,15 @@ export interface LessonPlayer extends PlayerState {
   retrySound: () => void;
 }
 
-export function useLessonPlayer({ turns, startAt, rate, sound }: PlayerOptions): LessonPlayer {
+export function useLessonPlayer({
+  turns,
+  startAt,
+  rate,
+  sound,
+  stopAfter,
+}: PlayerOptions): LessonPlayer {
   const last = turns.length - 1;
+  const end = stopAfter ?? last;
   const [state, setState] = useState<PlayerState>(() => ({
     index: Math.min(Math.max(0, startAt), Math.max(0, last)),
     playing: false,
@@ -62,6 +73,7 @@ export function useLessonPlayer({ turns, startAt, rate, sound }: PlayerOptions):
     take: 0,
   }));
   const [soundFailed, setSoundFailed] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const playedTake = useRef(state.take);
   // The player has its own controls, so the audio element is never on the page.
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -73,7 +85,7 @@ export function useLessonPlayer({ turns, startAt, rate, sound }: PlayerOptions):
 
   const advance = () => {
     setState((now) =>
-      now.index >= last
+      now.index >= end
         ? { ...now, playing: false, finished: true }
         : { ...now, index: now.index + 1, take: now.take + 1 },
     );
@@ -91,7 +103,8 @@ export function useLessonPlayer({ turns, startAt, rate, sound }: PlayerOptions):
 
   // The clip ends, fails, or is started and stopped by media keys and headphones.
   const onMediaEvent = useEffectEvent((type: string, element: HTMLAudioElement) => {
-    if (type === 'ended' && sounding) advance();
+    if (type === 'waiting' || type === 'playing') setWaiting(type === 'waiting');
+    else if (type === 'ended' && sounding) advance();
     else if (type === 'error' && element.hasAttribute('src')) giveUpOnSound();
     else if (type === 'play' && !playing && !element.paused) {
       setState((now) => ({ ...now, playing: true }));
@@ -106,7 +119,7 @@ export function useLessonPlayer({ turns, startAt, rate, sound }: PlayerOptions):
     const listen = (event: Event) => {
       onMediaEvent(event.type, element);
     };
-    const types = ['ended', 'error', 'play', 'pause'];
+    const types = ['ended', 'error', 'play', 'pause', 'waiting', 'playing'];
     for (const type of types) element.addEventListener(type, listen);
     audio.current = element;
     return () => {
@@ -169,6 +182,7 @@ export function useLessonPlayer({ turns, startAt, rate, sound }: PlayerOptions):
     take,
     last,
     soundFailed,
+    loading: sounding && waiting,
     audible,
     toggle: () => {
       setState((now) => {
