@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { WhenNear } from './WhenNear.tsx';
 
@@ -55,4 +56,22 @@ it('shows it as soon as the keyboard is used', () => {
 it('shows it at once in a browser that cannot tell', () => {
   render(part);
   expect(screen.getByText('The part')).toBeVisible();
+});
+
+it('keeps the rest of the page when the part cannot be loaded', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  const Broken = lazy(() =>
+    Promise.reject(new Error('Failed to fetch dynamically imported module')),
+  );
+  render(
+    <>
+      <h1>The page</h1>
+      <WhenNear fallback={<p>Coming</p>}>
+        <Broken />
+      </WhenNear>
+    </>,
+  );
+  expect(await screen.findByText(/This part of the page did not load/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Reload the page' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'The page' })).toBeVisible();
 });

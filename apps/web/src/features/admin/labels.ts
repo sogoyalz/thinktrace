@@ -60,7 +60,7 @@ export const FLAGS: Readonly<Record<Flag['key'], { name: string; hint: string }>
   SIGNUP_MODE: { name: 'Sign-up', hint: 'Who can create an account.' },
   AUDIO_PUBLIC: {
     name: 'Audio for everyone',
-    hint: 'Turn this on only when the right to publish the clips is confirmed.',
+    hint: 'Every visitor can hear the clips. When off, only admins and audio testers can.',
   },
   AUDIO_TESTERS: {
     name: 'Audio testers',
