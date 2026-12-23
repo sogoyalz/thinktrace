@@ -1,9 +1,13 @@
 """When the rules ask for a second look: only with something definite on both sides."""
 
+from dataclasses import replace
+
 import pytest
 
 from thinktrace_api.feedback.check_rules import load_facts, record_of
+from thinktrace_api.feedback.code_facts import loops_over_itself
 from thinktrace_api.feedback.doubts import doubted_assumption, doubted_reason
+from thinktrace_api.feedback.evidence import CodeVersion
 from thinktrace_api.feedback.session_rules import evaluate
 
 FACTS = [
@@ -105,3 +109,34 @@ def _cost(problem: str, words: str) -> str:
 )
 def test_a_cost_is_doubted_only_when_it_does_not_go_with_what_was_named(problem: str, words: str, level: str) -> None:
     assert _cost(problem, words) == level
+
+
+@pytest.mark.parametrize(
+    ("loops", "over_itself"),
+    [
+        ("for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            pass", True),
+        ("for a in nums:\n        for b in nums:\n            pass", True),
+        ("for a in nums:\n        pass\n    for b in nums:\n        pass", False),  # one after the other
+        ("for row in nums:\n        for cell in row:\n            pass", False),  # every cell once
+        ("for a in nums:\n        for b in nums:\n            break", False),  # may stop early
+        ("for a in nums:\n        while seen:\n            seen.pop()", False),  # often linear in all
+        ("for a in nums:\n        for b in sorted(seen):\n            pass", False),
+        ("for a in nums", False),  # cannot be read
+    ],
+)
+def test_a_loop_over_the_same_list_inside_itself(loops: str, over_itself: bool) -> None:
+    assert loops_over_itself(f"def f(nums, seen):\n    {loops}\n") is over_itself
+
+
+def test_a_linear_time_is_set_beside_the_code() -> None:
+    words = "It is O(n) time, because I go over the values once, and O(1) space."
+    nested = "def pair_sum(nums, target):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n"
+    nested += "            if nums[i] + nums[j] == target:\n                return [i, j]\n    return []\n"
+    facts = load_facts("pair-sum")
+
+    def level(code: str | None) -> str:
+        record = replace(record_of(words), code=[CodeVersion(1, 0)] if code else [], final_code=code)
+        return next(f.level for f in evaluate(facts, record) if f.criterion_id == "complexity")
+
+    assert level(None) == "found"
+    assert level(nested) == "conflict"

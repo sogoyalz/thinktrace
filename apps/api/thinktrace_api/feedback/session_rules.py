@@ -584,6 +584,15 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         text = f"At {clock(statement.t_ms)} you gave a constant space, and you also named {what}. If it can grow with "
         text += "the input, the space grows too. If it has a fixed limit, say so."
         return _Judged(GAP, CONFLICT, [statement], text)
+    times_said = [(s, claim) for s, claim in stated if claim.of == complexity.TIME]
+    if (
+        times_said
+        and all(claim.cost == "linear" for _, claim in times_said)
+        and code_facts.loops_over_itself(record.final_code or "")
+    ):
+        text = f"At {clock(times_said[0][0].t_ms)} you gave a linear time, but your final code has a loop over the "
+        text += "input inside another loop over the same input. Count how often the inner one runs in all."
+        return _Judged(GAP, CONFLICT, _unique(s for s, _ in times_said), text)
     unread = _unique(s for s, claim in stated if claim.cost == UNKNOWN)
     if unread and not any(c.of == complexity.TIME and c.cost != UNKNOWN for _, c in stated):
         text = f"At {clock(unread[0].t_ms)} you gave a cost I couldn't read, so I can't say whether it fits. "
