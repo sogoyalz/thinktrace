@@ -302,6 +302,24 @@ async def test_deleting_a_recording_takes_its_words_out_of_the_feedback(
     assert len((await session.scalars(select(Evaluation.id))).all()) == 1
 
 
+async def test_feedback_begun_before_there_were_words_is_deleted_with_them(
+    ada: Speaker, work: Work, session: AsyncSession, tmp_path: Path
+) -> None:
+    """The job began, then the transcript was stored, and the job read it before it finished."""
+    session_id, recording_id = await spoken_session(ada, tmp_path)
+    await work(Listener(TIMED), only=SLOW_KINDS | {FINALIZE_RECORDING})
+    # In these tests now() stands still, so it is when the job began.
+    await session.execute(update(Transcript).values(created_at=func.clock_timestamp()))
+    await session.commit()
+    await work(None)
+    assert TIMED.text in str((await session.scalars(select(Finding.evidence))).all())
+    assert (await ada.send("DELETE", f"/recordings/{recording_id}")).status_code == 204
+    session.expire_all()
+    assert TIMED.text not in str((await session.scalars(select(Finding.evidence))).all())
+    await work(None)
+    assert (await ada.get(f"/sessions/{session_id}/review"))["status"] == "ready"
+
+
 async def test_feedback_that_was_being_made_does_not_bring_deleted_words_back(
     ada: Speaker, work: Work, session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

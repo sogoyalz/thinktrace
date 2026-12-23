@@ -49,12 +49,13 @@ class EmailChanged(BaseModel):
     email: str
 
 
-def _confirm_email(settings: Settings, user: User, new_email: str, token: str) -> Email:
+def _confirm_email(settings: Settings, new_email: str, token: str) -> Email:
+    # No name: the address may be a stranger's (see `greeting` in routers/auth.py).
     return Email(
         to=new_email,
         subject="Confirm your new e-mail for ThinkTrace",
         text=(
-            f"Hi {user.display_name},\n\n"
+            "Hello,\n\n"
             "Open this link within 30 minutes to use this address for your ThinkTrace account:\n"
             f"{settings.web_origin}/change-email#token={token}\n\n"
             "Until then, you sign in with your old address. "
@@ -113,7 +114,7 @@ async def request_email_change(
     token = await issue_token(db, user.id, "change_email", new_email=email)
     audit.record(db, "account.email_change_requested", actor_id=user.id, target_type="user", target_id=user.id)
     await db.commit()
-    background.add_task(send_quietly, mailer, _confirm_email(settings, user, email, token))
+    background.add_task(send_quietly, mailer, _confirm_email(settings, email, token))
     if user.email_verified_at is not None:  # otherwise it may be a stranger's
         background.add_task(send_quietly, mailer, _notice(settings, user))
     return Accepted(message="Open the link we sent to your new address. It works for 30 minutes.")

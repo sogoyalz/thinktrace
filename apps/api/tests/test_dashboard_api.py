@@ -184,7 +184,7 @@ async def test_activity_is_twelve_whole_weeks_by_default(ada: Learner, session: 
     assert [d["minutes"] for d in one["days"]] == [10]
 
 
-@pytest.mark.parametrize("dates", ["from=2026-12-02&to=2026-12-01", "from=2020-01-01&to=2026-12-01"])
+@pytest.mark.parametrize("dates", ["from=2026-12-02&to=2026-12-01", "from=2020-01-01&to=2026-12-01", "to=0001-01-20"])
 async def test_wrong_dates(ada: Learner, dates: str) -> None:
     assert (await ada.get(f"/dashboard/activity?{dates}", 422))["error"]["code"] == "bad_dates"
 

@@ -6,16 +6,19 @@ export function useFilters() {
   const page = Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1);
 
   /** Change some filters. Any change but the page itself goes back to page 1. */
-  function set(changes: Readonly<Record<string, string | null>>) {
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      if (!('page' in changes)) next.delete('page');
-      for (const [key, value] of Object.entries(changes)) {
-        if (value === null || value === '') next.delete(key);
-        else next.set(key, value);
-      }
-      return next;
-    });
+  function set(changes: Readonly<Record<string, string | null>>, replace = false) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (!('page' in changes)) next.delete('page');
+        for (const [key, value] of Object.entries(changes)) {
+          if (value === null || value === '') next.delete(key);
+          else next.set(key, value);
+        }
+        return next;
+      },
+      { replace },
+    );
   }
 
   return {
@@ -27,6 +30,10 @@ export function useFilters() {
     set,
     setPage: (value: number) => {
       set({ page: value === 1 ? null : String(value) });
+    },
+    /** The same, in place of the page the reader is on (see useLastPage). */
+    replacePage: (value: number) => {
+      set({ page: value === 1 ? null : String(value) }, true);
     },
   };
 }

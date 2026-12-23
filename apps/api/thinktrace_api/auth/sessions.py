@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime, timedelta
+from ipaddress import IPv4Address, IPv6Network, ip_address
 
 from fastapi import Request, Response
 from sqlalchemy import select, update
@@ -25,6 +26,8 @@ SESSION_COOKIE = "tt_session"
 SECURE_PREFIX = "__Host-"
 REFRESH_AFTER = timedelta(hours=1)
 MAX_USER_AGENT = 200
+# What a provider gives one customer, at the least.
+IPV6_NETWORK_BITS = 64
 
 
 def now() -> datetime:
@@ -40,9 +43,19 @@ def session_token(request: Request, settings: Settings) -> str | None:
 
 
 def client_ip(request: Request) -> str:
-    """The visitor's address. Behind a proxy that is so only when TRUSTED_PROXIES lists it;
-    otherwise this is the proxy's own address, and a warning is logged."""
-    return request.client.host if request.client else "unknown"
+    """The visitor's address, or their network for IPv6, where one line has 2^64 addresses to
+    choose from. Behind a proxy that is so only when TRUSTED_PROXIES lists it; otherwise this is
+    the proxy's own address, and a warning is logged."""
+    host = request.client.host if request.client else "unknown"
+    try:
+        address = ip_address(host)
+    except ValueError:
+        return host
+    if isinstance(address, IPv4Address):
+        return host
+    if address.ipv4_mapped is not None:
+        return str(address.ipv4_mapped)
+    return str(IPv6Network((int(address), IPV6_NETWORK_BITS), strict=False))
 
 
 async def create_session(

@@ -35,6 +35,7 @@ Start with the [project README](../README.md). These go deeper.
 | [OWNER_DECISIONS.md](OWNER_DECISIONS.md) | What only the owner can decide, with the choices |
 | [PHASE_2_REPORT.md](PHASE_2_REPORT.md) | Sessions, Python, data, feedback and content: what was wrong, what changed, what was measured |
 | [PHASE_3_REPORT.md](PHASE_3_REPORT.md) | Replay, interviewer, feedback wording, trying again, accounts and the keyboard: what changed, and what is left |
+| [FULL_REVIEW.md](FULL_REVIEW.md) | A review of all the code on 23 December 2026: what was read, found, mended and left |
 | [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) | Each finding of the audit of 22 December 2026, and what became of it |
 | [REMEDIATION_REPORT.md](REMEDIATION_REPORT.md) | The report of that work: results, risks that stay, and every file changed |
 | [RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT.md) | May the source be published? The answer, with the evidence |

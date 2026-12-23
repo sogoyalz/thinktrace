@@ -209,6 +209,8 @@ function Answer({ drill, content, place, owner, onAgain, createWorker }: AnswerP
         return;
       }
       change({ findings: [...draft.findings, read.finding] });
+      // Keeping a recording takes a moment, and a second press must not add it again.
+      setEntry({ ...entry, line: '', comment: '' });
     }
     const took = timeSoFar();
     void spoken.finish().then(() => {

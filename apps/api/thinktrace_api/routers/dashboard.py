@@ -137,7 +137,7 @@ class SkillPointOut(BaseModel):
     session_id: uuid.UUID
     problem_title: str
     when: datetime
-    # 0-3, or null for "not observed".
+    # What was found, never a grade (feedback/session_rules.py).
     level: FindingLevel
 
 
@@ -277,8 +277,10 @@ async def activity(
     user_id = require_user_id(viewer)
     last = end or local_day(now(), await user_zone(db, user_id))
     # Whole weeks, from a Monday.
-    first = start or last - timedelta(days=last.weekday() + 7 * (WEEKS - 1))
-    if not 0 <= (last - first).days < MAX_DAYS:
+    before = timedelta(days=last.weekday() + 7 * (WEEKS - 1))
+    # The calendar begins with the year 1, so there may be no such day.
+    first = start or (last - before if last - date.min >= before else None)
+    if first is None or not 0 <= (last - first).days < MAX_DAYS:
         raise AppError(422, "bad_dates", f"Ask for 1 to {MAX_DAYS} days, the first one before the last.")
     days = await queries.days_between(db, user_id, first, last)
     return ActivityOut(

@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import BinaryIO
 from urllib.parse import urlencode
 
+from thinktrace_api.security import same_text
 from thinktrace_api.storage.base import MAX_LINK_SECONDS, StorageError, validate_key, validate_prefix
 
 LINK_PREFIX = "/api/v1/storage"
@@ -97,7 +98,7 @@ class LocalStorage:
             expected = self._signature(validate_key(key), expires)
         except StorageError:
             return False
-        return hmac.compare_digest(expected, signature)
+        return same_text(expected, signature)
 
     def _signature(self, key: str, expires: int) -> str:
         if self.link_key is None:

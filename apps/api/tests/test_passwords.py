@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import asyncio
+import threading
+import time
+
 import pytest
 from argon2 import PasswordHasher
 from argon2.profiles import CHEAPEST
 
+from thinktrace_api.auth import passwords
 from thinktrace_api.auth.passwords import hash_password, verify_password
 
 pytestmark = pytest.mark.anyio
@@ -37,3 +42,22 @@ async def test_outdated_parameters_are_upgraded_on_sign_in() -> None:
     assert matches
     assert upgraded is not None and upgraded != old
     assert await verify_password(upgraded, PASSWORD) == (True, None)
+
+
+async def test_only_a_few_passwords_are_checked_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Each takes 64 MB, so a flood of sign-ins could otherwise use up the server's memory."""
+    guard, running, most = threading.Lock(), 0, 0
+
+    def slowly(_stored: str, _password: str) -> tuple[bool, None]:
+        nonlocal running, most
+        with guard:
+            running += 1
+            most = max(most, running)
+        time.sleep(0.02)
+        with guard:
+            running -= 1
+        return False, None
+
+    monkeypatch.setattr(passwords, "_verify", slowly)
+    await asyncio.gather(*(verify_password("stored", "tried") for _ in range(20)))
+    assert most == passwords.AT_ONCE
