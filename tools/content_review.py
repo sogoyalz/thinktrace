@@ -3,6 +3,7 @@
     python -m tools.content_review status              # how much of each part a person has reviewed
     python -m tools.content_review checks              # what a program noticed, to look at first
     python -m tools.content_review page --reviewer ann # writes private/review/content.html
+    python -m tools.content_review page --reviewer ann --starter # only the five problems to begin with
     python -m tools.content_review apply results.json  # records what was decided in the page
 
 A check by a program is never an approval. Only `apply` records decisions, only from a page a person
@@ -28,6 +29,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
 RECORD = CONTENT / "review" / "decisions.json"
+STARTER = CONTENT / "review" / "starter.json"
 OUT = ROOT / "private" / "review" / "content.html"
 
 # In the order they should be reviewed.
@@ -44,8 +46,9 @@ STEPS = (
 )
 DECISIONS = ("approved", "needs_change", "rejected")
 SCRIPT_STEPS = {
-    "full-interview": 3, "worked-interview": 3, "weak-variant": 3, "contrast-interview": 3,
-    "recovery-interview": 4, "course": 5, "algohear": 6, "debugging": 7, "solution-studio": 7, "comparison": 7,
+    "full-interview": 3, "worked-interview": 3, "weak-variant": 3,
+    # A contrast interview is a flawed start and a recovery as well.
+    "contrast-interview": 4, "recovery-interview": 4, "course": 5, "algohear": 6, "debugging": 7, "solution-studio": 7, "comparison": 7,
 }  # fmt: skip
 # file, the list in it, step
 LISTS = (
@@ -194,6 +197,19 @@ def problem_costs(all_items: list[Item]) -> dict[str, set[str]]:
     }
 
 
+def starter(all_items: list[Item], path: Path = STARTER) -> tuple[list[Item], dict[str, list[str]]]:
+    """The problems to begin with, each with its solution and interviews, and what to look at first."""
+    chosen = _json(path)["problems"]
+    order = [problem["id"] for problem in chosen]
+    found = [
+        item
+        for item in all_items
+        if item.id in {f"{kind}/{name}" for kind in ("problem", "solution") for name in order}
+        or (item.id.startswith("script/") and item.step in (3, 4) and item.body["problem_id"] in order)
+    ]
+    return found, {f"problem/{problem['id']}": problem["look_at"] for problem in chosen}
+
+
 def load_record(path: Path = RECORD) -> dict[str, Any]:
     if path.is_file():
         record: dict[str, Any] = _json(path)
@@ -294,7 +310,7 @@ const ITEMS = __ITEMS__, STEPS = __STEPS__, REVIEWER = __NAME__;
 const KEY = "thinktrace-content-review-" + REVIEWER, PER_PAGE = 20;
 const kept = JSON.parse(localStorage.getItem(KEY) || "{}");
 const $ = id => document.getElementById(id);
-STEPS.forEach((name, i) => $("step").add(new Option(`${i + 1}. ${name}`, i)));
+STEPS.forEach((name, i) => ITEMS.some(item => item.step === i) && $("step").add(new Option(`${i + 1}. ${name}`, i)));
 const mine = item => kept[item.id]?.sha256 === item.sha256 ? kept[item.id] : null;
 const decided = item => mine(item)?.decision || item.state;
 const LABELS = {approved: "Approve", needs_change: "Needs a change", rejected: "Reject"};
@@ -339,7 +355,13 @@ render();
 """
 
 
-def page(all_items: list[Item], record: Mapping[str, Any], reviewer: str, clips: Mapping[str, str]) -> str:
+def page(
+    all_items: list[Item],
+    record: Mapping[str, Any],
+    reviewer: str,
+    clips: Mapping[str, str],
+    look_at: Mapping[str, list[str]] | None = None,
+) -> str:
     costs = problem_costs(all_items)
     rows = [
         {
@@ -348,7 +370,7 @@ def page(all_items: list[Item], record: Mapping[str, Any], reviewer: str, clips:
             "title": html.escape(item.title),
             "state": state(item, record),
             "sha256": item.sha,
-            "notices": [html.escape(notice) for notice in notices(item, costs)],
+            "notices": [html.escape(n) for n in [*(look_at or {}).get(item.id, []), *notices(item, costs)]],
             "body": _show(item.body),
             "sounds": [[html.escape(clip), html.escape(clips[clip], quote=True)] for clip in item.sounds if clip in clips],
         }
@@ -382,12 +404,17 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("status")
     commands.add_parser("checks")
-    commands.add_parser("page").add_argument("--reviewer", required=True)
+    page_command = commands.add_parser("page")
+    page_command.add_argument("--reviewer", required=True)
+    page_command.add_argument("--starter", action="store_true", help="only the problems in content/review/starter.json")
     commands.add_parser("apply").add_argument("results", type=Path)
     args = parser.parse_args(argv)
     all_items, record = items(), load_record()
     if args.command == "status":
         print(status(all_items, record))
+        few, _ = starter(all_items)
+        states = Counter(state(item, record) for item in few)
+        print(f"\nTo begin with (page --starter): {states['approved']} of {len(few)} approved")
     elif args.command == "checks":
         costs = problem_costs(all_items)
         noticed = [(item, found) for item in all_items if (found := notices(item, costs))]
@@ -396,8 +423,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(noticed)} of {len(all_items)} items have something to look at. None is approved by this.")
     elif args.command == "page":
         OUT.parent.mkdir(parents=True, exist_ok=True)
-        OUT.write_text(page(all_items, record, args.reviewer, sounds()), encoding="utf-8")
-        print(f"wrote {OUT.relative_to(ROOT)}: {len(all_items)} items. Open it in a browser.")
+        chosen, look_at = starter(all_items) if args.starter else (all_items, {})
+        OUT.write_text(page(chosen, record, args.reviewer, sounds(), look_at), encoding="utf-8")
+        print(f"wrote {OUT.relative_to(ROOT)}: {len(chosen)} items. Open it in a browser.")
     else:
         refused = apply(all_items, _json(args.results), record)
         RECORD.parent.mkdir(parents=True, exist_ok=True)

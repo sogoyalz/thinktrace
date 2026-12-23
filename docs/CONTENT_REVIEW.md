@@ -25,12 +25,16 @@ Open `private/review/content.html`. It works without a network and keeps your de
 | 1. Problems | 30 | Can it be understood without the examples? Do the limits, the examples and the assumptions agree? |
 | 2. Reference solutions | 30 | Is the argument for correctness sound? Are the costs right, with the space of the call stack? |
 | 3. Knowledge questions | 287 | Is each point true as it stands, and for every system? Is an important point missing? |
-| 4. Strong and weak interviews | 65 | Is the strong one really strong? Is the weak one weak for the reason that is given, and not mocked? |
-| 5. Recovery interviews | 25 | Is the recovery one that a nervous person could copy? |
+| 4. Strong and weak interviews | 60 | Is the strong one really strong? Is the weak one weak for the reason that is given, and not mocked? |
+| 5. Recovery interviews | 30 | Is the recovery one that a nervous person could copy? |
 | 6. Communication lessons | 16 | Is the advice right for people who pause, stammer or speak English as another language? |
 | 7. AlgoHear lessons | 30 | Can it be followed by ear alone? |
 | 8. Debugging and comparing | 81 | Is the bug the one described? Is the comparison fair? |
 | 9. Everything else | 402 | The same |
+
+**Begin small.** `page --reviewer yourname --starter` shows only five problems, each with its solution and its three interviews: 25 items. They are Pair Sum, Longest Unique Window, Balanced Delimiters, Course Order and Fewest Coins, one for each of five ways of thinking (`content/review/starter.json`). Solve each problem yourself before you open part 2. The notes on what to look at first came from preparing the page and approve nothing.
+
+**How the 90 interviews are counted.** Each of the 30 problems has a strong, a weak and a recovery interview. Five strong ones are named `-good` (category `worked-interview`) and 25 `-strong` (`full-interview`). Five recoveries have the category `contrast-interview` and 25 `recovery-interview`. The feedback benchmark uses the 25 named `-strong`, all 30 recoveries and all 30 weak ones.
 
 Then save the decisions to a file and record them:
 
@@ -57,5 +61,7 @@ All recordings stay private until the question of rights is settled (`content/au
 While the audit's findings were fixed, the 30 problems, their solutions and all 287 knowledge answers were read once for technical mistakes, with computer help. This is **not** an approval by a person, and no item is marked because of it.
 
 No false statement was found. Four were not exact, and were corrected: how long priority inversion lasts, what happens at a memory limit of a control group, which columns `GROUP BY` allows, and when a frozen dataclass can be a key.
+
+On 23 December 2026 the solutions of the five starter problems were compared with other solutions, written from the statements alone: 27,000 runs with random inputs, and no wrong answer. The tests' expected answers agree as well, apart from three large ones that were not compared.
 
 Not read this time: the 90 interviews, the lessons and the drills. Their scripts went through a technical check on 15 December 2026 (`docs/archive/2026-12-15-audit/TECHNICAL_CONTENT_AUDIT.md`).

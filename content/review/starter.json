@@ -1,0 +1,48 @@
+{
+ "schema_version": 1,
+ "note": "Five problems to review first, each with another way of thinking. What to look at was found while preparing the review, with computer help. It is not a review, and nothing here is approved: decisions are in decisions.json.",
+ "problems": [
+  {
+   "id": "pair-sum",
+   "pattern": "remember what was seen",
+   "look_at": [
+    "Hint 2 comes close to naming the map. Is that right for a second hint?",
+    "The rubric's own phrases, said one after another, count as found in four of the six parts of the feedback. Would you want more than the phrases?"
+   ]
+  },
+  {
+   "id": "longest-unique-window",
+   "pattern": "a window that keeps a rule",
+   "look_at": [
+    "Hint 1 already says to keep a window, which is most of the idea.",
+    "The input is printable ASCII, so k is at most 95. Should the costs say so? Growing from every start is then n times k, not n squared.",
+    "The rubric for communication asks for the window rule, which is part of correctness."
+   ]
+  },
+  {
+   "id": "balanced-delimiters",
+   "pattern": "last in, first out",
+   "look_at": [
+    "Both assumptions only repeat the statement. Is there one that a learner has to ask about?"
+   ]
+  },
+  {
+   "id": "course-order",
+   "pattern": "order in a graph",
+   "look_at": [
+    "The rubric for the approach has only names, Kahn's algorithm and DFS colouring. A learner who describes the idea without the name should count too.",
+    "Disconnected groups are named as an edge case, and no test is called that. Is one of the tests enough?",
+    "There is no slow first solution to start from, unlike in the other four."
+   ]
+  },
+  {
+   "id": "fewest-coins",
+   "pattern": "build on smaller answers",
+   "look_at": [
+    "The first solution is called exponential, which is right for plain recursion. The reference code keeps its results, to be quick in the tests, so the code itself is not exponential. Learners do not see this code.",
+    "Hint 1 says that the largest coin first can fail, and to start with small amounts. Is that too much for a first hint?",
+    "The rubric for communication asks for the sentinel, which only some solutions have."
+   ]
+  }
+ ]
+}
