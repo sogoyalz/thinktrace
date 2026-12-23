@@ -69,7 +69,7 @@ This builds the image and the site and runs everything on your own computer behi
 
    The bucket's address is the start of the links that the API gives out: `S3_ENDPOINT`, without the bucket's name. For staging, add `VITE_HIDE_FROM_SEARCH=true`.
 9. **The proxy.** Open the site and read the API's log. If it says "a proxy is not listed in TRUSTED_PROXIES", set `TRUSTED_PROXIES` to the host's range of proxy addresses, from its documentation. Until then all visitors share one sign-in limit. If a CDN also stands in front of the API, its addresses belong in the list too.
-10. **Clips**, if you want to hear them as an admin. From the computer that has them, with `STORAGE_BACKEND=s3` and the `S3_` settings in the shell: `thinktrace-api upload-audio`. This puts licensed audio on somebody else's server, so confirm the rights first. `AUDIO_PUBLIC` stays off.
+10. **Clips**, if visitors are to hear the lessons. From the computer that has them, with `STORAGE_BACKEND=s3` and the `S3_` settings in the shell: `thinktrace-api upload-audio`. This puts licensed audio on somebody else's server, so settle the open points in [OWNER_DECISIONS.md](OWNER_DECISIONS.md), 3, first. `AUDIO_PUBLIC` is on in both templates: with the clips there, every visitor hears them. Set it to `false` for a text-only site.
 
 **Speech to text** (decision D4) is off. To offer it, build the worker's image with `--build-arg SPEECH=1` and put the model's files on a disk the worker can read, with `SPEECH_MODEL` set to that folder. The image never holds the model, and nothing downloads it by itself. `preflight` in the worker says whether it loads. Expect to need more memory and processor time, and measure before switching it on.
 

@@ -28,7 +28,7 @@ The audit read about 56 source files in depth and measured the rest by tests and
 | TT-14 | High | Feedback has never been compared with people | Open: procedure ready, needs people | V |
 | TT-15 | High | No person has reviewed the teaching content | Open: tools ready, needs a person | V |
 | TT-16 | High | Nobody has listened to the audio | Open: tools ready, needs a person | V |
-| TT-17 | High | The right to publish the audio is not settled | Open: owner decides | B (with audio), V |
+| TT-17 | High | The right to publish the audio is not settled | Open: playing on the site is decided, the provider's terms are not settled | B (with audio), V |
 | TT-18 | Medium | No licence chosen | Resolved | |
 | TT-19 | Medium | No address for security reports | Open: prepared, turned on right after the switch | |
 | TT-20 | Low | Provider details in tracked files | Open: harmless, owner accepts or removes | |
@@ -139,9 +139,9 @@ The audit read about 56 source files in depth and measured the rest by tests and
 
 ### TT-17 to TT-20. What only the owner can decide
 
-- **What really blocks the source.** Nothing of these any more. TT-18 did: the licence file said things that would be false in a public repository. The owner chose MIT for the code and CC BY-NC-SA 4.0 for the content on 22 December 2026, and both are applied. TT-19 can only be finished once the repository is public, because GitHub offers the form only there. TT-20 names a plan, credits and public ids of voices, no key and no account; it needs a yes, not a repair. TT-17 is about the recordings, which are not in the repository.
+- **What really blocks the source.** Nothing of these any more. TT-18 did: the licence file said things that would be false in a public repository. The owner chose MIT for the code and CC BY-NC-SA 4.0 for the content on 22 December 2026, and both are applied. TT-19 can only be finished once the repository is public, because GitHub offers the form only there. TT-20 names a plan, credits and public ids of voices, no key and no account; it needs a yes, not a repair. TT-17 is about the recordings, which are not in the repository. The owner chose on 22 December 2026 that every visitor hears them on the site. It stays open until the provider has answered in writing about use after the paid plan ends, and its use policy and age rule have been checked. Handing out the files is not part of that choice.
 - **Ready.** [LICENSING.md](LICENSING.md) has the licences and their scope. [OWNER_DECISIONS.md](OWNER_DECISIONS.md) has the choices for the recordings, the security address and the provider details, and how to carry each out. `THIRD_PARTY_NOTICES.md` lists every package that ships, written and checked by `scripts/third_party.py`. [PUBLISHING.md](PUBLISHING.md) has the steps.
-- **Blocker.** The owner's decisions. Nothing was chosen.
+- **Blocker.** The owner's decisions that are left: the provider's terms, the security address and the provider details.
 
 ### TT-21. Never deployed
 

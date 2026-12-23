@@ -25,7 +25,7 @@
 | Questions: 287 knowledge, 40 resume, 32 behavioural, 20 system design | 379 |
 | Drills, in eight kinds | 350 |
 | Example replays | 35 |
-| Recorded clips, about 4.6 hours; private, not in the repository | 2,282 |
+| Recorded clips, about 4.6 hours. The files are kept outside the repository; a site that has them plays them to every visitor | 2,282 |
 
 The words are drafts made with AI help. The voices are made by a computer.
 
@@ -49,7 +49,7 @@ Run on 22 December 2026 on one Mac (Apple M5, 16 GB).
 | Check | Result |
 |---|---|
 | API tests, with a real database | 1,155 passed |
-| Website unit tests | 802 passed |
+| Website unit tests | 803 passed |
 | Content and tool tests | 1,404 passed |
 | Browser journeys in Chrome | All 64 passed; the one for speech to text needs a model that is not in the repository |
 | The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there. Not run in full on the new look |
@@ -61,7 +61,9 @@ Run on 22 December 2026 on one Mac (Apple M5, 16 GB).
 | A fresh copy of the repository, without recordings or keys | Installs, builds, passes its tests (one skipped: the optional speech package) and the browser journeys (60 passed, one skipped: speech to text) |
 | Coverage of the API | 97.4% of lines, 84.2% of branches, measured before the last small changes. The website is not measured |
 
-These were run on this Mac. On GitHub, all six jobs of the checks and the dependency audit passed on `739d22e`.
+These were run on this Mac.
+
+**On GitHub:** all six jobs passed on `7f97a71`. On `5879473`, the new look, five passed. The sixth, the browser journeys, was ended after 13 minutes by an internal error of GitHub, so it has no result for that commit.
 
 | Speed | Result |
 |---|---|
@@ -87,6 +89,6 @@ Nothing in this list stops version 1.0.
 
 - The feedback can miss a good explanation in other words, and accept a false one that uses the right words.
 - Tests run in the learner's browser, so results can be faked and hidden tests can be read. Nothing depends on them.
-- The recordings are not in the repository. A copy of it works in text mode.
+- The recordings are not in the repository. A fresh copy allows sound but has none to play, so it works as text.
 - Not tried: a real host, bucket and mail service; real phones; screen readers; Windows ([ACCESSIBILITY.md](ACCESSIBILITY.md)).
 - No outside expert has tested the security ([SECURITY.md](SECURITY.md)).

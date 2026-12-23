@@ -1,10 +1,10 @@
 """Audio clips: a short-lived link for each clip, given only to people allowed to play audio.
 
 GET /audio/{asset_id} answers 302 with a link that works for five minutes, or 403 with code
-"audio_unavailable" (decision D1: audio is off for the public until the owner confirms the
-rights). Allowed: admins, everyone while AUDIO_PUBLIC is on, and the testers listed in
-AUDIO_TESTERS (see flags.py). Links are secrets while they last, so they are never logged
-(the access log records the path only).
+"audio_unavailable". Allowed: everyone while AUDIO_PUBLIC is on, which is the default
+(decision D1), and otherwise admins and the testers listed in AUDIO_TESTERS (see flags.py).
+Links are secrets while they last, so they are never logged (the access log records the path
+only).
 
 With local storage (development) the link points at GET /storage/{key} on this API, which
 checks the link's signature and serves the file with range requests. With a bucket the link

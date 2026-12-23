@@ -1556,8 +1556,8 @@ Follow section 2. Prepare deployment for the hosting choice in decision D2, with
 - Dockerfile for the API and worker, static build for the web, environment configuration for
   staging and production, database migrations on deploy, bucket setup (private), backups and
   a restore rehearsal plan, uptime check on /health.
-- docs/LAUNCH_CHECKLIST.md: owner decisions D1-D8 answered, rights confirmed in
-  content/audio/rights.json before AUDIO_PUBLIC is turned on, legal drafts reviewed,
+- docs/LAUNCH_CHECKLIST.md: owner decisions D1-D8 answered, the open points
+  about the audio settled (AUDIO_PUBLIC is on by default since 22 December 2026), legal drafts reviewed,
   admin account created, content release activated, flagged clips reviewed, backups tested.
 Stop and ask the owner before any deploy, domain purchase, paid plan or account creation.
 ```

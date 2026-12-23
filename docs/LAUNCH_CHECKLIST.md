@@ -8,7 +8,7 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 
 | | Decision | What the code does until you decide |
 |---|---|---|
-| [ ] | **D1** Are the recordings allowed on a public site? | Public sound is off. Everything has text |
+| [ ] | **D1** Sound on the public site. The owner chose it on 22 December 2026. Still to do: the provider's written answer on use after the paid plan ends, its use policy, and the age rule ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 3) | Public sound is **on**, also in the staging and production templates. For a text-only launch set `AUDIO_PUBLIC=false`, check that the page **Switches** does not turn it on again, and do not upload the clips. Admins and listed testers can still hear clips that are there |
 | [ ] | **D2** Which hosts for the website, the API, the database and the files, and in which region? | Works with any. `DEPLOYMENT.md` lists what each must offer |
 | [ ] | **D3** Offer "Continue with Google" at launch, next to e-mail and password? | Both exist. Google is off until the API has its two keys |
 | [ ] | **D4** Offer speech to text at launch? It needs a bigger server | Off |
