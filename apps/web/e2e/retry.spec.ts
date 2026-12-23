@@ -4,7 +4,7 @@
  * without the other. Typed notes are enough when the browser gives no microphone.
  */
 import { type Page, expect, test } from '@playwright/test';
-import { API, PACE, expectNoAxeViolations, signUp, typeCode } from './support.ts';
+import { API, PACE, expectNoAxeViolations, signInAs, typeCode } from './support.ts';
 
 const EDITOR = 'Solution in Python';
 const FIRST_NOTE = 'I compare every pair, so it takes O(n^2) time.';
@@ -41,7 +41,7 @@ const notes = (page: Page) => page.getByRole('textbox', { name: 'Your notes' });
 
 test('a second attempt starts empty, and the first one stays as it was', async ({ page }) => {
   test.setTimeout(150_000 * PACE);
-  await signUp(page, 'Tries Again', 'e2e-retry@example.com');
+  await signInAs(page, 'e2e-retry@example.com');
   await page.goto('/practice/pair-sum/setup');
   await page.getByRole('button', { name: 'Start the session' }).click();
   await expect(page).toHaveURL(/\/practice\/session\/[0-9a-f-]{36}$/);

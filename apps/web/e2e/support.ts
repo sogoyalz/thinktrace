@@ -111,6 +111,11 @@ export async function signInAsLeaver(page: Page): Promise<boolean> {
   return signIn(page, 'e2e-leaver@example.com');
 }
 
+/** An account of its own that scripts/e2e-api.sh makes for one journey. */
+export async function signInAs(page: Page, email: string): Promise<void> {
+  expect(await signIn(page, email)).toBe(true);
+}
+
 /** The admin account that scripts/e2e-api.sh makes. */
 export async function signInAsAdmin(page: Page): Promise<void> {
   expect(await signIn(page, 'e2e-admin@example.com')).toBe(true);

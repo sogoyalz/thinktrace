@@ -64,7 +64,11 @@ async def accounts(url: str) -> None:
     await _create_admin(url, "e2e-admin@example.com", "Test Admin", PASSWORD)
     database = Database.from_url(url)
     async with database.sessions() as session:
-        for email, name in (("e2e-leaver@example.com", "Leaver"), ("e2e-connects@gmail.com", "Connects")):
+        for email, name in (
+            ("e2e-leaver@example.com", "Leaver"),
+            ("e2e-connects@gmail.com", "Connects"),
+            ("e2e-retry@example.com", "Tries Again"),
+        ):
             user = User(email=email, display_name=name, password_hash=hash_password_sync(PASSWORD))
             session.add(user)
             await session.flush()
