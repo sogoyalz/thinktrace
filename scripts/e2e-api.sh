@@ -3,8 +3,8 @@
 #   - a fresh `thinktrace_e2e` database each run, so accounts and rate limits from earlier runs
 #     never get in the way (the development database is not touched);
 #   - the practice problems from content/, imported and made active;
-#   - one admin account, and one for the journey that deletes its account, with a password that
-#     is only for this database;
+#   - one admin account, one for the journey that deletes its account and one that is connected to
+#     Google, with a password that is only for this database;
 #   - e-mails written to .local/e2e-outbox, where the tests read the links;
 #   - recordings kept in .local/e2e-storage, away from the development ones;
 #   - port 8766, allowing only the test web server on http://127.0.0.1:5174;
@@ -37,6 +37,10 @@ export EMAIL_OUTBOX_DIR="$ROOT/.local/e2e-outbox$SUFFIX"
 export STORAGE_LOCAL_DIR="$ROOT/.local/e2e-storage$SUFFIX"
 export SIGNUP_MODE=open
 export AUDIO_PUBLIC=false
+# Google sign-in against a stand-in that Playwright starts too, never against the real one.
+export GOOGLE_STAND_IN="http://127.0.0.1:${E2E_GOOGLE_PORT:-8767}"
+export GOOGLE_CLIENT_ID="stand-in.apps.example"
+export GOOGLE_CLIENT_SECRET="a stand-in for the secret"
 # On, so that the pages for it can be tried. Only learners who agree to it are transcribed.
 export TRANSCRIPTION_ENABLED=true
 
@@ -60,10 +64,11 @@ async def accounts(url: str) -> None:
     await _create_admin(url, "e2e-admin@example.com", "Test Admin", PASSWORD)
     database = Database.from_url(url)
     async with database.sessions() as session:
-        leaver = User(email="e2e-leaver@example.com", display_name="Leaver", password_hash=hash_password_sync(PASSWORD))
-        session.add(leaver)
-        await session.flush()
-        session.add(UserSettings(user_id=leaver.id))
+        for email, name in (("e2e-leaver@example.com", "Leaver"), ("e2e-connects@gmail.com", "Connects")):
+            user = User(email=email, display_name=name, password_hash=hash_password_sync(PASSWORD))
+            session.add(user)
+            await session.flush()
+            session.add(UserSettings(user_id=user.id))
         await session.commit()
     await database.dispose()
 

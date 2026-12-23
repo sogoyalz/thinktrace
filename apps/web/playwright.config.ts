@@ -10,7 +10,7 @@
  * (`pnpm exec playwright install webkit firefox`, or E2E_EXECUTABLE for one that is there).
  */
 import { defineConfig } from '@playwright/test';
-import { API, API_PORT, SUFFIX, WEB, WEB_PORT } from './e2e/slot.ts';
+import { API, API_PORT, GOOGLE_PORT, SUFFIX, WEB, WEB_PORT } from './e2e/slot.ts';
 
 // Each run at the same time needs a slot of its own: E2E_SLOT=1, 2 and so on (see e2e/slot.ts).
 
@@ -41,13 +41,27 @@ export default defineConfig({
   },
   webServer: [
     {
+      command:
+        `uv run --quiet python -m tests.google_server --port ${String(GOOGLE_PORT)} ` +
+        `--redirect-uri ${API}/api/v1/auth/google/callback`,
+      cwd: '../api',
+      url: `http://127.0.0.1:${String(GOOGLE_PORT)}`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    {
       command: 'bash ../../scripts/e2e-api.sh',
       url: `${API}/health`,
       reuseExistingServer: false,
       timeout: 300_000,
       stdout: 'ignore',
       stderr: 'pipe',
-      env: { E2E_SUFFIX: SUFFIX, E2E_API_PORT: String(API_PORT), E2E_WEB_PORT: String(WEB_PORT) },
+      env: {
+        E2E_SUFFIX: SUFFIX,
+        E2E_API_PORT: String(API_PORT),
+        E2E_WEB_PORT: String(WEB_PORT),
+        E2E_GOOGLE_PORT: String(GOOGLE_PORT),
+      },
     },
     {
       // Its own port and dependency cache, so it can run next to `pnpm dev`; --bypass-lock
