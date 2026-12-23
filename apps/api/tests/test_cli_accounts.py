@@ -76,7 +76,14 @@ def test_create_admin_refuses_a_bad_address(engine: Engine) -> None:
 
 def test_create_admin_promotes_an_existing_account_without_a_password(engine: Engine) -> None:
     with Session(engine) as session:
-        session.add(User(email="learner@cli.example.com", password_hash="kept", display_name="Learner"))
+        session.add(
+            User(
+                email="learner@cli.example.com",
+                password_hash="kept",
+                display_name="Learner",
+                email_verified_at=datetime.now(UTC),
+            )
+        )
         session.commit()
     result = runner.invoke(cli, ["create-admin", "--email", "learner@cli.example.com"])
     assert result.exit_code == 0, result.output
@@ -87,6 +94,19 @@ def test_create_admin_promotes_an_existing_account_without_a_password(engine: En
     again = runner.invoke(cli, ["create-admin", "--email", "learner@cli.example.com"])
     assert "already an admin" in again.output
     assert len(_actions(engine)) == 1
+
+
+def test_create_admin_does_not_promote_an_address_nobody_confirmed(engine: Engine) -> None:
+    """Anyone can sign up with the owner's address before the owner does."""
+    with Session(engine) as session:
+        session.add(User(email="squatted@cli.example.com", password_hash="a stranger's", display_name="Owner"))
+        session.commit()
+    result = runner.invoke(cli, ["create-admin", "--email", "squatted@cli.example.com"])
+    assert result.exit_code == 1
+    assert "has not been confirmed" in result.output
+    user = _user(engine, "squatted@cli.example.com")
+    assert user is not None and user.role == "learner"
+    assert _actions(engine) == []
 
 
 def test_create_invite_shows_the_code_once_and_stores_its_hash(engine: Engine) -> None:
