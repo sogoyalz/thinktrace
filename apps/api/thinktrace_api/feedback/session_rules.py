@@ -67,6 +67,23 @@ _CHANGED = re.compile(
     re.IGNORECASE,
 )
 _TEST_WORDS = re.compile(r"\b(test\w*|edge|(?<!base )cases?|examples?|try|check with)\b", re.IGNORECASE)
+# "I did not test ...", "I haven't tried ...", "I will not assume anything": it was not done. "I
+# can't assume that it is sorted" does say something about the input.
+_NOT_DONE = re.compile(
+    r"(?:\bnot|\bnever|n['\u2019]t)\s+(?:(?:test|try|tried|check|confirm|clarif)\w*|assum\w+ anything)\b",
+    re.IGNORECASE,
+)
+# The tests as the reason: "it passed every test, so it always works", "because all tests pass".
+# Tests show that some inputs work, never that all do.
+_PASSED = (
+    r"(?:\b(?:tests?|examples?)\b[^.;]*?\b(?:pass(?:e[sd]|ing)?|green|works?|gives? the (?:right|correct|expected))\b"
+    r"|\bpass(?:e[sd]|ing)\b[^.;]*?\b(?:tests?|examples?)\b)"
+)
+_TESTS_AS_REASON = re.compile(
+    rf"\b(?:because|since)\s+(?:\w+\s+){{0,2}}{_PASSED}|"
+    rf"{_PASSED}[^.;]*\b(?:so|therefore|hence|which means|that means)\b",
+    re.IGNORECASE,
+)
 _DECISION = re.compile(
     r"\b(i'll|i will|i'd|i would|i can|i keep|i use|i need|i count|i start|i add|i check|i want|let me|my plan|"
     r"first,|then i|the (?:idea|plan|approach|map|set|stack|queue|heap|table|window|state|key) )\b",
@@ -233,6 +250,7 @@ def _assumptions(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
         and (s.text.endswith("?") or _ASSUME.search(s.text) is not None)
         and _about(facts, s)
         and not is_denied(s.text)
+        and (s.text.endswith("?") or _NOT_DONE.search(s.text) is None)
     ]
     covered = _matched([*criterion.expected, *facts.assumptions], early)
     if not asked and not covered:
@@ -299,7 +317,8 @@ def _approach(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Jud
     concepts = _concepts(named, covered, structures)
     related = _unique(s for found in (named, covered, structures) for quotes in found.values() for s in quotes)
     changed = [s for s in statements if _CHANGED.search(s.text) and len(ideas(s.text)) >= 4 and _about(facts, s)]
-    if not related and not changed:
+    missing = _not_in_the_code(record, changed[0].t_ms if changed else 0)
+    if not related and not changed and missing is None:
         text = (
             "I didn't find a description of an approach that I know for this problem. You may have had one clearly in "
         )
@@ -307,7 +326,6 @@ def _approach(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Jud
             "mind, or used one I don't know. Next time, say the idea in a sentence or two before you write the code."
         )
         return _not_seen(text)
-    missing = _not_in_the_code(record, changed[0].t_ms if changed else 0)
     if missing is not None:
         statement, what = missing
         text = f"At {clock(statement.t_ms)} you said you use {what}, but I didn't find one in your final code. If you "
@@ -365,7 +383,7 @@ def _argues(text: str) -> bool:
 
 
 def _correctness(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
-    statements = [s for s in record.statements if not s.text.endswith("?")]
+    statements = [s for s in record.statements if not s.text.endswith("?") and not _TESTS_AS_REASON.search(s.text)]
     covered = {
         point: found
         for point, found in _matched(criterion.expected, statements).items()
@@ -510,7 +528,11 @@ def _cases_in(text: str, cases: Iterable[str]) -> set[str]:
 
 
 def _testing(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
-    said = [s for s in record.statements if not s.text.endswith("?") and not is_denied(s.text)]
+    said = [
+        s
+        for s in record.statements
+        if not s.text.endswith("?") and not is_denied(s.text) and _NOT_DONE.search(s.text) is None
+    ]
     cases: set[str] = set()
     quotes = []
     for statement in said:

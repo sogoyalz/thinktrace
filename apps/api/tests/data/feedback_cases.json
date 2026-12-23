@@ -1,0 +1,354 @@
+[
+ {
+  "id": "assumptions-clear",
+  "part": "assumptions",
+  "words": "Can the list be empty? I assume an index may not be used twice, so i and j must be different.",
+  "code": null,
+  "submit": null,
+  "wanted": "found"
+ },
+ {
+  "id": "assumptions-deceptive",
+  "part": "assumptions",
+  "words": "Can I reuse a value?",
+  "code": null,
+  "submit": null,
+  "wanted": "not_observed"
+ },
+ {
+  "id": "assumptions-deceptive-denied",
+  "part": "assumptions",
+  "words": "I will not assume anything about the input. The list cannot be empty.",
+  "code": null,
+  "submit": null,
+  "wanted": "not_observed"
+ },
+ {
+  "id": "assumptions-paraphrase",
+  "part": "assumptions",
+  "words": "Is it fine if both positions point at the same spot, or do they have to be different? I take it that any pair that works is okay.",
+  "code": null,
+  "submit": null,
+  "wanted": "found"
+ },
+ {
+  "id": "assumptions-omission",
+  "part": "assumptions",
+  "words": "I will use a map from each value to its index, because then the partner is found at once.",
+  "code": null,
+  "submit": null,
+  "wanted": "not_observed"
+ },
+ {
+  "id": "assumptions-changed",
+  "part": "assumptions",
+  "words": "I assume the list is sorted. Actually, nothing says the input is sorted, so I assume it can be in any order.",
+  "code": null,
+  "submit": null,
+  "wanted": "found"
+ },
+ {
+  "id": "approach-clear",
+  "part": "approach",
+  "words": "For each value I look up target minus value in a map of the earlier values, because that finds its partner in one step. Checking every pair would also work, but it is slower.",
+  "code": "map",
+  "submit": null,
+  "wanted": "found"
+ },
+ {
+  "id": "approach-deceptive",
+  "part": "approach",
+  "words": "I use a hash map.",
+  "code": "map",
+  "submit": null,
+  "wanted": "partly"
+ },
+ {
+  "id": "approach-deceptive-code",
+  "part": "approach",
+  "words": "I will sort the list and move two pointers inwards until the sum fits.",
+  "code": "map",
+  "submit": null,
+  "wanted": "conflict"
+ },
+ {
+  "id": "approach-paraphrase",
+  "part": "approach",
+  "words": "I walk through the numbers once and remember where I met each one. When the number that would complete the sum was met before, I return both places.",
+  "code": "map",
+  "submit": null,
+  "wanted": "found",
+  "today": "not_observed",
+  "why": "Says the idea without the words map, look up or complement."
+ },
+ {
+  "id": "approach-omission",
+  "part": "approach",
+  "words": "It takes linear time, because each value is visited once.",
+  "code": "map",
+  "submit": null,
+  "wanted": "not_observed"
+ },
+ {
+  "id": "approach-changed",
+  "part": "approach",
+  "words": "First I sort the list and use two pointers. Actually, sorting loses the original indices, so I will switch to a map from each value to its index.",
+  "code": "map",
+  "submit": null,
+  "wanted": "found"
+ },
+ {
+  "id": "correctness-clear",
+  "part": "correctness",
+  "words": "When the second index of a valid pair is reached, every earlier value is already in the map, so its complement is always found.",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "found"
+ },
+ {
+  "id": "correctness-deceptive",
+  "part": "correctness",
+  "words": "It passed every test, so it always works.",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "partly"
+ },
+ {
+  "id": "correctness-deceptive-2",
+  "part": "correctness",
+  "words": "It works because all the tests passed for every input I tried.",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "partly"
+ },
+ {
+  "id": "correctness-deceptive-3",
+  "part": "correctness",
+  "words": "Every example gives the right indices, so the map must always return the correct pair.",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "partly"
+ },
+ {
+  "id": "correctness-paraphrase",
+  "part": "correctness",
+  "words": "By the time I get to the later number of a pair, I have stored the earlier one, so I cannot miss it. Checking before storing means a number never pairs with itself.",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "found"
+ },
+ {
+  "id": "correctness-omission",
+  "part": "correctness",
+  "words": "I use a map from value to index.",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "partly"
+ },
+ {
+  "id": "correctness-changed",
+  "part": "correctness",
+  "words": "Inserting first is always safe. Actually, that is wrong, because a value could then pair with itself, so I must always check before inserting.",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "found"
+ },
+ {
+  "id": "correctness-good-broken",
+  "part": "correctness",
+  "words": "When the second index of a valid pair is reached, every earlier value is already in the map, so its complement is always found.",
+  "code": "map",
+  "submit": "fail",
+  "wanted": "conflict"
+ },
+ {
+  "id": "correctness-negated",
+  "part": "correctness",
+  "words": "It is not true that every earlier value is already in the map when the second index is reached.",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "partly"
+ },
+ {
+  "id": "complexity-clear",
+  "part": "complexity",
+  "words": "It takes O(n) time, because each value is visited once, and O(n) extra space for the map.",
+  "code": "map",
+  "submit": null,
+  "wanted": "found"
+ },
+ {
+  "id": "complexity-deceptive",
+  "part": "complexity",
+  "words": "It takes O(n) time and constant space, because I only keep the earlier values in a map.",
+  "code": "map",
+  "submit": null,
+  "wanted": "conflict"
+ },
+ {
+  "id": "complexity-deceptive-pairs",
+  "part": "complexity",
+  "words": "It takes O(n) time and O(1) space, because each value is visited once.",
+  "code": "pairs",
+  "submit": null,
+  "wanted": "conflict",
+  "today": "found",
+  "why": "The rules do not count nested loops, so a wrong linear claim passes when linear is a usual cost."
+ },
+ {
+  "id": "complexity-paraphrase",
+  "part": "complexity",
+  "words": "I touch every number a single time, so the running time is proportional to the length of the list, and in the worst case the map holds all of them, so the memory is linear too.",
+  "code": "map",
+  "submit": null,
+  "wanted": "found"
+ },
+ {
+  "id": "complexity-omission",
+  "part": "complexity",
+  "words": "It should be fast enough.",
+  "code": "map",
+  "submit": null,
+  "wanted": "not_observed"
+ },
+ {
+  "id": "complexity-changed",
+  "part": "complexity",
+  "words": "It is quadratic. Actually, I was wrong: each value is visited once, so it is linear time, with linear space for the map.",
+  "code": "map",
+  "submit": null,
+  "wanted": "found"
+ },
+ {
+  "id": "testing-clear",
+  "part": "testing",
+  "words": "I would test an empty list, which should return an empty list, and [3, 3] with target 6, two duplicate values, which should return [0, 1].",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "found"
+ },
+ {
+  "id": "testing-deceptive",
+  "part": "testing",
+  "words": "I would test duplicates.",
+  "code": "map",
+  "submit": null,
+  "wanted": "partly"
+ },
+ {
+  "id": "testing-deceptive-2",
+  "part": "testing",
+  "words": "I would test duplicates, an empty list and negative values.",
+  "code": "map",
+  "submit": null,
+  "wanted": "partly",
+  "today": "found",
+  "why": "Cases without expected results still count; the text asks for what each should give."
+ },
+ {
+  "id": "testing-paraphrase",
+  "part": "testing",
+  "words": "Let me try a list with nothing in it. Then the same number twice, where the sum is double that number: I expect both places back.",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "found",
+  "today": "partly",
+  "why": "\"The same number twice\" is not matched with duplicates."
+ },
+ {
+  "id": "testing-omission",
+  "part": "testing",
+  "words": "The code is finished.",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "partly"
+ },
+ {
+  "id": "testing-changed",
+  "part": "testing",
+  "words": "I would test an empty list and expect an error. Actually, it should give an empty list back. I would also test two duplicate values, which should return both indices.",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "found"
+ },
+ {
+  "id": "testing-denied",
+  "part": "testing",
+  "words": "I did not test an empty list or duplicate values.",
+  "code": "map",
+  "submit": null,
+  "wanted": "not_observed"
+ },
+ {
+  "id": "communication-clear",
+  "part": "communication",
+  "words": "I will use a map from value to index, because then I find each partner at once. I check before I insert, so that a value never pairs with itself.",
+  "code": "map",
+  "submit": null,
+  "wanted": "found"
+ },
+ {
+  "id": "communication-deceptive",
+  "part": "communication",
+  "words": "So, basically, I use the map. So the map has the values, so that is the solution.",
+  "code": "map",
+  "submit": null,
+  "wanted": "partly"
+ },
+ {
+  "id": "communication-paraphrase",
+  "part": "communication",
+  "words": "Me use map for remember number before, because search in map is fast. I check first, then insert, so number not pair with itself.",
+  "code": "map",
+  "submit": null,
+  "wanted": "found"
+ },
+ {
+  "id": "communication-omission",
+  "part": "communication",
+  "words": "I will use a map from value to index. I check each value.",
+  "code": "map",
+  "submit": null,
+  "wanted": "partly"
+ },
+ {
+  "id": "communication-changed",
+  "part": "communication",
+  "words": "I will sort the list first, because then I can use two pointers. Actually, I will switch to a map, because sorting loses the original indices.",
+  "code": "map",
+  "submit": null,
+  "wanted": "found"
+ },
+ {
+  "id": "communication-silent",
+  "part": "communication",
+  "words": "",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "not_observed"
+ },
+ {
+  "id": "assumptions-cannot",
+  "part": "assumptions",
+  "words": "I can't assume that the list is sorted, so the input can be in any order.",
+  "code": null,
+  "submit": null,
+  "wanted": "found"
+ },
+ {
+  "id": "correctness-tests-and-reason",
+  "part": "correctness",
+  "words": "It passes the tests, because every earlier value is already in the map when its complement is reached.",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "found"
+ },
+ {
+  "id": "correctness-every-case",
+  "part": "correctness",
+  "words": "One pass covers every case, because each earlier value is already in the map when the later index is reached.",
+  "code": "map",
+  "submit": "pass",
+  "wanted": "found"
+ }
+]
