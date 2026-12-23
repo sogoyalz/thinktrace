@@ -17,6 +17,7 @@ from typing import Any
 import pytest
 
 from tests.test_feedback_validity import FACTS, LIBRARY
+from tests.unseen_feedback import run
 from thinktrace_api.feedback.check_rules import measure, record_of
 from thinktrace_api.feedback.evidence import CodeVersion, Record, RunFact
 from thinktrace_api.feedback.session_rules import Finding, evaluate
@@ -86,3 +87,14 @@ def test_the_measured_numbers_are_the_frozen_ones() -> None:
     python -m thinktrace_api.feedback.check_rules --json > tests/data/feedback_baseline.json
     """
     assert measure() == json.loads((DATA / "feedback_baseline.json").read_text(encoding="utf-8"))
+
+
+def test_the_unseen_cases_give_what_was_recorded() -> None:
+    """Not a goal to reach: it says that these cases were run on these rules. When a change of the
+    rules moves a level, the cases are no longer unseen. Record the new levels, say in
+    docs/evaluation/BASELINE.md that they were seen, and write a new set for a new claim."""
+    recorded = json.loads((DATA / "feedback_unseen_results.json").read_text(encoding="utf-8"))
+    result = run()
+    # The files change for other reasons too, such as how feedback is stored.
+    assert {**result, "rules_hash": ""} == {**recorded, "rules_hash": ""}
+    assert result["all"]["cases"] >= 100

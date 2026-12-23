@@ -22,11 +22,18 @@ The cases were written while the rules were being mended, so the second column i
 - "I will not assume anything" was taken for an assumption.
 - A structure that the learner said they use, and that is not in the final code, was not mentioned when no known approach was recognised.
 
-**Known mistakes that are left**
-- A linear time is not questioned when the code has nested loops.
-- Two test cases count without what they should give. The text asks for it.
-- An idea told without its usual words ("I remember where I met each number") is not recognised. The text says that the learner may have had an approach.
-- "The same number twice" is not recognised as duplicates.
+### The four that are still wrong
+
+Each cause was found by changing one thing in the case at a time.
+
+| Case | Wanted, got | Cause | What stays limited |
+|---|---|---|---|
+| "O(n) time and O(1) space, because each value is visited once", with two nested loops in the code | Check this, found | A stated time is compared with the usual times of the problem, and O(n) is one of them. The code is only searched for a map or a set, to question a constant space. Nobody counts its loops | A right cost for another solution passes. Counting loops is not enough: some nested loops are linear, as in a sliding window |
+| "I would test duplicates, an empty list and negative values" | Partly, found | Two named cases give "found". Results are not looked for; the text only asks the learner to check that they said them | A list of cases counts as a test plan |
+| "I walk through the numbers once and remember where I met each one…" | Found, not observed | An approach is recognised by the words of the known descriptions, or by a phrase like "use a map". "Remember" counts as "store", which is too little. Adding "keep each one in a map" was not enough either | Any approach told as a story, without the usual words, is missed. The unseen cases show how often |
+| "Let me try a list with nothing in it. Then the same number twice…" | Found, partly | "Twice" does count as duplicates. But a sentence with one case needs a word for testing, and "try" is in the sentence before. With "Then I try…" it is found | Sentences are read one at a time |
+
+They were not mended here: the first and third need more than another word in a list, and a change of the rules after the unseen cases were run would have made those worthless.
 
 ## The teaching interviews, spoiled
 
@@ -48,3 +55,58 @@ The strong interviews here are the 25 scripts named `-strong`. The five older on
 ## Changing a rule
 
 `tests/test_feedback_cases.py` compares every number with `tests/data/feedback_baseline.json`. When a change is meant, raise `RULES_REVISION`, freeze the numbers again and say here what moved.
+
+## Unseen cases: written before they were run
+
+132 cases about ten other problems are in `apps/api/tests/data/feedback_unseen.json`. They, their labels and the program that counts (`tests/unseen_feedback.py`) were committed before the rules were run on them. Rules: revision 4, files `fcb87a91eef106c3`.
+
+How they were labelled, for the part that the case is about:
+
+| Label | When |
+|---|---|
+| Found | The part is explained with what it needs: how the method works, why the answer is right, time and space that fit the code, two test cases with results, or decisions with reasons |
+| Partly | Something true is there and something needed is missing |
+| Check this | It does not go with the problem, the code or a plain fact |
+| Not observed | Nothing about this part, or only that it was not done |
+
+### Result, 23 December 2026
+
+**75 of 132 as wanted: 56.8%.** The 39 of 43 above are from cases that the rules were mended on, so they looked much better than the rules are. Always answering "found" would give 44.7%.
+
+| Kind | Cases | As wanted | Misleading praise | Missed | Unfair warning | Share (95% interval) |
+|---|---:|---:|---:|---:|---:|---:|
+| Clear, usual words (control) | 12 | 11 | 0 | 1 | 0 | 91.7% (65 to 98) |
+| Right, in other words | 20 | 5 | 0 | 15 | 0 | 25.0% (11 to 47) |
+| Wrong reasoning, said fluently | 20 | 3 | 13 | 4 | 0 | 15.0% (5 to 36) |
+| Negations | 20 | 15 | 1 | 4 | 0 | 75.0% (53 to 89) |
+| Other approaches that work | 20 | 13 | 0 | 7 | 0 | 65.0% (43 to 82) |
+| Incomplete | 20 | 15 | 2 | 3 | 0 | 75.0% (53 to 89) |
+| Impressive words, wrong or empty | 20 | 13 | 2 | 5 | 0 | 65.0% (43 to 82) |
+| **All** | 132 | 75 | 18 | 39 | 0 | 56.8% (48 to 65) |
+
+| Part | Cases | As wanted | Misleading praise | Missed | Unfair warning | Share (95% interval) |
+|---|---:|---:|---:|---:|---:|---:|
+| assumptions | 13 | 5 | 4 | 4 | 0 | 38.5% (18 to 64) |
+| approach | 43 | 21 | 0 | 22 | 0 | 48.8% (35 to 63) |
+| correctness | 29 | 19 | 6 | 4 | 0 | 65.5% (47 to 80) |
+| complexity | 28 | 18 | 7 | 3 | 0 | 64.3% (46 to 79) |
+| testing | 13 | 9 | 1 | 3 | 0 | 69.2% (42 to 87) |
+| communication | 6 | 3 | 0 | 3 | 0 | 50.0% (19 to 81) |
+
+| Wanted | Got: found | Partly | Check this | Not observed |
+|---|---:|---:|---:|---:|
+| Found | 33 | 4 | 0 | 22 |
+| Partly | 2 | 18 | 0 | 5 |
+| Check this | 7 | 8 | 6 | 8 |
+| Not observed | 0 | 1 | 0 | 18 |
+
+What it says:
+
+- **Wrong reasoning is the worst part.** Of 20 fluent wrong statements 3 were questioned and 13 got some praise, 7 of them the full "found". "Taking the largest coin first is always right, because a big coin covers more" is one.
+- **Other words are mostly missed.** 15 of 20 right explanations in plain words were not fully seen. The learner then reads that nothing was observed, though the explanation was good.
+- **Nobody was warned without a reason** in these cases, and empty big words were never called "found".
+- When the rules said "found", it was so in 33 of 42 cases (79%). When it was so, they said it in 33 of 59 (56%).
+
+What it does not say: the cases are synthetic, written with computer help by the same hand that worked on the rules, who knew them. Nobody else checked the labels. The kinds were chosen to be hard and in equal parts, so the share is not what a learner would meet. The interval covers chance in the choice of cases and nothing else. This is not accuracy with learners (TT-14 stays open).
+
+**No rule was changed because of this set.** `data/feedback_unseen_results.json` holds the level of every case. From now on the cases are seen: after a change of the rules they can show what moved, and a new claim needs a new set.

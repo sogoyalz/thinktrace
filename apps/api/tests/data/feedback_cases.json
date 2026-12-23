@@ -79,7 +79,7 @@
   "submit": null,
   "wanted": "found",
   "today": "not_observed",
-  "why": "Says the idea without the words map, look up or complement."
+  "why": "An approach is recognised by the words of the known descriptions or by a phrase like \"use a map\". The sentence tells what happens and has neither."
  },
  {
   "id": "approach-omission",
@@ -253,7 +253,7 @@
   "submit": "pass",
   "wanted": "found",
   "today": "partly",
-  "why": "\"The same number twice\" is not matched with duplicates."
+  "why": "\"Twice\" is matched with duplicates, but the sentence has no word for testing (\"try\", \"test\", \"case\") and names only one case, so it is not taken for a test. The \"try\" is in the sentence before."
  },
  {
   "id": "testing-omission",
