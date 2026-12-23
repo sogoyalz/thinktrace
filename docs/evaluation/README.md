@@ -2,6 +2,8 @@
 
 **Status: not done.** No person has annotated any session, so nothing is known about how often the feedback agrees with a human reviewer. This folder holds what is needed to find out. Do not fill in results that nobody produced.
 
+What programs can measure is in [BASELINE.md](BASELINE.md). It is not an answer to the question below.
+
 ## The question
 
 For each of the six parts of an explanation: do people who judge independently see what the rules say they found? And do those people agree with each other? If they do not, there is nothing to compare the rules with.
