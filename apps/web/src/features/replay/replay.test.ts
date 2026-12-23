@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import stored from '../../../../../content/replay/demos.json?raw';
 import type { SessionEvent } from '../../lib/contracts/sessionEvents.ts';
 import { demoFindings } from '../review/demoLabels.ts';
-import { changedLines, demoReplay, soundAt, stateAt } from './replay.ts';
+import { changedLines, codeOfRun, demoReplay, type Replay, soundAt, stateAt } from './replay.ts';
 import { sessionReplay } from './sessionReplay.ts';
 
 interface StoredDemo {
@@ -52,7 +52,10 @@ describe('every demo', () => {
           until(speech).map((event) => event.transcript),
         );
         expect(state.code?.source ?? null).toBe(until(snapshots).at(-1)?.code ?? null);
-        expect(state.run?.passed ?? null).toBe(until(tests).at(-1)?.passed ?? null);
+        const lastRun = until(tests).at(-1);
+        expect(state.run?.passed ?? null).toBe(lastRun?.passed ?? null);
+        const ran = snapshots.find(({ snapshot: id }) => id === lastRun?.snapshot);
+        expect(state.run?.source ?? null).toBe(ran?.code ?? null);
       }
       // Each line has its own clip, and they never overlap.
       expect(replay.sounds).toHaveLength(speech.length);
@@ -202,4 +205,152 @@ describe('a session', () => {
     ]);
     expect(lines.map(({ id }) => id)).toEqual(['first', 'during', 'shown']);
   });
+});
+
+/** The same question answered the slow way: go through everything from the start. */
+function slowState(replay: Replay, tMs: number) {
+  const last = <T extends { readonly atMs: number }>(items: readonly T[]) => {
+    let found: T | null = null;
+    for (const item of items) if (item.atMs <= tMs) found = item;
+    return found;
+  };
+  const code = replay.code.filter(({ atMs }) => atMs <= tMs);
+  return {
+    said: replay.lines.filter(({ atMs }) => atMs <= tMs),
+    code: code.at(-1) ?? null,
+    codeBefore: code.at(-2) ?? null,
+    run: last(replay.runs),
+    notes: last(replay.notes)?.text ?? null,
+    moment: last(replay.moments),
+  };
+}
+
+const ran = (run_id: string, revision: number, passed: number) => ({
+  ...result('examples', passed, [
+    ['example-basic', passed > 0 ? 'pass' : 'fail'],
+    ['example-two', passed > 1 ? 'pass' : 'fail'],
+  ]),
+  run_id,
+  revision,
+});
+
+describe('a failed run, a fix and a second run', () => {
+  const replay = sessionReplay({
+    ...SESSION,
+    startingCode: null,
+    durationMs: 7_000,
+    events: log(
+      [0, 'session.started', {}],
+      [1_000, 'candidate.note', note('Only earlier indices should be eligible.')],
+      [2_000, 'code.snapshot', snapshot('A: insert, then check', 1)],
+      [3_000, 'run.completed', ran('first', 1, 1)],
+      [3_000, 'candidate.note', note('An index is used twice.')],
+      [4_000, 'session.gap', { previous_t_ms: 3_000, resumed_t_ms: 4_000 }],
+      [5_000, 'code.snapshot', snapshot('B: check, then insert', 2)],
+      [6_000, 'run.completed', ran('second', 2, 2)],
+      [7_000, 'session.ended', { reason: 'finished' }],
+    ),
+  });
+  const at = (tMs: number) => {
+    const { code, run, notes } = stateAt(replay, tMs);
+    return [code?.source[0], run?.id, run && codeOfRun(run, code), notes?.split(' ')[0]];
+  };
+
+  it.each([
+    [999, undefined, undefined, null, undefined],
+    [1_000, undefined, undefined, null, 'Only'],
+    [1_001, undefined, undefined, null, 'Only'],
+    [2_999, 'A', undefined, null, 'Only'],
+    [3_000, 'A', 'first', 'shown', 'An'],
+    [3_001, 'A', 'first', 'shown', 'An'],
+    [4_999, 'A', 'first', 'shown', 'An'],
+    // The fix is on show, and the failure is still that of the code before it.
+    [5_000, 'B', 'first', 'earlier', 'An'],
+    [6_000, 'B', 'second', 'shown', 'An'],
+    [7_000, 'B', 'second', 'shown', 'An'],
+    [2_000, 'A', undefined, null, 'Only'],
+  ])('at %i ms', (tMs, ...wanted) => {
+    expect(at(tMs)).toEqual(wanted);
+    expect(at(tMs)).toEqual(wanted);
+  });
+
+  it('marks the gap, and never fills it with words', () => {
+    expect(stateAt(replay, 4_000).moment?.label).toMatch(/after the page was closed/);
+    expect(replay.lines).toEqual([]);
+  });
+});
+
+describe('whose code a result is', () => {
+  const session = (...events: Draft[]) => sessionReplay({ ...SESSION, events: log(...events) });
+
+  it('does not call a fix the code that failed when both fall on one millisecond', () => {
+    const { code, run } = stateAt(
+      session(
+        [2_000, 'code.snapshot', snapshot('A', 1)],
+        [3_000, 'run.completed', ran('first', 1, 1)],
+        [3_000, 'code.snapshot', snapshot('B', 2)],
+      ),
+      3_000,
+    );
+    expect(code?.source).toBe('B');
+    expect(run && codeOfRun(run, code)).toBe('earlier');
+  });
+
+  it('knows code that was put back, and the starting code under its first number', () => {
+    const replay = session(
+      [0, 'code.snapshot', snapshot('start', 1)],
+      [1_000, 'run.completed', ran('first', 1, 1)],
+      [2_000, 'code.snapshot', snapshot('B', 2)],
+      [3_000, 'code.snapshot', snapshot('start', 3)],
+    );
+    const whose = [1_000, 2_000, 3_000].map((tMs) => {
+      const { run, code } = stateAt(replay, tMs);
+      return run && codeOfRun(run, code);
+    });
+    expect(whose).toEqual(['shown', 'earlier', 'shown']);
+  });
+
+  it('says so when the code that ran was never stored', () => {
+    const { run, code } = stateAt(session([1_000, 'run.completed', ran('first', 4, 1)]), 1_000);
+    expect(run && codeOfRun(run, code)).toBe('unknown');
+  });
+});
+
+it('keeps the words around a recording that is gone, and says there is no sound', () => {
+  const replay = sessionReplay({
+    ...SESSION,
+    events: log(
+      [1_000, 'candidate.note', note('A plan')],
+      [2_000, 'mic.segment.started', { recording_id: 'deleted', segment_no: 1 }],
+    ),
+  });
+  expect(replay.sounds).toEqual([]);
+  expect(stateAt(replay, 2_000)).toMatchObject({
+    notes: 'A plan',
+    moment: { label: 'You start recording (no sound to play here)' },
+  });
+});
+
+it('agrees with the slow way at a thousand places in long sessions with shared times', () => {
+  let seed = 20261223;
+  const random = (below: number) => {
+    seed = (seed * 48_271) % 2_147_483_647;
+    return seed % below;
+  };
+  for (const step of [1, 40, 30_000]) {
+    let tMs = 0;
+    const drafts = Array.from({ length: 600 }, (_, index): Draft => {
+      // Every third event shares its millisecond with the one before.
+      if (random(3) > 0) tMs += random(step) + 1;
+      const kind = random(3);
+      if (kind === 0) return [tMs, 'code.snapshot', snapshot(`code ${String(random(9))}`, index)];
+      if (kind === 1) return [tMs, 'candidate.note', note(`note ${String(index)}`)];
+      return [tMs, 'run.completed', ran(`run-${String(index)}`, index - random(4), random(3))];
+    });
+    const replay = sessionReplay({ ...SESSION, durationMs: tMs, events: log(...drafts) });
+    for (let seek = 0; seek < 1000; seek += 1) {
+      const to = random(tMs + 2);
+      expect(stateAt(replay, to)).toMatchObject(slowState(replay, to));
+    }
+  }
 });

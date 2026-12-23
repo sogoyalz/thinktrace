@@ -35,6 +35,8 @@ export interface Run {
   readonly error: string | null;
   /** Each test that failed, by the name the learner knew it by. */
   readonly failed: readonly string[];
+  /** The code that ran, which may not be the code on show any more. Null when it is not known. */
+  readonly source: string | null;
 }
 
 /** The learner's notes, whole, as they stood from this moment on. */
@@ -123,6 +125,12 @@ export function soundAt(sounds: readonly Sound[], tMs: number): Sound | null {
   return sounds.find((sound) => sound.atMs <= tMs && tMs < sound.endMs) ?? null;
 }
 
+/** Whether a result belongs to the code beside it, to earlier code, or to code nobody has. */
+export function codeOfRun(run: Run, shown: CodeVersion | null): 'shown' | 'earlier' | 'unknown' {
+  if (run.source === null) return 'unknown';
+  return run.source === shown?.source ? 'shown' : 'earlier';
+}
+
 /** Line numbers (from 0) that are new or different since the code before. */
 export function changedLines(code: string, before: string | null): ReadonlySet<number> {
   if (before === null || before === code) return new Set();
@@ -141,7 +149,8 @@ export function changedLines(code: string, before: string | null): ReadonlySet<n
   return new Set(Array.from({ length: now.length - same - start }, (_, at) => start + at));
 }
 
-const byTime = (a: { readonly atMs: number }, b: { readonly atMs: number }) => a.atMs - b.atMs;
+export const byTime = (a: { readonly atMs: number }, b: { readonly atMs: number }) =>
+  a.atMs - b.atMs;
 
 /** A line short enough to name a moment. */
 function brief(text: string): string {
@@ -234,6 +243,7 @@ export function demoReplay(events: readonly unknown[], durationMs: number): Repl
         submitted: false,
         error: null,
         failed: results.filter((result) => result.passed !== true).map(({ case: id }) => text(id)),
+        source: code.find(({ id }) => id === `code:${text(event.snapshot)}`)?.source ?? null,
       };
       runs.push(run);
       moments.push(runMoment(run));

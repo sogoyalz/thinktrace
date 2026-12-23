@@ -2,6 +2,7 @@
 import type { RunCompletedPayload, SessionEvent } from '../../lib/contracts/sessionEvents.ts';
 import { saysExplained, signalLabel } from '../simulator/labels.ts';
 import {
+  byTime,
   type CodeVersion,
   type Line,
   type Moment,
@@ -78,6 +79,13 @@ export function sessionReplay(parts: SessionParts): Replay {
         : [],
     ),
   );
+  const sources = new Map(
+    events.flatMap((event) =>
+      event.type === 'code.snapshot'
+        ? [[event.payload.revision, event.payload.source] as const]
+        : [],
+    ),
+  );
   const lines: Line[] = [];
   const code: CodeVersion[] =
     parts.startingCode === null
@@ -118,6 +126,7 @@ export function sessionReplay(parts: SessionParts): Replay {
           submitted: payload.kind === 'submit',
           error: payload.error === null ? null : `${payload.error.type}: ${payload.error.message}`,
           failed: failedTests(payload, parts.exampleIds),
+          source: sources.get(payload.revision) ?? null,
         };
         runs.push(run);
         moments.push({ id: run.id, atMs, endMs: atMs, kind: 'run', label: runWords(run) });
@@ -168,7 +177,11 @@ export function sessionReplay(parts: SessionParts): Replay {
       case 'mic.segment.started': {
         const { recording_id } = event.payload;
         const length = lengths.get(recording_id) ?? 0;
-        mark(id, atMs, 'You start recording');
+        mark(
+          id,
+          atMs,
+          length > 0 ? 'You start recording' : 'You start recording (no sound to play here)',
+        );
         for (const part of parts.spoken?.get(recording_id) ?? []) {
           if (part.text === '') continue;
           const when = { id: part.id, atMs: atMs + part.start_ms, endMs: atMs + part.end_ms };
@@ -200,7 +213,6 @@ export function sessionReplay(parts: SessionParts): Replay {
 
   // Added last, so that they do not come between two edits of the same notes.
   lines.push(...words.map(({ line }) => line));
-  lines.sort((a, b) => a.atMs - b.atMs);
   moments.push(...words.map(({ moment }) => moment));
 
   // One sound at a time: the learner's own voice wins over the interviewer's clip.
@@ -209,9 +221,11 @@ export function sessionReplay(parts: SessionParts): Replay {
     ...clips.filter(
       (clip) => !recordings.some((own) => own.atMs < clip.endMs && clip.atMs < own.endMs),
     ),
-  ].sort((a, b) => a.atMs - b.atMs);
+  ].sort(byTime);
   const last = Math.max(0, ...events.map((event) => event.t_ms));
-  moments.sort((a, b) => a.atMs - b.atMs);
+  // Events are in the order they were stored. Finding a moment needs the order of time; what
+  // happened at the same millisecond keeps the order it was stored in.
+  for (const list of [lines, code, runs, notes, moments]) list.sort(byTime);
   return {
     durationMs: Math.max(parts.durationMs ?? 0, last),
     lines,

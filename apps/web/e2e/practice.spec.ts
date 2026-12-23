@@ -181,6 +181,8 @@ test('pick a problem, code, run, submit, reload and finish', async ({ page }) =>
   await quoted.getByRole('button', { name: /in the replay$/ }).click();
   await expect(page.getByRole('heading', { name: 'Replay', exact: true })).toBeFocused();
   await expect(page.getByRole('region', { name: 'Your notes' })).toContainText(NOTE);
+  await page.getByRole('button', { name: 'Back to where you were' }).click();
+  await expect(quoted.getByRole('button', { name: /in the replay$/ })).toBeFocused();
 
   // Say that a finding is wrong.
   await page

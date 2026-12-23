@@ -219,6 +219,43 @@ describe('the review of a session', () => {
     expect(await screen.findByRole('link', { name: DEMO.title })).toBeVisible();
   });
 
+  it('leads back to the finding, and forgets the way once it is used', async () => {
+    const { user } = open(`/review/${SESSION_ID}`);
+    const list = await screen.findByRole('list', { name: 'Feedback on each part' });
+    expect(screen.queryByRole('button', { name: 'Back to where you were' })).toBeNull();
+    const show = within(list).getByRole('button', { name: 'Show 0:20 in the replay' });
+    await user.click(show);
+    await user.tab();
+    await user.keyboard('{Enter}');
+    expect(show).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Back to where you were' })).toBeNull();
+  });
+
+  it('says that a result is from earlier code once the code has changed', async () => {
+    const [last] = EVENTS.slice(-1);
+    const later = {
+      ...defined(EVENTS[3]),
+      event_id: '0193b3a0-0000-7000-8000-000000000199',
+      seq: 6,
+      t_ms: 100_000,
+      payload: { ...defined(EVENTS[3]).payload, source: 'the fix', revision: 3 },
+    };
+    open(`/review/${SESSION_ID}`, {
+      [`GET ${SESSION}/events`]: () =>
+        Response.json({
+          events: [...EVENTS.slice(0, -1), later, { ...last, seq: 7 }],
+          next_after_seq: null,
+        }),
+    });
+    await screen.findByRole('heading', { name: 'Replay' });
+    fireEvent.change(slider(), { target: { value: '90000' } });
+    expect(screen.queryByText(/from earlier code/)).not.toBeInTheDocument();
+    fireEvent.change(slider(), { target: { value: '100000' } });
+    expect(codeShown()).toHaveTextContent('the fix');
+    expect(screen.getByText('1 of 2 tests passed')).toBeVisible();
+    expect(screen.getByText(/from earlier code/)).toBeVisible();
+  });
+
   it('asks for a reason when a finding is wrong, and sends it', async () => {
     const id = finding().id;
     const { user, api } = open(`/review/${SESSION_ID}`, {
