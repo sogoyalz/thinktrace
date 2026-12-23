@@ -8,8 +8,8 @@
 The cases and this file were committed before the rules were run on them. They measure one state of
 the rules, named by `rules_hash`. After a rule changes, they are seen, and a new set is needed.
 
-The sets: `unseen` (seen by now), `dev` (rules may be mended on it) and `holdout` (sealed: run it
-once, when the rules are finished).
+The sets: `unseen` (seen by now), `dev` (rules may be mended on it) and `holdout` (run
+once, on revision 8, and seen since then).
 """
 
 from __future__ import annotations

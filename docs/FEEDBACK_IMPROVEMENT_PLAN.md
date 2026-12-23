@@ -1,6 +1,6 @@
 # Making the feedback mislead less
 
-A plan, written on 23 December 2026 at rules-v2, revision 4. **No rule has been changed by it.** How the rules work today: [FEEDBACK.md](FEEDBACK.md). The numbers: [evaluation/BASELINE.md](evaluation/BASELINE.md).
+A plan, written on 23 December 2026 at rules-v2, revision 4. **Most of it was done the same day, up to revision 8: [FEEDBACK_REPORT.md](FEEDBACK_REPORT.md) says what, and what was left.** The text below is as it was before. How the rules work today: [FEEDBACK.md](FEEDBACK.md). The numbers: [evaluation/BASELINE.md](evaluation/BASELINE.md).
 
 **The goal, in this order:** praise fewer wrong statements; warn nobody without a reason; see more of the right explanations that use other words. When the rules cannot tell, they say so.
 

@@ -41,3 +41,7 @@ For each of the six parts of an explanation: do people who judge independently s
 ## Keeping it reproducible
 
 The report names the version of the rules, the number of samples, people, problems and reviewers, and the SHA-256 of the samples and of each answer file. The rules do not see a sample's `tests` line; reviewers do. Say so with the results. The rules must not be tuned on these samples and then measured on them again: keep a third aside.
+
+## If a reviewer stops halfway
+
+The page keeps the choices in the browser. "Save my answers" also gives a file, and "Go on from a saved file" loads it again, on another computer too. Each file names the samples it was made for. When the samples change, old files are refused instead of being counted: make the pages again before anybody starts.

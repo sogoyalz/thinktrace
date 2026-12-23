@@ -7,7 +7,19 @@ from pathlib import Path
 
 import pytest
 
-from tools.evaluation import PARTS, SampleError, agreement, check_sample, kappa, main, page, rule_levels, written_samples
+from tools.evaluation import (
+    PARTS,
+    SampleError,
+    agreement,
+    check_sample,
+    kappa,
+    load_answers,
+    main,
+    page,
+    rule_levels,
+    samples_hash,
+    written_samples,
+)
 
 LEARNER = {"id": "s1", "source": "learner", "person": "p-01", "problem_id": "pair-sum", "statements": ["I use a map."]}
 CONSENT = {"version": "1", "date": "2027-01-15"}
@@ -110,13 +122,34 @@ def test_thirty_sessions_of_few_people_are_not_enough() -> None:
 def test_the_report_says_what_it_was_made_from(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     said = {f"{s['id']}|{part}": "shown" for s in written_samples() for part in PARTS}
     (tmp_path / "answers").mkdir()
+    samples = samples_hash(written_samples())
     for reviewer in ("r1", "r2"):
-        (tmp_path / "answers" / f"{reviewer}.json").write_text(json.dumps({"reviewer": reviewer, "answers": said}))
+        body = json.dumps({"reviewer": reviewer, "samples": samples, "answers": said})
+        (tmp_path / "answers" / f"{reviewer}.json").write_text(body)
     assert main(["agree", "--written", "--folder", str(tmp_path)]) == 0
     report = json.loads(capsys.readouterr().out)
     assert report["rules"].startswith("rules-v")
     assert "procedure only" in report["standing"]
     assert set(report["answers_sha256"]) == {"r1.json", "r2.json"}
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        ({"samples": "0" * 64}, "other samples"),
+        ({"answers": {"s9|approach": "shown"}}, "not in the samples"),
+        ({"answers": {"s1|approach": "brilliant"}}, "unknown choices"),
+        ({"reviewer": ""}, "not a file of answers"),
+        ({"answers": []}, "not a file of answers"),
+    ],
+)
+def test_a_file_that_does_not_belong_here_is_refused(tmp_path: Path, change: dict[str, object], why: str) -> None:
+    good = {"reviewer": "r1", "samples": samples_hash([LEARNER]), "answers": {"s1|approach": "shown", "s1|comment": "x"}}
+    (tmp_path / "a.json").write_text(json.dumps(good))
+    assert load_answers(tmp_path, [LEARNER]) == {"r1": {"s1|approach": "shown"}}
+    (tmp_path / "a.json").write_text(json.dumps({**good, **change}))
+    with pytest.raises(SampleError, match=why):
+        load_answers(tmp_path, [LEARNER])
 
 
 def test_without_answers_there_is_no_result(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
