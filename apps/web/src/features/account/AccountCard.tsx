@@ -26,7 +26,7 @@ export function AccountCard({ user }: { readonly user: User }) {
       </dl>
       <div className="flex flex-wrap gap-2">
         <ChangeNameButton name={user.display_name} />
-        <ChangeEmailButton email={user.email} onSent={setSentTo} />
+        <ChangeEmailButton user={user} onSent={setSentTo} />
       </div>
       <p role="status" className={sentTo === null ? 'sr-only' : '[overflow-wrap:anywhere]'}>
         {sentTo !== null && sentTo.toLowerCase() !== user.email.toLowerCase() && (
@@ -43,7 +43,10 @@ export function AccountCard({ user }: { readonly user: User }) {
         </div>
       )}
       <p>
-        <TextLink to="/reset">Change your password</TextLink>{' '}
+        {!user.has_password && 'You sign in with Google. '}
+        <TextLink to="/reset">
+          {user.has_password ? 'Change your password' : 'Choose a password as well'}
+        </TextLink>{' '}
         <span className="text-graphite">(we e-mail you a link to choose a new one)</span>
       </p>
     </Card>

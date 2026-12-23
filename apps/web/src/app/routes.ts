@@ -48,6 +48,9 @@ const publicPages: RouteObject[] = [
   page('login', 'Sign in', async () => ({
     Component: (await import('../routes/account/LoginPage.tsx')).LoginPage,
   })),
+  page('google', 'Continue with Google', async () => ({
+    Component: (await import('../routes/account/GooglePage.tsx')).GooglePage,
+  })),
   page('verify', 'Confirm your e-mail', async () => ({
     Component: (await import('../routes/account/VerifyPage.tsx')).VerifyPage,
   })),

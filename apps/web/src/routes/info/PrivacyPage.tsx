@@ -28,6 +28,12 @@ export function PrivacyPage() {
           Your name, your e-mail address, and your password stored only as a one-way hash that
           cannot be turned back into the password.
         </li>
+        <li>
+          If you continue with Google: the number Google gives your Google account, so that we know
+          it is you next time. Google also tells us your name and e-mail address, and whether the
+          address is confirmed. We ask for nothing else, cannot see or change anything in your
+          Google account, and never see your Google password.
+        </li>
         <li>Your settings and your answers from the getting-started questions.</li>
         <li>
           Your practice: the code you write, your notes and typed answers, the tests you run, your
@@ -78,8 +84,8 @@ export function PrivacyPage() {
       </ul>
       <h2>Who else is involved</h2>
       <p>
-        ThinkTrace uses other companies only to run the site. They may use your data for nothing
-        else.
+        ThinkTrace uses other companies only to run the site, and they may use your data for nothing
+        else. Google is the exception, if you choose it.
       </p>
       <ul>
         <li>
@@ -94,14 +100,21 @@ export function PrivacyPage() {
           so it handles your address and name. We write to you only to confirm or change your
           address, to reset your password, and about important changes to these notices.
         </li>
+        <li>
+          <strong>Google,</strong> only if you choose to continue with Google. Google then learns
+          that you sign in to ThinkTrace, and when. It learns nothing about your practice, and its
+          own privacy policy says what it does with that. You can always use a password instead.
+        </li>
       </ul>
       <p>We give data to authorities only when the law requires it.</p>
       <h2>What stays in your browser</h2>
       <p>
         ThinkTrace uses two cookies, and needs both: one keeps you signed in, and one stops other
-        sites from acting in your name. Your theme, your answers to chapter exercises and work that
-        has not been sent yet are kept in your browser’s storage. Signing out clears what your
-        account left there, and asks first if something would be lost.
+        sites from acting in your name. If you continue with Google, two more remember that you
+        started, for 10 minutes, and what Google told us until you finish, for at most 30. Your
+        theme, your answers to chapter exercises and work that has not been sent yet are kept in
+        your browser’s storage. Signing out clears what your account left there, and asks first if
+        something would be lost.
       </p>
       <h2>For how long</h2>
       <ul>

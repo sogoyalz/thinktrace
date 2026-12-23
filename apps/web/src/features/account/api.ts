@@ -1,6 +1,7 @@
 /** The signed-in learner's data and sign-ins: /me/export(s), /me/sessions and DELETE /me. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, call } from '../../lib/api/client.ts';
+import { isApiError } from '../../lib/api/errors.ts';
 import type { components } from '../../lib/api/schema.ts';
 import { API_BASE_URL } from '../../lib/config.ts';
 import { SESSION_KEY } from '../auth/session.ts';
@@ -81,13 +82,19 @@ export function useChangeName() {
 /** Ask for a link to a new address. The address changes when the link is opened. */
 export function useRequestEmailChange() {
   return useMutation({
-    mutationFn: (details: { email: string; password: string }) =>
+    mutationFn: (details: { email: string; password?: string }) =>
       call(api.POST('/api/v1/me/email', { body: details })),
   });
 }
 
+/** An account without a password asks for a fresh sign-in with Google instead (SignInAgain.tsx). */
+export function asksToSignInAgain(error: unknown): boolean {
+  return isApiError(error) && error.code === 'sign_in_again';
+}
+
 export function useDeleteAccount() {
   return useMutation({
-    mutationFn: (password: string) => call(api.DELETE('/api/v1/me', { body: { password } })),
+    mutationFn: (details: { password?: string }) =>
+      call(api.DELETE('/api/v1/me', { body: details })),
   });
 }

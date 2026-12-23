@@ -7,6 +7,6 @@ export function loginPath(next: string): string {
 /** A path inside this site to go to after signing in, or "/" for anything suspicious. */
 export function safeNext(next: string | null | undefined): string {
   if (!next?.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return '/';
-  if (next.startsWith('/login') || next.startsWith('/signup')) return '/';
+  if (/^\/(login|signup|google)(?![\w-])/.test(next)) return '/';
   return next;
 }

@@ -37,6 +37,7 @@ export const LEARNER = {
   display_name: 'Asha',
   role: 'learner',
   email_verified: true,
+  has_password: true,
   created_at: '2026-12-01T10:00:00Z',
   can_play_audio: false,
 } as const;
@@ -81,6 +82,7 @@ export const HEALTH = {
     signup_mode: 'open',
     transcription_enabled: false,
     maintenance: false,
+    google_sign_in: false,
   },
 } as const;
 

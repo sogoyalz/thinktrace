@@ -1,5 +1,5 @@
 /**
- * /signup: create an account with a name, an e-mail address and a password. Sign-up can be
+ * /signup: create an account with a name, an e-mail address and a password, or with Google. Sign-up can be
  * open, by invite code only, or closed (the API's SIGNUP_MODE); the page follows /health.
  * On success the learner is signed in and goes to onboarding; a link to confirm the address
  * is e-mailed at the same time.
@@ -12,6 +12,7 @@ import { ErrorSummary } from '../../components/ui/ErrorSummary.tsx';
 import { Input, PasswordInput } from '../../components/ui/FormField.tsx';
 import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
 import { AuthFrame } from '../../features/auth/AuthFrame.tsx';
+import { GoogleButton } from '../../features/auth/GoogleButton.tsx';
 import { useRegister, useSession } from '../../features/auth/session.ts';
 import { useSiteFlags } from '../../features/auth/siteFlags.ts';
 import { isApiError } from '../../lib/api/errors.ts';
@@ -148,6 +149,7 @@ export function SignupPage() {
         </ErrorSummary>
       )}
 
+      <GoogleButton next="/" divider="below" />
       <form noValidate onSubmit={submit} className="flex flex-col gap-5">
         <Input
           id={idFor('display_name')}

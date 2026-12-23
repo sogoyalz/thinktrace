@@ -51,12 +51,13 @@ describe('route table', () => {
       '/admin/audit',
       '/status',
       '/change-email',
+      '/google',
     ]) {
       expect(PATHS).toContain(path);
     }
-    // 23 public pages (with /status), 11 signed-in pages and 11 admin pages, plus the
+    // 24 public pages (with /status), 11 signed-in pages and 11 admin pages, plus the
     // development tools (only in development builds, which tests are).
-    expect(PATHS.filter((path) => !path.startsWith('/dev/'))).toHaveLength(45);
+    expect(PATHS.filter((path) => !path.startsWith('/dev/'))).toHaveLength(46);
     expect(PATHS.filter((path) => path.startsWith('/dev/'))).toEqual(
       import.meta.env.DEV ? ['/dev/runner'] : [],
     );
