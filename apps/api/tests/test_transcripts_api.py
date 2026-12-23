@@ -4,6 +4,8 @@ the real model is tried in test_speech_engine.py."""
 
 from __future__ import annotations
 
+import asyncio
+import threading
 import uuid
 from collections.abc import AsyncIterator, Callable
 from datetime import UTC, datetime, timedelta
@@ -21,10 +23,21 @@ from tests.content_seed import V1, build_app, seed_content
 from tests.test_feedback_api import by_criterion
 from tests.test_recordings_api import Speaker, code, needs_ffmpeg, pieces, tone
 from tests.test_sessions_api import event, started
+from thinktrace_api.feedback import session_rules
 from thinktrace_api.jobs.handlers import SLOW_KINDS
-from thinktrace_api.jobs.queue import TRANSCRIBE_RECORDING, JobContext
+from thinktrace_api.jobs.queue import FINALIZE_RECORDING, TRANSCRIBE_RECORDING, JobContext
 from thinktrace_api.jobs.worker import Worker
-from thinktrace_api.models import Consent, Evaluation, FeatureFlag, Job, PracticeSession, Rubric, Transcript, User
+from thinktrace_api.models import (
+    Consent,
+    Evaluation,
+    FeatureFlag,
+    Finding,
+    Job,
+    PracticeSession,
+    Rubric,
+    Transcript,
+    User,
+)
 from thinktrace_api.speech.engine import Passage, SpeechUnavailable
 from thinktrace_api.storage import LocalStorage
 from thinktrace_api.viewer import Viewer, get_viewer
@@ -287,6 +300,33 @@ async def test_deleting_a_recording_takes_its_words_out_of_the_feedback(
     session.expire_all()
     assert await session.scalar(select(Transcript.id)) is None
     assert len((await session.scalars(select(Evaluation.id))).all()) == 1
+
+
+async def test_feedback_that_was_being_made_does_not_bring_deleted_words_back(
+    ada: Speaker, work: Work, session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The recording is deleted after the job read its words, and before it stored the result."""
+    session_id, recording_id = await spoken_session(ada, tmp_path)
+    await work(Listener(TIMED), only=SLOW_KINDS | {FINALIZE_RECORDING})
+    read, deleted = threading.Event(), threading.Event()
+    judge = session_rules.evaluate
+
+    def slowly(*args: Any) -> Any:
+        read.set()
+        assert deleted.wait(10)
+        return judge(*args)
+
+    monkeypatch.setattr(session_rules, "evaluate", slowly)
+    judging = asyncio.create_task(work(None))
+    assert await asyncio.to_thread(read.wait, 10)
+    assert (await ada.send("DELETE", f"/recordings/{recording_id}")).status_code == 204
+    deleted.set()
+    await judging
+    session.expire_all()
+    kept = (await session.scalars(select(Finding.evidence))).all()
+    assert kept
+    assert TIMED.text not in str(kept)
+    assert (await ada.get(f"/sessions/{session_id}/review"))["status"] == "ready"
 
 
 async def test_only_the_owner_sees_or_changes_a_transcript(

@@ -15,6 +15,12 @@ const OUTBOX = join(import.meta.dirname, '..', '..', '..', '.local', `e2e-outbox
 
 /** Every page is checked against WCAG 2.2 A and AA, colour contrast included. */
 export async function expectNoAxeViolations(page: Page): Promise<void> {
+  // A button that has just been enabled changes colour for 150 ms. What counts is the colour it
+  // gets, not one on the way there.
+  await page.evaluate(async () => {
+    const changing = document.getAnimations().filter((a) => a instanceof CSSTransition);
+    await Promise.allSettled(changing.map((a) => a.finished));
+  });
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

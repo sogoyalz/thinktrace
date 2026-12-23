@@ -19,7 +19,7 @@ from thinktrace_api.auth.sessions import clear_session_cookie, now
 from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppSettings, AppStorage
 from thinktrace_api.errors import AppError
-from thinktrace_api.jobs.queue import BUILD_EXPORT, delete_files, enqueue
+from thinktrace_api.jobs.queue import BUILD_EXPORT, delete_files_for_good, enqueue
 from thinktrace_api.models import AuthSession, DataExport
 from thinktrace_api.privacy.export import export_prefix
 from thinktrace_api.routers.common import not_found
@@ -92,7 +92,7 @@ async def start_export(body: ExportIn, viewer: SignedIn, db: DbSession, settings
     for old in await db.scalars(select(DataExport).where(DataExport.user_id == user_id, DataExport.status == "ready")):
         old.status = "expired"
         old.storage_key = None
-        delete_files(db, export_prefix(user_id, old.id))
+        delete_files_for_good(db, export_prefix(user_id, old.id))
     export = DataExport(user_id=user_id, include_audio=body.include_audio)
     db.add(export)
     await db.flush()

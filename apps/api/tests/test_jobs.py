@@ -179,3 +179,30 @@ async def test_the_worker_stops_when_told_and_survives_a_missing_database() -> N
 
 def test_pauses_grow_up_to_an_hour() -> None:
     assert [retry_delay(n).total_seconds() for n in (1, 2, 3, 50)] == [5, 10, 20, 3600]
+
+
+async def test_housekeeping_that_fails_does_not_stop_the_jobs(
+    connection: AsyncConnection, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Deleting old things can fail again and again; learners' own jobs still have to run."""
+
+    async def broken(*_: Any) -> None:
+        raise RuntimeError("one old row cannot be deleted")
+
+    monkeypatch.setattr("thinktrace_api.jobs.worker.keep_house", broken)
+    stop = asyncio.Event()
+
+    async def greet(*_: Any) -> None:
+        stop.set()
+
+    enqueue(session, "greet", {})
+    await session.commit()
+    worker = worker_for(connection, greet=JobKind(greet))
+    running = asyncio.create_task(worker.run(stop))
+    try:
+        await asyncio.wait_for(stop.wait(), 5)
+    finally:
+        stop.set()
+        await running
+    (job,) = await jobs(session)
+    assert job.status == "done"

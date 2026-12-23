@@ -27,7 +27,7 @@ from thinktrace_api.content_release import ActiveRelease
 from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppSettings
 from thinktrace_api.errors import AppError
-from thinktrace_api.jobs.queue import delete_files
+from thinktrace_api.jobs.queue import delete_files_for_good
 from thinktrace_api.models import PracticeSession, Problem, Recording, SessionEvent, User
 from thinktrace_api.pagination import Page, Paging
 from thinktrace_api.recordings import recording_prefix
@@ -529,7 +529,7 @@ async def delete_session(session_id: uuid.UUID, db: DbSession, viewer: SignedIn)
     user_id = require_user_id(viewer)
     session = await _owned(db, session_id, user_id, lock=True)
     for recording_id in (await db.scalars(select(Recording.id).where(Recording.session_id == session.id))).all():
-        delete_files(db, recording_prefix(user_id, recording_id))
+        delete_files_for_good(db, recording_prefix(user_id, recording_id))
     await db.execute(delete(PracticeSession).where(PracticeSession.id == session.id))
     await db.commit()
     return Response(status_code=204)

@@ -5,7 +5,7 @@ from __future__ import annotations
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from thinktrace_api.jobs.queue import delete_files
+from thinktrace_api.jobs.queue import delete_files_for_good
 from thinktrace_api.models import Attempt, PracticeSession, Recording
 from thinktrace_api.recordings import recording_prefix
 from thinktrace_api.speech.service import forget_words
@@ -17,7 +17,7 @@ async def remove_recording(db: AsyncSession, recording: Recording) -> None:
     session_id, attempt_id = recording.session_id, recording.attempt_id
     await forget_words(db, recording)
     await db.execute(delete(Recording).where(Recording.id == recording.id))
-    delete_files(db, recording_prefix(recording.user_id, recording.id))
+    delete_files_for_good(db, recording_prefix(recording.user_id, recording.id))
     if attempt_id is not None:
         attempt = await db.get(Attempt, attempt_id)
         if attempt is not None and attempt.answer_mode == "both":

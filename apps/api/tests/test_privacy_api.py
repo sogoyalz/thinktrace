@@ -381,12 +381,17 @@ async def test_deleting_the_account_leaves_no_row_and_no_file(
     assert (await me(client)).status_code == 401
     await work(connection, store)
 
-    # Not one row anywhere says who it was; only file-deletion jobs, which are done, name a folder.
+    # Not one row anywhere says who it was; only file-deletion jobs name a folder. They are done, but
+    # for the ones that look once more, hours later, for a file that arrived late.
+    sweeps = select(Job.payload["prefix"].astext).where(Job.status == "queued", Job.run_after > func.now())
+    assert set(await session.scalars(sweeps)) == {f"recordings/{ada_id}/", f"exports/{ada_id}/"}
     for name, table in Base.metadata.tables.items():
         rows = (await session.execute(select(table))).mappings().all()
         if name == "jobs":
             assert all(
-                row["kind"] == "storage.delete" and row["status"] == "done" for row in rows if ada_id in str(row)
+                row["kind"] == "storage.delete" and row["status"] in ("done", "queued")
+                for row in rows
+                if ada_id in str(row)
             )
             continue
         assert not [row for row in rows if ada_id in str(dict(row)) or names_ada(dict(row))], name

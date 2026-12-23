@@ -20,7 +20,7 @@ from tests.test_sessions_api import Learner, event, note, started
 from thinktrace_api.auth import rate_limit
 from thinktrace_api.db import Database
 from thinktrace_api.main import create_app
-from thinktrace_api.models import PracticeSession, SessionEvent
+from thinktrace_api.models import Job, PracticeSession, Recording, RecordingChunk, SessionEvent
 from thinktrace_api.sessions.events import ENDING_EVENTS, Limits
 from thinktrace_api.viewer import Viewer, get_viewer
 
@@ -214,6 +214,22 @@ async def test_one_id_sent_at_once_starts_one_session(crowd: Make, db_engine: As
     body = {"id": str(uuid.uuid4()), "problem_id": "pair-sum", "mode": "practice"}
     answers = await asyncio.gather(*(ada.send("POST", "/sessions", body) for _ in range(8)))
     assert sorted(a.status_code for a in answers) == [200] * 7 + [201]
+
+
+async def test_a_recording_finished_many_times_at_once_is_joined_once(crowd: Make, db_engine: AsyncEngine) -> None:
+    """Two tabs, or a reply that was lost: every request is answered, and one job is made."""
+    ada = await crowd()
+    session_id = uuid.UUID((await ada.start())["id"])
+    recording = Recording(id=uuid.uuid4(), user_id=ada.user.id, session_id=session_id, mime="audio/webm", bytes=3)
+    async with AsyncSession(db_engine, expire_on_commit=False) as db:
+        await f.add(db, recording)
+        await f.add(db, RecordingChunk(recording_id=recording.id, idx=0, bytes=3, sha256="s"))
+        await db.commit()
+    path = f"/recordings/{recording.id}/finalize"
+    answers = await asyncio.gather(*(ada.send("POST", path, {"chunks": 1}) for _ in range(8)))
+    assert [a.status_code for a in answers] == [202] * 8
+    async with AsyncSession(db_engine) as db:
+        assert await db.scalar(select(func.count()).select_from(Job)) == 1
 
 
 async def test_batches_sent_at_once_cannot_pass_the_account_limit(

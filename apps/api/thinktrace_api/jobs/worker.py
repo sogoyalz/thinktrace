@@ -74,8 +74,12 @@ class Worker:
             pause = self.poll_seconds
             try:
                 if loop.time() >= tidy_at:
-                    await self.tidy()
+                    # Set first, and caught here: tidying that fails must not hold up the jobs.
                     tidy_at = loop.time() + TIDY_EVERY_SECONDS
+                    try:
+                        await self.tidy()
+                    except Exception as error:
+                        logger.error("tidying failed", extra={"error": type(error).__name__})
                 worked = await self.run_one()
             except Exception as error:
                 logger.warning("the job queue could not be read", extra={"error": type(error).__name__})

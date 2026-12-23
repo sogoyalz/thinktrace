@@ -94,6 +94,8 @@ async def _spoken_statements(db: AsyncSession, session_id: uuid.UUID) -> list[St
             select(newest.c.recording_id, TranscriptSegment)
             .join(TranscriptSegment, TranscriptSegment.transcript_id == newest.c.id)
             .order_by(TranscriptSegment.start_ms, TranscriptSegment.id)
+            # A correction made since they were last read here counts.
+            .execution_options(populate_existing=True)
         )
     ).all()
     if not segments:
@@ -283,8 +285,9 @@ async def _find(db: AsyncSession, values: Mapping[str, Any]) -> uuid.UUID | None
     return found.id
 
 
-async def evaluate_session(db: AsyncSession, session: PracticeSession) -> uuid.UUID:
-    """Look at a finished session, or find the result already stored for the same input."""
+async def evaluate_session(db: AsyncSession, session: PracticeSession) -> uuid.UUID | None:
+    """Look at a finished session, or find the result already stored for the same input. None
+    when the session was deleted meanwhile."""
     problem = await db.get_one(Problem, (session.release_id, session.problem_id))
     rubric = await db.get(Rubric, (session.release_id, session.problem_id))
     facts = problem_facts(problem, rubric)
@@ -301,6 +304,13 @@ async def evaluate_session(db: AsyncSession, session: PracticeSession) -> uuid.U
     # A long session takes a moment, and the worker may share its process with the API.
     every = await _all_problems(db, session.release_id)
     judged = await asyncio.to_thread(session_rules.evaluate, facts, record, every)
+    # Whoever changes or deletes a session's words holds its row. If they changed while this
+    # looked at them, look again: nothing may quote words that the learner deleted.
+    held = await db.scalar(select(PracticeSession.id).where(PracticeSession.id == session.id).with_for_update())
+    if held is None:
+        return None
+    if await load_record(db, session.id) != record:
+        return await evaluate_session(db, session)
     drills = await _drills(db, session.release_id, session.problem_id)
     findings = []
     for finding in judged:
@@ -378,6 +388,8 @@ async def run_evaluation(context: JobContext, payload: Payload) -> Payload | Non
             return None  # deleted meanwhile
         evaluation_id = await evaluate_session(db, session)
         await db.commit()
+        if evaluation_id is None:
+            return None
         return {"evaluation_id": str(evaluation_id)}
 
 

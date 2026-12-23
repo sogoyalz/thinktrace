@@ -329,6 +329,29 @@ describe('account cards in Settings', () => {
     expect(within(screen.getByRole('main')).getByText('learner@example.test')).toBeVisible();
   });
 
+  it('ends on the front page, not the sign-in page, after signing out here', async () => {
+    let signedIn = true;
+    accountApi({
+      'GET /api/v1/auth/me': () =>
+        signedIn ? Response.json(LEARNER) : apiError(401, 'not_signed_in', 'Sign in.'),
+      'POST /api/v1/auth/logout': () => {
+        signedIn = false;
+        return new Response(null, { status: 204 });
+      },
+    });
+    const user = userEvent.setup();
+    const { router } = renderRoutes(routes, '/settings');
+    const visited: string[] = [];
+    router.subscribe((state) => visited.push(state.location.pathname));
+    await user.click(await screen.findByRole('button', { name: 'Account menu for Asha' }));
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeVisible();
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/');
+    });
+    expect(visited).not.toContain('/login');
+  });
+
   it('deletes the account only with the password, and clears this browser', async () => {
     writeNote(LEARNER.id, 'chapter.loop', 'mine');
     const api = accountApi({

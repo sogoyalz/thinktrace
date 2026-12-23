@@ -104,11 +104,27 @@ Off until the API has both keys. It follows OpenID Connect, with the code flow a
 **Deleting the account** (`privacy/deletion.py`) asks for the password, or for a fresh sign-in with Google when there is none. In one transaction it deletes the user, every row they own, their waiting jobs, and their entries in the security log. A job then deletes their files. What stays:
 - one log entry, `account.deleted`, without whose it was;
 - what an admin did to the account, without naming it;
-- for up to 7 days, the finished job that deleted the files. It holds the user's random id;
+- for up to 7 days, the finished jobs that deleted the files. They hold the user's random id;
 - for about a day, rate-limit counts under a keyed hash;
 - backups, for as long as they are kept. The privacy notice promises at most 30 days. Restoring one brings deleted accounts back, so `DEPLOYMENT.md` says how to delete them again.
 
 **How long things are kept** (`privacy/housekeeping.py`, run by the worker every few minutes): recordings as long as the learner chose (until deleted, or 30, 90, 180 or 365 days), copies 24 hours, ended sign-ins and used e-mail links 30 days, sign-ins and failed tries in the security log `SIGNIN_LOG_DAYS` (90), and the rest of that log `ADMIN_LOG_DAYS` (365). The privacy notice names these times, and a test compares them with the defaults. The worker has to be running for any of this to happen.
+
+**Where each kind of data is, and what ends it**
+
+| Data | Where | Who can read it | Kept | What deletes it | In backups |
+| --- | --- | --- | --- | --- | --- |
+| Pieces of a recording being sent | The browser (IndexedDB), then storage under `recordings/<user>/<recording>/chunks/` | Its learner | Until the recording is joined | `recordings/finalize.py`; in the browser, once the server has them | Rows, not files |
+| A recording | Storage, `recordings/<user>/<recording>/` | Its learner, through a link that lasts at most an hour | As long as the learner chose | `recordings/remove.py`; deleting the session or account | Row, not file |
+| Its text and corrections | Database | Its learner | As long as the recording | Goes with the recording | Yes |
+| Feedback that quotes the text | Database | Its learner | As long as the session | `speech/service.py` drops it with the recording, then makes it again from what is left | Yes |
+| Notes, code, runs, answers | Database | Its learner | As long as the account | Deleting the session or account | Yes |
+| A copy of the data | Storage, `exports/<user>/` | Its learner | 24 hours | A job queued when the copy is made | Row, not file |
+| Work not sent yet | The browser only | Whoever uses that browser | Until it is sent | Signing out, if the learner agrees; deleting the account | No |
+
+**Files that arrive late.** A job that ran out of time can still be storing a file while its recording is deleted. So a folder whose owner is gone is deleted twice: at once, and again two hours later, which is longer than any job that stores files may run. Until then such a file has no row, so nobody can get a link to it.
+
+**Feedback made while words are deleted.** The job that makes feedback reads the words again, holding the session's row, just before it stores the result. If they changed, it starts over.
 
 **In the browser** (`features/account/deviceData.ts`). Some work exists only there: answers to chapter exercises, answers not saved yet, and anything still being sent. Signing out looks for it. If there is any, the learner chooses to delete it, keep it or stay signed in. Otherwise everything the account left is cleared. Deleting the account clears it without asking. Other people's work in the same browser is left alone.
 
