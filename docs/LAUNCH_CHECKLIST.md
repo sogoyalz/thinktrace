@@ -2,7 +2,7 @@
 
 What must be true before learners come in. Nothing here is ticked by a program: the owner ticks a line after doing it. `DEPLOYMENT.md` says how each technical step is done.
 
-**Where it stands (22 December 2026):** the files for a deployment exist and work in a rehearsal on one Mac. Nothing is deployed, bought or signed up for.
+**Where it stands (23 December 2026):** the files for a deployment exist and work in a rehearsal on one Mac. Nothing is deployed, bought or signed up for.
 
 ## 1. Decide
 
@@ -16,6 +16,9 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 | [ ] | **D6** Which domain, and which e-mail service? Any visitor statistics or error tracker? | No statistics, no tracker. E-mail works with any service that has SMTP |
 | [ ] | **D7** Who may sign up: everyone, people with a code, or nobody yet? | The staging template asks for a code; the production one lets nobody in until you open it |
 | [ ] | **D8** Terms, privacy notice and lowest age | Both texts are written, for people of 18 and over. They name the owner, the contact address and the law. They say the site is not open yet until `siteFacts.ts` names the hosts and the e-mail company |
+| [ ] | **D9** How much may it cost in a month, and at what amount do you get a warning? | Nothing: no account exists. Set the provider's spending alert before anyone is invited |
+| [ ] | **D10** Who answers learners, at which address, and how soon? | The contact address of the privacy notice |
+| [ ] | **D11** How many people at first, and when does it end? Say how they are told, how they get a copy of their data, and when everything is deleted | One code lets in as many people as you make it for (`thinktrace-api create-invite --help`). Nothing ends by itself |
 | [ ] | How long backups are kept | Nothing deletes them by itself. The privacy notice promises at most 30 days (`BACKUP_DAYS` in `siteFacts.ts`): 7 days at the provider and 30 for your own copies fit that |
 
 ## 2. Approve staging
@@ -25,7 +28,7 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 
 ## 3. On staging
 
-- [ ] `scripts/rehearse.sh` works on the version to be deployed, and all checks on GitHub pass.
+- [ ] `scripts/rehearse.sh` works on the version to be deployed, with `BACK_TO` set to the version before it, and all checks on GitHub pass.
 - [ ] `thinktrace-api preflight` says no `FAIL`.
 - [ ] An admin account exists, with a long password used nowhere else.
 - [ ] A content release is active, and the numbers in the admin pages match `STATUS.md`.
@@ -57,7 +60,7 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 
 - [ ] The screen reader, phone and Windows checks in `ACCESSIBILITY.md`.
 - [ ] Your own voice, with a normal microphone. If speech to text is on, check what it wrote.
-- [ ] Somebody who has never seen the site signs up and finishes one session without help.
+- [ ] Five people who have never seen the site have been watched, as [pilot/README.md](pilot/README.md) describes, and what stopped them is mended.
 
 ## 7. Launch
 

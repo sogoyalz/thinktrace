@@ -6,7 +6,7 @@
 
 - The website is built and runs on a developer's computer. It has never been deployed.
 - An audit on 22 December 2026 found 28 problems. [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) says what became of each.
-- Of the engineering plan, phases 1 and 2 are closed: all six jobs passed on GitHub on `4bc1a11` ([PHASE_2_REPORT.md](PHASE_2_REPORT.md)). Phase 3 is built and tested on one Mac ([PHASE_3_REPORT.md](PHASE_3_REPORT.md)). Phases 4 and 5 need people and hosting.
+- Of the engineering plan, phases 1 and 2 are closed: all six jobs passed on GitHub on `4bc1a11` ([PHASE_2_REPORT.md](PHASE_2_REPORT.md)). Phase 3 is built and tested on one Mac ([PHASE_3_REPORT.md](PHASE_3_REPORT.md)). Of phases 4 and 5, what a program can prepare is ready; the rest needs people and hosting ([RELEASE_DECISION.md](RELEASE_DECISION.md)).
 - No person has approved the teaching content, listened to the recordings, or compared the feedback with their own judgement.
 - What only the owner can decide is in [OWNER_DECISIONS.md](OWNER_DECISIONS.md).
 
@@ -58,7 +58,7 @@ Run on one Mac (Apple M5, 16 GB). The tests, types and speed: 23 December 2026, 
 | Recordings against their list | 2,282 of 2,282 valid by machine; nobody has listened |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
 | Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 and by a search of our own |
-| Rehearsal: image, https, database, worker, bucket, mail, backup and restore | Passed, on this Mac |
+| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac |
 | A fresh copy of the repository, without recordings or keys | Installs, builds, passes its tests (one skipped: the optional speech package) and the browser journeys (60 passed, one skipped: speech to text) |
 | Coverage of the API | 97.4% of lines, 84.2% of branches, measured before the last small changes. The website is not measured |
 

@@ -23,7 +23,13 @@ Staging and production share nothing: each has its own database, bucket, keys an
 bash scripts/rehearse.sh
 ```
 
-This builds the image and the site and runs everything on your own computer behind https, with the settings of `infra/env/staging.env.example`. It goes through the steps below, uses the site from outside, practises and records in Chrome, and restores a backup. It takes about three minutes and needs Docker and Chrome. The bucket and the e-mail server are stand-ins, so it says nothing about a real provider's. With `--keep` it stays open to look at.
+This builds the image and the site and runs everything on your own computer behind https, with the settings of `infra/env/staging.env.example`. It goes through the steps below, uses the site from outside, practises and records in Chrome, and restores a backup. It also checks what a visitor hears with sound on, with the switch turned off, and with `AUDIO_PUBLIC=false`. It takes about three minutes and needs Docker and Chrome. The bucket and the e-mail server are stand-ins, so it says nothing about a real provider's. With `--keep` it stays open to look at.
+
+To rehearse going back as well, name the version that is online now. Its image then takes over the database that the new one has written to:
+
+```bash
+BACK_TO=<commit> bash scripts/rehearse.sh
+```
 
 ## The first time
 

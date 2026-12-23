@@ -189,7 +189,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--samples", action="store_true", help="read samples as JSON and print what the rules find")
     args = parser.parse_args(argv)
     if args.samples:
-        print(json.dumps(levels_of(json.load(sys.stdin))))
+        found = levels_of(json.load(sys.stdin))
+        print(json.dumps({"engine": ENGINE, "rules_revision": RULES_REVISION, "levels": found}))
         return
     result = measure()
     if args.json:

@@ -12,12 +12,14 @@ Start with the [project README](../README.md). These go deeper.
 | [INTERVIEWER.md](INTERVIEWER.md) | Every rule of the mock interviewer, as one table |
 | [FEEDBACK.md](FEEDBACK.md) | What the feedback on an answer says, how it is made, and what it cannot tell |
 | [evaluation](evaluation) | How people can check the feedback: consent, a guide for reviewers, and the measure of agreement |
+| [pilot](pilot) | Watching five people practise: permission, script, sheet, and what the numbers decide |
 | [adr](adr) | Decisions that shaped the project, and why |
 
 ## Running the site
 
 | Document | What it covers |
 |---|---|
+| [RELEASE_DECISION.md](RELEASE_DECISION.md) | Go or wait, for each way of releasing it, with the evidence and when to stop |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Putting it online, watching it, backing it up and restoring it |
 | [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) | What must be decided, checked and approved before learners come in |
 | [SECURITY.md](SECURITY.md) | How learners and their data are protected, and the known limits |

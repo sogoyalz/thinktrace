@@ -21,6 +21,7 @@ x-api: &api
     SMTP_USERNAME: rehearsal
     SMTP_PASSWORD: rehearsal
     SIGNUP_MODE: open
+    AUDIO_PUBLIC: ${REHEARSAL_AUDIO_PUBLIC:-true}
     # As in production: the API and the worker are two containers.
     WORKER_IN_API: 'false'
     # Trust the certificates that scripts/rehearse.sh makes, and no others.

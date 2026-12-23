@@ -1,7 +1,7 @@
 """What scripts/rehearse.sh asks of the running site, from outside, as a browser would.
 
 Uses only Python's own library. With --headers it turns the site's _headers file into rules for
-the rehearsal's web server instead.
+the rehearsal's web server instead. With --sound, --silent or --back it asks only what those steps need.
 """
 
 from __future__ import annotations
@@ -105,6 +105,7 @@ def check_api(visitor: Visitor, mail: Path) -> None:
     visitor.get_token()
     email = f"rehearsal-{int(time.time())}@example.com"
     terms = json.loads(LEGAL.read_text())["terms"]["current"]
+    (mail.parent / "learner").write_text(email)  # for --back
     status, _, body = visitor.ask(
         f"{API}/api/v1/auth/register",
         {"email": email, "password": PASSWORD, "display_name": "Rehearsal", "terms_version": terms},
@@ -156,6 +157,34 @@ def check_limits(ca: Path) -> None:
     check("made-up addresses do not get around the sign-in limit", answers[0] == 401 and answers[-1] == 429, answers)
 
 
+def check_sound(visitor: Visitor, clip: str, wanted: bool) -> None:
+    """What a visitor who is not signed in gets, and not what the settings say."""
+    flags = json.loads(visitor.ask(f"{API}/health")[2])["flags"]
+    check(f"/health says that public sound is {'on' if wanted else 'off'}", flags["audio_public"] is wanted, flags)
+    status, headers, body = visitor.ask(f"{API}/api/v1/audio/{clip}")
+    if wanted:
+        # The clips are not in this bucket. Being sent there is what counts.
+        check("a visitor is sent to the clip", status != 403, (status, headers))
+    else:
+        check("a visitor gets no clip", status == 403 and b"audio_unavailable" in body, (status, body[:200]))
+        check("the words are still there", visitor.ask(f"{API}/api/v1/lessons")[0] == 200)
+
+
+def check_back(visitor: Visitor, email: str) -> None:
+    """Somebody who came in with the newer version, on the older one."""
+    login = {"email": email, "password": PASSWORD}
+    for _ in range(8):
+        visitor.get_token()
+        status, headers, body = visitor.ask(f"{API}/api/v1/auth/login", login)
+        if status != 429:  # the check of the sign-in limit was just before
+            break
+        time.sleep(int(headers.get("retry-after", "10")) + 1)
+    check("a learner of the newer version signs in", status == 200, (status, body))
+    for path in ("auth/me", "sessions", "me/exports", "problems", "modules", "dashboard/summary"):
+        answer = visitor.ask(f"{API}/api/v1/{path}")
+        check(f"/{path} answers", answer[0] == 200, answer[0])
+
+
 def main() -> None:
     folder = Path(sys.argv[-1])
     if sys.argv[1] == "--headers":
@@ -163,6 +192,14 @@ def main() -> None:
         return
     ca = folder / "certs" / "ca.pem"
     visitor = Visitor(ca)
+    if sys.argv[1] in ("--sound", "--silent", "--back"):
+        if sys.argv[1] == "--back":
+            check_back(visitor, (folder / "learner").read_text())
+        else:
+            check_sound(visitor, sys.argv[2], sys.argv[1] == "--sound")
+        if failures:
+            sys.exit(f"{failures} check(s) failed.")
+        return
     print("The website")
     check_site(visitor, folder / "site")
     print("The API and the worker")

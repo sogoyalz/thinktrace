@@ -22,6 +22,7 @@ For each of the six parts of an explanation: do people who judge independently s
    {
      "id": "s-014",
      "source": "learner",
+     "person": "p-07",
      "consent": {"version": "1", "date": "2027-01-15"},
      "problem_id": "pair-sum",
      "statements": ["I would keep each value I have seen in a map."],
@@ -30,13 +31,13 @@ For each of the six parts of an explanation: do people who judge independently s
    }
    ```
 
-   `source` is `learner`, or `written` for scripts made to try out the procedure. A `learner` sample without `consent` is refused.
+   `source` is `learner`, or `written` for scripts made to try out the procedure. A `learner` sample without `consent` is refused. `person` is a random code, the same for all sessions of one person, so that ten sessions of one learner do not count as ten people. The list that says who has which code stays apart from the samples.
 2. **Review pages.** `uv run python -m tools.evaluation page --reviewer r1` makes one page that works offline. It never shows what the rules found, and each reviewer gets the samples in another order. The page saves its answers as a file.
-3. **Agreement.** Put the files in `private/evaluation/answers/` and run `uv run python -m tools.evaluation agree`. It gives, for each part, how often two reviewers agree and Cohen's kappa, then the same for the rules against the reviewers where those agree.
+3. **Agreement.** Put the files in `private/evaluation/answers/` and run `uv run python -m tools.evaluation agree`. It gives, for each part, how often two reviewers agree and Cohen's kappa, then the same for the rules against the reviewers where those agree. Three mistakes are counted apart, always as "so many of so many": praise for something that is wrong or not there, good explanations that were missed, and warnings without a reason. "Check this" is not read as "wrong", because it only asks the learner to look again. What was left out, and why, is counted too.
 4. **Reading it.** Agree on the bar before looking. Suggested: kappa between reviewers of at least 0.6, or the guide is unclear and must be mended first. Then report every number, also the poor ones, with the count of samples.
 
 `--written` makes a page from the project's own teaching scripts, to try the procedure. Results from those are marked "procedure only" and say nothing about the feedback.
 
 ## Keeping it reproducible
 
-The report names the version of the rules, the problems, the number of samples and reviewers, and each file's SHA-256. The rules must not be tuned on these samples and then measured on them again: keep a third aside.
+The report names the version of the rules, the number of samples, people, problems and reviewers, and the SHA-256 of the samples and of each answer file. The rules do not see a sample's `tests` line; reviewers do. Say so with the results. The rules must not be tuned on these samples and then measured on them again: keep a third aside.
