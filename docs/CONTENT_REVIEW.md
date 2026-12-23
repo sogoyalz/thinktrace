@@ -36,6 +36,8 @@ Open `private/review/content.html`. It works without a network and keeps your de
 
 **How the 90 interviews are counted.** Each of the 30 problems has a strong, a weak and a recovery interview. Five strong ones are named `-good` (category `worked-interview`) and 25 `-strong` (`full-interview`). Five recoveries have the category `contrast-interview` and 25 `recovery-interview`. The feedback benchmark uses the 25 named `-strong`, all 30 recoveries and all 30 weak ones.
 
+**Stopping halfway.** The page keeps the decisions in the browser. "Save decisions to a file" also gives a file, and "Go on from a saved file" loads it again, on another computer too. Decisions about a text that changed since have to be made again.
+
 Then save the decisions to a file and record them:
 
 ```bash

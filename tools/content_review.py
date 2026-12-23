@@ -301,22 +301,34 @@ fieldset{border:0;padding:0;margin:12px 0 0}fieldset label{margin-right:16px}aud
 <label>Part <select id="step"></select></label>
 <label>Show <select id="show"><option value="open">not decided</option><option value="all">all</option>
 <option value="noticed">with notices</option></select></label>
-<button id="export">Save decisions to a file</button> <span id="count" class="quiet" role="status"></span>
+<button id="export">Save decisions to a file</button>
+<label>Go on from a saved file <input type="file" id="load" accept=".json,application/json"></label>
+<span id="count" class="quiet" role="status"></span> <strong id="trouble" role="alert"></strong>
 <div class="quiet">Read the whole item before you approve it. The notices come from a program, which cannot tell
 whether something is true. Playing a clip here records nothing about the sound.</div></header>
 <main id="list"></main>
 <script>
 const ITEMS = __ITEMS__, STEPS = __STEPS__, REVIEWER = __NAME__;
 const KEY = "thinktrace-content-review-" + REVIEWER, PER_PAGE = 20;
-const kept = JSON.parse(localStorage.getItem(KEY) || "{}");
 const $ = id => document.getElementById(id);
+let kept = {};
+try { kept = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch {
+  $("trouble").textContent = "Your earlier decisions could not be read in this browser. Load your saved file, if you have one.";
+}
+function keep(){
+  try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch {
+    $("trouble").textContent = "This browser does not keep your decisions. Save the file before you close the page.";
+  }
+}
 STEPS.forEach((name, i) => ITEMS.some(item => item.step === i) && $("step").add(new Option(`${i + 1}. ${name}`, i)));
 const mine = item => kept[item.id]?.sha256 === item.sha256 ? kept[item.id] : null;
 const decided = item => mine(item)?.decision || item.state;
 const LABELS = {approved: "Approve", needs_change: "Needs a change", rejected: "Reject"};
 function count(){
   const part = ITEMS.filter(i => i.step === +$("step").value);
-  $("count").textContent = `${part.filter(i => decided(i) in LABELS).length} of ${part.length} decided in this part`;
+  const bare = ITEMS.filter(i => mine(i)?.decision && mine(i).decision !== "approved" && !mine(i).note.trim()).length;
+  $("count").textContent = `${part.filter(i => decided(i) in LABELS).length} of ${part.length} decided in this part`
+    + (bare ? `. ${bare} still without the note that says what is wrong` : "");
 }
 function render(){
   const show = $("show").value;
@@ -333,10 +345,10 @@ function render(){
       }).join("")
       + `</fieldset><label>Note (needed unless you approve)<textarea rows="2"></textarea></label>`;
     card.querySelector("textarea").value = mine(item)?.note || "";
-    card.addEventListener("change", () => {
+    card.addEventListener("input", () => {
       kept[item.id] = {decision: card.querySelector("input:checked")?.value, note: card.querySelector("textarea").value,
         sha256: item.sha256, reviewed_at: new Date().toISOString()};
-      localStorage.setItem(KEY, JSON.stringify(kept)); card.dataset.state = decided(item); count();
+      keep(); card.dataset.state = decided(item); count();
     });
     return card;
   }));
@@ -349,6 +361,22 @@ $("export").addEventListener("click", () => {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([JSON.stringify({schema_version: 1, reviewer: REVIEWER, decisions}, null, 1)]));
   link.download = "thinktrace-content-review.json"; link.click();
+});
+$("load").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const saved = JSON.parse(await file.text());
+    if (saved.reviewer !== REVIEWER || !Array.isArray(saved.decisions)) throw new Error("other");
+    if (saved.decisions.some(d => !(d.decision in LABELS) || typeof d.id !== "string")) throw new Error("other");
+    if (Object.keys(kept).length && !confirm("Replace the decisions on this page with those in the file?")) return;
+    kept = Object.fromEntries(saved.decisions.map(({id, ...d}) => [id, {...d, note: String(d.note || "")}]));
+    const old = ITEMS.filter(i => kept[i.id] && !mine(i)).length;
+    $("trouble").textContent = old ? `${old} of them were about an older text and have to be decided again.` : "";
+    keep(); render();
+  } catch {
+    $("trouble").textContent = "This file was not loaded: it is from another reviewer, or cannot be read. Nothing was changed.";
+  } finally { event.target.value = ""; }
 });
 render();
 </script></body></html>

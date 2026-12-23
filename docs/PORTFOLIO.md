@@ -8,6 +8,8 @@ For the GitHub description: *Practise technical interviews out loud: solve in th
 
 ## A demo in three minutes
 
+[DEMO.md](DEMO.md) has the longer one, with the exact texts and a second attempt.
+
 Prepare: `pnpm dev`, the content imported, one finished session with a wrong first try.
 
 | Time | Show | Say |

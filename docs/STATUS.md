@@ -52,7 +52,7 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 23 Decem
 | API tests, with a real database | 1,278 passed, 1 skipped (it needs the speech model) |
 | Website unit tests | 865 passed |
 | Content and tool tests | 1,423 passed |
-| Browser journeys in Chrome | 73 passed; the one for speech to text is skipped, because it needs a model that is not in the repository |
+| Browser journeys in Chrome | 74 passed; the one for speech to text is skipped, because it needs a model that is not in the repository |
 | The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there. **Not run in full on the new look, nor on anything of phases 2 and 3**, on the owner's decision |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; nobody has listened |
@@ -64,7 +64,7 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 23 Decem
 
 These were run on this Mac.
 
-**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3, `898b4d4`, did not pass the same day (run 51275423744): five jobs passed, and in the sixth 72 journeys passed, 1 was skipped and 1 failed. The cause was in the test and is mended ([FULL_REVIEW.md](FULL_REVIEW.md)). With the review, all six jobs passed on `53e2f5a` (run 51356866690; 73 journeys passed, 1 skipped), and it was merged as `3aa1e4c`, which has the same files.
+**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3, `898b4d4`, did not pass the same day (run 51275423744): five jobs passed, and in the sixth 72 journeys passed, 1 was skipped and 1 failed. The cause was in the test and is mended ([FULL_REVIEW.md](FULL_REVIEW.md)). With the review, all six jobs passed on the default branch, `3aa1e4c` (run 51366324085), and with the feedback work on `7e41eaf` (run 51370226568), merged as `40eec48` with the same files. Each time 73 journeys passed and 1 was skipped.
 
 | Speed | Result |
 |---|---|
