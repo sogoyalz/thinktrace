@@ -1,7 +1,16 @@
 /** "/login?next=/practice" — only same-site paths are kept, so the link cannot send people elsewhere. */
 export function loginPath(next: string): string {
+  return withNext('/login', next);
+}
+
+/** The same for the page that makes an account. */
+export function signupPath(next: string): string {
+  return withNext('/signup', next);
+}
+
+function withNext(page: string, next: string): string {
   const safe = safeNext(next);
-  return safe === '/' ? '/login' : `/login?next=${encodeURIComponent(safe)}`;
+  return safe === '/' ? page : `${page}?next=${encodeURIComponent(safe)}`;
 }
 
 /** A path inside this site to go to after signing in, or "/" for anything suspicious. */

@@ -1,4 +1,4 @@
-import { loginPath, safeNext } from './paths.ts';
+import { loginPath, safeNext, signupPath } from './paths.ts';
 
 describe('safeNext', () => {
   it.each([
@@ -30,5 +30,15 @@ describe('loginPath', () => {
   it('leaves out an unsafe or empty return path', () => {
     expect(loginPath('/')).toBe('/login');
     expect(loginPath('//evil.example')).toBe('/login');
+  });
+});
+
+describe('signupPath', () => {
+  it('carries the page to return to, and leaves out an unsafe or empty one', () => {
+    expect(signupPath('/practice/pair-sum/setup')).toBe(
+      '/signup?next=%2Fpractice%2Fpair-sum%2Fsetup',
+    );
+    expect(signupPath('/')).toBe('/signup');
+    expect(signupPath('//evil.example')).toBe('/signup');
   });
 });

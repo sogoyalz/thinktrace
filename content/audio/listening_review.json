@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "note": "decisions from an actual listening session in tools/audio/review.py; clips not listed here have not been reviewed by ear",
+  "decisions": {
+    "course-03-initial-approach-02": {
+      "decision": "approved",
+      "reason": "heard to the end by the owner on the website's front page, not on the listening page; confirmed in chat on 2026-12-23",
+      "action": "",
+      "file_sha256": "1426a90f14bfa716b286a9756b3626e6927ceb054c971721cc54189fa76755aa",
+      "reviewed_at": "2026-12-23T22:06:00Z"
+    },
+    "course-03-initial-approach-03": {
+      "decision": "approved",
+      "reason": "heard to the end by the owner on the website's front page, not on the listening page; confirmed in chat on 2026-12-23",
+      "action": "",
+      "file_sha256": "c65329dd646c3c5b8f7a5bf41a12f48553c41819a17be0cf5f74228756275902",
+      "reviewed_at": "2026-12-23T22:06:00Z"
+    },
+    "ivb-open-14": {
+      "decision": "approved",
+      "reason": "heard by the owner on a page of eight doubtful clips; answered in chat on 2026-12-23",
+      "action": "",
+      "file_sha256": "0e37c2a14914e6627b86fab81678faa251cf890171219513a52986714e43b454",
+      "reviewed_at": "2026-12-23T22:39:08Z"
+    },
+    "fu-sorted-first-match-1": {
+      "decision": "approved",
+      "reason": "heard by the owner on a page of eight doubtful clips; answered in chat on 2026-12-23",
+      "action": "",
+      "file_sha256": "a5bcf3b96c1372087742dd35ab162c7c5dd2d647b971bac98ac54d072a1e5cd8",
+      "reviewed_at": "2026-12-23T22:39:08Z"
+    },
+    "bd-good-05": {
+      "decision": "approved",
+      "reason": "heard by the owner on a page of eight doubtful clips; answered in chat on 2026-12-23",
+      "action": "",
+      "file_sha256": "48c112f92e9caae5915a4128501c4efcecd4fcc6ec42c28ae2c86120a764669d",
+      "reviewed_at": "2026-12-23T22:39:08Z"
+    },
+    "studio-course-order": {
+      "decision": "approved",
+      "reason": "heard by the owner on a page of eight doubtful clips; answered in chat on 2026-12-23",
+      "action": "",
+      "file_sha256": "0afa61dc513514bb5fc5d7dd106c67856bd33ec50e8a4b35b11607365e559ecb",
+      "reviewed_at": "2026-12-23T22:39:08Z"
+    },
+    "merge-intervals-strong-12": {
+      "decision": "approved",
+      "reason": "heard by the owner on a page of eight doubtful clips; answered in chat on 2026-12-23",
+      "action": "",
+      "file_sha256": "2b975cca1b6702451c20ad11feb31ceacba95d4555dc8a7f272fcb4ebfefa6ca",
+      "reviewed_at": "2026-12-23T22:39:08Z"
+    },
+    "ah-hash-maps-01": {
+      "decision": "approved",
+      "reason": "heard by the owner on a page of eight doubtful clips; answered in chat on 2026-12-23",
+      "action": "",
+      "file_sha256": "f361687b94c16bb3e0547ada106fd232bc6db79bfb870bf53d073c7778e9ab67",
+      "reviewed_at": "2026-12-23T22:39:08Z"
+    },
+    "dbg-3-10-hint": {
+      "decision": "flagged",
+      "reason": "the owner says it does not sound right; both recognisers heard \"Does it get counters\" for \"Does a get count as\"",
+      "action": "record again, with the owner's yes to the credits",
+      "file_sha256": "fd2c4dc18613cd5c9a64ed6b739c601ccb022add2bd1cdc52e97b7a34375d277",
+      "reviewed_at": "2026-12-23T22:39:08Z"
+    },
+    "ex-compare-1-09": {
+      "decision": "flagged",
+      "reason": "the owner hears \"dweck\" for \"deque\", which should sound like \"deck\"",
+      "action": "record again, with the owner's yes to the credits",
+      "file_sha256": "4e7d33394be5e59c3329974ebdf9271baec657f8eed62b73bb24fea626701201",
+      "reviewed_at": "2026-12-23T22:39:08Z"
+    }
+  },
+  "updated_at": "2026-12-23T22:39:08Z"
+}
