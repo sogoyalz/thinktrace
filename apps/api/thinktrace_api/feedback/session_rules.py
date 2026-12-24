@@ -305,8 +305,9 @@ def _assumptions(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
             return _Judged(GAP, CONFLICT, [statement], text)
     if not asked and not covered:
         return _not_seen(
-            "I didn't find a question or an assumption about the input. That isn't a mistake in what you said; it's "
-            "an opportunity. Next time, say in one sentence what the input can and can't contain before you plan."
+            "I didn't recognise a question or an assumption about the input. That isn't a mistake in "
+            "what you said; it's an opportunity. Next time, say in one sentence what the input can and can't contain "
+            "before you plan."
         )
     quotes = _unique([*asked, *(s for found in covered.values() for s in found)])
     concepts = _concepts(covered)
@@ -363,6 +364,21 @@ def _structures(facts: ProblemFacts, record: Record) -> dict[str, list[Statement
 _DOES = re.compile(r"\b(?:i|we)(?:'ll| will| would| can| then| first| only| just| also| simply)* [a-z]+", re.IGNORECASE)
 
 
+# "Edge cases I would try: ...", "I'd test an empty list". Not "I try every coin", nor "I check that
+# the stack is empty", which are steps of a solution.
+_TO_TEST = re.compile(
+    r"^\W*(?:(?:my|some|the|other) )?(?:(?:edge|test|corner) cases?|tests?|cases? (?:to|i))\b|"
+    r"\b(?:i|we)(?:['\u2019](?:d|ll)| would| will| should| want to| need to)? (?:also |then |first )?(?:test|try)\b"
+    r"(?! (?:to|every|each|all|both|adding|taking)\b)",
+    re.IGNORECASE,
+)
+
+
+def _lists_tests(facts: ProblemFacts, text: str) -> bool:
+    """It says what to test, not how to solve the problem."""
+    return _TO_TEST.search(text) is not None and bool(_cases_in(text, [*facts.edge_cases, *_COMMON_EDGES]))
+
+
 def _unknown_way(facts: ProblemFacts, statements: Sequence[Statement]) -> list[Statement]:
     """Sentences that tell how the learner goes about it, in words that fit no known approach."""
     return [
@@ -379,14 +395,18 @@ def _unknown_way(facts: ProblemFacts, statements: Sequence[Statement]) -> list[S
 
 
 def _approach(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
-    statements = record.statements
+    statements = [s for s in record.statements if not _lists_tests(facts, s.text)]
     named: dict[str, list[Statement]] = {}
     for approach in facts.approaches:
         found = _matched([approach.name, approach.idea], statements)
         if found:
             named[approach.name] = [s for quotes in found.values() for s in quotes]
     covered = _matched(criterion.expected, statements)
-    structures = _structures(facts, record)
+    structures = {
+        what: kept
+        for what, found in _structures(facts, record).items()
+        if (kept := [s for s in found if s in statements])
+    }
     concepts = _concepts(named, covered, structures)
     related = _unique(s for found in (named, covered, structures) for quotes in found.values() for s in quotes)
     changed = [s for s in statements if _CHANGED.search(s.text) and len(ideas(s.text)) >= 4 and _about(facts, s)]
@@ -404,9 +424,7 @@ def _approach(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Jud
         text += "I can't tell whether it works. Try it on a small example, step by step, and say what it stores or "
         return _Judged(GAP, UNCHECKED, told, text + "compares at each one.")
     if not related and not changed and missing is None:
-        text = (
-            "I didn't find a description of an approach that I know for this problem. You may have had one clearly in "
-        )
+        text = "I didn't recognise an approach that I know for this problem. You may have had one clearly in "
         text += (
             "mind, or used one I don't know. Next time, say the idea in a sentence or two before you write the code."
         )
@@ -427,7 +445,9 @@ def _approach(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Jud
             text = f"At {when} you changed your plan, with words around it that seem to say why. A change of plan is "
             text += "not a mistake or a contradiction. Check that a listener would hear what made you change it."
             return _Judged(REVISION, FOUND if related else PARTLY, quotes, text, concepts=concepts)
-        text = f"At {when} you changed your plan, but I didn't find the reason. Say what you noticed that made you "
+        text = (
+            f"At {when} you changed your plan, but I didn't recognise the reason. Say what you noticed that made you "
+        )
         return _Judged(REVISION, PARTLY, quotes, text + "change it.", concepts=concepts)
     when = clock(related[0].t_ms)
     if explained and (others or len(named) > 1):
@@ -435,11 +455,11 @@ def _approach(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Jud
         quotes = _unique([*explained, *others])
         return _Judged(STRENGTH, FOUND, quotes, text + "chose this one, and what it costs.", concepts=concepts)
     if explained:
-        text = f"At {when} you described an approach. I didn't find an alternative. You may have known one: naming it, "
-        text += "with its cost, shows that you weighed the choice."
+        text = f"At {when} you described an approach. I didn't recognise an alternative. You may have known "
+        text += "one: naming it, with its cost, shows that you weighed the choice."
         return _Judged(STRENGTH, FOUND, explained, text, concepts=concepts)
-    text = f"At {when} you named an approach, and I didn't find how it works here. Say what it stores or compares, and "
-    return _Judged(GAP, PARTLY, related, text + "why that fits this problem.", concepts=concepts)
+    text = f"At {when} you named an approach, and I didn't recognise how it works here. Say what it stores "
+    return _Judged(GAP, PARTLY, related, text + "or compares, and why that fits this problem.", concepts=concepts)
 
 
 def _how_it_went(judged: _Judged, record: Record) -> str:
@@ -522,7 +542,9 @@ def _correctness(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
             text += "You also gave a reason why it should work, and the two do not agree yet. Go back to the reason "
             text += "with the first failing test in hand: one of them needs to change."
             return _Judged(GAP, CONFLICT, reasons, text, [last], concepts)
-        text += "I also didn't find a reason why it should work. Trace the first failing test by hand, then say what "
+        text += (
+            "I also didn't recognise a reason why it should work. Trace the first failing test by hand, then say what "
+        )
         return _Judged(GAP, CONFLICT, (), text + "has to hold at every step.", [last])
     doubted = _reason_to_check(facts, statements, record)
     if doubted is not None:
@@ -532,12 +554,13 @@ def _correctness(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
         return _Judged(GAP, CONFLICT, [statement], text, [last] if last else [])
     if not reasons:
         if last is not None:
-            text = f"Your submit at {clock(last.t_ms)} passed all {last.total} tests, but I didn't find why it works. "
-            text += "Give one reason that holds for every input, not just the tests."
+            text = f"Your submit at {clock(last.t_ms)} passed all {last.total} tests, but I didn't recognise a "
+            text += "reason why it works. If you gave one, say it more directly: what holds for every input, not just "
+            text += "the tests?"
             return _Judged(GAP, PARTLY, (), text, [last])
         return _not_seen(
-            "I didn't find a reason why your solution is correct. You may have had one. Next time, say what is always "
-            "true while your code runs, and why that gives the right answer."
+            "I didn't recognise a reason why your solution is correct. You may have had one. Next "
+            "time, say what is always true while your code runs, and why that gives the right answer."
         )
     runs = [last] if last else []
     when = clock(reasons[0].t_ms)
@@ -780,6 +803,21 @@ _WORK = re.compile(
 )
 
 
+# A cost of two sizes, said in words: "V plus E time", "the time is amount times the number of
+# coins", "k log k". "Every time I add left plus right" is none.
+_ONE_SIZE = (
+    r"(?:the )?(?:(?:number|size|length|amount|total) of (?:the )?)?"
+    r"(?!(?:two|three|four|five|many|several|few|some|and|as|longer|more|faster|slower|each|every|an?|per|in|over|"
+    r"on|for|to|or|if|because|so|through|when|it|i|we|that|this|one|with|the)\b)[a-z]\w*"
+)
+_TWO_SIZES = rf"{_ONE_SIZE} (?:plus|times) {_ONE_SIZE}"
+_COST_OF_TWO = re.compile(
+    rf"\b(?:(?:time|space|memory|cost|complexity)(?:['\u2019]s| is| of| would be|:)|takes?|costs?|runs? in) "
+    rf"(?:about |roughly |only |just )?{_TWO_SIZES}\b|"
+    rf"\b{_TWO_SIZES} (?:in )?(?:time|space|memory|steps|work|total|all|overall|altogether)\b|"
+    r"\b[a-z] log (?:of )?[a-z]\b",
+    re.IGNORECASE,
+)
 # A cost in everyday words, whatever else the sentence is about.
 _COST_IN_WORDS = re.compile(
     r"\b(?:time|work|memory|space|steps|cost)\b[^.;]{0,30}\b(?:grows?|doubles?|goes up|increases?|rises?)\b|"
@@ -795,7 +833,9 @@ def _grows_in_words(facts: ProblemFacts, statement: Statement) -> bool:
     text = statement.text
     if text.endswith("?") or is_denied(text):
         return False
-    if _COST_IN_WORDS.search(text) is not None:
+    if _COST_IN_WORDS.search(text) is not None or (
+        _COST_OF_TWO.search(text) is not None and not complexity.names_a_cost(text)
+    ):
         return True
     return _GROWS.search(text) is not None and len(set(_WORK.findall(text.lower()))) >= 2 and _touches(facts, statement)
 
@@ -806,11 +846,13 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         text = (
             f"At {clock(told[0].t_ms)} you said something about how the work or the memory grows. I can only compare "
         )
-        text += "a cost with a name, such as O(n) or “linear”. Add it for time and for space, with what n is."
+        text += "a cost with a name, such as O(n), O(V + E) or “linear”. Add it for time and for space, with "
+        text += "what the letters are."
         return _Judged(GAP, UNCHECKED, told, text)
     if not stated:
         return _not_seen(
-            "I didn't find a time or space cost. Mention both next time, even briefly, with what the size stands for."
+            "I didn't recognise a time or space cost. If you gave one, name it in a way I know, such "
+            "as O(n) or “linear”. Mention both, with what the size stands for."
         )
     quotes = _unique(s for s, _ in stated)
     when = clock(quotes[0].t_ms)
@@ -910,8 +952,8 @@ def _testing(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judg
     runs = [*tried[:1], *submits[-1:]]
     if not cases and not runs:
         return _not_seen(
-            "I didn't find a test run or a case you would try. Next time, name two cases that could break your code, "
-            "and say what each should give."
+            "I didn't find a test run, or recognise a case you would try. Next time, name two cases "
+            "that could break your code, and say what each should give."
         )
     when = clock(min([*(s.t_ms for s in quotes), *(r.t_ms for r in runs)]))
     if len(cases) >= 2:
@@ -922,8 +964,8 @@ def _testing(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judg
     if cases:
         text = f"At {when} you named a case to test. Look for one more that could break your code, such as an empty "
         return _Judged(GAP, PARTLY, quotes, text + "or repeated input.", runs)
-    text = f"You ran the tests at {when}, but I didn't find a case of your own. Say out loud which input worries you, "
-    return _Judged(GAP, PARTLY, (), text + "and what it should give.", runs)
+    text = f"You ran the tests at {when}, but I didn't recognise a case of your own. Say out loud which "
+    return _Judged(GAP, PARTLY, (), text + "input worries you, and what it should give.", runs)
 
 
 def _communication(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
@@ -948,8 +990,8 @@ def _communication(facts: ProblemFacts, criterion: Criterion, record: Record) ->
         text = f"At {clock(best[0].t_ms)} you gave a reason along with what you did. Do that for each decision, and "
         return _Judged(GAP, PARTLY, best, text + "end with a short summary.", concepts=concepts)
     quotes = _unique(decisions) or statements
-    text = f"At {clock(quotes[0].t_ms)} you said what you would do, and I didn't find why. Add a short reason to each "
-    return _Judged(GAP, PARTLY, quotes, text + "decision.", concepts=concepts)
+    text = f"At {clock(quotes[0].t_ms)} you said what you would do, and I didn't recognise why. Add a short "
+    return _Judged(GAP, PARTLY, quotes, text + "reason to each decision.", concepts=concepts)
 
 
 _RULES: dict[str, Callable[[ProblemFacts, Criterion, Record], _Judged]] = {

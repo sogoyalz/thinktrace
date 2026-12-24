@@ -37,12 +37,12 @@ The same session always gives the same feedback. `ENGINE` names the rules; resul
 
 ## What was measured
 
-`cd apps/api && uv run python -m thinktrace_api.feedback.check_rules` spoils interviews that were written for teaching and counts how often something is still found. On 24 December 2026, revision 10:
+`cd apps/api && uv run python -m thinktrace_api.feedback.check_rules` spoils interviews that were written for teaching and counts how often something is still found. On 24 December 2026, revision 11:
 
 | Words given to the rules | Signs found | Found, or quoted as not checked |
 |---|---|---|
 | Strong interviews (25) | 74.7% | 91.3% |
-| Interviews that recover (30) | 61.1% | 77.2% |
+| Interviews that recover (30) | 61.1% | 77.8% |
 | Weak interviews (30) | 5.0% | 5.0% |
 | Strong, all words shuffled | 0.0% | 0.0% |
 | Strong, shuffled inside each sentence | 2.0% | 2.7% |

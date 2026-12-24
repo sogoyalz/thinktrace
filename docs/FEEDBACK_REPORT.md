@@ -1,6 +1,31 @@
 # Feedback that misleads less: what was done
 
-Three rounds. The newest comes first.
+Four rounds. The newest comes first.
+
+## Fourth round: what it says about words it does not know (revision 11)
+
+24 December 2026. The last small repair, after a second check of the whole project. **The rules understand no more than before.**
+
+That check wrote 30 right explanations in plain words, one for each problem, and 20 wrong statements, before it ran the rules (revision 10) on them. One person's labels, with computer help. Its first run gave the rules a file with two solutions in it by mistake and was repeated with one.
+
+| | Result on revision 10 |
+|---|---:|
+| Right explanations whose approach was seen, fully or partly | 27 of 30 |
+| Right arguments confirmed | 0 of 30 (15 "Not checked", 15 "I didn't find why it works") |
+| Right costs called wrong | 0 of 30 |
+| Costs that were given, and "I didn't find a cost" | 5 of 30 |
+| Wrong costs asked about | 8 of 8 |
+| Wrong arguments asked about | 1 of 12, and none praised |
+
+What changed:
+
+- **"I didn't find" is now "I didn't recognise"** where the learner may well have said it in other words. That is true every time.
+- **A cost of two sizes** ("V plus E", "amount times the number of coins", "k log k") is quoted as "Not checked". It is not compared with anything.
+- **Test cases are not quoted as the approach.** "Edge cases I would try: an empty list gives False" was shown as "you told how you would solve it".
+
+In the four frozen sets, 456 cases, **no level moved**. Of the interviews that recover, one cost is now quoted as "Not checked". The new examples are tests in `tests/test_feedback_doubts.py`; they were seen while mending, so they are no forecast.
+
+Known and left: a second, unused solution in the editor is read too, and can lead to a question about the cost.
 
 ## Third round: right answers that were turned down (revision 10)
 
