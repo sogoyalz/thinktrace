@@ -61,13 +61,13 @@ On one Mac, with all five branches together:
 
 | | Result |
 |---|---|
-| API, with a real database | 1,339 passed, none skipped |
+| API, with a real database | 1,343 passed: 1,337 without the speech package, as on GitHub, and 6 that need it |
 | Content and tools | 1,423 passed |
-| Website | 887 passed |
+| Website | 888 passed |
 | Browser journeys in Chrome, with the real speech model | 79 passed, none skipped |
 | Types, lint, format, generated API types, build | Clean |
 | Speed limits | Every page and every API route within its limit |
-| Rehearsal of a deployment | Every step passed, with the two new database revisions, sound on and off, and a backup restored. Going back to the version before was not repeated |
+| Rehearsal of a deployment | Every step passed, with the two new database revisions, sound on and off, and a backup restored. Going back to `17e3baa` first failed: that version could not list a session set to "Speak and type". With the step now in [DEPLOYMENT.md](DEPLOYMENT.md) it passed, back and forward again |
 
 **Skipped or not done:** Safari and WebKit, on the owner's decision. Firefox. Real phones, a real microphone, screen readers. Gitleaks was not available this time; the new commits were searched for keys and names by hand, and nothing was found. GitHub has not run any of this. There, the spoken interview and the journey for speech to text are skipped, because its computers have neither the voice nor the model.
 
@@ -104,7 +104,7 @@ Each branch contains the ones above it, so one pull request from the last brings
 4. `improve/feedback-reliability` (database revision 0018)
 5. `test/complete-interview-journeys`
 
-After it, run `uv run thinktrace-api db upgrade`. Feedback of earlier revisions is made again when a learner asks.
+After it, run `uv run thinktrace-api db upgrade`. Feedback made before it is no longer shown, because it praised what nobody had checked: the review of an old session offers to make it again, and the dashboard fills as that happens.
 
 ## 9. Ready for five people to try?
 

@@ -38,6 +38,7 @@ A wrong reason uses the same words as a right one. More words could not have men
 - **The price is real:** 16 right statements lost their praise. Nearly all are still quoted.
 - By part, for wrong statements: praise for correctness fell from 18 to 1 of 25, for assumptions from 4 to 0 of 4, for costs from 4 to 3 of 8. Asked about: correctness 1 to 4, costs 4 to 5, assumptions 0 to 0.
 - Right explanations in plain words are still the weakest kind: 1 of 14 fully seen, 6 noticed, 7 missed.
+- Found later, with the note of the pilot script: a cost with a "so" in it ("I check every value against a map, so it is O(n)") is also listed as a reason why the solution works, as "Not checked". The rules were not changed after the measurement. The review page asks about the cost instead.
 
 The cases are synthetic, written with computer help by the hand that works on the rules, and nobody else checked the labels. Their problems were in earlier sets; only the words are new. **This says nothing about accuracy with learners.** The set is seen now.
 
@@ -47,6 +48,7 @@ The cases are synthetic, written with computer help by the hand that works on th
 - **Costs are compared with how the solution works.** A time that belongs to another technique, space that grows for a way that keeps a fixed number of things, and constant space for recursion are asked about.
 - **An input to test the reason on.** For each of the 30 problems, one of its own tests on which a well-known wrong idea fails, with what it should give and one way to argue it (`telling_cases.py`). `tests/test_telling_cases.py` runs all 30 wrong ideas. It is closed at first.
 - On the dashboard "Not checked" counts neither for nor against a part.
+- **Earlier feedback is not shown as today's.** These rules are called `rules-v3`. A session with feedback of `rules-v2` offers to make it again, and the dashboard leaves the old one out. It was measured under the old name; no rule changed with the new one.
 
 ### What was tried or weighed
 
