@@ -81,10 +81,18 @@ export function oneQuestion(
   const usable = findings.filter(({ dispute_status: status }) =>
     ['none', 'rejected'].includes(status),
   );
+  // "I check each value once, so it is O(n)" reads as a reason to the rules. It is about the cost.
+  const costs = new Set(
+    usable
+      .filter(({ criterion_id: criterion }) => criterion === 'complexity')
+      .flatMap(({ evidence }) => evidence.map(({ quote }) => quote)),
+  );
   const quoted = (level: (finding: Finding) => boolean): Question | null => {
     for (const [criterion, text] of ABOUT_WORDS) {
       const finding = usable.find((one) => one.criterion_id === criterion && level(one));
-      const about = finding?.evidence.find(({ quote }) => quote !== null);
+      const about = finding?.evidence.find(
+        ({ quote }) => quote !== null && (criterion === 'complexity' || !costs.has(quote)),
+      );
       if (about !== undefined) {
         return { text, about: [about], wantsInput: criterion === 'correctness' };
       }

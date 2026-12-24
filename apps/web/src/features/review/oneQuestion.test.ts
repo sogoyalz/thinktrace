@@ -44,6 +44,16 @@ describe('oneQuestion', () => {
     expect(ask([reason, cost]).wantsInput).toBe(false);
   });
 
+  it('asks about the cost when the same sentence was also taken for a reason', () => {
+    const said = words('I check every value against a map, so it is O(n)');
+    const reason = finding({ criterion_id: 'correctness', level: 'unchecked', evidence: said });
+    const cost = finding({ criterion_id: 'complexity', level: 'partly', evidence: said });
+    expect(ask([reason, cost])).toMatchObject({ about: said, wantsInput: false });
+    expect(ask([reason, cost]).text).toMatch(/^Count how often/);
+    const other = words('Every earlier value is in the map, so no pair is missed.');
+    expect(ask([{ ...reason, evidence: [...said, ...other] }, cost]).about).toEqual(other);
+  });
+
   it('doubts a reason that was found, because the rules praised wrong ones too', () => {
     const wrong = 'Taking the largest coin first is always right, because a big coin covers more.';
     const { text, about } = ask([
