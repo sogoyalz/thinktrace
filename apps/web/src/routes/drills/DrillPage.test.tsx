@@ -137,7 +137,7 @@ describe('DrillPage', () => {
     expect(screen.getByText('Learner states a cost.')).toBeVisible();
     expect(screen.queryByText(/The problem:/)).not.toBeInTheDocument();
     await check(user);
-    expect(screen.getByText('You answered out loud.')).toBeVisible();
+    expect(screen.getByText(/^Nothing is written or recorded/)).toBeVisible();
     expect(screen.getByText('Let me check it again.')).toBeVisible();
     expect(screen.getByText('Work it out again, then commit.')).toBeVisible();
     // There is nothing to tick in this kind.
@@ -322,7 +322,7 @@ describe('a code review drill', () => {
   it('can be answered out loud', async () => {
     const { sent, user } = setup(REVIEW);
     await check(user);
-    expect(screen.getByText('You answered out loud.')).toBeVisible();
+    expect(screen.getByText(/^Nothing is written or recorded/)).toBeVisible();
     await save(user);
     expect(sent()[0]).not.toHaveProperty('response');
   });

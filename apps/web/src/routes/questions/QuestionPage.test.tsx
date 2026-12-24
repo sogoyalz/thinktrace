@@ -78,7 +78,7 @@ describe('QuestionPage', () => {
     expect(screen.getByRole('checkbox', { name: 'Costs writes and space' })).not.toBeChecked();
     expect(screen.getByText('Indexing every column')).toBeVisible();
     expect(screen.getByText('When is an index ignored?')).toBeVisible();
-    expect(screen.getByText('You answered out loud.')).toBeVisible();
+    expect(screen.getByText(/^Nothing is written or recorded/)).toBeVisible();
     expect(await axeViolations(container, { page: true })).toEqual([]);
   });
 
