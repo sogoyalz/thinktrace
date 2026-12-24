@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui/Button.tsx';
 import { Checkbox } from '../../components/ui/Checkbox.tsx';
 import { Textarea } from '../../components/ui/FormField.tsx';
+import { Icon } from '../../components/ui/Icon.tsx';
 import { TextLink } from '../../components/ui/Link.tsx';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatClock } from '../../lib/format.ts';
@@ -223,6 +224,17 @@ function AskForText({
   );
 }
 
+/** Why spoken words are not in the feedback, and what there is instead. */
+function whyNot(switchedOn: boolean, failed: readonly Transcript[]): string {
+  if (!switchedOn || failed.some(({ failure }) => failure === 'unavailable')) {
+    return 'ThinkTrace cannot turn speech into text right now. Your recording is safe and you can listen to it in the replay. The feedback read only your notes, code and test runs.';
+  }
+  if (failed.length > 0) {
+    return 'Your recording could not be turned into text. The recording itself is safe, and you can try again. Until then, the feedback read only your notes, code and test runs.';
+  }
+  return 'Your recording has not been turned into text yet, so the feedback read only your notes, code and test runs. Turn it into text, and the feedback is made again with your words.';
+}
+
 interface TranscriptPanelProps {
   readonly transcripts: readonly Transcript[];
   /** When each recording starts in the session. */
@@ -231,12 +243,14 @@ interface TranscriptPanelProps {
 }
 
 export function TranscriptPanel({ transcripts, startsAt, onJump }: TranscriptPanelProps) {
-  const switchedOn = useSiteFlags().data?.transcription_enabled === true;
+  const canListen = useSiteFlags().data?.transcription_ready;
+  const switchedOn = canListen === true;
   const ready = transcripts.filter(({ status }) => status === 'ready');
   const working = transcripts.some(({ status }) => status === 'working');
   const failed = transcripts.filter(({ status }) => status === 'failed');
   const left = transcripts.filter(({ status }) => status === 'none' || status === 'failed');
-  if (transcripts.length === 0 || (!switchedOn && ready.length === 0)) return null;
+  // Until the site has said whether it can, nothing is said here either.
+  if (transcripts.length === 0 || (canListen === undefined && ready.length === 0)) return null;
   const passages = ready.flatMap(({ recording_id: id, segments }) =>
     segments.map((segment, at) => ({
       // A correction gives every part a new id, but not a new place.
@@ -257,7 +271,25 @@ export function TranscriptPanel({ transcripts, startsAt, onJump }: TranscriptPan
             the text and new feedback will be here when you come back.
           </p>
         )}
-        {ready.length > 0 && passages.length === 0 && <p>We found no words in your recording.</p>}
+        {ready.length > 0 && passages.length === 0 && (
+          <p>
+            We found no words in your recording, so the feedback has none of them. Listen to it in
+            the replay: the microphone may have been off or too far away.
+          </p>
+        )}
+        {!working && left.length > 0 && (
+          <div className="flex items-start gap-2 rounded-control border border-warn bg-warn-soft p-4">
+            <Icon name="alert" className="mt-0.5 shrink-0 text-warn" />
+            <div className="flex max-w-prose flex-col gap-1">
+              <p className="font-semibold">
+                {ready.length > 0
+                  ? 'Some of what you said is not in the feedback below'
+                  : 'What you said is not in the feedback below'}
+              </p>
+              <p>{whyNot(switchedOn, failed)}</p>
+            </div>
+          </div>
+        )}
       </div>
       {passages.length > 0 && (
         <>
@@ -271,13 +303,6 @@ export function TranscriptPanel({ transcripts, startsAt, onJump }: TranscriptPan
             ))}
           </ol>
         </>
-      )}
-      {switchedOn && failed.length > 0 && (
-        <p>
-          {failed.some(({ failure }) => failure === 'unavailable')
-            ? 'ThinkTrace cannot turn speech into text right now. Your recording is safe, and the feedback uses your notes, code and tests.'
-            : 'Your recording could not be turned into text. The recording itself is safe.'}
-        </p>
       )}
       {switchedOn && !working && left.length > 0 && (
         <AskForText

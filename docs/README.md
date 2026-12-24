@@ -11,6 +11,7 @@ Start with the [project README](../README.md). These go deeper.
 | [WEBSITE_BUILD_PLAN.md](WEBSITE_BUILD_PLAN.md) | How the website is designed, step by step |
 | [INTERVIEWER.md](INTERVIEWER.md) | Every rule of the mock interviewer, as one table |
 | [FEEDBACK.md](FEEDBACK.md) | What the feedback on an answer says, how it is made, and what it cannot tell |
+| [SPEECH.md](SPEECH.md) | When spoken words reach the feedback, how well they are heard, and what a server needs for it |
 | [evaluation](evaluation) | How people can check the feedback: consent, a guide for reviewers, and the measure of agreement |
 | [DEMO.md](DEMO.md) | The Pair Sum demonstration: what to type, show and say |
 | [FEEDBACK_REPORT.md](FEEDBACK_REPORT.md) | What was changed in the feedback in December 2026, measured before and after |

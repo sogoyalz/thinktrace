@@ -2204,6 +2204,20 @@ export interface components {
        */
       readable: boolean;
     };
+    /**
+     * BasisOut
+     * @description What the feedback was made from.
+     */
+    BasisOut: {
+      /** Code */
+      code: boolean;
+      /** Runs */
+      runs: number;
+      /** Spoken */
+      spoken: number;
+      /** Written */
+      written: number;
+    };
     /** Budget */
     Budget: {
       /** As Of */
@@ -3919,6 +3933,8 @@ export interface components {
       signup_mode: 'open' | 'invite' | 'closed';
       /** Transcription Enabled */
       transcription_enabled: boolean;
+      /** Transcription Ready */
+      transcription_ready: boolean;
     };
     /** QuestionDetail */
     QuestionDetail: {
@@ -4206,6 +4222,7 @@ export interface components {
     };
     /** ReviewOut */
     ReviewOut: {
+      basis: components['schemas']['BasisOut'] | null;
       /** Engine */
       engine: string | null;
       /** Evaluated At */

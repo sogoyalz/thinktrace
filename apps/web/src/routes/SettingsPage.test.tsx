@@ -119,7 +119,7 @@ describe('Settings page', () => {
       .map((call) => JSON.parse(call.body) as unknown);
     expect(changes).toEqual([
       { kind: 'recording', version: '2026-12-20', granted: false },
-      { kind: 'recording', version: '2026-12-20', granted: true },
+      { kind: 'recording', version: '2026-12-23', granted: true },
     ]);
   });
 

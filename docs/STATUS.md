@@ -37,7 +37,7 @@ The words are drafts made with AI help. The voices are made by a computer.
 | Practice room: Python in the browser, tests, notes, history | Works. Anybody can read a problem; working on it needs an account |
 | Interview simulator: an interviewer who follows fixed rules | Works |
 | Recording spoken answers, playing them back, deleting them | Works in Chrome; other browsers with a real microphone are not tried |
-| Speech to text on one's own server | Works, off by default, needs a bigger server |
+| Speech to text on one's own server | Works where the model is installed, and needs a bigger server ([SPEECH.md](SPEECH.md)). Elsewhere learners are told that their voice is only for replay. Not tried with real voices |
 | Feedback from fixed rules, with a quote for each point and no score | Works; it compares words, not meaning, and still praises many wrong statements ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)) |
 | Replay of a session | Works |
 | Lessons, questions and drills with review dates; dashboard | Works |

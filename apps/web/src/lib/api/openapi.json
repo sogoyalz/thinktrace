@@ -589,6 +589,30 @@
         "title": "AutoCheck",
         "type": "object"
       },
+      "BasisOut": {
+        "description": "What the feedback was made from.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "boolean"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "spoken": {
+            "title": "Spoken",
+            "type": "integer"
+          },
+          "written": {
+            "title": "Written",
+            "type": "integer"
+          }
+        },
+        "required": ["written", "spoken", "code", "runs"],
+        "title": "BasisOut",
+        "type": "object"
+      },
       "Budget": {
         "properties": {
           "as_of": {
@@ -4893,12 +4917,17 @@
           "transcription_enabled": {
             "title": "Transcription Enabled",
             "type": "boolean"
+          },
+          "transcription_ready": {
+            "title": "Transcription Ready",
+            "type": "boolean"
           }
         },
         "required": [
           "audio_public",
           "signup_mode",
           "transcription_enabled",
+          "transcription_ready",
           "maintenance",
           "google_sign_in"
         ],
@@ -5706,6 +5735,16 @@
       },
       "ReviewOut": {
         "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BasisOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "engine": {
             "anyOf": [
               {
@@ -5747,7 +5786,7 @@
             "type": "string"
           }
         },
-        "required": ["session_id", "status", "engine", "evaluated_at", "findings"],
+        "required": ["session_id", "status", "engine", "evaluated_at", "basis", "findings"],
         "title": "ReviewOut",
         "type": "object"
       },

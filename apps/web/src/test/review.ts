@@ -80,6 +80,7 @@ export const REVIEW: Review = {
   status: 'ready',
   engine: 'rules-v1',
   evaluated_at: '2026-12-17T10:21:00Z',
+  basis: { written: 1, spoken: 0, code: true, runs: 1 },
   findings: [
     finding(),
     finding({

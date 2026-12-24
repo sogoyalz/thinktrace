@@ -81,6 +81,7 @@ export const HEALTH = {
     audio_public: false,
     signup_mode: 'open',
     transcription_enabled: false,
+    transcription_ready: false,
     maintenance: false,
     google_sign_in: false,
   },

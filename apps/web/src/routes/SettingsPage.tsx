@@ -357,7 +357,7 @@ function RecordingConsent({ days, onDays }: RecordingConsentProps) {
 
 /** Shown while turning speech into text is switched on, or to take back an earlier agreement. */
 function TranscriptionConsent() {
-  const switchedOn = useSiteFlags().data?.transcription_enabled === true;
+  const switchedOn = useSiteFlags().data?.transcription_ready === true;
   const agreed = useConsents().data?.some(({ kind }) => kind === 'transcription') === true;
   if (!switchedOn && !agreed) return null;
   return (

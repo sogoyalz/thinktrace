@@ -19,7 +19,7 @@ import { formatClock } from '../../lib/format.ts';
 import { toast } from '../../stores/toasts.ts';
 import { type FindingLevel, levelWord } from '../dashboard/labels.ts';
 import { drillPath, drillRef } from '../drills/drillPath.ts';
-import { type Finding, useAskForFeedback, useDispute, useReview } from './api.ts';
+import { type Finding, type Review, useAskForFeedback, useDispute, useReview } from './api.ts';
 import { oneQuestion } from './oneQuestion.ts';
 
 const MAX_REASON = 1000;
@@ -252,6 +252,21 @@ function FindingCard({
   );
 }
 
+const count = (number: number, one: string) => `${String(number)} ${one}${number === 1 ? '' : 's'}`;
+
+/** What the rules had to go on, so that nobody takes silence about their voice for a verdict. */
+function madeFrom({ written, spoken, code, runs }: NonNullable<Review['basis']>): string {
+  const read = [
+    ...(spoken > 0 ? [`${count(spoken, 'sentence')} you said`] : []),
+    ...(written > 0 ? [`${count(written, 'sentence')} in your notes`] : []),
+    ...(code ? ['your code'] : []),
+    ...(runs > 0 ? [count(runs, 'test run')] : []),
+  ];
+  const words =
+    spoken + written === 0 ? ' There were no words of yours to read, so it says little.' : '';
+  return `Made from ${read.length === 0 ? 'nothing: this session was empty' : new Intl.ListFormat('en').format(read)}.${words}`;
+}
+
 function OneQuestion({
   findings,
   session,
@@ -314,6 +329,9 @@ export function FindingsPanel({ sessionId, problemId, failedAtMs, onJump }: Find
           observed” means only that the rules did not find it: you may have said it in your own way.
         </p>
       </div>
+      {findings.length > 0 && review.data?.basis != null && (
+        <p className="max-w-prose">{madeFrom(review.data.basis)}</p>
+      )}
       <div role="status">
         {review.isPending && 'Loading the feedback…'}
         {status === 'working' && 'Your feedback is being prepared. It appears here by itself.'}

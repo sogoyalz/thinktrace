@@ -66,7 +66,7 @@ describe('Onboarding page', () => {
       daily_goal_minutes: 30,
       text_only_mode: false,
       timezone: browserTimeZone(),
-      recording_consent_version: '2026-12-20',
+      recording_consent_version: '2026-12-23',
     });
     expect(screen.getByText('You are all set. Your answers are saved.')).toBeInTheDocument();
   });
