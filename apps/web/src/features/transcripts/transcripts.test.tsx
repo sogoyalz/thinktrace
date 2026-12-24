@@ -164,7 +164,7 @@ describe('the text of a recording on the review page', () => {
     const list = await words();
     expect(within(list).getByText(/may have been misheard/)).toBeVisible();
     expect(await axeViolations(container, { page: true })).toEqual([]);
-    expect(screen.getByText(/There are no spoken words/)).toBeVisible();
+    expect(screen.getByText('Nothing has been said yet.')).toBeVisible();
     await user.click(within(list).getByRole('button', { name: '0:30 Show this in the replay' }));
     const slider = screen.getByRole('slider', { name: 'Time in the session' });
     expect(slider).toHaveAttribute('aria-valuetext', '0:30 of 2:00');

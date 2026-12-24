@@ -142,9 +142,11 @@ function Reviewed({ detail, events, recordings }: ReviewedProps) {
         {...view}
         speakers={SPEAKERS}
         noWords={
-          replay.notes.length > 0
-            ? 'There are no spoken words to show here. Your notes are below.'
-            : 'There are no spoken words to show here.'
+          replay.lines.length > 0
+            ? 'Nothing has been said yet.'
+            : replay.notes.length > 0
+              ? 'There are no spoken words to show here. Your notes are below.'
+              : 'There are no spoken words to show here.'
         }
       />
       <TryAgain detail={detail} />
