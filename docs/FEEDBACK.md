@@ -17,9 +17,9 @@ Until 22 December 2026 the rules gave each part 0 to 3. The audit showed that th
 
 Each finding shows the learner's own words, code or test run, the point it was matched with, and a line on what the rules cannot tell. A learner can say that a finding is wrong.
 
-Where words were found, a line beside them says that nobody checked whether they are right. It has to: of 24 wrong statements in a set kept apart until the rules were finished, 16 were still called "Signs found" or "Some signs" ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)).
+Where words were found, a line above the findings says, once, that nobody checked whether they are right. It has to: of 24 wrong statements in a set kept apart until the rules were finished, 16 were still called "Signs found" or "Some signs" ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)).
 
-Above the findings stands one question to think about, about the learner's own words where there are any (`apps/web/src/features/review/oneQuestion.ts`). It starts with a failed test, then with what does not go together, then with a reason that was found, because a wrong reason does the most harm. It asks for a check and never says whether the words were right. On Pair Sum, when a run failed and the learner spoke of using an index twice, it shows both and asks about the map; it does not say that one caused the other. What a learner called wrong is left out of it. Whether the question helps anyone has not been tried with learners.
+Above the findings stands one card, **Do this next**. If there is a recording that the feedback has not read, it says so first. Then it asks one question, about the learner's own words where there are any (`apps/web/src/features/review/oneQuestion.ts`), and offers one exercise. Each exercise is offered once, however many parts it is for. The question starts with a failed test, then with what does not go together, then with a reason that was found, because a wrong reason does the most harm. It asks for a check and never says whether the words were right. On Pair Sum, when a run failed and the learner spoke of using an index twice, it shows both and asks about the map; it does not say that one caused the other. What a learner called wrong is left out of it. Whether the question helps anyone has not been tried with learners.
 
 ## How it works
 

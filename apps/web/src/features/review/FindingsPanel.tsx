@@ -1,28 +1,20 @@
 /**
  * Feedback on a session: one finding for each part of explaining a solution, with the words,
  * code or test run it rests on, what those were matched with, and what the rules cannot tell.
- * There is no score, because fixed rules cannot judge reasoning (docs/FEEDBACK.md). What was
- * found says beside it that nobody checked it, and one question asks the learner to. Each piece
- * of evidence leads to its moment in the replay, and a learner who thinks a finding is wrong can
+ * There is no score, because fixed rules cannot judge reasoning (docs/FEEDBACK.md). It says once
+ * that nobody checked what was found, and "Do this next" asks the learner to. Each piece of
+ * evidence leads to its moment in the replay, and a learner who thinks a finding is wrong can
  * say so.
  */
-import { useState } from 'react';
 import { Badge, type BadgeTone } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
-import { Dialog } from '../../components/ui/Dialog.tsx';
-import { Textarea } from '../../components/ui/FormField.tsx';
-import { Icon } from '../../components/ui/Icon.tsx';
-import { TextLink } from '../../components/ui/Link.tsx';
 import { messageFor } from '../../lib/api/errors.ts';
-import { formatClock } from '../../lib/format.ts';
-import { toast } from '../../stores/toasts.ts';
 import { type FindingLevel, levelWord } from '../dashboard/labels.ts';
-import { drillPath, drillRef } from '../drills/drillPath.ts';
-import { type Finding, type Review, useAskForFeedback, useDispute, useReview } from './api.ts';
-import { oneQuestion } from './oneQuestion.ts';
-
-const MAX_REASON = 1000;
+import { type Finding, type Review, useAskForFeedback, useReview } from './api.ts';
+import { Dispute } from './Dispute.tsx';
+import { Evidence } from './Evidence.tsx';
+import { NextStep } from './NextStep.tsx';
 
 const TONES: Readonly<Record<FindingLevel, BadgeTone>> = {
   found: 'info',
@@ -47,50 +39,57 @@ const LIMITS: Readonly<Record<string, string>> = {
     'The rules see sentences with a reason in them. They cannot tell whether a listener would understand, and they never look at accent, speed or pauses.',
 };
 
-const DISPUTE_WORDS = {
-  open: 'You said this is wrong. Nobody has looked at it yet.',
-  accepted: 'You said this is wrong, and we agree. It no longer counts on your dashboard.',
-  rejected: 'You said this is wrong. We looked at it and kept it as it is.',
-} as const;
-
-function Evidence({
-  item,
-  onJump,
-}: {
-  readonly item: Finding['evidence'][number];
-  readonly onJump: (tMs: number) => void;
-}) {
-  const at = formatClock(item.t_ms);
-  const words = {
-    note: 'In your notes',
-    transcript: 'In what you said',
-    code: `In your code, version ${String(item.revision ?? '')}`,
-    run: 'In a test run',
-  }[item.kind];
+function Example({ example }: { readonly example: NonNullable<Finding['example']> }) {
   return (
-    <li className="flex flex-col items-start gap-1">
-      {item.quote !== null && (
-        <blockquote className="border-l-2 border-rule pl-3 [overflow-wrap:anywhere]">
-          {item.quote}
-        </blockquote>
-      )}
-      {item.concept !== null && (
-        <p className="text-sm">
-          Shares words with: <span className="font-semibold">{item.concept}</span>
-        </p>
-      )}
-      <p className="flex flex-wrap items-center gap-x-3 text-sm text-graphite">
-        {words}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            onJump(item.t_ms);
-          }}
-        >
-          Show {at} in the replay
-        </Button>
-      </p>
+    <details>
+      <summary className="cursor-pointer font-semibold text-pen">
+        An example from another session
+      </summary>
+      <div className="mt-2 flex flex-col gap-2">
+        {example.quote !== null && (
+          <blockquote className="border-l-2 border-rule pl-3">{example.quote}</blockquote>
+        )}
+        <p>{example.line}</p>
+      </div>
+    </details>
+  );
+}
+
+/** Words that were taken as a sign. A test run is not in doubt; the learner's words are. */
+const isUnchecked = ({ level, evidence }: Finding) =>
+  (level === 'found' || level === 'partly') && evidence.some(({ quote }) => quote !== null);
+
+/** What was not found, together and short: there is nothing to show for each. */
+function NotObserved({
+  findings,
+  sessionId,
+}: {
+  readonly findings: readonly Finding[];
+  readonly sessionId: string;
+}) {
+  return (
+    <li className="lg:col-span-2">
+      <Card
+        as="article"
+        title="What we did not find"
+        aside={<Badge tone={TONES.not_observed}>{levelWord('not_observed')}</Badge>}
+      >
+        <ul aria-label="Not observed" className="flex flex-col divide-y divide-rule">
+          {findings.map((finding) => (
+            <li
+              key={finding.id}
+              className="flex flex-col items-start gap-2 py-3 first:pt-0 last:pb-0"
+            >
+              <p>
+                <span className="font-semibold">{finding.criterion_name}.</span>{' '}
+                {finding.explanation}
+              </p>
+              {finding.example !== null && <Example example={finding.example} />}
+              <Dispute finding={finding} sessionId={sessionId} />
+            </li>
+          ))}
+        </ul>
+      </Card>
     </li>
   );
 }
@@ -104,32 +103,7 @@ function FindingCard({
   readonly sessionId: string;
   readonly onJump: (tMs: number) => void;
 }) {
-  const dispute = useDispute(sessionId);
-  const [asking, setAsking] = useState(false);
-  const [reason, setReason] = useState('');
-  const [missing, setMissing] = useState(false);
-  const { criterion_name: name, dispute_status: status, suggested_drill: drill, example } = finding;
-
-  // A test run needs no such line: what is in doubt is the learner's words.
-  const quotedAsFound =
-    (finding.level === 'found' || finding.level === 'partly') &&
-    finding.evidence.some(({ quote }) => quote !== null);
-
-  function send() {
-    const words = reason.trim();
-    setMissing(words === '');
-    if (words === '') return;
-    dispute.mutate(
-      { id: finding.id, reason: words },
-      {
-        onSuccess: () => {
-          setAsking(false);
-          toast.success('Thank you. We will look at it.');
-        },
-      },
-    );
-  }
-
+  const { criterion_name: name, example } = finding;
   return (
     <li>
       <Card
@@ -146,11 +120,6 @@ function FindingCard({
             ))}
           </ul>
         )}
-        {quotedAsFound && (
-          <p className="font-semibold">
-            Nobody has checked whether this is right. Wrong ideas can have the same words.
-          </p>
-        )}
         {LIMITS[finding.criterion_id] !== undefined && (
           <details>
             <summary className="cursor-pointer font-semibold text-pen">
@@ -159,94 +128,8 @@ function FindingCard({
             <p className="mt-2">{LIMITS[finding.criterion_id]}</p>
           </details>
         )}
-        {example !== null && (
-          <details>
-            <summary className="cursor-pointer font-semibold text-pen">
-              An example from another session
-            </summary>
-            <div className="mt-2 flex flex-col gap-2">
-              {example.quote !== null && (
-                <blockquote className="border-l-2 border-rule pl-3">{example.quote}</blockquote>
-              )}
-              <p>{example.line}</p>
-            </div>
-          </details>
-        )}
-        {drill !== null && (
-          <p>
-            To practise this:{' '}
-            <TextLink
-              to={drillPath(
-                drill.module_id,
-                drillRef(drill.module_id, { id: drill.item_id, position: drill.position }),
-              )}
-            >
-              {drill.title}
-            </TextLink>
-          </p>
-        )}
-        {status !== 'none' && (
-          <p className="text-sm text-graphite">
-            {DISPUTE_WORDS[status]}
-            {finding.dispute_reason !== null && ` Your reason: ${finding.dispute_reason}`}
-          </p>
-        )}
-        {(status === 'none' || status === 'open') && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="self-start"
-            onClick={() => {
-              dispute.reset();
-              setReason(finding.dispute_reason ?? '');
-              setMissing(false);
-              setAsking(true);
-            }}
-          >
-            {status === 'open' ? 'Change your reason' : 'This is wrong'}
-            <span className="sr-only">: {name}</span>
-          </Button>
-        )}
-        <Dialog
-          open={asking}
-          onClose={() => {
-            setAsking(false);
-          }}
-          title="What is wrong with this feedback?"
-          description={`About ${name.toLowerCase()}. An admin reads your reason, but cannot see your answers.`}
-          footer={
-            <>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setAsking(false);
-                }}
-              >
-                Cancel
-              </Button>
-              <Button loading={dispute.isPending} onClick={send}>
-                Send
-              </Button>
-            </>
-          }
-        >
-          <Textarea
-            label="Your reason"
-            rows={4}
-            maxLength={MAX_REASON}
-            value={reason}
-            error={missing ? 'Say what is wrong.' : undefined}
-            onChange={(event) => {
-              setReason(event.target.value);
-            }}
-          />
-          {dispute.isError && (
-            <p role="alert" className="flex items-start gap-2 font-semibold text-bad">
-              <Icon name="alert" className="mt-0.5 shrink-0" />
-              {messageFor(dispute.error)}
-            </p>
-          )}
-        </Dialog>
+        {example !== null && <Example example={example} />}
+        <Dispute finding={finding} sessionId={sessionId} />
       </Card>
     </li>
   );
@@ -267,44 +150,32 @@ function madeFrom({ written, spoken, code, runs }: NonNullable<Review['basis']>)
   return `Made from ${read.length === 0 ? 'nothing: this session was empty' : new Intl.ListFormat('en').format(read)}.${words}`;
 }
 
-function OneQuestion({
-  findings,
-  session,
-  onJump,
-}: {
-  readonly findings: readonly Finding[];
-  readonly session: Parameters<typeof oneQuestion>[1];
-  readonly onJump: (tMs: number) => void;
-}) {
-  const { text, about } = oneQuestion(findings, session);
-  return (
-    <Card title="One question to think about">
-      {about.length > 0 && (
-        <ul aria-label="What the question is about" className="flex flex-col gap-3">
-          {/* Without the point it was matched with, which would read as a yes. */}
-          {about.map((item, at) => (
-            <Evidence key={at} item={{ ...item, concept: null }} onJump={onJump} />
-          ))}
-        </ul>
-      )}
-      <p className="text-lg">{text}</p>
-    </Card>
-  );
-}
-
 interface FindingsPanelProps {
   readonly sessionId: string;
   readonly problemId: string;
   /** When a test run last failed, or null. */
   readonly failedAtMs: number | null;
+  /** Where to practise the same problem again. */
+  readonly againTo: string;
+  /** Leads to where the recording can become text. Null when there is nothing left to read. */
+  readonly onReadVoice: (() => void) | null;
   readonly onJump: (tMs: number) => void;
 }
 
-export function FindingsPanel({ sessionId, problemId, failedAtMs, onJump }: FindingsPanelProps) {
+export function FindingsPanel({
+  sessionId,
+  problemId,
+  failedAtMs,
+  againTo,
+  onReadVoice,
+  onJump,
+}: FindingsPanelProps) {
   const review = useReview(sessionId);
   const ask = useAskForFeedback(sessionId);
   const status = review.data?.status;
   const findings = review.data?.findings ?? [];
+  const seen = findings.filter(({ level }) => level !== 'not_observed');
+  const unseen = findings.filter(({ level }) => level === 'not_observed');
   const askButton = (
     <Button
       variant={findings.length > 0 ? 'secondary' : 'primary'}
@@ -367,9 +238,21 @@ export function FindingsPanel({ sessionId, problemId, failedAtMs, onJump }: Find
       )}
       {findings.length > 0 && (
         <>
-          <OneQuestion findings={findings} session={{ problemId, failedAtMs }} onJump={onJump} />
+          <NextStep
+            findings={findings}
+            session={{ problemId, failedAtMs }}
+            againTo={againTo}
+            onReadVoice={onReadVoice}
+            onJump={onJump}
+          />
+          {findings.some(isUnchecked) && (
+            <p className="max-w-prose font-semibold">
+              Nobody has checked whether what you said is right. Wrong ideas can have the same
+              words.
+            </p>
+          )}
           <ul aria-label="Feedback on each part" className="grid gap-4 lg:grid-cols-2">
-            {findings.map((finding) => (
+            {seen.map((finding) => (
               <FindingCard
                 key={finding.id}
                 finding={finding}
@@ -377,6 +260,7 @@ export function FindingsPanel({ sessionId, problemId, failedAtMs, onJump }: Find
                 onJump={onJump}
               />
             ))}
+            {unseen.length > 0 && <NotObserved findings={unseen} sessionId={sessionId} />}
           </ul>
         </>
       )}

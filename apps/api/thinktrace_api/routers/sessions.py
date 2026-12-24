@@ -41,8 +41,9 @@ router = APIRouter(prefix="/sessions", tags=["sessions"])
 
 # "simulator" is a mock interview (routers/simulator.py).
 Mode = Literal["practice", "explain_only", "debug", "simulator"]
-# How the learner explains: in the notes, or also out loud with the microphone.
-AnswerMode = Literal["text", "mic"]
+# How the learner explains: in the notes, out loud with the microphone, or both. The notes can be
+# written in every case; "mic" says that the learner means to speak instead.
+AnswerMode = Literal["text", "mic", "both"]
 StatusFilter = Literal["active", "finished"]
 # Every status a stored session can have (models/practice.py).
 SessionStatus = Literal[

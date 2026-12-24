@@ -4484,7 +4484,7 @@ export interface components {
        * @default text
        * @enum {string}
        */
-      answer_mode: 'text' | 'mic';
+      answer_mode: 'text' | 'mic' | 'both';
       /** Challenge Id */
       challenge_id?: string | null;
       /**

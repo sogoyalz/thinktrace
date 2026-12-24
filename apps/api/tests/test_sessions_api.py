@@ -192,6 +192,12 @@ async def test_starting_a_session_needs_the_csrf_token(ada: Learner) -> None:
     assert response.status_code == 403
 
 
+@pytest.mark.parametrize("mode", ["text", "mic", "both"])
+async def test_a_session_keeps_how_the_learner_answers(ada: Learner, mode: str) -> None:
+    created = await ada.start(answer_mode=mode)
+    assert (await ada.get(f"/sessions/{created['id']}"))["settings"]["answer_mode"] == mode
+
+
 async def test_a_new_session_is_active_with_its_settings(ada: Learner) -> None:
     created = await ada.start(timer_minutes=25, max_hint_level=1)
     assert created["status"] == "active"

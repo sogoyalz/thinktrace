@@ -6381,7 +6381,7 @@
         "properties": {
           "answer_mode": {
             "default": "text",
-            "enum": ["text", "mic"],
+            "enum": ["text", "mic", "both"],
             "title": "Answer Mode",
             "type": "string"
           },

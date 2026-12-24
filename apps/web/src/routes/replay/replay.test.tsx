@@ -2,7 +2,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { Review } from '../../features/review/api.ts';
+import type { Finding, Review } from '../../features/review/api.ts';
 import { apiError, type Handler, LEARNER, signedInAs } from '../../test/api.ts';
 import { defined } from '../../test/defined.ts';
 import { axeViolations } from '../../test/axe.ts';
@@ -208,7 +208,8 @@ describe('the review of a session', () => {
     const { user } = open(`/review/${SESSION_ID}`);
     const list = await screen.findByRole('list', { name: 'Feedback on each part' });
     expect(within(list).getByText('Not observed')).toBeVisible();
-    expect(within(list).getByRole('link', { name: 'Say the cost' })).toHaveAttribute(
+    // The exercise is offered once, as the next thing to do, and not beside the finding.
+    expect(screen.getByRole('link', { name: 'Start the exercise: Say the cost' })).toHaveAttribute(
       'href',
       '/drills/gym/gym-1',
     );
@@ -230,9 +231,57 @@ describe('the review of a session', () => {
       [`GET ${SESSION}/review`]: () =>
         Response.json({ ...REVIEW, findings: [finding({ suggested_drill: drill })] }),
     });
-    expect(await screen.findByRole('link', { name: 'The claim' })).toHaveAttribute(
+    expect(
+      await screen.findByRole('link', { name: 'Start the exercise: The claim' }),
+    ).toHaveAttribute('href', '/drills/consistency/5');
+  });
+
+  it('offers each exercise once, and puts what was not observed together', async () => {
+    const drill = { module_id: 'gym', item_id: 'gym-1', position: 0, title: 'Say the cost' };
+    const other = { ...drill, item_id: 'gym-2', position: 1, title: 'Name the edge' };
+    const part = (at: number, name: string, changes: Partial<Finding>) =>
+      finding({
+        id: `0193b3a0-0000-7000-8000-00000000f10${String(at)}`,
+        criterion_id: name.toLowerCase(),
+        criterion_name: name,
+        ...changes,
+      });
+    const unseen: Partial<Finding> = { level: 'not_observed', evidence: [] };
+    const { container } = open(`/review/${SESSION_ID}`, {
+      [`GET ${SESSION}/review`]: () =>
+        Response.json({
+          ...REVIEW,
+          findings: [
+            part(1, 'Approach', {}),
+            part(2, 'Testing', { ...unseen, suggested_drill: other }),
+            part(3, 'Complexity', { ...unseen, suggested_drill: drill }),
+            part(4, 'Correctness', { level: 'conflict', suggested_drill: drill }),
+          ],
+        } satisfies Review),
+    });
+    const list = await screen.findByRole('list', { name: 'Feedback on each part' });
+    // What does not fit together comes first.
+    expect(screen.getAllByRole('link', { name: 'Start the exercise: Say the cost' })).toHaveLength(
+      1,
+    );
+    expect(screen.getByText(/about correctness and complexity:/)).toBeVisible();
+    expect(screen.getByText('One more exercise')).toBeVisible();
+    expect(screen.getAllByRole('link', { name: 'Name the edge', hidden: true })).toHaveLength(1);
+    const together = within(list).getByRole('list', { name: 'Not observed' });
+    expect(within(together).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(list).getAllByText('Not observed')).toHaveLength(1);
+    // Each can still be called wrong on its own.
+    expect(within(together).getByRole('button', { name: 'This is wrong: Testing' })).toBeVisible();
+    expect(await axeViolations(container, { page: true })).toEqual([]);
+  });
+
+  it('says what to do next also when there is no exercise for it', async () => {
+    open(`/review/${SESSION_ID}`, {
+      [`GET ${SESSION}/review`]: () => Response.json({ ...REVIEW, findings: [finding()] }),
+    });
+    expect(await screen.findByRole('link', { name: 'Try the problem again' })).toHaveAttribute(
       'href',
-      '/drills/consistency/5',
+      '/practice/pair-sum/setup',
     );
   });
 
@@ -361,8 +410,10 @@ describe('the review of a session', () => {
     await user.click(defined(approach));
     expect(within(list).getByText(/cannot tell whether your description is right/)).toBeVisible();
     expect(screen.getByText(/This is not a grade/)).toBeVisible();
-    // Said without a click, beside what was found and not beside a warning.
-    expect(within(list).getAllByText(/Nobody has checked whether this is right/)).toHaveLength(1);
+    // Said without a click, and once however much was found.
+    expect(screen.getAllByText(/Nobody has checked whether what you said is right/)).toHaveLength(
+      1,
+    );
     expect(document.body.textContent).not.toMatch(/\b[0-3] (of|out of|\/) 3\b/);
   });
 

@@ -26,7 +26,7 @@ async function picture(page: Page, name: string) {
 
 /** Bring the question and the findings into view, for the picture. */
 async function toFeedback(page: Page) {
-  await page.getByRole('heading', { name: 'One question to think about' }).evaluate((heading) => {
+  await page.getByRole('heading', { name: 'Do this next' }).evaluate((heading) => {
     heading.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
 }

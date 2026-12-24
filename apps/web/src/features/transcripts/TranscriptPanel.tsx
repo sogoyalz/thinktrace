@@ -13,6 +13,7 @@ import { messageFor } from '../../lib/api/errors.ts';
 import { formatClock } from '../../lib/format.ts';
 import { TRANSCRIPTION_NOTICE, TRANSCRIPTION_NOTICE_VERSION } from '../../lib/legal.ts';
 import { useSiteFlags } from '../auth/siteFlags.ts';
+import { TRANSCRIPT_HEADING } from './heading.ts';
 import { useChangeConsent, useConsents } from '../settings/consents.ts';
 import {
   type Segment,
@@ -260,8 +261,8 @@ export function TranscriptPanel({ transcripts, startsAt, onJump }: TranscriptPan
     })),
   );
   return (
-    <section aria-labelledby="transcript-heading" className="flex flex-col gap-4">
-      <h2 id="transcript-heading" className="text-2xl">
+    <section aria-labelledby={TRANSCRIPT_HEADING} className="flex flex-col gap-4">
+      <h2 id={TRANSCRIPT_HEADING} tabIndex={-1} className="text-2xl">
         Your words as text
       </h2>
       <div role="status">

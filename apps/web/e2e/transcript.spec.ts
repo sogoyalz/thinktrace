@@ -51,7 +51,7 @@ test('what was said becomes text that the feedback quotes, and can be corrected'
   test.setTimeout(240_000 * PACE);
   await signInAsSharedLearner(page);
   await page.goto('/practice/pair-sum/setup');
-  await page.getByRole('radio', { name: 'Out loud, with your microphone' }).check();
+  await page.getByRole('radio', { name: /^Speak and code/ }).check();
   await page.getByRole('button', { name: 'Start the session' }).click();
   await expect(page).toHaveURL(/\/practice\/session\//);
   const recorder = page.getByRole('region', { name: 'Recorder' });

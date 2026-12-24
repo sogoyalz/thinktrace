@@ -31,7 +31,8 @@ import {
 import { MODE_LABELS, difficultyLabel } from '../../features/practice/labels.ts';
 import { parseHints } from '../../features/practice/problem.ts';
 import { ProblemStatement } from '../../features/practice/room/ProblemPane.tsx';
-import { type AnswerMode, AnswerModeChoice } from '../../features/recordings/AnswerModeChoice.tsx';
+import { AnswerModeChoice } from '../../features/recordings/AnswerModeChoice.tsx';
+import { useAnswerMode } from '../../features/recordings/answerMode.ts';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatWhen } from '../../lib/format.ts';
 
@@ -44,7 +45,7 @@ function SetupForm({ problem }: { readonly problem: ProblemDetail }) {
   const hintLevels = [...new Set(hints.map((hint) => hint.level))].sort((a, b) => a - b);
   const [mode, setMode] = useState<PracticeMode>('practice');
   const [challenge, setChallenge] = useState(problem.debug_challenges[0]?.id ?? '');
-  const [answerMode, setAnswerMode] = useState<AnswerMode>('text');
+  const [answerMode, setAnswerMode] = useAnswerMode();
   const [timerOn, setTimerOn] = useState(false);
   const [minutes, setMinutes] = useState(
     String(TIMER_CHOICES.includes(problem.estimated_minutes) ? problem.estimated_minutes : 25),
@@ -134,7 +135,11 @@ function SetupForm({ problem }: { readonly problem: ProblemDetail }) {
           />
         )}
 
-        <AnswerModeChoice value={answerMode} onChange={setAnswerMode} />
+        <AnswerModeChoice
+          value={answerMode}
+          onChange={setAnswerMode}
+          explainOnly={mode === 'explain_only'}
+        />
 
         <div className="flex flex-col gap-3">
           <Checkbox
