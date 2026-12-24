@@ -33,6 +33,8 @@ The record for phases 4 and 5 of the engineering plan, 23 December 2026. **It is
 | Backup, and a restore into an empty database | 41 tables with the same number of rows, in under a second. The database was almost empty, so the time says nothing about a real one |
 | Going back to `0ee10a4`, before phase 2, on the database of the new version | Answered after 5 seconds; a learner of the new version signed in and their pages answered. Then forward again: the same |
 
+**The rehearsal again, later on 23 December 2026,** on `ffe4712`, with feedback rules revision 8 and the same content and database revision: every step passed again, and both journeys in Chrome. This time it went back to `f08d17b`, the version on GitHub, and forward again.
+
 **This is not a hosted test.** Nothing here says how a real provider's mail, bucket, proxy or restore behave.
 
 ## When to stop
