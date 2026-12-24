@@ -6,10 +6,10 @@ The record for phases 4 and 5 of the engineering plan, 23 December 2026. **It is
 |---|---|---|
 | Shown on one's own computer | **Go** | Nothing. Say that it is local |
 | Five people watched on that computer | **Go, after two approvals** | The owner's yes to the permission text, and a review of the problem used ([pilot](pilot/README.md)) |
-| Public source code | **Done by the owner on 24 December 2026** | The settings that belong right after it: private security reports, secret scanning with push protection, a protected main branch ([PUBLISHING.md](PUBLISHING.md)) |
+| Public source code | **Done by the owner on 24 December 2026** | Nothing that blocks it. Private security reports, secret scanning with push protection and a protected main branch are on ([PUBLISHING.md](PUBLISHING.md)) |
 | Text only, for a few invited people | **Wait** | Hosting; the five people; reviewed content for all that is shown; phones; a restore at the real provider |
 | Public website | **Wait** | All of the above, and a comparison of the feedback with people |
-| Public sound | **Wait** | The provider's written answer, the listening, and the public website. The owner wants it on |
+| Public sound | **Wait** | The listening, and the public website. The provider's public pages allow use after the plan ends ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 3). The owner wants it on |
 
 **The one thing that weighs most:** the feedback cannot tell whether an argument is right. Of 37 wrong statements it had not seen, it praised 4 (26 before 24 December) and recognised 9; most are "Not checked" ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)). Nobody has seen whether learners understand that label or find it useful. This is why the five people come before hosting.
 

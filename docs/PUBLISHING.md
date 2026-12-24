@@ -1,6 +1,6 @@
 # Making the repository public
 
-**The owner made it public on 24 December 2026.** Not every step before the switch was done first. A tick below means that it was looked up or run on that day; the rest is still to do, and **"Right after" is the urgent part**: the security policy sends people to a form that is not turned on.
+**The owner made it public on 24 December 2026.** Not every step before the switch was done first. A tick below means that it was looked up or run on that day; the rest is still to do.
 
 ## Before
 
@@ -22,16 +22,17 @@
 
 ## Right after
 
-Looked up on 24 December 2026: private vulnerability reports, secret scanning, push protection and the protection of the main branch are all **off**.
+Turned on, on 24 December 2026, and read back from GitHub afterwards: private vulnerability reports, secret scanning, push protection and the protection of the main branch. Secret scanning reports nothing found.
 
-- [ ] At once, because the security policy points to it, turn on private vulnerability reports: Settings, Advanced Security, or
+- [x] Private vulnerability reports, because the security policy points to them: Settings, Advanced Security, or
 
   ```bash
   gh api -X PUT repos/sogoyalz/thinktrace/private-vulnerability-reporting
   ```
 
-  Then open `/security/advisories/new` from another account and see the form.
-- [ ] Turn on secret scanning with push protection, and dependency alerts.
-- [ ] Protect the main branch.
+- [ ] Open `/security/advisories/new` from another account and see the form.
+- [x] Secret scanning with push protection.
+- [ ] Dependency alerts.
+- [x] Protect the main branch: no force push, no deletion, and *Website*, *Audio and content tools*, *API* and *Browser journeys* must pass. The owner can still pass over it.
 - [ ] Settings, Actions: approval for workflows of everyone from outside. The workflows need no secrets and can only read.
 - [ ] Look at the page without being signed in: README, pictures, links, licence.

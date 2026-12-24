@@ -5,16 +5,17 @@
 ## In short
 
 - The website is built and runs on a developer's computer. It has never been deployed.
-- The source is public on GitHub since 24 December 2026, by the owner's decision. The steps that belong right after that are still open ([PUBLISHING.md](PUBLISHING.md)).
+- The source is public on GitHub since 24 December 2026, by the owner's decision. Private security reports, secret scanning and the protection of the main branch are on; [PUBLISHING.md](PUBLISHING.md) has the few steps that are left.
 - An audit on 22 December 2026 found 28 problems. [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) says what became of each.
 - Of the engineering plan, phases 1 and 2 are closed: all six jobs passed on GitHub on `4bc1a11` ([PHASE_2_REPORT.md](PHASE_2_REPORT.md)). Phase 3 is built and pushed ([PHASE_3_REPORT.md](PHASE_3_REPORT.md)). On GitHub one browser test failed there through a fault of its own, since mended, and all the code was then reviewed ([FULL_REVIEW.md](FULL_REVIEW.md)). Of phases 4 and 5, what a program can prepare is ready; the rest needs people and hosting ([RELEASE_DECISION.md](RELEASE_DECISION.md)).
 - After that came work on speech, feedback, the first visit and the tests: [CORE_PRODUCT_REPORT.md](CORE_PRODUCT_REPORT.md) has what changed, before and after, and what is still weak.
+- All the teaching content was read once for technical mistakes, with computer help: three small ones were found and mended ([CONTENT_REVIEW.md](CONTENT_REVIEW.md)). That is not an approval.
 - No person has approved the teaching content or compared the feedback with their own judgement. The owner has heard ten of the 2,282 recordings: eight are approved, and two are said wrong and wait to be recorded again, `dbg-3-10-hint` and `ex-compare-1-09` (`content/audio/listening_review.json`).
 - What only the owner can decide is in [OWNER_DECISIONS.md](OWNER_DECISIONS.md).
 
 | Ready for | Answer |
 |---|---|
-| Publishing the source | Done on 24 December 2026. Not yet on: private security reports, secret scanning, protection of the main branch ([PUBLISHING.md](PUBLISHING.md)) |
+| Publishing the source | Done on 24 December 2026, with private security reports, secret scanning and a protected main branch ([PUBLISHING.md](PUBLISHING.md)) |
 | A private beta | Not yet: no hosting. The code and the steps are rehearsed |
 | Public version 1.0 | Not yet: also needs content review, a check of the feedback by people, and tests on real devices |
 
@@ -53,14 +54,14 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 24 Decem
 |---|---|
 | API tests, with a real database | 1,387 passed: 1,381 without the speech package, as on GitHub, and 6 that need it |
 | Website unit tests | 888 passed |
-| Content and tool tests | 1,423 passed |
+| Content and tool tests | 1,424 passed |
 | Browser journeys in Chrome | 79 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
 | The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there. **Not run in full on the new look, nor on anything of phases 2 and 3**, on the owner's decision |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; a second recogniser agrees, apart from eight doubtful clips ([MANUAL_TESTING.md](MANUAL_TESTING.md)); ten heard by the owner (eight approved, two to record again), 2,272 heard by nobody |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
 | Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 and by a search of our own, on 23 December 2026. The commits of 24 December: only by a search of our own |
-| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac, twice; the second time on `ffe4712`. Passed again on 24 December with the core product work. Going back to `17e3baa` needs one more step, `db downgrade 0016`, which was found and rehearsed then |
+| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac, twice; the second time on `ffe4712`. Passed again on 24 December with the core product work. Going back to `17e3baa` needs one more step, `db downgrade 0016`, which was found and rehearsed then. A fourth time on `7fc5dd9`, going back to `7d52e31`: passed |
 | A fresh copy of the repository, without recordings or keys | Installs, builds, passes its tests (one skipped: the optional speech package) and the browser journeys (60 passed, one skipped: speech to text) |
 | Coverage of the API | 97.4% of lines, 84.2% of branches, measured before the last small changes. The website is not measured |
 

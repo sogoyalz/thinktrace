@@ -30,7 +30,7 @@ Open `private/review/content.html`. It works without a network and keeps your de
 | 6. Communication lessons | 16 | Is the advice right for people who pause, stammer or speak English as another language? |
 | 7. AlgoHear lessons | 30 | Can it be followed by ear alone? |
 | 8. Debugging and comparing | 81 | Is the bug the one described? Is the comparison fair? |
-| 9. Everything else | 402 | The same |
+| 9. Everything else | 522 | The same |
 
 **Begin small.** `page --reviewer yourname --starter` shows only five problems, each with its solution and its three interviews: 25 items. They are Pair Sum, Longest Unique Window, Balanced Delimiters, Course Order and Fewest Coins, one for each of five ways of thinking (`content/review/starter.json`). Solve each problem yourself before you open part 2. The notes on what to look at first came from preparing the page and approve nothing.
 
@@ -68,4 +68,19 @@ On 23 December 2026 the solutions of the five starter problems were compared wit
 
 One thing was mended there. The first solution of Fewest Coins is described as plain recursion that takes exponential time, and its reference code kept its results, which is another algorithm. It is plain recursion now, as in Stair Ways, and marked as too slow for the two large tests. It, the table and a third algorithm agree on 1,500 small inputs. With coins 1, 2 and 5 it makes 309 calls for the amount 10 and 924,876 for 25, where the table takes three steps for each amount. What learners read did not change.
 
-Not read this time: the 90 interviews, the lessons and the drills. Their scripts went through a technical check on 15 December 2026 (`docs/archive/2026-12-15-audit/TECHNICAL_CONTENT_AUDIT.md`).
+Not read that time: the 90 interviews, the lessons and the drills. Their scripts went through a technical check on 15 December 2026 (`docs/archive/2026-12-15-audit/TECHNICAL_CONTENT_AUDIT.md`), and were read on 24 December.
+
+## What was read on 24 December 2026
+
+The rest, once, for technical mistakes, with computer help: the 90 interviews, the lessons, the drills, the comparisons, the system design topics, the behavioural and resume questions, and the answers of the spoken exercises. **This is not an approval either.** No item is marked because of it, and whether a text is clear, kind or useful still needs a person.
+
+Mended, all in written text, so no recording changed:
+
+- **All Subsets, counting through binary masks:** it said "from zero to two to the n", which is one number too many.
+- **Checking a search tree, inorder or with bounds:** it sounded as if only the check with bounds could stop at the first bad node. Both can.
+- **Speech and code that agree:** six explanations praised correct code and then said how to repair it ("should move up instead"). They now say what the code does.
+
+Found, and left as it is:
+
+- **The recording `onb-04`** says "Your recordings stay on this device unless you choose to export them." On a hosted site that would be false: recordings go to the server. No page plays the welcome recordings, so nobody hears it. Do not use it without a new recording.
+- **The review list lacked the 120 spoken exercises' written answers.** They are on it now, so it grew from 966 to 1,086 items.
