@@ -229,8 +229,8 @@ export function FindingsPanel({
       {status === 'outdated' && (
         <>
           <p>
-            This session’s feedback came from earlier rules, which gave scores they could not
-            support. Get it again to see what the new rules find.
+            This session’s feedback came from earlier rules, which said more than they could know.
+            Get it again to see what the new rules find.
           </p>
           {askButton}
         </>

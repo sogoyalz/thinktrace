@@ -5,7 +5,7 @@
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
-import { drillPath, drillRef } from '../drills/drillPath.ts';
+import { drillPath, drillRef, drillTitle } from '../drills/drillPath.ts';
 import type { Finding, Review } from './api.ts';
 import { Evidence } from './Evidence.tsx';
 import { InputToTry } from './InputToTry.tsx';
@@ -65,8 +65,13 @@ export function NextStep({
       ) : (
         <div className="flex flex-col items-start gap-2">
           <p>
-            Then do this short exercise, about {first.about}:{' '}
-            <span className="font-semibold">{first.drill.title}</span>
+            Then do this short exercise, about {first.about}
+            {first.drill.module_id === 'consistency' &&
+              '. Decide whether some code does what its author says'}
+            :{' '}
+            <span className="font-semibold">
+              {drillTitle(first.drill.module_id, first.drill.title)}
+            </span>
           </p>
           <ButtonLink
             to={drillPath(
@@ -76,7 +81,9 @@ export function NextStep({
             variant={variant}
           >
             Start the exercise
-            <span className="sr-only">: {first.drill.title}</span>
+            <span className="sr-only">
+              : {drillTitle(first.drill.module_id, first.drill.title)}
+            </span>
           </ButtonLink>
         </div>
       )}
@@ -94,7 +101,7 @@ export function NextStep({
                     drillRef(drill.module_id, { ...drill, id: drill.item_id }),
                   )}
                 >
-                  {drill.title}
+                  {drillTitle(drill.module_id, drill.title)}
                 </TextLink>{' '}
                 <span className="text-graphite">({parts})</span>
               </li>

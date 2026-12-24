@@ -19,8 +19,11 @@ import json
 from typing import Any
 
 # "rules-v1" gave each criterion a score from 0 to 3. Its results are not shown any more: the
-# score followed the words that were used, not the reasoning (docs/FEEDBACK.md).
-ENGINE = "rules-v2"
+# score followed the words that were used, not the reasoning (docs/FEEDBACK.md). "rules-v2" said
+# "signs found" of reasons that nobody had checked, and that praise is not shown any more either.
+# A new name is needed whenever a level is added or means something else: feedback of another name
+# is offered to be made again, and an older version of the program does not try to read it.
+ENGINE = "rules-v3"
 # Part of every input digest: raise it when the rules or their word lists change, so that
 # asking for feedback again gives a new result.
 RULES_REVISION = 9

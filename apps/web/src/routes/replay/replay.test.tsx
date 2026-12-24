@@ -232,8 +232,10 @@ describe('the review of a session', () => {
         Response.json({ ...REVIEW, findings: [finding({ suggested_drill: drill })] }),
     });
     expect(
-      await screen.findByRole('link', { name: 'Start the exercise: The claim' }),
+      await screen.findByRole('link', { name: 'Start the exercise: “The claim”' }),
     ).toHaveAttribute('href', '/drills/consistency/5');
+    // It may be false, so it does not stand there as if we said it.
+    expect(screen.getByText(/Decide whether some code does what its author says:/)).toBeVisible();
   });
 
   it('offers each exercise once, and puts what was not observed together', async () => {
@@ -451,13 +453,13 @@ describe('the review of a session', () => {
     expect(document.body.textContent).not.toMatch(/\b[0-3] (of|out of|\/) 3\b/);
   });
 
-  it('offers new feedback in place of scores from the earlier rules', async () => {
+  it('offers new feedback in place of what the earlier rules said', async () => {
     const { user } = open(`/review/${SESSION_ID}`, {
       [`GET ${SESSION}/review`]: () =>
         Response.json({ ...REVIEW, status: 'outdated', findings: [] } satisfies Review),
       [`POST ${SESSION}/evaluate`]: () => Response.json(REVIEW, { status: 202 }),
     });
-    expect(await screen.findByText(/gave scores they could not support/)).toBeVisible();
+    expect(await screen.findByText(/said more than they could know/)).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Get feedback' }));
     expect(await screen.findByRole('list', { name: 'Feedback on each part' })).toBeVisible();
   });

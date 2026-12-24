@@ -1,9 +1,11 @@
 """The sets of cases stay what they were, and apart from each other. The rules are not run here."""
 
 import json
-from typing import Any
+from typing import Any, get_args
 
 from tests.unseen_feedback import DATA, LEVELS, cases_hash, moved
+from thinktrace_api.feedback import ENGINE
+from thinktrace_api.feedback.session_rules import FindingLevel
 
 # Sealed on 23 December 2026, before any rule was changed for docs/FEEDBACK_IMPROVEMENT_PLAN.md, and
 # run once, on revision 8. It is seen now.
@@ -22,6 +24,12 @@ def test_the_frozen_sets_are_unchanged() -> None:
     assert cases_hash(_load("holdout")) == HOLDOUT
     assert cases_hash(_load("unseen")) == UNSEEN
     assert cases_hash(_load("final")) == FINAL
+
+
+def test_another_meaning_of_the_levels_needs_another_engine_name() -> None:
+    """Feedback of another name is not shown as if it were today's (feedback/__init__.py)."""
+    levels = {"rules-v3": ("found", "partly", "unchecked", "conflict", "not_observed")}
+    assert get_args(FindingLevel) == levels[ENGINE]
 
 
 def test_no_problem_is_in_two_sets() -> None:
