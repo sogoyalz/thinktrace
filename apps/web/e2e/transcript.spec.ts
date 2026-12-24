@@ -4,30 +4,15 @@
  * the API's worker listens to it with the real model. Both have to be installed (see
  * docs/DEVELOPMENT.md); without them this is skipped, and the unit tests cover the rest.
  */
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { PACE, expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
+import { heardAs, speak } from './voice.ts';
 
-const FOLDER = join(import.meta.dirname, '..', '..', '..', '.local', 'e2e-voice');
-const VOICE = join(FOLDER, 'voice.wav');
-
-function speak(): boolean {
-  if (existsSync(VOICE)) return true;
-  try {
-    mkdirSync(FOLDER, { recursive: true });
-    const words =
-      'Can the list be empty? I keep each value in a map, because then each one is visited once. ' +
-      'That takes linear time and linear space.';
-    execFileSync('say', ['-o', VOICE, '--data-format=LEI16@16000', words]);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-const canSpeak = speak();
+const VOICE = speak(
+  'voice',
+  'Can the list be empty? I keep each value in a map, because then each one is visited once. ' +
+    'That takes linear time and linear space.',
+);
 
 test.skip(
   ({ browserName }) => browserName !== 'chromium',
@@ -35,19 +20,13 @@ test.skip(
 );
 
 test.use({
-  launchOptions: {
-    args: [
-      '--use-fake-device-for-media-stream',
-      '--use-fake-ui-for-media-stream',
-      `--use-file-for-fake-audio-capture=${VOICE}%noloop`,
-    ],
-  },
+  launchOptions: { args: heardAs(VOICE) },
 });
 
 test('what was said becomes text that the feedback quotes, and can be corrected', async ({
   page,
 }) => {
-  test.skip(!canSpeak, 'This computer has no voice to record.');
+  test.skip(VOICE.seconds === null, 'This computer has no voice to record.');
   test.setTimeout(240_000 * PACE);
   await signInAsSharedLearner(page);
   await page.goto('/practice/pair-sum/setup');

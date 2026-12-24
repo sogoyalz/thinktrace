@@ -134,7 +134,7 @@ It is switched on, but does nothing until the model is installed. Until then lea
 How well it hears, how fast it is and what it needs: [SPEECH.md](SPEECH.md).
 
 - `SPEECH_MODEL` takes another model's name or a folder. `SPEECH_DEVICE` says where it runs; `auto` tries the graphics chip first. `SPEECH_THREADS` says how many CPU threads it may use. The worker keeps the model in memory after the first recording (about 1.1 GB for `small.en`).
-- The browser test `e2e/transcript.spec.ts` needs the model and the `say` command of macOS, and is skipped without them.
+- The browser test `e2e/transcript.spec.ts` and the spoken interview in `e2e/interviews.spec.ts` need the model and the `say` command of macOS, and are skipped without them.
 - Never use ElevenLabs clips to try it out (section 2, rule 5 of the build plan).
 
 ### Feedback locally
