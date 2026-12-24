@@ -20,7 +20,7 @@ It runs on the owner's computer. No hosting is needed.
 
 > I would like to watch you use a practice website for about 20 minutes. I am testing the website, not you.
 >
-> I will write down where you pause and what is unclear, under a code such as P03, not your name. I do not record your voice or the screen. You can type everything; you do not need the microphone.
+> I will write down where you pause and what is unclear, under a code such as P03, not your name. I do not record you or the screen. You can type everything; you do not need the microphone. If you choose to speak, the website records your voice on this computer and turns it into text here. Nothing is sent anywhere, and I delete it today.
 >
 > The account is made for this session and I delete it afterwards, with everything in it. My notes are deleted within 90 days. I may tell others how many people managed something. I will not quote you unless you allow it separately.
 >
@@ -34,7 +34,7 @@ Keep the answers apart from the sheet.
 
 1. Start the website and open a private browser window, so that nothing of anybody else is there.
 2. Make an account called `P01`, `P02` and so on, with an address that is not real, such as `p01@example.com`.
-3. Open the front page. Close everything else. Leave the microphone off, unless the person asks for it.
+3. Open the front page. Close everything else. Let the person choose between speaking and typing on the setup page, and write down which. Whoever speaks agrees on the screen first; delete the account the same day.
 4. Prepare one session with a failed run, once, in an account of your own called `Example`. None of the examples on the site has one. Start Pair Sum, write the note "I check every value against a map, so it is O(n)", run the first code below, then the second, and end the session. Open its review in a second window that they do not see.
 
    ```python
@@ -63,7 +63,7 @@ Say this once, then be quiet:
 | 0–2 | Start practising | The first click. Do they mix up lessons and practice? |
 | 2–6 | Explain the plan | Do they know what is saved, and that typing is enough? |
 | 6–10 | Run a solution | Do they connect a result with the code it belongs to? |
-| 10–14 | Open the review and find a moment | The first thing they do there. What do they think "Signs found" means? |
+| 10–14 | Open the review and find a moment | The first thing they do there. What do they think "Signs found" and "Not checked" mean? |
 | 14–18 | Explain what they would correct, and try again if they like | Is it about the reasoning, a test, or only the wording? |
 | 18–20 | Talk | The questions below |
 

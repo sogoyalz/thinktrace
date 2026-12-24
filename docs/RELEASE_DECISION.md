@@ -11,7 +11,7 @@ The record for phases 4 and 5 of the engineering plan, 23 December 2026. **It is
 | Public website | **Wait** | All of the above, and a comparison of the feedback with people |
 | Public sound | **Wait** | The provider's written answer, the listening, and the public website. The owner wants it on |
 
-**The one thing that weighs most:** in cases it had not seen, the feedback praised 13 of 20 fluent wrong statements ([evaluation/BASELINE.md](evaluation/BASELINE.md)). The page says that nobody checked the words, but nobody has seen whether learners understand that. This is why the five people come before hosting.
+**The one thing that weighs most:** the feedback cannot tell whether an argument is right. Of 37 wrong statements it had not seen, it praised 4 (26 before 24 December) and recognised 9; most are "Not checked" ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)). Nobody has seen whether learners understand that label or find it useful. This is why the five people come before hosting.
 
 ## What was tried
 

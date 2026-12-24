@@ -1,12 +1,13 @@
 # Status
 
-**This is the one document that says where the project stands.** Last changed 23 December 2026. Older reports are in [archive](archive) and are not updated.
+**This is the one document that says where the project stands.** Last changed 24 December 2026. Older reports are in [archive](archive) and are not updated.
 
 ## In short
 
 - The website is built and runs on a developer's computer. It has never been deployed.
 - An audit on 22 December 2026 found 28 problems. [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) says what became of each.
 - Of the engineering plan, phases 1 and 2 are closed: all six jobs passed on GitHub on `4bc1a11` ([PHASE_2_REPORT.md](PHASE_2_REPORT.md)). Phase 3 is built and pushed ([PHASE_3_REPORT.md](PHASE_3_REPORT.md)). On GitHub one browser test failed there through a fault of its own, since mended, and all the code was then reviewed ([FULL_REVIEW.md](FULL_REVIEW.md)). Of phases 4 and 5, what a program can prepare is ready; the rest needs people and hosting ([RELEASE_DECISION.md](RELEASE_DECISION.md)).
+- After that came work on speech, feedback, the first visit and the tests: [CORE_PRODUCT_REPORT.md](CORE_PRODUCT_REPORT.md) has what changed, before and after, and what is still weak.
 - No person has approved the teaching content or compared the feedback with their own judgement. The owner has heard ten of the 2,282 recordings: eight are approved, and two are said wrong and wait to be recorded again, `dbg-3-10-hint` and `ex-compare-1-09` (`content/audio/listening_review.json`).
 - What only the owner can decide is in [OWNER_DECISIONS.md](OWNER_DECISIONS.md).
 
@@ -45,30 +46,30 @@ The words are drafts made with AI help. The voices are made by a computer.
 
 ## Checks
 
-Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 23 December 2026, on the review and the feedback work put together. The rest: 22 December, unless it says otherwise.
+Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 24 December 2026, on the core product work put together. The rest: 22 December, unless it says otherwise.
 
 | Check | Result |
 |---|---|
-| API tests, with a real database | 1,278 passed, 1 skipped (it needs the speech model) |
-| Website unit tests | 871 passed |
+| API tests, with a real database | 1,339 passed, none skipped |
+| Website unit tests | 887 passed |
 | Content and tool tests | 1,423 passed |
-| Browser journeys in Chrome | 76 passed on the Mac that has the speech model; elsewhere the one for speech to text is skipped, because the model is not in the repository |
+| Browser journeys in Chrome | 79 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
 | The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there. **Not run in full on the new look, nor on anything of phases 2 and 3**, on the owner's decision |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; a second recogniser agrees, apart from eight doubtful clips ([MANUAL_TESTING.md](MANUAL_TESTING.md)); ten heard by the owner (eight approved, two to record again), 2,272 heard by nobody |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
-| Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 and by a search of our own, on 23 December 2026 |
-| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac, twice; the second time on `ffe4712` |
+| Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 and by a search of our own, on 23 December 2026. The commits of 24 December: only by a search of our own |
+| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac, twice; the second time on `ffe4712`. Passed again on 24 December with the core product work, without going back a version |
 | A fresh copy of the repository, without recordings or keys | Installs, builds, passes its tests (one skipped: the optional speech package) and the browser journeys (60 passed, one skipped: speech to text) |
 | Coverage of the API | 97.4% of lines, 84.2% of branches, measured before the last small changes. The website is not measured |
 
 These were run on this Mac.
 
-**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3, `898b4d4`, did not pass the same day (run 51275423744): five jobs passed, and in the sixth 72 journeys passed, 1 was skipped and 1 failed. The cause was in the test and is mended ([FULL_REVIEW.md](FULL_REVIEW.md)). With the review, all six jobs passed on the default branch, `3aa1e4c` (run 51366324085), and with the feedback work on `7e41eaf` (run 51370226568), merged as `40eec48` with the same files. Each time 73 journeys passed and 1 was skipped.
+**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3, `898b4d4`, did not pass the same day (run 51275423744): five jobs passed, and in the sixth 72 journeys passed, 1 was skipped and 1 failed. The cause was in the test and is mended ([FULL_REVIEW.md](FULL_REVIEW.md)). With the review, all six jobs passed on the default branch, `3aa1e4c` (run 51366324085), and with the feedback work on `7e41eaf` (run 51370226568), merged as `40eec48` with the same files. Each time 73 journeys passed and 1 was skipped. Pull request 6 followed, `17e3baa`, with all six jobs passed (run 51483289989). The core product work has not run there.
 
 | Speed | Result |
 |---|---|
-| API with 20 learners at once | 95 of 100 answers within 19 ms, no errors in 2,142 requests |
+| API with 20 learners at once | 95 of 100 answers within 29 ms, no errors in 1,827 requests |
 | Largest part of a page visible, on Lighthouse's simulated slow phone | 2.5 to 3.6 seconds on five pages, the middle of three runs; 2.5 is called good, the limit here is 4 |
 
 ## Version 1.0: what is in and what waits

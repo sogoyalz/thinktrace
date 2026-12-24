@@ -96,7 +96,7 @@ The API is a separate uv project, not a workspace member of the root project:
 | `uv run thinktrace-api export-judge-fixture --out ../../.local/judge-fixture.json` | Write every problem's tests with its reference solution, for the browser runner's tests (`pnpm test:e2e` runs it for you). It refuses any place inside the repository except `.local/`, because reference solutions must never be committed or shipped. Needs no database. |
 
 - **Interactive API docs:** http://127.0.0.1:8765/api/docs (not served in staging or production).
-- **Content routes:** `/api/v1/modules`, `/api/v1/search?q=`, `/api/v1/problems`, `/api/v1/lessons/{id}`, `/api/v1/questions/{id}`, `/api/v1/demos` and `/api/v1/audio/{asset_id}`. They need an active content release (`import-content --activate`), and answer 503 with `no_active_release` until there is one.
+- **Content routes:** `/api/v1/modules`, `/api/v1/search?q=`, `/api/v1/problems`, `/api/v1/lessons/{id}`, `/api/v1/questions/{id}`, `/api/v1/demos` and `/api/v1/audio/{asset_id}`. The website does not use `/search`: every list has its own search. It is tested and stays until people have tried the site; if nobody misses one search over everything, remove it. They need an active content release (`import-content --activate`), and answer 503 with `no_active_release` until there is one.
 - **Account routes:** `/api/v1/auth/*` (sign-up, sign-in, e-mail links, Google), `/api/v1/me/*` (settings, consents, deleting the account) and `/api/v1/admin/*` (admins only). See "Signing in locally" below.
 - **Health check:** http://127.0.0.1:8765/health
 - **Logs:** one JSON object per line, with a request ID. Every response carries the same ID in `X-Request-ID`, so you can match a browser error to its log line.
@@ -134,6 +134,7 @@ It is switched on, but does nothing until the model is installed. Until then lea
 How well it hears, how fast it is and what it needs: [SPEECH.md](SPEECH.md).
 
 - `SPEECH_MODEL` takes another model's name or a folder. `SPEECH_DEVICE` says where it runs; `auto` tries the graphics chip first. `SPEECH_THREADS` says how many CPU threads it may use. The worker keeps the model in memory after the first recording (about 1.1 GB for `small.en`).
+- To run the API tests in parts at the same time, give each part a database: `TEST_DB_NAME=thinktrace_test_a uv run pytest …`. `REQUIRE_DB_TESTS=1` makes a missing database a failure; without it those tests are skipped.
 - The browser test `e2e/transcript.spec.ts` and the spoken interview in `e2e/interviews.spec.ts` need the model and the `say` command of macOS, and are skipped without them.
 - Never use ElevenLabs clips to try it out (section 2, rule 5 of the build plan).
 

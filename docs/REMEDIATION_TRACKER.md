@@ -158,7 +158,7 @@ The audit read about 56 source files in depth and measured the rest by tests and
 
 ### TT-23. Pull requests and the branch
 
-- **Fix.** Pull requests now run the journeys for signing up, practising, running code and security. That part has not run on GitHub yet, because no pull request was opened.
+- **Fix.** Pull requests now run the journeys for signing up, practising, running code and security. It ran there with the first pull requests, on 23 December 2026.
 - **Seen after the push.** The checks failed on `632d856`: two new tests need the API's packages, which that job did not install. It does now, and the job passes on `739d22e`. On `4bc1a11` all six jobs passed, every journey among them.
 - **Blocker.** Renaming and protecting the branch are the owner's, in GitHub's settings.
 
