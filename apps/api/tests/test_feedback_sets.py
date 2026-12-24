@@ -8,6 +8,8 @@ from tests.unseen_feedback import DATA, LEVELS, cases_hash, moved
 # Sealed on 23 December 2026, before any rule was changed for docs/FEEDBACK_IMPROVEMENT_PLAN.md, and
 # run once, on revision 8. It is seen now.
 HOLDOUT = "1cd326771e65dc482dca7910903d4c610a132bb0448e913600a0a59784a67f3d"
+# Sealed later the same day, before the second round of changes. Its problems are in the others.
+FINAL = "b7710bd39b305ee23a4af417469ba249e9fab5eb48e50b8b54b2526f22d4a8e5"
 UNSEEN = "b0b5edf24056344346c201e7a86ed0428de39b35b6e15a523e252fdea6135193"
 
 
@@ -19,6 +21,7 @@ def _load(name: str) -> dict[str, Any]:
 def test_the_frozen_sets_are_unchanged() -> None:
     assert cases_hash(_load("holdout")) == HOLDOUT
     assert cases_hash(_load("unseen")) == UNSEEN
+    assert cases_hash(_load("final")) == FINAL
 
 
 def test_no_problem_is_in_two_sets() -> None:
@@ -27,7 +30,7 @@ def test_no_problem_is_in_two_sets() -> None:
 
 
 def test_every_case_is_whole() -> None:
-    for name in ("unseen", "dev", "holdout"):
+    for name in ("unseen", "dev", "holdout", "final"):
         data = _load(name)
         cases = data["cases"]
         assert len({case["id"] for case in cases}) == len(cases)

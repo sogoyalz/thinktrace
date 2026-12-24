@@ -8,8 +8,8 @@
 The cases and this file were committed before the rules were run on them. They measure one state of
 the rules, named by `rules_hash`. After a rule changes, they are seen, and a new set is needed.
 
-The sets: `unseen` (seen by now), `dev` (rules may be mended on it) and `holdout` (run
-once, on revision 8, and seen since then).
+The sets: `unseen` (seen by now), `dev` (rules may be mended on it), `holdout` (run once, on
+revision 8, and seen since then) and `final` (for the second round: to be run once, at its end).
 """
 
 from __future__ import annotations
@@ -125,7 +125,7 @@ def moved(cases: list[dict[str, Any]], before: dict[str, str], after: dict[str, 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--set", default="unseen", choices=("unseen", "dev", "holdout"))
+    parser.add_argument("--set", default="unseen", choices=("unseen", "dev", "holdout", "final"))
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--against", type=Path, help="An earlier --json of the same set.")
     chosen = parser.parse_args()
