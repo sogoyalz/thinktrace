@@ -9,7 +9,8 @@
 #   bash scripts/rehearse.sh --stop   take down what --keep left
 #
 # BACK_TO=<commit> also rehearses going back: that version's image takes over the database that
-# the new one has written to.
+# the new one has written to. BACK_DB=<revision> takes the database back first, for the versions
+# that need it (docs/DEPLOYMENT.md, "Going back").
 #
 # The bucket and the e-mail server are stand-ins, so this says nothing about a real provider's.
 # `thinktrace-api preflight` checks those once they exist.
@@ -122,11 +123,19 @@ if [[ -n "${BACK_TO:-}" ]]; then
   # Only what is in that commit, whatever this folder looks like.
   git archive "$BACK_TO" | docker build -q -f infra/Dockerfile --build-arg SOURCE_COMMIT="$BACK_TO" -t thinktrace-api:rehearsal -
   started=$SECONDS
+  if [[ -n "${BACK_DB:-}" ]]; then
+    "${COMPOSE[@]}" stop -t 30 api worker >/dev/null 2>&1
+    docker tag thinktrace-api:rehearsal thinktrace-api:rehearsal-old
+    docker tag thinktrace-api:rehearsal-new thinktrace-api:rehearsal
+    api api db downgrade "$BACK_DB" --yes
+    docker tag thinktrace-api:rehearsal-old thinktrace-api:rehearsal
+  fi
   "${COMPOSE[@]}" up -d api worker >/dev/null 2>&1
   answers
   echo "It answers after $((SECONDS - started)) s"
   python3 infra/rehearsal/check.py --back "$WORK"
   docker tag thinktrace-api:rehearsal-new thinktrace-api:rehearsal
+  if [[ -n "${BACK_DB:-}" ]]; then api api db upgrade; fi
   "${COMPOSE[@]}" up -d api worker >/dev/null 2>&1
   answers
   echo "And forward again:"

@@ -29,3 +29,8 @@ def downgrade() -> None:
     op.execute("UPDATE findings SET level = 'not_observed' WHERE level = 'unchecked'")
     op.drop_constraint(op.f(LEVEL), "findings", type_="check")
     op.create_check_constraint(op.f(LEVEL), "findings", BEFORE)
+    # The version before knows "text" and "mic" only, and cannot list a session with anything else.
+    op.execute(
+        "UPDATE practice_sessions SET settings = jsonb_set(settings, '{answer_mode}', '\"mic\"') "
+        "WHERE settings ->> 'answer_mode' = 'both'"
+    )

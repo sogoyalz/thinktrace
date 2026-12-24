@@ -31,6 +31,8 @@ To rehearse going back as well, name the version that is online now. Its image t
 BACK_TO=<commit> bash scripts/rehearse.sh
 ```
 
+Add `BACK_DB=0016` when that version is from before 24 December 2026 (see "Going back" below).
+
 ## The first time
 
 1. **Database.** Create it in the same region as the container host. Copy the *direct* address, not the pooled one, and end it with `?sslmode=require`. The worker asks for new jobs every second, so a database that sleeps when idle never will: choose the plan with that in mind.
@@ -90,6 +92,8 @@ BACK_TO=<commit> bash scripts/rehearse.sh
 For a moment the old version runs on the new tables. So a migration may add things, but may remove or rename one only in a later version, when nothing uses it any more.
 
 **Going back:** start the previous image and upload the previous website. Leave the database as it is. `db downgrade` deletes data, so it is not a way back.
+
+One exception: to go back to a version from before 24 December 2026, whose database is revision 0016, first run `thinktrace-api db downgrade 0016 --yes` from the *new* image, with the API and worker stopped. That version cannot read a session set to "Speak and type" and would answer that learner's history with an error. The step deletes nothing a learner made: "Speak and type" becomes "speak", and "Not checked" becomes "Not observed".
 
 **New content** needs no new tables: deploy the image, run `import-content`, look at the release in the admin pages, and activate it there.
 

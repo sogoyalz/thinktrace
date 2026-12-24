@@ -138,6 +138,35 @@ async def test_the_site_knows_beforehand_whether_spoken_words_can_count(
     assert ears.asked == (1 if switched_on else 0)
 
 
+async def test_trouble_with_the_speech_model_does_not_make_a_worker_look_dead(
+    connection: AsyncConnection, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ears = Ears(True)
+
+    def broken() -> bool:
+        raise MemoryError
+
+    here = asyncio.Event()
+
+    async def noted(db: AsyncSession, name: str, **about: bool) -> None:
+        await beat(db, name, **about)
+        here.set()
+
+    monkeypatch.setattr(ears, "ready", broken)
+    monkeypatch.setattr(heartbeat, "beat", noted)
+    settings, stop = make_settings(transcription_enabled=True), asyncio.Event()
+    beating = asyncio.create_task(
+        keep_beating(JobContext(ConnectionDatabase(connection), None, settings, ears), "one", stop)
+    )
+    async with asyncio.timeout(5):
+        await here.wait()
+        assert await ask(connection) == (200, "ok")
+        assert not await speech_ready(session)
+        await session.commit()
+        stop.set()
+        await beating
+
+
 async def test_a_worker_that_died_cannot_listen(connection: AsyncConnection, session: AsyncSession) -> None:
     await beat(session, "one", speech_ready=True)
     assert await speech_ready(session)

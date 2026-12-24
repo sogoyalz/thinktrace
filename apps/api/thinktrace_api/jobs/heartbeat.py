@@ -82,7 +82,11 @@ async def speech_ready(db: AsyncSession) -> bool:
 async def _can_listen(db: AsyncSession, context: JobContext) -> bool:
     if context.speech is None or not (await load_flags(db, context.settings)).transcription_enabled:
         return False
-    return await asyncio.to_thread(context.speech.ready)
+    try:
+        return await asyncio.to_thread(context.speech.ready)
+    except Exception as error:  # a worker without speech still does all the other work
+        logger.warning("the worker could not look for its speech model", extra={"error": type(error).__name__})
+        return False
 
 
 async def keep_beating(context: JobContext, name: str, stop: asyncio.Event) -> None:

@@ -11,6 +11,7 @@ from alembic.runtime.migration import MigrationContext
 from sqlalchemy import CheckConstraint, create_engine, func, inspect, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
 from sqlalchemy.pool import NullPool
 
 from tests import factories as f
@@ -99,6 +100,42 @@ def test_upgrade_downgrade_upgrade(scratch_database: str) -> None:
     assert migrate.current_revision(scratch_database) is None
     migrate.upgrade(scratch_database)
     assert migrate.current_revision(scratch_database) == migrate.head_revision()
+
+
+def test_going_back_leaves_only_what_the_version_before_can_read(scratch_database: str) -> None:
+    migrate.upgrade(scratch_database)
+    engine = create_engine(normalise_url(scratch_database), poolclass=NullPool)
+    with Session(engine) as db:
+        user, rel = f.user(), f.release()
+        db.add_all([user, rel])
+        db.flush()
+        db.add(f.problem(rel.id))
+        db.flush()
+        for mode in ("both", "text"):
+            practice = f.practice_session(user.id, rel.id, settings={"answer_mode": mode, "timer_minutes": 30})
+            db.add(practice)
+            db.flush()
+            evaluation = Evaluation(session_id=practice.id, engine="rules-v3", input_digest=mode, output={})
+            db.add(evaluation)
+            db.flush()
+            db.add(
+                Finding(
+                    evaluation_id=evaluation.id,
+                    position=0,
+                    criterion_id="correctness",
+                    kind="observed-gap",
+                    level="unchecked" if mode == "both" else "found",
+                    explanation="e",
+                )
+            )
+        db.commit()
+    migrate.downgrade(scratch_database, "0016")
+    with engine.connect() as conn:
+        kept = conn.execute(text("SELECT settings FROM practice_sessions")).scalars()
+        assert sorted((s["answer_mode"], s["timer_minutes"]) for s in kept) == [("mic", 30), ("text", 30)]
+        assert set(conn.execute(text("SELECT level FROM findings")).scalars()) == {"found", "not_observed"}
+    engine.dispose()
+    migrate.upgrade(scratch_database)
 
 
 def test_every_foreign_key_has_an_index(database_url: str) -> None:
