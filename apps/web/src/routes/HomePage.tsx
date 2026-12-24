@@ -235,7 +235,7 @@ export function HomePage() {
       <Section
         id="inside-heading"
         title="What you can practise"
-        note="Open any lesson and look around. Problems, questions and drills need an account, which keeps your work."
+        note="Open any lesson and read any problem. To solve problems and answer questions you need an account, which keeps your work."
       >
         <div className="min-h-[34rem] rounded-dialog border border-rule bg-paper p-3 sm:p-6">
           <WhenNear fallback={<Skeleton label="Loading the lists" lines={7} />}>

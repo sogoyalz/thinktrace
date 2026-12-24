@@ -396,16 +396,18 @@ function Room({
   );
 
   const notesPane = (
-    <section aria-labelledby={ids.notes} className="flex flex-col gap-3">
+    <section aria-labelledby={ids.notes} className="flex min-h-full flex-col gap-2">
       <h2 id={ids.notes} className="text-lg">
         Notes
       </h2>
       <Textarea
         label={explainOnly ? 'Your explanation' : 'Your notes'}
+        labelHidden={!explainOnly}
+        fill={wide}
         hint={
           explainOnly
             ? 'Explain how you would solve it: the approach, why it works, and its time and space cost. It saves as you type.'
-            : 'Explain your thinking as you go: the approach, why it works, and its time and space cost. Notes save as you type.'
+            : 'Your approach, why it works, and its time and space cost. Saves as you type.'
         }
         value={notes}
         maxLength={MAX_NOTE_CHARS}

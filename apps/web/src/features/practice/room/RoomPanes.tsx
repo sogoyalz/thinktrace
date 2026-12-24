@@ -34,6 +34,7 @@ const THREE: Readonly<Record<string, Layout>> = {
   even: { problem: 32, code: 40, side: 28 },
   code: { problem: 22, code: 53, side: 25 },
   problem: { problem: 45, code: 33, side: 22 },
+  notes: { problem: 22, code: 38, side: 40 },
 };
 
 const TWO: Readonly<Record<string, Layout>> = {
@@ -147,6 +148,17 @@ function SizeButtons({
       >
         Wider problem
       </Button>
+      {!explainOnly && (
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            onChoose('notes');
+          }}
+        >
+          Wider notes
+        </Button>
+      )}
     </div>
   );
 }
@@ -180,9 +192,10 @@ function WidePanes({ problem, notes, code, tests, interviewer }: RoomPanesProps)
             const layout = presets[preset];
             if (layout) group.current?.setLayout(layout);
             if (preset === 'even') {
-              side.current?.setLayout({ tests: 60, notes: 40 });
+              side.current?.setLayout({ tests: 50, notes: 50 });
               left.current?.setLayout({ interviewer: 70, brief: 30 });
             }
+            if (preset === 'notes') side.current?.setLayout({ tests: 30, notes: 70 });
           }}
         />
       </div>
@@ -240,11 +253,11 @@ function WidePanes({ problem, notes, code, tests, interviewer }: RoomPanesProps)
                   onLayoutChanged={inner.onLayoutChanged}
                   className="h-full"
                 >
-                  <Panel id="tests" defaultSize="60%" minSize="20%">
+                  <Panel id="tests" defaultSize="50%" minSize="20%">
                     <Pane readingLabel="Test results, scrolls">{tests}</Pane>
                   </Panel>
                   <ResizeHandle label="Resize the tests and notes panes" vertical />
-                  <Panel id="notes" defaultSize="40%" minSize="20%">
+                  <Panel id="notes" defaultSize="50%" minSize="20%">
                     <Pane>{notes}</Pane>
                   </Panel>
                 </Group>

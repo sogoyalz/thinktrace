@@ -29,6 +29,7 @@ const PUBLIC = [
   '/learn',
   '/practice',
   '/practice/pair-sum',
+  '/practice/pair-sum/setup',
   '/questions',
   '/drills',
   '/demos',

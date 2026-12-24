@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { routes } from '../../app/routes.ts';
 import { HEALTH, LEARNER, NEW_SETTINGS, apiError, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
+import { PROBLEM } from '../../test/practice.ts';
 import { defined } from '../../test/defined.ts';
 import { renderRoutes } from '../../test/render.tsx';
 
@@ -53,15 +54,37 @@ describe('Sign-up page', () => {
     expect(screen.getByLabelText('Password')).toHaveFocus();
   });
 
-  it('goes on to the problem that a visitor had chosen before they had an account', async () => {
+  it('goes on to the drill that a visitor had chosen before they had an account', async () => {
     signedInAs(null, {
       'POST /api/v1/auth/register': () => Response.json(NEW_USER, { status: 201 }),
       'GET /api/v1/me/settings': () => Response.json(NEW_SETTINGS),
     });
     const user = userEvent.setup();
-    const { router } = renderRoutes(routes, '/practice/pair-sum/setup');
+    const { router } = renderRoutes(routes, '/drills/debugging/self-pair');
     expect(await screen.findByText(/The page you chose needs an account/)).toBeVisible();
     await user.click(screen.getByRole('link', { name: 'Create an account' }));
+    await fillIn(user);
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      '/login?next=%2Fdrills%2Fdebugging%2Fself-pair',
+    );
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/drills/debugging/self-pair');
+    });
+  });
+
+  it('comes back to the problem that a visitor was reading', async () => {
+    signedInAs(null, {
+      'GET /api/v1/problems/pair-sum': () => Response.json(PROBLEM),
+      'POST /api/v1/auth/register': () => Response.json(NEW_USER, { status: 201 }),
+      'GET /api/v1/me/settings': () => Response.json(NEW_SETTINGS),
+    });
+    const user = userEvent.setup();
+    const { router } = renderRoutes(routes, '/practice/pair-sum/setup');
+    await screen.findByRole('heading', { level: 1, name: 'Pair Sum' });
+    const main = within(screen.getByRole('main'));
+    await user.click(await main.findByRole('link', { name: 'Create an account' }));
     await fillIn(user);
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Sign in' })).toHaveAttribute(
       'href',

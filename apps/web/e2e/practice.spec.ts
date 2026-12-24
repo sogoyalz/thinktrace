@@ -83,6 +83,21 @@ async function keptOnDevice(page: Page, sessionId: string) {
   return page.evaluate<{ events: number; copy: boolean }>(script);
 }
 
+test('a visitor reads a problem, and is asked for an account only to work on it', async ({
+  page,
+}) => {
+  await page.goto('/practice');
+  await page.getByRole('link', { name: 'Pair Sum', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Pair Sum' })).toBeVisible();
+  await expect(page.getByText('Example 1', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start the session' })).toHaveCount(0);
+  await expectNoAxeViolations(page);
+  await page.getByRole('main').getByRole('link', { name: 'Create an account' }).click();
+  await expect(page).toHaveURL(/\/signup\?next=%2Fpractice%2Fpair-sum%2Fsetup$/);
+  await page.getByRole('main').getByRole('link', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/login\?next=%2Fpractice%2Fpair-sum%2Fsetup$/);
+});
+
 test('pick a problem, code, run, submit, reload and finish', async ({ page }) => {
   test.setTimeout(180_000 * PACE);
   await signUp(page);
@@ -121,6 +136,14 @@ test('pick a problem, code, run, submit, reload and finish', async ({ page }) =>
   await expect(results.getByText(/^Hidden test: 1 of \d+$/)).toBeVisible();
   await expectStored(page, sessionId, (session) => session.submitted, true);
   await expectStored(page, sessionId, (session) => session.resume.code?.source, SOLUTION);
+
+  // The box for notes is all there next to the test results, not cut off by the pane it is in.
+  const cut = await page.getByRole('textbox', { name: 'Your notes' }).evaluate((box) => {
+    const pane = box.closest('.overflow-y-auto');
+    if (pane === null) throw new Error('The notes are not in a pane that scrolls');
+    return box.getBoundingClientRect().bottom - pane.getBoundingClientRect().bottom;
+  });
+  expect(cut).toBeLessThan(0);
 
   // A note typed just before a reload is kept.
   await page.getByRole('textbox', { name: 'Your notes' }).fill(NOTE);

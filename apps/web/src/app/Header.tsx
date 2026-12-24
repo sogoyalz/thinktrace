@@ -3,6 +3,7 @@ import { Link, useLocation, useMatch } from 'react-router';
 import { Icon, type IconName } from '../components/ui/Icon.tsx';
 import { ButtonLink } from '../components/ui/Link.tsx';
 import { useLeave } from '../features/account/useLeave.tsx';
+import { loginPath, signupPath } from '../features/auth/paths.ts';
 import { useSession } from '../features/auth/session.ts';
 import { useLoadedSessionMode } from '../features/practice/api.ts';
 import { cx } from '../lib/cx.ts';
@@ -175,8 +176,13 @@ function Disclosure({
   );
 }
 
+/** One lesson, problem, question set or drill: worth coming back to after signing in. */
+const ONE_THING = /^\/(learn|practice|questions|drills|demos)\/./;
+
 function UserArea({ side }: { readonly side: boolean }) {
   const { user, status } = useSession();
+  const { pathname } = useLocation();
+  const back = ONE_THING.test(pathname) ? pathname : '/';
   const { leave, busy, dialog } = useLeave();
 
   if (status === 'pending') return <span className="text-sm text-graphite">Checking sign-in…</span>;
@@ -186,12 +192,12 @@ function UserArea({ side }: { readonly side: boolean }) {
         className={cx('flex items-center gap-2', side && 'xl:flex-col-reverse xl:items-stretch')}
       >
         <Link
-          to="/login"
+          to={loginPath(back)}
           className="inline-flex justify-center min-h-11 items-center rounded-control px-3 font-semibold text-ink hover:bg-sunken"
         >
           Sign in
         </Link>
-        <ButtonLink to="/signup" size="sm" className="max-sm:hidden">
+        <ButtonLink to={signupPath(back)} size="sm" className="max-sm:hidden">
           Create account
         </ButtonLink>
       </div>

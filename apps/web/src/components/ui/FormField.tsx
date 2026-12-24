@@ -33,6 +33,7 @@ interface FieldFrameProps extends FieldParts {
   readonly hintId: string;
   readonly errorId: string;
   readonly children: ReactNode;
+  readonly className?: string | undefined;
 }
 
 function FieldFrame({
@@ -45,9 +46,10 @@ function FieldFrame({
   hintId,
   errorId,
   children,
+  className,
 }: FieldFrameProps) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className={cx('flex flex-col gap-1.5', className)}>
       <label htmlFor={controlId} className={labelHidden ? 'sr-only' : LABEL}>
         {label}
         {optional && (
@@ -154,7 +156,11 @@ export function PasswordInput({
   );
 }
 
-type TextareaProps = FieldParts & Omit<ComponentPropsWithRef<'textarea'>, 'children'>;
+type TextareaProps = FieldParts &
+  Omit<ComponentPropsWithRef<'textarea'>, 'children'> & {
+    /** Take the height that is left in a flex column, in place of `rows`. */
+    readonly fill?: boolean;
+  };
 
 export function Textarea({
   label,
@@ -165,18 +171,24 @@ export function Textarea({
   id,
   className,
   rows = 4,
+  fill = false,
   ...rest
 }: TextareaProps) {
   const ids = useFieldIds(id, hint, error);
   return (
-    <FieldFrame {...{ label, hint, error, labelHidden, optional }} {...ids}>
+    <FieldFrame
+      {...{ label, hint, error, labelHidden, optional }}
+      {...ids}
+      className={fill ? 'flex-1' : undefined}
+    >
       <textarea
         id={ids.controlId}
-        rows={rows}
+        // Its own height would stop it from shrinking to fit: when it fills, it only grows.
+        rows={fill ? 2 : rows}
         aria-describedby={ids.describedBy}
         aria-invalid={error ? true : undefined}
         required={!optional}
-        className={cx(CONTROL, 'py-2 leading-relaxed', className)}
+        className={cx(CONTROL, 'py-2 leading-relaxed', fill && 'min-h-28 flex-1', className)}
         {...rest}
       />
     </FieldFrame>

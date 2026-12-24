@@ -34,7 +34,7 @@ The words are drafts made with AI help. The voices are made by a computer.
 |---|---|
 | Accounts, settings, a copy of one's data, deleting the account | Works |
 | Continue with Google | Works with a stand-in for Google. With the real one: the owner still has to try it ([MANUAL_TESTING.md](MANUAL_TESTING.md)) |
-| Practice room: Python in the browser, tests, notes, history | Works |
+| Practice room: Python in the browser, tests, notes, history | Works. Anybody can read a problem; working on it needs an account |
 | Interview simulator: an interviewer who follows fixed rules | Works |
 | Recording spoken answers, playing them back, deleting them | Works in Chrome; other browsers with a real microphone are not tried |
 | Speech to text on one's own server | Works, off by default, needs a bigger server |
@@ -50,15 +50,15 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 23 Decem
 | Check | Result |
 |---|---|
 | API tests, with a real database | 1,278 passed, 1 skipped (it needs the speech model) |
-| Website unit tests | 865 passed |
+| Website unit tests | 871 passed |
 | Content and tool tests | 1,423 passed |
-| Browser journeys in Chrome | 74 passed; the one for speech to text is skipped, because it needs a model that is not in the repository |
+| Browser journeys in Chrome | 76 passed on the Mac that has the speech model; elsewhere the one for speech to text is skipped, because the model is not in the repository |
 | The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there. **Not run in full on the new look, nor on anything of phases 2 and 3**, on the owner's decision |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; a second recogniser agrees, apart from eight doubtful clips ([MANUAL_TESTING.md](MANUAL_TESTING.md)); ten heard by the owner (eight approved, two to record again), 2,272 heard by nobody |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
 | Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 and by a search of our own, on 23 December 2026 |
-| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac |
+| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac, twice; the second time on `ffe4712` |
 | A fresh copy of the repository, without recordings or keys | Installs, builds, passes its tests (one skipped: the optional speech package) and the browser journeys (60 passed, one skipped: speech to text) |
 | Coverage of the API | 97.4% of lines, 84.2% of branches, measured before the last small changes. The website is not measured |
 
