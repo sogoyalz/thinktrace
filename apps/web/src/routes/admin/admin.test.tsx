@@ -5,7 +5,10 @@ import type { Clip, Flag, Job, Overview, Release } from '../../features/admin/ap
 import { useToasts } from '../../stores/toasts.ts';
 import { ADMIN, apiError, type Handler, HEALTH, LEARNER, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
+import { loadPages } from '../../test/pages.ts';
 import { renderRoutes } from '../../test/render.tsx';
+
+await loadPages(routes);
 
 const API = '/api/v1/admin';
 

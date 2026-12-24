@@ -14,7 +14,11 @@ import {
   signedInAs,
 } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
+import { expectFocused } from '../../test/focus.ts';
+import { loadPages } from '../../test/pages.ts';
 import { renderRoutes } from '../../test/render.tsx';
+
+await loadPages(routes);
 
 vi.mock('../../lib/leaveTo.ts', () => ({ leaveTo: vi.fn() }));
 
@@ -133,7 +137,7 @@ describe('Continue with Google', () => {
     renderRoutes(routes, `/login?google=${reason}`);
     const heading = await screen.findByRole('heading', { name: 'You are not signed in' });
     expect(heading.parentElement).toHaveTextContent(message);
-    expect(heading.parentElement).toHaveFocus();
+    await expectFocused(heading.parentElement);
   });
 });
 

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { SessionOut } from '../../features/practice/api.ts';
 import { apiError, type Handler, LEARNER, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
+import { expectFocused } from '../../test/focus.ts';
 import { fakeMicrophone, removeMicrophone } from '../../test/media.ts';
 import { PROBLEM, SESSION_ID, sessionOut } from '../../test/practice.ts';
 import { renderRoutes } from '../../test/render.tsx';
@@ -170,7 +171,7 @@ describe('PracticeSetupPage', () => {
     // The summary of what went wrong takes focus, so it is read out.
     const heading = await screen.findByRole('heading', { name: 'The session could not start' });
     const summary = heading.parentElement;
-    expect(summary).toHaveFocus();
+    await expectFocused(summary);
     expect(summary).toHaveTextContent('Too many sessions started. Wait a minute.');
     expect(screen.getByRole('heading', { level: 1, name: 'Pair Sum' })).toBeVisible();
   });

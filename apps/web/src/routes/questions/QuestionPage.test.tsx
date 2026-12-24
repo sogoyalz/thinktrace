@@ -4,6 +4,7 @@ import type { AttemptInput, Question } from '../../features/questions/api.ts';
 import type { Handler } from '../../test/api.ts';
 import { LEARNER, SETTINGS, apiError, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
+import { expectFocused } from '../../test/focus.ts';
 import { FakePython } from '../../test/practice.ts';
 import {
   PROGRESS,
@@ -90,7 +91,7 @@ describe('QuestionPage', () => {
     await user.click(screen.getByRole('radio', { name: 'I got most of it' }));
     await user.click(screen.getByRole('button', { name: 'Save my answer' }));
 
-    expect(await screen.findByRole('heading', { name: 'Answer saved' })).toHaveFocus();
+    await expectFocused(await screen.findByRole('heading', { name: 'Answer saved' }));
     expect(screen.getByText(/comes back for review on Saturday 19 December/)).toBeVisible();
     const [sent] = posts();
     expect(sent).toMatchObject({

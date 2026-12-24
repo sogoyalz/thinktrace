@@ -2,8 +2,11 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { signedInAs } from '../test/api.ts';
 import { axeViolations } from '../test/axe.ts';
+import { loadPages } from '../test/pages.ts';
 import { renderRoutes } from '../test/render.tsx';
 import { routes } from './routes.ts';
+
+await loadPages(routes);
 
 it('lists the keyboard shortcuts from the bottom of a page, and gives the focus back', async () => {
   signedInAs(null);

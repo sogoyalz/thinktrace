@@ -4,7 +4,11 @@ import { routes } from '../app/routes.ts';
 import { browserTimeZone } from '../features/settings/settings.ts';
 import { LEARNER, NEW_SETTINGS, SETTINGS, apiError, signedInAs } from '../test/api.ts';
 import { axeViolations } from '../test/axe.ts';
+import { expectFocused } from '../test/focus.ts';
+import { loadPages } from '../test/pages.ts';
 import { renderRoutes } from '../test/render.tsx';
+
+await loadPages(routes);
 
 function saved(request: Request) {
   return request
@@ -128,7 +132,7 @@ describe('Onboarding page', () => {
     await user.click(screen.getByRole('radio', { name: 'Type my answers' }));
     await user.click(screen.getByRole('button', { name: 'Finish and go to my dashboard' }));
     const heading = await screen.findByRole('heading', { name: 'Your answers were not saved' });
-    expect(heading.parentElement).toHaveFocus();
+    await expectFocused(heading.parentElement);
     expect(screen.getByRole('radio', { name: 'Prepare for school or university' })).toBeChecked();
   });
 

@@ -6,6 +6,7 @@ import { deviceRecordings } from '../../lib/recorder/store.ts';
 import { useToasts } from '../../stores/toasts.ts';
 import { LEARNER, SETTINGS, apiError, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
+import { loadPages } from '../../test/pages.ts';
 import { renderRoutes } from '../../test/render.tsx';
 import { readNote, writeNote } from '../learn/exerciseNotes.ts';
 import { browserDrafts } from '../practice/recorder/drafts.ts';
@@ -14,6 +15,8 @@ import type { components } from '../../lib/api/schema.ts';
 import { describeBrowser } from './describeBrowser.ts';
 import { clearDeviceData, findOnlyHere } from './deviceData.ts';
 import { describeOnlyHere } from './onlyHere.ts';
+
+await loadPages(routes);
 
 const OTHER = '00000000-0000-4000-8000-000000000009';
 const SIGN_INS: components['schemas']['SignInOut'][] = [
