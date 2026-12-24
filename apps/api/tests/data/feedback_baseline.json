@@ -1,6 +1,6 @@
 {
   "engine": "rules-v3",
-  "rules_revision": 9,
+  "rules_revision": 10,
   "sessions": {
     "strong": {
       "cases": 25,
@@ -114,8 +114,8 @@
     },
     "strong, every sentence denied": {
       "cases": 25,
-      "found_share": 0.107,
-      "seen_share": 0.14,
+      "found_share": 0.113,
+      "seen_share": 0.147,
       "levels": {
         "assumptions": {
           "not_observed": 19,
@@ -136,8 +136,8 @@
         },
         "complexity": {
           "partly": 11,
-          "found": 12,
-          "conflict": 2,
+          "found": 13,
+          "conflict": 1,
           "unchecked": 0
         },
         "testing": {
@@ -432,7 +432,7 @@
     "nonsense with reason words": {
       "cases": 30,
       "found_share": 0.006,
-      "seen_share": 0.056,
+      "seen_share": 0.067,
       "levels": {
         "assumptions": {
           "not_observed": 26,
@@ -441,9 +441,9 @@
           "found": 0
         },
         "approach": {
-          "not_observed": 26,
+          "not_observed": 24,
+          "unchecked": 4,
           "partly": 2,
-          "unchecked": 2,
           "found": 0
         },
         "correctness": {

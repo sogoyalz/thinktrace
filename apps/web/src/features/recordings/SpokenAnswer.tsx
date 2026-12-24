@@ -46,6 +46,17 @@ export function SpokenAnswer({ answer }: { readonly answer: SpokenAnswerState })
   );
 }
 
+/** What stands where the written answer would be, when nothing was written. */
+export function NothingWritten({ answer }: { readonly answer: SpokenAnswerState }) {
+  return (
+    <p className="text-graphite">
+      {answer.recordingId === null
+        ? 'Nothing is written or recorded. If you said it out loud, think back to what you said.'
+        : 'You answered out loud.'}
+    </p>
+  );
+}
+
 /** The finished recording, while the learner checks their answer against the points. */
 export function RecordedAnswer({ answer }: { readonly answer: SpokenAnswerState }) {
   const { recordingId } = answer;

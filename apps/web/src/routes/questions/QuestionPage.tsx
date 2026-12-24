@@ -38,7 +38,11 @@ import { PythonExample } from '../../features/questions/PythonExample.tsx';
 import { type SetPlace, placeInSet, questionPath } from '../../features/questions/questionSet.ts';
 import { SqlExample } from '../../features/questions/SqlExample.tsx';
 import { useTimeOnPage } from '../../features/questions/useTimeOnPage.ts';
-import { RecordedAnswer, SpokenAnswer } from '../../features/recordings/SpokenAnswer.tsx';
+import {
+  NothingWritten,
+  RecordedAnswer,
+  SpokenAnswer,
+} from '../../features/recordings/SpokenAnswer.tsx';
 import { useSpokenAnswer } from '../../features/recordings/useSpokenAnswer.ts';
 import { isApiError } from '../../lib/api/errors.ts';
 import { cx } from '../../lib/cx.ts';
@@ -135,7 +139,7 @@ function Answer({ question, content, place, owner, onAgain, createWorker }: Answ
           <div className="flex w-full flex-col gap-1">
             <h2 className="text-xl">Your answer</h2>
             {text.trim() === '' ? (
-              <p className="text-graphite">You answered out loud.</p>
+              <NothingWritten answer={spoken} />
             ) : (
               <p className="[overflow-wrap:anywhere] whitespace-pre-wrap">{text}</p>
             )}

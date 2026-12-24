@@ -41,8 +41,15 @@ import { HearClip } from '../../features/questions/HearClip.tsx';
 import { findingText, levelLabel, progressLabel } from '../../features/questions/labels.ts';
 import { type SetPlace, placeInSet } from '../../features/questions/questionSet.ts';
 import { useTimeOnPage } from '../../features/questions/useTimeOnPage.ts';
-import { RecordedAnswer, SpokenAnswer } from '../../features/recordings/SpokenAnswer.tsx';
-import { useSpokenAnswer } from '../../features/recordings/useSpokenAnswer.ts';
+import {
+  NothingWritten,
+  RecordedAnswer,
+  SpokenAnswer,
+} from '../../features/recordings/SpokenAnswer.tsx';
+import {
+  type SpokenAnswerState,
+  useSpokenAnswer,
+} from '../../features/recordings/useSpokenAnswer.ts';
 import { isApiError } from '../../lib/api/errors.ts';
 import { cx } from '../../lib/cx.ts';
 import type { RunnerOptions } from '../../lib/runner/runner.ts';
@@ -112,10 +119,12 @@ function GivenAnswer({
   content,
   draft,
   tested,
+  spoken,
 }: {
   readonly content: DrillContent;
   readonly draft: Draft;
   readonly tested: TestedCode | null;
+  readonly spoken: SpokenAnswerState;
 }) {
   const choice = choiceOf(content)?.options.find(({ value }) => value === draft.choice)?.label;
   const words = draft.text.trim() !== '';
@@ -146,7 +155,7 @@ function GivenAnswer({
         </>
       )}
       {!words && choice === undefined && draft.findings.length === 0 && draft.code === null && (
-        <p className="text-graphite">You answered out loud.</p>
+        <NothingWritten answer={spoken} />
       )}
     </div>
   );
@@ -260,7 +269,7 @@ function Answer({ drill, content, place, owner, onAgain, createWorker }: AnswerP
       <section aria-label="Your answer" className="flex flex-col gap-5">
         {revealed ? (
           <>
-            <GivenAnswer content={content} draft={draft} tested={tested} />
+            <GivenAnswer content={content} draft={draft} tested={tested} spoken={spoken} />
             <RecordedAnswer answer={spoken} />
           </>
         ) : (

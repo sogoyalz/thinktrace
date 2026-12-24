@@ -115,6 +115,8 @@ describe('a spoken answer', () => {
 
     await user.click(await button('Check my answer'));
     expect(await screen.findByLabelText('Your recorded answer')).toBeInTheDocument();
+    expect(screen.getByText('You answered out loud.')).toBeVisible();
+    expect(screen.queryByText(/^Nothing is written or recorded/)).not.toBeInTheDocument();
     expect(await axeViolations(container, { page: true })).toEqual([]);
     await user.click(screen.getByRole('radio', { name: 'I got most of it' }));
     await user.click(await button('Save my answer'));

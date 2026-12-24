@@ -6,7 +6,7 @@ The record for phases 4 and 5 of the engineering plan, 23 December 2026. **It is
 |---|---|---|
 | Shown on one's own computer | **Go** | Nothing. Say that it is local |
 | Five people watched on that computer | **Go, after two approvals** | The owner's yes to the permission text, and a review of the problem used ([pilot](pilot/README.md)) |
-| Public source code | **Wait** | The open questions in [OWNER_DECISIONS.md](OWNER_DECISIONS.md) and the steps in [PUBLISHING.md](PUBLISHING.md) |
+| Public source code | **Done by the owner on 24 December 2026** | The settings that belong right after it: private security reports, secret scanning with push protection, a protected main branch ([PUBLISHING.md](PUBLISHING.md)) |
 | Text only, for a few invited people | **Wait** | Hosting; the five people; reviewed content for all that is shown; phones; a restore at the real provider |
 | Public website | **Wait** | All of the above, and a comparison of the feedback with people |
 | Public sound | **Wait** | The provider's written answer, the listening, and the public website. The owner wants it on |

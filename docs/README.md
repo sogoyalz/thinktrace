@@ -42,7 +42,7 @@ Start with the [project README](../README.md). These go deeper.
 | [REMEDIATION_REPORT.md](REMEDIATION_REPORT.md) | The report of that work: results, risks that stay, and every file changed |
 | [RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT.md) | May the source be published? The answer, with the evidence |
 | [LICENSING.md](LICENSING.md) | Which licence covers which part, and why |
-| [PUBLISHING.md](PUBLISHING.md) | The steps to make the repository public |
+| [PUBLISHING.md](PUBLISHING.md) | Making the repository public: what was done, and what is still open |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the parts fit together, with pictures |
 | [PORTFOLIO.md](PORTFOLIO.md) | Showing the project to others: a demo, facts and trade-offs |
 | [AUDIENCE.md](AUDIENCE.md) | Who the site is for |

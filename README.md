@@ -63,7 +63,7 @@ The goal is to connect what you said, what you wrote and which tests you ran on 
 
 ![The practice room: the problem, the code editor and the tests](docs/images/practice-room.png)
 
-![The review: a replay on a timeline, and findings that each quote the learner's own words](docs/images/review.png)
+![The review: one thing to do next, and findings that each quote the learner's own words](docs/images/review.png)
 
 ## What is inside
 

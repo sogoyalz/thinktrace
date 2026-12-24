@@ -4,7 +4,7 @@ What happened to each finding of the audit of 22 December 2026 (`docs/audit/2026
 
 **Status words.** *Resolved*: the original failure was run again and no longer happens, and a test guards it. *Mitigated*: the harm is smaller, and what is left is written down. *Accepted*: known, and left as it is for a reason. *Deferred*: for later, with a reason. *Open*: not done, or waiting for the owner.
 
-**Blocks** says what a finding still stands in the way of: **S** publishing the source, **B** a private beta, **V** a public version 1.0.
+**Blocks** says what a finding still stands in the way of: **B** a private beta, **V** a public version 1.0. (**S**, publishing the source, was done by the owner on 24 December 2026.)
 
 The audit read about 56 source files in depth and measured the rest by tests and tools. It was not a line-by-line review of everything. Files read since are listed at the end.
 
@@ -30,11 +30,11 @@ The audit read about 56 source files in depth and measured the rest by tests and
 | TT-16 | High | Nobody has listened to the audio | Open: 10 of 2,282 heard, on 23 December 2026, and two of them are to be recorded again; the rest needs a person | V |
 | TT-17 | High | The right to publish the audio is not settled | Open: playing on the site is decided, the provider's terms are not settled | B (with audio), V |
 | TT-18 | Medium | No licence chosen | Resolved | |
-| TT-19 | Medium | No address for security reports | Open: prepared, turned on right after the switch | |
+| TT-19 | Medium | No address for security reports | Open: the repository is public since 24 December 2026, and GitHub's form is still off. The owner can turn it on now | V |
 | TT-20 | Low | Provider details in tracked files | Open: harmless, owner accepts or removes | |
 | TT-21 | High | Never deployed | Open: rehearsed, owner decides | B, V |
 | TT-22 | Medium | Firefox, Safari, phones and screen readers untested | Mitigated | V |
-| TT-23 | Medium | Pull requests skip browser tests; branch unprotected and misnamed | Mitigated: the checks are ready, the branch is the owner's | S |
+| TT-23 | Medium | Pull requests skip browser tests; branch unprotected and misnamed | Mitigated: the checks run on pull requests, the protection of the branch is the owner's and still off | V |
 | TT-24 | Info | Sign-up says whether an address has an account; no second step at sign-in | Accepted | |
 | TT-25 | Info | Results are computed in the learner's browser | Accepted | |
 | TT-26 | Info | Two advisories in the editor's copy of a library | Accepted | |
@@ -130,16 +130,17 @@ The audit read about 56 source files in depth and measured the rest by tests and
 - **Ready.** `tools/content_review.py` lists all 966 items in the order of their importance, marks what a program noticed, plays the clips, and records who approved which exact text. A changed text loses its approval. The listening page for the sound existed already. [CONTENT_REVIEW.md](CONTENT_REVIEW.md) explains both, and keeps apart what a program checked, what a person read and what a person heard.
 - **Done meanwhile.** The 30 problems and 287 knowledge answers were read once for technical mistakes: no false statement, four inexact ones corrected.
 - **Tests.** `tests/test_content_review.py`: nothing is approved without a named person.
-- **Blocker.** A person's time. 0 of 966 items are approved and 0 of 2,282 clips are recorded as heard.
+- **Blocker.** A person's time. 0 of 966 items are approved. 10 of 2,282 clips are recorded as heard: eight approved, two to record again.
 
 ### TT-13. Outdated documents
 
 - **Fix.** [STATUS.md](STATUS.md) is the one document on where the project stands. 28 old plans, reports and notes are in [archive](archive), each with its date and the words "Out of date". README, CONTRIBUTING and SECURITY say what is true now, among it that the drafts were made with AI help and the feedback has no score.
 - **Limits.** `WEBSITE_BUILD_PLAN.md` is the plan of each step and still describes ratings; its first lines say that STATUS.md and the code win.
+- **Opened again on 24 December 2026.** When the repository became public, seven documents still said that it was not, or that merged work was waiting. They are corrected. Nothing guards this but reading: whoever changes a fact has to look for the documents that name it.
 
 ### TT-17 to TT-20. What only the owner can decide
 
-- **What really blocks the source.** Nothing of these any more. TT-18 did: the licence file said things that would be false in a public repository. The owner chose MIT for the code and CC BY-NC-SA 4.0 for the content on 22 December 2026, and both are applied. TT-19 can only be finished once the repository is public, because GitHub offers the form only there. TT-20 names a plan, credits and public ids of voices, no key and no account; it needs a yes, not a repair. TT-17 is about the recordings, which are not in the repository. The owner chose on 22 December 2026 that every visitor hears them on the site. It stays open until the provider has answered in writing about use after the paid plan ends, and its use policy and age rule have been checked. Handing out the files is not part of that choice.
+- **What blocked the source.** TT-18 did, and the source is public since 24 December 2026: the licence file said things that would be false in a public repository. The owner chose MIT for the code and CC BY-NC-SA 4.0 for the content on 22 December 2026, and both are applied. TT-19 could only be finished once the repository was public, because GitHub offers the form only there. It is public now, and the form is still off. TT-20 names a plan, credits and public ids of voices, no key and no account; it needs a yes, not a repair. TT-17 is about the recordings, which are not in the repository. The owner chose on 22 December 2026 that every visitor hears them on the site. It stays open until the provider has answered in writing about use after the paid plan ends, and its use policy and age rule have been checked. Handing out the files is not part of that choice.
 - **Ready.** [LICENSING.md](LICENSING.md) has the licences and their scope. [OWNER_DECISIONS.md](OWNER_DECISIONS.md) has the choices for the recordings, the security address and the provider details, and how to carry each out. `THIRD_PARTY_NOTICES.md` lists every package that ships, written and checked by `scripts/third_party.py`. [PUBLISHING.md](PUBLISHING.md) has the steps.
 - **Blocker.** The owner's decisions that are left: the provider's terms, the security address and the provider details.
 
