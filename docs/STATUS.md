@@ -48,20 +48,20 @@ The words are drafts made with AI help. The voices are made by a computer.
 
 ## Checks
 
-Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 24 December 2026, on the core product work put together; everything but the speed again after the repair of the feedback (revision 10). The rest: 22 December, unless it says otherwise.
+Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 24 December 2026, on the core product work put together; everything but the speed again after the last small repair of the feedback (revision 11). The rest: 22 December, unless it says otherwise.
 
 | Check | Result |
 |---|---|
-| API tests, with a real database | 1,387 passed: 1,381 without the speech package, as on GitHub, and 6 that need it |
+| API tests, with a real database | 1,403 passed: 1,397 without the speech package, as on GitHub, and 6 that need it |
 | Website unit tests | 888 passed |
 | Content and tool tests | 1,424 passed |
-| Browser journeys in Chrome | 79 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
+| Browser journeys in Chrome | 80 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
 | The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there. **Not run in full on the new look, nor on anything of phases 2 and 3**, on the owner's decision |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; a second recogniser agrees, apart from eight doubtful clips ([MANUAL_TESTING.md](MANUAL_TESTING.md)); ten heard by the owner (eight approved, two to record again), 2,272 heard by nobody |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
 | Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 and by a search of our own, on 23 December 2026. The commits of 24 December: only by a search of our own |
-| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac, twice; the second time on `ffe4712`. Passed again on 24 December with the core product work. Going back to `17e3baa` needs one more step, `db downgrade 0016`, which was found and rehearsed then. A fourth time on `7fc5dd9`, going back to `7d52e31`: passed |
+| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac, twice; the second time on `ffe4712`. Passed again on 24 December with the core product work. Going back to `17e3baa` needs one more step, `db downgrade 0016`, which was found and rehearsed then. A fourth time on `7fc5dd9`, going back to `7d52e31`: passed. A fifth on `2b3ac04`, going back to `7fc5dd9`: passed. Work in a folder that Docker can see; in a temporary folder it stops at the web server |
 | A fresh copy of the repository, without recordings or keys | Installs, builds, passes its tests (one skipped: the optional speech package) and the browser journeys (60 passed, one skipped: speech to text) |
 | Coverage of the API | 97.4% of lines, 84.2% of branches, measured before the last small changes. The website is not measured |
 
