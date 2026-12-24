@@ -21,7 +21,18 @@ from thinktrace_api.db import DbSession
 from thinktrace_api.errors import AppError
 from thinktrace_api.feedback.service import COACHING, ReviewStatus, ask_for_evaluation, review_state
 from thinktrace_api.feedback.session_rules import FindingLevel
-from thinktrace_api.models import Attempt, ContentItem, Evaluation, Finding, Module, PracticeSession, Rubric
+from thinktrace_api.feedback.telling_cases import TELLING_CASES
+from thinktrace_api.models import (
+    Attempt,
+    ContentItem,
+    Evaluation,
+    Finding,
+    Module,
+    PracticeSession,
+    Problem,
+    ProblemTest,
+    Rubric,
+)
 from thinktrace_api.routers.common import not_found
 from thinktrace_api.sessions import lifecycle
 from thinktrace_api.viewer import SignedIn, require_user_id
@@ -93,6 +104,17 @@ class BasisOut(BaseModel):
     runs: int
 
 
+class CompareOut(BaseModel):
+    """What the learner can check their own reason with, because the rules cannot."""
+
+    # One way to argue that a solution is right, from the problem itself.
+    reason: str
+    # An input on which a well-known wrong idea fails, and what it should give.
+    idea: str
+    input: dict[str, Any]
+    expected: Any
+
+
 class ReviewOut(BaseModel):
     session_id: uuid.UUID
     # working: feedback is being prepared; `findings` may still hold the previous one.
@@ -103,6 +125,8 @@ class ReviewOut(BaseModel):
     # Null for feedback made before this was kept.
     basis: BasisOut | None
     findings: list[FindingOut]
+    # Null while there is no feedback, and for a problem without such an input.
+    compare: CompareOut | None
 
 
 class DisputeIn(BaseModel):
@@ -184,6 +208,18 @@ def _basis(evaluation: Evaluation) -> BasisOut | None:
     return None if None in made_from.values() else BasisOut.model_validate(made_from)
 
 
+async def _compare(db: AsyncSession, session: PracticeSession) -> CompareOut | None:
+    telling = TELLING_CASES.get(session.problem_id)
+    if telling is None:
+        return None
+    case = await db.get(ProblemTest, (session.release_id, session.problem_id, telling.case_id))
+    problem = await db.get(Problem, (session.release_id, session.problem_id))
+    reason = problem.body.get("correctness") if problem else None
+    if case is None or not reason:
+        return None
+    return CompareOut(reason=reason, idea=telling.idea, input=case.input, expected=case.expected)
+
+
 async def _review(db: AsyncSession, session: PracticeSession) -> ReviewOut:
     status, evaluation = await review_state(db, session)
     return ReviewOut(
@@ -193,6 +229,7 @@ async def _review(db: AsyncSession, session: PracticeSession) -> ReviewOut:
         evaluated_at=evaluation.evaluated_at if evaluation else None,
         basis=_basis(evaluation) if evaluation else None,
         findings=await _findings(db, session, evaluation) if evaluation else [],
+        compare=await _compare(db, session) if evaluation else None,
     )
 
 

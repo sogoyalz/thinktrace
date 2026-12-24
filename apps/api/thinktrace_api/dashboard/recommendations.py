@@ -16,7 +16,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from thinktrace_api.feedback.session_rules import FOUND, NOT_OBSERVED
+from thinktrace_api.feedback.session_rules import FOUND, NOT_OBSERVED, UNCHECKED
 
 RuleName = Literal["reviews_due", "weakest_part", "not_observed", "next_chapter", "new_topic"]
 TargetKind = Literal["reviews", "item", "lesson", "problem"]
@@ -102,7 +102,8 @@ def reviews_due(facts: Facts) -> Recommendation | None:
 def weakest_part(facts: Facts) -> Recommendation | None:
     rated: list[tuple[float, int, Part, list[Seen]]] = []
     for at, part in enumerate(facts.parts):
-        lately = [s for s in part.seen[:RECENT] if s.level != NOT_OBSERVED]
+        # What nobody could check says nothing about how the part went.
+        lately = [s for s in part.seen[:RECENT] if s.level not in (NOT_OBSERVED, UNCHECKED)]
         if lately:
             rated.append((sum(s.level == FOUND for s in lately) / len(lately), at, part, lately))
     for found, _, part, lately in sorted(rated, key=lambda r: r[:2]):

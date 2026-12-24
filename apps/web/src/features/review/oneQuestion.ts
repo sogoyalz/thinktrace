@@ -1,7 +1,7 @@
 /**
  * One question to think about after a session, about the learner's own words where there are any.
- * The rules cannot judge reasoning: wrong statements in fluent words are "Signs found" too
- * (docs/evaluation/BASELINE.md). So this asks for the check that nobody made, and says nothing
+ * The rules cannot judge reasoning: wrong statements use the same words as right ones
+ * (docs/FEEDBACK_REPORT.md). So this asks for the check that nobody made, and says nothing
  * about whether the words were right.
  */
 import type { Finding } from './api.ts';
@@ -12,6 +12,8 @@ export interface Question {
   readonly text: string;
   /** What it is about, in the order it happened. Empty when there is nothing to show. */
   readonly about: readonly Evidence[];
+  /** It asks for an input, so one that breaks well-known wrong ideas helps to answer it. */
+  readonly wantsInput: boolean;
 }
 
 /** What the question may use besides the findings. */
@@ -64,7 +66,11 @@ function aboutIndices(usable: readonly Finding[], failedAtMs: number): Question 
     concept: null,
     source_id: null,
   };
-  return { text: WHICH_INDICES, about: [words, run].sort((a, b) => a.t_ms - b.t_ms) };
+  return {
+    text: WHICH_INDICES,
+    about: [words, run].sort((a, b) => a.t_ms - b.t_ms),
+    wantsInput: false,
+  };
 }
 
 export function oneQuestion(
@@ -79,7 +85,9 @@ export function oneQuestion(
     for (const [criterion, text] of ABOUT_WORDS) {
       const finding = usable.find((one) => one.criterion_id === criterion && level(one));
       const about = finding?.evidence.find(({ quote }) => quote !== null);
-      if (about !== undefined) return { text, about: [about] };
+      if (about !== undefined) {
+        return { text, about: [about], wantsInput: criterion === 'correctness' };
+      }
     }
     return null;
   };
@@ -89,9 +97,9 @@ export function oneQuestion(
   const failed = usable
     .find((one) => one.criterion_id === 'correctness' && one.level === 'conflict')
     ?.evidence.find(({ kind }) => kind === 'run');
-  if (failed !== undefined) return { text: FAILED_RUN, about: [failed] };
+  if (failed !== undefined) return { text: FAILED_RUN, about: [failed], wantsInput: false };
   return (
     quoted(({ level }) => level === 'conflict') ??
-    quoted(({ level }) => level === 'found' || level === 'partly') ?? { text: ANY, about: [] }
+    quoted(({ level }) => level !== 'not_observed') ?? { text: ANY, about: [], wantsInput: true }
   );
 }

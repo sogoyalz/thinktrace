@@ -14,11 +14,14 @@ import { type FindingLevel, levelWord } from '../dashboard/labels.ts';
 import { type Finding, type Review, useAskForFeedback, useReview } from './api.ts';
 import { Dispute } from './Dispute.tsx';
 import { Evidence } from './Evidence.tsx';
+import { InputToTry } from './InputToTry.tsx';
 import { NextStep } from './NextStep.tsx';
+import { oneQuestion } from './oneQuestion.ts';
 
 const TONES: Readonly<Record<FindingLevel, BadgeTone>> = {
   found: 'info',
   partly: 'info',
+  unchecked: 'neutral',
   conflict: 'warning',
   not_observed: 'neutral',
 };
@@ -57,7 +60,7 @@ function Example({ example }: { readonly example: NonNullable<Finding['example']
 
 /** Words that were taken as a sign. A test run is not in doubt; the learner's words are. */
 const isUnchecked = ({ level, evidence }: Finding) =>
-  (level === 'found' || level === 'partly') && evidence.some(({ quote }) => quote !== null);
+  ['found', 'partly', 'unchecked'].includes(level) && evidence.some(({ quote }) => quote !== null);
 
 /** What was not found, together and short: there is nothing to show for each. */
 function NotObserved({
@@ -97,10 +100,13 @@ function NotObserved({
 function FindingCard({
   finding,
   sessionId,
+  compare,
   onJump,
 }: {
   readonly finding: Finding;
   readonly sessionId: string;
+  /** Null when "Do this next" shows it, or when this part has none. */
+  readonly compare: Review['compare'];
   readonly onJump: (tMs: number) => void;
 }) {
   const { criterion_name: name, example } = finding;
@@ -120,6 +126,7 @@ function FindingCard({
             ))}
           </ul>
         )}
+        {compare !== null && <InputToTry compare={compare} />}
         {LIMITS[finding.criterion_id] !== undefined && (
           <details>
             <summary className="cursor-pointer font-semibold text-pen">
@@ -174,6 +181,8 @@ export function FindingsPanel({
   const ask = useAskForFeedback(sessionId);
   const status = review.data?.status;
   const findings = review.data?.findings ?? [];
+  const compare = review.data?.compare ?? null;
+  const question = oneQuestion(findings, { problemId, failedAtMs });
   const seen = findings.filter(({ level }) => level !== 'not_observed');
   const unseen = findings.filter(({ level }) => level === 'not_observed');
   const askButton = (
@@ -197,6 +206,7 @@ export function FindingsPanel({
         <p>
           Fixed rules look for certain words, code and test runs, and show you where. This is not a
           grade. “Signs found” means that the words were there, not that they were right. “Not
+          checked” means that we saw what you said and cannot tell whether it is right. “Not
           observed” means only that the rules did not find it: you may have said it in your own way.
         </p>
       </div>
@@ -240,7 +250,8 @@ export function FindingsPanel({
         <>
           <NextStep
             findings={findings}
-            session={{ problemId, failedAtMs }}
+            question={question}
+            compare={question.wantsInput ? compare : null}
             againTo={againTo}
             onReadVoice={onReadVoice}
             onJump={onJump}
@@ -257,6 +268,9 @@ export function FindingsPanel({
                 key={finding.id}
                 finding={finding}
                 sessionId={sessionId}
+                compare={
+                  finding.criterion_id === 'correctness' && !question.wantsInput ? compare : null
+                }
                 onJump={onJump}
               />
             ))}

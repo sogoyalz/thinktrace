@@ -2396,6 +2396,22 @@ export interface components {
       /** Quote */
       quote: string | null;
     };
+    /**
+     * CompareOut
+     * @description What the learner can check their own reason with, because the rules cannot.
+     */
+    CompareOut: {
+      /** Expected */
+      expected: unknown;
+      /** Idea */
+      idea: string;
+      /** Input */
+      input: {
+        [key: string]: unknown;
+      };
+      /** Reason */
+      reason: string;
+    };
     /** ConsentIn */
     ConsentIn: {
       /**
@@ -2572,6 +2588,8 @@ export interface components {
       not_observed: number;
       /** Partly */
       partly: number;
+      /** Unchecked */
+      unchecked: number;
     };
     /** CsrfOut */
     CsrfOut: {
@@ -2678,7 +2696,7 @@ export interface components {
        * Level
        * @description Null for feedback from earlier rules.
        */
-      level: ('found' | 'partly' | 'conflict' | 'not_observed') | null;
+      level: ('found' | 'partly' | 'unchecked' | 'conflict' | 'not_observed') | null;
       /** Problem Title */
       problem_title: string | null;
       /** Reason */
@@ -2990,7 +3008,7 @@ export interface components {
        * Level
        * @enum {string}
        */
-      level: 'found' | 'partly' | 'conflict' | 'not_observed';
+      level: 'found' | 'partly' | 'unchecked' | 'conflict' | 'not_observed';
       suggested_drill: components['schemas']['DrillOut'] | null;
     };
     /** FinishRequest */
@@ -4223,6 +4241,7 @@ export interface components {
     /** ReviewOut */
     ReviewOut: {
       basis: components['schemas']['BasisOut'] | null;
+      compare: components['schemas']['CompareOut'] | null;
       /** Engine */
       engine: string | null;
       /** Evaluated At */
@@ -4615,7 +4634,7 @@ export interface components {
        * Level
        * @enum {string}
        */
-      level: 'found' | 'partly' | 'conflict' | 'not_observed';
+      level: 'found' | 'partly' | 'unchecked' | 'conflict' | 'not_observed';
       /** Problem Title */
       problem_title: string;
       /**

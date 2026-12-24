@@ -174,6 +174,7 @@ const ANSWERS: Record<string, Handler> = {
           not_observed: 2,
           found: 4,
           partly: 3,
+          unchecked: 4,
           conflict: 1,
         },
       ],

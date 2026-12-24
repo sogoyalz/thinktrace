@@ -6,6 +6,7 @@ the same input always gives the same result.
 - sense.py asks first whether the words can be compared at all;
 - code_facts.py reads what the final code visibly does;
 - session_rules.py says what a practice session shows of its rubric's criteria, without a score;
+- telling_cases.py names, for each problem, an input on which a well-known wrong idea fails;
 - answer_rules.py compares the answer to a question or drill with its checklist;
 - evidence.py drops whatever does not point at stored data;
 - service.py reads the input from the database and stores the result.
@@ -22,7 +23,7 @@ from typing import Any
 ENGINE = "rules-v2"
 # Part of every input digest: raise it when the rules or their word lists change, so that
 # asking for feedback again gives a new result.
-RULES_REVISION = 8
+RULES_REVISION = 9
 
 
 def digest(value: dict[str, Any]) -> str:

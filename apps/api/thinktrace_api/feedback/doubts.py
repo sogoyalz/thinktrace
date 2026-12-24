@@ -16,7 +16,8 @@ from thinktrace_api.feedback.matching import find_mistake, ideas
 # The mistake is named in order to turn it down, or as something that is not what the learner does.
 _TURNED_DOWN = re.compile(
     r"\b(not enough|isn't enough|would|could|otherwise|(?:can )?fails?|wrong|mistake|instead of|rather than|"
-    r"looks?|seems?|los(?:e|es|ing)|throws? away|caught|catch(?:es)?|"
+    r"looks? (?:like|as if|as though|right|fine|good|quadratic|linear)|seems?|"
+    r"los(?:e|es|ing)|throws? away|caught|catch(?:es)?|"
     r"(?:can't|cannot|can not|don't|do not|not|must not|mustn't|never) "
     r"(?:just|only|simply|assume|use|do|try|take|need|compare|rely))\b|\?",
     re.IGNORECASE,

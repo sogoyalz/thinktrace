@@ -6,14 +6,17 @@ import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
 import { drillPath, drillRef } from '../drills/drillPath.ts';
-import type { Finding } from './api.ts';
+import type { Finding, Review } from './api.ts';
 import { Evidence } from './Evidence.tsx';
+import { InputToTry } from './InputToTry.tsx';
 import { drillsFor } from './nextDrills.ts';
-import { oneQuestion } from './oneQuestion.ts';
+import type { Question } from './oneQuestion.ts';
 
 interface NextStepProps {
   readonly findings: readonly Finding[];
-  readonly session: Parameters<typeof oneQuestion>[1];
+  readonly question: Question;
+  /** An input to answer the question with. */
+  readonly compare: Review['compare'];
   /** Where to practise the same problem again. */
   readonly againTo: string;
   /** Leads to where the recording can become text. Null when there is nothing left to read. */
@@ -21,8 +24,14 @@ interface NextStepProps {
   readonly onJump: (tMs: number) => void;
 }
 
-export function NextStep({ findings, session, againTo, onReadVoice, onJump }: NextStepProps) {
-  const { text, about } = oneQuestion(findings, session);
+export function NextStep({
+  findings,
+  question: { text, about },
+  compare,
+  againTo,
+  onReadVoice,
+  onJump,
+}: NextStepProps) {
   const [first, ...others] = drillsFor(findings);
   const variant = onReadVoice === null ? 'primary' : 'secondary';
   return (
@@ -45,6 +54,7 @@ export function NextStep({ findings, session, againTo, onReadVoice, onJump }: Ne
         </ul>
       )}
       <p className="text-lg">{text}</p>
+      {compare !== null && <InputToTry compare={compare} />}
       {first === undefined ? (
         <div className="flex flex-col items-start gap-2">
           <p>Then practise the problem again, and say out loud what you found.</p>

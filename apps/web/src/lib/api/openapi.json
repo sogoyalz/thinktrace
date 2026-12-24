@@ -1032,6 +1032,30 @@
         "title": "CoachingExampleOut",
         "type": "object"
       },
+      "CompareOut": {
+        "description": "What the learner can check their own reason with, because the rules cannot.",
+        "properties": {
+          "expected": {
+            "title": "Expected"
+          },
+          "idea": {
+            "title": "Idea",
+            "type": "string"
+          },
+          "input": {
+            "additionalProperties": true,
+            "title": "Input",
+            "type": "object"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["reason", "idea", "input", "expected"],
+        "title": "CompareOut",
+        "type": "object"
+      },
       "ConsentIn": {
         "additionalProperties": false,
         "properties": {
@@ -1429,9 +1453,21 @@
           "partly": {
             "title": "Partly",
             "type": "integer"
+          },
+          "unchecked": {
+            "title": "Unchecked",
+            "type": "integer"
           }
         },
-        "required": ["criterion_id", "name", "found", "partly", "conflict", "not_observed"],
+        "required": [
+          "criterion_id",
+          "name",
+          "found",
+          "partly",
+          "unchecked",
+          "conflict",
+          "not_observed"
+        ],
         "title": "CriterionStats",
         "type": "object"
       },
@@ -1675,7 +1711,7 @@
           "level": {
             "anyOf": [
               {
-                "enum": ["found", "partly", "conflict", "not_observed"],
+                "enum": ["found", "partly", "unchecked", "conflict", "not_observed"],
                 "type": "string"
               },
               {
@@ -2479,7 +2515,7 @@
             "type": "string"
           },
           "level": {
-            "enum": ["found", "partly", "conflict", "not_observed"],
+            "enum": ["found", "partly", "unchecked", "conflict", "not_observed"],
             "title": "Level",
             "type": "string"
           },
@@ -5745,6 +5781,16 @@
               }
             ]
           },
+          "compare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompareOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "engine": {
             "anyOf": [
               {
@@ -5786,7 +5832,15 @@
             "type": "string"
           }
         },
-        "required": ["session_id", "status", "engine", "evaluated_at", "basis", "findings"],
+        "required": [
+          "session_id",
+          "status",
+          "engine",
+          "evaluated_at",
+          "basis",
+          "findings",
+          "compare"
+        ],
         "title": "ReviewOut",
         "type": "object"
       },
@@ -6754,7 +6808,7 @@
       "SkillPointOut": {
         "properties": {
           "level": {
-            "enum": ["found", "partly", "conflict", "not_observed"],
+            "enum": ["found", "partly", "unchecked", "conflict", "not_observed"],
             "title": "Level",
             "type": "string"
           },

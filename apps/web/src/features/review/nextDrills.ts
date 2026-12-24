@@ -9,12 +9,13 @@ export interface NextDrill {
   readonly about: string;
 }
 
-/** What does not fit together comes first, then what was not found, then the rest. */
+/** What does not fit together comes first, then what was not found or not checked, then the rest. */
 const ORDER: Readonly<Record<Finding['level'], number>> = {
   conflict: 0,
   not_observed: 1,
-  partly: 2,
-  found: 3,
+  unchecked: 2,
+  partly: 3,
+  found: 4,
 };
 
 export function drillsFor(findings: readonly Finding[]): readonly NextDrill[] {

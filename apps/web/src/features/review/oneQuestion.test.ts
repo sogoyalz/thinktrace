@@ -29,7 +29,22 @@ const run: Finding['evidence'] = [
 ];
 
 describe('oneQuestion', () => {
-  it('doubts a reason that was found, because the rules praise wrong ones too', () => {
+  it('offers an input for a reason, and not for what an input cannot settle', () => {
+    const reason = finding({
+      criterion_id: 'correctness',
+      level: 'unchecked',
+      evidence: words('Every pair is found, because all earlier values are in the map.'),
+    });
+    const cost = finding({
+      criterion_id: 'complexity',
+      level: 'conflict',
+      evidence: words('O(n)'),
+    });
+    expect(ask([reason]).wantsInput).toBe(true);
+    expect(ask([reason, cost]).wantsInput).toBe(false);
+  });
+
+  it('doubts a reason that was found, because the rules praised wrong ones too', () => {
     const wrong = 'Taking the largest coin first is always right, because a big coin covers more.';
     const { text, about } = ask([
       finding(),
@@ -56,6 +71,7 @@ describe('oneQuestion', () => {
     expect(ask([silent])).toEqual({
       text: 'Which input would be most likely to break your solution, and what should it give?',
       about: [],
+      wantsInput: true,
     });
     expect(ask([finding({ level: 'partly', evidence: run })]).about).toEqual([]);
   });
