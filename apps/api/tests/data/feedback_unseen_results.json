@@ -1,27 +1,27 @@
 {
   "engine": "rules-v3",
-  "revision": 9,
-  "rules_hash": "0caf25c89eda388d62780f43b10b06659d49deefd33829e7bf43088d5dc73bb4",
+  "revision": 10,
+  "rules_hash": "f051a68ee8ecb7430b1157d5f37d2c1fb2ff9494989bcfde7f1ee7f3a5c44409",
   "cases_hash": "b0b5edf24056344346c201e7a86ed0428de39b35b6e15a523e252fdea6135193",
   "all": {
     "cases": 132,
     "as wanted": 72,
     "misleading praise": 9,
-    "missed": 31,
+    "missed": 29,
     "unfair warning": 0,
-    "not judged": 20,
+    "not judged": 22,
     "percent as wanted": 54.5,
     "interval 95": [46.0, 62.8]
   },
   "rates": {
     "praise that was deserved": [49, 56, 87.5],
     "good statements praised": [49, 84, 58.3],
-    "good statements seen, praised or not": [63, 84, 75.0],
+    "good statements seen, praised or not": [65, 84, 77.4],
     "good statements warned about": [0, 84, 0.0],
     "warnings that were right": [11, 11, 100.0],
     "wrong statements warned about": [11, 29, 37.9],
     "wrong statements praised": [7, 29, 24.1],
-    "said, not checked": [20, 132, 15.2]
+    "said, not checked": [22, 132, 16.7]
   },
   "rates by part": {
     "assumptions": {
@@ -37,12 +37,12 @@
     "approach": {
       "praise that was deserved": [17, 17, 100.0],
       "good statements praised": [17, 34, 50.0],
-      "good statements seen, praised or not": [22, 34, 64.7],
+      "good statements seen, praised or not": [23, 34, 67.6],
       "good statements warned about": [0, 34, 0.0],
       "warnings that were right": [2, 2, 100.0],
       "wrong statements warned about": [2, 6, 33.3],
       "wrong statements praised": [0, 6, 0.0],
-      "said, not checked": [8, 43, 18.6]
+      "said, not checked": [9, 43, 20.9]
     },
     "correctness": {
       "praise that was deserved": [2, 3, 66.7],
@@ -57,12 +57,12 @@
     "complexity": {
       "praise that was deserved": [14, 17, 82.4],
       "good statements praised": [14, 16, 87.5],
-      "good statements seen, praised or not": [14, 16, 87.5],
+      "good statements seen, praised or not": [15, 16, 93.8],
       "good statements warned about": [0, 16, 0.0],
       "warnings that were right": [7, 7, 100.0],
       "wrong statements warned about": [7, 10, 70.0],
       "wrong statements praised": [3, 10, 30.0],
-      "said, not checked": [0, 28, 0.0]
+      "said, not checked": [1, 28, 3.6]
     },
     "testing": {
       "praise that was deserved": [7, 7, 100.0],
@@ -101,9 +101,9 @@
       "cases": 20,
       "as wanted": 1,
       "misleading praise": 0,
-      "missed": 13,
+      "missed": 12,
       "unfair warning": 0,
-      "not judged": 6,
+      "not judged": 7,
       "percent as wanted": 5.0,
       "interval 95": [0.9, 23.6]
     },
@@ -131,9 +131,9 @@
       "cases": 20,
       "as wanted": 11,
       "misleading praise": 0,
-      "missed": 5,
+      "missed": 4,
       "unfair warning": 0,
-      "not judged": 4,
+      "not judged": 5,
       "percent as wanted": 55.0,
       "interval 95": [34.2, 74.2]
     },
@@ -173,9 +173,9 @@
       "cases": 43,
       "as wanted": 21,
       "misleading praise": 0,
-      "missed": 14,
+      "missed": 13,
       "unfair warning": 0,
-      "not judged": 8,
+      "not judged": 9,
       "percent as wanted": 48.8,
       "interval 95": [34.6, 63.2]
     },
@@ -193,9 +193,9 @@
       "cases": 28,
       "as wanted": 22,
       "misleading praise": 3,
-      "missed": 3,
+      "missed": 2,
       "unfair warning": 0,
-      "not judged": 0,
+      "not judged": 1,
       "percent as wanted": 78.6,
       "interval 95": [60.5, 89.8]
     },
@@ -224,9 +224,9 @@
     "found": {
       "found": 24,
       "partly": 5,
-      "unchecked": 14,
+      "unchecked": 16,
       "conflict": 0,
-      "not_observed": 16
+      "not_observed": 14
     },
     "partly": {
       "found": 2,
@@ -272,7 +272,7 @@
     "clear-12": "found",
     "paraphrase-01": "found",
     "paraphrase-02": "unchecked",
-    "paraphrase-03": "not_observed",
+    "paraphrase-03": "unchecked",
     "paraphrase-04": "not_observed",
     "paraphrase-05": "unchecked",
     "paraphrase-06": "not_observed",
@@ -336,7 +336,7 @@
     "alternative-04": "found",
     "alternative-05": "found",
     "alternative-06": "found",
-    "alternative-07": "not_observed",
+    "alternative-07": "unchecked",
     "alternative-08": "unchecked",
     "alternative-09": "found",
     "alternative-10": "found",

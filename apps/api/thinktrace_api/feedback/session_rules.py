@@ -467,6 +467,25 @@ def _argues(text: str) -> bool:
     return _REASON.search(text) is not None and _GENERAL.search(text) is not None and not is_denied(text)
 
 
+# "This works because ...", "that is right, since ...": said to be the reason, in whatever words.
+_WORKS_BECAUSE = re.compile(
+    r"\b(?:works?|correct|valid|safe|enough|(?:is|are|be|always|(?:it|that)['\u2019]s) right)\b"
+    r"[^.;]{0,25}?\b(?:because|since)\b(?P<why>.+)",
+    re.IGNORECASE,
+)
+_NOT = re.compile(r"\b(?:not|never|no|cannot)\b|n['\u2019]t\b", re.IGNORECASE)
+
+
+def _says_why(facts: ProblemFacts, text: str) -> bool:
+    """The learner says that this is why it works, with something of the problem in it. It is only
+    ever quoted: whether it is a reason at all, nothing here can tell. "It does not work because"
+    is no reason why it does."""
+    said = _WORKS_BECAUSE.search(text)
+    if said is None or _NOT.search(re.split(r"[.;,]", text[: said.start("why")])[0]):
+        return False
+    return len(set(ideas(said["why"])) & facts.words()) >= 2
+
+
 def _correctness(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
     statements = [s for s in record.statements if not s.text.endswith("?") and not _TESTS_AS_REASON.search(s.text)]
     covered = {
@@ -483,7 +502,11 @@ def _correctness(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
         and _GENERAL.search(s.text)
         and not says_otherwise(wanted, claims[s])
     ]
-    argued = [s for s in statements if _argues(s.text) and len(ideas(s.text)) >= 5 and _about(facts, s)]
+    argued = [
+        s
+        for s in statements
+        if (_argues(s.text) and len(ideas(s.text)) >= 5 and _about(facts, s)) or _says_why(facts, s.text)
+    ]
     submits = [r for r in record.runs if r.kind == "submit"]
     last = submits[-1] if submits else None
     concepts = _concepts(covered)
@@ -531,6 +554,43 @@ def _correctness(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
     return _Judged(GAP, PARTLY, reasons, text + "input.", runs, concepts)
 
 
+# "Each lookup is constant time", "constant work per node": what one step costs, not all of them.
+_STEP = (
+    r"(?:look-?up|step|check|comparison|operation|push|pop|peek|read|call|node|element|item|number|cell|character|"
+    r"letter|value|entry|key|interval|insert(?:ion)?|access|swap|update)"
+)
+_ONE_STEP = re.compile(
+    rf"\b(?:each|every|per|a single|one|an?|the) (?:\w+ ){{0,2}}?{_STEP}\b|"
+    r"\blook(?:ing|s)? (?:\w+ ){0,3}?up\b|\b(?:look-?ups|insertions|pushing|popping)\b|"
+    r"\b(?:checking|inserting|adding|reading|searching)\b[^.;,]{0,25}\b(?:set|map|dictionary|table|stack|queue)\b|"
+    r"\b(?:for|at|in|on) (?:each|every)\b",
+    re.IGNORECASE,
+)
+# "Checking every number is constant" is about all of them, "looking up every number" is not.
+_ALL_OF_IT = re.compile(
+    r"\b(?:total|overall|whole|entire|all|altogether)\b|\b(?!looking)\w+ing every\b|"
+    r"\b(?:go|walk|loop|run|pass)\w* (?:over|through)\b",
+    re.IGNORECASE,
+)
+_CAUSE = re.compile(r"\b(?:because|since|so)\b", re.IGNORECASE)
+
+
+def _of_one_step(facts: ProblemFacts, statement: Statement, claim: complexity.Claim) -> bool:
+    """A constant time that is only said of one step. "O(1), since every lookup is constant" says it
+    of the whole as well, and where a problem asks for a cost per call, that is the whole."""
+    constant = complexity.Claim("constant", complexity.TIME)
+    if claim != constant or any("constant" in {c.cost for c in complexity.claims(a.time)} for a in facts.approaches):
+        return False
+    parts = [part for part in _CAUSE.split(statement.text) if constant in complexity.claims(part)]
+    return _ALL_OF_IT.search(statement.text) is None and all(_ONE_STEP.search(part) for part in parts)
+
+
+def _times_in(facts: ProblemFacts, statement: Statement) -> set[str]:
+    """The time costs a sentence gives for all of the work."""
+    claims = complexity.claims(statement.text)
+    return {c.cost for c in claims if c.of == complexity.TIME and not _of_one_step(facts, statement, c)}
+
+
 def _known_times(facts: ProblemFacts) -> set[str]:
     known = {claim.cost for approach in facts.approaches for claim in complexity.claims(approach.time)}
     for criterion in facts.criteria:
@@ -554,7 +614,7 @@ def unexpected_times(facts: ProblemFacts, statements: Sequence[Statement]) -> li
         for s in statements
         if not s.text.endswith("?")
         for claim in complexity.claims(s.text)
-        if claim.of == complexity.TIME and claim.cost != UNKNOWN
+        if claim.of == complexity.TIME and claim.cost != UNKNOWN and not _of_one_step(facts, s, claim)
     ]
     return times if known and all(claim.cost not in known for _, claim in times) else []
 
@@ -571,7 +631,7 @@ def _other_cost(facts: ProblemFacts, statements: Sequence[Statement]) -> tuple[S
     """A sentence that names one of the known approaches and gives it another time."""
     names = {approach.name: set(ideas(approach.name)) for approach in facts.approaches}
     for statement in statements:
-        times = {c.cost for c in complexity.claims(statement.text) if c.of == complexity.TIME}
+        times = _times_in(facts, statement)
         if not times or UNKNOWN in times or statement.text.endswith("?") or doubts.turned_down(statement.text):
             continue
         said = {claim.idea for claim in read_claims([statement.text])[0] if not claim.denied}
@@ -608,7 +668,7 @@ _TECHNIQUES = tuple(
 def _other_technique(facts: ProblemFacts, statements: Sequence[Statement]) -> tuple[Statement, Approach] | None:
     """A sentence that says how it works, with a time that belongs to another way of doing it."""
     for statement in statements:
-        times = {c.cost for c in complexity.claims(statement.text) if c.of == complexity.TIME}
+        times = _times_in(facts, statement)
         if not times or UNKNOWN in times or statement.text.endswith("?") or doubts.turned_down(statement.text):
             continue
         said = [technique for technique in _TECHNIQUES if technique.search(statement.text)]
@@ -632,6 +692,41 @@ def _more_than_it_keeps(facts: ProblemFacts, statements: Sequence[Statement]) ->
         # Another way that needs more space may be meant when several are named.
         if usual == {"constant"} and len(said) == 1:
             return statement, ways[0]
+    return None
+
+
+_RECURSION = re.compile(r"\brecurs\w*", re.IGNORECASE)
+_STORES = r"(?:stor|sav|cach|memo|remember|keep)\w*"
+_STORES_NOTHING = re.compile(
+    rf"\b(?:plain|naive|simple|pure|basic) recurs\w*|\b{_STORES} nothing\b|"
+    rf"(?:\b(?:without|no|not|never|nothing)|n['\u2019]t)\b[^.;,]{{0,20}}\b{_STORES}",
+    re.IGNORECASE,
+)
+# Signs that recursion is only the first idea, or what the answer is not.
+_NOT_THE_RECURSION = re.compile(
+    r"\b(?:slow\w*|explod\w*|exponential|again|instead|better|but|loops?|tables?|lists?|arrays?|fill\w*|bottom|"
+    r"iterat\w*|variables?|last two|not needed)\b|(?:\b(?:no|not|without|never)|n['\u2019]t)\b[^.;,]{0,12}\brecurs",
+    re.IGNORECASE,
+)
+
+
+def _recomputes(facts: ProblemFacts, statements: Sequence[Statement]) -> tuple[Statement, Approach] | None:
+    """Recursion that is said to store nothing, with a cost that only stored results give. The
+    cost often comes in the next sentence. With any sign of another way it is left alone: most
+    learners name the slow recursion only to leave it."""
+    slow = next((a for a in facts.approaches if "exponential" in {c.cost for c in complexity.claims(a.time)}), None)
+    fast = any("exponential" not in {c.cost for c in complexity.claims(a.time)} for a in facts.approaches)
+    everything = " ".join(s.text for s in statements)
+    if slow is None or not fast or _NOT_THE_RECURSION.search(everything) or doubts.turned_down(everything):
+        return None
+    for before, statement in zip([None, *statements], statements, strict=False):
+        text = f"{before.text if before else ''} {statement.text}"
+        times = _times_in(facts, statement)
+        if not times or times & {"exponential", UNKNOWN} or statement.text.endswith("?"):
+            continue
+        stores = re.search(rf"\b{_STORES}", _STORES_NOTHING.sub(" ", everything), re.IGNORECASE)
+        if _RECURSION.search(text) and _STORES_NOTHING.search(text) and not stores:
+            return statement, slow
     return None
 
 
@@ -685,14 +780,29 @@ _WORK = re.compile(
 )
 
 
-def _grows_in_words(statement: Statement) -> bool:
+# A cost in everyday words, whatever else the sentence is about.
+_COST_IN_WORDS = re.compile(
+    r"\b(?:time|work|memory|space|steps|cost)\b[^.;]{0,30}\b(?:grows?|doubles?|goes up|increases?|rises?)\b|"
+    r"\b(?:takes?|needs?|costs?)\b[^.;]{0,20}\btwice\b|"
+    r"\b(?:one|a single|only one|two) (?:pass|scan|walk)(?:es|s)?\b|"
+    r"\b(?:go(?:es|ing)?|walk\w*|loop\w*|pass\w*|scan\w*|run\w*|visit\w*|touch\w*)\b[^.;,]{0,30}\bonce\b|"
+    r"\ba constant (?:number|amount) of\b",
+    re.IGNORECASE,
+)
+
+
+def _grows_in_words(facts: ProblemFacts, statement: Statement) -> bool:
     text = statement.text
-    return not text.endswith("?") and _GROWS.search(text) is not None and len(set(_WORK.findall(text.lower()))) >= 2
+    if text.endswith("?") or is_denied(text):
+        return False
+    if _COST_IN_WORDS.search(text) is not None:
+        return True
+    return _GROWS.search(text) is not None and len(set(_WORK.findall(text.lower()))) >= 2 and _touches(facts, statement)
 
 
 def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
     stated = [(s, claim) for s in record.statements if not s.text.endswith("?") for claim in complexity.claims(s.text)]
-    if not stated and (told := [s for s in record.statements if _grows_in_words(s) and _touches(facts, s)]):
+    if not stated and (told := [s for s in record.statements if _grows_in_words(facts, s)]):
         text = (
             f"At {clock(told[0].t_ms)} you said something about how the work or the memory grows. I can only compare "
         )
@@ -713,7 +823,8 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         text += "step runs."
         return _Judged(GAP, CONFLICT, _unique(s for s, _ in times), text)
     said = [s for s, _ in stated]
-    if (other := _other_cost(facts, said) or _other_technique(facts, said)) is not None:
+    other = _other_cost(facts, said) or _other_technique(facts, said) or _recomputes(facts, record.statements)
+    if other is not None:
         statement, approach = other
         text = f"At {clock(statement.t_ms)} the time you gave isn't the usual one for what you named: I know "
         text += f"“{approach.name}” with {approach.time}. Yours may differ. Count how often each step runs."

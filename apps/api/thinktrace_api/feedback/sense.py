@@ -86,6 +86,10 @@ def _is_word_list(text: str) -> bool:
 
 # Words that fit another problem this much better are about that one...
 OTHER_SHARE = 0.6
+# ...or this much, when little fits either of them: a few everyday words are shared by chance. All
+# the right answers that were set aside by mistake had a best fit below 1.7, and a share from 0.46.
+LITTLE_FITS = 2.0
+OTHER_SHARE_OF_LITTLE = 0.4
 # ...when at least this many of its own words are there.
 OTHER_WORDS = 5
 _RARE = 1.0
@@ -118,4 +122,6 @@ class Library:
         own_words = [idea for idea in said & self.words[best] if self._weights[idea] >= _RARE]
         if best == problem_id or len(own_words) < OTHER_WORDS:
             return None
-        return self.titles[best] if self._fit(problem_id, said) < OTHER_SHARE * self._fit(best, said) else None
+        fit = self._fit(best, said)
+        least = OTHER_SHARE if fit >= LITTLE_FITS else OTHER_SHARE_OF_LITTLE
+        return self.titles[best] if self._fit(problem_id, said) < least * fit else None

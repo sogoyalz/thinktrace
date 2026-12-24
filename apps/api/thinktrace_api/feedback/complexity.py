@@ -10,6 +10,8 @@ from thinktrace_api.feedback.growth import growth_of
 TIME = "time"
 SPACE = "space"
 
+# "A constant number of pointers" is a constant space.
+_KEPT = r"(?:extra |additional )?(?:space|memory|storage|variables?|pointers?|counters?|values?)\b"
 # In this order: the first pattern that fits a place in the text wins.
 _CLASSES = (
     ("n log n", r"n\s*(?:\*|times)?\s*log\s*n|linearithmic"),
@@ -21,7 +23,8 @@ _CLASSES = (
     ("square root", r"\bsquare root (?:of n|time)\b"),
     ("logarithmic", r"logarithmic|\blog(?: of)? n\b|\blog time"),
     ("linear", r"\blinear\b|proportional to"),
-    ("constant", r"\bconstant\b"),
+    # "Visited a constant number of times" says how often one thing is done, not what all of it costs.
+    ("constant", rf"\bconstant\b(?! (?:number|amount) of (?!{_KEPT}))"),
 )
 _BIG_O = r"\bo\s*\((?P<body>(?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)"
 # As it is said out loud, or written down from speech: "O of n", "big O of v plus e".

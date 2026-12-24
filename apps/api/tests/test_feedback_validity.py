@@ -22,6 +22,7 @@ from thinktrace_api.feedback.session_rules import (
     NOT_OBSERVED,
     PARTLY,
     REVISION,
+    UNCHECKED,
     Finding,
     evaluate,
 )
@@ -270,3 +271,134 @@ def test_a_cost_or_a_step_that_does_not_go_with_how_it_works(part: str, problem:
 )
 def test_a_cost_that_goes_with_how_it_works_is_not_doubted(problem: str, text: str) -> None:
     assert judge("complexity", text, problem=problem).level != CONFLICT
+
+
+@pytest.mark.parametrize(
+    ("problem", "text"),
+    [
+        ("island-count", "Each cell is visited a constant number of times, so rows times columns."),
+        ("top-k-frequent", "Every number is touched a constant number of times while I count."),
+        ("merge-sorted-lists", "I do a constant amount of work for each node of the two lists."),
+        ("pair-sum", "Each lookup in the map takes constant time."),
+        ("sorted-search", "Every comparison is constant time, and the range halves after it."),
+    ],
+)
+def test_the_cost_of_one_step_is_not_taken_for_the_whole(problem: str, text: str) -> None:
+    assert judge("complexity", text, problem=problem).level != CONFLICT
+
+
+@pytest.mark.parametrize(
+    ("problem", "text"),
+    [
+        ("island-count", "The whole thing runs in constant time."),
+        ("merge-intervals", "I sort them, and the total time is constant."),
+        ("merge-intervals", "Merging the items takes constant time."),
+        ("tree-depth", "Visiting all the nodes is constant time."),
+        ("duplicate-check", "I go over the numbers in constant time."),
+        ("duplicate-check", "Checking every number is constant time."),
+        ("duplicate-check", "The set checks the values in O(1)."),
+        ("duplicate-check", "The set makes it O(1) time, since every lookup is constant, and O(n) space."),
+    ],
+)
+def test_a_constant_time_for_the_whole_is_still_asked_about(problem: str, text: str) -> None:
+    assert judge("complexity", text, problem=problem).level == CONFLICT
+
+
+@pytest.mark.parametrize(
+    ("problem", "text"),
+    [
+        (
+            "stair-ways",
+            "To stand on step n I must have come from the step just below or from two below. So the number of ways is "
+            "those two added together, and I only need to remember the last two numbers. It can't count anything twice "
+            "because the last jump is different. n steps of work, constant memory.",
+        ),
+        (
+            "cycle-check",
+            "I reverse the links while I walk the list. If I end up back at the head there was a cycle, and if I reach "
+            "the tail there was none.",
+        ),
+    ],
+)
+def test_a_few_words_shared_with_another_problem_do_not_set_an_answer_aside(problem: str, text: str) -> None:
+    assert not any("fit another problem" in f.explanation for f in look(problem, record_of(text)).values())
+
+
+@pytest.mark.parametrize(
+    ("problem", "text"),
+    [
+        (
+            "stair-ways",
+            "I use plain recursion, ways of n minus 1 plus ways of n minus 2, without storing anything. That's O(n) "
+            "because each step is only computed once.",
+        ),
+        ("stair-ways", "A naive recursive function for the two smaller stairs, so linear time."),
+        ("stair-ways", "Just recursion, nothing cached. Every stair is visited once, O(n)."),
+        ("fewest-coins", "I call it recursively for every coin and don't cache any amount. The time is O(n * amount)."),
+    ],
+)
+def test_plain_recursion_is_not_as_fast_as_with_stored_results(problem: str, text: str) -> None:
+    assert judge("complexity", text, problem=problem).level == CONFLICT
+
+
+@pytest.mark.parametrize(
+    ("problem", "text"),
+    [
+        ("stair-ways", "I use recursion and store every answer, so no step is computed twice. That's O(n) time."),
+        ("stair-ways", "Plain recursion is exponential, so I cache each step, and then it is linear time."),
+        ("stair-ways", "Plain recursion would be exponential. I keep the last two values, so linear time."),
+        ("stair-ways", "The naive recursion is too slow. A loop with two variables is O(n) time and constant space."),
+        ("stair-ways", "I will not store the whole table. Recursion is not needed either, one loop, linear time."),
+        ("fewest-coins", "Without storing results the recursion explodes. The table makes it O(n * amount)."),
+        ("fewest-coins", "Naive recursion tries the same amounts again. So I fill a list, O(amount * coins) time."),
+        ("tree-depth", "Simple recursion, nothing stored, each node once, so O(n) time."),
+        ("all-subsets", "Plain recursion that stores nothing but the path, so O(n * 2^n) time."),
+    ],
+)
+def test_recursion_that_stores_its_results_is_not_doubted(problem: str, text: str) -> None:
+    assert judge("complexity", text, problem=problem).level != CONFLICT
+
+
+@pytest.mark.parametrize(
+    ("problem", "text"),
+    [
+        ("pair-sum", "This works because sorting doesn't change which numbers add up to the target."),
+        ("top-k-frequent", "This is correct because after sorting the most frequent numbers end up at the end."),
+        ("pair-sum", "It's right since the first number of the pair is in the map when I reach the second."),
+        ("rotated-search", "That works because the list is still mostly sorted."),
+    ],
+)
+def test_a_reason_is_noticed_whatever_its_words_and_never_praised(problem: str, text: str) -> None:
+    assert judge("correctness", text, problem=problem).level in (UNCHECKED, CONFLICT)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This is correct because it works on the examples.",
+        "It works because all the tests pass.",
+        "I use a hash map because it is fast.",
+        "It works because it works.",
+        "That does not work because the map would find the same value twice.",
+        "Sorting is not correct because the index of each value is lost.",
+        "This doesn't work because a value could pair with itself in the map.",
+        "When the sum is too large I move the left pointer to the right, because that makes the sum smaller.",
+    ],
+)
+def test_no_reason_is_not_taken_for_one(text: str) -> None:
+    assert judge("correctness", text).level == NOT_OBSERVED
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I go through the list once, so the time grows with the length of the list, and so does the memory.",
+        "It takes twice as long for a list twice as long, and the dictionary can hold every number.",
+        "One pass over the list, and the map has at most one entry per number.",
+        "I walk over the numbers just once.",
+    ],
+)
+def test_a_cost_in_everyday_words_is_noticed(text: str) -> None:
+    found = judge("complexity", text)
+    assert found.level == UNCHECKED
+    assert "with a name" in found.explanation
