@@ -58,6 +58,7 @@ import { useInterviewScript } from '../../features/simulator/api.ts';
 import type { Interview } from '../../features/simulator/interview.ts';
 import { InterviewerPane } from '../../features/simulator/InterviewerPane.tsx';
 import { InterviewTimer } from '../../features/simulator/InterviewTimer.tsx';
+import { useSpokenWords } from '../../features/transcripts/useSpokenWords.ts';
 import { useHeardWords } from '../../features/simulator/useHeardWords.ts';
 import { useInterview } from '../../features/simulator/useInterview.ts';
 import { useSettings } from '../../features/settings/settings.ts';
@@ -142,6 +143,13 @@ function Room({
 
   const [code, setCode] = useState(restored.code);
   const [notes, setNotes] = useState(restored.notes[NOTES_ID] ?? '');
+  const [notesOpen, setNotesOpen] = useState<'no' | 'yes' | 'asked'>(notes === '' ? 'no' : 'yes');
+  const spoken = useSpokenWords();
+  const notesSection = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // The button that was pressed is gone, so the focus goes to what it opened.
+    if (notesOpen === 'asked') notesSection.current?.querySelector('textarea')?.focus();
+  }, [notesOpen]);
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(
     () => new Set(restored.hintsRevealed),
   );
@@ -186,6 +194,7 @@ function Room({
   }
 
   function changeNotes(next: string) {
+    setNotesOpen((open) => (open === 'no' ? 'yes' : open));
     setNotes(next);
     recorder.noteChanged(NOTES_ID, next);
     interview?.noteChanged(next);
@@ -362,6 +371,9 @@ function Room({
   }
 
   const fontSize = settings.data?.editor_font_size;
+  // The notes stay out of the way only when the voice is enough for the feedback.
+  const spokenOnly =
+    detail.settings.answer_mode === 'mic' && spoken === 'counts' && notesOpen === 'no';
   let runnerText = '';
   if (busy !== null && runnerStatus === 'idle') {
     runnerText = busy === 'submit' ? 'Getting the tests…' : 'Saving your code…';
@@ -396,30 +408,52 @@ function Room({
   );
 
   const notesPane = (
-    <section aria-labelledby={ids.notes} className="flex min-h-full flex-col gap-2">
+    <section
+      ref={notesSection}
+      aria-labelledby={ids.notes}
+      className="flex min-h-full flex-col gap-2"
+    >
       <h2 id={ids.notes} className="text-lg">
         Notes
       </h2>
-      <Textarea
-        label={explainOnly ? 'Your explanation' : 'Your notes'}
-        labelHidden={!explainOnly}
-        fill={wide}
-        hint={
-          explainOnly
-            ? 'Explain how you would solve it: the approach, why it works, and its time and space cost. It saves as you type.'
-            : 'Your approach, why it works, and its time and space cost. Saves as you type.'
-        }
-        value={notes}
-        maxLength={MAX_NOTE_CHARS}
-        rows={explainOnly ? 14 : 6}
-        required={false}
-        onChange={(event) => {
-          changeNotes(event.target.value);
-        }}
-        onBlur={() => {
-          recorder.saveNote(NOTES_ID).catch(() => undefined);
-        }}
-      />
+      {spokenOnly ? (
+        <div className="flex flex-col items-start gap-3">
+          <p>
+            You are explaining out loud. Your words become text after the session, and the feedback
+            reads them.
+          </p>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setNotesOpen('asked');
+            }}
+          >
+            Write notes too
+          </Button>
+        </div>
+      ) : (
+        <Textarea
+          label={explainOnly ? 'Your explanation' : 'Your notes'}
+          labelHidden={!explainOnly}
+          fill={wide}
+          hint={
+            explainOnly
+              ? 'Explain how you would solve it: the approach, why it works, and its time and space cost. It saves as you type.'
+              : 'Your approach, why it works, and its time and space cost. Saves as you type.'
+          }
+          value={notes}
+          maxLength={MAX_NOTE_CHARS}
+          rows={explainOnly ? 14 : 6}
+          required={false}
+          onChange={(event) => {
+            changeNotes(event.target.value);
+          }}
+          onBlur={() => {
+            recorder.saveNote(NOTES_ID).catch(() => undefined);
+          }}
+        />
+      )}
     </section>
   );
 
@@ -558,7 +592,7 @@ function Room({
         </p>
       )}
 
-      {detail.settings.answer_mode === 'mic' && userId !== '' && (
+      {detail.settings.answer_mode !== 'text' && userId !== '' && (
         <SessionMicBar mic={mic} sessionId={detail.id} resumed={restored.resumed} />
       )}
 

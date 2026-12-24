@@ -119,7 +119,7 @@ test('a session recording survives a reload and plays after finishing', async ({
   test.setTimeout(180_000 * PACE);
   await signInAsSharedLearner(page);
   await page.goto('/practice/pair-sum/setup');
-  await page.getByRole('radio', { name: 'Out loud, with your microphone' }).check();
+  await page.getByRole('radio', { name: /^Speak and code/ }).check();
   await expectNoAxeViolations(page);
   await page.getByRole('button', { name: 'Start the session' }).click();
   await expect(page).toHaveURL(/\/practice\/session\/[0-9a-f-]{36}$/);
@@ -248,7 +248,7 @@ test('on a phone, the recorder fits without side scrolling', async ({ page }) =>
   await page.setViewportSize({ width: 375, height: 812 });
   await signInAsSharedLearner(page);
   await page.goto('/practice/pair-sum/setup');
-  await page.getByRole('radio', { name: 'Out loud, with your microphone' }).check();
+  await page.getByRole('radio', { name: /^Speak and code/ }).check();
   await page.getByRole('button', { name: 'Start the session' }).click();
   await startRecording(page, 'Start recording');
   const extra = await page.evaluate('document.documentElement.scrollWidth - window.innerWidth');

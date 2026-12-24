@@ -27,6 +27,7 @@ from thinktrace_api.feedback.evidence import TRANSCRIPT, Record, Statement
 from thinktrace_api.feedback.matching import sentences
 from thinktrace_api.feedback.sense import Library
 from thinktrace_api.feedback.session_rules import Approach, Criterion, ProblemFacts, evaluate
+from thinktrace_api.feedback.telling_cases import known_mistakes
 
 CONTENT = REPO_ROOT / "content"
 SCRIPTS = CONTENT / "audio" / "scripts"
@@ -50,7 +51,7 @@ def load_facts(problem_id: str) -> ProblemFacts:
         assumptions=problem["assumptions"],
         edge_cases=problem["edge_cases"],
         correctness=problem["correctness"],
-        common_mistakes=problem["common_mistakes"],
+        common_mistakes=known_mistakes(problem_id, problem["common_mistakes"]),
         id=problem_id,
         title=problem["title"],
         statement=problem.get("statement", ""),
@@ -117,9 +118,12 @@ def sessions() -> dict[str, dict[str, Any]]:
                 levels[finding.criterion_id][finding.level] += 1
         total = sum(sum(counts.values()) for counts in levels.values())
         found = sum(counts["found"] for counts in levels.values())
+        unchecked = sum(counts["unchecked"] for counts in levels.values())
         result[kind] = {
             "cases": len(cases),
             "found_share": round(found / total, 3) if total else 0.0,
+            # With what was noticed and quoted, and not praised.
+            "seen_share": round((found + unchecked) / total, 3) if total else 0.0,
             "levels": {criterion: dict(counts) for criterion, counts in levels.items()},
         }
     return result
@@ -197,9 +201,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.json:
         print(json.dumps(result, indent=1))
         return
-    print(f"{ENGINE}, revision {RULES_REVISION}\n\nPractice sessions: share of the parts where something was found")
+    print(f"{ENGINE}, revision {RULES_REVISION}\n\nPractice sessions: share of the parts with signs found")
     for kind, row in result["sessions"].items():
-        print(f"  {kind:42} {row['cases']:4} cases  {row['found_share']:6.1%}")
+        shares = f"{row['found_share']:6.1%} found  {row['seen_share']:6.1%} found or noticed"
+        print(f"  {kind:42} {row['cases']:4} cases  {shares}")
     print("\nKnowledge questions: share of the key points matched, and answers with every point")
     for kind, row in result["answers"].items():
         print(f"  {kind:42} {row['cases']:4} cases  {row['points_matched']:6.1%}  {row['answers_with_every_point']:4}")

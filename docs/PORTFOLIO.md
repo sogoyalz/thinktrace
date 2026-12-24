@@ -32,7 +32,7 @@ Run it once from start to end the day before. Use an account made for the demo, 
 Each number can be shown: [RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT.md) says where it comes from.
 
 - Built a full-stack interview practice website (React, TypeScript, FastAPI, PostgreSQL) that records code, notes, speech and test runs as an ordered event log and replays a session at any moment.
-- Ran learners' Python in the browser with WebAssembly in a worker under its own security policy, with time and output limits, tested in Chrome and in WebKit; no server runs user code (61 browser journeys, over 3,200 automated tests).
+- Ran learners' Python in the browser with WebAssembly in a worker under its own security policy, with time and output limits, tested in Chrome and, before the last redesign, in WebKit; no server runs user code (79 browser journeys, over 3,600 automated tests).
 - Audited my own rule-based feedback, showed that answers with their words shuffled still scored about 12 of 18 points, against 17 for the real ones, and replaced the scores with quoted evidence; findings on the shuffled answers fell to 0 in a test set of 25 written interviews.
 
 Leave out: numbers of users (there are none), "AI evaluation", "in production", "WCAG compliant", "secure sandbox", "improves interview results".
@@ -51,7 +51,7 @@ A session is a list of events with numbers and times. The browser writes them to
 | What happens when the network fails? | Events wait in IndexedDB. The server says the last number it has; the browser goes on from there |
 | What was the worst bug? | A printed null character. PostgreSQL refuses it, the server answered 500, the browser tried for ever and the session never ended. Fixed in three places, with the original failure as a test |
 | Why no language model for feedback? | It would send learners' words away, cost money for each session and be hard to test. First the simple rules must be compared with people |
-| How do you know the feedback is right? | I do not yet. I know how often it is fooled by spoiled text. Agreement with people is prepared, not measured |
+| How do you know the feedback is right? | I do not, and it says so: a reason is quoted and called "Not checked". Of 37 wrong statements it had not seen, it praised 4 and recognised 9. Agreement with people is prepared, not measured |
 | Why PostgreSQL for jobs? | One system less, and a job is saved in the same transaction as its subject. A dead worker's job is tried three times, then marked as failed |
 | How do you stop two uploads from passing a storage limit together? | The learner's row is locked while the limit is checked, and nothing is locked while bytes are stored |
 | How would it grow? | More API processes and workers first; then old events out of the main table. Not needed, and not measured, for more than 20 learners at once |

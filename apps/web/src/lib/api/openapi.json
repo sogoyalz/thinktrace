@@ -589,6 +589,30 @@
         "title": "AutoCheck",
         "type": "object"
       },
+      "BasisOut": {
+        "description": "What the feedback was made from.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "boolean"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "spoken": {
+            "title": "Spoken",
+            "type": "integer"
+          },
+          "written": {
+            "title": "Written",
+            "type": "integer"
+          }
+        },
+        "required": ["written", "spoken", "code", "runs"],
+        "title": "BasisOut",
+        "type": "object"
+      },
       "Budget": {
         "properties": {
           "as_of": {
@@ -1008,6 +1032,30 @@
         "title": "CoachingExampleOut",
         "type": "object"
       },
+      "CompareOut": {
+        "description": "What the learner can check their own reason with, because the rules cannot.",
+        "properties": {
+          "expected": {
+            "title": "Expected"
+          },
+          "idea": {
+            "title": "Idea",
+            "type": "string"
+          },
+          "input": {
+            "additionalProperties": true,
+            "title": "Input",
+            "type": "object"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["reason", "idea", "input", "expected"],
+        "title": "CompareOut",
+        "type": "object"
+      },
       "ConsentIn": {
         "additionalProperties": false,
         "properties": {
@@ -1405,9 +1453,21 @@
           "partly": {
             "title": "Partly",
             "type": "integer"
+          },
+          "unchecked": {
+            "title": "Unchecked",
+            "type": "integer"
           }
         },
-        "required": ["criterion_id", "name", "found", "partly", "conflict", "not_observed"],
+        "required": [
+          "criterion_id",
+          "name",
+          "found",
+          "partly",
+          "unchecked",
+          "conflict",
+          "not_observed"
+        ],
         "title": "CriterionStats",
         "type": "object"
       },
@@ -1651,7 +1711,7 @@
           "level": {
             "anyOf": [
               {
-                "enum": ["found", "partly", "conflict", "not_observed"],
+                "enum": ["found", "partly", "unchecked", "conflict", "not_observed"],
                 "type": "string"
               },
               {
@@ -2455,7 +2515,7 @@
             "type": "string"
           },
           "level": {
-            "enum": ["found", "partly", "conflict", "not_observed"],
+            "enum": ["found", "partly", "unchecked", "conflict", "not_observed"],
             "title": "Level",
             "type": "string"
           },
@@ -4893,12 +4953,17 @@
           "transcription_enabled": {
             "title": "Transcription Enabled",
             "type": "boolean"
+          },
+          "transcription_ready": {
+            "title": "Transcription Ready",
+            "type": "boolean"
           }
         },
         "required": [
           "audio_public",
           "signup_mode",
           "transcription_enabled",
+          "transcription_ready",
           "maintenance",
           "google_sign_in"
         ],
@@ -5706,6 +5771,26 @@
       },
       "ReviewOut": {
         "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BasisOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "compare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompareOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "engine": {
             "anyOf": [
               {
@@ -5747,7 +5832,15 @@
             "type": "string"
           }
         },
-        "required": ["session_id", "status", "engine", "evaluated_at", "findings"],
+        "required": [
+          "session_id",
+          "status",
+          "engine",
+          "evaluated_at",
+          "basis",
+          "findings",
+          "compare"
+        ],
         "title": "ReviewOut",
         "type": "object"
       },
@@ -6342,7 +6435,7 @@
         "properties": {
           "answer_mode": {
             "default": "text",
-            "enum": ["text", "mic"],
+            "enum": ["text", "mic", "both"],
             "title": "Answer Mode",
             "type": "string"
           },
@@ -6715,7 +6808,7 @@
       "SkillPointOut": {
         "properties": {
           "level": {
-            "enum": ["found", "partly", "conflict", "not_observed"],
+            "enum": ["found", "partly", "unchecked", "conflict", "not_observed"],
             "title": "Level",
             "type": "string"
           },

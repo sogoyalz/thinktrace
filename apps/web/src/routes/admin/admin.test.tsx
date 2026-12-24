@@ -5,7 +5,10 @@ import type { Clip, Flag, Job, Overview, Release } from '../../features/admin/ap
 import { useToasts } from '../../stores/toasts.ts';
 import { ADMIN, apiError, type Handler, HEALTH, LEARNER, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
+import { loadPages } from '../../test/pages.ts';
 import { renderRoutes } from '../../test/render.tsx';
+
+await loadPages(routes);
 
 const API = '/api/v1/admin';
 
@@ -171,6 +174,7 @@ const ANSWERS: Record<string, Handler> = {
           not_observed: 2,
           found: 4,
           partly: 3,
+          unchecked: 4,
           conflict: 1,
         },
       ],

@@ -2204,6 +2204,20 @@ export interface components {
        */
       readable: boolean;
     };
+    /**
+     * BasisOut
+     * @description What the feedback was made from.
+     */
+    BasisOut: {
+      /** Code */
+      code: boolean;
+      /** Runs */
+      runs: number;
+      /** Spoken */
+      spoken: number;
+      /** Written */
+      written: number;
+    };
     /** Budget */
     Budget: {
       /** As Of */
@@ -2382,6 +2396,22 @@ export interface components {
       /** Quote */
       quote: string | null;
     };
+    /**
+     * CompareOut
+     * @description What the learner can check their own reason with, because the rules cannot.
+     */
+    CompareOut: {
+      /** Expected */
+      expected: unknown;
+      /** Idea */
+      idea: string;
+      /** Input */
+      input: {
+        [key: string]: unknown;
+      };
+      /** Reason */
+      reason: string;
+    };
     /** ConsentIn */
     ConsentIn: {
       /**
@@ -2558,6 +2588,8 @@ export interface components {
       not_observed: number;
       /** Partly */
       partly: number;
+      /** Unchecked */
+      unchecked: number;
     };
     /** CsrfOut */
     CsrfOut: {
@@ -2664,7 +2696,7 @@ export interface components {
        * Level
        * @description Null for feedback from earlier rules.
        */
-      level: ('found' | 'partly' | 'conflict' | 'not_observed') | null;
+      level: ('found' | 'partly' | 'unchecked' | 'conflict' | 'not_observed') | null;
       /** Problem Title */
       problem_title: string | null;
       /** Reason */
@@ -2976,7 +3008,7 @@ export interface components {
        * Level
        * @enum {string}
        */
-      level: 'found' | 'partly' | 'conflict' | 'not_observed';
+      level: 'found' | 'partly' | 'unchecked' | 'conflict' | 'not_observed';
       suggested_drill: components['schemas']['DrillOut'] | null;
     };
     /** FinishRequest */
@@ -3919,6 +3951,8 @@ export interface components {
       signup_mode: 'open' | 'invite' | 'closed';
       /** Transcription Enabled */
       transcription_enabled: boolean;
+      /** Transcription Ready */
+      transcription_ready: boolean;
     };
     /** QuestionDetail */
     QuestionDetail: {
@@ -4206,6 +4240,8 @@ export interface components {
     };
     /** ReviewOut */
     ReviewOut: {
+      basis: components['schemas']['BasisOut'] | null;
+      compare: components['schemas']['CompareOut'] | null;
       /** Engine */
       engine: string | null;
       /** Evaluated At */
@@ -4467,7 +4503,7 @@ export interface components {
        * @default text
        * @enum {string}
        */
-      answer_mode: 'text' | 'mic';
+      answer_mode: 'text' | 'mic' | 'both';
       /** Challenge Id */
       challenge_id?: string | null;
       /**
@@ -4598,7 +4634,7 @@ export interface components {
        * Level
        * @enum {string}
        */
-      level: 'found' | 'partly' | 'conflict' | 'not_observed';
+      level: 'found' | 'partly' | 'unchecked' | 'conflict' | 'not_observed';
       /** Problem Title */
       problem_title: string;
       /**

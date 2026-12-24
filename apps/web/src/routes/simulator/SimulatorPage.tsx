@@ -19,7 +19,8 @@ import { HINT } from '../../components/ui/styles.ts';
 import { useMayPlayAudio } from '../../features/auth/useMayPlayAudio.ts';
 import { type ProblemSummary, useCreateSession, useSessions } from '../../features/practice/api.ts';
 import { difficultyLabel } from '../../features/practice/labels.ts';
-import { type AnswerMode, AnswerModeChoice } from '../../features/recordings/AnswerModeChoice.tsx';
+import { AnswerModeChoice } from '../../features/recordings/AnswerModeChoice.tsx';
+import { useAnswerMode } from '../../features/recordings/answerMode.ts';
 import { api, call } from '../../lib/api/client.ts';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatWhen } from '../../lib/format.ts';
@@ -53,7 +54,7 @@ function StartForm({ problems }: { readonly problems: readonly ProblemSummary[] 
     problems.some((problem) => problem.id === asked) ? (asked ?? '') : '',
   );
   const [timed, setTimed] = useState(true);
-  const [answerMode, setAnswerMode] = useState<AnswerMode>('text');
+  const [answerMode, setAnswerMode] = useAnswerMode();
   const mayPlay = useMayPlayAudio();
   const [failures, setFailures] = useState(0);
 

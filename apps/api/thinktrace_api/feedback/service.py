@@ -22,6 +22,7 @@ from thinktrace_api.feedback import ENGINE, answer_rules, digest, session_rules
 from thinktrace_api.feedback.evidence import NOTE, TRANSCRIPT, CodeVersion, HintFact, Record, RunFact, Statement
 from thinktrace_api.feedback.matching import sentences
 from thinktrace_api.feedback.sense import Library
+from thinktrace_api.feedback.telling_cases import known_mistakes
 from thinktrace_api.ids import uuid7
 from thinktrace_api.jobs.queue import EVALUATE_SESSION, JobContext, Payload, enqueue
 from thinktrace_api.models import (
@@ -179,7 +180,7 @@ def problem_facts(problem: Problem, rubric: Rubric | None) -> session_rules.Prob
         assumptions=problem.body.get("assumptions") or [],
         edge_cases=problem.edge_cases,
         correctness=problem.body.get("correctness") or "",
-        common_mistakes=problem.body.get("common_mistakes") or [],
+        common_mistakes=known_mistakes(problem.id, problem.body.get("common_mistakes") or []),
         id=problem.id,
         title=problem.title,
         statement=problem.body.get("statement") or "",
@@ -320,7 +321,9 @@ async def evaluate_session(db: AsyncSession, session: PracticeSession) -> uuid.U
     findings = []
     for finding in judged:
         drill = None if finding.level == session_rules.FOUND else drills.drill(finding.criterion_id)
-        line = drills.coaching_line(finding.criterion_id, finding.kind)
+        # The examples show praise or a gap, and this is neither.
+        unchecked = finding.level == session_rules.UNCHECKED
+        line = None if unchecked else drills.coaching_line(finding.criterion_id, finding.kind)
         findings.append(
             Finding(
                 criterion_id=finding.criterion_id,
@@ -335,6 +338,9 @@ async def evaluate_session(db: AsyncSession, session: PracticeSession) -> uuid.U
         )
     output = {
         "statements": len(record.statements),
+        "written": sum(s.source == NOTE for s in record.statements),
+        "spoken": sum(s.source == TRANSCRIPT for s in record.statements),
+        "code": record.final_code is not None,
         "runs": len(record.runs),
         "levels": dict(Counter(f.level for f in judged)),
     }

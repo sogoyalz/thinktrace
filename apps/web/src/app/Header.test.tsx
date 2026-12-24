@@ -7,6 +7,9 @@ import { renderRoutes } from '../test/render.tsx';
 import { Header } from './Header.tsx';
 import { routes } from './routes.ts';
 import { defined } from '../test/defined.ts';
+import { loadPages } from '../test/pages.ts';
+
+await loadPages(routes);
 
 function mainNav() {
   return defined(screen.getAllByRole('navigation', { name: 'Main' })[0], 'main navigation');
@@ -155,6 +158,9 @@ describe('Header', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/drills');
     });
-    expect(menu).toHaveAttribute('aria-expanded', 'false');
+    // The router knows the new address before the page is drawn with it.
+    await waitFor(() => {
+      expect(menu).toHaveAttribute('aria-expanded', 'false');
+    });
   });
 });

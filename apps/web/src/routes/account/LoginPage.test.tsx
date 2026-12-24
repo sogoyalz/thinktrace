@@ -3,7 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { routes } from '../../app/routes.ts';
 import { LEARNER, NEW_SETTINGS, SETTINGS, apiError, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
+import { expectFocused } from '../../test/focus.ts';
+import { loadPages } from '../../test/pages.ts';
 import { renderRoutes } from '../../test/render.tsx';
+
+await loadPages(routes);
 
 async function signIn(user: ReturnType<typeof userEvent.setup>, password = 'correct horse') {
   await user.type(await screen.findByLabelText('E-mail address'), 'learner@example.com');
@@ -59,7 +63,7 @@ describe('Sign-in page', () => {
     renderRoutes(routes, '/login');
     await signIn(user, 'wrong password');
     const heading = await screen.findByRole('heading', { name: 'You are not signed in' });
-    expect(heading.parentElement).toHaveFocus();
+    await expectFocused(heading.parentElement);
     expect(screen.getByText('The e-mail or password is not right.')).toBeInTheDocument();
     expect(screen.getByLabelText('E-mail address')).toHaveValue('learner@example.com');
     expect(screen.getByRole('link', { name: 'Forgot your password?' })).toHaveAttribute(

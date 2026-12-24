@@ -18,7 +18,8 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from thinktrace_api.db import Database
+from thinktrace_api.flags import load_flags
+from thinktrace_api.jobs.queue import JobContext
 from thinktrace_api.models import Job, WorkerBeat
 
 logger = logging.getLogger("thinktrace_api.jobs")
@@ -39,9 +40,13 @@ class WorkerStatus:
     last_seen_at: datetime | None
 
 
-async def beat(db: AsyncSession, name: str) -> None:
-    row = insert(WorkerBeat).values(name=name)
-    await db.execute(row.on_conflict_do_update(index_elements=[WorkerBeat.name], set_={"seen_at": func.now()}))
+async def beat(db: AsyncSession, name: str, *, speech_ready: bool = False) -> None:
+    row = insert(WorkerBeat).values(name=name, speech_ready=speech_ready)
+    await db.execute(
+        row.on_conflict_do_update(
+            index_elements=[WorkerBeat.name], set_={"seen_at": func.now(), "speech_ready": speech_ready}
+        )
+    )
     await db.execute(delete(WorkerBeat).where(WorkerBeat.seen_at < func.now() - FORGET_AFTER))
     await db.commit()
 
@@ -64,11 +69,32 @@ async def worker_status(db: AsyncSession) -> WorkerStatus:
     return WorkerStatus("stuck" if stuck is not None else "ok", seen)
 
 
-async def keep_beating(database: Database, name: str, stop: asyncio.Event) -> None:
+async def speech_ready(db: AsyncSession) -> bool:
+    """Whether a worker that is alive can turn speech into text."""
+    ready = await db.scalar(
+        select(WorkerBeat.name)
+        .where(WorkerBeat.speech_ready.is_(True), WorkerBeat.seen_at > func.now() - GONE_AFTER)
+        .limit(1)
+    )
+    return ready is not None
+
+
+async def _can_listen(db: AsyncSession, context: JobContext) -> bool:
+    if context.speech is None or not (await load_flags(db, context.settings)).transcription_enabled:
+        return False
+    try:
+        return await asyncio.to_thread(context.speech.ready)
+    except Exception as error:  # a worker without speech still does all the other work
+        logger.warning("the worker could not look for its speech model", extra={"error": type(error).__name__})
+        return False
+
+
+async def keep_beating(context: JobContext, name: str, stop: asyncio.Event) -> None:
+    database = context.database
     while not stop.is_set():
         try:
             async with database.sessions() as db:
-                await beat(db, name)
+                await beat(db, name, speech_ready=await _can_listen(db, context))
         except Exception as error:
             logger.warning("the worker could not leave a sign of life", extra={"error": type(error).__name__})
         with contextlib.suppress(TimeoutError):

@@ -8,8 +8,8 @@
 The cases and this file were committed before the rules were run on them. They measure one state of
 the rules, named by `rules_hash`. After a rule changes, they are seen, and a new set is needed.
 
-The sets: `unseen` (seen by now), `dev` (rules may be mended on it) and `holdout` (run
-once, on revision 8, and seen since then).
+The sets: `unseen` (seen by now), `dev` (rules may be mended on it), `holdout` (run once, on
+revision 8, and seen since then) and `final` (for the second round: to be run once, at its end).
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ from thinktrace_api.feedback.session_rules import evaluate
 
 DATA = Path(__file__).parent / "data"
 UNSEEN = DATA / "feedback_unseen.json"
-LEVELS = ("found", "partly", "conflict", "not_observed")
+LEVELS = ("found", "partly", "unchecked", "conflict", "not_observed")
 # The same scale as in test_feedback_cases.py: what is praise, and how much.
 PRAISE = {"conflict": 0, "not_observed": 0, "partly": 1, "found": 2}
 
@@ -51,8 +51,11 @@ def cases_hash(data: dict[str, Any]) -> str:
 
 
 def outcome(wanted: str, got: str) -> str:
+    """ "Unchecked" is never what a label asks for: it is counted apart, neither right nor wrong."""
     if got == wanted:
         return "as wanted"
+    if got == "unchecked":
+        return "not judged"
     if got == "conflict":
         return "unfair warning"
     return "misleading praise" if PRAISE[got] > PRAISE[wanted] else "missed"
@@ -65,6 +68,30 @@ def interval(right: int, total: int) -> list[float]:
     spread = z * math.sqrt(share * (1 - share) / total + z * z / (4 * total * total))
     scale = 1 + z * z / total
     return [round(100 * (middle - spread) / scale, 1), round(100 * (middle + spread) / scale, 1)]
+
+
+def share(part: int, of: int) -> list[Any]:
+    return [part, of, round(100 * part / of, 1) if of else None]
+
+
+def rates(pairs: list[tuple[str, str]]) -> dict[str, list[Any]]:
+    """What matters to a learner, each as [how many, of how many, percent]. A pair is what the
+    label asks for, and what the rules said."""
+    praise, warning = ("found", "partly"), "conflict"
+    praised = [w for w, g in pairs if g in praise]
+    warned = [w for w, g in pairs if g == warning]
+    wrong = [g for w, g in pairs if w == warning]
+    good = [g for w, g in pairs if w in praise]
+    return {
+        "praise that was deserved": share(sum(w in praise for w in praised), len(praised)),
+        "good statements praised": share(sum(g in praise for g in good), len(good)),
+        "good statements seen, praised or not": share(sum(g in (*praise, "unchecked") for g in good), len(good)),
+        "good statements warned about": share(sum(g == warning for g in good), len(good)),
+        "warnings that were right": share(sum(w == warning for w in warned), len(warned)),
+        "wrong statements warned about": share(sum(g == warning for g in wrong), len(wrong)),
+        "wrong statements praised": share(sum(g in praise for g in wrong), len(wrong)),
+        "said, not checked": share(sum(g == "unchecked" for _, g in pairs), len(pairs)),
+    }
 
 
 def run(path: Path = UNSEEN) -> dict[str, Any]:
@@ -87,7 +114,7 @@ def run(path: Path = UNSEEN) -> dict[str, Any]:
         right = kinds["as wanted"]
         return {
             "cases": len(chosen),
-            **{k: kinds[k] for k in ("as wanted", "misleading praise", "missed", "unfair warning")},
+            **{k: kinds[k] for k in ("as wanted", "misleading praise", "missed", "unfair warning", "not judged")},
             "percent as wanted": round(100 * right / len(chosen), 1),
             "interval 95": interval(right, len(chosen)),
         }
@@ -102,6 +129,11 @@ def run(path: Path = UNSEEN) -> dict[str, Any]:
         "rules_hash": rules_hash(),
         "cases_hash": cases_hash(data),
         "all": count(cases),
+        "rates": rates([(c["wanted"], levels[c["id"]]) for c in cases]),
+        "rates by part": {
+            part: rates([(c["wanted"], levels[c["id"]]) for c in cases if c["part"] == part])
+            for part in dict.fromkeys(c["part"] for c in cases)
+        },
         "always the most common level": round(100 * max(wanted.values()) / len(cases), 1),
         "by kind": by("kind"),
         "by part": by("part"),
@@ -125,7 +157,7 @@ def moved(cases: list[dict[str, Any]], before: dict[str, str], after: dict[str, 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--set", default="unseen", choices=("unseen", "dev", "holdout"))
+    parser.add_argument("--set", default="unseen", choices=("unseen", "dev", "holdout", "final"))
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--against", type=Path, help="An earlier --json of the same set.")
     chosen = parser.parse_args()

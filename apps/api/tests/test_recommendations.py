@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from thinktrace_api.dashboard.recommendations import Facts, Part, Place, Seen, recommend
-from thinktrace_api.feedback.session_rules import CONFLICT, FOUND, NOT_OBSERVED, PARTLY
+from thinktrace_api.feedback.session_rules import CONFLICT, FOUND, NOT_OBSERVED, PARTLY, UNCHECKED
 
 DRILL = Place("item", "Name the edge cases", module_id="exercises", module_kind="exercises", id="ex-1", position=0)
 OTHER = replace(DRILL, title="Say the cost", id="ex-2", position=1)
@@ -51,6 +51,13 @@ def test_only_recent_sessions_count() -> None:
 def test_not_observed_is_never_read_as_a_fault() -> None:
     assert recommend(Facts(parts=[part("Testing", NOT_OBSERVED, NOT_OBSERVED)])) == []
     assert recommend(Facts(parts=[part("Testing", NOT_OBSERVED, FOUND)])) == []
+
+
+def test_what_nobody_could_check_is_neither_weak_nor_unseen() -> None:
+    assert recommend(Facts(parts=[part("Correctness", *[UNCHECKED] * 5)])) == []
+    # It does not hide a weak part either.
+    (found,) = recommend(Facts(parts=[part("Correctness", UNCHECKED, CONFLICT, UNCHECKED, PARTLY)]))
+    assert found.rule == "weakest_part"
 
 
 def test_a_part_unseen_three_times_is_suggested() -> None:

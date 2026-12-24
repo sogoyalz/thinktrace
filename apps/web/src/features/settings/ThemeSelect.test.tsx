@@ -3,7 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { routes } from '../../app/routes.ts';
 import { usePreferences } from '../../stores/preferences.ts';
 import { LEARNER, SETTINGS, apiError, signedInAs } from '../../test/api.ts';
+import { loadPages } from '../../test/pages.ts';
 import { renderRoutes } from '../../test/render.tsx';
+
+await loadPages(routes);
 
 describe('theme', () => {
   it('applies a visitor’s choice at once and keeps it in this browser', async () => {

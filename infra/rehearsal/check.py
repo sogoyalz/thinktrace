@@ -114,6 +114,13 @@ def check_api(visitor: Visitor, mail: Path) -> None:
     secure = [c for c in visitor.cookies if c.name.startswith("__Host-") and c.secure]
     check("the sign-in cookies need https", len(secure) == 2, [c.name for c in visitor.cookies])
     check("and the learner stays signed in", visitor.ask(f"{API}/api/v1/auth/me")[0] == 200)
+    # With what the newest version can store, so that going back has something hard to read.
+    visitor.get_token()
+    started = {"problem_id": "pair-sum", "mode": "practice", "settings": {"answer_mode": "both"}}
+    status, _, body = visitor.ask(f"{API}/api/v1/sessions", started)
+    check("a session can be started", status == 201, (status, body))
+    if status == 201:
+        (mail.parent / "session").write_text(json.loads(body)["id"])  # for --back
 
     link = None
     for _ in range(40):
@@ -170,9 +177,9 @@ def check_sound(visitor: Visitor, clip: str, wanted: bool) -> None:
         check("the words are still there", visitor.ask(f"{API}/api/v1/lessons")[0] == 200)
 
 
-def check_back(visitor: Visitor, email: str) -> None:
+def check_back(visitor: Visitor, folder: Path) -> None:
     """Somebody who came in with the newer version, on the older one."""
-    login = {"email": email, "password": PASSWORD}
+    login = {"email": (folder / "learner").read_text(), "password": PASSWORD}
     for _ in range(8):
         visitor.get_token()
         status, headers, body = visitor.ask(f"{API}/api/v1/auth/login", login)
@@ -180,7 +187,8 @@ def check_back(visitor: Visitor, email: str) -> None:
             break
         time.sleep(int(headers.get("retry-after", "10")) + 1)
     check("a learner of the newer version signs in", status == 200, (status, body))
-    for path in ("auth/me", "sessions", "me/exports", "problems", "modules", "dashboard/summary"):
+    session = f"sessions/{(folder / 'session').read_text()}"
+    for path in ("auth/me", "sessions", session, "me/exports", "problems", "modules", "dashboard/summary"):
         answer = visitor.ask(f"{API}/api/v1/{path}")
         check(f"/{path} answers", answer[0] == 200, answer[0])
 
@@ -194,7 +202,7 @@ def main() -> None:
     visitor = Visitor(ca)
     if sys.argv[1] in ("--sound", "--silent", "--back"):
         if sys.argv[1] == "--back":
-            check_back(visitor, (folder / "learner").read_text())
+            check_back(visitor, folder)
         else:
             check_sound(visitor, sys.argv[2], sys.argv[1] == "--sound")
         if failures:

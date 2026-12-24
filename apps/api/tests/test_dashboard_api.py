@@ -345,12 +345,13 @@ async def test_only_the_current_feedback_of_the_newest_sessions_counts(
     assert (found["sessions"], [p["level"] for p in found["skills"][0]["points"]]) == (10, ["found"] * 10)
 
 
+@pytest.mark.parametrize("engine", ["rules-v1", "rules-v2"])
 async def test_feedback_from_the_earlier_rules_is_not_counted(
-    ada: Learner, session: AsyncSession, content: Seeded
+    ada: Learner, session: AsyncSession, content: Seeded, engine: str
 ) -> None:
-    """Its scores followed the words that were used, not the reasoning."""
+    """The first gave scores, the second praised reasons that nobody had checked."""
     made = await reviewed(session, ada.user, content.release_id, {"approach": "found"})
-    await session.execute(update(Evaluation).values(engine="rules-v1"))
+    await session.execute(update(Evaluation).values(engine=engine))
     await session.commit()
     assert (await ada.get("/dashboard/skills"))["sessions"] == 0
     review = await ada.get(f"/sessions/{made.id}/review")

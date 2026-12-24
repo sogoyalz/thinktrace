@@ -32,6 +32,8 @@ from thinktrace_api.models import (
     Evaluation,
     Finding,
     Job,
+    Problem,
+    ProblemTest,
     Recording,
     Rubric,
     SessionEvent,
@@ -169,6 +171,47 @@ async def test_an_empty_session_has_feedback_with_nothing_observed(ada: Learner,
     assert by_criterion(review)["testing"]["example"] == {
         "quote": None,
         "line": "I didn't hear a test for pair-sum.",
+    }
+
+
+async def test_a_reason_is_quoted_and_not_praised_with_an_input_to_test_it_on(
+    ada: Learner, connection: AsyncConnection, session: AsyncSession, content: Seeded
+) -> None:
+    rubric = await session.get_one(Rubric, (content.release_id, "pair-sum"))
+    rubric.criteria = [{"id": "correctness", "name": "Correctness", "expected_facts": ["earlier values are stored"]}]
+    problem = await session.get_one(Problem, (content.release_id, "pair-sum"))
+    problem.body = {**problem.body, "correctness": "Every earlier value is in the map when its partner is reached."}
+    session.add(
+        ProblemTest(
+            release_id=content.release_id,
+            problem_id="pair-sum",
+            case_id="single-no-reuse",
+            kind="edge",
+            input={"nums": [3], "target": 6},
+            expected=[],
+            visible=False,
+            position=9,
+        )
+    )
+    await session.flush()
+    # It is wrong: with the value stored first, 3 pairs with itself.
+    reason = "I store each value in the map first, because then every pair of values is always found."
+    session_id = await finished(ada, note(2, reason))
+    waiting = await ada.get(f"/sessions/{session_id}/review")
+    # Nothing is given away before there is feedback.
+    assert waiting["compare"] is None
+    await work(connection)
+    review = await ada.get(f"/sessions/{session_id}/review")
+    (finding,) = review["findings"]
+    assert (finding["level"], [e["quote"] for e in finding["evidence"]]) == ("unchecked", [reason])
+    assert "can't tell whether the reason holds" in finding["explanation"]
+    # An example of praise beside it would say what the rules do not.
+    assert finding["example"] is None
+    assert review["compare"] == {
+        "reason": "Every earlier value is in the map when its partner is reached.",
+        "idea": "storing a value before looking for its partner",
+        "input": {"nums": [3], "target": 6},
+        "expected": [],
     }
 
 

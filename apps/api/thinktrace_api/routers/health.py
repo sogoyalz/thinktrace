@@ -6,6 +6,8 @@ host restart an API that works.
 
 from __future__ import annotations
 
+import asyncio
+from dataclasses import replace
 from datetime import datetime
 from typing import Literal
 
@@ -16,16 +18,26 @@ from sqlalchemy.exc import SQLAlchemyError
 from thinktrace_api import __version__
 from thinktrace_api.db import Database
 from thinktrace_api.deps import AppSettings
-from thinktrace_api.flags import Flags, load_flags_or_defaults
-from thinktrace_api.jobs.heartbeat import worker_status
+from thinktrace_api.flags import FLAG_TIMEOUT_SECONDS, Flags, load_flags_or_defaults
+from thinktrace_api.jobs.heartbeat import speech_ready, worker_status
 
 router = APIRouter(tags=["health"])
+
+
+async def _speech_ready(database: Database) -> bool:
+    try:
+        async with asyncio.timeout(FLAG_TIMEOUT_SECONDS), database.sessions() as db:
+            return await speech_ready(db)
+    except (SQLAlchemyError, OSError, TimeoutError):
+        return False
 
 
 class PublicFlags(BaseModel):
     audio_public: bool
     signup_mode: Literal["open", "invite", "closed"]
     transcription_enabled: bool
+    # Switched on, and a worker that has the speech model is running: spoken words can count.
+    transcription_ready: bool
     maintenance: bool
     # Whether to offer "Continue with Google".
     google_sign_in: bool
@@ -51,6 +63,8 @@ async def health(request: Request, response: Response, settings: AppSettings) ->
         if db_state == "ok":
             # Switches the owner changed on the admin dashboard win over the environment.
             flags = await load_flags_or_defaults(database, settings)
+            if flags.transcription_enabled:
+                flags = replace(flags, speech_ready=await _speech_ready(database))
     if db_state == "unreachable":
         response.status_code = 503
     return Health(

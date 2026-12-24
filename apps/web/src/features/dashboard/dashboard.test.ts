@@ -59,11 +59,8 @@ describe('progress', () => {
   });
 
   it('says what was found, never how good it was', () => {
-    expect((['found', 'partly', 'conflict', 'not_observed'] as const).map(levelWord)).toEqual([
-      'Signs found',
-      'Some signs',
-      'Check this',
-      'Not observed',
-    ]);
+    expect(
+      (['found', 'partly', 'unchecked', 'conflict', 'not_observed'] as const).map(levelWord),
+    ).toEqual(['Signs found', 'Some signs', 'Not checked', 'Check this', 'Not observed']);
   });
 });

@@ -5,6 +5,7 @@
  * the session has ended.
  */
 import { cx } from '../../lib/cx.ts';
+import { SpokenWordsLine } from '../transcripts/SpokenWords.tsx';
 import { PendingNotice } from './PendingNotice.tsx';
 import { RecorderPanel } from './RecorderPanel.tsx';
 import { useRecorderPhase } from './useRecorderPhase.ts';
@@ -49,6 +50,7 @@ export function SessionMicBar({
         {...(note === undefined ? {} : { note })}
         {...(mic.made > 0 ? { startLabel: 'Record more' } : {})}
       />
+      <SpokenWordsLine />
       <PendingNotice sessionId={sessionId} />
     </div>
   );

@@ -7,6 +7,9 @@ import { renderRoutes } from '../test/render.tsx';
 import { SITE } from '../lib/siteFacts.ts';
 import { routes } from './routes.ts';
 import { defined } from '../test/defined.ts';
+import { loadPages } from '../test/pages.ts';
+
+await loadPages(routes);
 
 /** Every path in the route table, with sample values for its parameters. */
 function allPaths(list: RouteObject[], prefix = ''): string[] {

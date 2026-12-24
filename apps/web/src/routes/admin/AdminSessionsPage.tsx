@@ -89,6 +89,7 @@ export function AdminSessionsPage() {
                   { label: 'Part of the interview' },
                   { label: 'Signs found', number: true },
                   { label: 'Some signs', number: true },
+                  { label: 'Not checked', number: true },
                   { label: 'Check this', number: true },
                   { label: 'Not observed', number: true },
                 ]}
@@ -96,7 +97,9 @@ export function AdminSessionsPage() {
                   key: row.criterion_id,
                   cells: [
                     row.name,
-                    ...[row.found, row.partly, row.conflict, row.not_observed].map((n) => count(n)),
+                    ...[row.found, row.partly, row.unchecked, row.conflict, row.not_observed].map(
+                      (n) => count(n),
+                    ),
                   ],
                 }))}
               />

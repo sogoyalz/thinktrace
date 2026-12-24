@@ -80,6 +80,13 @@ export const REVIEW: Review = {
   status: 'ready',
   engine: 'rules-v1',
   evaluated_at: '2026-12-17T10:21:00Z',
+  basis: { written: 1, spoken: 0, code: true, runs: 1 },
+  compare: {
+    reason: 'Every earlier value is in the map when its partner is reached.',
+    idea: 'storing a value before looking for its partner',
+    input: { nums: [3], target: 6 },
+    expected: [],
+  },
   findings: [
     finding(),
     finding({

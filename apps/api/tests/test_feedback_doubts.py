@@ -152,7 +152,7 @@ def test_a_way_that_the_rules_do_not_know_counts_only_when_the_tests_passed() ->
         return found.level, found.explanation
 
     level, text = approach(None)
-    assert level == "not_observed"
+    assert level == "unchecked"
     assert "I can't tell whether it works" in text
-    assert approach("fail")[0] == "not_observed"
+    assert approach("fail")[0] == "unchecked"
     assert approach("pass")[0] == "found"

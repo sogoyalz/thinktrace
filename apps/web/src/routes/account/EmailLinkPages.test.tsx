@@ -4,7 +4,10 @@ import { routes } from '../../app/routes.ts';
 import { tokenFromHash } from '../../features/auth/session.ts';
 import { LEARNER, apiError, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
+import { loadPages } from '../../test/pages.ts';
 import { renderRoutes } from '../../test/render.tsx';
+
+await loadPages(routes);
 
 const UNVERIFIED = { ...LEARNER, email_verified: false };
 const EXPIRED = () =>

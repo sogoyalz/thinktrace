@@ -10,8 +10,9 @@ export const RECORDING_NOTICE_VERSION = versions.recording.current;
 
 /** What recording means, in the words shown next to every recording consent. */
 export const RECORDING_NOTICE =
-  'When you choose to record an answer, ThinkTrace keeps the recording with your account so it ' +
-  'can give you feedback on it. Nobody else can listen to it, and you can delete it at any time.';
+  'When you choose to record an answer, ThinkTrace keeps the recording with your account so that ' +
+  'you can listen to it again. Your feedback uses what you said only if you also agree to have ' +
+  'recordings turned into text. Nobody else can listen to it, and you can delete it at any time.';
 
 export const TRANSCRIPTION_NOTICE_VERSION = versions.transcription.current;
 

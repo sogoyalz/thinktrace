@@ -9,8 +9,9 @@ import { apiError, type Handler, LEARNER, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
 import { PROBLEM, SESSION_ID, sessionDetail } from '../../test/practice.ts';
 import { renderRoutes } from '../../test/render.tsx';
-import { EVENTS, finding, REVIEW } from '../../test/review.ts';
+import { EVENTS, REVIEW } from '../../test/review.ts';
 import type { Segment, Transcript } from './api.ts';
+import { SpokenWordsLine, SpokenWordsNotice } from './SpokenWords.tsx';
 
 const RECORDING_ID = '0193b3a0-0000-7000-8000-00000000c001';
 const SESSION = `/api/v1/sessions/${SESSION_ID}`;
@@ -69,6 +70,7 @@ const flags = (on: boolean) => () =>
       audio_public: false,
       signup_mode: 'open',
       transcription_enabled: on,
+      transcription_ready: on,
       maintenance: false,
       google_sign_in: false,
     },
@@ -249,13 +251,85 @@ describe('the text of a recording on the review page', () => {
     expect(screen.getByRole('list', { name: 'Feedback on each part' })).toBeVisible();
   });
 
-  it('offers nothing while it is switched off, but keeps text that was made', async () => {
+  it('says that the voice was not read where the site cannot do it, and keeps text that was made', async () => {
     const off = open(REVIEW_URL, { [`GET ${TEXT}/transcript`]: () => Response.json(NONE) }, false);
-    await screen.findByText(finding().explanation);
-    expect(screen.queryByRole('heading', { name: 'Your words as text' })).not.toBeInTheDocument();
+    expect(await screen.findByText('What you said is not in the feedback below')).toBeVisible();
+    expect(screen.getByText(/you can listen to it in the replay/)).toBeVisible();
+    // There is nothing to press: it would not work.
+    expect(screen.queryByRole('button', { name: /into text/ })).not.toBeInTheDocument();
+    expect(await axeViolations(off.container, { page: true })).toEqual([]);
     off.unmount();
     open(REVIEW_URL, { [`GET ${TEXT}/transcript`]: () => Response.json(transcript()) }, false);
     expect(await words()).toBeVisible();
+    expect(screen.queryByText(/is not in the feedback below/)).not.toBeInTheDocument();
+  });
+
+  it('says what the feedback was made from', async () => {
+    open(REVIEW_URL, {
+      [`GET ${TEXT}/transcript`]: () => Response.json(transcript()),
+      [`GET ${SESSION}/review`]: () =>
+        Response.json({ ...REVIEW, basis: { written: 0, spoken: 2, code: true, runs: 1 } }),
+    });
+    expect(
+      await screen.findByText('Made from 2 sentences you said, your code, and 1 test run.'),
+    ).toBeVisible();
+  });
+
+  it('says when a try failed, and that the voice is not in the feedback yet', async () => {
+    open(REVIEW_URL, {
+      'GET /api/v1/me/consents': () => agreed('recording', 'transcription'),
+      [`GET ${TEXT}/transcript`]: () =>
+        Response.json({ ...NONE, status: 'failed', failure: 'failed' }),
+    });
+    expect(await screen.findByText(/could not be turned into text/)).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeEnabled();
+  });
+});
+
+describe('knowing beforehand whether spoken words count', () => {
+  const show = (ready: boolean, ...kinds: string[]) => {
+    let given = kinds;
+    const api = signedInAs(LEARNER, {
+      'GET /health': flags(ready),
+      'GET /api/v1/me/consents': () => agreed(...given),
+      'POST /api/v1/me/consents': () => {
+        given = [...given, 'transcription'];
+        return agreed(...given);
+      },
+    });
+    const view = renderRoutes([
+      {
+        path: '/',
+        element: (
+          <>
+            <SpokenWordsNotice />
+            <SpokenWordsLine />
+          </>
+        ),
+      },
+      { path: '/settings', element: <h1>Settings</h1> },
+    ]);
+    return { ...view, api, user: userEvent.setup() };
+  };
+
+  it('says that they do not, where the site cannot turn speech into text', async () => {
+    const { container } = show(false, 'recording', 'transcription');
+    expect(await screen.findByText('Your spoken words will not be in the feedback')).toBeVisible();
+    expect(screen.getByText(/^For replay only/)).toBeVisible();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it('asks first, and says that they count once the learner agrees', async () => {
+    const { api, user, container } = show(true, 'recording');
+    expect(await screen.findByText('Your spoken words will not count yet')).toBeVisible();
+    expect(await axeViolations(container)).toEqual([]);
+    expect(api.calls.some(({ method }) => method === 'POST')).toBe(false);
+    await user.click(
+      screen.getByRole('button', { name: 'Agree to have recordings turned into text' }),
+    );
+    expect(await screen.findByText('Your spoken words will count in the feedback')).toBeVisible();
+    expect(screen.getByText(/^What you say counts/)).toBeVisible();
   });
 });
 

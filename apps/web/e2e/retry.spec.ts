@@ -62,7 +62,7 @@ test('a second attempt starts empty, and the first one stays as it was', async (
   // For real, with a microphone that the browser does not give.
   await again.click();
   await page.reload();
-  await page.getByRole('radio', { name: 'Out loud, with your microphone' }).check();
+  await page.getByRole('radio', { name: /^Speak and code/ }).check();
   await page.getByRole('button', { name: 'Start the session' }).click();
   await expect(page).toHaveURL(/\/practice\/session\/[0-9a-f-]{36}$/);
   const second = idOf(page);

@@ -1,8 +1,17 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { SessionOut } from '../../features/practice/api.ts';
-import { apiError, type Handler, LEARNER, signedInAs } from '../../test/api.ts';
+import {
+  apiError,
+  type Handler,
+  HEALTH,
+  LEARNER,
+  NEW_SETTINGS,
+  SETTINGS,
+  signedInAs,
+} from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
+import { expectFocused } from '../../test/focus.ts';
 import { fakeMicrophone, removeMicrophone } from '../../test/media.ts';
 import { PROBLEM, SESSION_ID, sessionOut } from '../../test/practice.ts';
 import { renderRoutes } from '../../test/render.tsx';
@@ -77,14 +86,68 @@ describe('PracticeSetupPage', () => {
 
   it('offers the microphone where the browser can record, and nothing is recorded unless chosen', async () => {
     fakeMicrophone();
-    const { container, created, user } = setup();
+    const { container, created, user } = setup({
+      extra: { 'GET /api/v1/me/settings': () => Response.json(NEW_SETTINGS) },
+    });
     await screen.findByRole('heading', { level: 1, name: 'Pair Sum' });
-    expect(screen.getByRole('radio', { name: 'By typing' })).toBeChecked();
-    await user.click(screen.getByRole('radio', { name: 'Out loud, with your microphone' }));
+    // Nobody asked this learner yet, so typing is chosen, and speaking is only recommended.
+    expect(screen.getByRole('radio', { name: 'Type and code' })).toBeChecked();
+    // Here a voice cannot be read, so the advice is to write notes as well.
+    expect(
+      await screen.findByRole('radio', { name: 'Speak and type (recommended)' }),
+    ).not.toBeChecked();
+    expect(screen.queryByText(/Your spoken words will not/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Speak and code' }));
+    expect(screen.getByText('Your spoken words will not be in the feedback')).toBeVisible();
     expect(await axeViolations(container, { page: true })).toEqual([]);
     await user.click(screen.getByRole('button', { name: 'Start the session' }));
     await screen.findByRole('heading', { name: 'Practice room' });
     expect(created).toMatchObject([{ settings: { answer_mode: 'mic' } }]);
+  });
+
+  const withSpeech = (preference: object, ...kinds: string[]) => ({
+    'GET /health': () =>
+      Response.json({
+        ...HEALTH,
+        flags: { ...HEALTH.flags, transcription_enabled: true, transcription_ready: true },
+      }),
+    'GET /api/v1/me/settings': () => Response.json({ ...SETTINGS, ...preference }),
+    'GET /api/v1/me/consents': () =>
+      Response.json(
+        kinds.map((kind) => ({ kind, version: 'v', granted_at: '2026-12-01T10:00:00Z' })),
+      ),
+  });
+
+  it('starts from what the learner said when they joined, and says that the voice counts', async () => {
+    fakeMicrophone();
+    const { container, created, user } = setup({
+      extra: withSpeech({ text_only_mode: false }, 'recording', 'transcription'),
+    });
+    const speak = await screen.findByRole('radio', { name: 'Speak and code (recommended)' });
+    await waitFor(() => {
+      expect(speak).toBeChecked();
+    });
+    expect(await screen.findByText('Your spoken words will count in the feedback')).toBeVisible();
+    expect(await axeViolations(container, { page: true })).toEqual([]);
+    await user.click(screen.getByRole('radio', { name: 'Speak and type' }));
+    await user.click(screen.getByRole('button', { name: 'Start the session' }));
+    await screen.findByRole('heading', { name: 'Practice room' });
+    expect(created).toMatchObject([{ settings: { answer_mode: 'both' } }]);
+  });
+
+  it('keeps to typing for a learner who prefers it', async () => {
+    fakeMicrophone();
+    setup({ extra: withSpeech({ text_only_mode: true }) });
+    await screen.findByRole('radio', { name: 'Speak and code (recommended)' });
+    expect(screen.getByRole('radio', { name: 'Type and code' })).toBeChecked();
+  });
+
+  it('names no code where there is none to write', async () => {
+    fakeMicrophone();
+    const { user } = setup();
+    await user.click(await screen.findByRole('radio', { name: 'Explain only' }));
+    expect(screen.getByRole('radio', { name: 'Type' })).toBeVisible();
+    expect(screen.getByRole('radio', { name: 'Speak' })).toBeVisible();
   });
 
   it('sends the chosen mode, timer and hints', async () => {
@@ -170,7 +233,7 @@ describe('PracticeSetupPage', () => {
     // The summary of what went wrong takes focus, so it is read out.
     const heading = await screen.findByRole('heading', { name: 'The session could not start' });
     const summary = heading.parentElement;
-    expect(summary).toHaveFocus();
+    await expectFocused(summary);
     expect(summary).toHaveTextContent('Too many sessions started. Wait a minute.');
     expect(screen.getByRole('heading', { level: 1, name: 'Pair Sum' })).toBeVisible();
   });

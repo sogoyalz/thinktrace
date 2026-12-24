@@ -28,11 +28,13 @@ def anyio_backend() -> str:
 
 
 def make_settings(**overrides: Any) -> Settings:
-    """Settings for tests: never read the developer's .env file. Sound is off unless a test turns it on."""
+    """Settings for tests: never read the developer's .env file. Sound and speech to
+    text are off unless a test turns them on."""
     values: dict[str, Any] = {
         "app_env": Environment.TEST,
         "web_origin": WEB_ORIGIN,
         "audio_public": False,
+        "transcription_enabled": False,
         **overrides,
     }
     return Settings(_env_file=None, **values)  # type: ignore[call-arg]
@@ -82,7 +84,8 @@ class StubDatabase(Database):
 # Without a reachable server these tests are skipped, unless REQUIRE_DB_TESTS=1 (CI), where
 # they fail instead.
 
-TEST_DB_NAME = "thinktrace_test"
+# Made new and dropped by each run. Runs at the same time need a name each.
+TEST_DB_NAME = os.environ.get("TEST_DB_NAME") or "thinktrace_test"
 
 
 def _server_url(database: str) -> str:

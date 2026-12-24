@@ -63,12 +63,21 @@ def judge(criterion: str, text: str, *, problem: str = "pair-sum", code: str | N
 def test_words_without_meaning_are_rarely_taken_for_an_explanation(
     measured: dict[str, Any], kind: str, at_most: float
 ) -> None:
-    assert measured["sessions"][kind]["found_share"] <= at_most
+    # Also when it is only said that the learner spoke about it.
+    assert measured["sessions"][kind]["seen_share"] <= at_most
 
 
 @pytest.mark.parametrize(("kind", "at_least"), [("strong", 0.85), ("recover", 0.70)])
 def test_real_explanations_are_still_seen(measured: dict[str, Any], kind: str, at_least: float) -> None:
+    """Noticed and quoted. Not all of it is praised: see the next test."""
+    assert measured["sessions"][kind]["seen_share"] >= at_least
+
+
+@pytest.mark.parametrize(("kind", "at_least"), [("strong", 0.70), ("recover", 0.55)])
+def test_most_of_a_real_explanation_is_more_than_noticed(measured: dict[str, Any], kind: str, at_least: float) -> None:
+    """ "Said, not checked" is no way out: what can be compared with the problem still is."""
     assert measured["sessions"][kind]["found_share"] >= at_least
+    assert measured["sessions"][kind]["levels"]["correctness"].get("found", 0) == 0
 
 
 def test_knowledge_answers_need_more_than_the_words(measured: dict[str, Any]) -> None:
@@ -221,3 +230,43 @@ def test_structures_are_found_in_any_of_their_forms() -> None:
         found = structures_in(source)
         assert found is not None and what in found
     assert structures_in("def f(a):" + body) == frozenset()
+
+
+def test_a_strong_interview_is_never_warned() -> None:
+    """Right statements that share their words with a known mistake."""
+    for problem_id in FACTS:
+        text = script_words(problem_id, "strong")
+        if text is not None:
+            warned = {
+                part: f.explanation for part, f in look(problem_id, record_of(text)).items() if f.level == CONFLICT
+            }
+            assert warned == {}, problem_id
+    zero = "There's exactly one way to climb zero steps: take no moves, so the base case is always one."
+    assert judge("correctness", zero, problem="stair-ways").level != CONFLICT
+
+
+@pytest.mark.parametrize(
+    ("part", "problem", "text"),
+    [
+        ("complexity", "sorted-search", "Binary search looks at half of the list, so it is O(n) time, and O(1) space."),
+        ("complexity", "cycle-check", "The two pointers need O(n) space, because they store every node they pass."),
+        ("complexity", "tree-depth", "The recursive version runs in O(n) time and uses O(1) space."),
+        ("correctness", "merge-intervals", "After sorting, I always take the end of the interval that starts later."),
+    ],
+)
+def test_a_cost_or_a_step_that_does_not_go_with_how_it_works(part: str, problem: str, text: str) -> None:
+    assert judge(part, text, problem=problem).level == CONFLICT
+
+
+@pytest.mark.parametrize(
+    ("problem", "text"),
+    [
+        ("sorted-search", "Binary search halves the range, so it is O(log n) time, and it needs O(1) space."),
+        ("sorted-pair-sum", "The two pointers need O(n) time and only O(1) space, since each step drops one value."),
+        ("cycle-check", "A set of seen nodes needs O(n) space, and the two pointers need O(1) space in O(n) time."),
+        ("tree-depth", "The recursive version runs in O(n) time and uses O(h) space for the call stack."),
+        ("all-subsets", "The recursive version uses O(1) space besides the call stack and the output, O(n 2^n) time."),
+    ],
+)
+def test_a_cost_that_goes_with_how_it_works_is_not_doubted(problem: str, text: str) -> None:
+    assert judge("complexity", text, problem=problem).level != CONFLICT

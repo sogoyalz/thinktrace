@@ -1,6 +1,6 @@
 /**
- * The review of one of the learner's sessions (/review/:sessionId): the session replayed, and
- * the feedback on it. Every piece of evidence leads to its moment in the replay.
+ * The review of one of the learner's sessions (/review/:sessionId): what was said, the feedback
+ * with the next thing to do, and the session replayed. Every piece of evidence leads to its moment in the replay.
  */
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
@@ -11,6 +11,7 @@ import { ErrorState } from '../../components/ui/ErrorState.tsx';
 import { Icon } from '../../components/ui/Icon.tsx';
 import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
+import { useSiteFlags } from '../../features/auth/siteFlags.ts';
 import { type SessionDetail, useProblem, useSessionDetail } from '../../features/practice/api.ts';
 import { againPath, MODE_LABELS } from '../../features/practice/labels.ts';
 import { type Recording, useSessionRecordings } from '../../features/recordings/api.ts';
@@ -20,6 +21,7 @@ import { useReplay } from '../../features/replay/useReplay.ts';
 import { useDemos, useSessionEvents } from '../../features/review/api.ts';
 import { FindingsPanel } from '../../features/review/FindingsPanel.tsx';
 import { useTranscripts, wordsOf } from '../../features/transcripts/api.ts';
+import { TRANSCRIPT_HEADING } from '../../features/transcripts/heading.ts';
 import { TranscriptPanel } from '../../features/transcripts/TranscriptPanel.tsx';
 import type { SessionEvent } from '../../lib/contracts/sessionEvents.ts';
 import { messageFor } from '../../lib/api/errors.ts';
@@ -66,7 +68,14 @@ interface ReviewedProps {
   readonly recordings: readonly Recording[];
 }
 
+function toTranscript() {
+  const heading = document.getElementById(TRANSCRIPT_HEADING);
+  heading?.scrollIntoView({ block: 'start' });
+  heading?.focus({ preventScroll: true });
+}
+
 function Reviewed({ detail, events, recordings }: ReviewedProps) {
+  const canListen = useSiteFlags().data?.transcription_ready === true;
   const examples = useProblem(detail.problem_id).data?.examples;
   const playable = useMemo(
     () => recordings.filter(({ status }) => status === 'final'),
@@ -102,6 +111,11 @@ function Reviewed({ detail, events, recordings }: ReviewedProps) {
       ),
     [events],
   );
+  // The recording could still count: the server can read it, and it has not been read.
+  const unread =
+    canListen &&
+    transcripts.some(({ status }) => status === 'none' || status === 'failed') &&
+    !transcripts.some(({ status }) => status === 'working');
   const lost = events.some((event) => event.type === 'session.events_lost');
   return (
     <>
@@ -112,15 +126,6 @@ function Reviewed({ detail, events, recordings }: ReviewedProps) {
           it.
         </p>
       )}
-      <ReplayView
-        {...view}
-        speakers={SPEAKERS}
-        noWords={
-          replay.notes.length > 0
-            ? 'There are no spoken words to show here. Your notes are below.'
-            : 'There are no spoken words to show here.'
-        }
-      />
       {noText !== null && (
         <p role="alert">The text of your recording could not be loaded. {messageFor(noText)}</p>
       )}
@@ -129,7 +134,18 @@ function Reviewed({ detail, events, recordings }: ReviewedProps) {
         sessionId={detail.id}
         problemId={detail.problem_id}
         failedAtMs={replay.runs.findLast(({ passed, total }) => passed < total)?.atMs ?? null}
+        againTo={againPath(detail)}
+        onReadVoice={unread ? toTranscript : null}
         onJump={jump}
+      />
+      <ReplayView
+        {...view}
+        speakers={SPEAKERS}
+        noWords={
+          replay.notes.length > 0
+            ? 'There are no spoken words to show here. Your notes are below.'
+            : 'There are no spoken words to show here.'
+        }
       />
       <TryAgain detail={detail} />
       <Comparisons problemId={detail.problem_id} />

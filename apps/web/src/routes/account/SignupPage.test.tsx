@@ -6,7 +6,11 @@ import { HEALTH, LEARNER, NEW_SETTINGS, apiError, signedInAs } from '../../test/
 import { axeViolations } from '../../test/axe.ts';
 import { PROBLEM } from '../../test/practice.ts';
 import { defined } from '../../test/defined.ts';
+import { expectFocused } from '../../test/focus.ts';
+import { loadPages } from '../../test/pages.ts';
 import { renderRoutes } from '../../test/render.tsx';
+
+await loadPages(routes);
 
 const NEW_USER = {
   ...LEARNER,
@@ -133,7 +137,7 @@ describe('Sign-up page', () => {
     await fillIn(user);
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     const heading = await screen.findByRole('heading', { name: 'Your account was not created' });
-    expect(heading.parentElement).toHaveFocus();
+    await expectFocused(heading.parentElement);
     expect(screen.getByText(/already exists/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign in with this address' })).toHaveAttribute(
       'href',

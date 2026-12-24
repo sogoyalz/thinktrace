@@ -20,6 +20,7 @@ export type FindingLevel = SkillLevel;
 const LEVEL_WORDS: Readonly<Record<FindingLevel, string>> = {
   found: 'Signs found',
   partly: 'Some signs',
+  unchecked: 'Not checked',
   conflict: 'Check this',
   not_observed: 'Not observed',
 };

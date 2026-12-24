@@ -4,6 +4,7 @@ Each criterion gets one finding with a level:
 
 - "found": what these rules look for was there;
 - "partly": some of it was;
+- "unchecked": the learner did say something on this, and nothing here can tell whether it is right;
 - "conflict": two things in the session do not go together, such as a claim and a failed test;
 - "not_observed": nothing to go on. Never a fault.
 
@@ -31,9 +32,10 @@ GAP = "observed-gap"
 UNOBSERVED = "unobserved"
 REVISION = "revision"
 
-FindingLevel = Literal["found", "partly", "conflict", "not_observed"]
+FindingLevel = Literal["found", "partly", "unchecked", "conflict", "not_observed"]
 FOUND: FindingLevel = "found"
 PARTLY: FindingLevel = "partly"
+UNCHECKED: FindingLevel = "unchecked"
 CONFLICT: FindingLevel = "conflict"
 NOT_OBSERVED: FindingLevel = "not_observed"
 
@@ -55,6 +57,12 @@ _GENERAL = re.compile(
 )
 _ASSUME = re.compile(
     r"\b(assum\w+|suppose|confirm|clarif\w+|we count|treat\w*|i take it|given that|the input (?:is|can|may))\b", re.I
+)
+# "It can be empty", "in any order", "I can't assume that ...": the plan has to work for more inputs.
+_ALLOWS_MORE = re.compile(
+    r"\b(?:can|may|might|could) (?:also |still |even )?(?:be|contain|have|hold|repeat|include|come)\b|"
+    r"\bany order\b|(?:can't|cannot|can\u2019t) assume\b",
+    re.IGNORECASE,
 )
 _OTHER_WAY = re.compile(
     r"\b(brute|naive|baseline|simple(?:st)? (?:approach|way)|alternative\w*|instead|could also|rather than|"
@@ -231,6 +239,12 @@ def _about(facts: ProblemFacts, statement: Statement) -> bool:
     return len(shared) >= 2 and len(shared) * 3 >= len(said)
 
 
+def _touches(facts: ProblemFacts, statement: Statement) -> bool:
+    """Less than `_about`: two ideas of the problem's own, whatever else is said. Enough to say
+    "you said this", never to praise."""
+    return len(set(ideas(statement.text)) & (facts.words() - _INPUT_WORDS)) >= 2
+
+
 def _unique(statements: Iterable[Statement]) -> list[Statement]:
     return sorted(dict.fromkeys(statements), key=lambda s: s.t_ms)
 
@@ -297,6 +311,11 @@ def _assumptions(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
     quotes = _unique([*asked, *(s for found in covered.values() for s in found)])
     concepts = _concepts(covered)
     when = clock(quotes[0].t_ms)
+    if asked and not covered and not any(s.text.endswith("?") or _ALLOWS_MORE.search(s.text) for s in asked):
+        # A question is good whatever the answer, and so is being ready for more than the problem
+        # says. What is taken for granted can be wrong.
+        text = f"At {when} you said what you assume. I didn't find it in the problem, and nothing I know speaks "
+        return _Judged(GAP, UNCHECKED, quotes, text + "against it either. Read the problem again, or ask.")
     if asked and len(asked) + len(covered) >= 2:
         text = f"From {when} you asked about the input or said what you assume, before your first run. Check that "
         return _Judged(STRENGTH, FOUND, quotes, text + "each assumption agrees with the problem.", concepts=concepts)
@@ -351,7 +370,7 @@ def _unknown_way(facts: ProblemFacts, statements: Sequence[Statement]) -> list[S
         for s in statements
         if _DOES.search(s.text)
         and len(ideas(s.text)) >= 7
-        and _about(facts, s)
+        and _touches(facts, s)
         and not s.text.endswith("?")
         and not is_denied(s.text)
         and _NOT_DONE.search(s.text) is None
@@ -383,7 +402,7 @@ def _approach(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Jud
             return _Judged(STRENGTH, FOUND, told, text + "compares at each step, and what it costs.", submits[-1:])
         # Naming a method says nothing about whether it fits. Without a passed submit, nothing here does.
         text += "I can't tell whether it works. Try it on a small example, step by step, and say what it stores or "
-        return _not_seen(text + "compares at each one.")
+        return _Judged(GAP, UNCHECKED, told, text + "compares at each one.")
     if not related and not changed and missing is None:
         text = (
             "I didn't find a description of an approach that I know for this problem. You may have had one clearly in "
@@ -501,11 +520,13 @@ def _correctness(facts: ProblemFacts, criterion: Criterion, record: Record) -> _
     when = clock(reasons[0].t_ms)
     tests = f", and your last submit passed all {last.total} tests" if last else ""
     if argued or backed or len(reasons) >= 2:
+        # Measured (docs/FEEDBACK_REPORT.md): wrong reasons use the same words as right ones, also
+        # those that match the problem's own argument. So a reason is never praised.
         text = f"From {when} you gave a reason why your approach should always work{tests}. I can't tell whether the "
         text += (
             "reason holds. Test it: does it use something that is true at every step, and does it leave no case out?"
         )
-        return _Judged(STRENGTH, FOUND, reasons, text, runs, concepts)
+        return _Judged(GAP, UNCHECKED, reasons, text, runs)
     text = f"At {when} you touched on why this works{tests}. Finish the thought: give a reason that holds for every "
     return _Judged(GAP, PARTLY, reasons, text + "input.", runs, concepts)
 
@@ -567,6 +588,67 @@ def _other_cost(facts: ProblemFacts, statements: Sequence[Statement]) -> tuple[S
     return None
 
 
+# How an approach works, in the words that learners and the problems use for it.
+_TECHNIQUES = tuple(
+    re.compile(pattern, re.IGNORECASE)
+    for pattern in (
+        r"\bbinary search\b(?! tree)|\bhal(?:f|ves|ved?|ving)\b",
+        r"\b(?:sliding )?window\b",
+        r"\bpointers?\b|\bboth ends\b",
+        r"\bqueues?\b|\bdeques?\b",
+        r"\bstacks?\b",
+        r"\bheaps?\b",
+        r"\bbuckets?\b",
+        r"\bsort(?:s|ed|ing)?\b",
+        r"\b(?:hash ?)?maps?\b|\bdictionar(?:y|ies)\b|\bsets?\b",
+    )
+)
+
+
+def _other_technique(facts: ProblemFacts, statements: Sequence[Statement]) -> tuple[Statement, Approach] | None:
+    """A sentence that says how it works, with a time that belongs to another way of doing it."""
+    for statement in statements:
+        times = {c.cost for c in complexity.claims(statement.text) if c.of == complexity.TIME}
+        if not times or UNKNOWN in times or statement.text.endswith("?") or doubts.turned_down(statement.text):
+            continue
+        said = [technique for technique in _TECHNIQUES if technique.search(statement.text)]
+        ways = [a for a in facts.approaches if any(t.search(f"{a.name}. {a.idea}") for t in said)]
+        usual = {claim.cost for a in ways for claim in complexity.claims(a.time)}
+        # A sum such as "n + d log k" is often given one part at a time.
+        if ways and UNKNOWN not in usual and not times & usual and not any("+" in a.time for a in ways):
+            return statement, ways[0]
+    return None
+
+
+def _more_than_it_keeps(facts: ProblemFacts, statements: Sequence[Statement]) -> tuple[Statement, Approach] | None:
+    """A space that grows, said of a way that keeps a fixed number of things."""
+    for statement in statements:
+        spaces = {c.cost for c in complexity.claims(statement.text) if c.of == complexity.SPACE}
+        if not spaces or spaces & {"constant", UNKNOWN} or doubts.turned_down(statement.text):
+            continue
+        said = [technique for technique in _TECHNIQUES if technique.search(statement.text)]
+        ways = [a for a in facts.approaches if any(t.search(f"{a.name}. {a.idea}") for t in said)]
+        usual = {claim.cost for a in ways for claim in complexity.claims(f"{a.space} space")}
+        # Another way that needs more space may be meant when several are named.
+        if usual == {"constant"} and len(said) == 1:
+            return statement, ways[0]
+    return None
+
+
+_NOT_COUNTED = re.compile(
+    r"\b(tail|besides|excluding|apart from|except|not counting|without counting)\b", re.IGNORECASE
+)
+
+
+def _forgotten_stack(stated: Sequence[tuple[Statement, complexity.Claim]]) -> Statement | None:
+    """Constant space, said of recursion: every level keeps a call, whatever the problem."""
+    for statement, claim in stated:
+        if claim == complexity.Claim("constant", complexity.SPACE) and re.search(r"\brecurs", statement.text, re.I):
+            if not doubts.turned_down(statement.text) and _NOT_COUNTED.search(statement.text) is None:
+                return statement
+    return None
+
+
 def _stores_for_free(
     facts: ProblemFacts, stated: Sequence[tuple[Statement, complexity.Claim]]
 ) -> tuple[Statement, str] | None:
@@ -592,8 +674,30 @@ def _stores_for_free(
     return None
 
 
+_GROWS = re.compile(
+    r"\b(?:grows?|doubl(?:e|es|ing)|twice (?:as|the)|cuts?|halves|no matter how|however (?:long|large|big|many)|"
+    r"whatever the size|the same number of|(?:only|just) once|at most once|a fixed number|a handful)\b",
+    re.IGNORECASE,
+)
+_WORK = re.compile(
+    r"\b(?:work|steps?|looks?|times?|memory|space|remember|store|keep|hold|visit|touch|once|million|longer|size)\w*\b",
+    re.IGNORECASE,
+)
+
+
+def _grows_in_words(statement: Statement) -> bool:
+    text = statement.text
+    return not text.endswith("?") and _GROWS.search(text) is not None and len(set(_WORK.findall(text.lower()))) >= 2
+
+
 def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
     stated = [(s, claim) for s in record.statements if not s.text.endswith("?") for claim in complexity.claims(s.text)]
+    if not stated and (told := [s for s in record.statements if _grows_in_words(s) and _touches(facts, s)]):
+        text = (
+            f"At {clock(told[0].t_ms)} you said something about how the work or the memory grows. I can only compare "
+        )
+        text += "a cost with a name, such as O(n) or “linear”. Add it for time and for space, with what n is."
+        return _Judged(GAP, UNCHECKED, told, text)
     if not stated:
         return _not_seen(
             "I didn't find a time or space cost. Mention both next time, even briefly, with what the size stands for."
@@ -608,11 +712,21 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         text += "usual approaches to this problem. It may be right for yours: check it by counting how often each "
         text += "step runs."
         return _Judged(GAP, CONFLICT, _unique(s for s, _ in times), text)
-    if (other := _other_cost(facts, [s for s, _ in stated])) is not None:
+    said = [s for s, _ in stated]
+    if (other := _other_cost(facts, said) or _other_technique(facts, said)) is not None:
         statement, approach = other
         text = f"At {clock(statement.t_ms)} the time you gave isn't the usual one for what you named: I know "
         text += f"“{approach.name}” with {approach.time}. Yours may differ. Count how often each step runs."
         return _Judged(GAP, CONFLICT, [statement], text)
+    if (more := _more_than_it_keeps(facts, said)) is not None:
+        statement, approach = more
+        text = f"At {clock(statement.t_ms)} the space you gave is more than I expected for “{approach.name}”, which "
+        text += "keeps the same few things however long the input is. List what yours keeps. What of it grows?"
+        return _Judged(GAP, CONFLICT, [statement], text)
+    if (forgotten := _forgotten_stack(stated)) is not None:
+        text = f"At {clock(forgotten.t_ms)} you gave a constant space for a recursive version. Each call waits on the "
+        text += "call stack until the one below it is done, so the space grows with the depth. How deep can it get?"
+        return _Judged(GAP, CONFLICT, [forgotten], text)
     if (free := _stores_for_free(facts, stated)) is not None:
         statement, what = free
         text = f"At {clock(statement.t_ms)} you gave a constant space, and you also named {what}. If it can grow with "

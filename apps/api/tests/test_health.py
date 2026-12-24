@@ -21,6 +21,7 @@ async def test_health_reports_version_and_public_flags(client: AsyncClient) -> N
             "audio_public": False,
             "signup_mode": "open",
             "transcription_enabled": False,
+            "transcription_ready": False,
             "maintenance": False,
             "google_sign_in": False,
         },
@@ -42,6 +43,7 @@ async def test_health_reflects_feature_switches() -> None:
         "audio_public": True,
         "signup_mode": "invite",
         "transcription_enabled": True,
+        "transcription_ready": False,
         "maintenance": False,
         "google_sign_in": False,
     }

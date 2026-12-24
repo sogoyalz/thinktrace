@@ -47,7 +47,7 @@ RECORDING_STATUSES = ("uploading", "processing", "final", "failed")
 TRANSCRIPT_SOURCES = ("asr", "typed", "corrected")
 # As in content/coaching/feedback.json, where "snapshot" is also one.
 FINDING_KINDS = ("observed-strength", "observed-gap", "unobserved", "revision", "snapshot")
-FINDING_LEVELS = ("found", "partly", "conflict", "not_observed")
+FINDING_LEVELS = ("found", "partly", "unchecked", "conflict", "not_observed")
 DISPUTE_STATUSES = ("none", "open", "accepted", "rejected")
 
 MAX_SNAPSHOT_BYTES = 65_536

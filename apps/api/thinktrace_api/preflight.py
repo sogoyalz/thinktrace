@@ -175,12 +175,13 @@ def check_tools(settings: Settings) -> Result:
 
 def check_speech(settings: Settings) -> Result:
     if not settings.transcription_enabled:
-        return Result("speech to text", "note", "switched off")
+        return Result("speech to text", "note", "switched off, so feedback uses only what learners type")
     try:
-        Whisper(settings).load()
+        speech = Whisper(settings)
+        speech.load()
     except SpeechUnavailable as error:
         return Result("speech to text", "FAIL", str(error))
-    return Result("speech to text", "ok", f"{settings.speech_model} is ready")
+    return Result("speech to text", "ok", f"{speech.version} is ready")
 
 
 async def run_checks(settings: Settings) -> list[Result]:

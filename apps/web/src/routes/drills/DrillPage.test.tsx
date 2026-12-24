@@ -15,6 +15,7 @@ import {
   REVIEW,
   STUDIO,
 } from '../../test/drills.ts';
+import { expectFocused } from '../../test/focus.ts';
 import { FakePython } from '../../test/practice.ts';
 import { PROGRESS, SAVED, attempt } from '../../test/questions.ts';
 import { renderRoutes } from '../../test/render.tsx';
@@ -62,7 +63,7 @@ const check = async (user: User) => {
 const save = async (user: User) => {
   await user.click(screen.getByRole('radio', { name: 'I got most of it' }));
   await user.click(screen.getByRole('button', { name: 'Save my answer' }));
-  expect(await screen.findByRole('heading', { name: 'Answer saved' })).toHaveFocus();
+  await expectFocused(await screen.findByRole('heading', { name: 'Answer saved' }));
 };
 
 beforeEach(() => {

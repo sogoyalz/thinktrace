@@ -226,7 +226,7 @@ class Worker:
 async def run_workers(context: JobContext, stop: asyncio.Event) -> None:
     """The workers one process needs: one for quick jobs and one for those that take minutes."""
     await asyncio.gather(
-        keep_beating(context.database, f"process-{uuid.uuid4().hex[:8]}", stop),
+        keep_beating(context, f"process-{uuid.uuid4().hex[:8]}", stop),
         Worker(context, without=SLOW_KINDS).run(stop),
         Worker(context, only=SLOW_KINDS).run(stop),
     )

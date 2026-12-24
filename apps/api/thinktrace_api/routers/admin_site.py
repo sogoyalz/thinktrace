@@ -186,6 +186,7 @@ class CriterionStats(BaseModel):
     name: str
     found: int
     partly: int
+    unchecked: int
     conflict: int
     not_observed: int
 

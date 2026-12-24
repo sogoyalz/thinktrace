@@ -36,6 +36,7 @@ from thinktrace_api.feedback.session_rules import (
     NOT_OBSERVED,
     PARTLY,
     REVISION,
+    UNCHECKED,
     UNOBSERVED,
     Finding,
     FindingLevel,
@@ -94,7 +95,7 @@ def levels(findings: list[Finding]) -> dict[str, FindingLevel]:
 
 
 def shown(level: FindingLevel) -> int:
-    return {NOT_OBSERVED: 0, PARTLY: 1, CONFLICT: 1, FOUND: 2}[level]
+    return {NOT_OBSERVED: 0, UNCHECKED: 1, PARTLY: 1, CONFLICT: 1, FOUND: 2}[level]
 
 
 def relevant(demo: dict[str, Any]) -> list[str]:
@@ -174,7 +175,8 @@ def test_failed_tests_and_a_reason_do_not_go_together() -> None:
     assert "do not agree" in failing.explanation
     passing = judge("correctness", record_of(reason, runs=[run("submit", 1), run("submit", 4, t_ms=95_000)]))
     # An earlier draft that failed is not held against the final one.
-    assert passing.level == FOUND
+    # Passing tests do not make the reason right.
+    assert passing.level == UNCHECKED
     assert "can't tell whether the reason holds" in passing.explanation
 
 

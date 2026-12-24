@@ -13,6 +13,7 @@ from tests.conftest import make_settings
 from thinktrace_api.feedback import complexity
 from thinktrace_api.feedback.evidence import TRANSCRIPT, Statement
 from thinktrace_api.feedback.session_rules import Approach, Criterion, ProblemFacts
+from thinktrace_api.speech import engine
 from thinktrace_api.speech.engine import Passage, SpeechUnavailable, Stopped, Whisper, join_sentences
 from thinktrace_api.speech.signals import signals_in
 
@@ -64,8 +65,94 @@ def test_parts_become_passages_and_can_be_stopped(tmp_path: Path, monkeypatch: p
 
 def test_a_model_that_is_not_there_is_never_fetched_by_itself(tmp_path: Path) -> None:
     whisper = Whisper(make_settings(speech_model=str(tmp_path / "nothing-here")))
+    assert not whisper.ready()
     with pytest.raises(SpeechUnavailable):
         whisper.load()
+
+
+class Package:
+    """Stands in for faster-whisper: which chips it has, and which of them fail."""
+
+    def __init__(
+        self, folder: Path, *, will_not_load: tuple[str, ...] = (), will_not_run: tuple[str, ...] = ()
+    ) -> None:
+        self.folder = folder
+        self.will_not_load = will_not_load
+        self.will_not_run = will_not_run
+        self.loaded: list[tuple[str, str]] = []
+
+    def download_model(self, _: str, *, local_files_only: bool) -> str:
+        assert local_files_only
+        return str(self.folder)
+
+    def WhisperModel(self, _: str, *, device: str, compute_type: str, **options: Any) -> Any:  # noqa: N802
+        assert options["local_files_only"] is True
+        if device in self.will_not_load:
+            raise RuntimeError("no such chip")
+        self.loaded.append((device, compute_type))
+        fails = device in self.will_not_run
+
+        class Listening(Model):
+            def transcribe(self, audio: Any, **options: Any) -> tuple[Iterator[Part], None]:
+                parts, about = super().transcribe(audio, **options)
+
+                def heard() -> Iterator[Part]:
+                    yield next(parts)
+                    if fails:
+                        raise RuntimeError("the chip gave up")
+                    yield from parts
+
+                return heard(), about
+
+        return Listening()
+
+
+@pytest.mark.parametrize(
+    ("asked", "chips", "faults", "loaded"),
+    [
+        ("auto", [], {}, [("cpu", "int8")]),
+        ("auto", ["mps"], {}, [("mps", "float16")]),
+        ("auto", ["mps"], {"will_not_load": ("mps",)}, [("cpu", "int8")]),
+        # It gives up in the middle: the CPU starts again from the beginning.
+        ("auto", ["mps"], {"will_not_run": ("mps",)}, [("mps", "float16"), ("cpu", "int8")]),
+        ("cpu", ["mps"], {}, [("cpu", "int8")]),
+    ],
+)
+def test_a_chip_is_used_where_it_works_and_the_cpu_everywhere_else(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    asked: str,
+    chips: list[str],
+    faults: dict[str, tuple[str, ...]],
+    loaded: list[tuple[str, str]],
+) -> None:
+    pytest.importorskip("numpy")
+    package = Package(tmp_path, **faults)
+    monkeypatch.setattr(engine, "_package", lambda: package)
+    monkeypatch.setattr(engine, "_chips", lambda: chips)
+    samples = tmp_path / "samples.raw"
+    samples.write_bytes(b"\0\0" * 1600)
+    whisper = Whisper(make_settings(speech_device=asked))
+    assert not whisper.ready()
+    (tmp_path / "model.bin").touch()
+    assert whisper.ready()
+    words = [p.text for p in whisper.transcribe(samples, lambda: False)]
+    assert words == ["Hello.", "Bye."]
+    assert package.loaded == loaded
+    # What was heard on the chip is kept once, and the next recording does not try it again.
+    whisper.transcribe(samples, lambda: False)
+    assert package.loaded == loaded
+
+
+def test_a_chip_asked_for_by_name_is_not_swapped_for_the_cpu(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(engine, "_package", lambda: Package(tmp_path, will_not_load=("cuda",)))
+    (tmp_path / "model.bin").touch()
+    whisper = Whisper(make_settings(speech_device="cuda"))
+    assert whisper.ready()
+    with pytest.raises(SpeechUnavailable):
+        whisper.load()
+    # From now on learners are told, before they speak.
+    assert not whisper.ready()
 
 
 @pytest.mark.parametrize(

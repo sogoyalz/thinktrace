@@ -7,11 +7,11 @@ export type StoredMode = 'practice' | 'explain_only' | 'debug' | 'simulator';
 export const MODE_LABELS: Readonly<Record<StoredMode, { name: string; about: string }>> = {
   practice: {
     name: 'Solve and explain',
-    about: 'Write the code, run the tests and explain your thinking in your notes as you go.',
+    about: 'Write the code, run the tests and explain your thinking as you go.',
   },
   explain_only: {
     name: 'Explain only',
-    about: 'Plan the solution and explain it in your notes, without writing code.',
+    about: 'Plan the solution and explain it, without writing code.',
   },
   debug: {
     name: 'Debug',

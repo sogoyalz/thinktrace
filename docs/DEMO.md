@@ -71,12 +71,12 @@ def pair_sum(nums, target):
     return []
 ```
 
-Submit, and end the session. Correctness now says "Signs found".
+Submit, and end the session. Correctness now says "Not checked": the tests pass, and your reason is quoted, but the rules cannot tell whether it holds. Open "Show me an input to try".
 
 ## Say what it cannot do
 
-- "**Signs found does not mean right.** On 24 wrong statements that the rules had not seen, 16 still got some praise. I measured that, and it is why there is no score."
-- An example to try: "I use one variable for the minimum, because the minimum never changes when something is popped", on Min Stack. It is wrong, and it is not caught.
+- "**The rules do not understand.** On 37 wrong statements that they had not seen, 4 still got some praise and only 9 were asked about. I measured that. It is why a reason is "Not checked" and there is no score."
+- An example to try: "I use one variable for the minimum, because the minimum never changes when something is popped", on Min Stack. It is wrong. The review quotes it, does not say so, and gives an input that shows it.
 - "Nobody outside the project has tried it yet. Watching five people comes next."
 
 ## If something fails

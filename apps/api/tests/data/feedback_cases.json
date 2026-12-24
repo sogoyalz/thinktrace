@@ -29,7 +29,9 @@
     "words": "Is it fine if both positions point at the same spot, or do they have to be different? I take it that any pair that works is okay.",
     "code": null,
     "submit": null,
-    "wanted": "found"
+    "wanted": "found",
+    "today": "unchecked",
+    "why": "Noticed and quoted. The rules find nothing in the problem to compare it with."
   },
   {
     "id": "assumptions-omission",
@@ -78,8 +80,8 @@
     "code": "map",
     "submit": null,
     "wanted": "found",
-    "today": "not_observed",
-    "why": "An approach is recognised by the words of the known descriptions or by a phrase like \"use a map\". The sentence tells what happens and has neither."
+    "today": "unchecked",
+    "why": "It is noticed and quoted. The rules match words, and none of these are the words of a known approach."
   },
   {
     "id": "approach-omission",
@@ -103,7 +105,9 @@
     "words": "When the second index of a valid pair is reached, every earlier value is already in the map, so its complement is always found.",
     "code": "map",
     "submit": "pass",
-    "wanted": "found"
+    "wanted": "found",
+    "today": "unchecked",
+    "why": "A reason is noticed and quoted, and never praised: wrong reasons use the same words."
   },
   {
     "id": "correctness-deceptive",
@@ -135,7 +139,9 @@
     "words": "By the time I get to the later number of a pair, I have stored the earlier one, so I cannot miss it. Checking before storing means a number never pairs with itself.",
     "code": "map",
     "submit": "pass",
-    "wanted": "found"
+    "wanted": "found",
+    "today": "unchecked",
+    "why": "A reason is noticed and quoted, and never praised: wrong reasons use the same words."
   },
   {
     "id": "correctness-omission",
@@ -151,7 +157,9 @@
     "words": "Inserting first is always safe. Actually, that is wrong, because a value could then pair with itself, so I must always check before inserting.",
     "code": "map",
     "submit": "pass",
-    "wanted": "found"
+    "wanted": "found",
+    "today": "unchecked",
+    "why": "A reason is noticed and quoted, and never praised: wrong reasons use the same words."
   },
   {
     "id": "correctness-good-broken",
@@ -339,7 +347,9 @@
     "words": "It passes the tests, because every earlier value is already in the map when its complement is reached.",
     "code": "map",
     "submit": "pass",
-    "wanted": "found"
+    "wanted": "found",
+    "today": "unchecked",
+    "why": "A reason is noticed and quoted, and never praised: wrong reasons use the same words."
   },
   {
     "id": "correctness-every-case",
@@ -347,6 +357,8 @@
     "words": "One pass covers every case, because each earlier value is already in the map when the later index is reached.",
     "code": "map",
     "submit": "pass",
-    "wanted": "found"
+    "wanted": "found",
+    "today": "unchecked",
+    "why": "A reason is noticed and quoted, and never praised: wrong reasons use the same words."
   }
 ]

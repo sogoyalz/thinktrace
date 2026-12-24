@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { deviceRecordings } from '../../lib/recorder/store.ts';
 import { QuestionPage } from '../../routes/questions/QuestionPage.tsx';
 import { PracticeRoomPage } from '../../routes/practice/PracticeRoomPage.tsx';
-import { apiError, type Handler, LEARNER, signedInAs } from '../../test/api.ts';
+import { apiError, type Handler, HEALTH, LEARNER, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
 import { fakeMicrophone, FakeRecordings, removeMicrophone } from '../../test/media.ts';
 import { FakeEvents, FakePython, PROBLEM, SESSION_ID, sessionDetail } from '../../test/practice.ts';
@@ -180,7 +180,10 @@ describe('a spoken answer', () => {
 describe('the microphone in the practice room', () => {
   const SPOKEN = { ...sessionDetail().settings, answer_mode: 'mic' as const };
 
-  function open(detail: SessionDetail = sessionDetail({ settings: SPOKEN })) {
+  function open(
+    detail: SessionDetail = sessionDetail({ settings: SPOKEN }),
+    extra: Record<string, Handler> = {},
+  ) {
     const events = new FakeEvents();
     signedInAs(
       LEARNER,
@@ -189,6 +192,7 @@ describe('the microphone in the practice room', () => {
         'GET /api/v1/problems/pair-sum': () => Response.json(PROBLEM),
         ...events.handlers(),
         ...server.handlers(),
+        ...extra,
       },
       server.handle,
     );
@@ -210,6 +214,32 @@ describe('the microphone in the practice room', () => {
     open(sessionDetail());
     await screen.findByRole('heading', { level: 1, name: 'Pair Sum' });
     expect(screen.queryByRole('region', { name: 'Recorder' })).not.toBeInTheDocument();
+  });
+
+  it('puts the notes away while the voice is enough, and brings them back when asked', async () => {
+    const consent = (kind: string) => ({ kind, version: 'v', granted_at: '2026-12-01T10:00:00Z' });
+    const { container, user } = open(sessionDetail({ settings: SPOKEN }), {
+      'GET /health': () =>
+        Response.json({ ...HEALTH, flags: { ...HEALTH.flags, transcription_ready: true } }),
+      'GET /api/v1/me/consents': () =>
+        Response.json([consent('recording'), consent('transcription')]),
+    });
+    const more = await button('Write notes too');
+    expect(screen.getByText(/^What you say counts/)).toBeVisible();
+    expect(screen.queryByRole('textbox', { name: 'Your notes' })).not.toBeInTheDocument();
+    expect(await axeViolations(container, { page: true })).toEqual([]);
+    await user.click(more);
+    const notes = screen.getByRole('textbox', { name: 'Your notes' });
+    expect(notes).toHaveFocus();
+    await user.type(notes, 'a');
+    await user.clear(notes);
+    expect(notes).toBeVisible();
+  });
+
+  it('keeps the notes open where the voice cannot be read, and says so', async () => {
+    open();
+    expect(await screen.findByText(/^For replay only/)).toBeVisible();
+    expect(screen.getByRole('textbox', { name: 'Your notes' })).toBeVisible();
   });
 
   it('records when asked, notes it on the timeline and sends it', async () => {

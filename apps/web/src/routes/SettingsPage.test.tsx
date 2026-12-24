@@ -3,7 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { routes } from '../app/routes.ts';
 import { LEARNER, SETTINGS, apiError, signedInAs } from '../test/api.ts';
 import { axeViolations } from '../test/axe.ts';
+import { loadPages } from '../test/pages.ts';
 import { renderRoutes } from '../test/render.tsx';
+
+await loadPages(routes);
 
 const TERMS = { kind: 'terms', version: '2026-12-20', granted_at: '2026-12-01T10:00:00Z' };
 const RECORDING = {
@@ -116,7 +119,7 @@ describe('Settings page', () => {
       .map((call) => JSON.parse(call.body) as unknown);
     expect(changes).toEqual([
       { kind: 'recording', version: '2026-12-20', granted: false },
-      { kind: 'recording', version: '2026-12-20', granted: true },
+      { kind: 'recording', version: '2026-12-23', granted: true },
     ]);
   });
 

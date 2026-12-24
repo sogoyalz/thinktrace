@@ -19,7 +19,7 @@ import { type Drill, type DrillResponse, useDrill } from '../../features/drills/
 import { checkedLists, type DrillContent, readDrill } from '../../features/drills/content.ts';
 import { DebugWork, type TestedCode } from '../../features/drills/DebugWork.tsx';
 import { type Draft, EMPTY_DRAFT, readDraft, writeDraft } from '../../features/drills/draft.ts';
-import { drillPath, drillRef } from '../../features/drills/drillPath.ts';
+import { drillPath, drillRef, drillTitle } from '../../features/drills/drillPath.ts';
 import { DrillReveal } from '../../features/drills/DrillReveal.tsx';
 import { DrillSetup, Hints } from '../../features/drills/DrillWork.tsx';
 import {
@@ -397,8 +397,6 @@ function DrillView({
   const content = readDrill(drill);
   const level = drill.level === null ? null : levelLabel(drill.level);
   const status = drill.progress && progressLabel(drill.progress, openedAt);
-  // Someone is speaking in these.
-  const quoted = ['interruptions', 'pressure', 'consistency'].includes(content.kind);
   const hints =
     content.kind === 'debugging'
       ? content.hint === null
@@ -421,7 +419,7 @@ function DrillView({
               : `Drill ${String(place.number)} of ${String(place.ids.length)} in this set`}
           </span>
         </p>
-        <h1 className="text-3xl">{quoted ? `“${drill.title}”` : drill.title}</h1>
+        <h1 className="text-3xl">{drillTitle(drill.module_id, drill.title)}</h1>
         {/* With no badge before it, the bookmark's own padding would set it in from the edge. */}
         <div className={cx('flex flex-wrap items-center gap-2', !level && !status && '-ml-2')}>
           {level && <Badge tone={level.tone}>{level.name}</Badge>}
