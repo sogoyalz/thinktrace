@@ -8,6 +8,7 @@ results are in docs/SPEECH.md. Never use ElevenLabs clips here.
 
 from __future__ import annotations
 
+import importlib
 import re
 import resource
 import subprocess
@@ -211,7 +212,7 @@ def changes(said: list[str], heard: list[str]) -> int:
 
 
 def say(voice: str, folder: Path) -> Any:
-    import numpy
+    numpy = importlib.import_module("numpy")
 
     file = folder / f"{voice}.wav"
     words = " [[slnc 600]] ".join(sentence for sentence, _ in SENTENCES)
@@ -223,7 +224,7 @@ def say(voice: str, folder: Path) -> Any:
 
 
 def main() -> None:
-    import numpy
+    numpy = importlib.import_module("numpy")
 
     device = sys.argv[1] if len(sys.argv) > 1 else "auto"
     engine = Whisper(get_settings().model_copy(update={"speech_device": device}))
