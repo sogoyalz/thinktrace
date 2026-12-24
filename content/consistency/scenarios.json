@@ -244,7 +244,7 @@
     ],
     "expected": -1
    },
-   "explanation": "The code does what the claim says. Starting the best at the first value fixes it.",
+   "explanation": "The code does what the claim says. The best starts at the first value, so an empty run never counts.",
    "reveal_audio": "dbg-1-05-explanation"
   },
   {
@@ -501,7 +501,7 @@
      3
     ]
    },
-   "explanation": "The code does what the claim says. The left pointer should move up instead, and the right pointer should move down when the sum is too large.",
+   "explanation": "The code does what the claim says. The left pointer moves up when the sum is too small, and the right pointer moves down when it is too large.",
    "reveal_audio": "dbg-1-10-explanation"
   },
   {
@@ -545,7 +545,7 @@
     ],
     "expected": 0
    },
-   "explanation": "The code does what the claim says. The condition must be low less than or equal to high.",
+   "explanation": "The code does what the claim says. The loop runs while low is less than or equal to high, so the last candidate is checked too.",
    "reveal_audio": "dbg-2-01-explanation"
   },
   {
@@ -643,7 +643,7 @@
     ],
     "expected": 1
    },
-   "explanation": "The code does what the claim says. Use less than or equal.",
+   "explanation": "The code does what the claim says. The comparison is less than or equal, so a left half of one element counts as sorted.",
    "reveal_audio": "dbg-2-03-explanation"
   },
   {
@@ -824,7 +824,7 @@
      3
     ]
    },
-   "explanation": "The code does what the claim says. The pop condition should be strictly less than t minus the window.",
+   "explanation": "The code does what the claim says. A request is removed only when it is strictly earlier than t minus the window.",
    "reveal_audio": "dbg-2-06-explanation"
   },
   {
@@ -1354,7 +1354,7 @@
      1
     ]
    },
-   "explanation": "The code does what the claim says. The edge must go from the prerequisite b to the course a.",
+   "explanation": "The code does what the claim says. Each edge goes from the prerequisite b to the course a.",
    "reveal_audio": "dbg-3-05-explanation"
   },
   {

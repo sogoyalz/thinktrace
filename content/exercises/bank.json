@@ -1917,7 +1917,7 @@
           "allowing equal values in either"
         ],
         "hint": "What does each approach compare each node with?",
-        "model_answer": "An inorder traversal must produce strictly increasing values, which needs only the previous value. Passing down bounds checks each node against the tightest ancestor limits. Both are linear time; the bounds version can stop at the first bad node without finishing the traversal."
+        "model_answer": "An inorder traversal must produce strictly increasing values, which needs only the previous value. Passing down bounds checks each node against the tightest ancestor limits. Both are linear time, and both can stop at the first bad node."
       },
       {
         "id": "ex-compare-2-05",
