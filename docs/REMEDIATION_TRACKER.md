@@ -28,13 +28,13 @@ The audit read about 56 source files in depth and measured the rest by tests and
 | TT-14 | High | Feedback has never been compared with people | Open: procedure ready, needs people | V |
 | TT-15 | High | No person has reviewed the teaching content | Open: tools ready, needs a person | V |
 | TT-16 | High | Nobody has listened to the audio | Open: 10 of 2,282 heard, on 23 December 2026, and two of them are to be recorded again; the rest needs a person | V |
-| TT-17 | High | The right to publish the audio is not settled | Open: playing on the site is decided, the provider's terms are not settled | B (with audio), V |
+| TT-17 | High | The right to publish the audio is not settled | Mitigated: playing on the site is decided, and the provider's public pages allow it, also after the plan ends. Whether that is enough is the owner's to say | B (with audio), V |
 | TT-18 | Medium | No licence chosen | Resolved | |
-| TT-19 | Medium | No address for security reports | Open: the repository is public since 24 December 2026, and GitHub's form is still off. The owner can turn it on now | V |
+| TT-19 | Medium | No address for security reports | Resolved: GitHub's private form is on since 24 December 2026 | V |
 | TT-20 | Low | Provider details in tracked files | Open: harmless, owner accepts or removes | |
 | TT-21 | High | Never deployed | Open: rehearsed, owner decides | B, V |
 | TT-22 | Medium | Firefox, Safari, phones and screen readers untested | Mitigated | V |
-| TT-23 | Medium | Pull requests skip browser tests; branch unprotected and misnamed | Mitigated: the checks run on pull requests, the protection of the branch is the owner's and still off | V |
+| TT-23 | Medium | Pull requests skip browser tests; branch unprotected and misnamed | Mitigated: the checks run on pull requests, and the branch is protected since 24 December 2026. Its name is left | V |
 | TT-24 | Info | Sign-up says whether an address has an account; no second step at sign-in | Accepted | |
 | TT-25 | Info | Results are computed in the learner's browser | Accepted | |
 | TT-26 | Info | Two advisories in the editor's copy of a library | Accepted | |
@@ -127,10 +127,10 @@ The audit read about 56 source files in depth and measured the rest by tests and
 
 ### TT-15 and TT-16. Content nobody approved, sound nobody heard
 
-- **Ready.** `tools/content_review.py` lists all 966 items in the order of their importance, marks what a program noticed, plays the clips, and records who approved which exact text. A changed text loses its approval. The listening page for the sound existed already. [CONTENT_REVIEW.md](CONTENT_REVIEW.md) explains both, and keeps apart what a program checked, what a person read and what a person heard.
-- **Done meanwhile.** The 30 problems and 287 knowledge answers were read once for technical mistakes: no false statement, four inexact ones corrected.
+- **Ready.** `tools/content_review.py` lists all 1,086 items in the order of their importance, marks what a program noticed, plays the clips, and records who approved which exact text. A changed text loses its approval. The listening page for the sound existed already. [CONTENT_REVIEW.md](CONTENT_REVIEW.md) explains both, and keeps apart what a program checked, what a person read and what a person heard.
+- **Done meanwhile.** The 30 problems and 287 knowledge answers were read once for technical mistakes: no false statement, four inexact ones corrected. On 24 December 2026 the rest was read as well: three small mistakes, corrected. The written answers of the 120 spoken exercises were missing from the list; they are on it now, and a test keeps them there.
 - **Tests.** `tests/test_content_review.py`: nothing is approved without a named person.
-- **Blocker.** A person's time. 0 of 966 items are approved. 10 of 2,282 clips are recorded as heard: eight approved, two to record again.
+- **Blocker.** A person's time. 0 of 1,086 items are approved. 10 of 2,282 clips are recorded as heard: eight approved, two to record again.
 
 ### TT-13. Outdated documents
 
@@ -140,9 +140,9 @@ The audit read about 56 source files in depth and measured the rest by tests and
 
 ### TT-17 to TT-20. What only the owner can decide
 
-- **What blocked the source.** TT-18 did, and the source is public since 24 December 2026: the licence file said things that would be false in a public repository. The owner chose MIT for the code and CC BY-NC-SA 4.0 for the content on 22 December 2026, and both are applied. TT-19 could only be finished once the repository was public, because GitHub offers the form only there. It is public now, and the form is still off. TT-20 names a plan, credits and public ids of voices, no key and no account; it needs a yes, not a repair. TT-17 is about the recordings, which are not in the repository. The owner chose on 22 December 2026 that every visitor hears them on the site. It stays open until the provider has answered in writing about use after the paid plan ends, and its use policy and age rule have been checked. Handing out the files is not part of that choice.
+- **What blocked the source.** TT-18 did, and the source is public since 24 December 2026: the licence file said things that would be false in a public repository. The owner chose MIT for the code and CC BY-NC-SA 4.0 for the content on 22 December 2026, and both are applied. TT-19 could only be finished once the repository was public, because GitHub offers the form only there. The form is on since 24 December 2026. TT-20 names a plan, credits and public ids of voices, no key and no account; it needs a yes, not a repair. TT-17 is about the recordings, which are not in the repository. The owner chose on 22 December 2026 that every visitor hears them on the site. The provider's help pages, its use policy and its age rule were read on 24 December 2026 and allow this use, also after the paid plan ends (`content/audio/rights.json`). Whether public pages are enough, or a written answer is wanted, is the owner's to say. Handing out the files is not part of that choice.
 - **Ready.** [LICENSING.md](LICENSING.md) has the licences and their scope. [OWNER_DECISIONS.md](OWNER_DECISIONS.md) has the choices for the recordings, the security address and the provider details, and how to carry each out. `THIRD_PARTY_NOTICES.md` lists every package that ships, written and checked by `scripts/third_party.py`. [PUBLISHING.md](PUBLISHING.md) has the steps.
-- **Blocker.** The owner's decisions that are left: the provider's terms, the security address and the provider details.
+- **Blocker.** The owner's decisions that are left: whether the provider's public pages are enough, and the provider details.
 
 ### TT-21. Never deployed
 
@@ -161,7 +161,7 @@ The audit read about 56 source files in depth and measured the rest by tests and
 
 - **Fix.** Pull requests now run the journeys for signing up, practising, running code and security. It ran there with the first pull requests, on 23 December 2026.
 - **Seen after the push.** The checks failed on `632d856`: two new tests need the API's packages, which that job did not install. It does now, and the job passes on `739d22e`. On `4bc1a11` all six jobs passed, every journey among them.
-- **Blocker.** Renaming and protecting the branch are the owner's, in GitHub's settings.
+- **Protected** on 24 December 2026: four checks must pass, no force push, no deletion. Renaming it is the owner's, in GitHub's settings.
 
 ### TT-24 to TT-26. Known and accepted
 

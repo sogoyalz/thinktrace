@@ -156,3 +156,67 @@ def test_a_way_that_the_rules_do_not_know_counts_only_when_the_tests_passed() ->
     assert "I can't tell whether it works" in text
     assert approach("fail")[0] == "unchecked"
     assert approach("pass")[0] == "found"
+
+
+@pytest.mark.parametrize(
+    ("problem", "words"),
+    [
+        ("duplicate-check", "Edge cases I would try: an empty list gives False and one element gives False."),
+        ("pair-sum", "I would test an empty list and a list with two equal numbers."),
+    ],
+)
+def test_cases_to_try_are_not_taken_for_the_approach(problem: str, words: str) -> None:
+    passed = RunFact("r1", 900_000, 1, "submit", "pass", 9, 9)
+    findings = {f.criterion_id: f for f in evaluate(load_facts(problem), replace(record_of(words), runs=[passed]))}
+    assert findings["approach"].level == "not_observed"
+    assert findings["testing"].level in ("found", "partly")
+
+
+def test_cases_to_try_are_not_quoted_beside_the_approach() -> None:
+    way = "I keep a set of seen values, and stop at the first value that is already in the set."
+    tests = "Edge cases I would try: an empty list gives False and one element gives False."
+    findings = {f.criterion_id: f for f in evaluate(load_facts("duplicate-check"), record_of(f"{way} {tests}"))}
+    assert [e.quote for e in findings["approach"].evidence] == [way]
+    assert tests in [e.quote for e in findings["testing"].evidence]
+
+
+@pytest.mark.parametrize(
+    ("problem", "words"),
+    [
+        ("balanced-delimiters", "I push every opening bracket on a stack, and at the end I check the stack is empty."),
+        ("fewest-coins", "For each amount I try every coin and keep the fewest, and zero needs no coin."),
+    ],
+)
+def test_a_step_that_checks_something_is_still_the_approach(problem: str, words: str) -> None:
+    findings = {f.criterion_id: f for f in evaluate(load_facts(problem), record_of(words))}
+    assert [e.quote for e in findings["approach"].evidence] == [words]
+
+
+@pytest.mark.parametrize(
+    ("problem", "words", "level"),
+    [
+        ("course-order", "The time is V plus E.", "unchecked"),
+        ("course-order", "That's V plus E time.", "unchecked"),
+        ("shortest-grid-route", "Rows times columns time and space.", "unchecked"),
+        ("fewest-coins", "Time is amount times the number of coins, and space is the amount.", "unchecked"),
+        ("anagram-groups", "Sorting each word costs k log k, so n times k log k in total.", "unchecked"),
+        ("top-k-frequent", "n plus d log k.", "unchecked"),
+        # No cost, or one that is denied:
+        ("pair-sum", "Every time I add left plus right and compare it with the target.", "not_observed"),
+        ("pair-sum", "It takes three times longer.", "not_observed"),
+        ("pair-sum", "It is not O(n log n).", "not_observed"),
+    ],
+)
+def test_a_cost_of_two_sizes_is_quoted_and_not_judged(problem: str, words: str, level: str) -> None:
+    assert _cost(problem, words) == level
+
+
+@pytest.mark.parametrize("problem", ["pair-sum", "tree-depth"])
+def test_what_the_rules_miss_is_not_said_to_be_missing(problem: str) -> None:
+    """They can only say that they did not recognise it: the learner may have said it another way."""
+    passed = RunFact("r1", 900_000, 1, "submit", "pass", 9, 9)
+    record = replace(record_of("Here we go."), code=[CodeVersion(1, 0)])
+    for runs in ([], [passed]):
+        for finding in evaluate(load_facts(problem), replace(record, runs=runs)):
+            if finding.criterion_id in ("approach", "correctness", "complexity"):
+                assert "didn't recognise" in finding.explanation

@@ -24,7 +24,7 @@
      "function": "all_subsets_bitmask",
      "time": "O(n 2^n)",
      "space": "O(1) besides output",
-     "prefer_when": "n is small and you want a loop with no recursion; each number from zero to two to the n is a subset"
+     "prefer_when": "n is small and you want a loop with no recursion; the bits of each number from zero to two to the n minus one say which values are in"
     },
     {
      "id": "iterative",

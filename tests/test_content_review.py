@@ -36,6 +36,16 @@ def test_everything_is_listed_once_in_the_order_of_the_review() -> None:
     )
 
 
+def test_the_written_answers_of_the_spoken_exercises_are_listed() -> None:
+    """The scripts hold only the questions. A learner reads the answers too."""
+    listed = {i.id: i for i in items()}
+    sets = json.loads((review.CONTENT / "exercises" / "bank.json").read_text(encoding="utf-8"))["sets"]
+    exercises = [e for entries in sets.values() for e in entries]
+    assert len(exercises) == 120
+    for exercise in exercises:
+        assert listed[f"exercises/{exercise['id']}"].body["model_answer"] == exercise["model_answer"]
+
+
 def test_nothing_counts_until_a_person_decides() -> None:
     record = empty()
     notices(ITEM)

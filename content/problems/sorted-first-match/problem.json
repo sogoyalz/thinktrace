@@ -16,7 +16,7 @@
   "output": "the first matching index, or -1",
   "constraints": [
     "0 <= len(nums) <= 10^5",
-    "nums is sorted in non-decreasing order"
+    "the list is sorted non-decreasing"
   ],
   "starter_code": "def sorted_first_match(nums: list[int], target: int) -> int:\n    pass\n",
   "lessons": [

@@ -8,7 +8,7 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 
 | | Decision | What the code does until you decide |
 |---|---|---|
-| [ ] | **D1** Sound on the public site. The owner chose it on 22 December 2026. Still to do: the provider's written answer on use after the paid plan ends, its use policy, and the age rule ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 3) | Public sound is **on**, also in the staging and production templates. For a text-only launch set `AUDIO_PUBLIC=false`, check that the page **Switches** does not turn it on again, and do not upload the clips. Admins and listed testers can still hear clips that are there |
+| [ ] | **D1** Sound on the public site. The owner chose it on 22 December 2026. The provider's public pages allow it, also after the paid plan ends. Still to do: say whether that is enough for you ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 3) | Public sound is **on**, also in the staging and production templates. For a text-only launch set `AUDIO_PUBLIC=false`, check that the page **Switches** does not turn it on again, and do not upload the clips. Admins and listed testers can still hear clips that are there |
 | [ ] | **D2** Which hosts for the website, the API, the database and the files, and in which region? | Works with any. `DEPLOYMENT.md` lists what each must offer |
 | [ ] | **D3** Offer "Continue with Google" at launch, next to e-mail and password? | Both exist. Google is off until the API has its two keys |
 | [ ] | **D4** Offer speech to text at launch? It needs a bigger server | Off |
@@ -45,7 +45,7 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 
 - [ ] The clips on the admin page **Audio clips** that are listed first have been listened to, starting with `sd-leaderboard-walkthrough`, which may drop the word "update".
 - [ ] The lessons, questions and feedback texts have been read by a person, as `CONTENT_REVIEW.md` describes. They are drafts made with AI help, and the pages say so.
-- [ ] **The rights to the sound:** the owner decided on 22 December 2026 that every visitor hears the lessons, and `content/audio/rights.json` says so. Before the site opens, check the two open points in `OWNER_DECISIONS.md`: use after the paid plan ends, and the prohibited use policy. The page **Switches** can turn sound off at once.
+- [ ] **The rights to the sound:** the owner decided on 22 December 2026 that every visitor hears the lessons, and `content/audio/rights.json` says so. The use policy and the use after the paid plan ends were looked up on 24 December 2026. Before the site opens, settle the open point in `OWNER_DECISIONS.md`, 3. The page **Switches** can turn sound off at once.
 
 ## 5. Legal and privacy
 

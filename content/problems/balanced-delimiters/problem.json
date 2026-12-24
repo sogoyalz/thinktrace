@@ -15,7 +15,7 @@
   "output": "True or False",
   "constraints": [
     "0 <= len(s) <= 10^4",
-    "s contains only the six bracket characters"
+    "the string contains only the six bracket characters"
   ],
   "starter_code": "def balanced_delimiters(s: str) -> bool:\n    pass\n",
   "lessons": [

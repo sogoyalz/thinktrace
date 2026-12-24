@@ -40,6 +40,17 @@ async function press(page: Page, ...names: string[]) {
   for (const name of names) await page.getByRole('button', { name, exact: true }).click();
 }
 
+test('the start button is whole in a window of medium size', async ({ page }) => {
+  await page.setViewportSize({ width: 1211, height: 908 });
+  await signInAsSharedLearner(page);
+  await page.goto('/simulator?problem=stair-ways');
+  await press(page, 'Go to the interview');
+  await expect(page.getByText(/open the link we sent to/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start the interview' })).toBeInViewport({
+    ratio: 1,
+  });
+});
+
 test('a whole mock interview, reloaded in the middle, replays exactly', async ({ page }) => {
   test.setTimeout(240_000 * PACE);
   await signInAsSharedLearner(page);

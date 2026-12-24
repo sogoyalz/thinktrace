@@ -64,6 +64,10 @@ On 24 December 2026 the level "Not checked" came in. Signs found: strong intervi
 
 On 24 December 2026, later the same day, replies that turned down right answers were mended. Strong interviews and those that recover are unchanged. The strong ones with every sentence denied: signs found 10.7% to 11.3%, with what is quoted 14.0% to 14.7%. Nonsense with reason words: still 0.6%, with what is quoted 5.6% to 6.7%. The 43 written cases are unchanged. Of the 132 cases below two moved, from "Not observed" to "Not checked". Everything: [FEEDBACK_REPORT.md](../FEEDBACK_REPORT.md).
 
+## After revision 11
+
+On 24 December 2026 "I didn't find" became "I didn't recognise", costs of two sizes are quoted, and test cases are no longer quoted as the approach. Interviews that recover, found or quoted: 77.2% to 77.8%. Everything else here and all 132 cases below: unchanged. More: [FEEDBACK_REPORT.md](../FEEDBACK_REPORT.md).
+
 ## Changing a rule
 
 `tests/test_feedback_cases.py` compares every number with `tests/data/feedback_baseline.json`. When a change is meant, raise `RULES_REVISION`, freeze the numbers again and say here what moved.

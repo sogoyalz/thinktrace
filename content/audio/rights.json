@@ -6,7 +6,7 @@
   "plan_name": "Creator (monthly)",
   "plan_verified_on": "2026-12-14",
   "subscription_end_utc": null,
-  "commercial_use_on_plan": "Yes, on a paid plan: terms of use, section 1(c), last updated 2026-10-09, read 2026-12-22. Uses must also keep to the prohibited use policy, which was not read again.",
+  "commercial_use_on_plan": "Yes, on a paid plan: terms of use, section 1(c), last updated 2026-10-09, read 2026-12-22. Uses must also keep to the prohibited use policy, read 2026-12-24: nothing in it was found to stand against this use. Products aimed at people under 18 need the provider's written yes; ThinkTrace is for adults.",
   "voices": {
     "interviewer": {
       "voice_id": "XrExE9yKIg1WjnnlVkGX",
@@ -41,7 +41,7 @@
   },
   "permitted_uses": {
     "private_playback_in_thinktrace": "yes, on a paid plan",
-    "bundled_in_public_demo": "playing inside the public website: yes, by the owner's decision of 2026-12-22. No rule against it was found in the terms; whether anything changes when the paid plan ends is not stated clearly",
+    "bundled_in_public_demo": "playing inside the public website: yes, by the owner's decision of 2026-12-22. The provider's help pages, read 2026-12-24, say that what was made during a paid plan may be used commercially without an end, also after the plan; services in beta are left out. This is their public documentation, not an answer to the owner",
     "standalone_audio_redistribution": "unknown - do not publish",
     "ai_training_or_evaluation_dataset": "not permitted by default (use policy)"
   },
@@ -50,7 +50,9 @@
     "https://elevenlabs.io/docs/overview/administration/billing",
     "https://elevenlabs.io/pricing/api",
     "https://elevenlabs.io/use-policy",
-    "https://elevenlabs.io/terms-of-use"
+    "https://elevenlabs.io/terms-of-use",
+    "https://elevenlabs.io/docs/help-center/account/general/what-happens-to-my-content-after-my-subscription-ends",
+    "https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform"
   ],
   "public_packaging_decision": "2026-12-22, owner: every visitor can hear the lessons on the website. The files stay out of the repository and are not offered for download",
   "account_status_on_check": "active",

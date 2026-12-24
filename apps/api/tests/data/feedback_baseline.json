@@ -1,6 +1,6 @@
 {
   "engine": "rules-v3",
-  "rules_revision": 10,
+  "rules_revision": 11,
   "sessions": {
     "strong": {
       "cases": 25,
@@ -192,7 +192,7 @@
     "recover": {
       "cases": 30,
       "found_share": 0.611,
-      "seen_share": 0.772,
+      "seen_share": 0.778,
       "levels": {
         "assumptions": {
           "partly": 6,
@@ -214,8 +214,8 @@
         "complexity": {
           "partly": 17,
           "found": 9,
-          "not_observed": 4,
-          "unchecked": 0
+          "unchecked": 1,
+          "not_observed": 3
         },
         "testing": {
           "found": 29,

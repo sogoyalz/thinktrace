@@ -83,6 +83,11 @@ def claims(text: str) -> list[Claim]:
     return found
 
 
+def names_a_cost(text: str) -> bool:
+    """Whether the text has a cost in it at all, also one that it denies."""
+    return _CLAIM.search(text) is not None
+
+
 def without_costs(text: str) -> str:
     """What is left when the costs and the words "time" and "space" are taken out."""
     return re.sub(r"\b(?:time|space|memory|extra|complexity|cost)\b", " ", _CLAIM.sub(" ", text), flags=re.IGNORECASE)

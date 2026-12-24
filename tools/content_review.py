@@ -153,6 +153,9 @@ def _drills(content: Path) -> Iterator[Item]:
                 body[path.name] = path.read_text(encoding="utf-8")
             title = entry.get("title") or entry.get("prompt") or entry.get("line") or entry["id"]
             yield Item(f"{folder}/{entry['id']}", step, title, body)
+    for exercises in _json(content / "exercises/bank.json")["sets"].values():
+        for entry in exercises:
+            yield Item(f"exercises/{entry['id']}", 8, entry["prompt"], entry)
 
 
 def _texts(value: Any, key: str = "") -> Iterator[str]:
