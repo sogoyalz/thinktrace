@@ -1,6 +1,6 @@
 {
   "about": "The versions of the texts people agree to. The website sends 'current'; the API refuses anything that is not in 'accepted'. When a text changes in meaning, give it a new date here. Keep the old one in 'accepted' only for as long as pages opened before the change may still send it.",
   "terms": { "current": "2026-12-22", "accepted": ["2026-12-22"] },
-  "recording": { "current": "2026-12-20", "accepted": ["2026-12-20"] },
+  "recording": { "current": "2026-12-23", "accepted": ["2026-12-20", "2026-12-23"] },
   "transcription": { "current": "2026-12-20", "accepted": ["2026-12-20"] }
 }

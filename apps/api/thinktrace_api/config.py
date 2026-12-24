@@ -103,9 +103,11 @@ class Settings(BaseSettings):
     # to be started; elsewhere `thinktrace-api worker` runs on its own.
     worker_in_api: bool | None = None
 
-    # Turning recordings into text (the TRANSCRIPTION switch): a model's name or folder, the CPU
-    # threads it may use, and how many minutes of recordings each learner may have done in a day.
+    # Turning recordings into text (the TRANSCRIPTION switch): a model's name or folder, where it
+    # runs ("auto": a graphics chip it can use, or else the CPU), the CPU threads it may use, and how
+    # many minutes of recordings each learner may have done in a day.
     speech_model: str = "small.en"
+    speech_device: Literal["auto", "cpu", "mps", "cuda"] = "auto"
     speech_threads: int = Field(default=4, ge=1, le=64)
     transcription_minutes_per_day: int = Field(default=60, ge=1)
 
@@ -130,7 +132,9 @@ class Settings(BaseSettings):
 
     # Feature switches
     audio_public: bool = True
-    transcription_enabled: bool = False
+    # On by itself this does nothing: a server without the speech model says so, and a learner's
+    # recording is only read after they agree to it.
+    transcription_enabled: bool = True
 
     @field_validator("allowed_hosts", "trusted_proxies", mode="before")
     @classmethod

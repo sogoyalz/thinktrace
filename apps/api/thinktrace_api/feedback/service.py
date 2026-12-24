@@ -335,6 +335,9 @@ async def evaluate_session(db: AsyncSession, session: PracticeSession) -> uuid.U
         )
     output = {
         "statements": len(record.statements),
+        "written": sum(s.source == NOTE for s in record.statements),
+        "spoken": sum(s.source == TRANSCRIPT for s in record.statements),
+        "code": record.final_code is not None,
         "runs": len(record.runs),
         "levels": dict(Counter(f.level for f in judged)),
     }

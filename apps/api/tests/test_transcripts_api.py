@@ -60,6 +60,9 @@ class Listener:
         self.missing = missing
         self.sizes: list[int] = []
 
+    def ready(self) -> bool:
+        return not self.missing
+
     def transcribe(self, samples: Path, should_stop: Callable[[], bool]) -> list[Passage]:
         self.sizes.append(samples.stat().st_size)
         if self.missing:
@@ -154,6 +157,8 @@ async def test_a_spoken_session_gets_a_transcript_and_feedback_that_quotes_it(
     assert [(e["kind"], e["t_ms"], e["quote"], e["source_id"]) for e in evidence] == [
         ("transcript", 3900, TIMED.text, body["segments"][1]["id"])
     ]
+    basis = (await ada.get(f"/sessions/{session_id}/review"))["basis"]
+    assert basis == {"written": 0, "spoken": 2, "code": False, "runs": 0}
 
 
 async def test_nothing_is_transcribed_without_consent_and_asking_says_so(
@@ -161,10 +166,13 @@ async def test_nothing_is_transcribed_without_consent_and_asking_says_so(
 ) -> None:
     await session.execute(update(Consent).where(Consent.kind == "transcription").values(revoked_at=datetime.now(UTC)))
     await session.commit()
-    _, recording_id = await spoken_session(ada, tmp_path)
+    session_id, recording_id = await spoken_session(ada, tmp_path)
     listener = Listener(ASKED)
     await work(listener)
     assert (await transcript(ada, recording_id))["status"] == "none"
+    # The review says that none of the spoken words are in the feedback.
+    basis = (await ada.get(f"/sessions/{session_id}/review"))["basis"]
+    assert basis == {"written": 0, "spoken": 0, "code": False, "runs": 0}
     refused = await ada.send("POST", f"/recordings/{recording_id}/transcribe")
     assert code(refused) == (403, "transcription_consent_required")
     assert listener.sizes == []
@@ -300,6 +308,42 @@ async def test_deleting_a_recording_takes_its_words_out_of_the_feedback(
     session.expire_all()
     assert await session.scalar(select(Transcript.id)) is None
     assert len((await session.scalars(select(Evaluation.id))).all()) == 1
+
+
+async def test_deleting_a_recording_ends_the_work_that_waits_for_it(
+    ada: Speaker, work: Work, session: AsyncSession, tmp_path: Path
+) -> None:
+    session_id, recording_id = await spoken_session(ada, tmp_path)
+    await work(None, only=frozenset({FINALIZE_RECORDING}))
+    assert (await transcript(ada, recording_id))["status"] == "working"
+    assert (await ada.send("DELETE", f"/recordings/{recording_id}")).status_code == 204
+    listener = Listener(TIMED)
+    await work(listener)
+    assert listener.sizes == []  # nobody listened to it
+    assert await session.scalar(select(Transcript.id)) is None
+    review = await ada.get(f"/sessions/{session_id}/review")
+    assert (review["status"], review["basis"]["spoken"]) == ("ready", 0)
+
+
+async def test_a_recording_deleted_while_it_is_listened_to_leaves_no_words(
+    ada: Speaker, work: Work, session: AsyncSession, tmp_path: Path, connection: AsyncConnection
+) -> None:
+    session_id, recording_id = await spoken_session(ada, tmp_path)
+    await work(None, only=frozenset({FINALIZE_RECORDING}))
+    loop = asyncio.get_running_loop()
+
+    class Slow(Listener):
+        def transcribe(self, samples: Path, should_stop: Callable[[], bool]) -> list[Passage]:
+            deleted = asyncio.run_coroutine_threadsafe(ada.send("DELETE", f"/recordings/{recording_id}"), loop)
+            assert deleted.result(timeout=30).status_code == 204
+            return super().transcribe(samples, should_stop)
+
+    listener = Slow(TIMED)
+    await work(listener)
+    assert len(listener.sizes) == 1  # it was heard, and then thrown away
+    session.expire_all()
+    assert await session.scalar(select(Transcript.id)) is None
+    assert TIMED.text not in str(await ada.get(f"/sessions/{session_id}/review"))
 
 
 async def test_feedback_begun_before_there_were_words_is_deleted_with_them(

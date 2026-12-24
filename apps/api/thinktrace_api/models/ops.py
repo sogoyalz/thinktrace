@@ -53,6 +53,8 @@ class WorkerBeat(Base):
     name: Mapped[str] = mapped_column(primary_key=True)
     started_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
     seen_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
+    # Whether it can turn speech into text: switched on, and the model is there.
+    speech_ready: Mapped[bool] = mapped_column(server_default=text("false"))
 
 
 class ClipReport(Base):

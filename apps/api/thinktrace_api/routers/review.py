@@ -83,6 +83,16 @@ class FindingOut(BaseModel):
     dispute_reason: str | None
 
 
+class BasisOut(BaseModel):
+    """What the feedback was made from."""
+
+    # Sentences in the notes, and sentences said out loud that were turned into text.
+    written: int
+    spoken: int
+    code: bool
+    runs: int
+
+
 class ReviewOut(BaseModel):
     session_id: uuid.UUID
     # working: feedback is being prepared; `findings` may still hold the previous one.
@@ -90,6 +100,8 @@ class ReviewOut(BaseModel):
     status: ReviewStatus
     engine: str | None
     evaluated_at: datetime | None
+    # Null for feedback made before this was kept.
+    basis: BasisOut | None
     findings: list[FindingOut]
 
 
@@ -167,6 +179,11 @@ async def _findings(db: AsyncSession, session: PracticeSession, evaluation: Eval
     return found
 
 
+def _basis(evaluation: Evaluation) -> BasisOut | None:
+    made_from = {name: evaluation.output.get(name) for name in BasisOut.model_fields}
+    return None if None in made_from.values() else BasisOut.model_validate(made_from)
+
+
 async def _review(db: AsyncSession, session: PracticeSession) -> ReviewOut:
     status, evaluation = await review_state(db, session)
     return ReviewOut(
@@ -174,6 +191,7 @@ async def _review(db: AsyncSession, session: PracticeSession) -> ReviewOut:
         status=status,
         engine=evaluation.engine if evaluation else None,
         evaluated_at=evaluation.evaluated_at if evaluation else None,
+        basis=_basis(evaluation) if evaluation else None,
         findings=await _findings(db, session, evaluation) if evaluation else [],
     )
 

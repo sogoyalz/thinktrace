@@ -121,11 +121,12 @@ def speech_model(
     """Check that the model that turns speech into text can be loaded."""
     settings = get_settings()
     try:
-        Whisper(settings).load(download=download)
+        speech = Whisper(settings)
+        speech.load(download=download)
     except SpeechUnavailable as error:
         typer.echo(f"Not ready: {error}. See docs/DEVELOPMENT.md.", err=True)
         raise typer.Exit(code=1) from None
-    typer.echo(f"Ready: {settings.speech_model}.")
+    typer.echo(f"Ready: {speech.engine} {speech.version}.")
 
 
 @cli.command("show-config")

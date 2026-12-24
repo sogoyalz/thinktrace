@@ -276,6 +276,7 @@ async def test_health_shows_the_stored_switches_but_never_the_testers(
         "audio_public": True,
         "signup_mode": "invite",
         "transcription_enabled": False,
+        "transcription_ready": False,
         "maintenance": False,
         "google_sign_in": False,
     }

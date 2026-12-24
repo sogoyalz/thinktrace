@@ -46,6 +46,8 @@ class Flags:
     signup_mode: SignupMode
     audio_testers: frozenset[str] = field(default=frozenset())
     maintenance: bool = False
+    # Not a switch: whether a worker is running that can turn speech into text (jobs/heartbeat.py).
+    speech_ready: bool = False
     # Not a switch: on when the environment has the keys for it.
     google_sign_in: bool = False
 
@@ -64,6 +66,7 @@ class Flags:
             "audio_public": self.audio_public,
             "signup_mode": self.signup_mode.value,
             "transcription_enabled": self.transcription_enabled,
+            "transcription_ready": self.transcription_enabled and self.speech_ready,
             "maintenance": self.maintenance,
             "google_sign_in": self.google_sign_in,
         }

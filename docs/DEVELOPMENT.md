@@ -125,13 +125,15 @@ The `thinktrace-api db` commands and Alembic read `DATABASE_URL`. For the local 
 
 ### Turning recordings into text locally
 
-It is off by default. To try it:
+It is switched on, but does nothing until the model is installed. Until then learners read that their voice is only for replay. To install it:
 
-1. In `apps/api`, run `uv sync --extra speech`, then `uv run thinktrace-api speech-model`. If that says the model is not there, run it once with `--download` (about 500 MB, from the Hugging Face hub).
-2. Start the API with `TRANSCRIPTION_ENABLED=true`, or turn on **TRANSCRIPTION** under **Switches** in the admin pages.
-3. Record something in a practice session, end it, and agree on the review page.
+1. In `apps/api`, run `uv sync --extra speech`, then `uv run thinktrace-api speech-model`. If that says the model is not there, run it once with `--download` (about 500 MB, from the Hugging Face hub). A later `uv sync` without `--extra speech` removes the package again.
+2. Start the API again. `/health` says `"transcription_ready": true`. If it does not, look whether your own `.env` still says `TRANSCRIPTION_ENABLED=false`, or **TRANSCRIPTION** is off under **Switches** in the admin pages.
+3. Set up a practice session, choose to speak, and agree to have recordings turned into text.
 
-- `SPEECH_MODEL` takes another model's name or a folder. `SPEECH_THREADS` says how many CPU threads it may use. The worker keeps the model in memory after the first recording (about 1.1 GB for `small.en`).
+How well it hears, how fast it is and what it needs: [SPEECH.md](SPEECH.md).
+
+- `SPEECH_MODEL` takes another model's name or a folder. `SPEECH_DEVICE` says where it runs; `auto` tries the graphics chip first. `SPEECH_THREADS` says how many CPU threads it may use. The worker keeps the model in memory after the first recording (about 1.1 GB for `small.en`).
 - The browser test `e2e/transcript.spec.ts` needs the model and the `say` command of macOS, and is skipped without them.
 - Never use ElevenLabs clips to try it out (section 2, rule 5 of the build plan).
 
