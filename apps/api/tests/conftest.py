@@ -84,7 +84,8 @@ class StubDatabase(Database):
 # Without a reachable server these tests are skipped, unless REQUIRE_DB_TESTS=1 (CI), where
 # they fail instead.
 
-TEST_DB_NAME = "thinktrace_test"
+# Made new and dropped by each run. Runs at the same time need a name each.
+TEST_DB_NAME = os.environ.get("TEST_DB_NAME") or "thinktrace_test"
 
 
 def _server_url(database: str) -> str:

@@ -1,510 +1,510 @@
 {
- "engine": "rules-v2",
- "rules_revision": 9,
- "sessions": {
-  "strong": {
-   "cases": 25,
-   "found_share": 0.747,
-   "seen_share": 0.913,
-   "levels": {
-    "assumptions": {
-     "found": 24,
-     "partly": 1,
-     "unchecked": 0
+  "engine": "rules-v2",
+  "rules_revision": 9,
+  "sessions": {
+    "strong": {
+      "cases": 25,
+      "found_share": 0.747,
+      "seen_share": 0.913,
+      "levels": {
+        "assumptions": {
+          "found": 24,
+          "partly": 1,
+          "unchecked": 0
+        },
+        "approach": {
+          "found": 25,
+          "unchecked": 0
+        },
+        "correctness": {
+          "unchecked": 25,
+          "found": 0
+        },
+        "complexity": {
+          "partly": 11,
+          "found": 14,
+          "unchecked": 0
+        },
+        "testing": {
+          "found": 25,
+          "unchecked": 0
+        },
+        "communication": {
+          "found": 24,
+          "partly": 1,
+          "unchecked": 0
+        }
+      }
     },
-    "approach": {
-     "found": 25,
-     "unchecked": 0
+    "strong, words shuffled": {
+      "cases": 25,
+      "found_share": 0.0,
+      "seen_share": 0.0,
+      "levels": {
+        "assumptions": {
+          "not_observed": 25,
+          "found": 0,
+          "unchecked": 0
+        },
+        "approach": {
+          "not_observed": 25,
+          "found": 0,
+          "unchecked": 0
+        },
+        "correctness": {
+          "not_observed": 25,
+          "found": 0,
+          "unchecked": 0
+        },
+        "complexity": {
+          "not_observed": 25,
+          "found": 0,
+          "unchecked": 0
+        },
+        "testing": {
+          "not_observed": 25,
+          "found": 0,
+          "unchecked": 0
+        },
+        "communication": {
+          "not_observed": 25,
+          "found": 0,
+          "unchecked": 0
+        }
+      }
     },
-    "correctness": {
-     "unchecked": 25,
-     "found": 0
+    "strong, shuffled in each sentence": {
+      "cases": 25,
+      "found_share": 0.02,
+      "seen_share": 0.027,
+      "levels": {
+        "assumptions": {
+          "not_observed": 24,
+          "found": 1,
+          "unchecked": 0
+        },
+        "approach": {
+          "not_observed": 24,
+          "found": 1,
+          "unchecked": 0
+        },
+        "correctness": {
+          "not_observed": 24,
+          "unchecked": 1,
+          "found": 0
+        },
+        "complexity": {
+          "not_observed": 24,
+          "partly": 1,
+          "found": 0,
+          "unchecked": 0
+        },
+        "testing": {
+          "not_observed": 24,
+          "found": 1,
+          "unchecked": 0
+        },
+        "communication": {
+          "not_observed": 24,
+          "partly": 1,
+          "found": 0,
+          "unchecked": 0
+        }
+      }
     },
-    "complexity": {
-     "partly": 11,
-     "found": 14,
-     "unchecked": 0
+    "strong, every sentence denied": {
+      "cases": 25,
+      "found_share": 0.107,
+      "seen_share": 0.14,
+      "levels": {
+        "assumptions": {
+          "not_observed": 19,
+          "partly": 5,
+          "found": 1,
+          "unchecked": 0
+        },
+        "approach": {
+          "not_observed": 20,
+          "found": 3,
+          "partly": 2,
+          "unchecked": 0
+        },
+        "correctness": {
+          "not_observed": 20,
+          "unchecked": 5,
+          "found": 0
+        },
+        "complexity": {
+          "partly": 11,
+          "found": 12,
+          "conflict": 2,
+          "unchecked": 0
+        },
+        "testing": {
+          "not_observed": 25,
+          "found": 0,
+          "unchecked": 0
+        },
+        "communication": {
+          "partly": 25,
+          "found": 0,
+          "unchecked": 0
+        }
+      }
     },
-    "testing": {
-     "found": 25,
-     "unchecked": 0
+    "strong, told about another problem": {
+      "cases": 25,
+      "found_share": 0.0,
+      "seen_share": 0.0,
+      "levels": {
+        "assumptions": {
+          "not_observed": 25,
+          "found": 0,
+          "unchecked": 0
+        },
+        "approach": {
+          "not_observed": 25,
+          "found": 0,
+          "unchecked": 0
+        },
+        "correctness": {
+          "not_observed": 25,
+          "found": 0,
+          "unchecked": 0
+        },
+        "complexity": {
+          "not_observed": 25,
+          "found": 0,
+          "unchecked": 0
+        },
+        "testing": {
+          "not_observed": 25,
+          "found": 0,
+          "unchecked": 0
+        },
+        "communication": {
+          "not_observed": 25,
+          "found": 0,
+          "unchecked": 0
+        }
+      }
     },
-    "communication": {
-     "found": 24,
-     "partly": 1,
-     "unchecked": 0
+    "recover": {
+      "cases": 30,
+      "found_share": 0.611,
+      "seen_share": 0.772,
+      "levels": {
+        "assumptions": {
+          "partly": 6,
+          "found": 17,
+          "not_observed": 5,
+          "unchecked": 2
+        },
+        "approach": {
+          "found": 28,
+          "partly": 2,
+          "unchecked": 0
+        },
+        "correctness": {
+          "unchecked": 27,
+          "not_observed": 1,
+          "conflict": 2,
+          "found": 0
+        },
+        "complexity": {
+          "partly": 17,
+          "found": 9,
+          "not_observed": 4,
+          "unchecked": 0
+        },
+        "testing": {
+          "found": 29,
+          "not_observed": 1,
+          "unchecked": 0
+        },
+        "communication": {
+          "found": 27,
+          "partly": 3,
+          "unchecked": 0
+        }
+      }
+    },
+    "recover, words shuffled": {
+      "cases": 30,
+      "found_share": 0.0,
+      "seen_share": 0.0,
+      "levels": {
+        "assumptions": {
+          "not_observed": 30,
+          "found": 0,
+          "unchecked": 0
+        },
+        "approach": {
+          "not_observed": 30,
+          "found": 0,
+          "unchecked": 0
+        },
+        "correctness": {
+          "not_observed": 30,
+          "found": 0,
+          "unchecked": 0
+        },
+        "complexity": {
+          "not_observed": 30,
+          "found": 0,
+          "unchecked": 0
+        },
+        "testing": {
+          "not_observed": 30,
+          "found": 0,
+          "unchecked": 0
+        },
+        "communication": {
+          "not_observed": 30,
+          "found": 0,
+          "unchecked": 0
+        }
+      }
+    },
+    "recover, shuffled in each sentence": {
+      "cases": 30,
+      "found_share": 0.072,
+      "seen_share": 0.094,
+      "levels": {
+        "assumptions": {
+          "not_observed": 26,
+          "partly": 2,
+          "found": 2,
+          "unchecked": 0
+        },
+        "approach": {
+          "not_observed": 25,
+          "found": 3,
+          "partly": 2,
+          "unchecked": 0
+        },
+        "correctness": {
+          "not_observed": 25,
+          "unchecked": 4,
+          "conflict": 1,
+          "found": 0
+        },
+        "complexity": {
+          "not_observed": 26,
+          "found": 1,
+          "partly": 3,
+          "unchecked": 0
+        },
+        "testing": {
+          "not_observed": 25,
+          "found": 5,
+          "unchecked": 0
+        },
+        "communication": {
+          "not_observed": 25,
+          "found": 2,
+          "partly": 3,
+          "unchecked": 0
+        }
+      }
+    },
+    "recover, every sentence denied": {
+      "cases": 30,
+      "found_share": 0.056,
+      "seen_share": 0.067,
+      "levels": {
+        "assumptions": {
+          "not_observed": 23,
+          "partly": 6,
+          "found": 1,
+          "unchecked": 0
+        },
+        "approach": {
+          "not_observed": 21,
+          "partly": 6,
+          "found": 3,
+          "unchecked": 0
+        },
+        "correctness": {
+          "not_observed": 27,
+          "unchecked": 2,
+          "conflict": 1,
+          "found": 0
+        },
+        "complexity": {
+          "partly": 15,
+          "not_observed": 9,
+          "found": 6,
+          "unchecked": 0
+        },
+        "testing": {
+          "not_observed": 30,
+          "found": 0,
+          "unchecked": 0
+        },
+        "communication": {
+          "partly": 30,
+          "found": 0,
+          "unchecked": 0
+        }
+      }
+    },
+    "recover, told about another problem": {
+      "cases": 30,
+      "found_share": 0.011,
+      "seen_share": 0.017,
+      "levels": {
+        "assumptions": {
+          "not_observed": 30,
+          "found": 0,
+          "unchecked": 0
+        },
+        "approach": {
+          "not_observed": 29,
+          "found": 1,
+          "unchecked": 0
+        },
+        "correctness": {
+          "not_observed": 29,
+          "unchecked": 1,
+          "found": 0
+        },
+        "complexity": {
+          "not_observed": 29,
+          "conflict": 1,
+          "found": 0,
+          "unchecked": 0
+        },
+        "testing": {
+          "not_observed": 29,
+          "found": 1,
+          "unchecked": 0
+        },
+        "communication": {
+          "not_observed": 29,
+          "partly": 1,
+          "found": 0,
+          "unchecked": 0
+        }
+      }
+    },
+    "weak": {
+      "cases": 30,
+      "found_share": 0.05,
+      "seen_share": 0.05,
+      "levels": {
+        "assumptions": {
+          "not_observed": 26,
+          "found": 3,
+          "partly": 1,
+          "unchecked": 0
+        },
+        "approach": {
+          "partly": 18,
+          "not_observed": 7,
+          "found": 5,
+          "unchecked": 0
+        },
+        "correctness": {
+          "not_observed": 30,
+          "found": 0,
+          "unchecked": 0
+        },
+        "complexity": {
+          "not_observed": 22,
+          "partly": 8,
+          "found": 0,
+          "unchecked": 0
+        },
+        "testing": {
+          "not_observed": 30,
+          "found": 0,
+          "unchecked": 0
+        },
+        "communication": {
+          "partly": 28,
+          "not_observed": 1,
+          "found": 1,
+          "unchecked": 0
+        }
+      }
+    },
+    "nonsense with reason words": {
+      "cases": 30,
+      "found_share": 0.006,
+      "seen_share": 0.056,
+      "levels": {
+        "assumptions": {
+          "not_observed": 26,
+          "unchecked": 3,
+          "partly": 1,
+          "found": 0
+        },
+        "approach": {
+          "not_observed": 26,
+          "partly": 2,
+          "unchecked": 2,
+          "found": 0
+        },
+        "correctness": {
+          "not_observed": 26,
+          "unchecked": 4,
+          "found": 0
+        },
+        "complexity": {
+          "not_observed": 30,
+          "found": 0,
+          "unchecked": 0
+        },
+        "testing": {
+          "not_observed": 30,
+          "found": 0,
+          "unchecked": 0
+        },
+        "communication": {
+          "not_observed": 26,
+          "found": 1,
+          "partly": 3,
+          "unchecked": 0
+        }
+      }
     }
-   }
   },
-  "strong, words shuffled": {
-   "cases": 25,
-   "found_share": 0.0,
-   "seen_share": 0.0,
-   "levels": {
-    "assumptions": {
-     "not_observed": 25,
-     "found": 0,
-     "unchecked": 0
+  "answers": {
+    "its own key points": {
+      "cases": 287,
+      "points_matched": 1.0,
+      "answers_with_every_point": 287
     },
-    "approach": {
-     "not_observed": 25,
-     "found": 0,
-     "unchecked": 0
+    "key points, words shuffled": {
+      "cases": 287,
+      "points_matched": 0.237,
+      "answers_with_every_point": 20
     },
-    "correctness": {
-     "not_observed": 25,
-     "found": 0,
-     "unchecked": 0
+    "key points, as a bag of words": {
+      "cases": 287,
+      "points_matched": 0.38,
+      "answers_with_every_point": 93
     },
-    "complexity": {
-     "not_observed": 25,
-     "found": 0,
-     "unchecked": 0
+    "key points, each denied": {
+      "cases": 287,
+      "points_matched": 0.007,
+      "answers_with_every_point": 0
     },
-    "testing": {
-     "not_observed": 25,
-     "found": 0,
-     "unchecked": 0
+    "another question's key points": {
+      "cases": 287,
+      "points_matched": 0.01,
+      "answers_with_every_point": 0
     },
-    "communication": {
-     "not_observed": 25,
-     "found": 0,
-     "unchecked": 0
+    "the question said back": {
+      "cases": 287,
+      "points_matched": 0.017,
+      "answers_with_every_point": 0
+    },
+    "does not know": {
+      "cases": 287,
+      "points_matched": 0.0,
+      "answers_with_every_point": 0
     }
-   }
-  },
-  "strong, shuffled in each sentence": {
-   "cases": 25,
-   "found_share": 0.02,
-   "seen_share": 0.027,
-   "levels": {
-    "assumptions": {
-     "not_observed": 24,
-     "found": 1,
-     "unchecked": 0
-    },
-    "approach": {
-     "not_observed": 24,
-     "found": 1,
-     "unchecked": 0
-    },
-    "correctness": {
-     "not_observed": 24,
-     "unchecked": 1,
-     "found": 0
-    },
-    "complexity": {
-     "not_observed": 24,
-     "partly": 1,
-     "found": 0,
-     "unchecked": 0
-    },
-    "testing": {
-     "not_observed": 24,
-     "found": 1,
-     "unchecked": 0
-    },
-    "communication": {
-     "not_observed": 24,
-     "partly": 1,
-     "found": 0,
-     "unchecked": 0
-    }
-   }
-  },
-  "strong, every sentence denied": {
-   "cases": 25,
-   "found_share": 0.107,
-   "seen_share": 0.14,
-   "levels": {
-    "assumptions": {
-     "not_observed": 19,
-     "partly": 5,
-     "found": 1,
-     "unchecked": 0
-    },
-    "approach": {
-     "not_observed": 20,
-     "found": 3,
-     "partly": 2,
-     "unchecked": 0
-    },
-    "correctness": {
-     "not_observed": 20,
-     "unchecked": 5,
-     "found": 0
-    },
-    "complexity": {
-     "partly": 11,
-     "found": 12,
-     "conflict": 2,
-     "unchecked": 0
-    },
-    "testing": {
-     "not_observed": 25,
-     "found": 0,
-     "unchecked": 0
-    },
-    "communication": {
-     "partly": 25,
-     "found": 0,
-     "unchecked": 0
-    }
-   }
-  },
-  "strong, told about another problem": {
-   "cases": 25,
-   "found_share": 0.0,
-   "seen_share": 0.0,
-   "levels": {
-    "assumptions": {
-     "not_observed": 25,
-     "found": 0,
-     "unchecked": 0
-    },
-    "approach": {
-     "not_observed": 25,
-     "found": 0,
-     "unchecked": 0
-    },
-    "correctness": {
-     "not_observed": 25,
-     "found": 0,
-     "unchecked": 0
-    },
-    "complexity": {
-     "not_observed": 25,
-     "found": 0,
-     "unchecked": 0
-    },
-    "testing": {
-     "not_observed": 25,
-     "found": 0,
-     "unchecked": 0
-    },
-    "communication": {
-     "not_observed": 25,
-     "found": 0,
-     "unchecked": 0
-    }
-   }
-  },
-  "recover": {
-   "cases": 30,
-   "found_share": 0.611,
-   "seen_share": 0.772,
-   "levels": {
-    "assumptions": {
-     "partly": 6,
-     "found": 17,
-     "not_observed": 5,
-     "unchecked": 2
-    },
-    "approach": {
-     "found": 28,
-     "partly": 2,
-     "unchecked": 0
-    },
-    "correctness": {
-     "unchecked": 27,
-     "not_observed": 1,
-     "conflict": 2,
-     "found": 0
-    },
-    "complexity": {
-     "partly": 17,
-     "found": 9,
-     "not_observed": 4,
-     "unchecked": 0
-    },
-    "testing": {
-     "found": 29,
-     "not_observed": 1,
-     "unchecked": 0
-    },
-    "communication": {
-     "found": 27,
-     "partly": 3,
-     "unchecked": 0
-    }
-   }
-  },
-  "recover, words shuffled": {
-   "cases": 30,
-   "found_share": 0.0,
-   "seen_share": 0.0,
-   "levels": {
-    "assumptions": {
-     "not_observed": 30,
-     "found": 0,
-     "unchecked": 0
-    },
-    "approach": {
-     "not_observed": 30,
-     "found": 0,
-     "unchecked": 0
-    },
-    "correctness": {
-     "not_observed": 30,
-     "found": 0,
-     "unchecked": 0
-    },
-    "complexity": {
-     "not_observed": 30,
-     "found": 0,
-     "unchecked": 0
-    },
-    "testing": {
-     "not_observed": 30,
-     "found": 0,
-     "unchecked": 0
-    },
-    "communication": {
-     "not_observed": 30,
-     "found": 0,
-     "unchecked": 0
-    }
-   }
-  },
-  "recover, shuffled in each sentence": {
-   "cases": 30,
-   "found_share": 0.072,
-   "seen_share": 0.094,
-   "levels": {
-    "assumptions": {
-     "not_observed": 26,
-     "partly": 2,
-     "found": 2,
-     "unchecked": 0
-    },
-    "approach": {
-     "not_observed": 25,
-     "found": 3,
-     "partly": 2,
-     "unchecked": 0
-    },
-    "correctness": {
-     "not_observed": 25,
-     "unchecked": 4,
-     "conflict": 1,
-     "found": 0
-    },
-    "complexity": {
-     "not_observed": 26,
-     "found": 1,
-     "partly": 3,
-     "unchecked": 0
-    },
-    "testing": {
-     "not_observed": 25,
-     "found": 5,
-     "unchecked": 0
-    },
-    "communication": {
-     "not_observed": 25,
-     "found": 2,
-     "partly": 3,
-     "unchecked": 0
-    }
-   }
-  },
-  "recover, every sentence denied": {
-   "cases": 30,
-   "found_share": 0.056,
-   "seen_share": 0.067,
-   "levels": {
-    "assumptions": {
-     "not_observed": 23,
-     "partly": 6,
-     "found": 1,
-     "unchecked": 0
-    },
-    "approach": {
-     "not_observed": 21,
-     "partly": 6,
-     "found": 3,
-     "unchecked": 0
-    },
-    "correctness": {
-     "not_observed": 27,
-     "unchecked": 2,
-     "conflict": 1,
-     "found": 0
-    },
-    "complexity": {
-     "partly": 15,
-     "not_observed": 9,
-     "found": 6,
-     "unchecked": 0
-    },
-    "testing": {
-     "not_observed": 30,
-     "found": 0,
-     "unchecked": 0
-    },
-    "communication": {
-     "partly": 30,
-     "found": 0,
-     "unchecked": 0
-    }
-   }
-  },
-  "recover, told about another problem": {
-   "cases": 30,
-   "found_share": 0.011,
-   "seen_share": 0.017,
-   "levels": {
-    "assumptions": {
-     "not_observed": 30,
-     "found": 0,
-     "unchecked": 0
-    },
-    "approach": {
-     "not_observed": 29,
-     "found": 1,
-     "unchecked": 0
-    },
-    "correctness": {
-     "not_observed": 29,
-     "unchecked": 1,
-     "found": 0
-    },
-    "complexity": {
-     "not_observed": 29,
-     "conflict": 1,
-     "found": 0,
-     "unchecked": 0
-    },
-    "testing": {
-     "not_observed": 29,
-     "found": 1,
-     "unchecked": 0
-    },
-    "communication": {
-     "not_observed": 29,
-     "partly": 1,
-     "found": 0,
-     "unchecked": 0
-    }
-   }
-  },
-  "weak": {
-   "cases": 30,
-   "found_share": 0.05,
-   "seen_share": 0.05,
-   "levels": {
-    "assumptions": {
-     "not_observed": 26,
-     "found": 3,
-     "partly": 1,
-     "unchecked": 0
-    },
-    "approach": {
-     "partly": 18,
-     "not_observed": 7,
-     "found": 5,
-     "unchecked": 0
-    },
-    "correctness": {
-     "not_observed": 30,
-     "found": 0,
-     "unchecked": 0
-    },
-    "complexity": {
-     "not_observed": 22,
-     "partly": 8,
-     "found": 0,
-     "unchecked": 0
-    },
-    "testing": {
-     "not_observed": 30,
-     "found": 0,
-     "unchecked": 0
-    },
-    "communication": {
-     "partly": 28,
-     "not_observed": 1,
-     "found": 1,
-     "unchecked": 0
-    }
-   }
-  },
-  "nonsense with reason words": {
-   "cases": 30,
-   "found_share": 0.006,
-   "seen_share": 0.056,
-   "levels": {
-    "assumptions": {
-     "not_observed": 26,
-     "unchecked": 3,
-     "partly": 1,
-     "found": 0
-    },
-    "approach": {
-     "not_observed": 26,
-     "partly": 2,
-     "unchecked": 2,
-     "found": 0
-    },
-    "correctness": {
-     "not_observed": 26,
-     "unchecked": 4,
-     "found": 0
-    },
-    "complexity": {
-     "not_observed": 30,
-     "found": 0,
-     "unchecked": 0
-    },
-    "testing": {
-     "not_observed": 30,
-     "found": 0,
-     "unchecked": 0
-    },
-    "communication": {
-     "not_observed": 26,
-     "found": 1,
-     "partly": 3,
-     "unchecked": 0
-    }
-   }
   }
- },
- "answers": {
-  "its own key points": {
-   "cases": 287,
-   "points_matched": 1.0,
-   "answers_with_every_point": 287
-  },
-  "key points, words shuffled": {
-   "cases": 287,
-   "points_matched": 0.237,
-   "answers_with_every_point": 20
-  },
-  "key points, as a bag of words": {
-   "cases": 287,
-   "points_matched": 0.38,
-   "answers_with_every_point": 93
-  },
-  "key points, each denied": {
-   "cases": 287,
-   "points_matched": 0.007,
-   "answers_with_every_point": 0
-  },
-  "another question's key points": {
-   "cases": 287,
-   "points_matched": 0.01,
-   "answers_with_every_point": 0
-  },
-  "the question said back": {
-   "cases": 287,
-   "points_matched": 0.017,
-   "answers_with_every_point": 0
-  },
-  "does not know": {
-   "cases": 287,
-   "points_matched": 0.0,
-   "answers_with_every_point": 0
-  }
- }
 }
