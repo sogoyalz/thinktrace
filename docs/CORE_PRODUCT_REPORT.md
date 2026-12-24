@@ -1,6 +1,6 @@
 # Core product: what changed, and what it is worth
 
-24 December 2026. Work on the default branch at `17e3baa`, in five branches. Nothing of it is merged or deployed.
+24 December 2026. Work on the default branch at `17e3baa`, in five branches. It was merged the same day with pull request 7, as `7d52e31`. Nothing is deployed. This report describes the work at that point, with the feedback rules of revision 9; [FEEDBACK_REPORT.md](FEEDBACK_REPORT.md) has what changed since.
 
 **In short:** spoken words now reach the feedback where the server can listen, and the site says plainly when they do not. The feedback praises wrong statements far less. **It still cannot tell whether an argument is right.** Nobody outside the project has used any of this.
 
@@ -69,7 +69,7 @@ On one Mac, with all five branches together:
 | Speed limits | Every page and every API route within its limit |
 | Rehearsal of a deployment | Every step passed, with the two new database revisions, sound on and off, and a backup restored. Going back to `17e3baa` first failed: that version could not list a session set to "Speak and type". With the step now in [DEPLOYMENT.md](DEPLOYMENT.md) it passed, back and forward again |
 
-**Skipped or not done:** Safari and WebKit, on the owner's decision. Firefox. Real phones, a real microphone, screen readers. Gitleaks was not available this time; the new commits were searched for keys and names by hand, and nothing was found. GitHub has not run any of this. There, the spoken interview and the journey for speech to text are skipped, because its computers have neither the voice nor the model.
+**Skipped or not done:** Safari and WebKit, on the owner's decision. Firefox. Real phones, a real microphone, screen readers. Gitleaks was not available this time; the new commits were searched for keys and names by hand, and nothing was found. On GitHub all six jobs passed on the merged commit (run 51585627754). There, the spoken interview and the journey for speech to text are skipped, because its computers have neither the voice nor the model.
 
 ## 5. Speed and what it needs
 

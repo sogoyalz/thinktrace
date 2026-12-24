@@ -5,6 +5,7 @@
 ## In short
 
 - The website is built and runs on a developer's computer. It has never been deployed.
+- The source is public on GitHub since 24 December 2026, by the owner's decision. The steps that belong right after that are still open ([PUBLISHING.md](PUBLISHING.md)).
 - An audit on 22 December 2026 found 28 problems. [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md) says what became of each.
 - Of the engineering plan, phases 1 and 2 are closed: all six jobs passed on GitHub on `4bc1a11` ([PHASE_2_REPORT.md](PHASE_2_REPORT.md)). Phase 3 is built and pushed ([PHASE_3_REPORT.md](PHASE_3_REPORT.md)). On GitHub one browser test failed there through a fault of its own, since mended, and all the code was then reviewed ([FULL_REVIEW.md](FULL_REVIEW.md)). Of phases 4 and 5, what a program can prepare is ready; the rest needs people and hosting ([RELEASE_DECISION.md](RELEASE_DECISION.md)).
 - After that came work on speech, feedback, the first visit and the tests: [CORE_PRODUCT_REPORT.md](CORE_PRODUCT_REPORT.md) has what changed, before and after, and what is still weak.
@@ -13,7 +14,7 @@
 
 | Ready for | Answer |
 |---|---|
-| Publishing the source | Not yet: the owner's yes to two questions ([RELEASE_READINESS_REPORT.md](RELEASE_READINESS_REPORT.md)) |
+| Publishing the source | Done on 24 December 2026. Not yet on: private security reports, secret scanning, protection of the main branch ([PUBLISHING.md](PUBLISHING.md)) |
 | A private beta | Not yet: no hosting. The code and the steps are rehearsed |
 | Public version 1.0 | Not yet: also needs content review, a check of the feedback by people, and tests on real devices |
 
@@ -46,11 +47,11 @@ The words are drafts made with AI help. The voices are made by a computer.
 
 ## Checks
 
-Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 24 December 2026, on the core product work put together. The rest: 22 December, unless it says otherwise.
+Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 24 December 2026, on the core product work put together; everything but the speed again after the repair of the feedback (revision 10). The rest: 22 December, unless it says otherwise.
 
 | Check | Result |
 |---|---|
-| API tests, with a real database | 1,343 passed: 1,337 without the speech package, as on GitHub, and 6 that need it |
+| API tests, with a real database | 1,387 passed: 1,381 without the speech package, as on GitHub, and 6 that need it |
 | Website unit tests | 888 passed |
 | Content and tool tests | 1,423 passed |
 | Browser journeys in Chrome | 79 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
@@ -65,7 +66,7 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 24 Decem
 
 These were run on this Mac.
 
-**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3, `898b4d4`, did not pass the same day (run 51275423744): five jobs passed, and in the sixth 72 journeys passed, 1 was skipped and 1 failed. The cause was in the test and is mended ([FULL_REVIEW.md](FULL_REVIEW.md)). With the review, all six jobs passed on the default branch, `3aa1e4c` (run 51366324085), and with the feedback work on `7e41eaf` (run 51370226568), merged as `40eec48` with the same files. Each time 73 journeys passed and 1 was skipped. Pull request 6 followed, `17e3baa`, with all six jobs passed (run 51483289989). The core product work has not run there.
+**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3, `898b4d4`, did not pass the same day (run 51275423744): five jobs passed, and in the sixth 72 journeys passed, 1 was skipped and 1 failed. The cause was in the test and is mended ([FULL_REVIEW.md](FULL_REVIEW.md)). With the review, all six jobs passed on the default branch, `3aa1e4c` (run 51366324085), and with the feedback work on `7e41eaf` (run 51370226568), merged as `40eec48` with the same files. Each time 73 journeys passed and 1 was skipped. Pull request 6 followed, `17e3baa`, with all six jobs passed (run 51483289989). The core product work was merged with pull request 7; on the merged commit, `7d52e31`, all six jobs passed on 24 December 2026 (run 51585627754).
 
 | Speed | Result |
 |---|---|

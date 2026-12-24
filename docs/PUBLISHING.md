@@ -1,25 +1,28 @@
 # Making the repository public
 
-Do these in order. Nothing here has been done. Decisions 4 to 7 in [OWNER_DECISIONS.md](OWNER_DECISIONS.md) come first.
+**The owner made it public on 24 December 2026.** Not every step before the switch was done first. A tick below means that it was looked up or run on that day; the rest is still to do, and **"Right after" is the urgent part**: the security policy sends people to a form that is not turned on.
 
 ## Before
 
 - [x] Licence chosen; `LICENSE`, `README.md` and `CONTRIBUTING.md` changed.
 - [x] `.github/SECURITY.md` names GitHub's private form.
-- [ ] Provider details: kept or removed.
-- [ ] Every check on GitHub is green on the commit to be published.
-- [ ] `git ls-files | grep -Ei '\.(mp3|wav|webm|m4a|pem|key|env)$'` prints nothing.
-- [ ] A search for secrets in the files **and the whole history** finds nothing, on that very commit: `gitleaks git .` and `gitleaks dir .` in a fresh copy from GitHub. If one is ever found: withdraw the secret at its provider first. Removing it from the files is not enough.
-- [ ] `git ls-remote --heads origin` shows only the branches meant for the public. `backup/before-clean-history` is not among them.
+- [ ] Provider details: kept or removed. They are public now, and stay in the history either way.
+- [x] Every check on GitHub is green on the commit that is public: `7d52e31`, run 51585627754.
+- [x] `git ls-files | grep -Ei '\.(mp3|wav|webm|m4a|pem|key|env)$'` prints nothing.
+- [ ] A search for secrets in the files **and the whole history** finds nothing, on that very commit: `gitleaks git .` and `gitleaks dir .` in a fresh copy from GitHub. If one is ever found: withdraw the secret at its provider first. Removing it from the files is not enough. Gitleaks last ran on 23 December 2026 and found nothing. **It has not read the commits of 24 December**; they were only searched by hand, and nothing was found.
+- [x] `backup/before-clean-history` is not among the branches of `git ls-remote --heads origin`.
+- [ ] Eleven branches of finished work are still there beside the main one. They hold nothing that the main branch does not, and can be deleted.
 - [ ] The files that old workflow runs stored are deleted, or have expired. They were looked through on 22 December 2026: nothing private, and nothing worth keeping. Runs since then store new ones of the same kind.
-- [ ] You are fine with your e-mail address in every commit, or have chosen another way ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 7).
-- [ ] A fresh copy, made without being signed in to anything, starts with the steps in the README.
+- [ ] New commits hide your e-mail address, if you want that. The ones that are public show it ([OWNER_DECISIONS.md](OWNER_DECISIONS.md), 7).
+- [x] A fresh copy, made without being signed in to anything, starts with the steps in the README.
 
 ## The switch
 
-- [ ] GitHub: Settings, General, Danger Zone, Change visibility. Only the owner does this.
+- [x] GitHub: Settings, General, Danger Zone, Change visibility. Only the owner does this.
 
 ## Right after
+
+Looked up on 24 December 2026: private vulnerability reports, secret scanning, push protection and the protection of the main branch are all **off**.
 
 - [ ] At once, because the security policy points to it, turn on private vulnerability reports: Settings, Advanced Security, or
 

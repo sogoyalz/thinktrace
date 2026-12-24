@@ -1,6 +1,34 @@
 # Feedback that misleads less: what was done
 
-Two rounds. The second, of 24 December 2026, comes first.
+Three rounds. The newest comes first.
+
+## Third round: right answers that were turned down (revision 10)
+
+24 December 2026. A check of the whole project tried 72 new statements, written with computer help like the others, and found right answers that got a wrong reply. This round mends those replies and adds nothing else. **The rules understand no more than before.**
+
+| What a learner said | Revision 9 | Revision 10 |
+|---|---|---|
+| "Each cell is visited a constant number of times, so rows times columns" | "Check this": taken for a constant time | The cost of one step is not taken for the cost of the whole |
+| "Each lookup in the map takes constant time" | "Check this" | "Some signs", and no accusation |
+| A right explanation of Stair Ways, Min Stack, Merge Sorted Lists or Cycle Check | "Your words fit another problem much better" | Read as usual. A few shared everyday words are no longer enough to say so |
+| "Plain recursion for the two smaller stairs, so linear time" | "The time is one of the usual ones" | "Check this": without stored results it is exponential |
+| "This works because …", in words the rules do not know | "I didn't find a reason" | "Not checked", with the quote |
+| "The time grows with the length of the list, and so does the memory" | "I didn't find a cost" | "Not checked", with the quote |
+
+**What moved in the four frozen sets, 456 cases.** Three levels, all of right statements, from "Not observed" to "Not checked". No statement gained or lost praise, and none is newly accused.
+
+| Set | The label exactly, before and after | Right statements noticed | Wrong statements praised |
+|---|---:|---:|---:|
+| Development, 105 | 54.3%, 54.3% | the same | 0 of 28, the same |
+| Holdout, 106 | 49.1%, 49.1% | 53 to 54 of 70 | the same |
+| Unseen, 132 | 54.5%, 54.5% | 63 to 65 of 84 | the same |
+| Sealed, 113 | 41.6%, 41.6% | 56 of 67, the same | 4 of 37, the same |
+
+- **No measured gain in telling right from wrong.** It still recognises 9 of 37 wrong statements in the sealed set. In that set nothing moved at all.
+- **A small step back.** Of the strong interviews with every sentence denied, signs are found in 11.3% of the parts (10.7% before). Nonsense with reason words is quoted as "Not checked" a little more often.
+- The mended examples are now tests in `tests/test_feedback_validity.py`, with right answers beside them that look alike and must not be accused. They were written while mending, so passing them is no forecast. All four sets have been seen: a new claim needs a new set.
+- Learners who say what a slow recursion would cost, only to leave it, are the usual case. So the question about plain recursion is asked only when nothing else in their words points to another way, and it will miss some.
+
 
 ## Second round: what cannot be checked is not praised (revision 9)
 

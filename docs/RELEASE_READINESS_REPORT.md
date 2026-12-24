@@ -2,6 +2,8 @@
 
 Written on 22 December 2026 and brought up to date the same evening, after the checks on GitHub had run on `739d22e` (`739d22ec9300454e16873ddeca524a9046b6a297`). It is a report of that day; [STATUS.md](STATUS.md) is kept up to date.
 
+> **Since then:** the owner made the repository public on 24 December 2026. The verdict below is the one of 22 December and is not changed. What still has to be done is in [PUBLISHING.md](PUBLISHING.md).
+
 ## Verdict on publishing the source: NO-GO until two questions are answered
 
 The code is ready. Two different searches found no secret, no known defect stands in the way, and the licences are in place (TT-18). What is left are two answers only the owner can give, because they cannot be taken back:

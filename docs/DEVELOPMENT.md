@@ -180,7 +180,7 @@ If maintenance mode locks you out, sign in as an admin: signing in always works.
 | Server image | builds `infra/Dockerfile` and tries it | the main branch only |
 | Speed limits | `scripts/perf.sh` | the main branch only, after the others pass |
 
-- A private repository has a monthly allowance of free minutes, and the last two jobs use most of them. A newer push cancels an older run.
+- The repository is public, so the minutes are free. A newer push cancels an older run.
 - When a journey fails, its trace is kept with the run for a week.
 - If the main branch gets another name, change it at the top of the workflow.
 - Commit `pnpm-lock.yaml` and both `uv.lock` files with every dependency change. The workflow refuses to install when they do not match.

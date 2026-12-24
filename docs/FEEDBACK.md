@@ -37,7 +37,7 @@ The same session always gives the same feedback. `ENGINE` names the rules; resul
 
 ## What was measured
 
-`cd apps/api && uv run python -m thinktrace_api.feedback.check_rules` spoils interviews that were written for teaching and counts how often something is still found. On 24 December 2026, revision 9:
+`cd apps/api && uv run python -m thinktrace_api.feedback.check_rules` spoils interviews that were written for teaching and counts how often something is still found. On 24 December 2026, revision 10:
 
 | Words given to the rules | Signs found | Found, or quoted as not checked |
 |---|---|---|
@@ -47,14 +47,14 @@ The same session always gives the same feedback. `ENGINE` names the rules; resul
 | Strong, all words shuffled | 0.0% | 0.0% |
 | Strong, shuffled inside each sentence | 2.0% | 2.7% |
 | Strong, set beside another problem | 0.0% | 0.0% |
-| Strong, every sentence denied | 10.7% | 14.0% |
-| Nonsense with reason words | 0.6% | 5.6% |
+| Strong, every sentence denied | 11.3% | 14.7% |
+| Nonsense with reason words | 0.6% | 6.7% |
 
 For knowledge answers the check is weaker. Of the key points of 287 questions it matches 24% when their words are shuffled and 38% as a bag of words, so an answer that only lists terms can still match. The page therefore says "words from 3 of 5 points turned up", and the learner's own ticks are what is kept.
 
 **These numbers do not show that the feedback is right or useful.** The interviews were written by the project, partly with the help of AI, and the rules were developed on the same material. Only people judging real answers can show that; [evaluation/README.md](evaluation/README.md) says how, and it has not been done.
 
-On 113 synthetic cases that were sealed before the rules were changed, 4 of 37 wrong statements got praise (26 before), 9 were asked about, and no right one was. A third of all answers was "Not checked", and right explanations in plain words were fully seen in 1 of 14 ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)).
+On 113 synthetic cases that were sealed before the rules were changed, 4 of 37 wrong statements got praise (26 before), 9 were asked about, and no right one was. A later check with new statements did find right answers that were turned down; they are mended in revision 10, and there can be more. A third of all answers was "Not checked", and right explanations in plain words were fully seen in 1 of 14 ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)).
 
 ## Known limits
 
