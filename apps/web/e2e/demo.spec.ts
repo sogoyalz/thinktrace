@@ -103,7 +103,7 @@ test('the Pair Sum demonstration', async ({ page }) => {
     '4-second-try',
   );
   expect(second).not.toBe(first);
-  await expect(correctness).toContainText('Signs found');
+  await expect(correctness).toContainText('Not checked');
   await expect(correctness).not.toContainText('Check this');
   await toFeedback(page);
   await picture(page, '5-second-review');

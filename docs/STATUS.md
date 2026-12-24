@@ -38,7 +38,7 @@ The words are drafts made with AI help. The voices are made by a computer.
 | Interview simulator: an interviewer who follows fixed rules | Works |
 | Recording spoken answers, playing them back, deleting them | Works in Chrome; other browsers with a real microphone are not tried |
 | Speech to text on one's own server | Works where the model is installed, and needs a bigger server ([SPEECH.md](SPEECH.md)). Elsewhere learners are told that their voice is only for replay. Not tried with real voices |
-| Feedback from fixed rules, with a quote for each point and no score | Works; it compares words, not meaning, and still praises many wrong statements ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)) |
+| Feedback from fixed rules, with a quote for each point and no score | Works; it compares words, not meaning. It rarely praises a wrong statement now, and does not recognise three of four as wrong ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)) |
 | Replay of a session | Works |
 | Lessons, questions and drills with review dates; dashboard | Works |
 | Admin pages | Work; no second step at sign-in |
@@ -88,7 +88,7 @@ Nothing in this list stops version 1.0.
 
 ## Known limits
 
-- The feedback can miss a good explanation in other words, and accept a false one that uses the right words.
+- The feedback can miss a good explanation in other words, and leaves most false ones "Not checked".
 - Tests run in the learner's browser, so results can be faked and hidden tests can be read. Nothing depends on them.
 - The recordings are not in the repository. A fresh copy allows sound but has none to play, so it works as text.
 - Not tried: a real host, bucket and mail service; real phones; screen readers; Windows ([ACCESSIBILITY.md](ACCESSIBILITY.md)).

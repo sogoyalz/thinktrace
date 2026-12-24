@@ -275,6 +275,40 @@ describe('the review of a session', () => {
     expect(await axeViolations(container, { page: true })).toEqual([]);
   });
 
+  it('does not praise a reason, and gives an input to test it on, once and closed', async () => {
+    const reason = finding({
+      criterion_id: 'correctness',
+      criterion_name: 'Correctness',
+      kind: 'observed-gap',
+      level: 'unchecked',
+    });
+    const { user, container } = open(`/review/${SESSION_ID}`, {
+      [`GET ${SESSION}/review`]: () => Response.json({ ...REVIEW, findings: [reason] }),
+    });
+    const list = await screen.findByRole('list', { name: 'Feedback on each part' });
+    expect(within(list).getByText('Not checked')).toBeVisible();
+    expect(within(list).queryByText('Signs found')).not.toBeInTheDocument();
+    expect(screen.getByText(/Try to find one where it is not/)).toBeVisible();
+    const show = screen.getByText('Show me an input to try');
+    expect(screen.getByText('nums = [3], target = 6')).not.toBeVisible();
+    await user.click(show);
+    expect(screen.getByText('nums = [3], target = 6')).toBeVisible();
+    expect(screen.getByText(/storing a value before looking for its partner/)).toBeVisible();
+    expect(await axeViolations(container, { page: true })).toEqual([]);
+  });
+
+  it('keeps the input beside the reason when the question is about something else', async () => {
+    const reason = finding({ criterion_id: 'correctness', level: 'unchecked' });
+    const cost = finding({ id: 'f-2', criterion_id: 'complexity', level: 'conflict' });
+    open(`/review/${SESSION_ID}`, {
+      [`GET ${SESSION}/review`]: () => Response.json({ ...REVIEW, findings: [reason, cost] }),
+    });
+    const list = await screen.findByRole('list', { name: 'Feedback on each part' });
+    expect(screen.getByText(/Count how often the innermost step/)).toBeVisible();
+    expect(within(list).getAllByText('Show me an input to try')).toHaveLength(1);
+    expect(screen.getAllByText('Show me an input to try')).toHaveLength(1);
+  });
+
   it('says what to do next also when there is no exercise for it', async () => {
     open(`/review/${SESSION_ID}`, {
       [`GET ${SESSION}/review`]: () => Response.json({ ...REVIEW, findings: [finding()] }),

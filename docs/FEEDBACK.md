@@ -12,14 +12,15 @@ Until 22 December 2026 the rules gave each part 0 to 3. The audit showed that th
 |---|---|
 | Signs found | The rules found what they look for, and quote it |
 | Some signs | They found part of it |
+| Not checked | You said something on this, and they quote it. They cannot tell whether it is right |
 | Check this | Two things do not go together, such as a stated cost and the usual one, a structure that was named and the final code, or a reason and failed tests |
 | Not observed | They found nothing. This is not a fault: it may have been said in other words |
 
 Each finding shows the learner's own words, code or test run, the point it was matched with, and a line on what the rules cannot tell. A learner can say that a finding is wrong.
 
-Where words were found, a line above the findings says, once, that nobody checked whether they are right. It has to: of 24 wrong statements in a set kept apart until the rules were finished, 16 were still called "Signs found" or "Some signs" ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)).
+Where words were found, a line above the findings says, once, that nobody checked whether they are right. A reason why a solution is right never gets more than "Not checked", because wrong reasons use the same words as right ones ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)).
 
-Above the findings stands one card, **Do this next**. If there is a recording that the feedback has not read, it says so first. Then it asks one question, about the learner's own words where there are any (`apps/web/src/features/review/oneQuestion.ts`), and offers one exercise. Each exercise is offered once, however many parts it is for. The question starts with a failed test, then with what does not go together, then with a reason that was found, because a wrong reason does the most harm. It asks for a check and never says whether the words were right. On Pair Sum, when a run failed and the learner spoke of using an index twice, it shows both and asks about the map; it does not say that one caused the other. What a learner called wrong is left out of it. Whether the question helps anyone has not been tried with learners.
+Above the findings stands one card, **Do this next**. If there is a recording that the feedback has not read, it says so first. Then it asks one question, about the learner's own words where there are any (`apps/web/src/features/review/oneQuestion.ts`), and offers one exercise. Each exercise is offered once, however many parts it is for. The question starts with a failed test, then with what does not go together, then with a reason that nobody checked, because a wrong reason does the most harm. With a reason comes an input on which a well-known wrong idea fails, and one way to argue it, closed at first (`telling_cases.py`). It asks for a check and never says whether the words were right. On Pair Sum, when a run failed and the learner spoke of using an index twice, it shows both and asks about the map; it does not say that one caused the other. What a learner called wrong is left out of it. Whether the question helps anyone has not been tried with learners.
 
 ## How it works
 
@@ -36,28 +37,28 @@ The same session always gives the same feedback. `ENGINE` names the rules; resul
 
 ## What was measured
 
-`cd apps/api && uv run python -m thinktrace_api.feedback.check_rules` spoils interviews that were written for teaching and counts how often something is still found. On 23 December 2026, revision 8:
+`cd apps/api && uv run python -m thinktrace_api.feedback.check_rules` spoils interviews that were written for teaching and counts how often something is still found. On 24 December 2026, revision 9:
 
-| Words given to the rules | Parts where something was found |
-|---|---|
-| Strong interviews (25) | 91.3% |
-| Interviews that recover (30) | 77.2% |
-| Weak interviews (30) | 5.0% |
-| Strong, all words shuffled | 0.0% |
-| Strong, shuffled inside each sentence | 2.7% |
-| Strong, set beside another problem | 0.0% |
-| Strong, every sentence denied | 14.7% |
-| Nonsense with reason words | 4.4% |
+| Words given to the rules | Signs found | Found, or quoted as not checked |
+|---|---|---|
+| Strong interviews (25) | 74.7% | 91.3% |
+| Interviews that recover (30) | 61.1% | 77.2% |
+| Weak interviews (30) | 5.0% | 5.0% |
+| Strong, all words shuffled | 0.0% | 0.0% |
+| Strong, shuffled inside each sentence | 2.0% | 2.7% |
+| Strong, set beside another problem | 0.0% | 0.0% |
+| Strong, every sentence denied | 10.7% | 14.0% |
+| Nonsense with reason words | 0.6% | 5.6% |
 
 For knowledge answers the check is weaker. Of the key points of 287 questions it matches 24% when their words are shuffled and 38% as a bag of words, so an answer that only lists terms can still match. The page therefore says "words from 3 of 5 points turned up", and the learner's own ticks are what is kept.
 
 **These numbers do not show that the feedback is right or useful.** The interviews were written by the project, partly with the help of AI, and the rules were developed on the same material. Only people judging real answers can show that; [evaluation/README.md](evaluation/README.md) says how, and it has not been done.
 
-On 106 synthetic cases that were sealed before the rules were changed, the level was the wanted one in 58%. Wrong statements were questioned in 8 of 24 cases, and right explanations in plain words were fully seen in 2 of 18. Nobody was warned without a reason ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)).
+On 113 synthetic cases that were sealed before the rules were changed, 4 of 37 wrong statements got praise (26 before), 9 were asked about, and no right one was. A third of all answers was "Not checked", and right explanations in plain words were fully seen in 1 of 14 ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)).
 
 ## Known limits
 
-- A false statement in fluent sentences with the right words is still "signs found".
-- A right argument in words that the rules do not know is "not observed".
+- Three of four wrong statements are not recognised as wrong. Most are "Not checked"; a few still get "some signs" or "signs found".
+- A right argument in words that the rules do not know is "Not observed" or "Not checked".
 - Speech recognition makes mistakes, and the rules see only its text.
 - English and Python only.
