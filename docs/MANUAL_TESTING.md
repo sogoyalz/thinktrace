@@ -30,7 +30,7 @@ All 2,282 clips take about 4.6 hours. This sample is not a review of all of them
 
 ## 3. A real phone (20 minutes)
 
-The site only listens on this computer, and phones allow the microphone only over https. Until there is a staging site, use the phone simulator of Xcode or Android Studio for the layout, and leave the rest open.
+**Not done.** The owner decided on 26 December 2026 to leave it out. Phones allow the microphone only over https, so use the temporary link of [SHARING.md](SHARING.md) for it.
 
 | | Try | Good when | Date, result |
 |---|---|---|---|
@@ -70,6 +70,12 @@ Needs the two Google keys in `.env` ([DEVELOPMENT.md](DEVELOPMENT.md#signing-in-
 | [ ] | Sign out, then continue with Google again | You are in at once, in the same account | |
 | [ ] | With an address that has a password account | It asks for that password once. The next time it does not | |
 | [ ] | Press Cancel, or go back, at Google | The sign-in page says so in plain words, and nobody is signed in | |
+
+## What the owner tried, 26 December 2026
+
+- The pages and the sound on the Mac, in Chrome: nothing wrong was found. The rows above were not gone through one by one, so none is ticked.
+- A short recording with the real microphone, in the simulator: stored. The session was not ended, so its replay, speech to text and the feedback on it are still open.
+- The temporary link with a real public address: it opened, and a program tried it. No phone or guest has.
 
 ## Tried without a person, 23 December 2026
 

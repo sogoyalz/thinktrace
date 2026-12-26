@@ -5,4 +5,4 @@ docs/WEBSITE_BUILD_PLAN.md (Step 1 onwards). This package is separate from the r
 `tools/` audio pipeline, which it never imports.
 """
 
-__version__ = "0.0.1"
+__version__ = "0.9.0"
