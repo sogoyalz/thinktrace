@@ -18,7 +18,7 @@ Until 22 December 2026 the rules gave each part 0 to 3. The audit showed that th
 
 Each finding shows the learner's own words, code or test run, the point it was matched with, and a line on what the rules cannot tell. A learner can say that a finding is wrong.
 
-Where words were found, a line above the findings says, once, that nobody checked whether they are right. A reason why a solution is right never gets more than "Not checked", because wrong reasons use the same words as right ones ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)).
+Where words were found, a line above the findings says, once, that nobody checked whether they are right. A reason why a solution is right never gets more than "Not checked", because wrong reasons use the same words as right ones ([FEEDBACK_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FEEDBACK_REPORT.md)).
 
 Above the findings stands one card, **Do this next**. If there is a recording that the feedback has not read, it says so first. Then it asks one question, about the learner's own words where there are any (`apps/web/src/features/review/oneQuestion.ts`), and offers one exercise. Each exercise is offered once, however many parts it is for. The question starts with a failed test, then with what does not go together, then with a reason that nobody checked, because a wrong reason does the most harm. With a reason comes an input on which a well-known wrong idea fails, and one way to argue it, closed at first (`telling_cases.py`). It asks for a check and never says whether the words were right. On Pair Sum, when a run failed and the learner spoke of using an index twice, it shows both and asks about the map; it does not say that one caused the other. What a learner called wrong is left out of it. Whether the question helps anyone has not been tried with learners.
 
@@ -54,7 +54,7 @@ For knowledge answers the check is weaker. Of the key points of 287 questions it
 
 **These numbers do not show that the feedback is right or useful.** The interviews were written by the project, partly with the help of AI, and the rules were developed on the same material. Only people judging real answers can show that; [evaluation/README.md](evaluation/README.md) says how, and it has not been done.
 
-On 113 synthetic cases that were sealed before the rules were changed, 4 of 37 wrong statements got praise (26 before), 9 were asked about, and no right one was. A later check with new statements did find right answers that were turned down; they are mended in revision 10, and there can be more. A third of all answers was "Not checked", and right explanations in plain words were fully seen in 1 of 14 ([FEEDBACK_REPORT.md](FEEDBACK_REPORT.md)).
+On 113 synthetic cases that were sealed before the rules were changed, 4 of 37 wrong statements got praise (26 before), 9 were asked about, and no right one was. A later check with new statements did find right answers that were turned down; they are mended in revision 10, and there can be more. A third of all answers was "Not checked", and right explanations in plain words were fully seen in 1 of 14 ([FEEDBACK_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FEEDBACK_REPORT.md)).
 
 ## Known limits
 

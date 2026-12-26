@@ -1,6 +1,6 @@
 # Architecture
 
-How the parts fit together. [DEVELOPMENT.md](DEVELOPMENT.md) goes into the code; [WEBSITE_BUILD_PLAN.md](WEBSITE_BUILD_PLAN.md) has the first design in detail.
+How the parts fit together. [DEVELOPMENT.md](DEVELOPMENT.md) goes into the code; [WEBSITE_BUILD_PLAN.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/WEBSITE_BUILD_PLAN.md) has the first design in detail.
 
 ```mermaid
 flowchart LR
