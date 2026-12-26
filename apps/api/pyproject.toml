@@ -1,6 +1,6 @@
 [project]
 name = "thinktrace-api"
-version = "0.0.1"
+version = "0.9.0"
 description = "ThinkTrace website backend: API, database and background jobs"
 license = "MIT"
 requires-python = ">=3.12,<3.13"

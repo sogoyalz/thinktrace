@@ -8,7 +8,7 @@ ThinkTrace is a website for practising technical interviews. It trains the part 
 
 ![The front page, with an example session that connects what was said to the code](docs/images/home.png)
 
-**Status:** it works on your own computer and is not online. No person has approved the teaching content yet, and the feedback has not been compared with what people would say. [STATUS.md](docs/STATUS.md) has the details.
+**Status: version 0.9.0.** All parts are built and work on your own computer. The site is not online; [one command](docs/SHARING.md) gives a copy of it a temporary public link. No person has approved the teaching content yet, the feedback has not been compared with what people would say, and the site has not been tried on a real phone. That is why this is not 1.0. [STATUS.md](docs/STATUS.md) has the details.
 
 - [Why it exists](#why-it-exists)
 - [How it works](#how-it-works)
@@ -219,6 +219,7 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, fol
 | [FEEDBACK.md](docs/FEEDBACK.md) | What the feedback says, how it is made, and what it cannot tell |
 | [ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | What is checked for accessibility, and what a person still has to try |
 | [SECURITY.md](docs/SECURITY.md) | How learners and their data are protected, and the known limits |
+| [SHARING.md](docs/SHARING.md) | How to show the site to people you know, with a free temporary link |
 | [DEPLOYMENT.md](docs/DEPLOYMENT.md) | How to put the website online, back it up and restore it |
 | [LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md) | What must be decided, checked and approved before learners come in |
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Every command, setting and port, and how the code is organised |

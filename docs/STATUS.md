@@ -1,10 +1,12 @@
 # Status
 
-**This is the one document that says where the project stands.** Last changed 24 December 2026. Older reports are in [archive](https://github.com/sogoyalz/thinktrace/tree/13cdd7c/docs/archive) and are not updated.
+**This is the one document that says where the project stands.** Last changed 26 December 2026. Older reports are in [archive](https://github.com/sogoyalz/thinktrace/tree/13cdd7c/docs/archive) and are not updated.
 
 ## In short
 
-- The website is built and runs on a developer's computer. It has never been deployed.
+- **This is version 0.9.0.** The website is built and runs on a developer's computer. It has never been deployed. 1.0 waits for hosting, and for the checks by people that are listed below.
+- One command shares a copy of the site with a temporary public link ([SHARING.md](SHARING.md)). It was tried with a real link on 26 December 2026: pages, sound and the invite field worked from the public address, in Chrome at the size of a phone. No guest has used it yet.
+- The owner is the only person who checks the site. On 26 December 2026 they went through the pages and the sound on the Mac and found nothing wrong. They decided to leave out the test on a real phone.
 - The source is public on GitHub since 24 December 2026, by the owner's decision. Private security reports, secret scanning and the protection of the main branch are on; [PUBLISHING.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PUBLISHING.md) has the few steps that are left.
 - An audit on 22 December 2026 found 28 problems. [REMEDIATION_TRACKER.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/REMEDIATION_TRACKER.md) says what became of each.
 - Of the engineering plan, phases 1 and 2 are closed: all six jobs passed on GitHub on `4bc1a11` ([PHASE_2_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PHASE_2_REPORT.md)). Phase 3 is built and pushed ([PHASE_3_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PHASE_3_REPORT.md)). On GitHub one browser test failed there through a fault of its own, since mended, and all the code was then reviewed ([FULL_REVIEW.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FULL_REVIEW.md)). Of phases 4 and 5, what a program can prepare is ready; the rest needs people and hosting ([RELEASE_DECISION.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/RELEASE_DECISION.md)).
@@ -17,6 +19,7 @@
 |---|---|
 | Publishing the source | Done on 24 December 2026, with private security reports, secret scanning and a protected main branch ([PUBLISHING.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PUBLISHING.md)) |
 | A private beta | Not yet: no hosting. The code and the steps are rehearsed |
+| Version 0.9.0, to show the project and run it yourself | Yes |
 | Public version 1.0 | Not yet: also needs content review, a check of the feedback by people, and tests on real devices |
 
 ## What is in it
@@ -39,8 +42,8 @@ The words are drafts made with AI help. The voices are made by a computer.
 | Continue with Google | Works with a stand-in for Google. With the real one: the owner still has to try it ([MANUAL_TESTING.md](MANUAL_TESTING.md)) |
 | Practice room: Python in the browser, tests, notes, history | Works. Anybody can read a problem; working on it needs an account |
 | Interview simulator: an interviewer who follows fixed rules | Works |
-| Recording spoken answers, playing them back, deleting them | Works in Chrome; other browsers with a real microphone are not tried |
-| Speech to text on one's own server | Works where the model is installed, and needs a bigger server ([SPEECH.md](SPEECH.md)). Elsewhere learners are told that their voice is only for replay. Not tried with real voices |
+| Recording spoken answers, playing them back, deleting them | Works in Chrome. A short recording with a real microphone was stored on 26 December 2026; other browsers with a real microphone are not tried |
+| Speech to text on one's own server | Works where the model is installed, and needs a bigger server ([SPEECH.md](SPEECH.md)). Elsewhere learners are told that their voice is only for replay. **Not tried with a real voice**, and so neither is the feedback on spoken words |
 | Feedback from fixed rules, with a quote for each point and no score | Works; it compares words, not meaning. It rarely praises a wrong statement now, and does not recognise three of four as wrong ([FEEDBACK_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FEEDBACK_REPORT.md)) |
 | Replay of a session | Works |
 | Lessons, questions and drills with review dates; dashboard | Works |
@@ -67,7 +70,7 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 24 Decem
 
 These were run on this Mac.
 
-**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3, `898b4d4`, did not pass the same day (run 51275423744): five jobs passed, and in the sixth 72 journeys passed, 1 was skipped and 1 failed. The cause was in the test and is mended ([FULL_REVIEW.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FULL_REVIEW.md)). With the review, all six jobs passed on the default branch, `3aa1e4c` (run 51366324085), and with the feedback work on `7e41eaf` (run 51370226568), merged as `40eec48` with the same files. Each time 73 journeys passed and 1 was skipped. Pull request 6 followed, `17e3baa`, with all six jobs passed (run 51483289989). The core product work was merged with pull request 7; on the merged commit, `7d52e31`, all six jobs passed on 24 December 2026 (run 51585627754).
+**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3, `898b4d4`, did not pass the same day (run 51275423744): five jobs passed, and in the sixth 72 journeys passed, 1 was skipped and 1 failed. The cause was in the test and is mended ([FULL_REVIEW.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FULL_REVIEW.md)). With the review, all six jobs passed on the default branch, `3aa1e4c` (run 51366324085), and with the feedback work on `7e41eaf` (run 51370226568), merged as `40eec48` with the same files. Each time 73 journeys passed and 1 was skipped. Pull request 6 followed, `17e3baa`, with all six jobs passed (run 51483289989). The core product work was merged with pull request 7; on the merged commit, `7d52e31`, all six jobs passed on 24 December 2026 (run 51585627754). They passed again on 26 December 2026 with the temporary link, on `2170df7` (run 51998143955).
 
 | Speed | Result |
 |---|---|
@@ -94,5 +97,5 @@ Nothing in this list stops version 1.0.
 - The feedback can miss a good explanation in other words, and leaves most false ones "Not checked".
 - Tests run in the learner's browser, so results can be faked and hidden tests can be read. Nothing depends on them.
 - The recordings are not in the repository. A fresh copy allows sound but has none to play, so it works as text.
-- Not tried: a real host, bucket and mail service; real phones; screen readers; Windows ([ACCESSIBILITY.md](ACCESSIBILITY.md)).
+- Not tried: a real host, bucket and mail service; real phones (left out by the owner's decision); a real voice with speech to text; screen readers; Windows ([ACCESSIBILITY.md](ACCESSIBILITY.md)).
 - No outside expert has tested the security ([SECURITY.md](SECURITY.md)).
