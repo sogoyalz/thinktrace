@@ -4,7 +4,7 @@ Status: accepted (2026-12-14)
 
 ## Context
 
-PROJECT_PLAN.md §5 asks for a new private repository unless an audit of the earlier
+[PROJECT_PLAN.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/PROJECT_PLAN.md) §5 asks for a new private repository unless an audit of the earlier
 "AI Mock Interview Coach" project shows strong reusable code under a clear license.
 An earlier tool session had already started a `thinktrace` folder inside another tool's
 temporary directory (`~/.t3/scratch/...`). That folder held both plans, an audio generator,

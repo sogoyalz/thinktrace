@@ -215,10 +215,8 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, fol
 
 | Document | What it covers |
 |---|---|
-| [PROJECT_PLAN.md](PROJECT_PLAN.md) | The product idea, its limits and its rules |
 | [STATUS.md](docs/STATUS.md) | What works, what was checked, what is left |
 | [FEEDBACK.md](docs/FEEDBACK.md) | What the feedback says, how it is made, and what it cannot tell |
-| [WEBSITE_BUILD_PLAN.md](docs/WEBSITE_BUILD_PLAN.md) | How the website is designed and built, step by step |
 | [ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | What is checked for accessibility, and what a person still has to try |
 | [SECURITY.md](docs/SECURITY.md) | How learners and their data are protected, and the known limits |
 | [DEPLOYMENT.md](docs/DEPLOYMENT.md) | How to put the website online, back it up and restore it |

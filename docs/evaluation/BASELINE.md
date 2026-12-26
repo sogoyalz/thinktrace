@@ -54,19 +54,19 @@ The strong interviews here are the 25 scripts named `-strong`. The five older on
 
 ## After revision 8
 
-The tables on this page are of **revision 4** and stay as they are. The files in `tests/data/` hold the numbers of today. What moved, on 23 December 2026: strong interviews 92.0% to 91.3%, interviews that recover 79.4% to 77.2%, denied ones 16.0% to 14.7%. The first of the four cases above that were wrong, two nested loops with a linear time, is now asked about. All of it: [FEEDBACK_REPORT.md](../FEEDBACK_REPORT.md).
+The tables on this page are of **revision 4** and stay as they are. The files in `tests/data/` hold the numbers of today. What moved, on 23 December 2026: strong interviews 92.0% to 91.3%, interviews that recover 79.4% to 77.2%, denied ones 16.0% to 14.7%. The first of the four cases above that were wrong, two nested loops with a linear time, is now asked about. All of it: [FEEDBACK_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FEEDBACK_REPORT.md).
 
 ## After revision 9
 
-On 24 December 2026 the level "Not checked" came in. Signs found: strong interviews 91.3% to 74.7%, interviews that recover 77.2% to 61.1%; with what is quoted and not checked they are as before. Of the 43 written cases 34 are as wanted and 7 are "not judged". Of the 132 cases below 15 got too much praise and now 9 do. A new sealed set of 113 and what it showed: [FEEDBACK_REPORT.md](../FEEDBACK_REPORT.md).
+On 24 December 2026 the level "Not checked" came in. Signs found: strong interviews 91.3% to 74.7%, interviews that recover 77.2% to 61.1%; with what is quoted and not checked they are as before. Of the 43 written cases 34 are as wanted and 7 are "not judged". Of the 132 cases below 15 got too much praise and now 9 do. A new sealed set of 113 and what it showed: [FEEDBACK_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FEEDBACK_REPORT.md).
 
 ## After revision 10
 
-On 24 December 2026, later the same day, replies that turned down right answers were mended. Strong interviews and those that recover are unchanged. The strong ones with every sentence denied: signs found 10.7% to 11.3%, with what is quoted 14.0% to 14.7%. Nonsense with reason words: still 0.6%, with what is quoted 5.6% to 6.7%. The 43 written cases are unchanged. Of the 132 cases below two moved, from "Not observed" to "Not checked". Everything: [FEEDBACK_REPORT.md](../FEEDBACK_REPORT.md).
+On 24 December 2026, later the same day, replies that turned down right answers were mended. Strong interviews and those that recover are unchanged. The strong ones with every sentence denied: signs found 10.7% to 11.3%, with what is quoted 14.0% to 14.7%. Nonsense with reason words: still 0.6%, with what is quoted 5.6% to 6.7%. The 43 written cases are unchanged. Of the 132 cases below two moved, from "Not observed" to "Not checked". Everything: [FEEDBACK_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FEEDBACK_REPORT.md).
 
 ## After revision 11
 
-On 24 December 2026 "I didn't find" became "I didn't recognise", costs of two sizes are quoted, and test cases are no longer quoted as the approach. Interviews that recover, found or quoted: 77.2% to 77.8%. Everything else here and all 132 cases below: unchanged. More: [FEEDBACK_REPORT.md](../FEEDBACK_REPORT.md).
+On 24 December 2026 "I didn't find" became "I didn't recognise", costs of two sizes are quoted, and test cases are no longer quoted as the approach. Interviews that recover, found or quoted: 77.2% to 77.8%. Everything else here and all 132 cases below: unchanged. More: [FEEDBACK_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FEEDBACK_REPORT.md).
 
 ## Changing a rule
 

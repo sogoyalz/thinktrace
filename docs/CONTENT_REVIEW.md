@@ -68,7 +68,7 @@ On 23 December 2026 the solutions of the five starter problems were compared wit
 
 One thing was mended there. The first solution of Fewest Coins is described as plain recursion that takes exponential time, and its reference code kept its results, which is another algorithm. It is plain recursion now, as in Stair Ways, and marked as too slow for the two large tests. It, the table and a third algorithm agree on 1,500 small inputs. With coins 1, 2 and 5 it makes 309 calls for the amount 10 and 924,876 for 25, where the table takes three steps for each amount. What learners read did not change.
 
-Not read that time: the 90 interviews, the lessons and the drills. Their scripts went through a technical check on 15 December 2026 (`docs/archive/2026-12-15-audit/TECHNICAL_CONTENT_AUDIT.md`), and were read on 24 December.
+Not read that time: the 90 interviews, the lessons and the drills. Their scripts went through a technical check on 15 December 2026 ([report](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/archive/2026-12-15-audit/TECHNICAL_CONTENT_AUDIT.md)), and were read on 24 December.
 
 ## What was read on 24 December 2026
 

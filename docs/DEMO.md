@@ -1,6 +1,6 @@
 # The Pair Sum demonstration
 
-Four minutes, on your own computer. A browser test (`apps/web/e2e/demo.spec.ts`) goes through it with the texts of this page, so it works as long as that test passes. [PORTFOLIO.md](PORTFOLIO.md) has the short pitch, and answers to likely questions.
+Four minutes, on your own computer. A browser test (`apps/web/e2e/demo.spec.ts`) goes through it with the texts of this page, so it works as long as that test passes. [PORTFOLIO.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PORTFOLIO.md) has the short pitch, and answers to likely questions.
 
 **Say at the start:** it runs on this computer and has never been online. The attempts are made up for the demonstration, and no learner has used it.
 

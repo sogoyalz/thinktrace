@@ -38,7 +38,7 @@ Prepared: `.github/SECURITY.md` sends people to GitHub's private form, which kee
 
 ## 5. Provider details in the files
 
-`content/audio/rights.json`, `docs/audio/` and `docs/archive/` name the plan, its limits, credits and the public ids of ready-made voices. There is no key and no account number. They are harmless, but nobody needs them. Choose: leave them, or remove them from the files. **They stay in the history either way.** Rewriting it changes every commit and needs a separate yes.
+`content/audio/rights.json` and `docs/audio/` name the plan, its limits, credits and the public ids of ready-made voices. There is no key and no account number. They are harmless, but nobody needs them. Choose: leave them, or remove them from the files. **They stay in the history either way.** Rewriting it changes every commit and needs a separate yes.
 
 ## 6. The main branch
 
@@ -50,7 +50,7 @@ It is called `phase-0-2/audio-pipeline`. Prepared: the checks also run for a bra
 
 ## 7. Making the repository public
 
-**Done by the owner on 24 December 2026.** Anyone can copy a public repository at once, history included, and it cannot be taken back. The hidden tests, answers and scripts are readable. What is left is in [PUBLISHING.md](PUBLISHING.md).
+**Done by the owner on 24 December 2026.** Anyone can copy a public repository at once, history included, and it cannot be taken back. The hidden tests, answers and scripts are readable. What is left is in [PUBLISHING.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PUBLISHING.md).
 
 **Your e-mail address** stands in all commits, as author and as committer. No file holds that address; the legal pages name another one, on purpose. It is not new: several public repositories of the same account already show it in their commits.
 

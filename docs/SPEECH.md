@@ -37,7 +37,7 @@ It says that the files are there, not that every recording will succeed. When on
 | `large-v3-turbo`, graphics chip, noise only | 22 | 8 s | 2.4 GB | 2.3% | 164 |
 | `large-v3-turbo`, CPU, noise only | 3.9 | 328 s | 2.3 GB | 2.9% | 162 |
 
-- **These are computer voices reading clear sentences. They are not learners.** Nothing here says how well a nervous person in an ordinary room is heard. That needs people ([pilot](pilot/)).
+- **These are computer voices reading clear sentences. They are not learners.** Nothing here says how well a nervous person in an ordinary room is heard. That needs people ([pilot](https://github.com/sogoyalz/thinktrace/tree/13cdd7c/docs/pilot)).
 - The engine calls its support for Apple's graphics chip experimental. That is why the worker goes on with the CPU if it fails. `SPEECH_DEVICE=cpu` never uses it.
 - More than four threads made it slower.
 - Telling the model the technical words beforehand found one to six more terms, but turned the ordinary word "market" into "map". Inventing a technical word is worse than missing one, because the feedback would praise it. It is not used.
