@@ -1,6 +1,6 @@
 # Local development
 
-How to run the ThinkTrace website on your own machine. The build plan is `docs/WEBSITE_BUILD_PLAN.md`; this page covers only setup.
+How to run the ThinkTrace website on your own machine. The build plan is [in the history](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/WEBSITE_BUILD_PLAN.md); this page covers only setup.
 
 ## Prerequisites
 

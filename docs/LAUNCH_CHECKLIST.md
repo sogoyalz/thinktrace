@@ -60,7 +60,7 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 
 - [ ] The screen reader, phone and Windows checks in `ACCESSIBILITY.md`.
 - [ ] Your own voice, with a normal microphone. If speech to text is on, check what it wrote.
-- [ ] Five people who have never seen the site have been watched, as [pilot/README.md](pilot/README.md) describes, and what stopped them is mended.
+- [ ] Five people who have never seen the site have been watched, as [pilot/README.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/pilot/README.md) describes, and what stopped them is mended.
 
 ## 7. Launch
 
