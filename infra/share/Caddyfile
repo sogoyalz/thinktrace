@@ -1,0 +1,44 @@
+# One address for the website and the API, for scripts/share.sh. Behind one address the sign-in
+# cookie works without a domain of one's own.
+{
+	admin off
+	auto_https off
+	servers {
+		# Cloudflare writes the visitor's address here, and replaces what a visitor sent. Only a
+		# program on this computer can reach this server without passing Cloudflare.
+		trusted_proxies static private_ranges
+		client_ip_headers Cf-Connecting-Ip
+	}
+}
+
+:8080 {
+	# What a deployed API does not show either.
+	@internal path /api/docs /api/docs/* /api/openapi.json
+	handle @internal {
+		respond 404
+	}
+
+	@api path /api/* /health
+	handle @api {
+		reverse_proxy api:8080 {
+			# Sign-in limits count by this address.
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle {
+		root * /site
+		encode
+		route {
+			# From the site's own _headers file.
+			import /etc/caddy/headers.caddy
+			@missing {
+				path /assets/* /workers/* /pyodide/*
+				not file
+			}
+			respond @missing 404
+			try_files {path} /index.html
+			file_server
+		}
+	}
+}

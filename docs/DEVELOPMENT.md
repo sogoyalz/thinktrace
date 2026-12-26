@@ -226,6 +226,7 @@ The web app is in `apps/web/src`:
 | `bash scripts/rehearse.sh` (repo root) | The built site and the server image together, behind https, with two journeys in Chrome. See `DEPLOYMENT.md`. The browser tests use the development server, so this is the one that tries what visitors get |
 | `E2E_BROWSER=webkit pnpm test:e2e` | The same tests in Safari's engine (or `firefox`), after `pnpm exec playwright install webkit`. `E2E_EXECUTABLE` names one that is already there |
 | `E2E_SLOT=1 pnpm test:e2e runner.spec` | A second run at the same time, with its own ports (+10), database and folders. Two at once are fine on a fast computer, and five are on ten cores (`security.spec` in one of them only: it always uses port 5175); do not edit `apps/web` while they run, or the pages reload |
+| `bash scripts/share.sh` (repo root) | **Puts a copy of the site online** with a temporary link, for people you know. See `SHARING.md` |
 | `pnpm test:e2e` | Playwright browser tests (`e2e/`). Needs Docker running and Google Chrome installed. It starts its own API (port 8766, a fresh `thinktrace_e2e` database each run with `content/` imported, e-mails in `.local/e2e-outbox`, recordings in `.local/e2e-storage`) and web server (port 5174), so `pnpm dev` can keep running. The runner tests also need `uv`: they export the judge fixture to `.local/judge-fixture.json` first. Without Google Chrome, run `pnpm exec playwright install chromium` and set `E2E_CHANNEL=chromium`. With `CI` set, every time limit is four times longer. |
 
 - **Recording** (`lib/recorder/`, `features/recordings/`): `capture.ts` keeps sound in IndexedDB, `upload.ts` sends it, and `RecorderPanel` is the control to put on a page. `test/media.ts` has a fake microphone for tests; Playwright uses Chrome's own fake one.
@@ -271,6 +272,7 @@ The development server sends the same kind of security policy as the built site 
 | 5174 | Website for the browser tests (`pnpm test:e2e`) |
 | 8766 | API for the browser tests |
 | 8765 | API |
+| 8790 | The copy for guests (`scripts/share.sh`), see `SHARING.md` |
 | 8443, 5434 | The rehearsal of a deployment (`scripts/rehearse.sh`): everything behind https, and its database |
 | 5433 | Local Postgres in Docker. Not 5432, so it does not clash with a Postgres already installed on the machine. |
 

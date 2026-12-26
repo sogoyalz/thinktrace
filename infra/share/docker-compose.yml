@@ -1,0 +1,87 @@
+# A copy of the site for guests, on this computer. Started by scripts/share.sh; docs/SHARING.md
+# says how to use it. It has its own empty database and its own files, and shares nothing with
+# `pnpm dev` apart from the lesson voices, which it can only read.
+name: thinktrace-share
+
+services:
+  # The website and the API at one address. Only a program on this computer can reach it: the
+  # tunnel, while it runs.
+  proxy:
+    image: caddy:2-alpine
+    ports: ['127.0.0.1:${SHARE_PORT:-8790}:8080']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../.local/share-link/site:/site:ro
+      - ../../.local/share-link/headers.caddy:/etc/caddy/headers.caddy:ro
+    networks:
+      outside:
+      inside: { ipv4_address: 172.31.88.2 }
+
+  api:
+    image: thinktrace-api:share
+    environment:
+      # Staging would insist on a bucket and an e-mail service. What it would also make stricter
+      # is set here by hand, and the Caddyfile hides the API's own documentation.
+      APP_ENV: development
+      COOKIE_SECURE: 'true'
+      LOG_TRACEBACKS: 'false'
+      WORKER_IN_API: 'true'
+      WEB_ORIGIN: ${SHARE_ORIGIN:-https://not-started.invalid}
+      ALLOWED_HOSTS: ${SHARE_HOST:-not-started.invalid}
+      TRUSTED_PROXIES: 172.31.88.2
+      DATABASE_URL: postgresql://thinktrace:share@database/thinktrace
+      SESSION_SECRET: ${SHARE_SESSION_SECRET:-}
+      SIGNUP_MODE: invite
+      STORAGE_BACKEND: local
+      STORAGE_LOCAL_DIR: /data
+      # E-mails are not sent. They are written to this folder, for the owner to read.
+      EMAIL_BACKEND: console
+      EMAIL_OUTBOX_DIR: /outbox
+      AUDIO_PUBLIC: 'true'
+      TRANSCRIPTION_ENABLED: 'false'
+    volumes:
+      - files:/data
+      - ${SHARE_AUDIO:-../../.local/storage/audio}:/data/audio:ro
+      - ../../.local/share-link/outbox:/outbox
+    read_only: true
+    tmpfs: ['/tmp']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    # No way out: neither to the internet nor to the home network.
+    networks: [inside]
+    depends_on:
+      database: { condition: service_healthy }
+
+  # The API is not root, so its folder has to be handed over once.
+  prepare:
+    image: postgres:18.7-alpine
+    entrypoint: [chown, '10001:10001', /data]
+    volumes: ['files:/data']
+    network_mode: none
+    profiles: [prepare]
+
+  database:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: thinktrace
+      POSTGRES_USER: thinktrace
+      # Reachable from the API's container only.
+      POSTGRES_PASSWORD: share
+    volumes: ['database:/var/lib/postgresql']
+    networks: [inside]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U thinktrace -d thinktrace']
+      interval: 1s
+      retries: 60
+
+volumes:
+  database:
+  files:
+
+networks:
+  outside:
+  inside:
+    internal: true
+    ipam:
+      # The other containers get addresses from the second half, so the proxy's stays free.
+      config: [{ subnet: 172.31.88.0/24, ip_range: 172.31.88.128/25 }]

@@ -13,7 +13,7 @@ How to put the website online. **Nothing is deployed yet**, and every step here 
 | Recordings and clips | A private S3-compatible bucket | |
 | E-mail | Any e-mail service that offers SMTP | |
 
-**One domain for both.** The website and the API must be under one domain of yours, such as `www.example.com` and `api.example.com`. The free addresses that hosts give out (`something.pages.dev` and `something.fly.dev`) are two sites to a browser, which then does not send the sign-in cookie: nobody could stay signed in. So even staging needs the domain.
+**One domain for both.** The website and the API must be under one domain of yours, such as `www.example.com` and `api.example.com`. The free addresses that hosts give out (`something.pages.dev` and `something.fly.dev`) are two sites to a browser, which then does not send the sign-in cookie: nobody could stay signed in. So even staging needs the domain. (`SHARING.md` has a way without one, for a few people: the website and the API behind a single address.)
 
 Staging and production share nothing: each has its own database, bucket, keys and website build.
 

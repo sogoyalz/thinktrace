@@ -21,6 +21,7 @@ Older plans and reports were removed on 26 December 2026. Some comments in the c
 
 | Document | What it covers |
 |---|---|
+| [SHARING.md](SHARING.md) | A free, temporary link from your own computer, for people you know |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Putting it online, watching it, backing it up and restoring it |
 | [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) | What must be decided, checked and approved before learners come in |
 | [SECURITY.md](SECURITY.md) | How learners and their data are protected, and the known limits |
