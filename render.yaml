@@ -1,0 +1,32 @@
+# The free host's settings (docs/HOSTING.md). Render reads this file when the owner connects the
+# repository. No secret belongs in here: "sync: false" makes Render ask for the value.
+services:
+  - type: web
+    name: thinktrace
+    runtime: docker
+    plan: free
+    # Next to the database and the files.
+    region: ohio
+    dockerfilePath: ./infra/hosting/Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    # A new version goes online only when the owner presses "Manual Deploy".
+    autoDeployTrigger: 'off'
+    envVars:
+      - { key: APP_ENV, value: production }
+      - { key: SESSION_SECRET, generateValue: true }
+      - { key: DATABASE_URL, sync: false }
+      - { key: STORAGE_BACKEND, value: s3 }
+      - { key: S3_BUCKET, value: thinktrace }
+      - { key: S3_REGION, value: us-east-2 }
+      - { key: S3_ENDPOINT, sync: false }
+      - { key: S3_ACCESS_KEY, sync: false }
+      - { key: S3_SECRET_KEY, sync: false }
+      # The host's free plan blocks the usual e-mail ports.
+      - { key: EMAIL_BACKEND, value: none }
+      - { key: WORKER_IN_API, value: 'true' }
+      - { key: SIGNUP_MODE, value: open }
+      - { key: AUDIO_PUBLIC, value: 'true' }
+      - { key: TRANSCRIPTION_ENABLED, value: 'false' }
+      # 5 GB of free storage, of which the voices take 0.3.
+      - { key: RECORDING_QUOTA_MB, value: '100' }

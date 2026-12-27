@@ -1,0 +1,27 @@
+# Used in place of the .dockerignore at the top, which leaves the website out. Nothing gets into
+# the image unless it is listed here.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!scripts/build-site.sh
+!apps/web
+!apps/api/pyproject.toml
+!apps/api/uv.lock
+!apps/api/thinktrace_api
+!content
+!packages/contracts
+!docs/automation/TRANSCRIPT_VERIFICATION.json
+!docs/audio/AUDIO_EXPANSION_STATUS.md
+!infra/hosting
+!infra/rehearsal/check.py
+
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+**/__pycache__
+**/.DS_Store
+**/.env*
+**/*.mp3
+**/*.wav

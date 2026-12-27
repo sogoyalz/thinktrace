@@ -141,6 +141,8 @@ jobs:
       - name: It does not start with unsafe settings
         run: |
           if docker run --rm --network none --env-file infra/env/production.env.example thinktrace-api; then exit 1; fi
+      - name: The free host's container builds
+        run: docker build -f infra/hosting/Dockerfile -t thinktrace-hosting .
 
   browser:
     name: Browser journeys

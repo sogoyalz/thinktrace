@@ -220,6 +220,7 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, fol
 | [ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | What is checked for accessibility, and what a person still has to try |
 | [SECURITY.md](docs/SECURITY.md) | How learners and their data are protected, and the known limits |
 | [SHARING.md](docs/SHARING.md) | How to show the site to people you know, with a free temporary link |
+| [HOSTING.md](docs/HOSTING.md) | How to put the website online for free, without a domain |
 | [DEPLOYMENT.md](docs/DEPLOYMENT.md) | How to put the website online, back it up and restore it |
 | [LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md) | What must be decided, checked and approved before learners come in |
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Every command, setting and port, and how the code is organised |
