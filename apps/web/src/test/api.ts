@@ -84,6 +84,7 @@ export const HEALTH = {
     transcription_ready: false,
     maintenance: false,
     google_sign_in: false,
+    sends_email: true,
   },
 } as const;
 

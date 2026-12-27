@@ -23,6 +23,7 @@ from tests.smtp_server import SmtpServer
 from thinktrace_api.mailer import (
     Email,
     MailError,
+    NoMailer,
     NoProviderMailer,
     OutboxMailer,
     SmtpMailer,
@@ -53,6 +54,13 @@ def test_provider_backend_fails_clearly_until_one_is_chosen() -> None:
     assert isinstance(mailer, NoProviderMailer)
     with pytest.raises(MailError, match="D6"):
         mailer.send(EMAIL)
+
+
+def test_a_site_without_e_mail_drops_notices_in_silence(caplog: pytest.LogCaptureFixture) -> None:
+    mailer = mailer_from_settings(make_settings(email_backend="none"))
+    assert isinstance(mailer, NoMailer)
+    send_quietly(mailer, EMAIL)
+    assert caplog.text == ""
 
 
 def test_send_quietly_logs_failures_without_the_address_or_body(caplog: pytest.LogCaptureFixture) -> None:

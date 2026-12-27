@@ -3,6 +3,8 @@
 - `console` (development): each e-mail is written as a text file to EMAIL_OUTBOX_DIR
   (.local/outbox, gitignored). Open the newest file to follow the link. Nothing with a token is
   written to the log.
+- `none`: nothing is sent. The routes that would send something refuse (`need_email`), and the
+  website says so.
 - `provider` (staging and production): over SMTP, so any e-mail service will do (decision D6).
   The connection is always encrypted and the server's certificate checked. Without SMTP settings
   sending fails with a clear error; the request that triggered it still succeeds.
@@ -24,6 +26,7 @@ from pathlib import Path
 from typing import Protocol
 
 from thinktrace_api.config import Settings
+from thinktrace_api.errors import AppError
 from thinktrace_api.security import new_token
 
 logger = logging.getLogger("thinktrace_api.mailer")
@@ -126,6 +129,18 @@ def _reason(error: Exception) -> str:
     return f"the e-mail server could not be used: {type(error).__name__}" + (f" ({code})" if code else "")
 
 
+class NoMailer:
+    """For a site without e-mail. Notices are dropped; routes that need a link refuse (`need_email`)."""
+
+    def send(self, email: Email) -> None:
+        pass
+
+
+def need_email(settings: Settings) -> None:
+    if not settings.sends_email:
+        raise AppError(404, "email_off", "This site does not send e-mail.")
+
+
 class NoProviderMailer:
     def send(self, email: Email) -> None:
         raise MailError(
@@ -136,6 +151,8 @@ class NoProviderMailer:
 def mailer_from_settings(settings: Settings) -> Mailer:
     if settings.email_backend == "console":
         return OutboxMailer(settings.outbox_root(), settings.email_from)
+    if settings.email_backend == "none":
+        return NoMailer()
     if not (settings.smtp_host and settings.smtp_username and settings.smtp_password):
         return NoProviderMailer()
     return SmtpMailer(

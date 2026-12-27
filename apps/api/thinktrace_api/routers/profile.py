@@ -23,7 +23,7 @@ from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppMailer, AppSettings
 from thinktrace_api.errors import AppError
 from thinktrace_api.flags import load_flags
-from thinktrace_api.mailer import Email, send_quietly
+from thinktrace_api.mailer import Email, need_email, send_quietly
 from thinktrace_api.models import User
 from thinktrace_api.routers.auth import MAX_EMAIL_LENGTH, Accepted, DisplayName, TokenIn, UserOut, user_out
 from thinktrace_api.viewer import SignedIn, require_user_id
@@ -101,6 +101,7 @@ async def request_email_change(
     mailer: AppMailer,
 ) -> Accepted:
     """Send a link to the new address, after checking the password again."""
+    need_email(settings)
     user_id = require_user_id(viewer)
     await limits.count_and_check(db, settings, (limits.CHANGE_EMAIL_PER_USER, str(user_id)))
     user = await confirm_owner(db, viewer, await db.get(User, user_id), body.password)

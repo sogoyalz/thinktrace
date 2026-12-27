@@ -41,7 +41,7 @@ from thinktrace_api.deps import AppMailer, AppSettings
 from thinktrace_api.errors import AppError
 from thinktrace_api.flags import Flags, load_flags
 from thinktrace_api.legal import check_version
-from thinktrace_api.mailer import Email, send_quietly
+from thinktrace_api.mailer import Email, need_email, send_quietly
 from thinktrace_api.models import AuthSession, Consent, GoogleAccount, Invite, User, UserSettings
 from thinktrace_api.security import email_hash, ip_hash, sha256_hex
 from thinktrace_api.viewer import SignedIn, Viewer
@@ -264,7 +264,7 @@ async def register(
     db.add(UserSettings(user_id=user.id))
     add_consents(db, user.id, body.terms_version)
     token, session = await start_session(db, settings, request, user)
-    verify_token = await issue_token(db, user.id, "verify")
+    verify_token = await issue_token(db, user.id, "verify") if settings.sends_email else None
     audit.record(
         db,
         "auth.register",
@@ -276,7 +276,8 @@ async def register(
     await db.commit()
     await db.refresh(user)
     set_session_cookie(response, settings, token, session.expires_at)
-    background.add_task(send_quietly, mailer, verification_email(settings, user, verify_token))
+    if verify_token is not None:
+        background.add_task(send_quietly, mailer, verification_email(settings, user, verify_token))
     return user_out(user, flags)
 
 
@@ -365,6 +366,7 @@ async def request_verification(
     viewer: SignedIn, background: BackgroundTasks, db: DbSession, settings: AppSettings, mailer: AppMailer
 ) -> Accepted:
     """Send a new verification link to the signed-in user."""
+    need_email(settings)
     user_id = viewer.user_id
     if user_id is None:  # SignedIn guarantees this; checked for the type
         raise AppError(401)
@@ -386,6 +388,7 @@ async def request_reset(
     settings: AppSettings,
     mailer: AppMailer,
 ) -> Accepted:
+    need_email(settings)
     ip = client_ip(request)
     await limits.count_and_check(db, settings, (limits.RESET_PER_IP, ip), (limits.RESET_PER_EMAIL, body.email))
     user = await db.scalar(select(User).where(User.email == body.email.strip(), User.status == "active"))

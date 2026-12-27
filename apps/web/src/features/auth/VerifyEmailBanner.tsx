@@ -6,13 +6,21 @@ import { useLocation } from 'react-router';
 import { Icon } from '../../components/ui/Icon.tsx';
 import { ResendVerification } from './ResendVerification.tsx';
 import { useSession } from './session.ts';
+import { useSendsEmail } from './siteFlags.ts';
 
 const PAGES_WITH_THEIR_OWN = ['/verify', '/settings'];
 
 export function VerifyEmailBanner() {
   const { user } = useSession();
   const { pathname } = useLocation();
-  if (user === null || user.email_verified || PAGES_WITH_THEIR_OWN.includes(pathname)) return null;
+  const sendsEmail = useSendsEmail();
+  if (
+    !sendsEmail ||
+    user === null ||
+    user.email_verified ||
+    PAGES_WITH_THEIR_OWN.includes(pathname)
+  )
+    return null;
   return (
     <section
       aria-label="Confirm your e-mail address"

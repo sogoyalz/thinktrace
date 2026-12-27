@@ -3944,6 +3944,8 @@ export interface components {
       google_sign_in: boolean;
       /** Maintenance */
       maintenance: boolean;
+      /** Sends Email */
+      sends_email: boolean;
       /**
        * Signup Mode
        * @enum {string}

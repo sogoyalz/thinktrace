@@ -1,5 +1,5 @@
 import { TextLink } from '../../components/ui/Link.tsx';
-import { MINIMUM_AGE, SITE } from '../../lib/siteFacts.ts';
+import { MINIMUM_AGE, NO_EMAIL, SITE } from '../../lib/siteFacts.ts';
 import { Contact, InfoPage } from './InfoPage.tsx';
 
 export function TermsPage() {
@@ -26,7 +26,10 @@ export function TermsPage() {
           One account is for one person. Keep your password to yourself, and change it if you think
           someone else knows it.
         </li>
-        <li>Use an e-mail address that is yours. We need it to help you back into your account.</li>
+        <li>
+          Use an e-mail address that is yours.{' '}
+          {SITE.emailService !== NO_EMAIL && 'We need it to help you back into your account.'}
+        </li>
         <li>
           You can stop using ThinkTrace at any time, and delete your account in{' '}
           <TextLink to="/settings">Settings</TextLink>. Download a copy of your data first if you

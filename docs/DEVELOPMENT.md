@@ -187,7 +187,7 @@ If maintenance mode locks you out, sign in as an admin: signing in always works.
 
 ### Sending real e-mail
 
-`EMAIL_BACKEND=provider` sends over SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`). Locally, leave it on `console`. The tests run a small e-mail server of their own (`tests/smtp_server.py`).
+`EMAIL_BACKEND=provider` sends over SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`). `none` is for a site that sends nothing (`HOSTING.md`). Locally, leave it on `console`. The tests run a small e-mail server of their own (`tests/smtp_server.py`).
 
 ### Database tests
 
@@ -258,7 +258,8 @@ The web app is in `apps/web/src`:
 ### Security headers
 
 The development server sends the same kind of security policy as the built site (`vite-plugins/securityHeaders.ts`, `docs/SECURITY.md`). If the console says that something was refused because of the Content Security Policy, the built site would refuse it too. Two settings shape it, read from the shell or `apps/web/.env` when the site is built:
-- `VITE_API_BASE_URL`: the API's address (`http://127.0.0.1:8765` if not set).
+- `VITE_API_BASE_URL`: the API's address (`http://127.0.0.1:8765` if not set), or `same-origin` when a deployed website and its API share one address.
+- `VITE_HOSTING` and `VITE_EMAIL_SERVICE`: who stores the data and who sends the e-mails (`none` if nobody), for the privacy notice.
 - `VITE_MEDIA_ORIGINS`: where sound comes from when that is not the API, such as a bucket. Separate several with spaces.
 
 `bash scripts/audit-deps.sh` looks for packages with known security problems. It sends package names and versions to osv.dev and the npm registry.

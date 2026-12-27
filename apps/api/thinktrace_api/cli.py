@@ -32,7 +32,7 @@ from thinktrace_api.jobs.queue import JobContext
 from thinktrace_api.jobs.worker import run_workers
 from thinktrace_api.logging_setup import configure_logging
 from thinktrace_api.mailer import mailer_from_settings
-from thinktrace_api.models import Invite, User, UserSettings
+from thinktrace_api.models import ContentRelease, Invite, User, UserSettings
 from thinktrace_api.security import new_token, sha256_hex
 from thinktrace_api.speech.engine import SpeechUnavailable, Whisper
 from thinktrace_api.storage import StorageError, storage_from_settings
@@ -43,6 +43,8 @@ cli.add_typer(db_cli, name="db")
 
 
 KEEP_ALIVE_SECONDS = 125
+# Written by a container build, so that a start does not have to read all of content/ again.
+CONTENT_HASH_FILE = "content-hash"
 
 
 def _database_url(settings: Settings) -> str:
@@ -52,16 +54,55 @@ def _database_url(settings: Settings) -> str:
     return settings.database_url.get_secret_value()
 
 
+def _prepare(settings: Settings, repo_root: Path = REPO_ROOT) -> None:
+    """Bring the database and the content up to this version. Quick when they are already.
+
+    For hosts where nothing can be run before a new version starts (docs/HOSTING.md). A release
+    that is known but not active was taken down by an admin, so it is left alone.
+    """
+    url = _database_url(settings)
+    if migrate.current_revision(url) != migrate.head_revision():
+        migrate.upgrade(url)
+        typer.echo("The database's tables are up to date now.")
+    built = repo_root / CONTENT_HASH_FILE
+    content_hash = built.read_text().strip() if built.is_file() else load_content(repo_root).content_hash
+    if asyncio.run(_knows_content(url, content_hash)):
+        return
+    bundle = _load_or_exit(repo_root)
+    result = asyncio.run(_import(url, bundle, _git_commit(repo_root), True, read_budget(repo_root)))
+    typer.echo(f"Content release {result.release_id} is {result.status} now.")
+
+
+async def _knows_content(url: str, content_hash: str) -> bool:
+    database = Database.from_url(url)
+    try:
+        async with database.sessions() as session:
+            found = select(ContentRelease.id).where(ContentRelease.content_hash == content_hash).limit(1)
+            return await session.scalar(found) is not None
+    finally:
+        await database.dispose()
+
+
+@cli.command()
+def prepare() -> None:
+    """Bring the database and the content up to this version, when they are behind."""
+    _prepare(get_settings())
+    typer.echo("Ready.")
+
+
 @cli.command()
 def serve(
     host: Annotated[str | None, typer.Option(help="Bind address (default: API_HOST, 127.0.0.1).")] = None,
     port: Annotated[int | None, typer.Option(help="Port (default: API_PORT, 8765).")] = None,
     reload: Annotated[bool, typer.Option(help="Restart on code changes (development only).")] = False,
+    prepare: Annotated[bool, typer.Option("--prepare", help="Do what `prepare` does first.")] = False,
 ) -> None:
     """Run the API server."""
     settings = get_settings()
     if reload and settings.is_deployed:
         raise typer.BadParameter("--reload is for development only")
+    if prepare:
+        _prepare(settings)
     uvicorn.run(
         "thinktrace_api.main:create_app",
         factory=True,
@@ -263,6 +304,12 @@ def openapi(
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(app.openapi(), indent=2, sort_keys=True) + "\n")
     typer.echo(f"Wrote {out}")
+
+
+@cli.command("content-hash")
+def content_hash(repo_root: RepoRoot = REPO_ROOT) -> None:
+    """Print the content's hash (for container builds)."""
+    typer.echo(_load_or_exit(repo_root).content_hash)
 
 
 @cli.command("import-content")

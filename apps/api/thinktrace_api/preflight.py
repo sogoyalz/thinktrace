@@ -149,6 +149,8 @@ def check_bucket(settings: Settings) -> Result:
 
 
 def check_email(settings: Settings) -> Result:
+    if not settings.sends_email:
+        return Result("e-mail", "note", "this site sends none, so nobody can reset a forgotten password")
     mailer = mailer_from_settings(settings)
     if not isinstance(mailer, SmtpMailer):
         outcome: Literal["note", "FAIL"] = "note" if settings.email_backend == "console" else "FAIL"
@@ -161,7 +163,7 @@ def check_email(settings: Settings) -> Result:
 
 
 def check_alerts(settings: Settings) -> Result:
-    if settings.alert_email is None:
+    if settings.alert_email is None or not settings.sends_email:
         return Result("alerts", "note", "nobody gets an e-mail when something breaks (ALERT_EMAIL)")
     return Result("alerts", "ok", "errors are e-mailed to ALERT_EMAIL")
 

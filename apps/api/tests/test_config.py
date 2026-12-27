@@ -90,6 +90,16 @@ def test_deployed_settings_fail_fast(override: dict[str, Any], problem: str) -> 
         make_settings(app_env="production", **{**SAFE_DEPLOYED, **override})
 
 
+def test_a_deployed_site_may_go_without_e_mail_when_it_says_so() -> None:
+    no_mail = {"email_backend": "none", "email_from": None, "smtp_host": None, "smtp_username": None}
+    given = {k: v for k, v in {**SAFE_DEPLOYED, **no_mail, "smtp_password": None}.items() if v is not None}
+    settings = make_settings(app_env="production", **given)
+    assert not settings.sends_email
+    # Everything else is asked for as before.
+    with pytest.raises(ValidationError, match="S3_BUCKET"):
+        make_settings(app_env="production", **{**given, "s3_bucket": None})
+
+
 def test_trusted_proxies_are_addresses_and_never_everyone() -> None:
     settings = make_settings(trusted_proxies="10.0.0.0/8, fd00::/8,127.0.0.1")
     assert settings.trusted_proxies == ["10.0.0.0/8", "fd00::/8", "127.0.0.1"]

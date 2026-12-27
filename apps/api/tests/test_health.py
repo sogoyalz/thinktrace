@@ -24,6 +24,7 @@ async def test_health_reports_version_and_public_flags(client: AsyncClient) -> N
             "transcription_ready": False,
             "maintenance": False,
             "google_sign_in": False,
+            "sends_email": True,
         },
     }
 
@@ -46,6 +47,7 @@ async def test_health_reflects_feature_switches() -> None:
         "transcription_ready": False,
         "maintenance": False,
         "google_sign_in": False,
+        "sends_email": True,
     }
 
 

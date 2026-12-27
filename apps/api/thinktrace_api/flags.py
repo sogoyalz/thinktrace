@@ -50,6 +50,8 @@ class Flags:
     speech_ready: bool = False
     # Not a switch: on when the environment has the keys for it.
     google_sign_in: bool = False
+    # Not a switch: off when the environment has no way to send e-mail (EMAIL_BACKEND=none).
+    sends_email: bool = True
 
     @classmethod
     def from_settings(cls, settings: Settings) -> Flags:
@@ -58,6 +60,7 @@ class Flags:
             transcription_enabled=settings.transcription_enabled,
             signup_mode=settings.signup_mode,
             google_sign_in=settings.google_sign_in,
+            sends_email=settings.sends_email,
         )
 
     def public(self) -> dict[str, object]:
@@ -69,6 +72,7 @@ class Flags:
             "transcription_ready": self.transcription_enabled and self.speech_ready,
             "maintenance": self.maintenance,
             "google_sign_in": self.google_sign_in,
+            "sends_email": self.sends_email,
         }
 
     def can_play_audio(self, viewer: Viewer) -> bool:
@@ -107,6 +111,7 @@ async def load_flags(db: AsyncSession, settings: Settings) -> Flags:
         audio_testers=parse_emails(testers.value) if testers is not None and testers.enabled else frozenset(),
         maintenance=MAINTENANCE in rows and rows[MAINTENANCE].enabled,
         google_sign_in=flags.google_sign_in,
+        sends_email=flags.sends_email,
     )
 
 

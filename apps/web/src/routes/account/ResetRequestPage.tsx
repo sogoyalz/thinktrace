@@ -10,6 +10,7 @@ import { Icon } from '../../components/ui/Icon.tsx';
 import { TextLink } from '../../components/ui/Link.tsx';
 import { AuthFrame } from '../../features/auth/AuthFrame.tsx';
 import { useRequestReset } from '../../features/auth/session.ts';
+import { useSendsEmail } from '../../features/auth/siteFlags.ts';
 import {
   type FieldErrors,
   emailProblem,
@@ -24,6 +25,7 @@ const idFor = (field: Field) => `reset-${field}`;
 
 export function ResetRequestPage() {
   const request = useRequestReset();
+  const sendsEmail = useSendsEmail();
   const [email, setEmail] = useState('');
   const errors: FieldErrors<Field> = { email: emailProblem(email) };
   const form = useFormValidation(errors);
@@ -33,6 +35,21 @@ export function ResetRequestPage() {
       Remembered it? <TextLink to="/login">Sign in</TextLink>
     </p>
   );
+
+  if (!sendsEmail) {
+    return (
+      <AuthFrame title="Your password cannot be reset here" footer={footer}>
+        <p>
+          ThinkTrace does not send e-mail, so it cannot send you a link to choose a new password.
+          Look in your browser or password manager: it may have saved the one you use.
+        </p>
+        <p>
+          If it is lost, you can <TextLink to="/signup">create another account</TextLink> with a
+          different address.
+        </p>
+      </AuthFrame>
+    );
+  }
 
   if (request.isSuccess) {
     return (

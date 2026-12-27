@@ -15,7 +15,7 @@ import { AuthFrame } from '../../features/auth/AuthFrame.tsx';
 import { GoogleButton } from '../../features/auth/GoogleButton.tsx';
 import { loginPath, safeNext } from '../../features/auth/paths.ts';
 import { useRegister, useSession } from '../../features/auth/session.ts';
-import { useSiteFlags } from '../../features/auth/siteFlags.ts';
+import { useSendsEmail, useSiteFlags } from '../../features/auth/siteFlags.ts';
 import { isApiError } from '../../lib/api/errors.ts';
 import {
   type FieldErrors,
@@ -49,6 +49,7 @@ export function SignupPage() {
   const [agreed, setAgreed] = useState(false);
 
   const mode = flags.data?.signup_mode ?? 'open';
+  const sendsEmail = useSendsEmail();
   const needsInvite = mode === 'invite';
   const errors: FieldErrors<Field> = {
     display_name:
@@ -146,8 +147,14 @@ export function SignupPage() {
         >
           {emailTaken && (
             <p>
-              <TextLink to={loginPath(next)}>Sign in with this address</TextLink> or{' '}
-              <TextLink to="/reset">reset its password</TextLink>.
+              <TextLink to={loginPath(next)}>Sign in with this address</TextLink>
+              {sendsEmail && (
+                <>
+                  {' '}
+                  or <TextLink to="/reset">reset its password</TextLink>
+                </>
+              )}
+              .
             </p>
           )}
         </ErrorSummary>
@@ -171,7 +178,11 @@ export function SignupPage() {
         <Input
           id={idFor('email')}
           label="E-mail address"
-          hint="We send a link here to confirm it is yours."
+          hint={
+            sendsEmail
+              ? 'We send a link here to confirm it is yours.'
+              : 'You sign in with it. ThinkTrace sends no e-mail.'
+          }
           type="email"
           autoComplete="email"
           inputMode="email"
@@ -186,7 +197,7 @@ export function SignupPage() {
         <PasswordInput
           id={idFor('password')}
           label="Password"
-          hint={`At least ${String(PASSWORD_MIN)} characters. A few words in a row are easier to remember than symbols.`}
+          hint={`At least ${String(PASSWORD_MIN)} characters. A few words in a row are easier to remember than symbols.${sendsEmail ? '' : ' Keep it safe: a forgotten password cannot be reset.'}`}
           autoComplete="new-password"
           value={password}
           onChange={(event) => {

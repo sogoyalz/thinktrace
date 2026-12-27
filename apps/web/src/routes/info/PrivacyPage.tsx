@@ -3,6 +3,7 @@ import {
   ACCOUNT_LOG_DAYS,
   BACKUP_DAYS,
   MINIMUM_AGE,
+  NO_EMAIL,
   SIGN_IN_LOG_DAYS,
   SITE,
 } from '../../lib/siteFacts.ts';
@@ -96,9 +97,16 @@ export function PrivacyPage() {
           only to fix a problem or when the law requires it.
         </li>
         <li>
-          <strong>E-mail.</strong> {SITE.emailService ?? 'An e-mail company'} delivers our e-mails,
-          so it handles your address and name. We write to you only to confirm or change your
-          address, to reset your password, and about important changes to these notices.
+          <strong>E-mail.</strong>{' '}
+          {SITE.emailService === NO_EMAIL ? (
+            'ThinkTrace sends no e-mail, so no other company gets your address for that. You use it only to sign in.'
+          ) : (
+            <>
+              {SITE.emailService ?? 'An e-mail company'} delivers our e-mails, so it handles your
+              address and name. We write to you only to confirm or change your address, to reset
+              your password, and about important changes to these notices.
+            </>
+          )}
         </li>
         <li>
           <strong>Google,</strong> only if you choose to continue with Google. Google then learns

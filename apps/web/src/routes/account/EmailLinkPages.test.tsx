@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { routes } from '../../app/routes.ts';
 import { tokenFromHash } from '../../features/auth/session.ts';
-import { LEARNER, apiError, signedInAs } from '../../test/api.ts';
+import { HEALTH, LEARNER, apiError, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
 import { loadPages } from '../../test/pages.ts';
 import { renderRoutes } from '../../test/render.tsx';
@@ -210,5 +210,36 @@ describe('Change e-mail page', () => {
     renderRoutes(routes, '/change-email');
     await screen.findByRole('heading', { level: 1, name: 'Change your e-mail address' });
     expect(api.calls.some((call) => call.path.endsWith('/confirm-email-change'))).toBe(false);
+  });
+});
+
+describe('A site that sends no e-mail', () => {
+  const noEmail = {
+    'GET /health': () =>
+      Response.json({ ...HEALTH, flags: { ...HEALTH.flags, sends_email: false } }),
+  };
+
+  it('says that a password cannot be reset, and asks for no address', async () => {
+    signedInAs(null, noEmail);
+    renderRoutes(routes, '/reset');
+    expect(
+      await screen.findByRole('heading', { name: 'Your password cannot be reset here' }),
+    ).toBeVisible();
+    expect(screen.queryByLabelText('E-mail address')).not.toBeInTheDocument();
+  });
+
+  it('has nothing to confirm', async () => {
+    signedInAs(null, noEmail);
+    renderRoutes(routes, '/verify');
+    expect(
+      await screen.findByRole('heading', { name: 'There is nothing to confirm' }),
+    ).toBeVisible();
+  });
+
+  it('warns about the password before the account is made', async () => {
+    signedInAs(null, noEmail);
+    renderRoutes(routes, '/signup');
+    expect(await screen.findByText(/a forgotten password cannot be reset/)).toBeVisible();
+    expect(screen.queryByText(/We send a link here/)).not.toBeInTheDocument();
   });
 });

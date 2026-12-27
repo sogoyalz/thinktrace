@@ -59,6 +59,8 @@ def upload_audio(
     for done, (asset_id, manifest_path, sha256) in enumerate(assets, start=1):
         key = storage_key(asset_id, sha256)
         path = source_dir / Path(manifest_path).name
+        if not path.is_file():  # a folder that was itself filled by this command
+            path = source_dir / Path(key).name
         if storage.exists(key):
             report.skipped += 1
         elif not path.is_file():

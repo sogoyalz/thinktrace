@@ -41,6 +41,8 @@ class PublicFlags(BaseModel):
     maintenance: bool
     # Whether to offer "Continue with Google".
     google_sign_in: bool
+    # Whether links to confirm an address or reset a password can be sent.
+    sends_email: bool
 
 
 class Health(BaseModel):

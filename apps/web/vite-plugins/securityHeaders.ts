@@ -9,7 +9,7 @@
  */
 import type { Plugin } from 'vite';
 import { loadEnv } from 'vite';
-import { DEFAULT_API_BASE_URL } from '../src/lib/apiAddress.ts';
+import { DEFAULT_API_BASE_URL, SAME_ORIGIN } from '../src/lib/apiAddress.ts';
 
 /** Where the build puts worker scripts, so that a host can give them their own policy. */
 export const WORKERS = 'workers';
@@ -17,6 +17,7 @@ export const WORKERS = 'workers';
 const DEV_NONCE = 'development-only';
 
 export interface SiteOptions {
+  /** The API's address, or SAME_ORIGIN. That is for deployed sites, which are always on https. */
   readonly api: string;
   /** Where the API's links to sound lead, when that is not the API itself: the bucket. */
   readonly media?: readonly string[];
@@ -52,7 +53,7 @@ function policy(directives: Readonly<Record<string, readonly string[]>>): string
 }
 
 export function pagePolicy({ api, media = [], development = false, devHost }: SiteOptions): string {
-  const apiOrigin = originOf(api);
+  const apiOrigin = api === SAME_ORIGIN ? [] : [originOf(api)];
   return policy({
     'default-src': ["'none'"],
     'script-src': ["'self'", ...(development ? [`'nonce-${DEV_NONCE}'`] : [])],
@@ -61,9 +62,9 @@ export function pagePolicy({ api, media = [], development = false, devHost }: Si
     'font-src': ["'self'", 'data:'],
     'img-src': ["'self'", 'data:'],
     // blob: a recording played back before it is sent.
-    'media-src': ["'self'", 'blob:', apiOrigin, ...media.map(originOf)],
+    'media-src': ["'self'", 'blob:', ...apiOrigin, ...media.map(originOf)],
     // Never a bare "ws:": the standard lets it match every http address, and Safari does.
-    'connect-src': ["'self'", apiOrigin, ...(devHost === undefined ? [] : [`ws://${devHost}`])],
+    'connect-src': ["'self'", ...apiOrigin, ...(devHost === undefined ? [] : [`ws://${devHost}`])],
     'worker-src': ["'self'"],
     'manifest-src': ["'self'"],
     'base-uri': ["'none'"],
@@ -93,7 +94,7 @@ export function commonHeaders({ api, hidden = false }: SiteOptions): Record<stri
     'Cross-Origin-Resource-Policy': 'same-origin',
     'Permissions-Policy': 'camera=(), geolocation=(), microphone=(self), payment=(), usb=()',
     // Only where the site is on https, which it is wherever its API is.
-    ...(originOf(api).startsWith('https:')
+    ...(api === SAME_ORIGIN || originOf(api).startsWith('https:')
       ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' }
       : {}),
     ...(hidden ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
