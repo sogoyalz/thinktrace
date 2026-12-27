@@ -327,7 +327,7 @@ async def signup(
     db.add(UserSettings(user_id=user.id))
     add_consents(db, user.id, body.terms_version)
     token, session = await start_session(db, settings, request, user)
-    verify_token = None if theirs_now else await issue_token(db, user.id, "verify")
+    verify_token = None if theirs_now or not settings.sends_email else await issue_token(db, user.id, "verify")
     audit.record(
         db,
         "auth.register",

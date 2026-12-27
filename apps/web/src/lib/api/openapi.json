@@ -4945,6 +4945,10 @@
             "title": "Maintenance",
             "type": "boolean"
           },
+          "sends_email": {
+            "title": "Sends Email",
+            "type": "boolean"
+          },
           "signup_mode": {
             "enum": ["open", "invite", "closed"],
             "title": "Signup Mode",
@@ -4965,7 +4969,8 @@
           "transcription_enabled",
           "transcription_ready",
           "maintenance",
-          "google_sign_in"
+          "google_sign_in",
+          "sends_email"
         ],
         "title": "PublicFlags",
         "type": "object"

@@ -19,6 +19,7 @@ import { Loaded } from '../../features/admin/Loaded.tsx';
 import { PageHeading } from '../../features/admin/PageHeading.tsx';
 import { useFilters } from '../../features/admin/useFilters.ts';
 import { useSession } from '../../features/auth/session.ts';
+import { useSendsEmail } from '../../features/auth/siteFlags.ts';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatWhen } from '../../lib/format.ts';
 import { useLastPage } from '../../lib/useLastPage.ts';
@@ -69,6 +70,7 @@ function UserRow({
   readonly onAct: (action: Action, user: AdminUser) => void;
 }) {
   const resend = useResendVerification();
+  const sendsEmail = useSendsEmail();
   const name = <span className="sr-only">{user.email}</span>;
   const act = (action: Action) => () => {
     onAct(action, user);
@@ -106,7 +108,7 @@ function UserRow({
               Reactivate {name}
             </Button>
           )}
-          {!user.email_verified && user.status === 'active' && (
+          {sendsEmail && !user.email_verified && user.status === 'active' && (
             <Button
               variant="ghost"
               size="sm"

@@ -17,7 +17,7 @@ import { GoogleButton } from '../../features/auth/GoogleButton.tsx';
 import { useGoogleLink, useGooglePending, useGoogleSignup } from '../../features/auth/google.ts';
 import { safeNext, signupPath } from '../../features/auth/paths.ts';
 import { useSession } from '../../features/auth/session.ts';
-import { useSiteFlags } from '../../features/auth/siteFlags.ts';
+import { useSendsEmail, useSiteFlags } from '../../features/auth/siteFlags.ts';
 import { useDestination } from '../../features/auth/useDestination.ts';
 import { isApiError } from '../../lib/api/errors.ts';
 import {
@@ -111,6 +111,7 @@ const newId = (field: NewField) => `google-${field.replace('_', '-')}`;
 
 function NewAccount({ email, name: suggested, next }: StepProps & { readonly name: string }) {
   const flags = useSiteFlags();
+  const sendsEmail = useSendsEmail();
   const signup = useGoogleSignup();
   const [name, setName] = useState(suggested);
   const [inviteCode, setInviteCode] = useState('');
@@ -142,7 +143,7 @@ function NewAccount({ email, name: suggested, next }: StepProps & { readonly nam
       {
         onSuccess: (created) => {
           toast.success(
-            created.email_verified
+            created.email_verified || !sendsEmail
               ? 'Account created.'
               : `Account created. We sent a link to ${created.email} to confirm it.`,
           );

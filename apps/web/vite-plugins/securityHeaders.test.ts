@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SAME_ORIGIN } from '../src/lib/apiAddress.ts';
 import {
   headersFile,
   headersFor,
@@ -38,6 +39,13 @@ describe('security headers', () => {
     expect(directive(policy, 'connect-src')).toEqual(["'self'"]);
     expect(policy).not.toContain('http');
     expect(policy).not.toContain("'unsafe-");
+  });
+
+  it('names no other site when the API has the same address', () => {
+    const policy = pagePolicy({ api: SAME_ORIGIN, media: ['https://files.example'] });
+    expect(directive(policy, 'connect-src')).toEqual(["'self'"]);
+    expect(directive(policy, 'media-src')).toEqual(["'self'", 'blob:', 'https://files.example']);
+    expect(headersFor('/', { api: SAME_ORIGIN })).toHaveProperty('Strict-Transport-Security');
   });
 
   it('names the one socket that development needs, never every socket', () => {

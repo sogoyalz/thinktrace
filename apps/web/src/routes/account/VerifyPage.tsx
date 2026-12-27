@@ -12,6 +12,7 @@ import { Skeleton } from '../../components/ui/Skeleton.tsx';
 import { AuthFrame } from '../../features/auth/AuthFrame.tsx';
 import { ResendVerification } from '../../features/auth/ResendVerification.tsx';
 import { tokenFromHash, useSession, useVerifyEmail } from '../../features/auth/session.ts';
+import { useSendsEmail } from '../../features/auth/siteFlags.ts';
 import { isApiError } from '../../lib/api/errors.ts';
 
 export function VerifyPage() {
@@ -19,6 +20,7 @@ export function VerifyPage() {
   const navigate = useNavigate();
   const [token] = useState(() => tokenFromHash(location.hash));
   const { user } = useSession();
+  const sendsEmail = useSendsEmail();
   const verify = useVerifyEmail(token);
 
   // Take the token out of the address bar, so it is not kept in history or shared by accident.
@@ -34,6 +36,16 @@ export function VerifyPage() {
         <AuthFrame title="Your e-mail address is confirmed">
           <ButtonLink to="/dashboard" className="self-start">
             Go to your dashboard
+          </ButtonLink>
+        </AuthFrame>
+      );
+    }
+    if (!sendsEmail) {
+      return (
+        <AuthFrame title="There is nothing to confirm">
+          <p>ThinkTrace does not send e-mail. Your account works without confirming its address.</p>
+          <ButtonLink to={user ? '/dashboard' : '/login'} className="self-start">
+            {user ? 'Go to your dashboard' : 'Sign in'}
           </ButtonLink>
         </AuthFrame>
       );

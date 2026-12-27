@@ -73,6 +73,7 @@ const flags = (on: boolean) => () =>
       transcription_ready: on,
       maintenance: false,
       google_sign_in: false,
+      sends_email: true,
     },
   });
 const agreed = (...kinds: string[]) =>

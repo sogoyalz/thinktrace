@@ -96,6 +96,13 @@ def test_e_mail_needs_a_server() -> None:
     assert check_email(make_settings(email_backend="provider")).outcome == "FAIL"
 
 
+def test_a_site_without_e_mail_is_noted() -> None:
+    settings = make_settings(email_backend="none", alert_email="owner@example.com")
+    assert check_email(settings).outcome == "note"
+    assert "forgotten password" in check_email(settings).detail
+    assert check_alerts(settings).outcome == "note"
+
+
 def test_a_site_that_tells_nobody_about_errors_is_noted() -> None:
     assert check_alerts(make_settings()).outcome == "note"
     assert check_alerts(make_settings(alert_email="owner@example.com")).outcome == "ok"

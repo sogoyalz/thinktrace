@@ -1,7 +1,8 @@
 /**
  * Facts about the running site that the legal pages name. The owner fills in what is null before
  * opening the site (docs/LAUNCH_CHECKLIST.md, section 5). Until then the pages say that the site
- * is not open, and use neutral words in place of each missing fact.
+ * is not open, and use neutral words in place of each missing fact. Who hosts the site and who
+ * sends its e-mails differ between copies of the site, so each build is told (infra/hosting).
  */
 export interface SiteFacts {
   /** The person or company responsible for the site and the data. */
@@ -12,16 +13,19 @@ export interface SiteFacts {
   readonly law: string | null;
   /** The companies that run the servers, database and files, and the country of the data. */
   readonly hosting: string | null;
-  /** The company that delivers the e-mails. */
+  /** The company that delivers the e-mails, or NO_EMAIL. */
   readonly emailService: string | null;
 }
+
+/** For a site that sends no e-mail at all (the API's EMAIL_BACKEND=none). */
+export const NO_EMAIL = 'none';
 
 export const SITE: SiteFacts = {
   operator: 'Sourav Goyal',
   contactEmail: 'souravvv.goyal@gmail.com',
   law: 'the State of Texas, United States',
-  hosting: null,
-  emailService: null,
+  hosting: import.meta.env.VITE_HOSTING ?? null,
+  emailService: import.meta.env.VITE_EMAIL_SERVICE ?? null,
 };
 
 export const MINIMUM_AGE = 18;

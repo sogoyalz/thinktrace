@@ -117,7 +117,8 @@ class Settings(BaseSettings):
     admin_log_days: int = Field(default=365, ge=1, le=3650)
 
     # Email
-    email_backend: Literal["console", "provider"] = "console"
+    # "none": the site sends nothing and says so (docs/HOSTING.md); passwords cannot be reset.
+    email_backend: Literal["console", "provider", "none"] = "console"
     email_from: str = "ThinkTrace <no-reply@thinktrace.invalid>"
     # Where the console backend writes each email as a file (development only).
     email_outbox_dir: Path = Path(".local/outbox")
@@ -221,9 +222,9 @@ class Settings(BaseSettings):
             problems.append("COOKIE_SECURE cannot be false in staging or production")
         if self.email_backend == "console":
             problems.append("EMAIL_BACKEND=console only prints emails; use a provider outside development")
-        elif not all((self.smtp_host, self.smtp_username, self.smtp_password)):
+        elif self.sends_email and not all((self.smtp_host, self.smtp_username, self.smtp_password)):
             problems.append("EMAIL_BACKEND=provider needs SMTP_HOST, SMTP_USERNAME and SMTP_PASSWORD")
-        if self.email_from.rstrip(">").endswith(".invalid"):
+        if self.sends_email and self.email_from.rstrip(">").endswith(".invalid"):
             problems.append("EMAIL_FROM must be an address on a domain you own")
         if (self.google_client_id is None) != (self.google_client_secret is None):
             problems.append("GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET go together: set both or neither")
@@ -246,6 +247,10 @@ class Settings(BaseSettings):
     @property
     def google_sign_in(self) -> bool:
         return self.google_client_id is not None and self.google_client_secret is not None
+
+    @property
+    def sends_email(self) -> bool:
+        return self.email_backend != "none"
 
     @property
     def runs_worker(self) -> bool:

@@ -1,0 +1,49 @@
+# The website and the API at one address, inside one container. The host ends https in front of it.
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers {
+		# Every request reaches the host through Cloudflare, which writes the visitor's address into
+		# this header and replaces what a visitor sent. It counts only when the host's own network
+		# hands the request over.
+		trusted_proxies static private_ranges
+		client_ip_headers Cf-Connecting-Ip
+	}
+}
+
+:{$PORT} {
+	# What a deployed API does not show either.
+	@internal path /api/docs /api/docs/* /api/openapi.json
+	handle @internal {
+		respond 404
+	}
+
+	@api path /api/* /health /health/*
+	handle @api {
+		encode
+		reverse_proxy 127.0.0.1:8080 {
+			# Sign-in limits count by this address.
+			header_up X-Forwarded-For {client_ip}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	handle {
+		root * /site
+		route {
+			import /tmp/headers.caddy
+			@hidden path /_headers *.br *.gz
+			respond @hidden 404
+			@missing {
+				path /assets/* /workers/* /pyodide/*
+				not file
+			}
+			respond @missing 404
+			try_files {path} /index.html
+			file_server {
+				precompressed br gzip
+			}
+		}
+	}
+}

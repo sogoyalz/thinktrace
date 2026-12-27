@@ -67,6 +67,13 @@ def test_uploads_then_skips(repo: Path, tmp_path: Path) -> None:
     assert (second.uploaded, second.skipped) == (0, 2)
 
 
+def test_a_folder_filled_by_an_upload_can_fill_another(repo: Path, tmp_path: Path) -> None:
+    upload_audio(LocalStorage(tmp_path / "store"), repo, repo / "private/audio")
+    copy = LocalStorage(tmp_path / "copy")
+    assert upload_audio(copy, repo, tmp_path / "store/audio").uploaded == 2
+    assert copy.read_bytes(storage_key("clip-b", _sha(b"second clip"))) == b"second clip"
+
+
 def test_dry_run_stores_nothing(repo: Path, tmp_path: Path) -> None:
     store = LocalStorage(tmp_path / "store")
     report = upload_audio(store, repo, repo / "private/audio", dry_run=True)

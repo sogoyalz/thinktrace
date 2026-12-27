@@ -22,7 +22,7 @@ from thinktrace_api.auth.tokens import issue_token
 from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppMailer, AppSettings
 from thinktrace_api.errors import AppError
-from thinktrace_api.mailer import send_quietly
+from thinktrace_api.mailer import need_email, send_quietly
 from thinktrace_api.models import User
 from thinktrace_api.pagination import Page, Paging
 from thinktrace_api.routers.auth import verification_email
@@ -138,6 +138,7 @@ async def resend_verification(
     mailer: AppMailer,
 ) -> AdminUserOut:
     """Send someone a new link to confirm their e-mail address."""
+    need_email(settings)
     user = await db.get(User, user_id)
     if user is None or user.status != "active":
         raise AppError(404, "user_not_found", "No such user.")

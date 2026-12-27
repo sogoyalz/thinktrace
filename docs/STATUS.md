@@ -6,6 +6,7 @@
 
 - **This is version 0.9.0.** The website is built and runs on a developer's computer. It has never been deployed. 1.0 waits for hosting, and for the checks by people that are listed below.
 - One command shares a copy of the site with a temporary public link ([SHARING.md](SHARING.md)). It was tried with a real link on 26 December 2026: pages, sound and the invite field worked from the public address, in Chrome at the size of a phone. No guest has used it yet.
+- Free hosting without a domain is prepared, not done: one container at Render, with the database and the voices at Neon ([HOSTING.md](HOSTING.md)). It was tried on a Mac at the free plan's size. The site sends no e-mail there, so a forgotten password cannot be reset.
 - The owner is the only person who checks the site. On 26 December 2026 they went through the pages and the sound on the Mac and found nothing wrong. They decided to leave out the test on a real phone.
 - The source is public on GitHub since 24 December 2026, by the owner's decision. Private security reports, secret scanning and the protection of the main branch are on; [PUBLISHING.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PUBLISHING.md) has the few steps that are left.
 - An audit on 22 December 2026 found 28 problems. [REMEDIATION_TRACKER.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/REMEDIATION_TRACKER.md) says what became of each.

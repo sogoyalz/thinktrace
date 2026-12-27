@@ -88,6 +88,6 @@ def _line(record: logging.LogRecord) -> str:
 
 
 def alerts_from_settings(settings: Settings, mailer: Mailer) -> AlertHandler | None:
-    if settings.alert_email is None:
+    if settings.alert_email is None or not settings.sends_email:
         return None
     return AlertHandler(mailer, settings.alert_email, settings.web_origin)

@@ -279,6 +279,7 @@ async def test_health_shows_the_stored_switches_but_never_the_testers(
         "transcription_ready": False,
         "maintenance": False,
         "google_sign_in": False,
+        "sends_email": True,
     }
     assert "tester@example.com" not in response.text
 

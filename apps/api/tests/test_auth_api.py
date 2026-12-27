@@ -865,3 +865,24 @@ async def test_signing_up_ends_the_sign_in_that_was_there(api: FastAPI, session:
         assert (await me(client)).json()["email"] == "bob@example.com"
     live = await fresh(session, AuthSession, AuthSession.revoked_at.is_(None))
     assert len(live) == 1
+
+
+# --- A site without e-mail ------------------------------------------------------------------
+
+
+async def test_a_site_without_e_mail_makes_accounts_and_refuses_to_send_links(
+    connection: AsyncConnection, session: AsyncSession, mailer: MemoryMailer
+) -> None:
+    app = make_app(connection, mailer, email_backend="none")
+    async with client_at(app) as client:
+        assert (await register(client)).status_code == 201
+        assert (await me(client)).json()["email_verified"] is False
+        change = {"email": "new@example.com", "password": PASSWORD}
+        refused = [
+            await send(client, "POST", "/auth/request-verification"),
+            await send(client, "POST", "/auth/request-reset", {"email": "ada@example.com"}),
+            await send(client, "POST", "/me/email", change),
+        ]
+        assert [(r.status_code, r.json()["error"]["code"]) for r in refused] == [(404, "email_off")] * 3
+    assert mailer.sent == []
+    assert await fresh(session, EmailToken) == []
