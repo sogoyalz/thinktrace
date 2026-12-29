@@ -43,6 +43,8 @@ It says that the files are there, not that every recording will succeed. When on
 - Telling the model the technical words beforehand found one to six more terms, but turned the ordinary word "market" into "map". Inventing a technical word is worse than missing one, because the feedback would praise it. It is not used.
 - With speech about other things, and with hiss alone, no setting made up technical words.
 - The larger model hears a little better in noise and needs twice the memory. `small.en` stays the default.
+- `pnpm test:speech` repeats a smaller check with the real model: ordinary, quiet (35 dB down), too loud, slow and fast speech, noise, a ten-second pause, one word, a recording that breaks off, and silence, noise and a hum, in which no words may be found. All twelve passed on 28 December 2026.
+- The model ended a sentence at the next word, even when ten silent seconds lay between them, so the replay showed it too long. Passages now end where the voice does.
 - Not measured: Linux servers, and NVIDIA chips.
 
 A server without a graphics chip needs about 1.5 GB more memory for the worker, and about 10 seconds for a minute of speech on a CPU like this one. A small rented server will be slower: measure it before switching this on.

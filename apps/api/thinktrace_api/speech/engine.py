@@ -13,7 +13,7 @@ import logging
 import math
 import threading
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -25,6 +25,10 @@ logger = logging.getLogger("thinktrace_api.speech")
 PAUSE_MS = 1500
 # A passage without a full stop ends here, so that each is short enough to find in the replay.
 LONGEST_PASSAGE_MS = 20_000
+# A passage that reaches less than this into the next part with a voice does not belong to it. Each
+# part begins 400 ms before its first word, and the model likes to end a passage at that word.
+OVERSHOOT_MS = 700
+SAMPLES_A_SECOND = 16_000
 
 
 class SpeechUnavailable(Exception):
@@ -82,6 +86,27 @@ def join_sentences(passages: Iterable[Passage]) -> list[Passage]:
                 min(last.confidence, passage.confidence),
             )
     return joined
+
+
+def end_with_the_voice(passages: Iterable[Passage], spoken: list[tuple[int, int]]) -> list[Passage]:
+    """The model ends a passage a moment after the last word. When a pause follows, which it was not
+    given to hear, that moment lies after the pause. So the passage ends where the voice did."""
+    ended = []
+    for passage in passages:
+        heard = [
+            end
+            for start, end in spoken
+            if end > passage.start_ms and (start <= passage.start_ms or passage.end_ms - start > OVERSHOOT_MS)
+        ]
+        end = min(passage.end_ms, heard[-1]) if heard else passage.end_ms
+        ended.append(replace(passage, end_ms=max(passage.start_ms, end)))
+    return ended
+
+
+def _spoken(audio: Any) -> list[tuple[int, int]]:
+    """When somebody speaks, in ms: the same parts that `vad_filter` gives to the model."""
+    parts = importlib.import_module("faster_whisper.vad").get_speech_timestamps(audio)
+    return [(part["start"] * 1000 // SAMPLES_A_SECOND, part["end"] * 1000 // SAMPLES_A_SECOND) for part in parts]
 
 
 def _package() -> Any:
@@ -205,4 +230,4 @@ class Whisper:
                 start = max(0, round(part.start * 1000))
                 sure = min(1.0, math.exp(min(0.0, part.avg_logprob)))
                 passages.append(Passage(start, max(start, round(part.end * 1000)), text, round(sure, 3)))
-        return join_sentences(passages)
+        return join_sentences(end_with_the_voice(passages, _spoken(audio)))

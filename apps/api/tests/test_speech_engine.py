@@ -14,7 +14,14 @@ from thinktrace_api.feedback import complexity
 from thinktrace_api.feedback.evidence import TRANSCRIPT, Statement
 from thinktrace_api.feedback.session_rules import Approach, Criterion, ProblemFacts
 from thinktrace_api.speech import engine
-from thinktrace_api.speech.engine import Passage, SpeechUnavailable, Stopped, Whisper, join_sentences
+from thinktrace_api.speech.engine import (
+    Passage,
+    SpeechUnavailable,
+    Stopped,
+    Whisper,
+    end_with_the_voice,
+    join_sentences,
+)
 from thinktrace_api.speech.signals import signals_in
 
 
@@ -153,6 +160,29 @@ def test_a_chip_asked_for_by_name_is_not_swapped_for_the_cpu(tmp_path: Path, mon
         whisper.load()
     # From now on learners are told, before they speak.
     assert not whisper.ready()
+
+
+@pytest.mark.parametrize(
+    ("made", "end"),
+    [
+        ((0, 14_520), 4_300),  # the model ended it exactly where the next words begin
+        ((0, 14_960), 4_300),  # and at the first of them
+        ((0, 4_000), 4_000),  # an end before the pause is right
+        ((0, 17_000), 17_000),  # words on both sides of the pause
+        ((14_520, 17_400), 17_320),
+        ((14_900, 15_100), 15_100),  # one short word
+        ((20_000, 21_000), 21_000),  # nobody was found to speak then: as the model says
+    ],
+)
+def test_a_passage_ends_where_the_voice_does(made: tuple[int, int], end: int) -> None:
+    spoken = [(0, 4_300), (14_520, 17_320)]
+    assert end_with_the_voice([Passage(*made, "Words.", 0.9)], spoken) == [Passage(made[0], end, "Words.", 0.9)]
+
+
+def test_half_a_sentence_before_a_long_pause_stays_by_itself() -> None:
+    parts = [Passage(0, 14_520, "I would", 0.9), Passage(14_520, 17_320, "sort it first.", 0.9)]
+    assert len(join_sentences(parts)) == 1
+    assert len(join_sentences(end_with_the_voice(parts, [(0, 1_200), (14_520, 17_320)]))) == 2
 
 
 @pytest.mark.parametrize(

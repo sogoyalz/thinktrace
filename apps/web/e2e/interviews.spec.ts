@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { type Page, expect, test } from '@playwright/test';
 import { API as SERVER, SUFFIX } from './slot.ts';
 import { PACE, expectNoAxeViolations, signInAs, typeCode } from './support.ts';
-import { heardAs, speak } from './voice.ts';
+import { heardAs, skipSpeech, speak } from './voice.ts';
 
 const API = `${SERVER}/api/v1`;
 /** Where scripts/e2e-api.sh keeps recordings. */
@@ -186,12 +186,12 @@ test('an interview answered only out loud: the text fails, works, is corrected a
   page,
 }) => {
   const seconds = VOICE.seconds;
-  test.skip(seconds === null, 'This computer has no voice to record.');
+  skipSpeech(seconds === null, 'This computer has no voice to record.');
   const health = (await (await page.request.get(`${SERVER}/health`)).json()) as {
     flags: { transcription_ready: boolean };
   };
   const canListen = health.flags.transcription_ready;
-  test.skip(!canListen, 'The speech model is not installed.');
+  skipSpeech(!canListen, 'The speech model is not installed.');
   test.setTimeout(360_000 * PACE);
   await signInAs(page, 'e2e-speaks@example.com');
   await page.goto('/simulator?problem=pair-sum');

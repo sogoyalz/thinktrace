@@ -7,7 +7,7 @@
 import { expect, test } from '@playwright/test';
 import { PACE, expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
 import { API } from './slot.ts';
-import { heardAs, speak } from './voice.ts';
+import { heardAs, skipSpeech, speak } from './voice.ts';
 
 const VOICE = speak(
   'voice',
@@ -27,11 +27,11 @@ test.use({
 test('what was said becomes text that the feedback quotes, and can be corrected', async ({
   page,
 }) => {
-  test.skip(VOICE.seconds === null, 'This computer has no voice to record.');
+  skipSpeech(VOICE.seconds === null, 'This computer has no voice to record.');
   const health = (await (await page.request.get(`${API}/health`)).json()) as {
     flags: { transcription_ready: boolean };
   };
-  test.skip(!health.flags.transcription_ready, 'The speech model is not installed.');
+  skipSpeech(!health.flags.transcription_ready, 'The speech model is not installed.');
   test.setTimeout(240_000 * PACE);
   await signInAsSharedLearner(page);
   await page.goto('/practice/pair-sum/setup');
