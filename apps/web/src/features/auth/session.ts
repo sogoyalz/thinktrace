@@ -1,7 +1,8 @@
 /**
  * Who is signed in, and the actions that change it. /auth/me is asked once per page load and
- * kept until sign-in, sign-out or a 401 from any request changes it. Signing in or out drops
- * every other cached answer, so nothing from one account shows for the next.
+ * kept until sign-in or sign-out changes it, or until a page cannot be read because the sign-in is
+ * over (app/queryClient.ts). Signing in or out drops every other cached answer, so nothing from
+ * one account shows for the next.
  */
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, call, forgetCsrfToken } from '../../lib/api/client.ts';
@@ -42,6 +43,22 @@ export function useSession() {
 export function switchUser(client: QueryClient, user: User | null): void {
   client.removeQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] });
   client.setQueryData(SESSION_KEY, user);
+}
+
+/** After a 401: ask whether the sign-in is really over, and if so let the pages know. */
+export async function noticeSignedOut(client: QueryClient): Promise<void> {
+  try {
+    const user = await client.query({
+      queryKey: ['auth', 'still-signed-in'], // Its own key: if this fails, the page stays.
+      queryFn: fetchSessionUser,
+      staleTime: 0,
+    });
+    if (user !== null) return;
+  } catch {
+    return;
+  }
+  forgetCsrfToken();
+  switchUser(client, null);
 }
 
 /** Ends the sign-in. features/account/useLeave.tsx also looks after what is in this browser. */

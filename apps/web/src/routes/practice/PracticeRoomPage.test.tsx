@@ -445,6 +445,16 @@ describe('PracticeRoomPage', () => {
     }
   });
 
+  it('opens side by side in a browser that keeps nothing for this site', async () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('denied', 'SecurityError');
+    });
+    screenIsWide(true);
+    setup();
+    await opened();
+    expect(screen.getByRole('group', { name: 'Pane sizes' })).toBeInTheDocument();
+  });
+
   it('on a wide screen, puts the panes side by side, with dividers and size buttons', async () => {
     screenIsWide(true);
     const { user } = setup();

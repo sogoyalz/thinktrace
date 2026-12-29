@@ -10,6 +10,7 @@ import {
   Group,
   type GroupImperativeHandle,
   type Layout,
+  type LayoutStorage,
   Panel,
   Separator,
   useDefaultLayout,
@@ -43,11 +44,14 @@ const TWO: Readonly<Record<string, Layout>> = {
   problem: { problem: 60, notes: 40 },
 };
 
-function storage(): Storage | undefined {
+/** Storage that is turned off keeps nothing. It must be given: left out, the panes use localStorage. */
+const NO_STORAGE: LayoutStorage = { getItem: () => null, setItem: () => undefined };
+
+function storage(): LayoutStorage {
   try {
     return window.localStorage;
   } catch {
-    return undefined;
+    return NO_STORAGE;
   }
 }
 
@@ -171,15 +175,15 @@ function WidePanes({ problem, notes, code, tests, interviewer }: RoomPanesProps)
   const store = storage();
   const outer = useDefaultLayout({
     id: explainOnly ? 'thinktrace-room-explain' : 'thinktrace-room',
-    ...(store === undefined ? {} : { storage: store }),
+    storage: store,
   });
   const inner = useDefaultLayout({
     id: 'thinktrace-room-side',
-    ...(store === undefined ? {} : { storage: store }),
+    storage: store,
   });
   const brief = useDefaultLayout({
     id: 'thinktrace-room-interview',
-    ...(store === undefined ? {} : { storage: store }),
+    storage: store,
   });
   const presets = explainOnly ? TWO : THREE;
 

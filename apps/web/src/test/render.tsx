@@ -12,9 +12,8 @@ export function testQueryClient(): QueryClient {
 }
 
 /** Render the app's own routes at a URL. */
-export function renderRoutes(routes: RouteObject[], url = '/') {
+export function renderRoutes(routes: RouteObject[], url = '/', client = testQueryClient()) {
   const router = createMemoryRouter(routes, { initialEntries: [url] });
-  const client = testQueryClient();
   const view = render(
     <QueryClientProvider client={client}>
       <RouterProvider router={router} />
