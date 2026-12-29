@@ -42,7 +42,7 @@ test('the dashboard follows what the learner does', async ({ page }) => {
 });
 
 test.describe('in a browser far from UTC', () => {
-  test.use({ timezoneId: 'Asia/Kolkata' });
+  test.use({ timezoneId: 'Asia/Tokyo' });
 
   test('an account on UTC is asked which day it follows, and nothing changes unasked', async ({
     page,
@@ -58,17 +58,17 @@ test.describe('in a browser far from UTC', () => {
     await choose('UTC');
     await page.goto('/dashboard');
     const question = page.getByRole('region', { name: 'Your time zone' });
-    await expect(question.getByText(/a new day starts at 05:30 on your clock/)).toBeVisible();
+    await expect(question.getByText(/a new day starts at 09:00 on your clock/)).toBeVisible();
     await expectNoAxeViolations(page);
     await page.goto('/settings');
     await expect(zone).toHaveValue('UTC');
 
     await page.goto('/dashboard');
-    await question.getByRole('button', { name: 'Yes, use Asia/Kolkata' }).click();
-    await expect(page.getByText('Your days now start at midnight in Asia/Kolkata.')).toBeVisible();
+    await question.getByRole('button', { name: 'Yes, use Asia/Tokyo' }).click();
+    await expect(page.getByText('Your days now start at midnight in Asia/Tokyo.')).toBeVisible();
     await expect(question).toHaveCount(0);
     await page.goto('/settings');
-    await expect(zone).toHaveValue('Asia/Kolkata');
+    await expect(zone).toHaveValue('Asia/Tokyo');
 
     await choose('UTC');
     await page.goto('/dashboard');

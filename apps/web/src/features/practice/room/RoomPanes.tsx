@@ -301,7 +301,7 @@ function StackedPanes({ problem, notes, code, tests, interviewer }: RoomPanesPro
               <Button
                 size="sm"
                 variant="ghost"
-                className="min-h-11 px-2"
+                className="min-h-11 px-1! min-[23rem]:px-2.5!"
                 onClick={() => {
                   const place = places.current.get(name);
                   place?.scrollIntoView({ block: 'start' });

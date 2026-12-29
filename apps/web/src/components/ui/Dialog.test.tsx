@@ -52,6 +52,20 @@ describe('Dialog', () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
+  it('returns focus to what was tapped when the browser gave the focus to the page (Safari)', async () => {
+    const user = userEvent.setup();
+    render(
+      <main tabIndex={-1}>
+        <EndSession />
+      </main>,
+    );
+    const opener = screen.getByRole('button', { name: 'End session' });
+    screen.getByRole('main').focus();
+    fireEvent.click(opener); // a click that moves no focus
+    await user.click(screen.getByRole('button', { name: 'Keep going' }));
+    expect(opener).toHaveFocus();
+  });
+
   it('closes with Escape (the cancel event) and returns focus to the opener', async () => {
     const user = userEvent.setup();
     render(<EndSession />);

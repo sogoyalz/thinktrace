@@ -400,6 +400,14 @@
   }
 }
 
+/* iPhones magnify the whole page when a field with smaller text gets the focus, and leave it so.
+ * The code editor sets its own size. */
+@media (pointer: coarse) {
+  :is(input, select, textarea):not(.monaco-editor *) {
+    font-size: 1rem;
+  }
+}
+
 /* High-contrast mode drops fills, so what is chosen or switched on gets a line around it. */
 @media (forced-colors: active) {
   /* The colours inside drawings are not replaced by the browser. */
