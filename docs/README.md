@@ -33,6 +33,7 @@ Older plans and reports were removed on 26 December 2026. Some comments in the c
 | Document | What it covers |
 |---|---|
 | [STATUS.md](STATUS.md) | **Start here.** What works, what was checked, what is left, what waits |
+| [audit](audit/README.md) | The audit of 28 December 2026: scores, bugs, repairs, what is not proven |
 | [OWNER_DECISIONS.md](OWNER_DECISIONS.md) | What only the owner can decide, with the choices |
 | [LICENSING.md](LICENSING.md) | Which licence covers which part, and why |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the parts fit together, with pictures |

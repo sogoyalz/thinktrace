@@ -1,6 +1,6 @@
 # Status
 
-**This is the one document that says where the project stands.** Last changed 26 December 2026. Older reports are in [archive](https://github.com/sogoyalz/thinktrace/tree/13cdd7c/docs/archive) and are not updated.
+**This is the one document that says where the project stands.** Last changed 28 December 2026. Older reports are in [archive](https://github.com/sogoyalz/thinktrace/tree/13cdd7c/docs/archive) and are not updated.
 
 ## In short
 
@@ -11,6 +11,7 @@
 - The source is public on GitHub since 24 December 2026, by the owner's decision. Private security reports, secret scanning and the protection of the main branch are on; [PUBLISHING.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PUBLISHING.md) has the few steps that are left.
 - An audit on 22 December 2026 found 28 problems. [REMEDIATION_TRACKER.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/REMEDIATION_TRACKER.md) says what became of each.
 - Of the engineering plan, phases 1 and 2 are closed: all six jobs passed on GitHub on `4bc1a11` ([PHASE_2_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PHASE_2_REPORT.md)). Phase 3 is built and pushed ([PHASE_3_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PHASE_3_REPORT.md)). On GitHub one browser test failed there through a fault of its own, since mended, and all the code was then reviewed ([FULL_REVIEW.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FULL_REVIEW.md)). Of phases 4 and 5, what a program can prepare is ready; the rest needs people and hosting ([RELEASE_DECISION.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/RELEASE_DECISION.md)).
+- A second audit on 28 December 2026 found ten more, all repaired: [audit](audit/README.md).
 - After that came work on speech, feedback, the first visit and the tests: [CORE_PRODUCT_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/CORE_PRODUCT_REPORT.md) has what changed, before and after, and what is still weak.
 - All the teaching content was read once for technical mistakes, with computer help: three small ones were found and mended ([CONTENT_REVIEW.md](CONTENT_REVIEW.md)). That is not an approval.
 - No person has approved the teaching content or compared the feedback with their own judgement. The owner has heard ten of the 2,282 recordings: eight are approved, and two are said wrong and wait to be recorded again, `dbg-3-10-hint` and `ex-compare-1-09` (`content/audio/listening_review.json`).
@@ -52,20 +53,21 @@ The words are drafts made with AI help. The voices are made by a computer.
 
 ## Checks
 
-Run on one Mac (Apple M5, 16 GB). The tests, journeys, types and speed: 24 December 2026, on the core product work put together; everything but the speed again after the last small repair of the feedback (revision 11). The rest: 22 December, unless it says otherwise.
+Run on one Mac (Apple M5, 16 GB). The tests, journeys, types, speed and rehearsal: 28 December 2026, after the repairs of the second audit. The rest: 22 December, unless it says otherwise.
 
 | Check | Result |
 |---|---|
-| API tests, with a real database | 1,403 passed: 1,397 without the speech package, as on GitHub, and 6 that need it |
-| Website unit tests | 888 passed |
+| API tests, with a real database | 1,424 passed, 6 of them only with the speech package |
+| Website unit tests | 899 passed |
 | Content and tool tests | 1,424 passed |
 | Browser journeys in Chrome | 80 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
-| The same journeys in WebKit, Safari's engine | 60 passed in one run before Google sign-in was added; the journeys about accounts and Google passed after it. Speech to text is skipped there. **Not run in full on the new look, nor on anything of phases 2 and 3**, on the owner's decision |
+| The same journeys in WebKit, Safari's engine | 76 passed, 4 skipped because they need spoken words |
+| The same journeys in Firefox, in a Linux container | 58 passed, 7 stopped by the container ([audit](audit/06_BACKEND_FRONTEND_AND_E2E.md)); not all were run |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; a second recogniser agrees, apart from eight doubtful clips ([MANUAL_TESTING.md](MANUAL_TESTING.md)); ten heard by the owner (eight approved, two to record again), 2,272 heard by nobody |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
 | Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 and by a search of our own, on 23 December 2026. The commits of 24 December: only by a search of our own |
-| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac, twice; the second time on `ffe4712`. Passed again on 24 December with the core product work. Going back to `17e3baa` needs one more step, `db downgrade 0016`, which was found and rehearsed then. A fourth time on `7fc5dd9`, going back to `7d52e31`: passed. A fifth on `2b3ac04`, going back to `7fc5dd9`: passed. Work in a folder that Docker can see; in a temporary folder it stops at the web server |
+| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac, twice; the second time on `ffe4712`. Passed again on 24 December with the core product work. Going back to `17e3baa` needs one more step, `db downgrade 0016`, which was found and rehearsed then. A fourth time on `7fc5dd9`, going back to `7d52e31`: passed. A fifth on `2b3ac04`, going back to `7fc5dd9`: passed. A sixth on 28 December, going back to `668ed9d`: passed. Work in a folder that Docker can see; in a temporary folder it stops at the web server |
 | A fresh copy of the repository, without recordings or keys | Installs, builds, passes its tests (one skipped: the optional speech package) and the browser journeys (60 passed, one skipped: speech to text) |
 | Coverage of the API | 97.4% of lines, 84.2% of branches, measured before the last small changes. The website is not measured |
 
@@ -75,8 +77,8 @@ These were run on this Mac.
 
 | Speed | Result |
 |---|---|
-| API with 20 learners at once | 95 of 100 answers within 29 ms, no errors in 1,827 requests |
-| Largest part of a page visible, on Lighthouse's simulated slow phone | 2.5 to 3.6 seconds on five pages, the middle of three runs; 2.5 is called good, the limit here is 4 |
+| API with 20 learners at once | 95 of 100 answers within 19 ms, no errors in 2,299 requests |
+| Largest part of a page visible, on Lighthouse's simulated slow phone | 2.4 to 3.2 seconds on five pages, the middle of three runs; 2.5 is called good, the limit here is 4 |
 
 ## Version 1.0: what is in and what waits
 

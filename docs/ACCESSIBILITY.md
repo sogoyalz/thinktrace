@@ -2,7 +2,7 @@
 
 The aim is WCAG 2.2 at level AA on every page. This file says what is checked by programs, what a person has looked at, and what nobody has tried yet.
 
-Last updated 23 December 2026. Passing these checks is not the same as meeting WCAG: nobody has tested the site with the people it is for, and no claim of conformance is made.
+Last updated 28 December 2026. Passing these checks is not the same as meeting WCAG: nobody has tested the site with the people it is for, and no claim of conformance is made.
 
 ## Checked by programs
 
@@ -26,10 +26,10 @@ Programs find only part of the problems. They cannot tell whether words make sen
 | Browser | What ran | What was found |
 |---|---|---|
 | Chrome | Every browser test | |
-| WebKit 2336, the engine of Safari, as Playwright ships it | Every browser test but one | Runaway recursion ended Python before it could say why: the learner now reads `RecursionError`. Recording, its file format and playing back work with a generated sound in place of a microphone |
-| Firefox | Nothing yet | It has to be downloaded first, which needs the owner's yes |
+| WebKit 2405, the engine of Safari, as Playwright ships it | Every browser test but four with spoken words | Runaway recursion ended Python before it could say why: the learner now reads `RecursionError`. Recording, its file format and playing back work with a generated sound in place of a microphone |
+| Firefox 1586, in a Linux container | Most browser tests | Nothing wrong in the site ([audit](audit/06_BACKEND_FRONTEND_AND_E2E.md)) |
 
-The one test that WebKit skips turns a spoken sentence into text: only Chrome can play a file in place of a microphone, and the server does the rest. WebKit on a Mac is close to Safari, but it is not Safari on an iPhone.
+The four tests that WebKit skips need spoken words: only Chrome can play a file in place of a microphone, and the server does the rest. WebKit on a Mac is close to Safari, but it is not Safari on an iPhone.
 
 ## Found and fixed in step 20
 
@@ -62,7 +62,7 @@ The look was redone on 22 December 2026. These were looked at again in the new o
 
 In high-contrast colours the chosen tab looked like the others. It now has a line around it.
 
-WebKit has not run the whole suite on the new look. A run on 22 December 2026 was stopped part of the way, at the owner's wish. It had one finding: with a long lesson scrolled down, a turn button half under the player's bar counts as too small.
+WebKit ran the whole suite on the new look on 28 December 2026. An earlier run on 22 December 2026 was stopped part of the way, at the owner's wish. It had one finding: with a long lesson scrolled down, a turn button half under the player's bar counts as too small.
 
 ## Still to do by a person
 
