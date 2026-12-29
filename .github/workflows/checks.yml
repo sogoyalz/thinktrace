@@ -211,6 +211,22 @@ jobs:
           path: apps/web/test-results
           retention-days: 7
 
+  # The main branch asks for a check with exactly this name. The parts above have names of their own,
+  # so without this one a pull request would wait for ever.
+  browsers:
+    name: Browser journeys
+    if: always()
+    needs: [browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        env:
+          RESULT: ${{ needs.browser.result }}
+        run: |
+          echo "The parts: $RESULT"
+          [ "$RESULT" = success ]
+
   speech:
     name: Speech model
     if: inputs.speech
