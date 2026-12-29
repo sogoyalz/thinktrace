@@ -26,7 +26,18 @@ export function refusedName(type: SessionEvent['type']): string {
   return NAMES[type] ?? 'one step';
 }
 
+/**
+ * The sign-in ended during the session. Everything not sent is stored on this device, so the
+ * learner can sign in on the same page and come back to it.
+ */
+export function signedOut(upload: UploadState): boolean {
+  return upload.kind === 'stopped' && upload.error.kind === 'not_signed_in';
+}
+
 export function stoppedReason({ error, remedy, refused }: Stopped): string {
+  if (error.kind === 'not_signed_in') {
+    return 'You are signed out, so your work is not being saved. It is kept on this device until you sign in.';
+  }
   if (remedy !== 'event') return `Your work could not be saved. ${error.message}`;
   return `Your work could not be saved. ${error.message} It stopped at ${refusedName(refused)}; what came after it is kept on this device.`;
 }

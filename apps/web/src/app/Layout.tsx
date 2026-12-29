@@ -50,7 +50,8 @@ export function Layout() {
         >
           <div className="notices">
             <MaintenanceNotice />
-            <VerifyEmailBanner />
+            {/* Not in the practice room: it can wait until the session is over. */}
+            {layout !== 'wide' && <VerifyEmailBanner />}
           </div>
           <Outlet />
         </main>

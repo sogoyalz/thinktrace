@@ -259,9 +259,10 @@ export function FindingsPanel({
             onJump={onJump}
           />
           {findings.some(isUnchecked) && (
-            <p className="max-w-prose font-semibold">
-              Nobody has checked whether what you said is right. Wrong ideas can have the same
-              words.
+            <p className="max-w-prose">
+              <span className="font-semibold">Only fixed rules have read this, and no person.</span>{' '}
+              “Signs found” means that they recognised what you said. It does not mean that it is
+              right.
             </p>
           )}
           <ul aria-label="Feedback on each part" className="grid gap-4 lg:grid-cols-2">

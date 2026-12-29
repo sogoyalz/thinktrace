@@ -343,7 +343,7 @@ describe('the review of a session', () => {
         } satisfies Review),
     });
     expect(await screen.findByText('Some signs')).toBeVisible();
-    expect(screen.queryByText(/Nobody has checked whether/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Only fixed rules have read this/)).not.toBeInTheDocument();
   });
 
   it('leads back to the finding, and forgets the way once it is used', async () => {
@@ -448,7 +448,7 @@ describe('the review of a session', () => {
     expect(within(list).getByText('Check this')).toBeVisible();
     expect(within(list).getByText('One pass with a map')).toBeVisible();
     const about = screen.getByRole('list', { name: 'What the question is about' });
-    expect(within(about).queryByText(/Shares words with/)).not.toBeInTheDocument();
+    expect(within(about).queryByText(/Read as:/)).not.toBeInTheDocument();
     const [approach] = within(list).getAllByText(/What this can’t tell you/, {
       selector: 'summary',
     });
@@ -456,9 +456,7 @@ describe('the review of a session', () => {
     expect(within(list).getByText(/cannot tell whether your description is right/)).toBeVisible();
     expect(screen.getByText(/This is not a grade/)).toBeVisible();
     // Said without a click, and once however much was found.
-    expect(screen.getAllByText(/Nobody has checked whether what you said is right/)).toHaveLength(
-      1,
-    );
+    expect(screen.getAllByText(/Only fixed rules have read this/)).toHaveLength(1);
     expect(document.body.textContent).not.toMatch(/\b[0-3] (of|out of|\/) 3\b/);
   });
 

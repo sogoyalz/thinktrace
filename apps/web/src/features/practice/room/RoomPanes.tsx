@@ -3,7 +3,8 @@
  * notes, in resizable panes (drag a divider, or focus it and use the arrow keys). Buttons set
  * the sizes too, for people who cannot drag (WCAG 2.5.7). Sizes are remembered on this device.
  * In a mock interview the interviewer sits above the problem, always next to the code.
- * On narrow screens the panes stack, one after another.
+ * On narrow screens the panes stack, one after another, under a bar that jumps to each. In a mock
+ * interview the notes come right after the interviewer, because that is where the answers go.
  */
 import { type ReactNode, useRef } from 'react';
 import {
@@ -275,13 +276,57 @@ function WidePanes({ problem, notes, code, tests, interviewer }: RoomPanesProps)
 }
 
 function StackedPanes({ problem, notes, code, tests, interviewer }: RoomPanesProps) {
+  const places = useRef(new Map<string, HTMLDivElement>());
+  const explain = { name: 'Notes', pane: notes };
+  const panes: readonly {
+    readonly name: string;
+    readonly pane: ReactNode;
+    readonly scroll?: boolean;
+  }[] = [
+    ...(interviewer === undefined ? [] : [{ name: 'Interviewer', pane: interviewer }, explain]),
+    { name: 'Problem', pane: problem },
+    ...(code === undefined ? [] : [{ name: 'Code', pane: code, scroll: false }]),
+    ...(tests === undefined ? [] : [{ name: 'Tests', pane: tests }]),
+    ...(interviewer === undefined ? [explain] : []),
+  ];
   return (
     <div className="flex flex-col gap-4">
-      {interviewer !== undefined && <Pane>{interviewer}</Pane>}
-      <Pane>{problem}</Pane>
-      {code !== undefined && <Pane scroll={false}>{code}</Pane>}
-      {tests !== undefined && <Pane>{tests}</Pane>}
-      <Pane>{notes}</Pane>
+      <nav
+        aria-label="Parts of the session"
+        className="sticky top-0 z-20 -mx-4 overflow-x-auto border-b border-rule bg-[var(--tt-desk,var(--tt-sunken))] px-2 py-1 sm:-mx-6 sm:px-5"
+      >
+        <ul className="flex justify-between sm:justify-start">
+          {panes.map(({ name }) => (
+            <li key={name}>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="min-h-11 px-2"
+                onClick={() => {
+                  const place = places.current.get(name);
+                  place?.scrollIntoView({ block: 'start' });
+                  place?.focus({ preventScroll: true });
+                }}
+              >
+                {name}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {panes.map(({ name, pane, scroll }) => (
+        <div
+          key={name}
+          ref={(place) => {
+            if (place) places.current.set(name, place);
+            else places.current.delete(name);
+          }}
+          tabIndex={-1}
+          className="rounded-panel focus:outline-none"
+        >
+          <Pane scroll={scroll ?? true}>{pane}</Pane>
+        </div>
+      ))}
     </div>
   );
 }

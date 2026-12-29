@@ -190,6 +190,19 @@ export function SimulatorPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        {problems.isPending ? (
+          <Skeleton label="Loading the problems" lines={4} />
+        ) : problems.isError ? (
+          <ErrorState
+            title="The problems could not be loaded"
+            error={problems.error}
+            onRetry={() => {
+              void problems.refetch();
+            }}
+          />
+        ) : (
+          <StartForm problems={problems.data} />
+        )}
         <Card title="How it works">
           <ul className="flex max-w-prose list-disc flex-col gap-2 pl-5">
             <li>
@@ -224,20 +237,6 @@ export function SimulatorPage() {
             <TextLink to="/history">history</TextLink>, where you can delete them.
           </p>
         </Card>
-
-        {problems.isPending ? (
-          <Skeleton label="Loading the problems" lines={4} />
-        ) : problems.isError ? (
-          <ErrorState
-            title="The problems could not be loaded"
-            error={problems.error}
-            onRetry={() => {
-              void problems.refetch();
-            }}
-          />
-        ) : (
-          <StartForm problems={problems.data} />
-        )}
       </div>
     </div>
   );

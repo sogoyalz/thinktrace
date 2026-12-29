@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 
+from tests.casual_words import CASUAL
 from tests.unseen_feedback import DATA, run
 from thinktrace_api.feedback import concepts, work
 from thinktrace_api.feedback.check_rules import load_facts, problem_ids, record_of
@@ -87,6 +88,19 @@ def test_no_known_misconception_is_praised(results: dict[str, dict[str, Any]], n
 @pytest.mark.parametrize("name", SETS)
 def test_no_good_statement_is_warned_about(results: dict[str, dict[str, Any]], name: str) -> None:
     assert results[name]["rates"]["good statements warned about"][0] == 0
+
+
+@pytest.mark.parametrize("problem", CASUAL)
+def test_no_correct_sentence_is_warned_about_because_it_is_casual(problem: str) -> None:
+    warned = {text: doubts for text in CASUAL[problem] if (doubts := concepts.read(problem, [text]).doubts)}
+    assert not warned
+
+
+def test_a_reason_is_not_the_next_step() -> None:
+    reason = "I keep each value in a map with its index, because then I can look up the partner."
+    order = "I store each value in the map and then I look up the partner."
+    assert not concepts.read("pair-sum", [reason]).doubts
+    assert [doubt.id for doubt in concepts.read("pair-sum", [order]).doubts] == ["store-first"]
 
 
 def test_a_list_of_the_right_words_is_no_explanation() -> None:

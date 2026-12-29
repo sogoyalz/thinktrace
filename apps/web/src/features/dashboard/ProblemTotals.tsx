@@ -1,5 +1,4 @@
 /** Problems solved, tried and not tried, by difficulty, and by topic in a list that opens. */
-import { TextLink } from '../../components/ui/Link.tsx';
 import { difficultyLabel } from '../practice/labels.ts';
 import type { Summary } from './api.ts';
 
@@ -41,20 +40,20 @@ export function ProblemTotals({ problems }: { readonly problems: Summary['proble
         {problems.by_difficulty.map((level) => (
           <li key={level.name} className="flex flex-col gap-1">
             <span className="flex flex-wrap justify-between gap-x-4">
-              <span className="font-semibold">{difficultyLabel(level.name).name}</span>
+              <span className="font-semibold">{difficultyLabel(level.name).name} problems</span>
               <span className="text-graphite">{words(level)}</span>
             </span>
             <Bar total={level} />
           </li>
         ))}
       </ul>
-      <p>
-        {untouched.length === 0
-          ? 'You have tried a problem on every topic.'
-          : `${String(untouched.length)} of ${String(problems.by_topic.length)} topics not tried yet.`}
-      </p>
       <details>
-        <summary className="cursor-pointer text-pen">Show every topic</summary>
+        <summary className="cursor-pointer text-pen">
+          Topics:{' '}
+          {untouched.length === 0
+            ? 'you have tried a problem on every one'
+            : `${String(untouched.length)} of ${String(problems.by_topic.length)} not tried yet`}
+        </summary>
         <ul className="mt-2 grid gap-x-8 gap-y-1 sm:grid-cols-2">
           {problems.by_topic.map((topic) => (
             <li key={topic.name} className="flex flex-wrap justify-between gap-x-3">
@@ -64,9 +63,6 @@ export function ProblemTotals({ problems }: { readonly problems: Summary['proble
           ))}
         </ul>
       </details>
-      <p>
-        <TextLink to="/practice">All problems</TextLink>
-      </p>
     </div>
   );
 }

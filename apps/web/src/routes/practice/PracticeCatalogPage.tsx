@@ -26,6 +26,7 @@ import {
   type ProblemSummary,
   useProblems,
 } from '../../features/practice/api.ts';
+import { topicLine } from '../../features/practice/topics.ts';
 import { problemGlyph } from '../../features/practice/glyph.ts';
 import { MODE_LABELS, PROGRESS_LABELS, difficultyLabel } from '../../features/practice/labels.ts';
 import { cx } from '../../lib/cx.ts';
@@ -53,7 +54,6 @@ function readFilters(params: URLSearchParams): ProblemFilters {
 function ProblemRow({ problem }: { readonly problem: ProblemSummary }) {
   const difficulty = difficultyLabel(problem.difficulty);
   const progress = problem.progress;
-  const others = problem.topics.filter((topic) => topic !== problem.topic);
   return (
     <SheetRow
       to={`/practice/${problem.id}/setup`}
@@ -63,7 +63,7 @@ function ProblemRow({ problem }: { readonly problem: ProblemSummary }) {
       about={
         <>
           <p className="text-sm text-graphite first-letter:uppercase">
-            {[problem.topic, ...others].join(', ')}
+            {topicLine(problem.topic, problem.topics)}
             {problem.modes.includes('debug') && '. Has a debugging version.'}
           </p>
           {progress?.active_session_id && (
@@ -148,7 +148,7 @@ export function PracticeCatalogPage() {
           <div className="col-span-2 sm:col-span-3 xl:col-span-1">
             <SearchBox
               label="Search problems"
-              placeholder="Search by name or idea, such as “pairs” or “graph”"
+              hint="By name or idea, such as “pairs” or “graph”"
               value={search}
               onChange={setSearch}
               onSearch={(value) => {

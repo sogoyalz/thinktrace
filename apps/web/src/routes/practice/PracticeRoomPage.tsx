@@ -548,7 +548,8 @@ function Room({
           <h1 className="text-2xl">{detail.problem_title}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Badge tone="info">{MODE_LABELS[detail.mode].name}</Badge>
+          {/* An interview says so in the link above its title. */}
+          {!interview && <Badge tone="info">{MODE_LABELS[detail.mode].name}</Badge>}
           {interview ? (
             <InterviewTimer interview={interview} recorder={recorder} />
           ) : (
@@ -614,6 +615,9 @@ function Room({
         upload={upload}
         onLeaveOut={() => {
           void endSession(true);
+        }}
+        onRetry={() => {
+          recorder.retryUpload();
         }}
         error={endError}
         notSubmitted={!explainOnly && !submitted}

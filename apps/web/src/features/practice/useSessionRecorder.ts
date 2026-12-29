@@ -1,8 +1,9 @@
 /**
- * The practice room's recorder. A session has one recorder per page, kept outside React: a
- * re-mount (React's development double-mount, or a quick navigation back) reuses it instead of
- * opening a second one, and it closes a moment after the last user lets go. Only one tab can
- * record a session (tabLock.ts).
+ * The practice room's recorder. A session has one recorder per page, kept outside React, so that
+ * React's development double-mount reuses it instead of opening a second one. Leaving the room
+ * closes it. Whoever comes back gets a new one, which waits until the old one has let go: it must
+ * open with the work as it is now, and not as it was when the room was first opened. Only one tab
+ * can record a session (tabLock.ts).
  */
 import { useEffect, useState } from 'react';
 import { messageFor } from '../../lib/api/errors.ts';
@@ -43,12 +44,14 @@ interface Entry {
   closeTimer: ReturnType<typeof setTimeout> | null;
 }
 
-const CLOSE_AFTER_MS = 200;
 const entries = new Map<string, Entry>();
+/** Recorders that save and send their last work, by session. */
+const closing = new Map<string, { readonly entry: Entry; readonly done: Promise<void> }>();
 
 function openEntry(start: RecorderStart): Entry {
   const listeners = new Set<(state: UploadState) => void>();
   const promise = (async (): Promise<Opened> => {
+    await finishClosing(start.sessionId);
     const lock = await lockSession(start.sessionId);
     if (lock === null) return { kind: 'elsewhere' };
     try {
@@ -107,14 +110,36 @@ async function shut(entry: Entry, immediately: boolean): Promise<void> {
   }
 }
 
+/**
+ * Wait until the recorder that is closing has stored its last work and let go. It does not go on
+ * sending, which may never end without a connection: the outbox keeps the work for the next one.
+ */
+async function finishClosing(sessionId: string): Promise<void> {
+  const last = closing.get(sessionId);
+  if (last === undefined) return;
+  const opened = await last.entry.promise.catch(() => null);
+  if (opened?.kind === 'ready') {
+    await opened.recorder.saveAll('hidden').catch(() => {
+      opened.recorder.keepDraft();
+    });
+    opened.recorder.stop();
+  }
+  await last.done;
+}
+
 function release(sessionId: string, entry: Entry): void {
   entry.users -= 1;
   if (entry.users > 0) return;
   entry.closeTimer = setTimeout(() => {
     entry.closeTimer = null;
     if (entries.get(sessionId) === entry) entries.delete(sessionId);
-    void shut(entry, false);
-  }, CLOSE_AFTER_MS);
+    const done = shut(entry, false)
+      .catch(() => undefined) // What could not be saved is kept as a copy (recorder.close).
+      .finally(() => {
+        if (closing.get(sessionId)?.done === done) closing.delete(sessionId);
+      });
+    closing.set(sessionId, { entry, done });
+  }, 0);
 }
 
 /** Stop every recorder at once, without sending anything more: at sign-out, and in tests. */
@@ -122,7 +147,10 @@ export async function closeAllRecorders(): Promise<void> {
   const all = [...entries.values()];
   entries.clear();
   for (const entry of all) if (entry.closeTimer !== null) clearTimeout(entry.closeTimer);
-  await Promise.all(all.map((entry) => shut(entry, true)));
+  await Promise.all([
+    ...all.map((entry) => shut(entry, true)),
+    ...[...closing.keys()].map(finishClosing),
+  ]);
 }
 
 /** After the session finished or was deleted: stop and forget it on this device. */

@@ -154,7 +154,6 @@ function ItemList({ area, module }: { readonly area: StudyArea; readonly module:
           <div className="col-span-2 lg:col-span-1">
             <SearchBox
               label={`Search ${area.many}`}
-              placeholder="Search for a word or idea"
               value={search}
               onChange={setSearch}
               onSearch={(value) => {

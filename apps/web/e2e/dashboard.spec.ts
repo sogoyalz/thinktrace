@@ -19,7 +19,9 @@ test('the dashboard follows what the learner does', async ({ page }) => {
   await expect(answered).toHaveCount(0);
   await expectNoAxeViolations(page);
 
-  await page.getByRole('main').getByRole('link', { name: 'Concurrency', exact: false }).click();
+  // Areas without an answer yet are folded away; another journey may have begun some.
+  await page.getByText(/^(Lessons, questions and drills|Other areas): \d+ not started/).click();
+  await page.getByRole('main').getByRole('link', { name: 'Concurrency' }).click();
   await page.getByRole('searchbox', { name: 'Search questions' }).fill('race condition');
   await page.keyboard.press('Enter');
   await page.getByRole('link', { name: QUESTION }).click();

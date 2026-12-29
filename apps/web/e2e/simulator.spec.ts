@@ -152,5 +152,12 @@ test('on a phone, the interview fits and works without side scrolling', async ({
   );
   const extra = await page.evaluate('document.documentElement.scrollWidth - window.innerWidth');
   expect(extra).toBeLessThanOrEqual(0);
+  // The answer goes into the notes, one press away and not at the end of a long page.
+  const parts = page.getByRole('navigation', { name: 'Parts of the session' });
+  const notes = page.getByRole('textbox', { name: 'Your notes' });
+  await parts.getByRole('button', { name: 'Code' }).click();
+  await expect(notes).not.toBeInViewport();
+  await parts.getByRole('button', { name: 'Notes' }).click();
+  await expect(notes).toBeInViewport({ ratio: 1 });
   await expectNoAxeViolations(page);
 });

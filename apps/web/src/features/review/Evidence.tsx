@@ -27,7 +27,7 @@ export function Evidence({
       )}
       {item.concept !== null && (
         <p className="text-sm">
-          Shares words with: <span className="font-semibold">{item.concept}</span>
+          Read as: <span className="font-semibold">{item.concept}</span>
         </p>
       )}
       <p className="flex flex-wrap items-center gap-x-3 text-sm text-graphite">

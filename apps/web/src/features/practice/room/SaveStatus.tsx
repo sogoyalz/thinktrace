@@ -3,10 +3,42 @@
  * so screen readers are told only when something needs attention: the work is waiting on this
  * device, or the server refused it.
  */
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Button } from '../../../components/ui/Button.tsx';
 import { Icon, Spinner } from '../../../components/ui/Icon.tsx';
+import { noticeSignedOut } from '../../auth/session.ts';
 import type { UploadState } from '../recorder/uploader.ts';
-import { refusedName, stoppedReason, UNSTORED, waitingReason } from './saveMessages.ts';
+import { refusedName, signedOut, stoppedReason, UNSTORED, waitingReason } from './saveMessages.ts';
+
+export function SignInToSave({
+  size = 'md',
+  onRetry,
+}: {
+  readonly size?: 'sm' | 'md';
+  /** For somebody who has signed in again in another tab. */
+  readonly onRetry: () => void;
+}) {
+  const client = useQueryClient();
+  const [asking, setAsking] = useState(false);
+  async function signIn() {
+    setAsking(true);
+    // The page behind this one then leads to sign in, and back here.
+    if (!(await noticeSignedOut(client))) onRetry();
+    setAsking(false);
+  }
+  return (
+    <Button
+      size={size}
+      loading={asking}
+      onClick={() => {
+        void signIn();
+      }}
+    >
+      Sign in to save it
+    </Button>
+  );
+}
 
 interface SaveStatusProps {
   readonly upload: UploadState;
@@ -57,9 +89,13 @@ export function SaveStatus({ upload, onRetry, onLeaveOut }: SaveStatusProps) {
             <Icon name="alert" />
             Not saved
           </span>
-          <Button size="sm" variant="secondary" onClick={onRetry}>
-            Try saving again
-          </Button>
+          {signedOut(upload) ? (
+            <SignInToSave size="sm" onRetry={onRetry} />
+          ) : (
+            <Button size="sm" variant="secondary" onClick={onRetry}>
+              Try saving again
+            </Button>
+          )}
           {upload.remedy === 'event' && (
             <Button size="sm" variant="ghost" onClick={onLeaveOut}>
               Leave out {refusedName(upload.refused)}

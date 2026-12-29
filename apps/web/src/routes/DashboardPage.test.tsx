@@ -18,6 +18,7 @@ import {
   REVIEWS,
   SKILLS,
 } from '../test/dashboard.ts';
+import { defined } from '../test/defined.ts';
 import { renderWithRouter } from '../test/render.tsx';
 import { DashboardPage } from './DashboardPage.tsx';
 
@@ -107,12 +108,26 @@ describe('the dashboard', () => {
       'Pair Sum: Some signs',
       'Island Count: Not observed',
     ]);
-    expect(
-      screen.getByText(/Last time: some signs\. Not observed in 1 session of 2\./),
-    ).toBeVisible();
+    expect(screen.getByText('Nothing to go on last time.')).toBeVisible();
+    await user.click(screen.getByText('What the boxes mean'));
+    expect(screen.getByText('The rules found what they look for.')).toBeVisible();
     // Once for the easy problems, once for the topic.
     expect(screen.getAllByText('1 solved, 1 tried, 0 not tried')).toHaveLength(2);
-    expect(screen.getByText('1 of 2 topics not tried yet.')).toBeVisible();
+    expect(screen.getByText(/1 of 2 not tried yet/)).toBeVisible();
+  });
+
+  it('gives what was not started one line, and every area a link', async () => {
+    const modules = BUSY_SUMMARY.modules.map((module) =>
+      module.kind === 'knowledge' ? { ...module, done: 0 } : module,
+    );
+    setup(dashboardApi({ summary: { ...BUSY_SUMMARY, modules } }));
+    const progress = within(await section('Progress'));
+    const folded = (await progress.findByText(/not\s+started/)).closest('details');
+    expect(folded).not.toHaveAttribute('open');
+    expect(
+      within(defined(folded)).getByRole('link', { name: 'Operating systems' }),
+    ).toHaveAttribute('href', '/questions/os');
+    expect(progress.getAllByRole('progressbar').length).toBeGreaterThan(0);
   });
 
   it.each([

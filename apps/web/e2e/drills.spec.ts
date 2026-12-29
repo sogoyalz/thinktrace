@@ -208,6 +208,7 @@ test('consistency: the label is marked by itself', async ({ page }) => {
     const saved = await saveAnswer(page, 'consistency', item.id);
     expect(saved.auto_check).toEqual({
       choice: { expected: label, correct },
+      only_names: false,
       points: null,
       mistakes: [],
       readable: true,

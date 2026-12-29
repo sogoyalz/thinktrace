@@ -45,20 +45,24 @@ export function switchUser(client: QueryClient, user: User | null): void {
   client.setQueryData(SESSION_KEY, user);
 }
 
-/** After a 401: ask whether the sign-in is really over, and if so let the pages know. */
-export async function noticeSignedOut(client: QueryClient): Promise<void> {
+/**
+ * After a 401: ask whether the sign-in is really over, and if so let the pages know, which lead to
+ * sign in and back. True when it is over.
+ */
+export async function noticeSignedOut(client: QueryClient): Promise<boolean> {
   try {
     const user = await client.query({
       queryKey: ['auth', 'still-signed-in'], // Its own key: if this fails, the page stays.
       queryFn: fetchSessionUser,
       staleTime: 0,
     });
-    if (user !== null) return;
+    if (user !== null) return false;
   } catch {
-    return;
+    return false;
   }
   forgetCsrfToken();
   switchUser(client, null);
+  return true;
 }
 
 /** Ends the sign-in. features/account/useLeave.tsx also looks after what is in this browser. */

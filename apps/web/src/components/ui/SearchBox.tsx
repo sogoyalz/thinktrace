@@ -12,7 +12,8 @@ interface SearchBoxProps {
   readonly value: string;
   readonly onChange: (value: string) => void;
   readonly onSearch: (value: string) => void;
-  readonly placeholder?: string;
+  /** What can be searched for. Under the label and not in the box, where phones cut it off. */
+  readonly hint?: string;
   readonly labelHidden?: boolean;
   readonly className?: string;
 }
@@ -24,7 +25,7 @@ export function SearchBox({
   value,
   onChange,
   onSearch,
-  placeholder,
+  hint,
   labelHidden = false,
   className,
 }: SearchBoxProps) {
@@ -47,6 +48,11 @@ export function SearchBox({
       <label htmlFor={id} className={labelHidden ? 'sr-only' : LABEL}>
         {label}
       </label>
+      {hint !== undefined && (
+        <p id={`${id}-hint`} className="-mt-1 text-sm text-graphite">
+          {hint}
+        </p>
+      )}
       <div className="flex gap-2">
         <div className="relative min-w-0 flex-1">
           <Icon
@@ -59,7 +65,7 @@ export function SearchBox({
             type="search"
             value={value}
             maxLength={MAX_LENGTH}
-            placeholder={placeholder}
+            aria-describedby={hint === undefined ? undefined : `${id}-hint`}
             onChange={(event) => {
               onChange(event.target.value);
             }}

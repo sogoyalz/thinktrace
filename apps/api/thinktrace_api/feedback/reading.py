@@ -72,6 +72,8 @@ _SHORT = (
     (r"\b(it|that|there|what|he|she|who|here)'s\b", r"\1 is"),
     (r"\blet's\b", "let us"),
     (r"'s\b", ""),
+    # A reason and not the next step: "I keep it in a map, because then I can look it up".
+    (r"\b(because|since) then\b", r"\1"),
     # Fillers of speech and thought: they say nothing, and stand between things that belong together.
     (r"\b(?:um+|uh+|er+|erm|like,|you know,?|basically,?|well,|okay,?|ok,?)(?= |$)", " "),
 )
