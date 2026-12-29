@@ -59,7 +59,11 @@ test('a second attempt starts empty, and the first one stays as it was', async (
   await expect(page).toHaveURL(new RegExp(`/review/${first}$`));
   expect(await sessionCount(page)).toBe(1);
 
-  // For real, with a microphone that the browser does not give.
+  // For real, with a microphone that is refused. (Firefox would wait for a person to answer.)
+  await page.addInitScript(() => {
+    MediaDevices.prototype.getUserMedia = () =>
+      Promise.reject(new DOMException('Not allowed.', 'NotAllowedError'));
+  });
   await again.click();
   await page.reload();
   await page.getByRole('radio', { name: /^Speak and code/ }).check();

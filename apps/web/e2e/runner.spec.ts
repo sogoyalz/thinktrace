@@ -217,9 +217,11 @@ test('code that takes all the memory ends its own run only', async ({ page }) =>
       'def solve(x):\n    kept = []\n    while True:\n        kept.append(bytes(50_000_000))\n',
     ),
   );
-  // Python says so, the browser stops Python, or time runs out: never a page that is stuck.
-  expect(['error', 'timeout']).toContain(hungry.status);
+  // The runner stops Python at 512 MB, long before the browser would end the tab.
+  expect(hungry.status).toBe('error');
   expect(hungry.cases).toHaveLength(2);
+  expect(hungry.cases[0]?.error).toMatchObject({ type: 'MemoryError', line: 4 });
+  expect(hungry.cases[0]?.error?.message).toContain('ran out of memory');
   expect((await run(page, solve('def solve(x):\n    return x + 1\n'))).status).toBe('pass');
 });
 

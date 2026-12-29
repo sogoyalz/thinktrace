@@ -1,4 +1,4 @@
-import { CSRF_HEADER, call, createApiClient } from './client.ts';
+import { CSRF_HEADER, call, createApiClient, patience } from './client.ts';
 import { ApiError } from './errors.ts';
 
 const BASE = 'http://api.test';
@@ -140,6 +140,23 @@ describe('call', () => {
       kind: 'network',
       status: 0,
     });
+  });
+
+  it('gives up on a request that gets no answer, as on a lost connection', async () => {
+    const limit = new AbortController();
+    const asked = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(limit.signal);
+    const { client } = fakeServer(
+      (request) =>
+        new Promise((_resolve, reject) => {
+          request.signal.addEventListener('abort', () => {
+            reject(request.signal.reason as DOMException);
+          });
+        }),
+    );
+    const failure = call(client.client.GET('/api/v1/modules', { signal: patience(79_993) }));
+    limit.abort(new DOMException('It took too long.', 'TimeoutError'));
+    await expect(failure).rejects.toMatchObject({ kind: 'network', retryable: true });
+    expect(asked).toHaveBeenCalledWith(25_000);
   });
 
   it('lets an abort through unchanged', async () => {

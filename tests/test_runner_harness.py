@@ -435,6 +435,13 @@ def test_input_is_turned_off() -> None:
     assert "the tests call your function" in error["message"]
 
 
+def test_a_solution_that_runs_out_of_memory_is_told_what_to_look_for() -> None:
+    error = _run("def solve(x):\n    raise MemoryError\n")["cases"][0]["error"]
+    assert error["type"] == "MemoryError"
+    assert "keeps growing" in error["message"]
+    assert _run("def solve(x):\n    raise MemoryError('mine')\n")["cases"][0]["error"]["message"] == "mine"
+
+
 def test_exit_is_an_error_not_the_end_of_the_judge() -> None:
     result = _run("def solve(x):\n    exit()\n")
     assert result["cases"][0]["error"]["type"] == "SystemExit"

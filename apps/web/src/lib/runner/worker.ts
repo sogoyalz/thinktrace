@@ -23,6 +23,13 @@ interface WorkerScope {
 
 const scope = globalThis as unknown as WorkerScope;
 
+/**
+ * The most memory Python may take. Without a limit it grows to 4 GB, and a browser that is short
+ * of memory ends the whole tab, not only the run. Python meets a refusal with a MemoryError.
+ */
+const MEMORY_LIMIT = 512 * 1024 * 1024;
+const WASM_PAGE = 65_536;
+
 /** Network functions taken away from the worker after Python has loaded. */
 const NETWORK_APIS = [
   'fetch',
@@ -61,7 +68,19 @@ function removeNetwork() {
   }
 }
 
+function limitMemory() {
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- called below with its memory
+  const { grow } = WebAssembly.Memory.prototype;
+  WebAssembly.Memory.prototype.grow = function limited(this: WebAssembly.Memory, pages: number) {
+    if (this.buffer.byteLength + pages * WASM_PAGE > MEMORY_LIMIT) {
+      throw new RangeError('The run has reached its memory limit.');
+    }
+    return grow.call(this, pages);
+  };
+}
+
 async function start(): Promise<{ run: HarnessRun }> {
+  limitMemory();
   const base = new URL(`${import.meta.env.BASE_URL}pyodide/`, scope.location.origin).href;
   const { loadPyodide } = (await import(/* @vite-ignore */ `${base}pyodide.mjs`)) as {
     loadPyodide: typeof LoadPyodide;
