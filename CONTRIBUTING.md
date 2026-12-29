@@ -17,11 +17,11 @@ Commit messages start with the part of the site they change, then say what is di
 
 ## Checks
 
-Run the ones for the part you changed, and all of them before a larger pull request.
+`pnpm check` runs everything but the browser journeys, in about a minute. These are its parts:
 
 | Part | Command |
 |---|---|
-| Website | `pnpm check` |
+| Website | `pnpm check:web` |
 | API (needs `pnpm db:up`) | `cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest` |
 | Content and tools | `uv run ruff check tools tests && uv run mypy && uv run pytest` |
 | Whole site in Chrome | `pnpm test:e2e` |

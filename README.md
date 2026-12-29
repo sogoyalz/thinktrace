@@ -119,37 +119,27 @@ Everything also works as text, so sound and a microphone are never required. The
 
 ### First time
 
-1. Install the packages, from the top folder of the repository:
+1. Start Docker. With Colima, run `colima start`.
+
+2. From the top folder of the repository, install everything and load the content:
 
    ```bash
-   pnpm install
-   (cd apps/api && uv sync)
+   pnpm bootstrap
    ```
 
-2. Start Docker. With Colima, run `colima start`.
-
-3. Start the database, the API and the website together:
+3. Start the API and the website:
 
    ```bash
    pnpm dev
    ```
 
-4. In a second terminal, load the content. Until this is done, the pages have nothing to show.
-
-   ```bash
-   cd apps/api
-   export DATABASE_URL=postgresql://thinktrace:thinktrace_dev@127.0.0.1:5433/thinktrace
-   uv run thinktrace-api import-content --activate
-   ```
-
-5. Open http://127.0.0.1:5173.
+4. Open http://127.0.0.1:5173.
 
 No settings file is needed. `.env.example` lists every setting, if you want to change one.
 
 ### After that
 
-- `pnpm dev` starts everything. Ctrl-C stops the API and the website; the database keeps running until `pnpm db:down`.
-- Run step 4 again when the files in `content/` change.
+- `pnpm dev` starts everything, and loads the content again if its files changed. Ctrl-C stops the API and the website; the database keeps running until `pnpm db:down`.
 - E-mails are not sent. Each one is written to `.local/outbox/`; open the newest file to find its link.
 
 ### If something goes wrong
@@ -157,7 +147,8 @@ No settings file is needed. `.env.example` lists every setting, if you want to c
 | What you see | What to do |
 |---|---|
 | "Docker is not running" | Start Docker, then run `pnpm dev` again |
-| Pages say there is no content, or that it could not be loaded | Load the content (step 4) |
+| "Port 8765 is taken" | `pnpm dev` is running already, perhaps in another window |
+| Pages say there is no content, or that it could not be loaded | Look for "The content was not loaded" where `pnpm dev` runs: the reason is above it |
 | "Too many attempts" when signing in | Wait a minute. The API allows five sign-ins a minute from one address. |
 | Lessons have no sound | This is expected: the recordings are not in the repository. Every lesson also works as text. |
 
@@ -190,14 +181,8 @@ The content is kept as files. A command checks them and loads them into the data
 Run these from the top folder:
 
 ```bash
-# Website: format, lint, types, tests and build
+# Website, API and content tools: format, lint, types, tests and build (needs Docker)
 pnpm check
-
-# API (needs the database: pnpm db:up)
-(cd apps/api && uv run ruff check . && uv run mypy && uv run pytest)
-
-# Content and audio tools
-uv run ruff check tools tests && uv run mypy && uv run pytest
 
 # The whole site in Chrome, about 15 minutes (needs Docker and Google Chrome)
 pnpm test:e2e

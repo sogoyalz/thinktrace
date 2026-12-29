@@ -12,9 +12,10 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "gen:api": "uv --directory ../api run thinktrace-api openapi --out ../web/src/lib/api/openapi.json && openapi-typescript src/lib/api/openapi.json -o src/lib/api/schema.ts && prettier --write src/lib/api/openapi.json src/lib/api/schema.ts",
-    "check:api": "pnpm gen:api && git diff --exit-code -- src/lib/api/openapi.json src/lib/api/schema.ts",
+    "check:api": "node scripts/check-generated.ts gen:api src/lib/api/openapi.json src/lib/api/schema.ts",
     "gen:contracts": "node scripts/gen-contracts.ts && prettier --write src/lib/contracts/sessionEvents.ts",
-    "check:contracts": "pnpm gen:contracts && git diff --exit-code -- src/lib/contracts/sessionEvents.ts"
+    "check:contracts": "node scripts/check-generated.ts gen:contracts src/lib/contracts/sessionEvents.ts",
+    "check:generated": "pnpm check:contracts && pnpm check:api"
   },
   "dependencies": {
     "@fontsource-variable/recursive": "5.3.1",

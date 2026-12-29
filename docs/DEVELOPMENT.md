@@ -30,40 +30,37 @@ The API is a separate uv project, not a workspace member of the root project:
 
 ## First run
 
-1. Install the JavaScript packages:
-   ```bash
-   pnpm install
-   ```
-2. Install the API's Python packages:
-   ```bash
-   cd apps/api && uv sync
-   ```
-3. Optional: copy the environment example and fill in what you need. Every setting has a local default that works, so this is only for changing one, or for the Google keys.
-   ```bash
-   cp .env.example .env
-   ```
-4. Start Docker. With Colima:
+1. Start Docker. With Colima:
    ```bash
    colima start
    ```
-5. Start everything:
+2. From the top folder of the repository:
+   ```bash
+   pnpm bootstrap
+   ```
+   This runs `scripts/bootstrap.sh`. It checks the tools and names every one that is missing, installs the packages, starts Postgres on `127.0.0.1:5433`, applies the database migrations and loads `content/`. It can be run again at any time: it never deletes data, and it leaves the optional speech package alone. (It is not called `setup` because `pnpm setup` is a command of pnpm itself, which changes your shell's settings.)
+3. Start everything:
    ```bash
    pnpm dev
    ```
    This runs `scripts/dev.sh`, which:
-   - starts Postgres on `127.0.0.1:5433` and waits until it is healthy;
-   - applies the database migrations;
-   - starts the API on `127.0.0.1:8765`;
-   - starts the website on http://127.0.0.1:5173.
+   - starts Postgres, unless `DATABASE_URL` in the shell or in `.env` names a database of your own;
+   - applies migrations and loads `content/`, which takes about two seconds when nothing changed;
+   - starts the API on `127.0.0.1:8765` and the website on http://127.0.0.1:5173.
 
-   Ctrl-C stops the API and the website. Postgres keeps running.
-6. Load the content into the database, in a second terminal. The `thinktrace-api` commands read `DATABASE_URL` from the shell or `.env`; `pnpm dev` sets it only for itself.
-   ```bash
-   cd apps/api
-   export DATABASE_URL=postgresql://thinktrace:thinktrace_dev@127.0.0.1:5433/thinktrace
-   uv run thinktrace-api import-content --activate
-   ```
-   Run it again after content changes. Unchanged content is not imported twice.
+   Ctrl-C stops the API and the website. If one of them ends by itself, the other is stopped too. Postgres keeps running. Started a second time, it says so and changes nothing. A mistake in a content file is printed, and the website starts with the content it had.
+
+No settings file is needed. To change a setting, or for the Google keys, copy `.env.example` to `.env`.
+
+After changing a content file while `pnpm dev` runs, load it from a second terminal. The `thinktrace-api` commands read `DATABASE_URL` from the shell or `.env`:
+
+```bash
+cd apps/api
+export DATABASE_URL=postgresql://thinktrace:thinktrace_dev@127.0.0.1:5433/thinktrace
+uv run thinktrace-api import-content --activate
+```
+
+Unchanged content is not imported twice.
 
 ## Useful commands
 
@@ -73,7 +70,11 @@ The API is a separate uv project, not a workspace member of the root project:
 | `pnpm dev:web` | Website only |
 | `pnpm db:up` / `pnpm db:down` | Start or stop the local Postgres. `down` keeps the data volume. |
 | `docker compose --project-directory . -f infra/docker-compose.yml down -v` | Stop Postgres **and delete its data** |
-| `pnpm check` | Prettier, ESLint, TypeScript, Vitest and the web build |
+| `pnpm bootstrap` | Tools, packages, database and content, see above |
+| `pnpm check` | **Every check but the browser journeys**, as GitHub runs them: formatting, lint, types, generated files and tests of the website, the API and the tools, and the web build. About 70 seconds. It goes on after a failure and names each one; the full output is in `.local/check/` |
+| `pnpm check:web` | Only the website's part |
+| `pnpm test:e2e` | The browser journeys, see [The website](#the-website) |
+| `pnpm test:speech` | What needs the speech model: the engine with silence, noise, pauses, quiet, slow and fast speech, and the spoken journeys. Here a missing model is a failure, where the other commands skip those tests |
 | `cd apps/api && uv run ruff check && uv run mypy && uv run pytest` | API lint, types and tests |
 | `uv run ruff check tools tests apps/web/src/lib/runner/harness.py && uv run mypy && uv run pytest` (repo root, as in `AGENTS.md`) | Audio tooling and content checks, and the browser runner's Python judge (`harness.py`), which must run on Python 3.12 here and 3.14 in the browser |
 
@@ -135,7 +136,7 @@ How well it hears, how fast it is and what it needs: [SPEECH.md](SPEECH.md).
 
 - `SPEECH_MODEL` takes another model's name or a folder. `SPEECH_DEVICE` says where it runs; `auto` tries the graphics chip first. `SPEECH_THREADS` says how many CPU threads it may use. The worker keeps the model in memory after the first recording (about 1.1 GB for `small.en`).
 - To run the API tests in parts at the same time, give each part a database: `TEST_DB_NAME=thinktrace_test_a uv run pytest …`. `REQUIRE_DB_TESTS=1` makes a missing database a failure; without it those tests are skipped.
-- The browser test `e2e/transcript.spec.ts` and the spoken interview in `e2e/interviews.spec.ts` need the model and the `say` command of macOS, and are skipped without them.
+- The browser test `e2e/transcript.spec.ts` and the spoken interview in `e2e/interviews.spec.ts` need the model and a computer voice (`say` on macOS, `espeak-ng` elsewhere), and are skipped without them. `pnpm test:speech` runs them and fails instead of skipping.
 - Never use ElevenLabs clips to try it out (section 2, rule 5 of the build plan).
 
 ### Feedback locally
@@ -218,7 +219,7 @@ The web app is in `apps/web/src`:
 | Command (in `apps/web`) | What it does |
 |---|---|
 | `pnpm gen:api` | Regenerate `src/lib/api/openapi.json` and `schema.ts` from the API. Run it after changing an API route or schema. |
-| `pnpm check:api` | Regenerate them and fail if they changed, so a forgotten `gen:api` shows up. It compares with git, so commit a deliberate change to them first. |
+| `pnpm check:api` | Regenerate them and fail if they changed, so a forgotten `gen:api` shows up. It compares with the files as they were before, so it also works before a commit. |
 | `pnpm gen:contracts` | Regenerate `src/lib/contracts/sessionEvents.ts` from `packages/contracts/session-events.schema.json` |
 | `pnpm check:contracts` | Regenerate it and fail if it changed |
 | `pnpm test` | Vitest, once. `pnpm exec vitest` keeps watching. |
@@ -292,7 +293,7 @@ With local storage the API redirects to a signed link on itself (`/api/v1/storag
 ## Common problems
 
 - **"Docker is not running"**: start Docker (`colima start`) and run `pnpm dev` again.
+- **"Port 8765 is taken" or "Port 5173 is taken"**: `pnpm dev` is running already, perhaps in another window, or another program uses the port. The ports are fixed on purpose. `lsof -nP -iTCP:8765 -sTCP:LISTEN` names the program.
 - **"port is already allocated" on 5433**: another container uses it. Stop that container, or change the published port in `infra/docker-compose.yml` and in `DATABASE_URL`.
 - **uv warns that `VIRTUAL_ENV` does not match**: you have another virtual environment active in your shell. uv ignores it and uses the project's `.venv`. Run `deactivate` (or `unset VIRTUAL_ENV`) to silence it.
 - **The website cannot reach the API (a CORS error in the console)**: open the site at `http://127.0.0.1:5173`, not `http://localhost:5173`. The API allows exactly one web origin (`WEB_ORIGIN`).
-- **Port 5173 is in use**: another Vite server is running. Stop it; the port is fixed on purpose.

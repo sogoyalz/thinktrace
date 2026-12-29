@@ -1,40 +1,41 @@
 #!/usr/bin/env bash
 # Start the ThinkTrace website for local development:
-#   1. the local Postgres container (infra/docker-compose.yml),
-#   2. database migrations, then the API with auto-reload on http://127.0.0.1:8765,
-#   3. the web dev server on http://127.0.0.1:5173.
+#   1. the local Postgres container (infra/docker-compose.yml), unless DATABASE_URL names another,
+#   2. database migrations and the files in content/, both skipped when nothing changed,
+#   3. the API with auto-reload on http://127.0.0.1:8765,
+#   4. the web dev server on http://127.0.0.1:5173.
 # Ctrl-C stops the API and web server. The database keeps running; stop it with `pnpm db:down`.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+# shellcheck source=scripts/local.sh
+source scripts/local.sh
 
-# --project-directory . makes Compose read the repo-root .env (if present) for POSTGRES_PASSWORD.
-COMPOSE=(docker compose --project-directory . -f infra/docker-compose.yml)
+have uv || fail "uv is not installed: https://docs.astral.sh/uv/getting-started/installation/"
+[[ -d apps/web/node_modules ]] || fail "The packages are not installed yet. Run: pnpm bootstrap"
 
-if ! docker info >/dev/null 2>&1; then
-  echo "Docker is not running. Start it first (for example: colima start), then run this again." >&2
-  exit 1
-fi
-
-echo "Starting Postgres on 127.0.0.1:5433..."
-"${COMPOSE[@]}" up -d --wait
+for port in 8765 5173; do
+  if in_use "$port"; then
+    fail "Port $port is taken. Is \`pnpm dev\` running already? Use that one, or stop it first. Nothing was started."
+  fi
+done
 
 pids=()
 cleanup() {
-  for pid in "${pids[@]}"; do
+  trap - EXIT INT TERM
+  for pid in ${pids[@]+"${pids[@]}"}; do
     kill "$pid" 2>/dev/null || true
   done
+  wait 2>/dev/null || true
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'cleanup; exit 130' INT
+trap 'cleanup; exit 143' TERM
 
-# Use the local Docker database unless DATABASE_URL is set in the shell or in .env.
-if [[ -z "${DATABASE_URL:-}" ]] && ! grep -qE '^DATABASE_URL=.+' .env 2>/dev/null; then
-  export DATABASE_URL="postgresql://thinktrace:${POSTGRES_PASSWORD:-thinktrace_dev}@127.0.0.1:5433/thinktrace"
-fi
-
-echo "Applying database migrations..."
-(cd apps/api && uv run --quiet thinktrace-api db upgrade)
+start_database
+# A mistake in a content file does not keep the website from starting: it is what is being fixed.
+load_database || true
 
 echo "Starting the API on http://127.0.0.1:8765..."
 # exec: stopping this process must stop the API itself, not only a shell around it.
@@ -42,7 +43,13 @@ echo "Starting the API on http://127.0.0.1:8765..."
 pids+=($!)
 
 echo "Starting the web app on http://127.0.0.1:5173..."
-pnpm --filter @thinktrace/web dev &
+(cd apps/web && exec ./node_modules/.bin/vite) &
 pids+=($!)
 
-wait
+# When one of the two ends, the other is of no use. (macOS has bash 3.2, which has no `wait -n`.)
+while kill -0 "${pids[0]}" 2>/dev/null && kill -0 "${pids[1]}" 2>/dev/null; do
+  sleep 1 &
+  wait $! || true
+done
+echo "The API or the website stopped by itself, so the other one is stopped too. The reason is above." >&2
+exit 1
