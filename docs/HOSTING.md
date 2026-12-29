@@ -78,6 +78,14 @@ bash scripts/online.sh --admin you@example.com
 
   The two must have different marks. If they have the same one, everybody shares a single limit: see `client_ip_headers` in `infra/hosting/Caddyfile`.
 
+## When it should not sleep
+
+The same container on a paid plan is enough for a first group of learners: `docs/release/14_HOSTING_COSTS.md` has the prices. What changes:
+
+- At Render, choose an instance that does not sleep. Paid ones may also send e-mail over port 587.
+- Use a database that may stay awake: the worker asks it for jobs every second, so the free hours at Neon last about 17 days.
+- For e-mail, set `EMAIL_BACKEND=provider`, `EMAIL_FROM`, `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `ALERT_EMAIL`, and `VITE_EMAIL_SERVICE` to the company's name, so that the privacy notice names it. If the database or the files are somewhere else, set `VITE_HOSTING` to a sentence that says who keeps what, in which country. Then build again.
+
 ## Later
 
 - **A new version:** press **Manual Deploy** at Render. Pushing to GitHub alone changes nothing online. When the container starts, it brings the database and the content up to date by itself.

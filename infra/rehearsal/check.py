@@ -1,7 +1,7 @@
 """What scripts/rehearse.sh asks of the running site, from outside, as a browser would.
 
 Uses only Python's own library. With --headers it turns the site's _headers file into rules for
-the rehearsal's web server instead. With --sound, --silent or --back it asks only what those steps need.
+the rehearsal's web server instead. With --sound, --silent, --back or --frozen it asks only what those steps need.
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ class Visitor:
             request.add_header("Origin", SITE)
             request.add_header("X-CSRF-Token", self.token)
         try:
-            with self.opener.open(request, timeout=30) as answer:
+            with self.opener.open(request, timeout=45) as answer:
                 return answer.status, {k.lower(): v for k, v in answer.headers.items()}, answer.read()
         except urllib.error.HTTPError as error:
             return error.code, {k.lower(): v for k, v in error.headers.items()}, error.read()
@@ -99,6 +99,8 @@ def check_site(visitor: Visitor, site: Path) -> None:
 def check_api(visitor: Visitor, mail: Path) -> None:
     status, _, body = visitor.ask(f"{API}/health")
     check("/health answers for an uptime check", status == 200 and json.loads(body)["database"] == "ok", body)
+    status, _, body = visitor.ask(f"{API}/health/ready")
+    check("/health/ready finds the tables, the content and the bucket", status == 200, body)
     modules = visitor.ask(f"{API}/api/v1/modules")
     check("the content is there", modules[0] == 200, modules[0])
 
@@ -193,6 +195,22 @@ def check_back(visitor: Visitor, folder: Path) -> None:
         check(f"/{path} answers", answer[0] == 200, answer[0])
 
 
+def check_frozen(visitor: Visitor) -> None:
+    """The database is frozen: it keeps its connections and answers nothing."""
+    for path in ("health", "health/ready", "health/worker"):
+        started = time.monotonic()
+        status = visitor.ask(f"{API}/{path}")[0]
+        took = time.monotonic() - started
+        check(f"/{path} says so within 4 seconds", status == 503 and took < 4, (status, round(took, 1)))
+    started = time.monotonic()
+    try:
+        status, _, body = visitor.ask(f"{API}/api/v1/problems")
+    except TimeoutError:
+        status, body = 0, b"nothing"
+    took = round(time.monotonic() - started)
+    check(f"a learner gets an error after {took} s, not a page that loads for ever", status == 503, (status, body))
+
+
 def main() -> None:
     folder = Path(sys.argv[-1])
     if sys.argv[1] == "--headers":
@@ -200,9 +218,11 @@ def main() -> None:
         return
     ca = folder / "certs" / "ca.pem"
     visitor = Visitor(ca)
-    if sys.argv[1] in ("--sound", "--silent", "--back"):
+    if sys.argv[1] in ("--sound", "--silent", "--back", "--frozen"):
         if sys.argv[1] == "--back":
             check_back(visitor, folder)
+        elif sys.argv[1] == "--frozen":
+            check_frozen(visitor)
         else:
             check_sound(visitor, sys.argv[2], sys.argv[1] == "--sound")
         if failures:

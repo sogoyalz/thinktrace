@@ -10,7 +10,7 @@ x-api: &api
     WEB_ORIGIN: https://thinktrace.localhost:8443
     ALLOWED_HOSTS: api.thinktrace.localhost
     TRUSTED_PROXIES: 172.31.87.2
-    DATABASE_URL: postgresql://thinktrace:rehearsal@database/thinktrace
+    DATABASE_URL: postgresql://thinktrace:rehearsal@database/${REHEARSAL_DATABASE:-thinktrace}
     SESSION_SECRET: ${REHEARSAL_SESSION_SECRET:?run scripts/rehearse.sh}
     S3_ENDPOINT: https://files.thinktrace.localhost:8443
     S3_BUCKET: thinktrace-rehearsal

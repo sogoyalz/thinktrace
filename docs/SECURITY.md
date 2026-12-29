@@ -18,6 +18,7 @@ To report a problem, use GitHub's private form rather than a public issue. [The 
 | A script is slipped into a page | React escapes text, and the page policy below refuses inline scripts and scripts from other sites |
 | Learners' code reaches out | It runs only in the browser, in a worker with a policy of its own that allows this site's files and nothing else |
 | Recordings leak | The storage is private; each play or download gets a link that soon expires, given only to the owner |
+| Somebody finds a copy of the database | `scripts/backup.sh` encrypts copies when `BACKUP_KEY_FILE` is set. Passwords are hashes in it, but addresses and answers are readable without the encryption |
 | Someone floods the site | The limits below. They do not replace a host's protection against large attacks |
 | A package has a known problem | The dependency audit below |
 
@@ -46,6 +47,10 @@ Everything else is `'none'` by default. All files also get `nosniff`, `X-Frame-O
 **The API** (`middleware.py`) serves no pages: its policy is `default-src 'none'`. Answers are `no-store` unless a route says otherwise, and `Cross-Origin-Resource-Policy` is `same-origin`, except for sound, which the player on the web app's origin has to load.
 
 **Checks:** `vite-plugins/securityHeaders.test.ts` and `tests/test_middleware.py` read the headers. `e2e/security.spec.ts` tries to get out of the worker in a real browser, with and without the policy, and opens the built site. `e2e/accessibility.spec.ts` fails if any page breaks its own policy.
+
+## Things that hang
+
+A request is given up after 30 seconds of work, 90 for passwords, and answered with an error that says to try again (`DeadlineMiddleware`). The clock starts when the whole request has arrived, so a slow connection is not cut off. Before 29 December 2026 a database that froze held every page that needed it until it came back. `scripts/rehearse.sh` freezes the real one and watches.
 
 ## Limits
 
@@ -148,7 +153,9 @@ Off until the API has both keys. It follows OpenID Connect, with the code flow a
 
 **Feedback made while words are deleted.** The job that makes feedback reads the words again, holding the session's row, just before it stores the result. If they changed, it starts over.
 
-**In the browser** (`features/account/deviceData.ts`). Some work exists only there: answers to chapter exercises, answers not saved yet, and anything still being sent. Signing out looks for it. If there is any, the learner chooses to delete it, keep it or stay signed in. Otherwise everything the account left is cleared. Deleting the account clears it without asking. Other people's work in the same browser is left alone.
+**What the interviewer reads.** In a mock interview the notes typed so far, and the text of a recording once there is one, are read on the server to choose the next question (`simulator/listen.py`). They go to no other company, nothing new is stored but the question that was asked, and no log contains them.
+
+**In the browser** (`features/account/deviceData.ts`). Two small notes keep the pages from moving while they load: `thinktrace.shell` (signed in or not) and `thinktrace.agreed-to-recording.<user>`. Neither allows anything; both go when the account's data is cleared. Some work exists only there: answers to chapter exercises, answers not saved yet, and anything still being sent. Signing out looks for it. If there is any, the learner chooses to delete it, keep it or stay signed in. Otherwise everything the account left is cleared. Deleting the account clears it without asking. Other people's work in the same browser is left alone.
 
 ## In a deployment
 
@@ -181,7 +188,7 @@ The editor ships its own copy of that library, so it cannot be replaced from out
 - An account cannot be disconnected from Google in Settings yet. A password reset does it when the account has a password.
 - "Sign out everywhere" clears only the browser it is pressed in. Work kept in another browser stays there until someone signs in and out on it.
 - Signing out in one tab does not stop a practice session open in another tab from keeping its last edits in the browser.
-- Two-step sign-in does not exist, for admins either. An admin account rests on one long password, and on the Google account if one is connected. Add it before more than one person runs the site.
+- Two-step sign-in exists for administrators only. Learners have a password or Google.
 - Creating an account says when an address already has one, so someone can ask about 3 addresses an hour from one place. Hiding it would leave people who forgot their account without help. Signing in and asking for a new password do not tell.
 - Results of tests come from the learner's browser and can be faked. They are for the learner alone: nothing is ranked, compared or certified.
 - The browser's worker is not a sandbox for hostile code ([ARCHITECTURE.md](ARCHITECTURE.md)).
