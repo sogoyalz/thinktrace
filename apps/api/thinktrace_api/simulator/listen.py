@@ -173,7 +173,7 @@ def _conflicts(findings: Mapping[str, session_rules.Finding], said: Sequence[Sta
 def _about_cost(finding: session_rules.Finding | None, said: Sequence[Statement]) -> Iterable[FollowUp]:
     if finding is None or finding.level == session_rules.FOUND:
         return
-    stated = [(s, c) for s in said if not s.text.endswith("?") for c in complexity.claims(s.text)]
+    stated = [(s, c) for s in said if not s.text.endswith("?") for c in dict.fromkeys(complexity.claims(s.text))]
     if finding.level == session_rules.NOT_OBSERVED:
         yield _general("cost-named", "cost")
     elif stated and not any(_MEMORY.search(s.text) or c.of == complexity.SPACE for s, c in stated):

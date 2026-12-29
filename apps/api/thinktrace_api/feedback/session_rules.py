@@ -612,7 +612,7 @@ def _of_one_step(facts: ProblemFacts, statement: Statement, claim: complexity.Cl
 
 def _times_in(facts: ProblemFacts, statement: Statement) -> set[str]:
     """The time costs a sentence gives for all of the work."""
-    claims = complexity.claims(statement.text)
+    claims = set(complexity.claims(statement.text))
     return {c.cost for c in claims if c.of == complexity.TIME and not _of_one_step(facts, statement, c)}
 
 
@@ -638,7 +638,7 @@ def unexpected_times(facts: ProblemFacts, statements: Sequence[Statement]) -> li
         (s, claim)
         for s in statements
         if not s.text.endswith("?")
-        for claim in complexity.claims(s.text)
+        for claim in dict.fromkeys(complexity.claims(s.text))
         if claim.of == complexity.TIME and claim.cost != UNKNOWN and not _of_one_step(facts, s, claim)
     ]
     return times if known and all(claim.cost not in known for _, claim in times) else []
@@ -967,7 +967,13 @@ def _spaces_in_words(facts: ProblemFacts, record: Record) -> list[tuple[Statemen
 
 
 def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
-    stated = [(s, claim) for s in record.statements if not s.text.endswith("?") for claim in complexity.claims(s.text)]
+    # Each cost of a sentence once: a sentence that repeats one is not looked at that many times.
+    stated = [
+        (s, claim)
+        for s in record.statements
+        if not s.text.endswith("?")
+        for claim in dict.fromkeys(complexity.claims(s.text))
+    ]
     if stated and all(claim.of == complexity.TIME for _, claim in stated):
         stated += _spaces_in_words(facts, record)
     if not stated and (told := [s for s in record.statements if _known_two_sizes(facts, s)]):

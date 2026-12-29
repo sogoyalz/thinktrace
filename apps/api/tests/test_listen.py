@@ -5,6 +5,7 @@ from __future__ import annotations
 import itertools
 import json
 import re
+import time
 from typing import Any
 
 import pytest
@@ -230,3 +231,22 @@ def test_an_interview_always_comes_to_its_end() -> None:
                 break
         assert state.stage == "done", (problem, depth)
         assert len(lines) == len(set(lines))
+
+
+@pytest.mark.parametrize(
+    "repeated",
+    [
+        "n squared times ",
+        "O(n) time and O(1) space ",
+        "not worse than linear, ",
+        "because it is linear so ",
+        "o of n plus ",
+    ],
+)
+def test_the_longest_note_does_not_keep_the_server_busy(repeated: str) -> None:
+    """Notes may have 20,000 characters. One that repeats a cost took minutes (BUG-019)."""
+    text = (repeated * 20_000)[:20_000]
+    began = time.process_time()
+    hear("pair-sum", text, "approach", "states_complexity")
+    # It takes a third of a second. The rest is for a slow computer.
+    assert time.process_time() - began < 5

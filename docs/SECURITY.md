@@ -52,6 +52,8 @@ Everything else is `'none'` by default. All files also get `nosniff`, `X-Frame-O
 
 A request is given up after 30 seconds of work, 90 for passwords, and answered with an error that says to try again (`DeadlineMiddleware`). The clock starts when the whole request has arrived, so a slow connection is not cut off. Before 29 December 2026 a database that froze held every page that needed it until it came back. `scripts/rehearse.sh` freezes the real one and watches.
 
+A request that computes is another matter: giving up on it does not stop the work. The longest texts that the feedback and the interviewer read, 20,000 characters of notes or an answer and 64 kB of code, are therefore read in under a second whatever they say. Until 29 December 2026 a note that repeated “n squared” to its limit took minutes, and slowed everybody's pages (BUG-019). `test_the_longest_note_does_not_keep_the_server_busy` watches the kind of note that did it.
+
 ## Limits
 
 Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail or user. An IPv6 address counts as its /64 network, because one line has all of them to choose from. Answers are 429 with `Retry-After`.

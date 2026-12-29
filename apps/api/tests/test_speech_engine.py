@@ -211,7 +211,7 @@ def test_costs_are_understood_as_they_are_said(said: str, cost: str) -> None:
 
 
 def test_words_after_o_of_are_not_taken_for_a_cost() -> None:
-    assert complexity.claims("The letter O of the alphabet") == []
+    assert not complexity.claims("The letter O of the alphabet")
 
 
 FACTS = ProblemFacts(
