@@ -66,7 +66,8 @@ test('a button stays under the pointer while the consent to record arrives', asy
   });
   await page.route('**/api/v1/me/consents', async (route) => {
     await pressed;
-    await route.continue();
+    // Nothing agreed to yet. Other tests share this learner, and may have agreed.
+    await route.fulfill({ json: [] });
   });
   await page.goto('/questions/item/oop-encapsulation');
   const check = page.getByRole('button', { name: 'Check my answer' });
