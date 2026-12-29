@@ -118,8 +118,8 @@ def completed(seq: int, run_id: str, kind: str, cases: list[dict[str, Any]], rev
     return event(seq, "run.completed", payload)
 
 
-def note(seq: int, text: str, note_id: str = "notes") -> dict[str, Any]:
-    return event(seq, "candidate.note", {"note_id": note_id, "text": text, "source": "typed"})
+def note(seq: int, text: str, note_id: str = "notes", t_ms: int | None = None) -> dict[str, Any]:
+    return event(seq, "candidate.note", {"note_id": note_id, "text": text, "source": "typed"}, t_ms)
 
 
 def hint(seq: int, hint_id: str, level: int) -> dict[str, Any]:
@@ -531,6 +531,26 @@ async def test_finishing_fills_in_the_summary_and_counts_the_day(ada: Learner, s
     assert again.json() == finished
     activity = (await session.scalars(select(DailyActivity).where(DailyActivity.user_id == ada.user.id))).all()
     assert [(a.minutes, a.sessions) for a in activity] == [(2, 1)]
+
+
+async def test_time_away_is_not_counted_as_practice(ada: Learner, session: AsyncSession) -> None:
+    minute = 60_000
+    sid = (await ada.start())["id"]
+    await ada.post_events(
+        sid,
+        [
+            started(),
+            note(2, "first idea", t_ms=2 * minute),
+            note(3, "still reading, four minutes later", t_ms=6 * minute),
+            # The tab stays open overnight. Of the time away, five minutes count.
+            event(4, "session.ended", {"reason": "finished"}, t_ms=606 * minute),
+        ],
+    )
+    response = await ada.send("POST", f"/sessions/{sid}/finish", {"last_seq": 4})
+    assert response.status_code == 200, response.text
+    assert response.json()["duration_ms"] == 606 * minute  # the replay keeps its real length
+    [activity] = (await session.scalars(select(DailyActivity).where(DailyActivity.user_id == ada.user.id))).all()
+    assert (activity.minutes, activity.sessions) == (11, 1)
 
 
 async def test_a_submission_shows_while_the_session_is_still_open(ada: Learner) -> None:
