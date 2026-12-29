@@ -217,6 +217,179 @@
       ]
     },
     {
+      "id": "put-changes-order",
+      "kind": "edge",
+      "input": {
+        "ops": [
+          [
+            "init",
+            2
+          ],
+          [
+            "put",
+            1,
+            1
+          ],
+          [
+            "put",
+            2,
+            2
+          ],
+          [
+            "put",
+            1,
+            10
+          ],
+          [
+            "put",
+            3,
+            3
+          ],
+          [
+            "get",
+            2
+          ],
+          [
+            "get",
+            1
+          ],
+          [
+            "get",
+            3
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        -1,
+        10,
+        3
+      ]
+    },
+    {
+      "id": "updated-key-leaves-in-its-turn",
+      "kind": "edge",
+      "input": {
+        "ops": [
+          [
+            "init",
+            2
+          ],
+          [
+            "put",
+            1,
+            1
+          ],
+          [
+            "put",
+            2,
+            2
+          ],
+          [
+            "put",
+            1,
+            10
+          ],
+          [
+            "put",
+            3,
+            3
+          ],
+          [
+            "put",
+            4,
+            4
+          ],
+          [
+            "get",
+            1
+          ],
+          [
+            "get",
+            3
+          ],
+          [
+            "get",
+            4
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        -1,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "update-keeps-one-entry",
+      "kind": "edge",
+      "input": {
+        "ops": [
+          [
+            "init",
+            2
+          ],
+          [
+            "put",
+            1,
+            1
+          ],
+          [
+            "put",
+            1,
+            10
+          ],
+          [
+            "put",
+            2,
+            2
+          ],
+          [
+            "get",
+            1
+          ],
+          [
+            "put",
+            3,
+            3
+          ],
+          [
+            "get",
+            1
+          ],
+          [
+            "get",
+            2
+          ],
+          [
+            "get",
+            3
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        10,
+        null,
+        10,
+        -1,
+        3
+      ]
+    },
+    {
       "id": "overwrite",
       "kind": "edge",
       "input": {

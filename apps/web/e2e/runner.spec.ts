@@ -120,7 +120,7 @@ test('every reference solution passes all of its tests in the browser runner', a
     }
   }
   expect(failures).toEqual([]);
-  expect(tests).toBe(283);
+  expect(tests).toBe(287);
 });
 
 test('an infinite loop times out and the next run still works', async ({ page }) => {

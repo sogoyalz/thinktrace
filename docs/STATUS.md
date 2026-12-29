@@ -29,7 +29,7 @@
 | Content | Amount |
 |---|---:|
 | Coding problems, each with tests, a rubric and a reference solution | 30 |
-| Test cases of those problems: 49 shown, 234 hidden | 283 |
+| Test cases of those problems: 49 shown, 238 hidden | 287 |
 | Lessons: 16 course chapters, 30 AlgoHear lessons, 90 interviews | 136 |
 | Questions: 287 knowledge, 40 resume, 32 behavioural, 20 system design | 379 |
 | Drills, in eight kinds | 350 |
