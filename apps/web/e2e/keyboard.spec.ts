@@ -4,14 +4,15 @@
  * or focuses anything. Tab has to get there, and the code editor has to let go again.
  */
 import { type Locator, type Page, expect, test } from '@playwright/test';
-import { PACE, expectNoAxeViolations, signInAs } from './support.ts';
+import { PACE, expectNoAxeViolations, signInAs, tabKey } from './support.ts';
 
 /** The code editor uses Ctrl+Shift+M on a Mac, and Ctrl+M elsewhere (docs/ACCESSIBILITY.md). */
 const LEAVE_EDITOR = process.platform === 'darwin' ? 'Control+Shift+m' : 'Control+m';
 const MOST_STOPS = 80;
 
 /** Presses Tab until `target` has the focus, as a person would. */
-async function tabTo(page: Page, target: Locator, key = 'Tab') {
+async function tabTo(page: Page, target: Locator, before = '') {
+  const key = before + tabKey(page);
   // Not "visible": the part of the code editor that takes the keys has no size.
   await expect(target).toBeAttached({ timeout: 30_000 });
   for (let stop = 0; stop < MOST_STOPS; stop += 1) {
@@ -46,7 +47,7 @@ for (const [colorScheme, zoomed] of [
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.type('def pair_sum(nums, target): return [0, 1]', { delay: 10 });
     await page.keyboard.press(LEAVE_EDITOR);
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey(page));
     await expect(editor).not.toBeFocused();
 
     // A run says how it went, and the focus stays where it was.
@@ -66,7 +67,7 @@ for (const [colorScheme, zoomed] of [
 
     // Leaving the dialog gives the focus back; going on opens the review.
     const end = page.getByRole('button', { name: 'End session' }).first();
-    await tabTo(page, end, 'Shift+Tab');
+    await tabTo(page, end, 'Shift+');
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'End this session?' });
     await expect(dialog).toBeVisible();

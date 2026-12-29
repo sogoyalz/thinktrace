@@ -156,3 +156,8 @@ export async function typeCode(page: Page, editor: string, code: string) {
     indent = wanted + (text.endsWith(':') ? 4 : 0);
   }
 }
+
+/** Safari's Tab goes past buttons and links unless a setting is changed; with Option it stops at everything. */
+export function tabKey(page: Page): string {
+  return page.context().browser()?.browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab';
+}

@@ -5,7 +5,13 @@
  * What a program cannot judge is in docs/ACCESSIBILITY.md.
  */
 import { type ConsoleMessage, expect, type Page, test } from '@playwright/test';
-import { PACE, expectNoAxeViolations, signInAsAdmin, signInAsSharedLearner } from './support.ts';
+import {
+  PACE,
+  expectNoAxeViolations,
+  signInAsAdmin,
+  signInAsSharedLearner,
+  tabKey,
+} from './support.ts';
 import { API as SERVER, WEB } from './slot.ts';
 
 const API = `${SERVER}/api/v1`;
@@ -118,11 +124,6 @@ const CUT_OFF = `[...document.querySelectorAll('main *, header *, footer *')].fi
   return (cuts(style.overflowX) && element.scrollWidth > element.clientWidth + 1) ||
     (cuts(style.overflowY) && element.scrollHeight > element.clientHeight + 1);
 }).map((element) => element.tagName + '.' + String(element.className).slice(0, 60))`;
-
-/** Safari's Tab goes past links unless a setting is changed; with Option it stops at everything. */
-function tabKey(page: Page): string {
-  return page.context().browser()?.browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab';
-}
 
 async function audit(page: Page, path: string): Promise<string[]> {
   const found: string[] = [];
