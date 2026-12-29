@@ -26,7 +26,7 @@ side can drift from the other.
    valid one and the invalid cases that matter.
 2. Run `pnpm --dir apps/web gen:contracts` to regenerate the website's types, and fix what no
    longer type-checks.
-3. Run the API tests (`cd apps/api && uv run pytest`) and `pnpm check`.
+3. Run `pnpm check`.
 
 Events already stored keep the shape they were written with. A change that would make a stored
 event invalid needs a new `schema_version`, not an edit to the old shape.

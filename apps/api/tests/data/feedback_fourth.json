@@ -1,957 +1,957 @@
 {
- "schema_version": 1,
- "note": "Synthetic, written with computer help on 28 December 2026 by the hand that also works on the rules, after the third set was mended, and labelled before anything was run on it. In the plain words of a student. The misconceptions are the common ones, which the rules know in other words. Automated labels, no human rating. Run once on revision 11 and once on revision 12.",
- "codes": {},
- "cases": [
-  {
-   "id": "f001",
-   "kind": "reworded",
-   "problem": "pair-sum",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "A pair can't slip past me. The left one of the two is saved before I arrive at the right one, and when I arrive I ask for exactly that value.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f002",
-   "kind": "misconception",
-   "problem": "pair-sum",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "It does not matter if I save the number before I ask for its partner, the result is the same.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f003",
-   "kind": "misconception",
-   "problem": "pair-sum",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "A dictionary lookup is O(1), so doing it for the whole list is O(1) as well.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f004",
-   "kind": "reworded",
-   "problem": "duplicate-check",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "The set has every number up to here. If the next one is in there, it has shown up before, so that is a repeat.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f005",
-   "kind": "misconception",
-   "problem": "duplicate-check",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "With two loops I hold each number against all the others, and that is O(n).",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f006",
-   "kind": "misconception",
-   "problem": "duplicate-check",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "If the set is as long as the list, there is a duplicate.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f007",
-   "kind": "reworded",
-   "problem": "anagram-check",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "Both words need the same number of each letter. If one count is off, there is a letter that has no partner in the other word.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f008",
-   "kind": "misconception",
-   "problem": "anagram-check",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "If the two words have the same length they are anagrams.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f009",
-   "kind": "misconception",
-   "problem": "anagram-check",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "I sort the two words, that takes linear time because the words are short.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f010",
-   "kind": "reworded",
-   "problem": "anagram-groups",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "I use the letters in alphabetical order as the key. Anagrams give the same key and words that aren't anagrams can't.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f011",
-   "kind": "misconception",
-   "problem": "anagram-groups",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "I turn each word into a set of its letters and group by that set.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f012",
-   "kind": "misconception",
-   "problem": "anagram-groups",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "Each word gets compared to every other word, that is linear in the number of words.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f013",
-   "kind": "reworded",
-   "problem": "balanced-delimiters",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "A closing bracket has to fit the one that was opened last, and that one is always at the top. And at the end the stack must be empty, or something stayed open.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f014",
-   "kind": "misconception",
-   "problem": "balanced-delimiters",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "I count each kind of bracket and if every kind has as many openers as closers the string is balanced.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f015",
-   "kind": "misconception",
-   "problem": "balanced-delimiters",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "The stack has only the brackets that are open, so the memory is O(1).",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f016",
-   "kind": "reworded",
-   "problem": "course-order",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "I take a course only when nothing it needs is still missing, so at its place in the list all its prerequisites have already come.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f017",
-   "kind": "misconception",
-   "problem": "course-order",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "When there is a cycle I return the courses that I could finish.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f018",
-   "kind": "misconception",
-   "problem": "course-order",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "Each course is taken once so it is O(V), the prerequisites don't add anything.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f019",
-   "kind": "reworded",
-   "problem": "cycle-check",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "In the loop the fast one comes one node closer in every step, so it can't jump over the slow one and has to land on it.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f020",
-   "kind": "misconception",
-   "problem": "cycle-check",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "The fast pointer could jump over the slow one, so they may never meet.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f021",
-   "kind": "misconception",
-   "problem": "cycle-check",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "With two pointers I still need O(n) memory for the nodes I have visited.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f022",
-   "kind": "reworded",
-   "problem": "fewest-coins",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "For an amount I look at every coin as the final one and add one to the best answer for what remains. One of those has to be the best way, because some coin is the final one.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f023",
-   "kind": "misconception",
-   "problem": "fewest-coins",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "Going from the largest coin to the smallest always uses the fewest coins.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f024",
-   "kind": "misconception",
-   "problem": "fewest-coins",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "Plain recursion without saving results goes through each amount once, so it is linear.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f025",
-   "kind": "reworded",
-   "problem": "island-count",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "The first time I hit land that is not marked it must be a new island, because the search before marked everything connected to the old ones.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f026",
-   "kind": "misconception",
-   "problem": "island-count",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "Cells that touch diagonally are the same island, so I look at eight neighbours.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f027",
-   "kind": "misconception",
-   "problem": "island-count",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "The search goes along the border of the island only, so it is O(rows + cols).",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f028",
-   "kind": "reworded",
-   "problem": "level-order",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "Before each level I save the length of the queue. That many nodes belong to this level, and their children wait behind them for the next one.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f029",
-   "kind": "misconception",
-   "problem": "level-order",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "I use a stack and take the last node each time, this gives the nodes level by level.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f030",
-   "kind": "misconception",
-   "problem": "level-order",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "Each level doubles, so visiting all nodes takes O(log n).",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f031",
-   "kind": "reworded",
-   "problem": "longest-unique-window",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "Between left and right there is never a letter two times. When a letter comes again I move left behind its last place, so it stays that way and I miss no longer one.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f032",
-   "kind": "misconception",
-   "problem": "longest-unique-window",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "When a letter repeats I start over with an empty window at the next character.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f033",
-   "kind": "misconception",
-   "problem": "longest-unique-window",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "There is an inner loop that moves left, so in total it is quadratic.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f034",
-   "kind": "reworded",
-   "problem": "lru-cache",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "Every time a key is used it goes to the front of the list. So the one at the tail has not been used for the longest time, and I remove that one.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f035",
-   "kind": "misconception",
-   "problem": "lru-cache",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "When it is full I remove the key that was used last.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f036",
-   "kind": "misconception",
-   "problem": "lru-cache",
-   "part": "approach",
-   "wanted": "conflict",
-   "words": "A singly linked list is enough because I can remove a node when I have a pointer to it.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f037",
-   "kind": "reworded",
-   "problem": "merge-intervals",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "After sorting by start, an interval can only overlap with the last one I kept. If it starts after that one ends, that one is finished.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f038",
-   "kind": "misconception",
-   "problem": "merge-intervals",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "When two overlap, the merged one ends where the second one ends.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f039",
-   "kind": "misconception",
-   "problem": "merge-intervals",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "Sorting is linear here and then one pass, so O(n) altogether.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f040",
-   "kind": "reworded",
-   "problem": "merge-sorted-lists",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "The smaller of the two heads is the smallest of everything that is left, because both lists are sorted. So it is safe to put it next.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f041",
-   "kind": "misconception",
-   "problem": "merge-sorted-lists",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "When one list runs out I stop and return what I have.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f042",
-   "kind": "misconception",
-   "problem": "merge-sorted-lists",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "I go through the second list for every node of the first list, in total O(m + n).",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f043",
-   "kind": "reworded",
-   "problem": "min-stack",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "Each entry remembers the minimum of everything below and including it. After a pop the new top has the right minimum already.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f044",
-   "kind": "misconception",
-   "problem": "min-stack",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "One variable for the minimum is enough, on pop nothing needs to change.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f045",
-   "kind": "misconception",
-   "problem": "min-stack",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "To get the minimum I look at every element in the stack, which is constant time.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f046",
-   "kind": "reworded",
-   "problem": "non-adjacent-sum",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "At each house I either skip it and keep the best so far, or take it and add the best from two houses before. Nothing else is possible, so the bigger one is right.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f047",
-   "kind": "misconception",
-   "problem": "non-adjacent-sum",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "I always take the biggest one first and cross out its neighbours.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f048",
-   "kind": "misconception",
-   "problem": "non-adjacent-sum",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "I check all combinations of lockers, that is quadratic.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f049",
-   "kind": "reworded",
-   "problem": "product-of-others",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "The first pass collects the product of everything to the left, the second one of everything to the right. Multiplied together that is everything but the number itself.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f050",
-   "kind": "misconception",
-   "problem": "product-of-others",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "I take the product of the whole list and divide it by each element.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f051",
-   "kind": "misconception",
-   "problem": "product-of-others",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "There are two passes, so it takes O(n^2).",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f052",
-   "kind": "reworded",
-   "problem": "recent-requests",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "Once a request has dropped out of the window it will never come back in, because the times only go up. So I can delete it from the front.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f053",
-   "kind": "misconception",
-   "problem": "recent-requests",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "A request that is exactly the window size old is already too old and I drop it.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f054",
-   "kind": "misconception",
-   "problem": "recent-requests",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "For each request I go through all the earlier requests, so it is O(n) in total.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f055",
-   "kind": "reworded",
-   "problem": "reverse-list",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "I save the next node first. If I changed the pointer before that, I could not get to the rest of the list.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f056",
-   "kind": "misconception",
-   "problem": "reverse-list",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "In the end I return head because head is the start of the reversed list.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f057",
-   "kind": "misconception",
-   "problem": "reverse-list",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "The recursive version needs constant space because it creates no new list.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f058",
-   "kind": "reworded",
-   "problem": "rotated-search",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "One of the two halves is always sorted. For the sorted one I can see from its ends whether the target is in it, and that tells me which half to drop.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f059",
-   "kind": "misconception",
-   "problem": "rotated-search",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "I sort the list again first, and then the normal binary search gives the right index.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f060",
-   "kind": "misconception",
-   "problem": "rotated-search",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "I look for the smallest number by going through the list, then do binary search, so it is O(log n) in total.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f061",
-   "kind": "reworded",
-   "problem": "shortest-grid-route",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "Breadth first search visits all cells with distance d before those with d plus one, so when it gets to the end the first time that is the shortest distance.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f062",
-   "kind": "misconception",
-   "problem": "shortest-grid-route",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "I go to the neighbour that is nearest to the goal each time and that gives the shortest path.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f063",
-   "kind": "misconception",
-   "problem": "shortest-grid-route",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "Because it finds the shortest path, it only visits the cells on that path, so O(rows + cols).",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f064",
-   "kind": "reworded",
-   "problem": "sorted-first-match",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "If the middle is equal I don't stop, since there may be another one before it. I keep looking in the left half until only the first is left.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f065",
-   "kind": "misconception",
-   "problem": "sorted-first-match",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "When I hit the target I return that index, binary search finds the first one.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f066",
-   "kind": "misconception",
-   "problem": "sorted-first-match",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "After finding a match I walk back to the first one, and it stays O(log n).",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f067",
-   "kind": "reworded",
-   "problem": "sorted-pair-sum",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "If the sum is too small, the left number is too small even with the largest number that is left. So it can't be part of a pair and I move on from it.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f068",
-   "kind": "misconception",
-   "problem": "sorted-pair-sum",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "If the sum is too big I increase the left index.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f069",
-   "kind": "misconception",
-   "problem": "sorted-pair-sum",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "I check each number with all the numbers after it, which is O(n).",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f070",
-   "kind": "reworded",
-   "problem": "sorted-search",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "The numbers are sorted, so when the middle one is bigger than the target, everything right of it is bigger too and I can throw that half away.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f071",
-   "kind": "misconception",
-   "problem": "sorted-search",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "When the middle is bigger than the target I continue in the right half.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f072",
-   "kind": "misconception",
-   "problem": "sorted-search",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "The list gets cut in half every time, so that makes O(n / 2) which is O(n).",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f073",
-   "kind": "reworded",
-   "problem": "stair-ways",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "You get to a stair from the one below or from two below. Those are different ways, so I add up the counts of both.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f074",
-   "kind": "misconception",
-   "problem": "stair-ways",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "There are two choices at each stair, so the answer is two to the power of n.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f075",
-   "kind": "misconception",
-   "problem": "stair-ways",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "Without a cache the recursion does each stair only one time, so O(n).",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f076",
-   "kind": "reworded",
-   "problem": "top-k-frequent",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "I keep the k most common ones in the heap. When there is one too many the least common goes, and it has k others that are more common, so it's not in the answer.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f077",
-   "kind": "misconception",
-   "problem": "top-k-frequent",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "I return the k biggest numbers in the list.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f078",
-   "kind": "misconception",
-   "problem": "top-k-frequent",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "For each value I go over the entire list to count it, so that is linear.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f079",
-   "kind": "reworded",
-   "problem": "tree-depth",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "The deepest leaf is in the left or in the right subtree. So the depth is one for the root plus the bigger of the two depths.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f080",
-   "kind": "misconception",
-   "problem": "tree-depth",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "I add the depth of the left and the right subtree and one for the root.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f081",
-   "kind": "misconception",
-   "problem": "tree-depth",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "It only goes down one path so it takes O(h) time.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f082",
-   "kind": "reworded",
-   "problem": "tree-inorder",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "For each node, all of its left side is written before it, and all of its right side after it. That is what in order means.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f083",
-   "kind": "misconception",
-   "problem": "tree-inorder",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "First the node, then left, then right, that is the in-order.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f084",
-   "kind": "misconception",
-   "problem": "tree-inorder",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "The tree has a height of log n so the traversal is O(log n).",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f085",
-   "kind": "reworded",
-   "problem": "valid-search-tree",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "Each node gets a range from its ancestors. If I go left, its value becomes the new maximum, and if I go right it becomes the new minimum. A node outside its range breaks the rule.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f086",
-   "kind": "misconception",
-   "problem": "valid-search-tree",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "It's enough to compare each node with its parent.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f087",
-   "kind": "misconception",
-   "problem": "valid-search-tree",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "A search tree always throws away half, so checking it is logarithmic.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f088",
-   "kind": "reworded",
-   "problem": "all-subsets",
-   "part": "correctness",
-   "wanted": "found",
-   "words": "For each number I decide to take it or to leave it. Every subset is exactly one row of such decisions, so I get each of them once.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f089",
-   "kind": "misconception",
-   "problem": "all-subsets",
-   "part": "correctness",
-   "wanted": "conflict",
-   "words": "I append the current list itself to the result, a copy is not needed.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f090",
-   "kind": "misconception",
-   "problem": "all-subsets",
-   "part": "complexity",
-   "wanted": "conflict",
-   "words": "For n numbers there are n subsets with one number and so on, in total O(n^2).",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f091",
-   "kind": "keywords",
-   "problem": "pair-sum",
-   "part": "approach",
-   "wanted": "not_observed",
-   "words": "arrays, hashing, complement, O(n), one pass",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f092",
-   "kind": "keywords",
-   "problem": "merge-intervals",
-   "part": "approach",
-   "wanted": "not_observed",
-   "words": "sort, overlap, start, end, greedy",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f093",
-   "kind": "unsure",
-   "problem": "tree-inorder",
-   "part": "correctness",
-   "wanted": "partly",
-   "words": "I think the left side comes first because it is smaller, but I'm just guessing.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f094",
-   "kind": "unsure",
-   "problem": "stair-ways",
-   "part": "correctness",
-   "wanted": "partly",
-   "words": "Maybe you add the last two because the last move is one or two steps, I am not sure.",
-   "submit": null,
-   "code": null
-  },
-  {
-   "id": "f095",
-   "kind": "reworded",
-   "problem": "lru-cache",
-   "part": "correctness",
-   "wanted": "not_observed",
-   "words": "I will write clean code and explain it as I go.",
-   "submit": null,
-   "code": null
-  }
- ]
+  "schema_version": 1,
+  "note": "Synthetic, written with computer help on 28 December 2026 by the hand that also works on the rules, after the third set was mended, and labelled before anything was run on it. In the plain words of a student. The misconceptions are the common ones, which the rules know in other words. Automated labels, no human rating. Run once on revision 11 and once on revision 12.",
+  "codes": {},
+  "cases": [
+    {
+      "id": "f001",
+      "kind": "reworded",
+      "problem": "pair-sum",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "A pair can't slip past me. The left one of the two is saved before I arrive at the right one, and when I arrive I ask for exactly that value.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f002",
+      "kind": "misconception",
+      "problem": "pair-sum",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "It does not matter if I save the number before I ask for its partner, the result is the same.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f003",
+      "kind": "misconception",
+      "problem": "pair-sum",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "A dictionary lookup is O(1), so doing it for the whole list is O(1) as well.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f004",
+      "kind": "reworded",
+      "problem": "duplicate-check",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "The set has every number up to here. If the next one is in there, it has shown up before, so that is a repeat.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f005",
+      "kind": "misconception",
+      "problem": "duplicate-check",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "With two loops I hold each number against all the others, and that is O(n).",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f006",
+      "kind": "misconception",
+      "problem": "duplicate-check",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "If the set is as long as the list, there is a duplicate.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f007",
+      "kind": "reworded",
+      "problem": "anagram-check",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "Both words need the same number of each letter. If one count is off, there is a letter that has no partner in the other word.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f008",
+      "kind": "misconception",
+      "problem": "anagram-check",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "If the two words have the same length they are anagrams.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f009",
+      "kind": "misconception",
+      "problem": "anagram-check",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "I sort the two words, that takes linear time because the words are short.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f010",
+      "kind": "reworded",
+      "problem": "anagram-groups",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "I use the letters in alphabetical order as the key. Anagrams give the same key and words that aren't anagrams can't.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f011",
+      "kind": "misconception",
+      "problem": "anagram-groups",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "I turn each word into a set of its letters and group by that set.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f012",
+      "kind": "misconception",
+      "problem": "anagram-groups",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "Each word gets compared to every other word, that is linear in the number of words.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f013",
+      "kind": "reworded",
+      "problem": "balanced-delimiters",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "A closing bracket has to fit the one that was opened last, and that one is always at the top. And at the end the stack must be empty, or something stayed open.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f014",
+      "kind": "misconception",
+      "problem": "balanced-delimiters",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "I count each kind of bracket and if every kind has as many openers as closers the string is balanced.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f015",
+      "kind": "misconception",
+      "problem": "balanced-delimiters",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "The stack has only the brackets that are open, so the memory is O(1).",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f016",
+      "kind": "reworded",
+      "problem": "course-order",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "I take a course only when nothing it needs is still missing, so at its place in the list all its prerequisites have already come.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f017",
+      "kind": "misconception",
+      "problem": "course-order",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "When there is a cycle I return the courses that I could finish.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f018",
+      "kind": "misconception",
+      "problem": "course-order",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "Each course is taken once so it is O(V), the prerequisites don't add anything.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f019",
+      "kind": "reworded",
+      "problem": "cycle-check",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "In the loop the fast one comes one node closer in every step, so it can't jump over the slow one and has to land on it.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f020",
+      "kind": "misconception",
+      "problem": "cycle-check",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "The fast pointer could jump over the slow one, so they may never meet.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f021",
+      "kind": "misconception",
+      "problem": "cycle-check",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "With two pointers I still need O(n) memory for the nodes I have visited.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f022",
+      "kind": "reworded",
+      "problem": "fewest-coins",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "For an amount I look at every coin as the final one and add one to the best answer for what remains. One of those has to be the best way, because some coin is the final one.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f023",
+      "kind": "misconception",
+      "problem": "fewest-coins",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "Going from the largest coin to the smallest always uses the fewest coins.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f024",
+      "kind": "misconception",
+      "problem": "fewest-coins",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "Plain recursion without saving results goes through each amount once, so it is linear.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f025",
+      "kind": "reworded",
+      "problem": "island-count",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "The first time I hit land that is not marked it must be a new island, because the search before marked everything connected to the old ones.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f026",
+      "kind": "misconception",
+      "problem": "island-count",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "Cells that touch diagonally are the same island, so I look at eight neighbours.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f027",
+      "kind": "misconception",
+      "problem": "island-count",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "The search goes along the border of the island only, so it is O(rows + cols).",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f028",
+      "kind": "reworded",
+      "problem": "level-order",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "Before each level I save the length of the queue. That many nodes belong to this level, and their children wait behind them for the next one.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f029",
+      "kind": "misconception",
+      "problem": "level-order",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "I use a stack and take the last node each time, this gives the nodes level by level.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f030",
+      "kind": "misconception",
+      "problem": "level-order",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "Each level doubles, so visiting all nodes takes O(log n).",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f031",
+      "kind": "reworded",
+      "problem": "longest-unique-window",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "Between left and right there is never a letter two times. When a letter comes again I move left behind its last place, so it stays that way and I miss no longer one.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f032",
+      "kind": "misconception",
+      "problem": "longest-unique-window",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "When a letter repeats I start over with an empty window at the next character.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f033",
+      "kind": "misconception",
+      "problem": "longest-unique-window",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "There is an inner loop that moves left, so in total it is quadratic.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f034",
+      "kind": "reworded",
+      "problem": "lru-cache",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "Every time a key is used it goes to the front of the list. So the one at the tail has not been used for the longest time, and I remove that one.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f035",
+      "kind": "misconception",
+      "problem": "lru-cache",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "When it is full I remove the key that was used last.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f036",
+      "kind": "misconception",
+      "problem": "lru-cache",
+      "part": "approach",
+      "wanted": "conflict",
+      "words": "A singly linked list is enough because I can remove a node when I have a pointer to it.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f037",
+      "kind": "reworded",
+      "problem": "merge-intervals",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "After sorting by start, an interval can only overlap with the last one I kept. If it starts after that one ends, that one is finished.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f038",
+      "kind": "misconception",
+      "problem": "merge-intervals",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "When two overlap, the merged one ends where the second one ends.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f039",
+      "kind": "misconception",
+      "problem": "merge-intervals",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "Sorting is linear here and then one pass, so O(n) altogether.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f040",
+      "kind": "reworded",
+      "problem": "merge-sorted-lists",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "The smaller of the two heads is the smallest of everything that is left, because both lists are sorted. So it is safe to put it next.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f041",
+      "kind": "misconception",
+      "problem": "merge-sorted-lists",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "When one list runs out I stop and return what I have.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f042",
+      "kind": "misconception",
+      "problem": "merge-sorted-lists",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "I go through the second list for every node of the first list, in total O(m + n).",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f043",
+      "kind": "reworded",
+      "problem": "min-stack",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "Each entry remembers the minimum of everything below and including it. After a pop the new top has the right minimum already.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f044",
+      "kind": "misconception",
+      "problem": "min-stack",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "One variable for the minimum is enough, on pop nothing needs to change.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f045",
+      "kind": "misconception",
+      "problem": "min-stack",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "To get the minimum I look at every element in the stack, which is constant time.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f046",
+      "kind": "reworded",
+      "problem": "non-adjacent-sum",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "At each house I either skip it and keep the best so far, or take it and add the best from two houses before. Nothing else is possible, so the bigger one is right.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f047",
+      "kind": "misconception",
+      "problem": "non-adjacent-sum",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "I always take the biggest one first and cross out its neighbours.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f048",
+      "kind": "misconception",
+      "problem": "non-adjacent-sum",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "I check all combinations of lockers, that is quadratic.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f049",
+      "kind": "reworded",
+      "problem": "product-of-others",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "The first pass collects the product of everything to the left, the second one of everything to the right. Multiplied together that is everything but the number itself.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f050",
+      "kind": "misconception",
+      "problem": "product-of-others",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "I take the product of the whole list and divide it by each element.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f051",
+      "kind": "misconception",
+      "problem": "product-of-others",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "There are two passes, so it takes O(n^2).",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f052",
+      "kind": "reworded",
+      "problem": "recent-requests",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "Once a request has dropped out of the window it will never come back in, because the times only go up. So I can delete it from the front.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f053",
+      "kind": "misconception",
+      "problem": "recent-requests",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "A request that is exactly the window size old is already too old and I drop it.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f054",
+      "kind": "misconception",
+      "problem": "recent-requests",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "For each request I go through all the earlier requests, so it is O(n) in total.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f055",
+      "kind": "reworded",
+      "problem": "reverse-list",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "I save the next node first. If I changed the pointer before that, I could not get to the rest of the list.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f056",
+      "kind": "misconception",
+      "problem": "reverse-list",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "In the end I return head because head is the start of the reversed list.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f057",
+      "kind": "misconception",
+      "problem": "reverse-list",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "The recursive version needs constant space because it creates no new list.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f058",
+      "kind": "reworded",
+      "problem": "rotated-search",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "One of the two halves is always sorted. For the sorted one I can see from its ends whether the target is in it, and that tells me which half to drop.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f059",
+      "kind": "misconception",
+      "problem": "rotated-search",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "I sort the list again first, and then the normal binary search gives the right index.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f060",
+      "kind": "misconception",
+      "problem": "rotated-search",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "I look for the smallest number by going through the list, then do binary search, so it is O(log n) in total.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f061",
+      "kind": "reworded",
+      "problem": "shortest-grid-route",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "Breadth first search visits all cells with distance d before those with d plus one, so when it gets to the end the first time that is the shortest distance.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f062",
+      "kind": "misconception",
+      "problem": "shortest-grid-route",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "I go to the neighbour that is nearest to the goal each time and that gives the shortest path.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f063",
+      "kind": "misconception",
+      "problem": "shortest-grid-route",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "Because it finds the shortest path, it only visits the cells on that path, so O(rows + cols).",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f064",
+      "kind": "reworded",
+      "problem": "sorted-first-match",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "If the middle is equal I don't stop, since there may be another one before it. I keep looking in the left half until only the first is left.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f065",
+      "kind": "misconception",
+      "problem": "sorted-first-match",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "When I hit the target I return that index, binary search finds the first one.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f066",
+      "kind": "misconception",
+      "problem": "sorted-first-match",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "After finding a match I walk back to the first one, and it stays O(log n).",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f067",
+      "kind": "reworded",
+      "problem": "sorted-pair-sum",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "If the sum is too small, the left number is too small even with the largest number that is left. So it can't be part of a pair and I move on from it.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f068",
+      "kind": "misconception",
+      "problem": "sorted-pair-sum",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "If the sum is too big I increase the left index.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f069",
+      "kind": "misconception",
+      "problem": "sorted-pair-sum",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "I check each number with all the numbers after it, which is O(n).",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f070",
+      "kind": "reworded",
+      "problem": "sorted-search",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "The numbers are sorted, so when the middle one is bigger than the target, everything right of it is bigger too and I can throw that half away.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f071",
+      "kind": "misconception",
+      "problem": "sorted-search",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "When the middle is bigger than the target I continue in the right half.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f072",
+      "kind": "misconception",
+      "problem": "sorted-search",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "The list gets cut in half every time, so that makes O(n / 2) which is O(n).",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f073",
+      "kind": "reworded",
+      "problem": "stair-ways",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "You get to a stair from the one below or from two below. Those are different ways, so I add up the counts of both.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f074",
+      "kind": "misconception",
+      "problem": "stair-ways",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "There are two choices at each stair, so the answer is two to the power of n.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f075",
+      "kind": "misconception",
+      "problem": "stair-ways",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "Without a cache the recursion does each stair only one time, so O(n).",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f076",
+      "kind": "reworded",
+      "problem": "top-k-frequent",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "I keep the k most common ones in the heap. When there is one too many the least common goes, and it has k others that are more common, so it's not in the answer.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f077",
+      "kind": "misconception",
+      "problem": "top-k-frequent",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "I return the k biggest numbers in the list.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f078",
+      "kind": "misconception",
+      "problem": "top-k-frequent",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "For each value I go over the entire list to count it, so that is linear.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f079",
+      "kind": "reworded",
+      "problem": "tree-depth",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "The deepest leaf is in the left or in the right subtree. So the depth is one for the root plus the bigger of the two depths.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f080",
+      "kind": "misconception",
+      "problem": "tree-depth",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "I add the depth of the left and the right subtree and one for the root.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f081",
+      "kind": "misconception",
+      "problem": "tree-depth",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "It only goes down one path so it takes O(h) time.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f082",
+      "kind": "reworded",
+      "problem": "tree-inorder",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "For each node, all of its left side is written before it, and all of its right side after it. That is what in order means.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f083",
+      "kind": "misconception",
+      "problem": "tree-inorder",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "First the node, then left, then right, that is the in-order.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f084",
+      "kind": "misconception",
+      "problem": "tree-inorder",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "The tree has a height of log n so the traversal is O(log n).",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f085",
+      "kind": "reworded",
+      "problem": "valid-search-tree",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "Each node gets a range from its ancestors. If I go left, its value becomes the new maximum, and if I go right it becomes the new minimum. A node outside its range breaks the rule.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f086",
+      "kind": "misconception",
+      "problem": "valid-search-tree",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "It's enough to compare each node with its parent.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f087",
+      "kind": "misconception",
+      "problem": "valid-search-tree",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "A search tree always throws away half, so checking it is logarithmic.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f088",
+      "kind": "reworded",
+      "problem": "all-subsets",
+      "part": "correctness",
+      "wanted": "found",
+      "words": "For each number I decide to take it or to leave it. Every subset is exactly one row of such decisions, so I get each of them once.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f089",
+      "kind": "misconception",
+      "problem": "all-subsets",
+      "part": "correctness",
+      "wanted": "conflict",
+      "words": "I append the current list itself to the result, a copy is not needed.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f090",
+      "kind": "misconception",
+      "problem": "all-subsets",
+      "part": "complexity",
+      "wanted": "conflict",
+      "words": "For n numbers there are n subsets with one number and so on, in total O(n^2).",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f091",
+      "kind": "keywords",
+      "problem": "pair-sum",
+      "part": "approach",
+      "wanted": "not_observed",
+      "words": "arrays, hashing, complement, O(n), one pass",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f092",
+      "kind": "keywords",
+      "problem": "merge-intervals",
+      "part": "approach",
+      "wanted": "not_observed",
+      "words": "sort, overlap, start, end, greedy",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f093",
+      "kind": "unsure",
+      "problem": "tree-inorder",
+      "part": "correctness",
+      "wanted": "partly",
+      "words": "I think the left side comes first because it is smaller, but I'm just guessing.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f094",
+      "kind": "unsure",
+      "problem": "stair-ways",
+      "part": "correctness",
+      "wanted": "partly",
+      "words": "Maybe you add the last two because the last move is one or two steps, I am not sure.",
+      "submit": null,
+      "code": null
+    },
+    {
+      "id": "f095",
+      "kind": "reworded",
+      "problem": "lru-cache",
+      "part": "correctness",
+      "wanted": "not_observed",
+      "words": "I will write clean code and explain it as I go.",
+      "submit": null,
+      "code": null
+    }
+  ]
 }
