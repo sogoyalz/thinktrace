@@ -1,6 +1,6 @@
 # Summary
 
-ThinkTrace 0.9.0 works from end to end on a developer's computer. Ten problems were found and repaired, one of them serious. What is missing for 1.0 is people, not code: nobody has approved the content, compared the feedback with their own judgement, tried a real phone or put the site online.
+ThinkTrace 0.9.0 works from end to end on a developer's computer. Eleven problems were found and repaired, one of them serious. What is missing for 1.0 is people, not code: nobody has approved the content, compared the feedback with their own judgement, tried a real phone or put the site online.
 
 ## Scores
 

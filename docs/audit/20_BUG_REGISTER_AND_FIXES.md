@@ -14,6 +14,7 @@ Every repair has a commit and, unless noted, a test for it.
 | BUG-008 | P3 | Journeys | Three journeys depended on Chrome's keys and error page | They no longer do | FIXED AND VERIFIED in WebKit |
 | BUG-009 | P2 | Accounts, website | When a sign-in ended while a page was open, pages said "Sign in to use this" with only "Try again". A comment promised otherwise, but no code did it | A page that cannot be read asks who is signed in, and leads to sign in and back. Work in progress is never taken away | FIXED AND VERIFIED, also in a browser |
 | BUG-010 | P3 | Practice room | With site storage turned off the room crashed: with no storage given, the pane library uses `localStorage` by itself | It is given a storage that keeps nothing | FIXED AND VERIFIED, also in a browser |
+| BUG-011 | P3 | `pnpm dev` | Ended by a stop signal and not by Ctrl-C, it left the API running: only the shell around it was stopped. The next start then talked to the old API | The API replaces that shell | FIXED AND VERIFIED by hand; no test |
 
 No P0 was found. No confirmed P1 or P2 is open.
 

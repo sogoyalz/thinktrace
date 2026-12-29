@@ -37,7 +37,8 @@ echo "Applying database migrations..."
 (cd apps/api && uv run --quiet thinktrace-api db upgrade)
 
 echo "Starting the API on http://127.0.0.1:8765..."
-(cd apps/api && uv run thinktrace-api serve --reload) &
+# exec: stopping this process must stop the API itself, not only a shell around it.
+(cd apps/api && exec uv run thinktrace-api serve --reload) &
 pids+=($!)
 
 echo "Starting the web app on http://127.0.0.1:5173..."
