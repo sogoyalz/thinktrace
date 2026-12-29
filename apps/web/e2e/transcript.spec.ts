@@ -6,6 +6,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { PACE, expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
+import { API } from './slot.ts';
 import { heardAs, speak } from './voice.ts';
 
 const VOICE = speak(
@@ -27,6 +28,10 @@ test('what was said becomes text that the feedback quotes, and can be corrected'
   page,
 }) => {
   test.skip(VOICE.seconds === null, 'This computer has no voice to record.');
+  const health = (await (await page.request.get(`${API}/health`)).json()) as {
+    flags: { transcription_ready: boolean };
+  };
+  test.skip(!health.flags.transcription_ready, 'The speech model is not installed.');
   test.setTimeout(240_000 * PACE);
   await signInAsSharedLearner(page);
   await page.goto('/practice/pair-sum/setup');
@@ -51,10 +56,7 @@ test('what was said becomes text that the feedback quotes, and can be corrected'
   await expectNoAxeViolations(page);
   await page.getByRole('button', { name: 'Turn my recording into text' }).click();
   const words = page.getByRole('list', { name: 'What you said' });
-  const unavailable = page.getByText(/cannot turn speech into text right now/);
-  await expect(words.or(unavailable)).toBeVisible({ timeout: 120_000 });
-  test.skip(await unavailable.isVisible(), 'The speech model is not installed.');
-
+  await expect(words).toBeVisible({ timeout: 120_000 });
   await expect(words).toContainText('linear time');
   const feedback = page.getByRole('list', { name: 'Feedback on each part' });
   await expect(feedback.getByText('In what you said').first()).toBeVisible({ timeout: 30_000 });
