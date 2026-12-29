@@ -1,6 +1,6 @@
 # Status
 
-**This is the one document that says where the project stands.** Last changed 28 December 2026. Older reports are in [archive](https://github.com/sogoyalz/thinktrace/tree/13cdd7c/docs/archive) and are not updated.
+**This is the one document that says where the project stands.** Last changed 29 December 2026. Older reports are in [archive](https://github.com/sogoyalz/thinktrace/tree/13cdd7c/docs/archive) and are not updated.
 
 ## In short
 
@@ -12,7 +12,8 @@
 - An audit on 22 December 2026 found 28 problems. [REMEDIATION_TRACKER.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/REMEDIATION_TRACKER.md) says what became of each.
 - Of the engineering plan, phases 1 and 2 are closed: all six jobs passed on GitHub on `4bc1a11` ([PHASE_2_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PHASE_2_REPORT.md)). Phase 3 is built and pushed ([PHASE_3_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PHASE_3_REPORT.md)). On GitHub one browser test failed there through a fault of its own, since mended, and all the code was then reviewed ([FULL_REVIEW.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FULL_REVIEW.md)). Of phases 4 and 5, what a program can prepare is ready; the rest needs people and hosting ([RELEASE_DECISION.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/RELEASE_DECISION.md)).
 - A second audit on 28 December 2026 found eleven more, all repaired: [audit](audit/README.md).
-- After that came work on speech, feedback, the first visit and the tests: [CORE_PRODUCT_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/CORE_PRODUCT_REPORT.md) has what changed, before and after, and what is still weak.
+- On 28 and 29 December the feedback was rebuilt, the interviewer began to ask about the learner's own words, and phones, speed, recovery, set-up and browsers were worked on. What was done, measured and left is in [release](release/00_MASTER_CHECKLIST.md); [21](release/21_VERSION_1_RELEASE_DECISION.md) says why this is still 0.9.0.
+- Before that came work on speech, feedback, the first visit and the tests: [CORE_PRODUCT_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/CORE_PRODUCT_REPORT.md) has what changed, before and after, and what is still weak.
 - All the teaching content was read once for technical mistakes, with computer help: three small ones were found and mended ([CONTENT_REVIEW.md](CONTENT_REVIEW.md)). That is not an approval.
 - No person has approved the teaching content or compared the feedback with their own judgement. The owner has heard ten of the 2,282 recordings: eight are approved, and two are said wrong and wait to be recorded again, `dbg-3-10-hint` and `ex-compare-1-09` (`content/audio/listening_review.json`).
 - What only the owner can decide is in [OWNER_DECISIONS.md](OWNER_DECISIONS.md).
@@ -20,7 +21,7 @@
 | Ready for | Answer |
 |---|---|
 | Publishing the source | Done on 24 December 2026, with private security reports, secret scanning and a protected main branch ([PUBLISHING.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PUBLISHING.md)) |
-| A private beta | Not yet: no hosting. The code and the steps are rehearsed |
+| A private beta | The software and the material are ready ([beta](beta/README.md)). Missing: a place to run it, and people |
 | Version 0.9.0, to show the project and run it yourself | Yes |
 | Public version 1.0 | Not yet: also needs content review, a check of the feedback by people, and tests on real devices |
 
@@ -43,13 +44,13 @@ The words are drafts made with AI help. The voices are made by a computer.
 | Accounts, settings, a copy of one's data, deleting the account | Works |
 | Continue with Google | Works with a stand-in for Google. With the real one: the owner still has to try it ([MANUAL_TESTING.md](MANUAL_TESTING.md)) |
 | Practice room: Python in the browser, tests, notes, history | Works. Anybody can read a problem; working on it needs an account |
-| Interview simulator: an interviewer who follows fixed rules and asks about what the learner wrote or said | Works |
-| Recording spoken answers, playing them back, deleting them | Works in Chrome. A short recording with a real microphone was stored on 26 December 2026; other browsers with a real microphone are not tried |
+| Interview simulator: an interviewer who follows fixed rules and asks about what the learner wrote or said | Works, also without a connection ([release/04](release/04_ADAPTIVE_INTERVIEWER.md)). Whether people find the questions good: not known |
+| Recording spoken answers, playing them back, deleting them | Works with artificial sound in Chrome, Safari's engine on a Mac and Firefox. A short recording with a real microphone was stored in Chrome on 26 December 2026; other browsers with a real microphone are not tried |
 | Speech to text on one's own server | Works where the model is installed, and needs a bigger server ([SPEECH.md](SPEECH.md)). Elsewhere learners are told that their voice is only for replay. **Not tried with a real voice**, and so neither is the feedback on spoken words |
 | Feedback from fixed rules, with a quote for each point and no score | Works; it compares words, not meaning. On sentences it had not seen, 145 of 166 times that it praised were deserved, and it asked about 7 of 10 wrong statements. People have not rated it yet ([release/03_FEEDBACK_EVALUATION.md](release/03_FEEDBACK_EVALUATION.md)) |
 | Replay of a session | Works |
 | Lessons, questions and drills with review dates; dashboard | Works |
-| Admin pages | Work; no second step at sign-in |
+| Admin pages | Work, and need a code from an authenticator app. No phone has scanned the code yet |
 
 ## Checks
 
@@ -97,7 +98,7 @@ Nothing in this list stops version 1.0.
 
 ## Known limits
 
-- The feedback can miss a good explanation in other words, and leaves most false ones "Not checked".
+- The feedback can miss a good explanation in other words, and lets about 3 of 10 wrong ones pass without a question.
 - Tests run in the learner's browser, so results can be faked and hidden tests can be read. Nothing depends on them.
 - The recordings are not in the repository. A fresh copy allows sound but has none to play, so it works as text.
 - Not tried: a real host, bucket and mail service; real phones (left out by the owner's decision); a real voice with speech to text; screen readers; Windows ([ACCESSIBILITY.md](ACCESSIBILITY.md)).

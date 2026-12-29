@@ -24,7 +24,7 @@ It is `bootstrap` and not `setup`, because `pnpm setup` belongs to pnpm and chan
 | The database runs but cannot be reached yet | The first `bootstrap` of the new clone failed here, the second worked. It waits up to 30 s now | FIXED. Seen once in ten starts and not again, so the cause (the virtual machine passes the port on late) is likely, not proven |
 | Content is missing or has a mistake | The mistake is printed; the site starts with what it had | PASS |
 | Run a second time | 5 s, nothing changed, nothing deleted | PASS |
-| Ctrl-C | API and website stop, both ports are free, the database goes on | PASS |
+| Ctrl-C | API and website stop, both ports are free, the database goes on | FIXED AND VERIFIED. About once in 30 stops the API's reloader locked itself and kept its port for ever (BUG-023: two stop signals close together, a fault in uvicorn). It is ended after 5 s now |
 
 `pnpm bootstrap` never deletes data or a settings file. The only command that deletes the local database is written out in DEVELOPMENT.md, marked as such.
 
