@@ -86,6 +86,11 @@ for run in json.loads((folder / "manifest.json").read_text()):
     )
 PY
 fi
+if [ "$WHAT" != api ]; then
+  # Lighthouse estimates; this waits for a truly slow connection, and signs in.
+  (cd apps/web && SITE="$SITE" API_URL="$API" node scripts/paint.ts | tee "$OUT/paint.log"
+    exit "${PIPESTATUS[0]}") || failed=1
+fi
 if [ "$WHAT" != pages ]; then
   (cd apps/api && uv run --quiet --group load locust -f load/reads.py --headless --only-summary \
     --host "$API" --users 20 --spawn-rate 10 --run-time 90s --stop-timeout 5 --csv "$OUT/reads") || failed=1

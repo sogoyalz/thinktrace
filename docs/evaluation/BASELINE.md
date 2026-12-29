@@ -56,6 +56,8 @@ The strong interviews here are the 25 scripts named `-strong`. The five older on
 
 The tables on this page are of **revision 4** and stay as they are. The files in `tests/data/` hold the numbers of today. What moved, on 23 December 2026: strong interviews 92.0% to 91.3%, interviews that recover 79.4% to 77.2%, denied ones 16.0% to 14.7%. The first of the four cases above that were wrong, two nested loops with a linear time, is now asked about. All of it: [FEEDBACK_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FEEDBACK_REPORT.md).
 
+On 29 December 2026 two answers about database indexes were made exact (an update changes only the indexes that hold a changed column). No rule changed. Two rows of scrambled words moved: every point matched in 22 instead of 20 shuffled answers, and in 89 instead of 92 bags of words, of 287.
+
 ## After revision 9
 
 On 24 December 2026 the level "Not checked" came in. Signs found: strong interviews 91.3% to 74.7%, interviews that recover 77.2% to 61.1%; with what is quoted and not checked they are as before. Of the 43 written cases 34 are as wanted and 7 are "not judged". Of the 132 cases below 15 got too much praise and now 9 do. A new sealed set of 113 and what it showed: [FEEDBACK_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FEEDBACK_REPORT.md).

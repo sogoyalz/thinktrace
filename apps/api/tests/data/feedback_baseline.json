@@ -480,13 +480,13 @@
     },
     "key points, words shuffled": {
       "cases": 287,
-      "points_matched": 0.237,
-      "answers_with_every_point": 20
+      "points_matched": 0.233,
+      "answers_with_every_point": 22
     },
     "key points, as a bag of words": {
       "cases": 287,
-      "points_matched": 0.379,
-      "answers_with_every_point": 92
+      "points_matched": 0.375,
+      "answers_with_every_point": 89
     },
     "key points, each denied": {
       "cases": 287,

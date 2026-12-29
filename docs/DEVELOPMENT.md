@@ -164,6 +164,7 @@ If maintenance mode locks you out, sign in as an admin: signing in always works.
 | All five pages, as on a mid-range phone (Lighthouse, middle of three runs) | largest element within 4 s, layout shift under 0.1, blocking time under 300 ms, accessibility 100 | the same file |
 | 16 read routes, 20 learners at once (Locust) | 95 of 100 answers within 200 ms on every route, and no errors | `apps/api/load/reads.py` |
 
+- `apps/web/scripts/paint.ts` then opens eight pages, some of them signed in, on a connection that really is slow. It checks when the main content shows, whether anything moves by itself, and how long a press takes to be answered. Lighthouse only estimates this ([numbers](release/11_PERFORMANCE.md)).
 - The reports are in `.local/perf`. Nothing is uploaded.
 - To act like a phone, Lighthouse slows the processor down 4 times. With `CI` set it is 2 times, because GitHub's computers are shared and their results jump around. The limits stay the same. The output shows each run's computer speed and blocking time. If only the blocking time fails there, run the job again before looking for a cause.
 - `e2e/security.spec.ts` checks that the code editor and Python load only on pages where code is written.
