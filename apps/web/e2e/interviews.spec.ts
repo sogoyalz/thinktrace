@@ -99,8 +99,14 @@ async function press(page: Page, ...names: string[]) {
 /** Sets an interview up, answering in this way, and starts it. */
 async function begin(page: Page, answer: RegExp): Promise<string> {
   await page.goto('/simulator?problem=pair-sum');
-  await page.getByRole('radio', { name: answer }).check();
-  await press(page, 'Go to the interview');
+  const go = page.getByRole('button', { name: 'Go to the interview' });
+  await expect(go).toBeVisible();
+  // A browser that cannot record has nothing to choose from, and says why.
+  const typingOnly = page.getByText('This browser cannot record a microphone');
+  if (answer.test('Type and code') && (await typingOnly.isVisible()))
+    await expect(page.getByRole('radio')).toHaveCount(0);
+  else await page.getByRole('radio', { name: answer }).check();
+  await go.click();
   await expect(page).toHaveURL(/\/practice\/session\/[0-9a-f-]{36}$/);
   await press(page, 'Start the interview');
   await expect(page.getByText('Stage 1 of 6: Understanding')).toBeVisible();
