@@ -13,6 +13,10 @@ HOLDOUT = "1cd326771e65dc482dca7910903d4c610a132bb0448e913600a0a59784a67f3d"
 # Sealed later the same day, before the second round of changes. Its problems are in the others.
 FINAL = "b7710bd39b305ee23a4af417469ba249e9fab5eb48e50b8b54b2526f22d4a8e5"
 UNSEEN = "b0b5edf24056344346c201e7a86ed0428de39b35b6e15a523e252fdea6135193"
+# 28 December 2026, for revision 12: each labelled and committed before it was run once. All seen now.
+RELEASE = "e6aa267baca03f6abbb6fd4f35a357b5da61baab732462c8abcb88771ed8c81a"
+BLIND = "d0123a8bded9d55478ff09dfa6a1c2dda848bb51ba971479bb95c6b2b643a956"
+THIRD = "04ffb56a29528e0b934a08b1d5db064095b24a8bcb4699d33e1aaf6d0c049c97"
 
 
 def _load(name: str) -> dict[str, Any]:
@@ -24,11 +28,18 @@ def test_the_frozen_sets_are_unchanged() -> None:
     assert cases_hash(_load("holdout")) == HOLDOUT
     assert cases_hash(_load("unseen")) == UNSEEN
     assert cases_hash(_load("final")) == FINAL
+    assert cases_hash(_load("release")) == RELEASE
+    assert cases_hash(_load("blind")) == BLIND
+    assert cases_hash(_load("third")) == THIRD
 
 
 def test_another_meaning_of_the_levels_needs_another_engine_name() -> None:
     """Feedback of another name is not shown as if it were today's (feedback/__init__.py)."""
-    levels = {"rules-v3": ("found", "partly", "unchecked", "conflict", "not_observed")}
+    levels = {
+        # In v3 a reason why an approach works was never "found". In v4 it is, when it states the
+        # relation this problem hangs on (concept_data.py).
+        "rules-v4": ("found", "partly", "unchecked", "conflict", "not_observed"),
+    }
     assert get_args(FindingLevel) == levels[ENGINE]
 
 

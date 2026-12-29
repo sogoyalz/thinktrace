@@ -38,9 +38,11 @@ export function AnswerCheck({ check, lists }: AnswerCheckProps) {
         <p>
           {!check.readable
             ? 'The words are in an order that could not be read as sentences, so they were not compared.'
-            : found === 0
-              ? 'None of the points turned up in the words you used.'
-              : `Words from ${String(found)} of ${String(total)} points turned up.`}{' '}
+            : check.only_names
+              ? 'You named things, and said nothing about them yet. A list of terms is a start: write one sentence about the most important one.'
+              : found === 0
+                ? 'None of the points turned up in the words you used.'
+                : `Words from ${String(found)} of ${String(total)} points turned up.`}{' '}
           This check only compares words. It can miss a point you made in your own way, and it
           cannot tell whether you explained one well. Your own ticks are what we keep.
         </p>

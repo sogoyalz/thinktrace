@@ -74,11 +74,13 @@ def test_real_explanations_are_still_seen(measured: dict[str, Any], kind: str, a
     assert measured["sessions"][kind]["seen_share"] >= at_least
 
 
-@pytest.mark.parametrize(("kind", "at_least"), [("strong", 0.70), ("recover", 0.55)])
+@pytest.mark.parametrize(("kind", "at_least"), [("strong", 0.80), ("recover", 0.65)])
 def test_most_of_a_real_explanation_is_more_than_noticed(measured: dict[str, Any], kind: str, at_least: float) -> None:
-    """ "Said, not checked" is no way out: what can be compared with the problem still is."""
+    """ "Said, not checked" is no way out: what can be compared with the problem still is. Since
+    rules-v4 that includes the reason why it works."""
     assert measured["sessions"][kind]["found_share"] >= at_least
-    assert measured["sessions"][kind]["levels"]["correctness"].get("found", 0) == 0
+    levels = measured["sessions"][kind]["levels"]["correctness"]
+    assert levels["found"] >= 0.8 * sum(levels.values())
 
 
 def test_knowledge_answers_need_more_than_the_words(measured: dict[str, Any]) -> None:
@@ -364,11 +366,10 @@ def test_recursion_that_stores_its_results_is_not_doubted(problem: str, text: st
     [
         ("pair-sum", "This works because sorting doesn't change which numbers add up to the target."),
         ("top-k-frequent", "This is correct because after sorting the most frequent numbers end up at the end."),
-        ("pair-sum", "It's right since the first number of the pair is in the map when I reach the second."),
         ("rotated-search", "That works because the list is still mostly sorted."),
     ],
 )
-def test_a_reason_is_noticed_whatever_its_words_and_never_praised(problem: str, text: str) -> None:
+def test_a_reason_that_is_not_the_one_of_this_problem_is_noticed_and_not_praised(problem: str, text: str) -> None:
     assert judge("correctness", text, problem=problem).level in (UNCHECKED, CONFLICT)
 
 

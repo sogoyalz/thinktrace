@@ -124,6 +124,8 @@ class AutoCheck(BaseModel):
     mistakes: list[PossibleMistake] = []
     # False when the words could not be read as sentences, so nothing was compared.
     readable: bool = True
+    # Nothing but names in a row. Older checks do not have it.
+    only_names: bool = False
 
 
 class AttemptIn(BaseModel):

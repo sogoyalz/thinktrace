@@ -72,7 +72,8 @@ _OTHER_WAY = re.compile(
 )
 _CHANGED = re.compile(
     r"\b(actually|on second thought|i (?:was|had) (?:wrong|missed)|that(?:'s| is) wrong|that violates|"
-    r"(?:i'll|i will|i'd|let me|i) (?:change|switch|reverse|fix|correct|replace|rewrite|move to))\b",
+    r"(?:i'll|i will|i'd|let me|i) (?:change|switch|fix|correct|replace|rewrite|move to|"
+    r"reverse (?:that|this|the (?:order|check|comparison|two))))\b",
     re.IGNORECASE,
 )
 _TAKEN_BACK = re.compile(
@@ -727,6 +728,9 @@ def _unexpected_space(
     known = {c.cost for a in facts.approaches for c in complexity.claims(f"{a.space} space")}
     if not known or UNKNOWN in known:
         return None
+    spaces = [claim.cost for _, claim in stated if claim.of == complexity.SPACE]
+    if spaces and spaces[-1] in known:
+        return None  # the last word on it is a usual one
     for statement, claim in stated:
         if claim.of != complexity.SPACE or claim.cost in {*known, UNKNOWN, "constant", "linear"}:
             continue
@@ -736,14 +740,28 @@ def _unexpected_space(
     return None
 
 
+def _more_work(statement: Statement, described: str) -> _Judged:
+    text = f"At {clock(statement.t_ms)} the work you described and the time you gave don't go together. What you "
+    text += f"described sounds {described} to me. Take n values: how many steps does your description come to?"
+    return _Judged(GAP, CONFLICT, [statement], text)
+
+
 def _less_than_its_work(facts: ProblemFacts, statements: Sequence[Statement]) -> tuple[Statement, str] | None:
     """A sentence that gives a time and describes more work than that, with the work it describes."""
     for statement in statements:
         times = sorted(_times_in(facts, statement))
-        if not times or statement.text.endswith("?") or doubts.turned_down(statement.text):
+        if statement.text.endswith("?") or doubts.turned_down(statement.text):
             continue
-        if (described := work.less_than_described(statement.text, times)) is not None:
+        # In "for every amount I try every coin" the sizes differ, and the cost names both. Rows
+        # times columns is the size of the grid itself.
+        sizes = _two_sizes(statement.text)
+        if not times and sizes is not None and sizes[1] == {"row", "col"}:
+            times = ["linear"]  # in the number of cells
+        product = sizes is not None and sizes[0] == "*" and sizes[1] != {"row", "col"}
+        if not product and (described := work.less_than_described(statement.text, times)) is not None:
             return statement, described
+        if "logarithmic" in _known_times(facts) and work.more_than_halving(statement.text, times):
+            return statement, "logarithmic"
         if work.side_by_side_multiplied(statement.text, times):
             return statement, "linear"
     return None
@@ -898,6 +916,31 @@ def _grows_in_words(facts: ProblemFacts, statement: Statement) -> bool:
     return _GROWS.search(text) is not None and len(set(_WORK.findall(text.lower()))) >= 2 and _touches(facts, statement)
 
 
+def _leads_there(facts: ProblemFacts, record: Record, times_said: Sequence[tuple[Statement, complexity.Claim]]) -> bool:
+    """Whether the words about the work, or the approach they name, go with a time that is given."""
+    given = {claim.cost for _, claim in times_said}
+    if any(work.described(s.text, also_ruled_out=True) in given for s in record.statements):
+        return True
+    # Asked for a cost per call, a constant one is the whole answer. And words about what is kept
+    # belong to the space, which has its own checks.
+    if "constant" in given & _known_times(facts):
+        return True
+    kept = (s for s in record.statements if _KEPT_THINGS.search(s.text))
+    if any(claim.of == complexity.SPACE for s in kept for claim in complexity.claims(s.text)):
+        return True
+    return any(_named_with_its_cost(facts, s) for s, _ in times_said)
+
+
+def _named_with_its_cost(facts: ProblemFacts, statement: Statement) -> bool:
+    times = _times_in(facts, statement)
+    for approach in facts.approaches:
+        usual = {claim.cost for claim in complexity.claims(approach.time)}
+        way = f"{approach.name}. {approach.idea}"
+        if times & usual and any(t.search(way) and t.search(statement.text) for t in _TECHNIQUES):
+            return True
+    return False
+
+
 # A constant space without the word for it: "only two numbers are kept", "no extra space".
 _KEEPS_FEW = re.compile(
     r"\b(?:no|without(?: any)?|zero) (?:extra|additional|more) (?:space|memory|storage)\b|"
@@ -908,7 +951,8 @@ _KEEPS_FEW = re.compile(
 
 
 _KEPT_THINGS = re.compile(
-    r"\b(?:(?:call )?stack|recursion|queue|set|map|heap|memory|space)\b[^.]{0,40}\b(?:is|holds?|keeps?|grows?|can|deep|takes?|wide)\b|"
+    r"\b(?:(?:call )?stack|recursion|queue|set|map|heap|memory|space)\b[^.]{0,40}"
+    r"\b(?:is|holds?|keeps?|grows?|can|deep|takes?|wide)\b|"
     r"\bfor the (?:recursion|(?:call )?stack|queue|map|set|heap|table)\b",
     re.IGNORECASE,
 )
@@ -927,6 +971,8 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
     if stated and all(claim.of == complexity.TIME for _, claim in stated):
         stated += _spaces_in_words(facts, record)
     if not stated and (told := [s for s in record.statements if _known_two_sizes(facts, s)]):
+        if (short := _less_than_its_work(facts, told)) is not None:
+            return _more_work(*short)
         text = (
             f"At {clock(told[0].t_ms)} you gave a cost in the sizes of this problem, and it is one of the usual ones "
         )
@@ -971,7 +1017,9 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         return _Judged(GAP, CONFLICT, [statement], text)
     if (odd := _unexpected_space(facts, stated)) is not None:
         statement, cost = odd
-        text = f"At {clock(statement.t_ms)} you gave a {cost} space, which isn't one I expected for the usual approaches "
+        text = (
+            f"At {clock(statement.t_ms)} you gave a {cost} space, which isn't one I expected for the usual approaches "
+        )
         text += "to this problem. List what yours keeps at the same time. How much is that for n values?"
         return _Judged(GAP, CONFLICT, [statement], text)
     if (forgotten := _forgotten_stack(stated)) is not None:
@@ -993,10 +1041,7 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         text += "input inside another loop over the same input. Count how often the inner one runs in all."
         return _Judged(GAP, CONFLICT, _unique(s for s, _ in times_said), text)
     if (short := _less_than_its_work(facts, said)) is not None:
-        statement, described = short
-        text = f"At {clock(statement.t_ms)} the work you described and the time you gave don't go together. What you "
-        text += f"described sounds {described} to me. Take n values: how many steps does your description come to?"
-        return _Judged(GAP, CONFLICT, [statement], text)
+        return _more_work(*short)
     unread = _unique(s for s, claim in stated if claim.cost == UNKNOWN)
     if unread and not any(c.of == complexity.TIME and c.cost != UNKNOWN for _, c in stated):
         text = f"At {clock(unread[0].t_ms)} you gave a cost I couldn't read, so I can't say whether it fits. "
@@ -1018,6 +1063,14 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         (_has_reason(s) or len(ideas(complexity.without_costs(s.text))) >= 4) and _about(facts, s) for s in quotes
     )
     known = " The time is one of the usual ones for this problem." if _usual_time(facts, stated) else ""
+    if why and times_said and not _leads_there(facts, record, times_said):
+        text = (
+            f"At {when} you gave a cost with words about where it comes from. I can't tell whether they lead to that "
+        )
+        text += (
+            "cost. Check it yourself: say which step repeats, how often it runs for n values, and what one run costs."
+        )
+        return _Judged(GAP, UNCHECKED, quotes, text)
     if both and why:
         text = f"At {when} you gave a cost in time and in space, with words about where it comes from.{known} Check "
         return _Judged(STRENGTH, FOUND, quotes, text + "that it is the cost of the code you wrote, not of the plan.")

@@ -21,7 +21,7 @@ from typing import Literal
 
 from thinktrace_api.feedback import doubts as wording
 from thinktrace_api.feedback.concept_data import CONCEPTS, COSTS, Concept, ProblemConcepts
-from thinktrace_api.feedback.reading import denies, is_unsure, is_word_list, plain, says
+from thinktrace_api.feedback.reading import denies, is_unsure, is_word_list, plain, says, turns_round
 
 State = Literal["explained", "brief", "unsure", "missing"]
 # Fewer words than this name an idea and explain nothing: "Count, then use a heap."
@@ -63,7 +63,7 @@ class Reading:
 CHANGED = re.compile(
     r"\b(?:actually|on second thought|i (?:was|had) (?:wrong|missed)|that is wrong|that was wrong|scratch that|"
     r"correction|no , wait|wait , no|let me correct|i take that back|"
-    r"(?:i will|i would|let me|i) (?:change|switch|reverse|fix|correct|replace|rewrite))\b"
+    r"(?:i will|i would|let me|i) (?:change|switch|fix|correct|replace|rewrite))\b"
 )
 
 
@@ -137,6 +137,10 @@ def _hear(concept: Concept, words: Sequence[str], usable: Sequence[int]) -> Hear
     """The best that is said of it: explained, else brief, else unsure."""
     found: dict[State, tuple[int, ...]] = {}
     for at in usable:
+        # A reason with a "not" put into it is another reason. In the steps of a way, "if it is not
+        # in the map yet" is part of the way.
+        if concept.kind == "why" and any(turns_round(line, words[at]) for line in concept.patterns):
+            continue
         if _fits(concept.patterns, words[at]):
             unsure = is_unsure(words[at]) or _unsure_next(words, usable, at)
             found.setdefault("unsure" if unsure else _length(words[at]), (at,))
@@ -148,13 +152,15 @@ def _hear(concept: Concept, words: Sequence[str], usable: Sequence[int]) -> Hear
         both = f"{words[at]} {words[after]}"
         if after == at + 1 and _fits(across, both):
             unsure = is_unsure(words[at]) or is_unsure(words[after])
-            found.setdefault("unsure" if unsure else _length(both), (at, after))
+            found.setdefault("unsure" if unsure else _length(both, 2), (at, after))
     best: State = next((s for s in ("explained", "brief", "unsure") if s in found), "missing")
     return Heard(concept, best, found.get(best, ()))
 
 
-def _length(words: str) -> State:
-    return "explained" if sum(word[0].isalnum() for word in words.split()) >= LEAST_WORDS else "brief"
+def _length(words: str, sentences: int = 1) -> State:
+    """Two short remarks in a row are still short: "Two pointers. If it is too small, move one." """
+    least = LEAST_WORDS if sentences == 1 else LEAST_WORDS + 6
+    return "explained" if sum(word[0].isalnum() for word in words.split()) >= least else "brief"
 
 
 def _unsure_next(words: Sequence[str], usable: Sequence[int], at: int) -> bool:

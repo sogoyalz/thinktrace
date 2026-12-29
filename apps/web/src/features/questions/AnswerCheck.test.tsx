@@ -13,7 +13,7 @@ describe('AnswerCheck', () => {
   it('shows each point found with the learner’s own words', async () => {
     const check = {
       points: { clarify: [], components: [{ point: 1, quote: 'Codes go in a key-value store.' }] },
-      readable: true,
+      readable: true, only_names: false,
       mistakes: [],
     };
     const { container } = render(<AnswerCheck check={check} lists={LISTS} />);
@@ -29,7 +29,7 @@ describe('AnswerCheck', () => {
   it('says that finding nothing proves nothing', () => {
     render(
       <AnswerCheck
-        check={{ points: { clarify: [] }, readable: true, mistakes: [] }}
+        check={{ points: { clarify: [] }, readable: true, only_names: false, mistakes: [] }}
         lists={LISTS}
       />,
     );
@@ -41,7 +41,7 @@ describe('AnswerCheck', () => {
   it('shows words close to a mistake as a question, not a verdict', () => {
     const mistakes = [{ mistake: 'no plan for collisions', quote: 'Collisions never happen.' }];
     render(
-      <AnswerCheck check={{ points: { clarify: [] }, readable: true, mistakes }} lists={LISTS} />,
+      <AnswerCheck check={{ points: { clarify: [] }, readable: true, only_names: false, mistakes }} lists={LISTS} />,
     );
     const list = screen.getByRole('list', { name: 'Worth a second look' });
     expect(within(list).getByText('Collisions never happen.')).toBeVisible();
@@ -50,14 +50,14 @@ describe('AnswerCheck', () => {
 
   it('leaves out a point that this release of the content no longer has', () => {
     const points = { components: [{ point: 7, quote: 'Something.' }] };
-    render(<AnswerCheck check={{ points, readable: true, mistakes: [] }} lists={LISTS} />);
+    render(<AnswerCheck check={{ points, readable: true, only_names: false, mistakes: [] }} lists={LISTS} />);
     expect(screen.queryByText('Something.')).not.toBeInTheDocument();
   });
 
   it('shows nothing when there were no words to look at', () => {
     const check = {
       choice: { expected: 'consistent', correct: true },
-      readable: true,
+      readable: true, only_names: false,
       mistakes: [],
     };
     const { container } = render(<AnswerCheck check={check} lists={LISTS} />);

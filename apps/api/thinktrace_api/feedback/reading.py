@@ -213,6 +213,18 @@ def says(line: str, words: str) -> bool:
     return pattern(line).search(f" {words}") is not None
 
 
+_TURNED_ROUND = re.compile(
+    r" (?:is|are|was|were|has|have|had|does|do|did|be) (?:not|never)\b(?! (?:only|just|chang\w*|differ\w*|matter\w*))"
+)
+_ASKS_FOR_NOT = re.compile(r"not|never|\bno\b|\bnone\b|nothing|cannot|without")
+
+
+def turns_round(line: str, words: str) -> bool:
+    """The words fit, with a "not" in between that the pattern has no place for."""
+    found = pattern(line).search(f" {words}")
+    return found is not None and _ASKS_FOR_NOT.search(line) is None and _TURNED_ROUND.search(found[0]) is not None
+
+
 # --- how something is said ---------------------------------------------------------------------
 
 _DENIED = re.compile(

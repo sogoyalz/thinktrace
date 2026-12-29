@@ -63,7 +63,10 @@ target-version = "py312"
 select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC"]
 
 [tool.ruff.lint.per-file-ignores]
-"thinktrace_api/feedback/concept_data.py" = ["E501"]  # one pattern on one line
+"thinktrace_api/feedback/concept_data.py" = ["E501"]
+"thinktrace_api/feedback/concepts.py" = ["E501"]  # the same
+"thinktrace_api/feedback/reading.py" = ["E501"]
+"thinktrace_api/feedback/work.py" = ["E501"]  # one pattern on one line
 "tests/**" = ["S101", "S105", "S106", "S107"]  # asserts and fake test secrets
 "thinktrace_api/migrations/versions/**" = ["E501"]  # generated DDL with long CHECK lists
 

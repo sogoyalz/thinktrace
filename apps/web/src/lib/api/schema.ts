@@ -2194,6 +2194,11 @@ export interface components {
        * @default []
        */
       mistakes: components['schemas']['PossibleMistake'][];
+      /**
+       * Only Names
+       * @default false
+       */
+      only_names: boolean;
       /** Points */
       points?: {
         [key: string]: components['schemas']['PointFound'][];

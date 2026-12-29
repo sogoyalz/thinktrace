@@ -563,6 +563,11 @@
             "title": "Mistakes",
             "type": "array"
           },
+          "only_names": {
+            "default": false,
+            "title": "Only Names",
+            "type": "boolean"
+          },
           "points": {
             "anyOf": [
               {

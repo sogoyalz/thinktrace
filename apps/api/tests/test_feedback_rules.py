@@ -36,6 +36,7 @@ from thinktrace_api.feedback.session_rules import (
     NOT_OBSERVED,
     PARTLY,
     REVISION,
+    STRENGTH,
     UNCHECKED,
     UNOBSERVED,
     Finding,
@@ -174,10 +175,14 @@ def test_failed_tests_and_a_reason_do_not_go_together() -> None:
     assert (failing.level, failing.kind) == (CONFLICT, GAP)
     assert "do not agree" in failing.explanation
     passing = judge("correctness", record_of(reason, runs=[run("submit", 1), run("submit", 4, t_ms=95_000)]))
-    # An earlier draft that failed is not held against the final one.
-    # Passing tests do not make the reason right.
-    assert passing.level == UNCHECKED
-    assert "can't tell whether the reason holds" in passing.explanation
+    # An earlier draft that failed is not held against the final one. The reason is this problem's
+    # own (concept_data.py), and passing tests are named as something that goes with it, no more.
+    assert (passing.level, passing.kind) == (FOUND, STRENGTH)
+    assert "goes with it" in passing.explanation
+    other = "It works because the values move closer together, so the right one is reached in the end."
+    unknown = judge("correctness", record_of(other, runs=[run("submit", 4, t_ms=95_000)]))
+    # Passing tests do not make a reason right.
+    assert unknown.level != FOUND
 
 
 def test_a_changed_plan_with_a_reason_is_not_a_contradiction() -> None:
@@ -281,6 +286,7 @@ def test_an_answer_is_compared_with_its_points() -> None:
         "points": {"key_points": [{"point": 0, "quote": "A process has its own memory."}]},
         "mistakes": [],
         "readable": True,
+        "only_names": False,
     }
     (finding,) = findings(check)
     assert (finding.list_id, finding.level) == ("key_points", FOUND)
@@ -371,3 +377,21 @@ def test_a_submit_that_ran_out_of_time_is_called_slow_not_wrong() -> None:
     # Nothing passed: more likely a loop that never ends.
     stuck = replace(run("submit", 0, 10), status="timeout")
     assert "failing test" in judge("correctness", record_of(runs=[stuck])).explanation
+
+
+def test_a_row_of_names_is_no_answer_and_a_mistake_makes_no_point() -> None:
+    body = {
+        "question": "Why is a hash map lookup fast?",
+        "key_points": [
+            "The hash of the key gives the bucket, so no other entries are read.",
+            "Many collisions make a lookup linear in the worst case.",
+        ],
+        "common_mistakes": ["Saying that a lookup is constant in the worst case."],
+    }
+    named = check_answer("question", body, "hash, bucket, key, entries, collisions, linear, worst case", None)
+    assert named is not None and named.only_names and named.points == {"key_points": []}
+    assert "said nothing about them yet" in findings(named)[0].explanation
+    told = check_answer("question", body, "The hash of the key gives the bucket, so other entries are not read.", None)
+    assert told is not None and not told.only_names and len(told.points["key_points"]) == 1
+    wrong = check_answer("question", body, "A lookup is constant in the worst case.", None)
+    assert wrong is not None and wrong.mistakes and wrong.points == {"key_points": []}
