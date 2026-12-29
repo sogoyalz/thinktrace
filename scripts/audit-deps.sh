@@ -5,7 +5,7 @@
 # Package names and versions are sent to osv.dev and the npm registry; nothing else is.
 set -uo pipefail
 
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 unset VIRTUAL_ENV
 failed=0
 

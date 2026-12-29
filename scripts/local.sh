@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared by dev.sh, bootstrap.sh and check.sh: the tools, the local database and its content.
 # Sourced, never run. Nothing here deletes data. Expects ROOT.
 
@@ -32,6 +33,13 @@ start_database() {
   echo "Starting Postgres on 127.0.0.1:5433..."
   "${COMPOSE[@]}" up -d --wait ||
     fail "The database did not start. If the message above says that port 5433 is taken, stop the program that uses it (docker ps shows containers), then run this again."
+  # Healthy inside Docker is not yet reachable from here: a virtual machine (Colima, Docker Desktop)
+  # passes the port on a moment later.
+  local tries=0
+  until in_use 5433; do
+    ((++tries <= 60)) || fail "The database runs, but port 5433 of this computer does not lead to it. Restarting Docker usually helps."
+    sleep 0.5
+  done
   local password="${POSTGRES_PASSWORD:-}"
   if [[ -z "$password" && -f .env ]]; then
     password="$(sed -n 's/^POSTGRES_PASSWORD=//p' .env | tail -1)"

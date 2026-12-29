@@ -80,6 +80,8 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends ffmpeg
       - name: Lint
         run: uv run ruff check tools tests apps/web/src/lib/runner/harness.py
+      - name: Shell scripts
+        run: shellcheck --severity=warning scripts/*.sh
       - name: Types
         run: uv run mypy
       # Two tests run the feedback rules in the API's own environment.

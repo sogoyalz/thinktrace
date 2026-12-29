@@ -4,7 +4,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT"
+cd "$ROOT" || exit 1
 # shellcheck source=scripts/local.sh
 source scripts/local.sh
 [[ -d apps/web/node_modules ]] || fail "The packages are not installed yet. Run: pnpm bootstrap"
@@ -42,6 +42,7 @@ api() {
   # In four parts, each with a database of its own; the largest files are dealt out like cards.
   local part
   for part in 0 1 2 3; do
+    # shellcheck disable=SC2046,SC2012 # several names without spaces, each a word of its own
     run "api tests $((part + 1)) of 4" apps/api env TEST_DB_NAME="thinktrace_test_check$part" \
       uv run pytest -q $(cd apps/api && ls -S tests/test_*.py | awk -v part="$part" 'NR % 4 == part') &
   done
