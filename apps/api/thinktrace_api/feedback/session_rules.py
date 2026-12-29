@@ -24,6 +24,7 @@ from thinktrace_api.feedback import code_facts, complexity, concepts, doubts
 from thinktrace_api.feedback.evidence import Evidence, Record, RunFact, Statement
 from thinktrace_api.feedback.growth import UNKNOWN
 from thinktrace_api.feedback.matching import Claim, find_point, ideas, is_denied, read_claims, says_otherwise, share
+from thinktrace_api.feedback.reading import denies, plain
 from thinktrace_api.feedback.sense import Library, reads_as_sentences
 
 # The kinds of finding, named as in content/coaching/feedback.json.
@@ -829,6 +830,33 @@ _COST_IN_WORDS = re.compile(
 )
 
 
+_SIZE_WORDS = {
+    "columns": "col",
+    "column": "col",
+    "cols": "col",
+    "rows": "row",
+    "coins": "coin",
+    "courses": "v",
+    "vertices": "v",
+}
+_SIZE_WORDS |= {"edges": "e", "prerequisites": "e", "pairs": "e", "nodes": "v"}
+
+
+def _two_sizes(text: str) -> tuple[str, frozenset[str]] | None:
+    """ "Rows times columns", "O(V + E)", "amount times the number of coins", as the sign and the two sizes."""
+    bare = re.sub(r"\bthe (?:number|amount) of\b|\bnumber of\b|\bthe\b", " ", text.lower())
+    found = re.search(r"\b([a-z]+)\s*(times|plus|\*|\+)\s*([a-z]+)\b", re.sub(r"\s+", " ", bare))
+    if found is None:
+        return None
+    sign = "+" if found[2] in ("plus", "+") else "*"
+    return sign, frozenset(_SIZE_WORDS.get(word, word) for word in (found[1], found[3]))
+
+
+def _known_two_sizes(facts: ProblemFacts, statement: Statement) -> bool:
+    said = _two_sizes(statement.text)
+    return said is not None and any(said == _two_sizes(a.time) for a in facts.approaches)
+
+
 def _grows_in_words(facts: ProblemFacts, statement: Statement) -> bool:
     text = statement.text
     if text.endswith("?") or is_denied(text):
@@ -842,6 +870,15 @@ def _grows_in_words(facts: ProblemFacts, statement: Statement) -> bool:
 
 def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
     stated = [(s, claim) for s in record.statements if not s.text.endswith("?") for claim in complexity.claims(s.text)]
+    if not stated and (told := [s for s in record.statements if _known_two_sizes(facts, s)]):
+        text = (
+            f"At {clock(told[0].t_ms)} you gave a cost in the sizes of this problem, and it is one of the usual ones "
+        )
+        if any(_has_reason(s) for s in told):
+            text += "for the time, with where it comes from. Add the memory to complete the answer."
+        else:
+            text += "for the time. Say which step runs that often, and add the memory."
+        return _Judged(GAP, PARTLY, told, text)
     if not stated and (told := [s for s in record.statements if _grows_in_words(facts, s)]):
         text = (
             f"At {clock(told[0].t_ms)} you said something about how the work or the memory grows. I can only compare "
@@ -1044,7 +1081,27 @@ def _explained_way(facts: ProblemFacts, record: Record, reading: concepts.Readin
             ask = next(h.concept.ask for h in reading.heard if h.concept.kind == "how")
             text = f"At {clock(judged.quotes[0].t_ms)} you mentioned an approach. I did not recognise how it works "
             return _Judged(GAP, PARTLY, judged.quotes, text + f"here. {ask}", concepts=judged.concepts)
+    if judged.level == NOT_OBSERVED and concepts.knows(facts.id) and (named := _named_way(facts, record)) is not None:
+        ask = next(h.concept.ask for h in reading.heard if h.concept.kind == "how")
+        text = f"At {clock(named.t_ms)} you named a technique that is used for this problem. Now say how. {ask}"
+        return _Judged(GAP, PARTLY, [named], text)
     return judged
+
+
+_SHORT_NAMES = {"dp": "dynamic programming", "bfs": "breadth first", "dfs": "depth first", "memoisation": "memo"}
+
+
+def _named_way(facts: ProblemFacts, record: Record) -> Statement | None:
+    """A sentence that names one of the problem's techniques, and nothing about how it is used."""
+    ways = plain(" ".join(f"{a.name}. {a.idea}." for a in facts.approaches))
+    ways += " dynamic programming" if re.search(r"\bbest\(|\bways\(|\bcache\b", ways) else ""
+    for statement in record.statements:
+        if statement.text.endswith("?") or is_denied(statement.text) or denies(plain(statement.text)):
+            continue
+        for name in _KNOWN_NAME.findall(plain(statement.text)):
+            if _SHORT_NAMES.get(name, name) in ways or name in ways:
+                return statement
+    return None
 
 
 # Techniques that learners name without saying how they are used.

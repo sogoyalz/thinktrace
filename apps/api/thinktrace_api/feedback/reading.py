@@ -138,7 +138,7 @@ def plain(text: str) -> str:
         text = re.sub(found, instead, text)
     text = re.sub(r"\bo ?\( ?([^()]*(?:\([^()]*\))?[^()]*)\)", lambda m: f"o({m[1].replace(' ', '')})", text)
     text = re.sub(r"(?<=\w) - (?=\d)", "-", text)
-    text = re.sub(r"(?<=[a-z])-(?=[a-z])", " ", text)
+    text = re.sub(r"(?<=[a-z])[-.](?=[a-z])", " ", text)
     text = re.sub(r"[,;:]| [-\u2013\u2014] ", " , ", text)
     text = re.sub(r"[.!?]+(?=\s|$)", " . ", text)
     text = re.sub(r"[\"\[\]{}]", " ", text)
@@ -199,6 +199,8 @@ def pattern(line: str) -> re.Pattern[str]:
         body, sign = (part[:-1], part[-1]) if optional else (part, "")
         body = re.sub(r" (?=[|)])", "", body)
         body = re.sub(r"\{([a-z_]+)\}", lambda m: VOCABULARY[m[1]], body)
+        # "equal" is also "equals", "match" also "matches".
+        body = re.sub(r"(?<![\\\w])([a-z]{4,})(?![\w?*\\(\[+])", r"\1(?:e?s)?", body)
         made += f"(?: (?:{body})(?= |$)){sign}"
     return re.compile(made)
 
@@ -212,7 +214,7 @@ def says(line: str, words: str) -> bool:
 
 _DENIED = re.compile(
     r"\bit is (?:not true|false|wrong|not the case|untrue) that\b|\b(?:is|that is) (?:not true|wrong|false)\b|"
-    r"\bi (?:do|did|would|will|am|have) not (?:\w+ )?(?:think|thinking|believe|use|used|using|do|doing|say|know|see|want|plan|check|store|need to)\b|"
+    r"\bi (?:do|did|would|will|am|have) not (?:(?!just|only)\w+ )?(?:think|thinking|believe|use|used|using|do|doing|say|know|see|want|plan|check|store|need to)\b|"
     r"\bi (?:never|cannot) (?:use|check|store|say|see|explain)\b|\bi disagree\b"
 )
 _UNSURE = re.compile(
