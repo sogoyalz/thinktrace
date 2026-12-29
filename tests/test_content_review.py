@@ -134,3 +134,24 @@ def test_the_starter_page_has_five_whole_problems_and_approves_nothing() -> None
     assert "Hint 2 comes close to naming the map" in made
     assert "knowledge/" not in made
     assert {state(i, record) for i in few} == {"not reviewed"}
+
+
+def test_where_an_item_stands() -> None:
+    """Only a person's yes to this exact text is an approval, whatever the programs found."""
+    record = empty()
+    assert review.standing(ITEM, record, set(), set()) == "unreviewed"
+    assert review.standing(ITEM, record, {ITEM.id}, set()) == "automatically checked"
+    assert review.standing(ITEM, record, {ITEM.id}, {ITEM.id}) == "human review pending"
+    apply([ITEM], exported(), record)
+    assert review.standing(ITEM, record, {ITEM.id}, {ITEM.id}) == "human approved"
+    changed = Item(ITEM.id, ITEM.step, ITEM.title, {**ITEM.body, "key_points": ["It rests."]})
+    assert review.standing(changed, record, {ITEM.id}, set()) == "human review pending"
+    apply([ITEM], exported(decision="needs_change", note="Too short"), record)
+    assert review.standing(ITEM, record, {ITEM.id}, set()) == "revision required"
+
+
+def test_automatically_checked_means_that_code_was_run() -> None:
+    listed = {item.id for item in items()}
+    run = review.run_by_tests()
+    assert run <= listed
+    assert {name.split("/")[0] for name in run} == {"problem", "solution", "debugging", "script"}

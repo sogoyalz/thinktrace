@@ -63,7 +63,7 @@
     "single node",
     "left-skewed chain",
     "right-skewed chain",
-    "deep chain beyond the recursion limit"
+    "chain of 500 levels, the deepest allowed"
   ],
   "common_mistakes": [
     "recording the node before its left subtree",

@@ -21,6 +21,7 @@
   "output": "k distinct values, any order",
   "constraints": [
     "1 <= len(nums) <= 10^5",
+    "1 <= k <= the number of distinct values",
     "the k-th and (k+1)-th largest counts differ"
   ],
   "assumptions": [
