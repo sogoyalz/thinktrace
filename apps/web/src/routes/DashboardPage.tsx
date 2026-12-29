@@ -40,6 +40,7 @@ import { ratingLabel } from '../features/questions/labels.ts';
 import { useSettings } from '../features/settings/settings.ts';
 import { ZoneQuestion } from '../features/settings/ZoneQuestion.tsx';
 import { cx } from '../lib/cx.ts';
+import { useFirstAnswers } from '../lib/useFirstAnswers.ts';
 import { formatDate, formatDay } from '../lib/format.ts';
 
 const RECENT_SHOWN = 5;
@@ -394,10 +395,27 @@ function Areas({ summary }: { readonly summary: Summary }) {
 
 export function DashboardPage() {
   const summary = useSummary();
+  // What the panels at the top are made of; further down each waits for its own.
+  const { waiting } = useFirstAnswers(
+    summary,
+    useSettings(),
+    useRecommendations(),
+    useReviewQueue(),
+    useSkills(),
+  );
   const newHere = summary.data !== undefined && isNew(summary.data);
+  const heading = <h1 className="text-4xl">Dashboard</h1>;
+  if (waiting) {
+    return (
+      <div className="flex flex-col gap-5 sm:gap-6">
+        {heading}
+        <Skeleton label="Loading your dashboard" lines={8} />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
-      <h1 className="text-4xl">Dashboard</h1>
+      {heading}
       <ZoneQuestion />
 
       <Section title="Today">

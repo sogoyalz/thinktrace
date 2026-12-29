@@ -8,7 +8,14 @@ import { join } from 'node:path';
 import { type Page, expect, test } from '@playwright/test';
 import { API as SERVER, SUFFIX } from './slot.ts';
 import { PACE, expectNoAxeViolations, signInAs, typeCode } from './support.ts';
-import { BEEPING_MICROPHONE, heardAs, inChrome, skipSpeech, speak } from './voice.ts';
+import {
+  BEEPING_MICROPHONE,
+  heardAs,
+  inChrome,
+  skipSpeech,
+  skipWithoutRecorder,
+  speak,
+} from './voice.ts';
 
 const API = `${SERVER}/api/v1`;
 /** Where scripts/e2e-api.sh keeps recordings. */
@@ -289,6 +296,7 @@ test('an interview goes on while the connection is gone, and nothing is lost', a
   context,
 }) => {
   test.setTimeout(240_000 * PACE);
+  await skipWithoutRecorder(page);
   if (!inChrome) await page.addInitScript(BEEPING_MICROPHONE);
   await signInAs(page, 'e2e-types@example.com');
   const id = await begin(page, /^Speak and type/);

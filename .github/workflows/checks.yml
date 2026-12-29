@@ -1,9 +1,10 @@
 # Every check the project has, on a clean copy of the repository. It needs no secrets and no
 # recordings: the audio is private and is not in the repository, and nothing here makes any.
 #
-# Pull requests get the quick checks and the most important browser journeys. All the journeys
-# and the speed limits take much longer, so they run only when something lands on the main
-# branch, or when started by hand.
+# Pull requests get the quick checks and the most important browser journeys, in Chrome. All the
+# journeys in all three browser engines, and the speed limits, take much longer, so they run only
+# when something lands on the main branch, or when started by hand. The speech model is a large
+# download and runs only by hand, with its box ticked.
 name: Checks
 
 on:
@@ -11,6 +12,11 @@ on:
     branches: [main, phase-0-2/audio-pipeline]
   pull_request:
   workflow_dispatch:
+    inputs:
+      speech:
+        description: Also test the speech model (downloads about 500 MB the first time)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -144,11 +150,22 @@ jobs:
       - name: The free host's container builds
         run: docker build -f infra/hosting/Dockerfile -t thinktrace-hosting .
 
+  # Nothing is tried again after a failure: a journey that passes only sometimes shows up as one.
   browser:
-    name: Browser journeys
+    name: Browser journeys (${{ matrix.browser }} ${{ matrix.part }})
     needs: [web, tools, api]
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON(github.event_name == 'pull_request' && '["chromium"]' || '["chromium", "webkit", "firefox"]') }}
+        part: ${{ fromJSON(github.event_name == 'pull_request' && '["1/2", "2/2"]' || '["1/3", "2/3", "3/3"]') }}
+    env:
+      E2E_BROWSER: ${{ matrix.browser }}
+      PART: ${{ matrix.part }}
+      # Empty means every journey.
+      JOURNEYS: ${{ github.event_name == 'pull_request' && 'signup.spec practice.spec runner.spec security.spec interviewer.spec phones.spec accessibility.spec' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -166,19 +183,66 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends ffmpeg
       # The computer has Chrome and Docker already. The tests start their own API and database.
-      - name: The most important journeys
-        if: github.event_name == 'pull_request'
-        run: pnpm test:e2e signup.spec practice.spec runner.spec security.spec
-      - name: All journeys
-        if: github.event_name != 'pull_request'
-        run: pnpm test:e2e
+      - name: Install the browser
+        if: matrix.browser != 'chromium'
+        run: pnpm --filter @thinktrace/web exec playwright install --with-deps "$E2E_BROWSER"
+      # Without a sound device these two never start to play. This one plays into nothing.
+      - name: Give the browser a sound device
+        if: matrix.browser != 'chromium'
+        run: |
+          sudo apt-get install -qy --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink
+      - name: Journeys
+        run: |
+          # shellcheck disable=SC2086 # several names, each a word of its own
+          pnpm test:e2e $JOURNEYS --shard="$PART"
+      # Screens and traces of accounts that the tests made up, on a database that is gone by now.
+      - name: Name the report
+        if: failure()
+        run: echo "REPORT=journeys-$E2E_BROWSER-${PART%/*}" >> "$GITHUB_ENV"
       - name: Keep what failed
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-journeys
+          name: ${{ env.REPORT }}
           path: apps/web/test-results
           retention-days: 7
+
+  speech:
+    name: Speech model
+    if: inputs.speech
+    needs: [web, tools, api]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: pnpm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.3'
+      - run: pnpm install --frozen-lockfile
+      # The computer's voice says the words that the model is to hear.
+      - name: Install ffmpeg and a voice
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends ffmpeg espeak-ng
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/huggingface
+          key: speech-${{ hashFiles('apps/api/thinktrace_api/config.py') }}
+          restore-keys: speech-
+      - name: The model
+        working-directory: apps/api
+        run: |
+          uv sync --extra speech
+          uv run --extra speech thinktrace-api speech-model --download
+      - name: Speech tests
+        run: pnpm test:speech
 
   speed:
     name: Speed limits

@@ -6,12 +6,13 @@
  */
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { API as SERVER, PACE, expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
-import { BEEPING_MICROPHONE, PRETEND_MICROPHONE, inChrome } from './voice.ts';
+import { BEEPING_MICROPHONE, PRETEND_MICROPHONE, inChrome, skipWithoutRecorder } from './voice.ts';
 
 const API = `${SERVER}/api/v1`;
 
 if (inChrome) test.use({ launchOptions: { args: PRETEND_MICROPHONE } });
 test.beforeEach(async ({ page }) => {
+  await skipWithoutRecorder(page);
   if (!inChrome) await page.addInitScript(BEEPING_MICROPHONE);
 });
 

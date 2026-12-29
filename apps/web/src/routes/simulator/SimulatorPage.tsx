@@ -28,6 +28,7 @@ import { AnswerModeChoice } from '../../features/recordings/AnswerModeChoice.tsx
 import { useAnswerMode } from '../../features/recordings/answerMode.ts';
 import { api, call } from '../../lib/api/client.ts';
 import { messageFor } from '../../lib/api/errors.ts';
+import { useFirstAnswers } from '../../lib/useFirstAnswers.ts';
 import { formatWhen } from '../../lib/format.ts';
 
 const INTERVIEW_MINUTES = 40;
@@ -166,14 +167,27 @@ export function SimulatorPage() {
   const active = useSessions({ status: 'active' });
   const open = active.data?.items.find((session) => session.mode === 'simulator');
 
+  const header = (
+    <PageHeader title="Interview simulator" art="interview">
+      <p>
+        A full mock interview on one problem. The interviewer opens, asks about your approach,
+        watches you code and test, and closes. What they say depends on what you do.
+      </p>
+    </PageHeader>
+  );
+  const { waiting } = useFirstAnswers(problems, active);
+  if (waiting) {
+    return (
+      <div className="flex flex-col gap-8">
+        {header}
+        <Skeleton label="Loading the problems" lines={8} />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Interview simulator" art="interview">
-        <p>
-          A full mock interview on one problem. The interviewer opens, asks about your approach,
-          watches you code and test, and closes. What they say depends on what you do.
-        </p>
-      </PageHeader>
+      {header}
 
       {open && (
         <Card title="You have an interview in progress">

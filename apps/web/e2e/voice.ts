@@ -6,7 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { test } from '@playwright/test';
+import { type Page, test } from '@playwright/test';
 
 const FOLDER = join(import.meta.dirname, '..', '..', '..', '.local', 'e2e-voice');
 const RATE = 16_000;
@@ -92,6 +92,12 @@ export function heardAs(voice: Voice): string[] {
     ...PRETEND_MICROPHONE,
     ...(voice.seconds === null ? [] : [`--use-file-for-fake-audio-capture=${voice.path}%noloop`]),
   ];
+}
+
+/** Playwright's WebKit for Linux is built without MediaRecorder, which Safari has. */
+export async function skipWithoutRecorder(page: Page): Promise<void> {
+  const missing = await page.evaluate<boolean>(`typeof MediaRecorder === 'undefined'`);
+  test.skip(missing, 'this build of the browser cannot record at all');
 }
 
 /** Leaves the journey out, and says why, unless `pnpm test:speech` asked for it: then it fails. */

@@ -92,28 +92,49 @@ describe('a spoken answer', () => {
     expect(await axeViolations(container, { page: true })).toEqual([]);
   });
 
-  it('cannot start before it is known whether the learner has agreed', async () => {
-    server.agreed = false;
-    let answer: () => void = () => undefined;
-    const asked = new Promise<void>((resolve) => {
-      answer = resolve;
+  describe('before it is known whether the learner has agreed', () => {
+    function openUnanswered() {
+      let answer: (consents: object[]) => void = () => undefined;
+      const asked = new Promise<object[]>((resolve) => {
+        answer = resolve;
+      });
+      const opened = open({
+        'GET /api/v1/me/consents': async () => Response.json(await asked),
+      });
+      return { ...opened, answer };
+    }
+    const box = () => screen.queryByRole('checkbox', { name: /records my voice/ });
+
+    it('asks at once, so that the page does not move when the answer comes', async () => {
+      server.agreed = false;
+      const { answer } = openUnanswered();
+      const start = await button('Record my answer');
+      expect(box()).not.toBeChecked();
+      expect(start).toBeDisabled();
+      answer([]);
+      await waitFor(() => {
+        expect(box()).not.toBeChecked();
+      });
+      expect(start).toBeDisabled();
     });
-    const { api, user } = open({
-      'GET /api/v1/me/consents': async () => {
-        await asked;
-        return Response.json([]);
-      },
+
+    it('waits for the answer when the learner had agreed in this browser', async () => {
+      localStorage.setItem(`thinktrace.agreed-to-recording.${LEARNER.id}`, 'yes');
+      const { api, user, answer } = openUnanswered();
+      const start = await button('Record my answer');
+      expect(box()).toBeNull();
+      expect(start).toHaveAttribute('aria-disabled', 'true');
+      await user.click(start);
+      expect(mic.open).toBe(0);
+      expect(api.calls.filter((call) => call.path === '/api/v1/me/consents' && call.body)).toEqual(
+        [],
+      );
+      // Withdrawn on another device in the meantime.
+      answer([]);
+      expect(await screen.findByRole('checkbox', { name: /records my voice/ })).not.toBeChecked();
+      expect(start).toBeDisabled();
+      expect(localStorage.getItem(`thinktrace.agreed-to-recording.${LEARNER.id}`)).toBeNull();
     });
-    const start = await button('Record my answer');
-    expect(start).toHaveAttribute('aria-disabled', 'true');
-    await user.click(start);
-    expect(mic.open).toBe(0);
-    expect(api.calls.filter((call) => call.path === '/api/v1/me/consents' && call.body)).toEqual(
-      [],
-    );
-    answer();
-    expect(await screen.findByRole('checkbox', { name: /records my voice/ })).not.toBeChecked();
-    expect(start).toBeDisabled();
   });
 
   it('records nothing when the consent could not be saved', async () => {

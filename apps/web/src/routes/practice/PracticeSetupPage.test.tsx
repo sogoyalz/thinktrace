@@ -60,7 +60,7 @@ describe('PracticeSetupPage', () => {
     expect(
       screen.getByText(/2 example tests to run as you go, and 1 more test when you submit\./),
     ).toBeVisible();
-    expect(screen.getByRole('radio', { name: 'Solve and explain' })).toBeChecked();
+    expect(await screen.findByRole('radio', { name: 'Solve and explain' })).toBeChecked();
     // jsdom has no microphone, like a browser that cannot record.
     expect(screen.getByText(/This browser cannot record a microphone/)).toBeVisible();
     expect(screen.getByRole('combobox', { name: 'Hints' })).toHaveValue('2');
@@ -91,7 +91,7 @@ describe('PracticeSetupPage', () => {
     });
     await screen.findByRole('heading', { level: 1, name: 'Pair Sum' });
     // Nobody asked this learner yet, so typing is chosen, and speaking is only recommended.
-    expect(screen.getByRole('radio', { name: 'Type and code' })).toBeChecked();
+    expect(await screen.findByRole('radio', { name: 'Type and code' })).toBeChecked();
     // Here a voice cannot be read, so the advice is to write notes as well.
     expect(
       await screen.findByRole('radio', { name: 'Speak and type (recommended)' }),
@@ -153,7 +153,7 @@ describe('PracticeSetupPage', () => {
   it('sends the chosen mode, timer and hints', async () => {
     const { created, user } = setup();
     await screen.findByRole('heading', { level: 1, name: 'Pair Sum' });
-    await user.click(screen.getByRole('radio', { name: 'Debug' }));
+    await user.click(await screen.findByRole('radio', { name: 'Debug' }));
     // One debugging challenge: nothing to choose between.
     expect(
       screen.queryByRole('combobox', { name: 'Which bug to start from' }),
@@ -197,7 +197,7 @@ describe('PracticeSetupPage', () => {
       },
     });
     await screen.findByRole('heading', { level: 1, name: 'Pair Sum' });
-    await user.click(screen.getByRole('radio', { name: 'Debug' }));
+    await user.click(await screen.findByRole('radio', { name: 'Debug' }));
     await user.selectOptions(
       screen.getByRole('combobox', { name: 'Which bug to start from' }),
       'bug-b',
@@ -229,7 +229,7 @@ describe('PracticeSetupPage', () => {
       },
     });
     await screen.findByRole('heading', { level: 1, name: 'Pair Sum' });
-    await user.click(screen.getByRole('button', { name: 'Start the session' }));
+    await user.click(await screen.findByRole('button', { name: 'Start the session' }));
     // The summary of what went wrong takes focus, so it is read out.
     const heading = await screen.findByRole('heading', { name: 'The session could not start' });
     const summary = heading.parentElement;

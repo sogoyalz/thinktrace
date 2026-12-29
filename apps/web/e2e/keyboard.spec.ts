@@ -4,15 +4,13 @@
  * or focuses anything. Tab has to get there, and the code editor has to let go again.
  */
 import { type Locator, type Page, expect, test } from '@playwright/test';
-import { PACE, expectNoAxeViolations, signInAs, tabKey } from './support.ts';
+import { commandKey, saysMac, PACE, expectNoAxeViolations, signInAs, tabKey } from './support.ts';
 
 /**
- * The code editor uses Ctrl+Shift+M on a Mac, and Ctrl+M elsewhere (docs/ACCESSIBILITY.md). What
- * counts is the browser's computer, which need not be the one that runs the tests.
+ * The code editor uses Ctrl+Shift+M on a Mac, and Ctrl+M elsewhere (docs/ACCESSIBILITY.md).
  */
 async function leaveEditor(page: Page) {
-  const mac = await page.evaluate(() => navigator.userAgent.includes('Macintosh'));
-  await page.keyboard.press(mac ? 'Control+Shift+m' : 'Control+m');
+  await page.keyboard.press((await saysMac(page)) ? 'Control+Shift+m' : 'Control+m');
 }
 const MOST_STOPS = 80;
 
@@ -50,7 +48,7 @@ for (const [colorScheme, zoomed] of [
     const editor = page.getByRole('textbox', { name: 'Solution in Python' });
     await expect(page.locator('.monaco-editor')).toBeVisible({ timeout: 30_000 });
     await tabTo(page, editor);
-    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.press(`${await commandKey(page)}+a`);
     await page.keyboard.type('def pair_sum(nums, target): return [0, 1]', { delay: 10 });
     await leaveEditor(page);
     await page.keyboard.press(tabKey(page));

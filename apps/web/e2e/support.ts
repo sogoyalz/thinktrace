@@ -133,6 +133,19 @@ export async function signInAsSharedLearner(page: Page): Promise<void> {
 }
 
 /**
+ * Whether the browser says that it is on a Mac, which is what the code editor goes by. It need not
+ * be the computer that runs the tests, and Playwright's WebKit says so on Linux too.
+ */
+export function saysMac(page: Page): Promise<boolean> {
+  return page.evaluate(() => navigator.userAgent.includes('Macintosh'));
+}
+
+/** The key that goes with A to select everything in the code editor. */
+export async function commandKey(page: Page): Promise<'Meta' | 'Control'> {
+  return (await saysMac(page)) ? 'Meta' : 'Control';
+}
+
+/**
  * Replaces the code by typing it as a learner would: each line without its indentation, which
  * the editor adds after a line ending in ":", stepping back out with Shift+Tab. The short pause
  * between keys gives the editor time to read each line, as it has when a person types.
@@ -140,7 +153,7 @@ export async function signInAsSharedLearner(page: Page): Promise<void> {
 export async function typeCode(page: Page, editor: string, code: string) {
   await expect(page.locator('.monaco-editor')).toBeVisible({ timeout: 30_000 });
   await page.getByRole('textbox', { name: editor }).focus();
-  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press(`${await commandKey(page)}+a`);
   await page.keyboard.press('Delete');
   let indent = 0;
   for (const [index, line] of code.split('\n').entries()) {

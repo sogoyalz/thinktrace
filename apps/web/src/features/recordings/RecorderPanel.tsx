@@ -7,7 +7,13 @@ import { Recorder } from '../../components/ui/Recorder.tsx';
 import { TextLink } from '../../components/ui/Link.tsx';
 import { messageFor } from '../../lib/api/errors.ts';
 import { RECORDING_NOTICE, RECORDING_NOTICE_VERSION } from '../../lib/legal.ts';
-import { useChangeConsent, useConsents } from '../settings/consents.ts';
+import { useSession } from '../auth/session.ts';
+import {
+  hadAgreedToRecording,
+  noteAgreedToRecording,
+  useChangeConsent,
+  useConsents,
+} from '../settings/consents.ts';
 import type { RecorderControl, RecordingPlan } from './recorderControl.ts';
 import { useRecorderPhase } from './useRecorderPhase.ts';
 
@@ -54,13 +60,19 @@ export function RecorderPanel({ control, plan, note, startLabel, plain }: Record
   const change = useChangeConsent();
   const [ticked, setTicked] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
-  // Without a connection it stays unknown: then the box is shown, for asking is always right.
-  const checking = consents.isPending && consents.fetchStatus !== 'paused';
-  const agreed = consents.data?.some((consent) => consent.kind === 'recording') ?? false;
+  const userId = useSession().user?.id;
+  const agreed = consents.data?.some((consent) => consent.kind === 'recording');
+  // Until it is known, only a learner who had agreed before waits. Anyone else sees the box at
+  // once, for asking is always right. Without a connection it stays unknown, and is asked too.
+  const checking =
+    consents.isPending && consents.fetchStatus !== 'paused' && hadAgreedToRecording(userId);
+  useEffect(() => {
+    if (userId !== undefined && agreed !== undefined) noteAgreedToRecording(userId, agreed);
+  }, [userId, agreed]);
 
   async function start() {
     setRefused(null);
-    if (!agreed) {
+    if (agreed !== true) {
       try {
         await change.mutateAsync({
           kind: 'recording',
@@ -86,7 +98,7 @@ export function RecorderPanel({ control, plan, note, startLabel, plain }: Record
       checking={checking}
       unheard={unheard}
       problem={problem}
-      {...(agreed || checking
+      {...(agreed === true || checking
         ? {}
         : {
             consent: {

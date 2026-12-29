@@ -8,6 +8,7 @@
  */
 import { deviceRecordings } from '../../lib/recorder/store.ts';
 import { clearNotes, listNotes } from '../learn/exerciseNotes.ts';
+import { noteAgreedToRecording } from '../settings/consents.ts';
 import { recordingUploads } from '../recordings/uploads.ts';
 import { browserDrafts } from '../practice/recorder/drafts.ts';
 import { deviceOutbox } from '../practice/recorder/outbox.ts';
@@ -64,6 +65,7 @@ export async function clearDeviceData(userId: string): Promise<void> {
   await closeAllRecorders();
   recordingUploads.setUser(null);
   clearNotes(userId);
+  noteAgreedToRecording(userId, false);
   const outbox = await deviceOutbox();
   const theirs = new Set(await outbox.sessionsOfOthers(userId));
   for (const id of browserDrafts.list(true)) if (!theirs.has(id)) browserDrafts.clear(id);

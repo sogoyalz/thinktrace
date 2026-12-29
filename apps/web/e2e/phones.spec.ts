@@ -5,7 +5,7 @@
  */
 import { type Page, expect, test } from '@playwright/test';
 import { API, WEB } from './slot.ts';
-import { signInAsSharedLearner } from './support.ts';
+import { commandKey, signInAsSharedLearner } from './support.ts';
 
 const UPRIGHT = [
   [320, 568],
@@ -104,7 +104,7 @@ test('turning a tablet keeps the notes and the code', async ({ page }) => {
   const notes = page.getByRole('textbox', { name: /notes/i });
   await notes.fill('Keep every value in a map.');
   await page.locator('.monaco-editor .view-line').first().click();
-  await page.keyboard.press('ControlOrMeta+End');
+  await page.keyboard.press(`${await commandKey(page)}+End`);
   await page.keyboard.type('# turned');
   // The panes stand side by side now, and one below the other after the second turn.
   await page.setViewportSize({ width: 1024, height: 768 });
