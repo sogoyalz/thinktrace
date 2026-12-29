@@ -177,9 +177,10 @@ If maintenance mode locks you out, sign in as an admin: signing in always works.
 | Job | What it runs | When |
 |---|---|---|
 | Website | format, lint, types, generated files, unit tests, build | every push to the main branch, every pull request |
-| Audio and content tools | lint, types, tests | the same |
+| Audio and content tools | lint, types, tests; `shellcheck` on `scripts/` | the same |
 | API | lint, format, types, tests with Postgres | the same |
-| Browser journeys | `pnpm test:e2e` | all of them on the main branch, the most important ones on pull requests, after the others pass |
+| Browser journeys | `pnpm test:e2e`, in parts | all of them in Chrome, WebKit and Firefox on the main branch; the most important ones in Chrome on pull requests; after the others pass |
+| Speech model | `pnpm test:speech` | only by hand, with its box ticked |
 | Server image | builds `infra/Dockerfile` and tries it | the main branch only |
 | Speed limits | `scripts/perf.sh` | the main branch only, after the others pass |
 

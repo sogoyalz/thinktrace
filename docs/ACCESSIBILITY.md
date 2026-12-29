@@ -2,7 +2,7 @@
 
 The aim is WCAG 2.2 at level AA on every page. This file says what is checked by programs, what a person has looked at, and what nobody has tried yet.
 
-Last updated 28 December 2026. Passing these checks is not the same as meeting WCAG: nobody has tested the site with the people it is for, and no claim of conformance is made.
+Last updated 29 December 2026. Passing these checks is not the same as meeting WCAG: nobody has tested the site with the people it is for, and no claim of conformance is made.
 
 ## Checked by programs
 
@@ -26,10 +26,10 @@ Programs find only part of the problems. They cannot tell whether words make sen
 | Browser | What ran | What was found |
 |---|---|---|
 | Chrome | Every browser test | |
-| WebKit 2405, the engine of Safari, as Playwright ships it | Every browser test but four | Runaway recursion ended Python before it could say why: the learner now reads `RecursionError`. Recording, its file format and playing back work with a generated sound in place of a microphone |
-| Firefox 1586, in a Linux container | Most browser tests | Nothing wrong in the site ([audit](audit/06_BACKEND_FRONTEND_AND_E2E.md)) |
+| WebKit 2405, the engine of Safari, as Playwright ships it | Every browser test but those that need Chrome | Runaway recursion ended Python before it could say why: the learner now reads `RecursionError`. Recording, its file format and playing back work with a generated sound in place of a microphone |
+| Firefox 1586, in a Linux container | The same | Requests that hung for ever without a connection, a button that moved under the pointer, Python without a memory limit: all repaired ([cross-browser](release/10_CROSS_BROWSER_TESTING.md)) |
 
-WebKit skips four tests, on speech and on a lost connection: only Chrome can play a file in place of a microphone, and the server does the rest. WebKit on a Mac is close to Safari, but it is not Safari on an iPhone.
+WebKit and Firefox skip four tests: only Chrome can play a file in place of a microphone, and only Chrome says how far a page moves by itself. WebKit on a Mac is close to Safari, but it is not Safari on an iPhone.
 
 ## Found and fixed in step 20
 
@@ -75,7 +75,7 @@ None of these have been done. Please write the date, the browser and what you fo
 | VoiceOver with Safari on an iPhone     | Lesson player, a drill, the menu                                                     | not done |
 | NVDA with Firefox or Chrome on Windows | As the first check                                                                   | not done |
 | Real high-contrast theme on Windows    | Every page once                                                                      | not done |
-| Keyboard alone, without a program      | A whole mock interview, from setup to review. A program does Pair Sum this way       | not done |
+| Keyboard alone, without a program      | A whole mock interview, from setup to review. A program does this, and Pair Sum      | not done |
 | A real phone                           | Text size at its largest, the on-screen keyboard over forms, recording               | not done |
 | Voice Control                          | Say the names of buttons on the practice and review pages                            | not done |
 | Safari itself, on a Mac                | Every page once; the first question about the microphone; a real recording            | not done |
