@@ -11,7 +11,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, text
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, text
 from sqlalchemy.dialects.postgresql import CITEXT
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -70,6 +70,35 @@ class AuthSession(Base):
     ip_hash: Mapped[str | None]
     user_agent: Mapped[str | None]
     revoked_at: Mapped[datetime | None]
+    # When a code from the owner's phone was last given in this browser (auth/second_step.py).
+    second_step_at: Mapped[datetime | None]
+    created_at: Mapped[datetime] = created_at()
+
+
+class SecondStep(Base):
+    """An administrator's authenticator app. The key is not here: only what it is made from,
+    together with SESSION_SECRET (auth/second_step.py)."""
+
+    __tablename__ = "second_steps"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), primary_key=True)
+    key_salt: Mapped[str]
+    # The half minute of the last code that was taken: that one and those before work no more.
+    last_timecode: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))
+    # None until a first code proved that the app has the key.
+    turned_on_at: Mapped[datetime | None]
+    created_at: Mapped[datetime] = created_at()
+
+
+class RecoveryCode(Base):
+    """Stands in once for the phone. Kept only as a hash."""
+
+    __tablename__ = "recovery_codes"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), index=True)
+    code_hash: Mapped[str] = mapped_column(unique=True)
+    used_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = created_at()
 
 

@@ -3,7 +3,7 @@
  * is saved as soon as it is made, and a status line says whether it was. A copy of the data,
  * sign-ins and deleting the account are at the end (features/account).
  */
-import { useId, useState } from 'react';
+import { Suspense, lazy, useId, useState } from 'react';
 import { Band } from '../components/ui/Band.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { Card } from '../components/ui/Card.tsx';
@@ -42,6 +42,11 @@ import {
   TRANSCRIPTION_NOTICE_VERSION,
 } from '../lib/legal.ts';
 import { usePreferences } from '../stores/preferences.ts';
+
+// Only administrators have it, so only they load it.
+const SecondStepCard = lazy(async () => ({
+  default: (await import('../features/secondStep/SecondStepCard.tsx')).SecondStepCard,
+}));
 
 const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -253,6 +258,11 @@ function SettingsForm({ user, settings }: SettingsFormProps) {
         />
       </Card>
 
+      {user.role === 'admin' && (
+        <Suspense fallback={<Skeleton label="Loading your second step" lines={2} />}>
+          <SecondStepCard user={user} />
+        </Suspense>
+      )}
       <SignInsCard />
       <DataExportCard />
       <DeleteAccountCard user={user} />

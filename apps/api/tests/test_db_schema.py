@@ -40,8 +40,8 @@ from thinktrace_api.models import (
 )
 from thinktrace_api.models.practice import MAX_SNAPSHOT_BYTES
 
-# 37 in the baseline (0001) plus rate_limits (0003).
-EXPECTED_TABLE_COUNT = 40
+# 42 with second_steps and recovery_codes (0019).
+EXPECTED_TABLE_COUNT = 42
 
 
 async def rejected(session: AsyncSession, *rows: object) -> bool:

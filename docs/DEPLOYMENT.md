@@ -63,6 +63,8 @@ Add `BACK_DB=0016` when that version is from before 24 December 2026 (see "Going
    ```bash
    thinktrace-api create-admin --email you@example.com
    ```
+
+   Once the website is up, sign in and open `/admin` at once: it asks you to set up an authenticator app. Until you do, anybody with the password could ([SECURITY.md](SECURITY.md)).
 6. **Worker.** Run the same image with the command `worker`. Exactly one is enough. On staging, `WORKER_IN_API=true` lets the API do its work, so one container will do.
 7. **Check it.** This signs in to the e-mail server, stores and deletes a test file, and makes sure that strangers cannot read the bucket. It must not say `FAIL`:
 
@@ -150,6 +152,6 @@ They live in the host's secret store and nowhere else. To change one:
 
 | Secret | What happens |
 |---|---|
-| `SESSION_SECRET` | Open pages must be reloaded. Sign-in limits start again |
+| `SESSION_SECRET` | Open pages must be reloaded. Sign-in limits start again. Authenticator apps give wrong codes: open the admin pages with a recovery code, turn the second step off and set it up again |
 | `GOOGLE_CLIENT_SECRET` | Add a second secret in the Google Cloud console, set it, restart the API, try it, then delete the old one there. Nobody is signed out |
 | `DATABASE_URL`, `S3_*`, `SMTP_*` | Make the new one, set it, restart the API and the worker, run `preflight`, then delete the old one |

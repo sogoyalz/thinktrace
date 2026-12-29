@@ -51,7 +51,9 @@ from thinktrace_api.models import (
     LessonProgress,
     Recording,
     RecordingChunk,
+    RecoveryCode,
     Run,
+    SecondStep,
     SessionEvent,
     Transcript,
     TranscriptSegment,
@@ -125,6 +127,8 @@ async def own_everything(session: AsyncSession, store: LocalStorage, tmp_path: P
         Consent(user_id=user.id, kind="recording", version="v1"),
         GoogleAccount(subject=f"{mark} at Google", user_id=user.id),
         EmailToken(user_id=user.id, purpose="verify", token_hash=digest, expires_at=now),
+        SecondStep(user_id=user.id, key_salt=f"{mark} salt", turned_on_at=now),
+        RecoveryCode(user_id=user.id, code_hash=digest),
         SessionEvent(
             id=uuid7(), session_id=practice.id, seq=0, t_ms=0, type="note.saved", payload={"text": f"{mark} wrote"},
             digest="d",

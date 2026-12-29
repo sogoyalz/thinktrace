@@ -1076,6 +1076,20 @@
         "title": "CoachingExampleOut",
         "type": "object"
       },
+      "CodeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 40,
+            "minLength": 6,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": ["code"],
+        "title": "CodeIn",
+        "type": "object"
+      },
       "CompareOut": {
         "description": "What the learner can check their own reason with, because the rules cannot.",
         "properties": {
@@ -5676,6 +5690,21 @@
         "title": "RecordingOut",
         "type": "object"
       },
+      "RecoveryCodesOut": {
+        "description": "Shown once: the server keeps only their hashes.",
+        "properties": {
+          "recovery_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Recovery Codes",
+            "type": "array"
+          }
+        },
+        "required": ["recovery_codes"],
+        "title": "RecoveryCodesOut",
+        "type": "object"
+      },
       "RegisterIn": {
         "additionalProperties": false,
         "properties": {
@@ -6302,6 +6331,26 @@
         "title": "SearchPage",
         "type": "object"
       },
+      "SecondStepOut": {
+        "properties": {
+          "recovery_codes_left": {
+            "title": "Recovery Codes Left",
+            "type": "integer"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": ["off", "needed", "done"],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": ["state", "required", "recovery_codes_left"],
+        "title": "SecondStepOut",
+        "type": "object"
+      },
       "SegmentOut": {
         "properties": {
           "confidence": {
@@ -6750,6 +6799,49 @@
           }
         },
         "title": "SessionSettings",
+        "type": "object"
+      },
+      "SetUpIn": {
+        "additionalProperties": false,
+        "properties": {
+          "password": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          }
+        },
+        "title": "SetUpIn",
+        "type": "object"
+      },
+      "SetUpOut": {
+        "description": "What the authenticator app needs. Nothing is turned on until a code from it comes back.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "qr": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Qr",
+            "type": "array"
+          }
+        },
+        "required": ["key", "link", "qr"],
+        "title": "SetUpOut",
         "type": "object"
       },
       "SettingsOut": {
@@ -10912,6 +11004,211 @@
           }
         },
         "summary": "Change Profile",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/second-step": {
+      "get": {
+        "operationId": "read_api_v1_me_second_step_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecondStepOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/second-step/give": {
+      "post": {
+        "description": "Open the admin pages in this browser for twelve hours.",
+        "operationId": "give_api_v1_me_second_step_give_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Give",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/second-step/recovery-codes": {
+      "post": {
+        "description": "Ten new codes; the old ones stop working.",
+        "operationId": "replace_recovery_codes_api_v1_me_second_step_recovery_codes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace Recovery Codes",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/second-step/set-up": {
+      "post": {
+        "description": "A new key for the app, after checking the password again.",
+        "operationId": "set_up_api_v1_me_second_step_set_up_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetUpIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetUpOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Up",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/second-step/turn-off": {
+      "post": {
+        "description": "Also the way to a new phone: turn it off with a code, then set it up again.",
+        "operationId": "turn_off_api_v1_me_second_step_turn_off_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Turn Off",
+        "tags": ["account"]
+      }
+    },
+    "/api/v1/me/second-step/turn-on": {
+      "post": {
+        "description": "A first code from the app proves that it has the key.",
+        "operationId": "turn_on_api_v1_me_second_step_turn_on_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Turn On",
         "tags": ["account"]
       }
     },

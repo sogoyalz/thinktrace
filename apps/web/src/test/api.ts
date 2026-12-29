@@ -125,6 +125,8 @@ export function signedInAs(
       'GET /api/v1/auth/me': () =>
         user ? Response.json(user) : apiError(401, 'not_signed_in', 'Sign in to use this.'),
       'GET /api/v1/me/settings': () => Response.json(SETTINGS),
+      'GET /api/v1/me/second-step': () =>
+        Response.json({ state: 'off', required: false, recovery_codes_left: 0 }),
       'GET /api/v1/auth/csrf': () => Response.json({ csrf_token: 'nonce.signature' }),
       'GET /health': () => Response.json(HEALTH),
       ...extra,

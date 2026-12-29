@@ -1252,6 +1252,123 @@ export interface paths {
     patch: operations['change_profile_api_v1_me_profile_patch'];
     trace?: never;
   };
+  '/api/v1/me/second-step': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read */
+    get: operations['read_api_v1_me_second_step_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/second-step/give': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Give
+     * @description Open the admin pages in this browser for twelve hours.
+     */
+    post: operations['give_api_v1_me_second_step_give_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/second-step/recovery-codes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Replace Recovery Codes
+     * @description Ten new codes; the old ones stop working.
+     */
+    post: operations['replace_recovery_codes_api_v1_me_second_step_recovery_codes_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/second-step/set-up': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Set Up
+     * @description A new key for the app, after checking the password again.
+     */
+    post: operations['set_up_api_v1_me_second_step_set_up_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/second-step/turn-off': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Turn Off
+     * @description Also the way to a new phone: turn it off with a code, then set it up again.
+     */
+    post: operations['turn_off_api_v1_me_second_step_turn_off_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/second-step/turn-on': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Turn On
+     * @description A first code from the app proves that it has the key.
+     */
+    post: operations['turn_on_api_v1_me_second_step_turn_on_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/me/sessions': {
     parameters: {
       query?: never;
@@ -2443,6 +2560,11 @@ export interface components {
       line: string;
       /** Quote */
       quote: string | null;
+    };
+    /** CodeIn */
+    CodeIn: {
+      /** Code */
+      code: string;
     };
     /**
      * CompareOut
@@ -4228,6 +4350,14 @@ export interface components {
        */
       status: 'uploading' | 'processing' | 'final' | 'failed';
     };
+    /**
+     * RecoveryCodesOut
+     * @description Shown once: the server keeps only their hashes.
+     */
+    RecoveryCodesOut: {
+      /** Recovery Codes */
+      recovery_codes: string[];
+    };
     /** RegisterIn */
     RegisterIn: {
       /** Display Name */
@@ -4455,6 +4585,18 @@ export interface components {
       /** Total */
       total: number;
     };
+    /** SecondStepOut */
+    SecondStepOut: {
+      /** Recovery Codes Left */
+      recovery_codes_left: number;
+      /** Required */
+      required: boolean;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: 'off' | 'needed' | 'done';
+    };
     /** SegmentOut */
     SegmentOut: {
       /** Confidence */
@@ -4637,6 +4779,23 @@ export interface components {
       max_hint_level: number;
       /** Timer Minutes */
       timer_minutes?: number | null;
+    };
+    /** SetUpIn */
+    SetUpIn: {
+      /** Password */
+      password?: string | null;
+    };
+    /**
+     * SetUpOut
+     * @description What the authenticator app needs. Nothing is turned on until a code from it comes back.
+     */
+    SetUpOut: {
+      /** Key */
+      key: string;
+      /** Link */
+      link: string;
+      /** Qr */
+      qr: string[];
     };
     /** SettingsOut */
     SettingsOut: {
@@ -7221,6 +7380,187 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['UserOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_api_v1_me_second_step_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SecondStepOut'];
+        };
+      };
+    };
+  };
+  give_api_v1_me_second_step_give_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodeIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  replace_recovery_codes_api_v1_me_second_step_recovery_codes_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodeIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecoveryCodesOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  set_up_api_v1_me_second_step_set_up_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SetUpIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SetUpOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  turn_off_api_v1_me_second_step_turn_off_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodeIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  turn_on_api_v1_me_second_step_turn_on_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodeIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecoveryCodesOut'];
         };
       };
       /** @description Validation Error */
