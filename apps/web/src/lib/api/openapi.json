@@ -2707,6 +2707,18 @@
             "pattern": "^[A-Za-z0-9._-]+$",
             "title": "Terms Version",
             "type": "string"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
           }
         },
         "required": ["display_name", "terms_version"],
@@ -5469,6 +5481,18 @@
             "pattern": "^[A-Za-z0-9._-]+$",
             "title": "Terms Version",
             "type": "string"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
           }
         },
         "required": ["email", "password", "display_name", "terms_version"],

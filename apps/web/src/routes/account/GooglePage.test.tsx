@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { routes } from '../../app/routes.ts';
+import { browserTimeZone } from '../../features/settings/settings.ts';
 import { leaveTo } from '../../lib/leaveTo.ts';
 import { TERMS_VERSION } from '../../lib/legal.ts';
 import {
@@ -190,7 +191,7 @@ describe('Coming back from Google', () => {
       expect(router.state.location.pathname).toBe('/onboarding');
     });
     expect(sent(api, '/api/v1/auth/google/signup')).toEqual([
-      { display_name: 'Asha', terms_version: TERMS_VERSION },
+      { display_name: 'Asha', terms_version: TERMS_VERSION, timezone: browserTimeZone() },
     ]);
   });
 
@@ -208,7 +209,12 @@ describe('Coming back from Google', () => {
     const heading = await screen.findByRole('heading', { name: 'Your account was not created' });
     expect(heading.parentElement).toHaveTextContent('This invite code is not valid.');
     expect(sent(api, '/api/v1/auth/google/signup')).toEqual([
-      { display_name: 'Asha Learner', terms_version: TERMS_VERSION, invite_code: 'come-in' },
+      {
+        display_name: 'Asha Learner',
+        terms_version: TERMS_VERSION,
+        timezone: browserTimeZone(),
+        invite_code: 'come-in',
+      },
     ]);
   });
 

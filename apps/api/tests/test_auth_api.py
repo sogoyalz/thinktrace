@@ -228,6 +228,24 @@ async def test_register_creates_the_account_signs_in_and_emails_a_link(
 
 
 @pytest.mark.parametrize(
+    ("sent", "kept"),
+    [
+        ({"timezone": "Asia/Kolkata"}, "Asia/Kolkata"),
+        ({"timezone": "Mars/Olympus"}, "UTC"),  # an odd browser must not stop anyone from signing up
+        ({"timezone": None}, "UTC"),
+        ({}, "UTC"),
+    ],
+)
+async def test_register_keeps_the_time_zone_of_the_browser(
+    api: FastAPI, session: AsyncSession, sent: dict[str, Any], kept: str
+) -> None:
+    async with client_at(api) as client:
+        assert (await register(client, **sent)).status_code == 201
+    [settings] = await fresh(session, UserSettings)
+    assert settings.timezone == kept
+
+
+@pytest.mark.parametrize(
     "change",
     [
         {"password": "elevenchars"},

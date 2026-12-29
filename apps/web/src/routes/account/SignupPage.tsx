@@ -16,6 +16,7 @@ import { GoogleButton } from '../../features/auth/GoogleButton.tsx';
 import { loginPath, safeNext } from '../../features/auth/paths.ts';
 import { useRegister, useSession } from '../../features/auth/session.ts';
 import { useSendsEmail, useSiteFlags } from '../../features/auth/siteFlags.ts';
+import { browserTimeZone } from '../../features/settings/settings.ts';
 import { isApiError } from '../../lib/api/errors.ts';
 import {
   type FieldErrors,
@@ -102,11 +103,16 @@ export function SignupPage() {
         email: email.trim(),
         password,
         terms_version: TERMS_VERSION,
+        timezone: browserTimeZone(),
         ...(needsInvite ? { invite_code: inviteCode.trim() } : {}),
       },
       {
         onSuccess: (created) => {
-          toast.success(`Account created. We sent a link to ${created.email} to confirm it.`);
+          toast.success(
+            sendsEmail
+              ? `Account created. We sent a link to ${created.email} to confirm it.`
+              : 'Account created.',
+          );
           // The page they came for, or else the first questions, as after signing in.
           void navigate(next === '/' ? '/onboarding' : next, { replace: true });
         },

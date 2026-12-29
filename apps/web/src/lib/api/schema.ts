@@ -3064,6 +3064,8 @@ export interface components {
       invite_code?: string | null;
       /** Terms Version */
       terms_version: string;
+      /** Timezone */
+      timezone?: string | null;
     };
     /** GroupOut */
     GroupOut: {
@@ -4125,6 +4127,8 @@ export interface components {
       password: string;
       /** Terms Version */
       terms_version: string;
+      /** Timezone */
+      timezone?: string | null;
     };
     /** ReleaseOut */
     ReleaseOut: {

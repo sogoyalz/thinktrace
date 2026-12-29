@@ -21,6 +21,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from thinktrace_api import audit
+from thinktrace_api.activity import is_known_zone
 from thinktrace_api.auth import rate_limit as limits
 from thinktrace_api.auth.csrf import csrf_cookie_name, csrf_token_valid, new_csrf_token, set_csrf_cookie
 from thinktrace_api.auth.passwords import MAX_LENGTH, MIN_LENGTH, hash_password, verify_password
@@ -63,6 +64,16 @@ def clean_name(value: str) -> str:
 DisplayName = Annotated[str, Field(min_length=1, max_length=60), AfterValidator(clean_name)]
 
 
+def _known_or_none(value: str | None) -> str | None:
+    return value if value is not None and is_known_zone(value) else None
+
+
+# The browser's time zone, so that the learner's day starts at their midnight from the first day on,
+# also when they skip onboarding. A browser may name one this server does not know: that is no
+# reason to refuse an account.
+SignupZone = Annotated[str | None, Field(max_length=64), AfterValidator(_known_or_none)]
+
+
 class CsrfOut(BaseModel):
     csrf_token: str
 
@@ -89,6 +100,7 @@ class RegisterIn(BaseModel):
     # The version of the terms and privacy notice the person accepted.
     terms_version: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9._-]+$")
     invite_code: str | None = Field(default=None, min_length=1, max_length=100)
+    timezone: SignupZone = None
 
     @model_validator(mode="after")
     def _password_is_not_the_email(self) -> RegisterIn:
@@ -198,6 +210,10 @@ async def consume_invite(db: AsyncSession, code: str | None) -> None:
         raise AppError(403, "invite_invalid", "This invite code is not valid or has been used up.")
 
 
+def new_settings(user_id: uuid.UUID, zone: str | None) -> UserSettings:
+    return UserSettings(user_id=user_id) if zone is None else UserSettings(user_id=user_id, timezone=zone)
+
+
 def add_consents(db: AsyncSession, user_id: uuid.UUID, terms_version: str) -> None:
     for kind in ("terms", "privacy"):
         db.add(Consent(user_id=user_id, kind=kind, version=terms_version))
@@ -261,7 +277,7 @@ async def register(
         await db.flush()
     except IntegrityError:  # the same e-mail registered a moment ago
         raise AppError(409, "email_taken", "An account with this e-mail already exists. Sign in instead.") from None
-    db.add(UserSettings(user_id=user.id))
+    db.add(new_settings(user.id, body.timezone))
     add_consents(db, user.id, body.terms_version)
     token, session = await start_session(db, settings, request, user)
     verify_token = await issue_token(db, user.id, "verify") if settings.sends_email else None

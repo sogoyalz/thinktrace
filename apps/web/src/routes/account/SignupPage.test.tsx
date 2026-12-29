@@ -2,6 +2,7 @@ import { TERMS_VERSION } from '../../lib/legal.ts';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { routes } from '../../app/routes.ts';
+import { browserTimeZone } from '../../features/settings/settings.ts';
 import { HEALTH, LEARNER, NEW_SETTINGS, apiError, signedInAs } from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
 import { PROBLEM } from '../../test/practice.ts';
@@ -117,10 +118,27 @@ describe('Sign-up page', () => {
       email: 'ada@example.com',
       password: 'correct horse battery',
       terms_version: TERMS_VERSION,
+      timezone: browserTimeZone(),
     });
     expect(sent?.headers.get('X-CSRF-Token')).toBe('nonce.signature');
     expect(screen.getByText(/We sent a link to ada@example.com/)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Confirm your e-mail address' })).toBeVisible();
+  });
+
+  it('does not speak of an e-mail on a site that sends none', async () => {
+    signedInAs(null, {
+      'GET /health': () =>
+        Response.json({ ...HEALTH, flags: { ...HEALTH.flags, sends_email: false } }),
+      'POST /api/v1/auth/register': () => Response.json(NEW_USER, { status: 201 }),
+      'GET /api/v1/me/settings': () => Response.json(NEW_SETTINGS),
+    });
+    const user = userEvent.setup();
+    renderRoutes(routes, '/signup');
+    await screen.findByText(/ThinkTrace sends no e-mail/);
+    await fillIn(user);
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText('Account created.')).toBeInTheDocument();
+    expect(screen.queryByText(/We sent a link/)).not.toBeInTheDocument();
   });
 
   it('explains a refused sign-up and offers to sign in instead', async () => {
