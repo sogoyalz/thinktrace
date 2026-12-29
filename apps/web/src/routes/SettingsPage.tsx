@@ -48,7 +48,8 @@ const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', y
 function timeZones(current: string): string[] {
   const known =
     typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
-  return known.includes(current) ? known : [current, ...known];
+  // Browsers leave UTC out of their list. Somebody may want it, or want it back.
+  return [...new Set(['UTC', current, ...known])];
 }
 
 export function SettingsPage() {

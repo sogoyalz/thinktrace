@@ -4,7 +4,6 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, call } from '../../lib/api/client.ts';
-import { isApiError } from '../../lib/api/errors.ts';
 import type { components } from '../../lib/api/schema.ts';
 import { useSession } from '../auth/session.ts';
 
@@ -67,22 +66,13 @@ function pick(settings: Settings, patch: SettingsPatch): Partial<Settings> {
   return Object.fromEntries(Object.entries(settings).filter(([key]) => changed.has(key)));
 }
 
-async function sendOnboarding(answers: OnboardingAnswers): Promise<Settings> {
-  try {
-    return await call(api.POST('/api/v1/me/onboarding', { body: answers }));
-  } catch (error) {
-    // A browser can name a time zone the server does not know; save the rest without it.
-    const zoneRefused =
-      isApiError(error) && error.fields.some((field) => field.location === 'body.timezone');
-    if (!zoneRefused || answers.timezone === undefined || answers.timezone === null) throw error;
-    return call(api.POST('/api/v1/me/onboarding', { body: { ...answers, timezone: null } }));
-  }
-}
-
 export function useFinishOnboarding() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: sendOnboarding,
+    // Without a time zone: sign-up kept the browser's, and this page can be opened again after
+    // another was chosen in Settings.
+    mutationFn: (answers: OnboardingAnswers) =>
+      call(api.POST('/api/v1/me/onboarding', { body: answers })),
     onSuccess: (saved) => {
       client.setQueryData(SETTINGS_KEY, saved);
     },

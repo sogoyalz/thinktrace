@@ -38,6 +38,7 @@ import { LevelBox, SkillTrend } from '../features/dashboard/SkillTrend.tsx';
 import { MODE_LABELS, STATUS_LABELS, type StoredMode } from '../features/practice/labels.ts';
 import { ratingLabel } from '../features/questions/labels.ts';
 import { useSettings } from '../features/settings/settings.ts';
+import { ZoneQuestion } from '../features/settings/ZoneQuestion.tsx';
 import { cx } from '../lib/cx.ts';
 import { formatDate, formatDay } from '../lib/format.ts';
 
@@ -397,6 +398,7 @@ export function DashboardPage() {
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
       <h1 className="text-4xl">Dashboard</h1>
+      <ZoneQuestion />
 
       <Section title="Today">
         <Loaded query={summary} what="Today">

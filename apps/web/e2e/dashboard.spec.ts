@@ -40,3 +40,43 @@ test('the dashboard follows what the learner does', async ({ page }) => {
   expect(await page.evaluate<number>('document.documentElement.scrollWidth')).toBe(360);
   await expectNoAxeViolations(page);
 });
+
+test.describe('in a browser far from UTC', () => {
+  test.use({ timezoneId: 'Asia/Kolkata' });
+
+  test('an account on UTC is asked which day it follows, and nothing changes unasked', async ({
+    page,
+  }) => {
+    await signInAsSharedLearner(page);
+    const zone = page.getByRole('combobox', { name: 'Time zone' });
+    const choose = async (name: string) => {
+      await page.goto('/settings');
+      if ((await zone.inputValue()) === name) return;
+      await zone.selectOption(name);
+      await expect(page.getByText('Saved.')).toBeVisible();
+    };
+    await choose('UTC');
+    await page.goto('/dashboard');
+    const question = page.getByRole('region', { name: 'Your time zone' });
+    await expect(question.getByText(/a new day starts at 05:30 on your clock/)).toBeVisible();
+    await expectNoAxeViolations(page);
+    await page.goto('/settings');
+    await expect(zone).toHaveValue('UTC');
+
+    await page.goto('/dashboard');
+    await question.getByRole('button', { name: 'Yes, use Asia/Kolkata' }).click();
+    await expect(page.getByText('Your days now start at midnight in Asia/Kolkata.')).toBeVisible();
+    await expect(question).toHaveCount(0);
+    await page.goto('/settings');
+    await expect(zone).toHaveValue('Asia/Kolkata');
+
+    await choose('UTC');
+    await page.goto('/dashboard');
+    await question.getByRole('button', { name: 'Keep UTC' }).click();
+    await page.reload();
+    await expect(
+      page.getByText(/Your goal today|to go today|reached today|today$/).first(),
+    ).toBeVisible();
+    await expect(question).toHaveCount(0);
+  });
+});
