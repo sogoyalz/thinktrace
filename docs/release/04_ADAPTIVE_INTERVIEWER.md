@@ -63,3 +63,7 @@ Speed of the reading: half of the calls within 6 ms, 95% within 13 ms, 115 ms fo
 - It hears a recording only when its text is there, after the recording was stopped. It does not listen live.
 - Its own questions have no recorded voice. They are shown as text; making the voice costs money and needs the owner's approval.
 - It does not follow a chain of thought across topics as a person does.
+
+## Later on 29 December: the question was cut off
+
+On a laptop's screen (1280 by 800) the pane moved down to the next buttons, and the beginning of the question, with the learner's own sentence, was above its edge (BUG-020). Now the pane stays with the question, a long one is shown from its beginning, and the box for the conversation is a little taller. `interviewer.spec.ts` checks that the whole question is in view.

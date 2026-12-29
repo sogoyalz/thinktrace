@@ -33,3 +33,15 @@
 It does not understand. It knows 89 ideas, 103 mistakes and 16 false costs in 689 wordings. In words it does not know, a right reason is missed (about one in four in the last unseen set) and a wrong one is not noticed (about one in five). An argument across several sentences is not followed. A new problem needs its ideas written down.
 
 `concept_data.py` is long (about 2,000 lines) and is data, one pattern on one line. Adding to it is easy; adding without a new unseen set proves nothing.
+
+## Later on 29 December: what comes after the findings
+
+Seen while taking pictures of a good session, and repaired:
+
+| What | Before | Now |
+|---|---|---|
+| The question under "Do this next" | Always about the reason, if one was given. A right and proven one was met with "Is this true for every input? Try to find one where it is not" | What does not fit comes first, then what is not checked or not complete, then what was found. A found reason is still tested, because the rules praise wrong ones too: "Which input would test this hardest?" |
+| Which cost it is about | The first one, often that of the plan that was dropped | The last one, which is that of the code |
+| The exercise on costs (BUG-021) | For 23 of 30 problems "Explain why your sliding window is linear", also after a hash map or a linked list | One from the bank about the same kind of work, for every problem. A test keeps it so |
+
+The findings themselves did not change.
