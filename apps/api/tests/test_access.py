@@ -38,6 +38,7 @@ pytestmark = pytest.mark.anyio
 # Open to visitors: the site's content, and what signing in needs.
 FOR_VISITORS = {
     "GET /health",
+    "GET /health/ready",
     "GET /health/worker",
     "GET /api/v1/audio/{asset_id}",
     "GET /api/v1/auth/csrf",

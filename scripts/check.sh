@@ -60,10 +60,10 @@ wait
 
 if [[ -s "$LOGS/failed" ]]; then
   echo
-  echo "$(wc -l <"$LOGS/failed" | tr -d ' ') of the checks failed. The last lines of each:"
+  echo "$(wc -l <"$LOGS/failed" | tr -d ' ') of the checks failed. The tests that failed, or the last lines:"
   while read -r name; do
     echo "--- $name"
-    tail -n 25 "$LOGS/${name// /-}.log"
+    grep -E '^(FAILED|ERROR) ' "$LOGS/${name// /-}.log" || tail -n 25 "$LOGS/${name// /-}.log"
   done <"$LOGS/failed"
   exit 1
 fi
