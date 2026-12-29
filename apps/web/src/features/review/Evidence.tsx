@@ -1,6 +1,7 @@
 /** One piece of evidence for a finding, and the way to its moment in the replay. */
 import { Button } from '../../components/ui/Button.tsx';
 import { formatClock } from '../../lib/format.ts';
+import type { Jump } from '../replay/useReplay.ts';
 import type { Finding } from './api.ts';
 
 export function Evidence({
@@ -8,7 +9,7 @@ export function Evidence({
   onJump,
 }: {
   readonly item: Finding['evidence'][number];
-  readonly onJump: (tMs: number) => void;
+  readonly onJump: Jump;
 }) {
   const at = formatClock(item.t_ms);
   const words = {
@@ -34,8 +35,8 @@ export function Evidence({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => {
-            onJump(item.t_ms);
+          onClick={(event) => {
+            onJump(item.t_ms, event.currentTarget);
           }}
         >
           Show {at} in the replay

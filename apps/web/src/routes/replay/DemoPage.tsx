@@ -71,8 +71,8 @@ function DemoReplay({ demo }: { readonly demo: Demo }) {
                       key={at}
                       variant="secondary"
                       size="sm"
-                      onClick={() => {
-                        jump(at);
+                      onClick={(event) => {
+                        jump(at, event.currentTarget);
                       }}
                     >
                       <span className="sr-only">Show {criterion.toLowerCase()} at</span>{' '}

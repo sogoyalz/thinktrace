@@ -6,6 +6,12 @@ import { useSettings } from '../settings/settings.ts';
 import type { Replay } from './replay.ts';
 import { useReplayClock } from './useReplayClock.ts';
 
+/**
+ * Shows a moment and takes the learner to it. `from` is the button that was pressed, for the way back. It cannot be read
+ * from the page's focus: Safari does not focus a button that is clicked or tapped.
+ */
+export type Jump = (tMs: number, from: HTMLElement) => void;
+
 export function useReplay(replay: Replay) {
   const settings = useSettings().data;
   const listening = useListening();
@@ -25,6 +31,12 @@ export function useReplay(replay: Replay) {
     sounds: wantsSound ? playable : [],
     rate,
   });
+
+  const jump: Jump = (tMs, from) => {
+    clock.seek(tMs);
+    setCameFrom(from);
+    headingRef.current?.focus();
+  };
 
   return {
     view: {
@@ -47,12 +59,6 @@ export function useReplay(replay: Replay) {
               setCameFrom(null);
             },
     },
-    /** Shows a moment and takes the learner to it. */
-    jump: (tMs: number) => {
-      clock.seek(tMs);
-      const { activeElement } = document;
-      setCameFrom(activeElement instanceof HTMLElement ? activeElement : null);
-      headingRef.current?.focus();
-    },
+    jump,
   };
 }

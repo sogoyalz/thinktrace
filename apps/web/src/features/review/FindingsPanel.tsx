@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { messageFor } from '../../lib/api/errors.ts';
 import { type FindingLevel, levelWord } from '../dashboard/labels.ts';
+import type { Jump } from '../replay/useReplay.ts';
 import { type Finding, type Review, useAskForFeedback, useReview } from './api.ts';
 import { Dispute } from './Dispute.tsx';
 import { Evidence } from './Evidence.tsx';
@@ -107,7 +108,7 @@ function FindingCard({
   readonly sessionId: string;
   /** Null when "Do this next" shows it, or when this part has none. */
   readonly compare: Review['compare'];
-  readonly onJump: (tMs: number) => void;
+  readonly onJump: Jump;
 }) {
   const { criterion_name: name, example } = finding;
   return (
@@ -166,7 +167,7 @@ interface FindingsPanelProps {
   readonly againTo: string;
   /** Leads to where the recording can become text. Null when there is nothing left to read. */
   readonly onReadVoice: (() => void) | null;
-  readonly onJump: (tMs: number) => void;
+  readonly onJump: Jump;
 }
 
 export function FindingsPanel({

@@ -358,6 +358,15 @@ describe('the review of a session', () => {
     expect(screen.queryByRole('button', { name: 'Back to where you were' })).toBeNull();
   });
 
+  it('leads back in Safari too, which does not focus a button that is clicked', async () => {
+    const { user } = open(`/review/${SESSION_ID}`);
+    const list = await screen.findByRole('list', { name: 'Feedback on each part' });
+    const show = within(list).getByRole('button', { name: 'Show 0:20 in the replay' });
+    fireEvent.click(show); // only the click: no focus comes with it
+    await user.click(screen.getByRole('button', { name: 'Back to where you were' }));
+    expect(show).toHaveFocus();
+  });
+
   it('says that a result is from earlier code once the code has changed', async () => {
     const [last] = EVENTS.slice(-1);
     const later = {
