@@ -468,7 +468,7 @@ describe('the review of a session', () => {
         Response.json({ ...REVIEW, status: 'outdated', findings: [] } satisfies Review),
       [`POST ${SESSION}/evaluate`]: () => Response.json(REVIEW, { status: 202 }),
     });
-    expect(await screen.findByText(/said more than they could know/)).toBeVisible();
+    expect(await screen.findByText(/feedback came from earlier rules/)).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Get feedback' }));
     expect(await screen.findByRole('list', { name: 'Feedback on each part' })).toBeVisible();
   });
