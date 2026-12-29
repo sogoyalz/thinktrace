@@ -97,3 +97,69 @@ for (const [colorScheme, zoomed] of [
     ).toBeLessThanOrEqual(0);
   });
 }
+
+test('a mock interview with the keyboard alone, and nothing is said in silence', async ({
+  page,
+}) => {
+  test.setTimeout(150_000 * PACE);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await signInAs(page, 'e2e-keyboard@example.com');
+  await page.goto('/simulator?problem=pair-sum');
+  await tabTo(page, page.getByRole('button', { name: 'Go to the interview' }));
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/practice\/session\/[0-9a-f-]{36}$/);
+
+  // Screen readers read out what is added to a log, if it was there before the words came.
+  const talk = page.getByRole('log', { name: 'Conversation' });
+  await expect(talk).toBeAttached();
+  await talk.evaluate((log) => {
+    log.setAttribute('data-same', 'yes');
+  });
+  const heard = page.locator('[role="log"][data-same="yes"]');
+
+  const notes = page.getByRole('textbox', { name: 'Your notes' });
+  const mine = page.getByRole('group', { name: 'Your side of the interview' });
+  /** Presses a button of the interview. The focus may move to the group around it, never away. */
+  const say = async (name: string, answer: string | RegExp) => {
+    await tabTo(page, mine.getByRole('button', { name, exact: true }));
+    await page.keyboard.press('Enter');
+    await expect(heard).toContainText(answer);
+    await expect
+      .poll(() => mine.evaluate((group) => group.contains(document.activeElement)))
+      .toBe(true);
+  };
+  /** Past the code editor, which keeps Tab for itself, to the notes; writes; and back. */
+  const write = async (words: string) => {
+    await tabTo(page, page.getByRole('button', { name: 'Go to your notes' }));
+    await expect(page.getByRole('button', { name: 'Go to your notes' })).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(notes).toBeFocused();
+    await page.keyboard.press(`${await commandKey(page)}+a`);
+    await page.keyboard.type(words);
+    await page.keyboard.press(tabKey(page));
+    await expect(page.getByRole('button', { name: 'Back to the interviewer' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('region', { name: 'Interviewer' })).toBeFocused();
+  };
+
+  await say('Start the interview', 'Hi, thanks for joining.');
+  await write('Can the list be empty?');
+  await say('I asked about the input or output', 'That can happen, so be ready for it.');
+  await write(
+    'Can the list be empty? For each number I check whether its partner, target minus the number, is already in the map, then I store it.',
+  );
+  await say('I described an efficient approach', 'why can it not miss it');
+  await expect(page.getByText('Stage 2 of 6: Approach')).toBeVisible();
+  await say('Ask for a hint', /I asked for a hint.*Interviewer: Here/s);
+  await expectNoAxeViolations(page);
+
+  const end = page.getByRole('button', { name: 'End session' }).first();
+  await tabTo(page, end, 'Shift+');
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'End this session?' });
+  await tabTo(page, dialog.getByRole('button', { name: 'End session' }));
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/review\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+  // A new page starts at its heading.
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});

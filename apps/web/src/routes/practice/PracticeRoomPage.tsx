@@ -56,6 +56,7 @@ import { SessionTimer } from '../../features/practice/room/SessionTimer.tsx';
 import { forgetRecorder, useSessionRecorder } from '../../features/practice/useSessionRecorder.ts';
 import { useInterviewScript } from '../../features/simulator/api.ts';
 import type { Interview } from '../../features/simulator/interview.ts';
+import { Jump } from '../../features/practice/room/Jump.tsx';
 import { InterviewerPane } from '../../features/simulator/InterviewerPane.tsx';
 import { InterviewTimer } from '../../features/simulator/InterviewTimer.tsx';
 import { useSpokenWords } from '../../features/transcripts/useSpokenWords.ts';
@@ -146,6 +147,7 @@ function Room({
   const [notesOpen, setNotesOpen] = useState<'no' | 'yes' | 'asked'>(notes === '' ? 'no' : 'yes');
   const spoken = useSpokenWords();
   const notesSection = useRef<HTMLElement>(null);
+  const interviewerSection = useRef<HTMLElement>(null);
   useEffect(() => {
     // The button that was pressed is gone, so the focus goes to what it opened.
     if (notesOpen === 'asked') notesSection.current?.querySelector('textarea')?.focus();
@@ -396,7 +398,12 @@ function Room({
   );
 
   const interviewerPane = interview && (
-    <section aria-labelledby={ids.interviewer}>
+    <section
+      ref={interviewerSection}
+      aria-labelledby={ids.interviewer}
+      tabIndex={-1}
+      className="rounded-control"
+    >
       <InterviewerPane
         interview={interview}
         headingId={ids.interviewer}
@@ -404,6 +411,7 @@ function Room({
           setEndOpen(true);
         }}
       />
+      <Jump to={notesSection}>Go to your notes</Jump>
     </section>
   );
 
@@ -411,7 +419,8 @@ function Room({
     <section
       ref={notesSection}
       aria-labelledby={ids.notes}
-      className="flex min-h-full flex-col gap-2"
+      tabIndex={-1}
+      className="flex min-h-full flex-col gap-2 rounded-control"
     >
       <h2 id={ids.notes} className="text-lg">
         Notes
@@ -454,6 +463,7 @@ function Room({
           }}
         />
       )}
+      {interview && <Jump to={interviewerSection}>Back to the interviewer</Jump>}
     </section>
   );
 
