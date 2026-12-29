@@ -54,14 +54,28 @@ describe('oneQuestion', () => {
     expect(ask([{ ...reason, evidence: [...said, ...other] }, cost]).about).toEqual(other);
   });
 
-  it('doubts a reason that was found, because the rules praised wrong ones too', () => {
+  it('has a found reason tested, because the rules praised wrong ones too, without calling it wrong', () => {
     const wrong = 'Taking the largest coin first is always right, because a big coin covers more.';
     const { text, about } = ask([
       finding(),
       finding({ criterion_id: 'correctness', level: 'found', evidence: words(wrong) }),
     ]);
     expect(about[0]?.quote).toBe(wrong);
-    expect(text).toMatch(/Try to find one where it is not/);
+    expect(text).toMatch(/^Which input would test this hardest/);
+  });
+
+  it('asks about what is not complete before a reason that was found', () => {
+    const reason = finding({ criterion_id: 'correctness', level: 'found', evidence: words('So') });
+    const cost = finding({ criterion_id: 'complexity', level: 'partly', evidence: words('O(n)') });
+    expect(ask([reason, cost])).toMatchObject({ about: words('O(n)'), wantsInput: false });
+  });
+
+  it('holds the code against the last cost, not against that of a plan that was dropped', () => {
+    const evidence = [...words('Trying every pair is quadratic.'), ...words('This one is O(n).')];
+    const cost = (level: Finding['level']) =>
+      finding({ criterion_id: 'complexity', level, evidence });
+    expect(ask([cost('partly')]).about[0]?.quote).toBe('This one is O(n).');
+    expect(ask([cost('conflict')]).about[0]?.quote).toBe('Trying every pair is quadratic.');
   });
 
   it('starts with a failed test, then with what does not go together', () => {

@@ -86,6 +86,10 @@ function Conversation({ view }: { readonly view: InterviewView }) {
     if (element === null) return;
     const toEnd = () => {
       element.scrollTop = element.scrollHeight;
+      // A long question is read from its beginning.
+      const newest = element.lastElementChild;
+      if (newest instanceof HTMLElement && newest.offsetTop < element.scrollTop)
+        element.scrollTop = newest.offsetTop - 8;
     };
     toEnd();
     // The button just pressed may be further down the pane than the answer to it.
@@ -106,7 +110,7 @@ function Conversation({ view }: { readonly view: InterviewView }) {
       tabIndex={count > 0 ? 0 : undefined}
       className={cx(
         // In a short pane the box gives way, so the newest line and the buttons stay in sight.
-        'relative flex max-h-[clamp(7rem,calc(100cqh-21rem),20rem)] flex-col gap-2.5 overflow-y-auto',
+        'relative flex max-h-[clamp(10rem,calc(100cqh-21rem),20rem)] flex-col gap-2.5 overflow-y-auto',
         count > 0 && 'rounded-control border border-rule p-3',
       )}
     >
@@ -266,7 +270,8 @@ export function InterviewerPane({ interview, headingId, onFinish }: InterviewerP
     if (listening) return;
     // The focus is nowhere when its button is gone. Whoever went on to type keeps it.
     const lost = document.activeElement === null || document.activeElement === document.body;
-    if (pressed.current && lost) actions.current?.focus();
+    // Without moving the pane: the answer to the button is above it, and has to stay in sight.
+    if (pressed.current && lost) actions.current?.focus({ preventScroll: true });
     pressed.current = false;
   }, [stage, listening]);
 

@@ -55,7 +55,33 @@ _DRILLS: Mapping[str, Sequence[tuple[str, str | None]]] = {
     "communication": (("gym", "explain-60"), ("gym", "explain-30"), ("gym", None)),
 }
 # For a problem with no drill of its own.
-_ANY_PROBLEM = {"complexity": ("gym", "complexity"), "communication": ("gym", "explain-30")}
+_ANY_PROBLEM = {"communication": ("gym", "explain-30")}
+# The bank's exercises on costs name no problem. This one asks about the same kind of work.
+COST_EXERCISES: Mapping[str, str] = {
+    "anagram-check": "ex-complexity-3-07",
+    "anagram-groups": "ex-complexity-3-07",
+    "balanced-delimiters": "ex-complexity-1-09",
+    "cycle-check": "ex-complexity-3-07",
+    "duplicate-check": "ex-complexity-1-05",
+    "island-count": "ex-complexity-2-04",
+    "level-order": "ex-complexity-2-04",
+    "lru-cache": "ex-complexity-3-07",
+    "merge-intervals": "ex-complexity-1-04",
+    "merge-sorted-lists": "ex-complexity-1-08",
+    "min-stack": "ex-complexity-1-09",
+    "non-adjacent-sum": "ex-complexity-3-04",
+    "pair-sum": "ex-complexity-3-07",
+    "product-of-others": "ex-complexity-1-01",
+    "recent-requests": "ex-complexity-1-09",
+    "reverse-list": "ex-complexity-1-06",
+    "rotated-search": "ex-complexity-3-06",
+    "shortest-grid-route": "ex-complexity-2-04",
+    "sorted-first-match": "ex-complexity-3-06",
+    "sorted-pair-sum": "ex-complexity-3-08",
+    "sorted-search": "ex-complexity-3-06",
+    "tree-inorder": "ex-complexity-1-06",
+    "valid-search-tree": "ex-complexity-3-05",
+}
 
 # outdated: there is only feedback from earlier rules, which is not shown.
 ReviewStatus = Literal["none", "working", "ready", "failed", "outdated"]
@@ -214,6 +240,9 @@ class _Drills:
         for wanted in _DRILLS.get(criterion_id, ()):
             if (item := self._first(mine, *wanted)) is not None:
                 return item
+        if criterion_id == "complexity":
+            wanted_id = COST_EXERCISES.get(self.problem_id)
+            return next((item for item, _ in self.items if item.id == wanted_id), None)
         anywhere = _ANY_PROBLEM.get(criterion_id)
         return self._first(self.items, *anywhere) if anywhere else None
 
@@ -240,7 +269,9 @@ async def _drills(db: AsyncSession, release_id: uuid.UUID, problem_id: str) -> _
         .join(Module, (Module.release_id == ContentItem.release_id) & (Module.id == ContentItem.module_id))
         .where(
             ContentItem.release_id == release_id,
-            (Module.kind.in_((COACHING, "gym"))) | (Module.kind.in_(kinds) & (ContentItem.problem_id == problem_id)),
+            Module.kind.in_((COACHING, "gym"))
+            | (Module.kind.in_(kinds) & (ContentItem.problem_id == problem_id))
+            | (ContentItem.id == COST_EXERCISES.get(problem_id)),
         )
         .order_by(Module.position, ContentItem.position, ContentItem.id)
     )

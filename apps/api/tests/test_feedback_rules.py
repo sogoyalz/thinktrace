@@ -28,6 +28,7 @@ from thinktrace_api.feedback.evidence import (
     Statement,
 )
 from thinktrace_api.feedback.matching import sentences
+from thinktrace_api.feedback.service import COST_EXERCISES
 from thinktrace_api.feedback.session_rules import (
     CONFLICT,
     FOUND,
@@ -395,3 +396,13 @@ def test_a_row_of_names_is_no_answer_and_a_mistake_makes_no_point() -> None:
     assert told is not None and not told.only_names and len(told.points["key_points"]) == 1
     wrong = check_answer("question", body, "A lookup is constant in the worst case.", None)
     assert wrong is not None and wrong.mistakes and wrong.points == {"key_points": []}
+
+
+def test_every_problem_has_an_exercise_on_its_own_kind_of_cost() -> None:
+    sets = json.loads((REPO_ROOT / "content" / "exercises" / "bank.json").read_text())["sets"].values()
+    bank = [exercise for exercises in sets for exercise in exercises]
+    gym = json.loads((REPO_ROOT / "content" / "gym" / "exercises.json").read_text())["exercises"]
+    costs = [e for e in (*bank, *gym) if e["kind"] == "complexity"]
+    own = {e["problem_id"] for e in costs if e.get("problem_id")}
+    assert set(COST_EXERCISES) == {p.name for p in (REPO_ROOT / "content" / "problems").iterdir() if p.is_dir()} - own
+    assert set(COST_EXERCISES.values()) <= {e["id"] for e in costs}

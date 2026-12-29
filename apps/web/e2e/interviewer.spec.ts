@@ -74,6 +74,8 @@ test('four candidates press the same button and get four interviews', async ({ p
     );
     // Only a slip is quoted: the others are asked about what is not there.
     await expect(talk(page).getByText(`You said: “${SLIP}”`)).toHaveCount(writes === SLIP ? 1 : 0);
+    // The whole question can be read at once: it used to begin above the edge of the pane.
+    await expect(talk(page).locator('p').last()).toBeInViewport({ ratio: 0.99 });
     await end(page, id);
   }
 });

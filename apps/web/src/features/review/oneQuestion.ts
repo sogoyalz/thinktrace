@@ -36,6 +36,12 @@ const ABOUT_WORDS: readonly (readonly [criterion: string, question: string])[] =
   ['communication', 'Would someone who cannot see your screen know why you did this?'],
 ];
 
+/**
+ * For a reason in which the rules found nothing missing. It is still tested, because they praise
+ * wrong ones too, but in words that do not tell a learner who is right that they are not.
+ */
+const TEST_IT = 'Which input would test this hardest? Say what your code should give, then try it.';
+
 const FAILED_RUN =
   'Follow the first test that did not pass through your code by hand. Where does it first do something you did not expect?';
 
@@ -90,11 +96,17 @@ export function oneQuestion(
   const quoted = (level: (finding: Finding) => boolean): Question | null => {
     for (const [criterion, text] of ABOUT_WORDS) {
       const finding = usable.find((one) => one.criterion_id === criterion && level(one));
-      const about = finding?.evidence.find(
-        ({ quote }) => quote !== null && (criterion === 'complexity' || !costs.has(quote)),
-      );
+      const isCost = criterion === 'complexity';
+      const quotes =
+        finding?.evidence.filter(({ quote }) => quote !== null && (isCost || !costs.has(quote))) ??
+        [];
+      // The first cost is often that of a plan that was dropped; the last is that of the code. What
+      // does not go together is named by its first quote.
+      const about = quotes.at(isCost && finding?.level !== 'conflict' ? -1 : 0);
       if (about !== undefined) {
-        return { text, about: [about], wantsInput: criterion === 'correctness' };
+        const isReason = criterion === 'correctness';
+        const asked = isReason && finding?.level === 'found' ? TEST_IT : text;
+        return { text: asked, about: [about], wantsInput: isReason };
       }
     }
     return null;
@@ -108,6 +120,8 @@ export function oneQuestion(
   if (failed !== undefined) return { text: FAILED_RUN, about: [failed], wantsInput: false };
   return (
     quoted(({ level }) => level === 'conflict') ??
-    quoted(({ level }) => level !== 'not_observed') ?? { text: ANY, about: [], wantsInput: true }
+    // What could not be checked or is not complete comes before what was found.
+    quoted(({ level }) => level === 'unchecked' || level === 'partly') ??
+    quoted(({ level }) => level === 'found') ?? { text: ANY, about: [], wantsInput: true }
   );
 }
