@@ -70,15 +70,23 @@ def test_a_part_unseen_three_times_is_suggested() -> None:
 
 
 def test_a_part_without_a_drill_is_passed_over() -> None:
-    facts = Facts(parts=[part("Approach", PARTLY, drill=None), part("Testing", PARTLY)])
-    assert recommend(facts)[0].reason.startswith("feedback found less for testing")
+    facts = Facts(parts=[part("Approach", PARTLY, PARTLY, drill=None), part("Testing", PARTLY, FOUND)])
+    # Testing is not the weakest part, so the reason must not say that it is.
+    assert recommend(facts)[0].reason == "feedback found gaps in testing in one recent session."
+
+
+def test_a_part_is_only_called_weaker_than_others_when_it_is() -> None:
+    alone = Facts(parts=[part("Testing", PARTLY, CONFLICT)])
+    assert recommend(alone)[0].reason == "feedback found gaps in testing in 2 recent sessions."
+    level = Facts(parts=[part("Approach", PARTLY), part("Testing", PARTLY)])
+    assert recommend(level)[0].reason == "feedback found gaps in approach in one recent session."
 
 
 def test_the_next_chapter_says_what_it_follows() -> None:
     first = recommend(Facts(next_chapter=CHAPTER))[0]
     assert "one short chapter at a time" in first.reason
-    later = recommend(Facts(next_chapter=CHAPTER, last_chapter="Course 1"))[0]
-    assert later.reason == "it comes after “Course 1”, the last chapter you finished."
+    later = recommend(Facts(next_chapter=CHAPTER, previous_chapter="Course 1"))[0]
+    assert later.reason == "it comes after “Course 1”, which you finished."
 
 
 def test_a_new_topic() -> None:

@@ -66,6 +66,7 @@ def test_deployed_settings_accept_a_complete_config(env: str) -> None:
     assert settings.is_deployed
     assert settings.docs_enabled is False
     assert settings.tracebacks_in_logs is False
+    assert settings.admins_need_second_step is True
 
 
 @pytest.mark.parametrize(

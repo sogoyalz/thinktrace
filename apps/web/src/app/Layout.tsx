@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router';
 import { ToastRegion } from '../components/ui/Toast.tsx';
+import { useKeepShell } from '../features/auth/shell.ts';
 import { VerifyEmailBanner } from '../features/auth/VerifyEmailBanner.tsx';
 import { useSendRecordings } from '../features/recordings/useSendRecordings.ts';
 import { usePreferenceSync } from '../features/settings/usePreferenceSync.ts';
@@ -12,6 +13,7 @@ import { useLayout, useRouteChrome } from './useRouteChrome.ts';
 
 export function Layout() {
   const main = useRef<HTMLElement>(null);
+  useKeepShell();
   usePreferenceSync();
   useSendRecordings();
   useRouteChrome(main);
@@ -50,7 +52,8 @@ export function Layout() {
         >
           <div className="notices">
             <MaintenanceNotice />
-            <VerifyEmailBanner />
+            {/* Not in the practice room: it can wait until the session is over. */}
+            {layout !== 'wide' && <VerifyEmailBanner />}
           </div>
           <Outlet />
         </main>

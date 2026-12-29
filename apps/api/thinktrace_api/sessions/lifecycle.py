@@ -37,6 +37,9 @@ ACTIVE = "active"
 FINISHED = ("recorded", "transcribing", "review_ready", "evaluating", "complete")
 DEBUG_MODULE_KIND = "debugging"
 NOTES_ID = "notes"
+# With nothing recorded for longer than this, the learner is taken to have gone away. Reading and
+# thinking for this long still counts. While they record, a part is stored every few seconds.
+AWAY_AFTER_MS = 5 * 60_000
 
 
 @dataclass(frozen=True)
@@ -186,6 +189,15 @@ async def _summary(db: AsyncSession, session_id: uuid.UUID) -> dict[str, Any]:
     }
 
 
+async def _practised_ms(db: AsyncSession, session_id: uuid.UUID) -> int:
+    """How long the learner was at work. The session's own clock runs for as long as the room is
+    open, also overnight in a forgotten tab, so of each stretch without an event only the first
+    AWAY_AFTER_MS count."""
+    since = SessionEvent.t_ms - func.lag(SessionEvent.t_ms, 1, 0).over(order_by=(SessionEvent.t_ms, SessionEvent.seq))
+    stretches = select(since.label("ms")).where(SessionEvent.session_id == session_id).subquery()
+    return int(await db.scalar(select(func.coalesce(func.sum(func.least(stretches.c.ms, AWAY_AFTER_MS)), 0))) or 0)
+
+
 async def finish(db: AsyncSession, session: PracticeSession, last_seq: int) -> None:
     """End an active session whose events have all arrived. Finishing again does nothing."""
     if session.status in FINISHED:
@@ -236,4 +248,5 @@ async def finish(db: AsyncSession, session: PracticeSession, last_seq: int) -> N
     await ask_for_evaluation(db, session)
 
     day = local_day(ended, await user_zone(db, session.user_id))
-    await add_activity(db, session.user_id, day, minutes=round(duration / 60_000), sessions=1)
+    minutes = round(await _practised_ms(db, session.id) / 60_000)
+    await add_activity(db, session.user_id, day, minutes=minutes, sessions=1)

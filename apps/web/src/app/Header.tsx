@@ -5,6 +5,7 @@ import { ButtonLink } from '../components/ui/Link.tsx';
 import { useLeave } from '../features/account/useLeave.tsx';
 import { loginPath, signupPath } from '../features/auth/paths.ts';
 import { useSession } from '../features/auth/session.ts';
+import { useShell } from '../features/auth/shell.ts';
 import { useLoadedSessionMode } from '../features/practice/api.ts';
 import { cx } from '../lib/cx.ts';
 import { useLayout } from './useRouteChrome.ts';
@@ -184,8 +185,19 @@ function UserArea({ side }: { readonly side: boolean }) {
   const { pathname } = useLocation();
   const back = ONE_THING.test(pathname) ? pathname : '/';
   const { leave, busy, dialog } = useLeave();
+  const expected = useShell().shape;
 
-  if (status === 'pending') return <span className="text-sm text-graphite">Checking sign-in…</span>;
+  if (status === 'pending') {
+    if (expected === 'signed out')
+      return <span className="text-sm text-graphite">Checking sign-in…</span>;
+    // As large as the account button that comes here.
+    return (
+      <span className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 sm:px-3">
+        <span aria-hidden="true" className="size-8 rounded-full bg-sunken" />
+        <span className="sr-only">Checking sign-in…</span>
+      </span>
+    );
+  }
   if (user === null) {
     return (
       <div
@@ -261,8 +273,7 @@ function UserArea({ side }: { readonly side: boolean }) {
  * panel down the side of every other page once the window is wide enough for both.
  */
 export function Header() {
-  const { user } = useSession();
-  const signedIn = user !== null;
+  const signedIn = useShell().shape !== 'signed out';
   const layout = useLayout();
   const side = layout === 'panel';
   return (

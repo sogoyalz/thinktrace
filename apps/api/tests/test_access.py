@@ -38,6 +38,7 @@ pytestmark = pytest.mark.anyio
 # Open to visitors: the site's content, and what signing in needs.
 FOR_VISITORS = {
     "GET /health",
+    "GET /health/ready",
     "GET /health/worker",
     "GET /api/v1/audio/{asset_id}",
     "GET /api/v1/auth/csrf",
@@ -142,6 +143,7 @@ BODIES: dict[str, Any] = {
     "POST /api/v1/recordings/{recording_id}/finalize": {"chunks": 1},
     "POST /api/v1/sessions/{session_id}/events": {"events": [started()]},
     "POST /api/v1/sessions/{session_id}/finish": {"last_seq": 0},
+    "POST /api/v1/sessions/{session_id}/interview/listen": {"stage": "approach", "signal": "answers"},
     "PATCH /api/v1/transcript-segments/{segment_id}": {"corrected_text": "Theirs."},
 }
 

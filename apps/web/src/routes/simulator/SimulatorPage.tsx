@@ -17,15 +17,29 @@ import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { Skeleton } from '../../components/ui/Skeleton.tsx';
 import { HINT } from '../../components/ui/styles.ts';
 import { useMayPlayAudio } from '../../features/auth/useMayPlayAudio.ts';
-import { type ProblemSummary, useCreateSession, useSessions } from '../../features/practice/api.ts';
+import {
+  type ProblemSummary,
+  type SessionCreate,
+  useCreateSession,
+  useSessions,
+} from '../../features/practice/api.ts';
 import { difficultyLabel } from '../../features/practice/labels.ts';
 import { AnswerModeChoice } from '../../features/recordings/AnswerModeChoice.tsx';
 import { useAnswerMode } from '../../features/recordings/answerMode.ts';
 import { api, call } from '../../lib/api/client.ts';
 import { messageFor } from '../../lib/api/errors.ts';
+import { useFirstAnswers } from '../../lib/useFirstAnswers.ts';
 import { formatWhen } from '../../lib/format.ts';
 
 const INTERVIEW_MINUTES = 40;
+
+type Depth = NonNullable<NonNullable<SessionCreate['settings']>['follow_ups']>;
+/** How many questions about the learner's own words a stage may have (content/simulator/policy.json). */
+const DEPTHS: readonly { value: Depth; label: string }[] = [
+  { value: 'light', label: 'Light: at most one in each stage' },
+  { value: 'standard', label: 'Standard: at most two' },
+  { value: 'deep', label: 'Thorough: at most three' },
+];
 
 /** Every problem, for the list to choose from. The API gives at most 50 at a time. */
 function useAllProblems() {
@@ -54,6 +68,7 @@ function StartForm({ problems }: { readonly problems: readonly ProblemSummary[] 
     problems.some((problem) => problem.id === asked) ? (asked ?? '') : '',
   );
   const [timed, setTimed] = useState(true);
+  const [depth, setDepth] = useState<Depth>('standard');
   const [answerMode, setAnswerMode] = useAnswerMode();
   const mayPlay = useMayPlayAudio();
   const [failures, setFailures] = useState(0);
@@ -71,6 +86,7 @@ function StartForm({ problems }: { readonly problems: readonly ProblemSummary[] 
           answer_mode: answerMode,
           timer_minutes: timed ? INTERVIEW_MINUTES : null,
           max_hint_level: 3,
+          follow_ups: depth,
         },
       },
       {
@@ -116,6 +132,18 @@ function StartForm({ problems }: { readonly problems: readonly ProblemSummary[] 
         />
       </div>
       <AnswerModeChoice value={answerMode} onChange={setAnswerMode} speakerOn={mayPlay === true} />
+      <div className="max-w-md">
+        <Select
+          label="Follow-up questions"
+          hint="About what you wrote or said, such as a step without a reason."
+          required={false}
+          options={DEPTHS}
+          value={depth}
+          onChange={(event) => {
+            setDepth(event.target.value as Depth);
+          }}
+        />
+      </div>
       <Checkbox
         label={`Keep to ${String(INTERVIEW_MINUTES)} minutes`}
         hint="The interviewer moves you on near the end and closes when time is up. Your code and notes stay open. Without it, take as long as you like."
@@ -139,14 +167,27 @@ export function SimulatorPage() {
   const active = useSessions({ status: 'active' });
   const open = active.data?.items.find((session) => session.mode === 'simulator');
 
+  const header = (
+    <PageHeader title="Interview simulator" art="interview">
+      <p>
+        A full mock interview on one problem. The interviewer opens, asks about your approach,
+        watches you code and test, and closes. What they say depends on what you do.
+      </p>
+    </PageHeader>
+  );
+  const { waiting } = useFirstAnswers(problems, active);
+  if (waiting) {
+    return (
+      <div className="flex flex-col gap-8">
+        {header}
+        <Skeleton label="Loading the problems" lines={8} />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Interview simulator" art="interview">
-        <p>
-          A full mock interview on one problem. The interviewer opens, asks about your approach,
-          watches you code and test, and closes. What they say depends on what you do.
-        </p>
-      </PageHeader>
+      {header}
 
       {open && (
         <Card title="You have an interview in progress">
@@ -163,12 +204,30 @@ export function SimulatorPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        {problems.isPending ? (
+          <Skeleton label="Loading the problems" lines={4} />
+        ) : problems.isError ? (
+          <ErrorState
+            title="The problems could not be loaded"
+            error={problems.error}
+            onRetry={() => {
+              void problems.refetch();
+            }}
+          />
+        ) : (
+          <StartForm problems={problems.data} />
+        )}
         <Card title="How it works">
           <ul className="flex max-w-prose list-disc flex-col gap-2 pl-5">
             <li>
-              Answer out loud or in your notes, then press a button to say what you did, such as “I
-              described an efficient approach”. The interviewer goes by the buttons, not by what you
-              say, even when you record yourself.
+              Answer in your notes or out loud, then press a button to say what you did, such as “I
+              described an efficient approach”.
+            </li>
+            <li>
+              The interviewer then reads your notes, and the text of a recording once there is one.
+              They may ask about a step, a reason or a cost. They work by fixed rules, so they can
+              miss things, and a question does not mean that you were wrong. Without notes or a
+              recording, they go by the buttons.
             </li>
             <li>
               The interviewer also responds when you start to code, when you run your tests and when
@@ -192,20 +251,6 @@ export function SimulatorPage() {
             <TextLink to="/history">history</TextLink>, where you can delete them.
           </p>
         </Card>
-
-        {problems.isPending ? (
-          <Skeleton label="Loading the problems" lines={4} />
-        ) : problems.isError ? (
-          <ErrorState
-            title="The problems could not be loaded"
-            error={problems.error}
-            onRetry={() => {
-              void problems.refetch();
-            }}
-          />
-        ) : (
-          <StartForm problems={problems.data} />
-        )}
       </div>
     </div>
   );

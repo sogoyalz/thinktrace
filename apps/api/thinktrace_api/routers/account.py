@@ -7,9 +7,7 @@ A copy of the data, and the list of sign-ins, are in routers/privacy.py.
 from __future__ import annotations
 
 import uuid
-import zoneinfo
 from datetime import datetime
-from functools import lru_cache
 from typing import Annotated, Literal, Self
 
 from fastapi import APIRouter, Request, Response
@@ -18,6 +16,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from thinktrace_api import audit
+from thinktrace_api.activity import is_known_zone
 from thinktrace_api.auth import rate_limit as limits
 from thinktrace_api.auth.confirm import confirm_owner
 from thinktrace_api.auth.passwords import MAX_LENGTH
@@ -43,13 +42,8 @@ ConsentVersion = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A
 WITHDRAWABLE = frozenset({"recording", "transcription"})
 
 
-@lru_cache(maxsize=1)
-def _time_zones() -> frozenset[str]:
-    return frozenset(zoneinfo.available_timezones())
-
-
 def _check_zone(value: str | None) -> str | None:
-    if value is not None and value not in _time_zones():
+    if value is not None and not is_known_zone(value):
         raise ValueError("Unknown time zone; use a name such as Europe/London")
     return value
 

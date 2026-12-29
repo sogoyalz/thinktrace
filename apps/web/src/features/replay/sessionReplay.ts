@@ -1,6 +1,6 @@
 /** A learner's own session, from its stored events, as a `Replay`. */
 import type { RunCompletedPayload, SessionEvent } from '../../lib/contracts/sessionEvents.ts';
-import { saysExplained, signalLabel } from '../simulator/labels.ts';
+import { followUpReason, saysExplained, signalLabel } from '../simulator/labels.ts';
 import {
   byTime,
   type CodeVersion,
@@ -101,6 +101,8 @@ export function sessionReplay(parts: SessionParts): Replay {
     moments.push({ id, atMs, endMs: atMs, kind: 'marker', label });
   };
 
+  /** Why the interviewer asked something about the learner's own words, by line. */
+  const askedAbout = new Map<string, string>();
   const words: { line: Line; moment: Moment }[] = [];
   for (const event of events) {
     const { event_id: id, t_ms: atMs } = event;
@@ -149,6 +151,8 @@ export function sessionReplay(parts: SessionParts): Replay {
         mark(id, atMs, `You open hint ${String(event.payload.level)}`);
         break;
       case 'simulator.step': {
+        const asked = event.payload.follow_up;
+        if (asked) askedAbout.set(asked.id, followUpReason(asked.why, asked.about));
         const label = signalLabel(event.payload.signal);
         if (label === null) break;
         lines.push({ id, atMs, endMs: atMs, speaker: 'candidate', text: label, about: null });
@@ -165,7 +169,8 @@ export function sessionReplay(parts: SessionParts): Replay {
         const end = ended.get(playback_id);
         const reading = text.split(/\s+/).length * MS_PER_WORD;
         const endMs = Math.max(atMs, end?.t_ms ?? atMs + reading);
-        lines.push({ id: playback_id, atMs, endMs, speaker: 'interviewer', text, about: null });
+        const about = askedAbout.get(event.payload.prompt_id) ?? null;
+        lines.push({ id: playback_id, atMs, endMs, speaker: 'interviewer', text, about });
         moments.push({ id: playback_id, atMs, endMs, kind: 'prompt', label: text });
         const outcome = end?.payload.outcome;
         const heard = outcome === 'played' || outcome === 'stopped';

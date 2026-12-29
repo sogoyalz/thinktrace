@@ -3,7 +3,7 @@
  * is saved as soon as it is made, and a status line says whether it was. A copy of the data,
  * sign-ins and deleting the account are at the end (features/account).
  */
-import { useId, useState } from 'react';
+import { Suspense, lazy, useId, useState } from 'react';
 import { Band } from '../components/ui/Band.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { Card } from '../components/ui/Card.tsx';
@@ -43,12 +43,18 @@ import {
 } from '../lib/legal.ts';
 import { usePreferences } from '../stores/preferences.ts';
 
+// Only administrators have it, so only they load it.
+const SecondStepCard = lazy(async () => ({
+  default: (await import('../features/secondStep/SecondStepCard.tsx')).SecondStepCard,
+}));
+
 const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 function timeZones(current: string): string[] {
   const known =
     typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
-  return known.includes(current) ? known : [current, ...known];
+  // Browsers leave UTC out of their list. Somebody may want it, or want it back.
+  return [...new Set(['UTC', current, ...known])];
 }
 
 export function SettingsPage() {
@@ -252,6 +258,11 @@ function SettingsForm({ user, settings }: SettingsFormProps) {
         />
       </Card>
 
+      {user.role === 'admin' && (
+        <Suspense fallback={<Skeleton label="Loading your second step" lines={2} />}>
+          <SecondStepCard user={user} />
+        </Suspense>
+      )}
       <SignInsCard />
       <DataExportCard />
       <DeleteAccountCard user={user} />

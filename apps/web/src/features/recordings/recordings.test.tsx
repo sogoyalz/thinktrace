@@ -92,6 +92,51 @@ describe('a spoken answer', () => {
     expect(await axeViolations(container, { page: true })).toEqual([]);
   });
 
+  describe('before it is known whether the learner has agreed', () => {
+    function openUnanswered() {
+      let answer: (consents: object[]) => void = () => undefined;
+      const asked = new Promise<object[]>((resolve) => {
+        answer = resolve;
+      });
+      const opened = open({
+        'GET /api/v1/me/consents': async () => Response.json(await asked),
+      });
+      return { ...opened, answer };
+    }
+    const box = () => screen.queryByRole('checkbox', { name: /records my voice/ });
+
+    it('asks at once, so that the page does not move when the answer comes', async () => {
+      server.agreed = false;
+      const { answer } = openUnanswered();
+      const start = await button('Record my answer');
+      expect(box()).not.toBeChecked();
+      expect(start).toBeDisabled();
+      answer([]);
+      await waitFor(() => {
+        expect(box()).not.toBeChecked();
+      });
+      expect(start).toBeDisabled();
+    });
+
+    it('waits for the answer when the learner had agreed in this browser', async () => {
+      localStorage.setItem(`thinktrace.agreed-to-recording.${LEARNER.id}`, 'yes');
+      const { api, user, answer } = openUnanswered();
+      const start = await button('Record my answer');
+      expect(box()).toBeNull();
+      expect(start).toHaveAttribute('aria-disabled', 'true');
+      await user.click(start);
+      expect(mic.open).toBe(0);
+      expect(api.calls.filter((call) => call.path === '/api/v1/me/consents' && call.body)).toEqual(
+        [],
+      );
+      // Withdrawn on another device in the meantime.
+      answer([]);
+      expect(await screen.findByRole('checkbox', { name: /records my voice/ })).not.toBeChecked();
+      expect(start).toBeDisabled();
+      expect(localStorage.getItem(`thinktrace.agreed-to-recording.${LEARNER.id}`)).toBeNull();
+    });
+  });
+
   it('records nothing when the consent could not be saved', async () => {
     server.agreed = false;
     const { user } = open({ 'POST /api/v1/me/consents': () => apiError(500, 'server_error') });
@@ -151,6 +196,23 @@ describe('a spoken answer', () => {
     expect(await screen.findByRole('alert')).toBeVisible();
     expect(screen.getByLabelText('Your recorded answer')).toBeInTheDocument();
     expect(await onDevice()).toHaveLength(1);
+  });
+
+  it('says so when a muted microphone gives no sound, until there is some', async () => {
+    const { user } = open();
+    mic.loudness = 0;
+    await user.click(await button('Record my answer'));
+    await button('Stop recording');
+    const words = /^No sound has been heard yet/;
+    expect(screen.queryByText(words)).not.toBeInTheDocument();
+    const now = performance.now();
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => now + 9000);
+    expect(await screen.findByText(words)).toBeVisible();
+    mic.loudness = 0.1;
+    await waitFor(() => {
+      expect(screen.queryByText(words)).not.toBeInTheDocument();
+    });
+    clock.mockRestore();
   });
 
   it('stops recording when the learner checks their answer or leaves the page', async () => {

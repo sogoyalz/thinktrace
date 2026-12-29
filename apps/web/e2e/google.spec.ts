@@ -69,7 +69,10 @@ async function whose(page: Page) {
   return { id: me.id, sessions: list.items.map(({ id }) => id) };
 }
 
-test('an account with a password is connected once the password is typed', async ({ page }) => {
+test('an account with a password is connected once the password is typed', async ({
+  page,
+  browserName,
+}) => {
   await signInAs(page, 'e2e-connects@gmail.com');
   await page.goto('/practice/pair-sum/setup');
   await page.getByRole('button', { name: 'Start the session' }).click();
@@ -108,8 +111,8 @@ test('an account with a password is connected once the password is typed', async
   );
   await page.getByRole('button', { name: 'Continue with Google' }).click();
   await refused;
-  // The browser's own page for a site that cannot be reached.
-  await page.waitForURL(/^chrome-error:/);
+  // Chrome's own page for a site that cannot be reached. Other browsers stay where they were.
+  if (browserName === 'chromium') await page.waitForURL(/^chrome-error:/);
   await page.goto('/login?next=%2Fsettings');
   await page.getByLabel('E-mail address').fill('e2e-connects@gmail.com');
   await page.getByLabel('Password', { exact: true }).fill('a long practice passphrase');

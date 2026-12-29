@@ -34,6 +34,7 @@ import { ProblemStatement } from '../../features/practice/room/ProblemPane.tsx';
 import { AnswerModeChoice } from '../../features/recordings/AnswerModeChoice.tsx';
 import { useAnswerMode } from '../../features/recordings/answerMode.ts';
 import { messageFor } from '../../lib/api/errors.ts';
+import { useFirstAnswers } from '../../lib/useFirstAnswers.ts';
 import { formatWhen } from '../../lib/format.ts';
 
 const TIMER_CHOICES = [5, 10, 15, 20, 25, 30, 40, 45, 60, 90, 120];
@@ -212,6 +213,8 @@ function SetupForm({ problem }: { readonly problem: ProblemDetail }) {
 function StartOrContinue({ problem }: { readonly problem: ProblemDetail }) {
   const active = useSessions({ problemId: problem.id, status: 'active' });
   const open = active.data?.items[0];
+  const { waiting } = useFirstAnswers(active);
+  if (waiting) return <Skeleton label="Loading your sessions" lines={6} />;
   return (
     <>
       {open && (

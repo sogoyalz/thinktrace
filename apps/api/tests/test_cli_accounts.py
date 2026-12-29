@@ -1,4 +1,4 @@
-"""`thinktrace-api create-admin` and `create-invite` against the test database.
+"""`thinktrace-api create-admin`, `reset-second-step` and `create-invite` against the test database.
 
 These commands commit, so each test deletes what it made."""
 
@@ -17,7 +17,7 @@ from typer.testing import CliRunner
 from thinktrace_api.cli import cli
 from thinktrace_api.config import get_settings
 from thinktrace_api.db import normalise_url
-from thinktrace_api.models import AuditEntry, Invite, User
+from thinktrace_api.models import AuditEntry, AuthSession, Invite, RecoveryCode, SecondStep, User
 from thinktrace_api.security import sha256_hex
 
 runner = CliRunner()
@@ -120,3 +120,28 @@ def test_create_invite_shows_the_code_once_and_stores_its_hash(engine: Engine) -
     assert invite.max_uses == 3
     assert invite.expires_at is not None
     assert abs(invite.expires_at - (datetime.now(UTC) + timedelta(days=7))) < timedelta(minutes=1)
+
+
+def test_reset_second_step_lets_an_admin_without_phone_and_codes_start_again(engine: Engine) -> None:
+    address = "locked@cli.example.com"
+    now = datetime.now(UTC)
+    with Session(engine) as session:
+        user = User(email=address, password_hash="kept", display_name="Locked", role="admin")
+        session.add(user)
+        session.flush()
+        session.add(SecondStep(user_id=user.id, key_salt="s", turned_on_at=now))
+        session.add(RecoveryCode(user_id=user.id, code_hash="h"))
+        session.add(AuthSession(user_id=user.id, token_hash="t", expires_at=now + timedelta(days=1)))
+        session.commit()
+    result = runner.invoke(cli, ["reset-second-step", "--email", address])
+    assert result.exit_code == 0, result.output
+    with Session(engine) as session:
+        assert session.scalar(select(SecondStep)) is None
+        assert session.scalar(select(RecoveryCode)) is None
+        assert session.scalar(select(AuthSession.revoked_at)) is not None
+    assert _actions(engine) == [("admin.second_step_off", {"via": "command line"})]
+
+    again = runner.invoke(cli, ["reset-second-step", "--email", address])
+    assert (again.exit_code, "is not on" in again.output) == (1, True)
+    unknown = runner.invoke(cli, ["reset-second-step", "--email", "nobody@cli.example.com"])
+    assert (unknown.exit_code, "no account" in unknown.output) == (1, True)

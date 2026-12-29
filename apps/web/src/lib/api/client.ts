@@ -20,6 +20,14 @@ const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 type Fetch = (input: Request) => Promise<Response>;
 
+/**
+ * Ends a request that gets no answer: on a dead network one can otherwise hang for minutes, and
+ * the page would go on saying that it is saving. A large body gets more time, at 8 KB a second.
+ */
+export function patience(bytes = 0): AbortSignal {
+  return AbortSignal.timeout(15_000 + Math.ceil(bytes / 8));
+}
+
 async function readJson(response: Response): Promise<unknown> {
   try {
     return (await response.json()) as unknown;
@@ -53,7 +61,7 @@ class CsrfToken {
 
   private async load(): Promise<string> {
     const response = await this.fetchImpl(
-      new Request(`${this.baseUrl}${CSRF_PATH}`, { credentials: 'include' }),
+      new Request(`${this.baseUrl}${CSRF_PATH}`, { credentials: 'include', signal: patience() }),
     );
     const body = await readJson(response);
     if (!response.ok) throw errorFromResponse(response, body);

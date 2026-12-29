@@ -13,7 +13,6 @@ a redeploy. Keys:
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import re
 from dataclasses import dataclass, field
@@ -22,7 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from thinktrace_api.config import Settings, SignupMode
-from thinktrace_api.db import Database
+from thinktrace_api.db import Database, within
 from thinktrace_api.models import FeatureFlag
 from thinktrace_api.viewer import Viewer
 
@@ -118,9 +117,13 @@ async def load_flags(db: AsyncSession, settings: Settings) -> Flags:
 async def load_flags_or_defaults(database: Database, settings: Settings) -> Flags:
     """For GET /health: the stored switches if the database answers quickly, otherwise the
     environment's (for example before the first migration has created the table)."""
-    try:
-        async with asyncio.timeout(FLAG_TIMEOUT_SECONDS), database.sessions() as db:
+
+    async def stored() -> Flags:
+        async with database.sessions() as db:
             return await load_flags(db, settings)
+
+    try:
+        return await within(FLAG_TIMEOUT_SECONDS, stored())
     except Exception:
         logger.warning("feature flags could not be read; showing the environment defaults")
         return Flags.from_settings(settings)

@@ -18,11 +18,13 @@ import uvicorn
 from email_validator import EmailNotValidError, validate_email
 from sqlalchemy import select
 
-from thinktrace_api import audit, migrate
+from thinktrace_api import audit, beta, migrate
 from thinktrace_api.alerts import alerts_from_settings
+from thinktrace_api.auth import second_step
 from thinktrace_api.auth.passwords import MAX_LENGTH as MAX_PASSWORD_LENGTH
 from thinktrace_api.auth.passwords import MIN_LENGTH as MIN_PASSWORD_LENGTH
 from thinktrace_api.auth.passwords import hash_password_sync
+from thinktrace_api.auth.sessions import revoke_all
 from thinktrace_api.config import REPO_ROOT, Settings, get_settings
 from thinktrace_api.content_import import ContentBundle, ContentError, ImportResult, import_bundle, load_content
 from thinktrace_api.content_import.audio_upload import upload_audio as run_audio_upload
@@ -513,6 +515,45 @@ def create_admin(
     typer.echo(messages[outcome])
 
 
+async def _reset_second_step(url: str, email: str) -> str:
+    database = Database.from_url(url)
+    try:
+        async with database.sessions() as session:
+            user = await session.scalar(select(User).where(User.email == email).with_for_update())
+            if user is None:
+                return "unknown"
+            if not await second_step.remove(session, user.id):
+                return "off"
+            # Whoever has the phone may also be signed in somewhere.
+            await revoke_all(session, user.id)
+            audit.record(
+                session,
+                "admin.second_step_off",
+                target_type="user",
+                target_id=user.id,
+                details={"via": "command line"},
+            )
+            await session.commit()
+            return "removed"
+    finally:
+        await database.dispose()
+
+
+@cli.command("reset-second-step")
+def reset_second_step(
+    email: Annotated[str, typer.Option("--email", help="The administrator's e-mail address.")],
+) -> None:
+    """For an administrator who lost both the phone and the recovery codes: turn the second step
+    off and sign them out everywhere. They set it up again after signing in. Only here, never over
+    HTTP: whoever runs this has the server already."""
+    outcome = asyncio.run(_reset_second_step(_database_url(get_settings()), email.strip()))
+    if outcome != "removed":
+        reason = "There is no account with" if outcome == "unknown" else "The second step is not on for"
+        typer.echo(f"{reason} {email.strip()}.", err=True)
+        raise typer.Exit(code=1)
+    typer.echo(f"The second step is off for {email.strip()}, who is signed out everywhere.")
+
+
 async def _create_invite(url: str, code: str, uses: int, days: int | None) -> None:
     database = Database.from_url(url)
     try:
@@ -537,6 +578,25 @@ def create_invite(
     asyncio.run(_create_invite(url, code, uses, days or None))
     lasting = f"for {days} days" if days else "with no expiry"
     typer.echo(f"Invite code (shown once), good for {uses} sign-up(s) {lasting}:\n{code}")
+
+
+@cli.command("beta-report")
+def beta_report(
+    since: Annotated[
+        datetime, typer.Option("--since", formats=["%Y-%m-%d"], help="Learners who joined from this day.")
+    ],
+) -> None:
+    """Count how far invited learners came (docs/beta). Counts only: no names, no answers."""
+
+    async def read(url: str) -> dict[str, list[beta.Line]]:
+        database = Database.from_url(url)
+        try:
+            async with database.sessions() as session:
+                return await beta.report(session, since.replace(tzinfo=UTC), datetime.now(UTC))
+        finally:
+            await database.dispose()
+
+    typer.echo(beta.as_text(asyncio.run(read(_database_url(get_settings())))))
 
 
 @cli.command("preflight")

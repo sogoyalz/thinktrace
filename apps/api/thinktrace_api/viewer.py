@@ -13,6 +13,7 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
+from thinktrace_api.auth.second_step import State, state
 from thinktrace_api.auth.sessions import find_session, refresh_if_due, session_token
 from thinktrace_api.db import DbSession
 from thinktrace_api.deps import AppSettings
@@ -28,6 +29,8 @@ class Viewer:
     display_name: str | None = None
     email_verified: bool = False
     session_id: uuid.UUID | None = None
+    # Of an administrator: whether a code from their phone is set up, and was given here.
+    second_step: State = "off"
 
     @property
     def signed_in(self) -> bool:
@@ -59,6 +62,7 @@ async def get_viewer(request: Request, db: DbSession, settings: AppSettings) -> 
         display_name=user.display_name,
         email_verified=user.email_verified_at is not None,
         session_id=session.id,
+        second_step=await state(db, user.id, session.second_step_at) if user.role == "admin" else "off",
     )
 
 
@@ -77,12 +81,22 @@ async def require_signed_in(viewer: CurrentViewer) -> Viewer:
     return viewer
 
 
-async def require_admin(viewer: CurrentViewer) -> Viewer:
+async def require_admin_account(viewer: CurrentViewer) -> Viewer:
+    """An administrator, with or without the second step: only for setting it up and giving it."""
     require_user_id(viewer)
     if not viewer.is_admin:
         raise AppError(403, "admin_only", "Only an administrator can do this.")
     return viewer
 
 
+async def require_admin(viewer: Annotated[Viewer, Depends(require_admin_account)], settings: AppSettings) -> Viewer:
+    if viewer.second_step == "needed":
+        raise AppError(403, "second_step_needed", "Give a code from your authenticator app first.")
+    if viewer.second_step == "off" and settings.admins_need_second_step:
+        raise AppError(403, "second_step_setup", "Set up an authenticator app first.")
+    return viewer
+
+
 SignedIn = Annotated[Viewer, Depends(require_signed_in)]
+AdminAccount = Annotated[Viewer, Depends(require_admin_account)]
 Admin = Annotated[Viewer, Depends(require_admin)]

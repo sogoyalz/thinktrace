@@ -74,6 +74,10 @@ class Settings(BaseSettings):
     # Send cookies over https only. None: on in staging and production, off locally (http).
     cookie_secure: bool | None = None
 
+    # Whether administrators must give a code from their phone before the admin pages open. None:
+    # yes in staging and production. Whoever has turned it on is asked in any case.
+    admin_second_step: bool | None = None
+
     # "Continue with Google": both from the project's page in the Google Cloud console. Without
     # them the button is not shown and the routes answer 404.
     google_client_id: str | None = None
@@ -183,6 +187,7 @@ class Settings(BaseSettings):
         "alert_email",
         "log_tracebacks",
         "cookie_secure",
+        "admin_second_step",
         "worker_in_api",
         mode="before",
     )
@@ -243,6 +248,10 @@ class Settings(BaseSettings):
     @property
     def secure_cookies(self) -> bool:
         return self.cookie_secure if self.cookie_secure is not None else self.is_deployed
+
+    @property
+    def admins_need_second_step(self) -> bool:
+        return self.admin_second_step if self.admin_second_step is not None else self.is_deployed
 
     @property
     def google_sign_in(self) -> bool:

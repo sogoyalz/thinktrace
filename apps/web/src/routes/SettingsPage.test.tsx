@@ -54,6 +54,17 @@ describe('Settings page', () => {
     );
   });
 
+  it('still offers UTC to somebody who moved away from it', async () => {
+    settingsApi({
+      'GET /api/v1/me/settings': () => Response.json({ ...SETTINGS, timezone: 'Asia/Tokyo' }),
+    });
+    renderRoutes(routes, '/settings');
+    const zone = await screen.findByRole('combobox', { name: 'Time zone' });
+    expect(zone).toHaveValue('Asia/Tokyo');
+    expect(within(zone).getAllByRole('option', { name: 'UTC' })).toHaveLength(1);
+    expect(within(zone).getAllByRole('option', { name: 'Asia/Tokyo' })).toHaveLength(1);
+  });
+
   it('saves each change as it is made and says so', async () => {
     const api = settingsApi();
     const user = userEvent.setup();

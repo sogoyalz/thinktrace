@@ -422,7 +422,8 @@ async def skills(db: AsyncSession, user_id: uuid.UUID, release_id: uuid.UUID) ->
 
 
 async def chapters(db: AsyncSession, user_id: uuid.UUID, release_id: uuid.UUID) -> tuple[Place | None, str | None]:
-    """The first course chapter not finished, and the title of the last one that was."""
+    """The first course chapter not finished, and the title of the one before it. Somebody who jumps
+    ahead can finish the third and not the first: then nothing comes before."""
     rows = (
         await db.execute(
             select(ContentItem.id, ContentItem.title, ContentItem.module_id, LessonProgress.completed_at)
@@ -439,19 +440,19 @@ async def chapters(db: AsyncSession, user_id: uuid.UUID, release_id: uuid.UUID) 
             .order_by(ContentItem.position)
         )
     ).all()
-    done = [row for row in rows if row.completed_at is not None]
-    following = next((row for row in rows if row.completed_at is None), None)
+    at = next((at for at, row in enumerate(rows) if row.completed_at is None), None)
+    following = None if at is None else rows[at]
     place = (
         None
         if following is None
         else Place("lesson", following.title, module_id=following.module_id, module_kind="course", id=following.id)
     )
-    return place, done[-1].title if done else None
+    return place, rows[at - 1].title if at else None
 
 
 async def facts(db: AsyncSession, user_id: uuid.UUID, release_id: uuid.UUID, moment: datetime) -> Facts:
     """Everything the suggestion rules look at."""
-    chapter, last = await chapters(db, user_id, release_id)
+    chapter, previous = await chapters(db, user_id, release_id)
     every = await problems(db, user_id, release_id)
     tried = {p.topic for p in every if p.tried}
     new = next((p for p in every if p.topic not in tried), None)
@@ -462,7 +463,7 @@ async def facts(db: AsyncSession, user_id: uuid.UUID, release_id: uuid.UUID, mom
             for skill in await skills(db, user_id, release_id)
         ],
         next_chapter=chapter,
-        last_chapter=last,
+        previous_chapter=previous,
         new_problem=None if new is None else Place("problem", new.title, id=new.id),
         new_topic=None if new is None else new.topic,
         tried_any_problem=bool(tried),

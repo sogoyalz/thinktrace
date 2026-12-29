@@ -3,6 +3,7 @@
  * behind it inert and closes it on Escape. Focus returns to whatever opened it.
  */
 import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { focusedOrPressed } from '../../lib/lastPressed.ts';
 import { Icon } from './Icon.tsx';
 
 interface DialogProps {
@@ -25,7 +26,7 @@ export function Dialog({ open, onClose, title, description, children, footer }: 
     const dialog = ref.current;
     if (dialog === null) return;
     if (open && !dialog.open) {
-      opener.current = document.activeElement;
+      opener.current = focusedOrPressed();
       dialog.showModal();
     } else if (!open && dialog.open) {
       dialog.close();

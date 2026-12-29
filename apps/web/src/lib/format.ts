@@ -34,6 +34,13 @@ export function formatWhen(iso: string): string {
   return WHEN.format(new Date(iso));
 }
 
+const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+
+/** "2026-12-20T18:30:00Z" -> "21 Dec", in the browser's time zone. */
+export function formatDate(iso: string): string {
+  return DATE.format(new Date(iso));
+}
+
 /** 1_500_000 ms -> "25 min"; under a minute -> "under 1 min". */
 export function formatMinutes(ms: number): string {
   const minutes = Math.round(ms / 60_000);

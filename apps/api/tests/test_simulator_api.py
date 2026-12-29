@@ -17,9 +17,19 @@ from tests import factories as f
 from tests.conftest import client_for
 from tests.content_seed import CLIP_KEY, CLIP_SHA, Seeded, build_app, seed_content
 from tests.test_feedback_api import work
-from tests.test_sessions_api import Learner, event, hint, started
+from tests.test_sessions_api import Learner, event, hint, note, started
 from thinktrace_api.config import REPO_ROOT
-from thinktrace_api.models import AudioClip, AudioGroup, Problem, Rubric, SimulatorPolicy, UserSettings
+from thinktrace_api.models import (
+    AudioClip,
+    AudioGroup,
+    Problem,
+    Recording,
+    Rubric,
+    SimulatorPolicy,
+    Transcript,
+    TranscriptSegment,
+    UserSettings,
+)
 from thinktrace_api.viewer import Viewer
 
 pytestmark = pytest.mark.anyio
@@ -139,7 +149,7 @@ async def test_the_script_has_the_rules_the_lines_and_the_key_idea(ada: Learner)
         "ivb-open-01": True,
         "fu-pair-sum-1": False,
         "sim-hint-direct": False,
-    }
+    } | {line["id"]: False for line in body["lines"] if line["id"].startswith("probe-")}
     assert body["lines"][0]["text"].startswith("Words of ")
     assert body["key_idea"]["name"] == "One pass with a complement map"
 
@@ -257,3 +267,132 @@ async def test_the_feedback_mentions_the_hints_and_code_before_an_approach(
     assert "before I saw an approach" in approach["explanation"]
     assert "You used 2 hints" in approach["explanation"] and "key idea" in approach["explanation"]
     assert approach["level"] == "not_observed"
+
+
+# --- questions about the learner's own words -------------------------------------------------
+
+STORE_FIRST = "I store each number in the map first and then look for its partner."
+
+
+async def listen(ada: Learner, sid: str, status: int = 200, **changes: Any) -> dict[str, Any]:
+    body = {"stage": "understanding", "signal": "proposes_optimal", "notes": STORE_FIRST, "said": []} | changes
+    response = await ada.send("POST", f"/sessions/{sid}/interview/listen", body)
+    assert response.status_code == status, response.text
+    assert status != 200 or response.headers["Cache-Control"] == "private, no-store"
+    answer: dict[str, Any] = response.json()
+    return answer
+
+
+async def test_the_interviewer_asks_about_what_was_written(ada: Learner) -> None:
+    sid = (await ada.start(mode="simulator"))["id"]
+    script = await ada.get(f"/sessions/{sid}/interview")
+    assert script["policy"]["probes"] == {
+        "signals": POLICY["probes"]["signals"],
+        "holds": ["answers"],
+        "uncounted": ["asks_clarification", "test_fails"],
+        "max_per_stage": 2,
+    }
+    asked = (await listen(ada, sid))["follow_up"]
+    assert asked == {
+        "id": "probe-pair-sum-store-first",
+        "why": "second_look",
+        "about": STORE_FIRST,
+        "about_is_note": True,
+    }
+    # Every question comes with its words, so nothing is missing when one is asked.
+    assert asked["id"] in {line["id"] for line in script["lines"]}
+    other = (await listen(ada, sid, notes="I would use a hash map."))["follow_up"]
+    assert other["id"] == "probe-how"
+    assert (await listen(ada, sid, notes=""))["follow_up"] is None
+    # Nothing of it is stored: only a recorded step is.
+    assert (await ada.get(f"/sessions/{sid}"))["resume"]["notes"] == {}
+
+
+async def test_the_interviewer_reads_the_text_of_a_recording_too(ada: Learner, session: AsyncSession) -> None:
+    sid = (await ada.start(mode="simulator"))["id"]
+    key = uuid.uuid4()
+    mic = {"recording_id": str(key), "segment_no": 1, "mime": "audio/webm"}
+    await ada.post_events(sid, [started(mode="simulator"), event(2, "mic.segment.started", mic)])
+    await f.add(
+        session,
+        Recording(
+            id=key,
+            user_id=ada.user.id,
+            session_id=uuid.UUID(sid),
+            segment_no=1,
+            mime="audio/webm",
+            status="final",
+        ),
+    )
+    transcript = Transcript(recording_id=key, revision=1, source="asr")
+    await f.add(session, transcript)
+    await f.add(session, TranscriptSegment(transcript_id=transcript.id, start_ms=0, end_ms=9, text=STORE_FIRST))
+    asked = (await listen(ada, sid, notes=""))["follow_up"]
+    # It says so, because a recording's words are never stored a second time.
+    assert (asked["id"], asked["about"], asked["about_is_note"]) == ("probe-pair-sum-store-first", STORE_FIRST, False)
+
+
+async def test_a_slip_from_before_a_change_of_plan_is_not_asked_about(ada: Learner) -> None:
+    sid = (await ada.start(mode="simulator"))["id"]
+    changed = "Actually I will change that: I look in the map first, then store the number, so it cannot match itself."
+    # The learner wrote the new sentence above the old one. The saved notes know which came first.
+    await ada.post_events(sid, [started(mode="simulator"), note(2, STORE_FIRST)])
+    asked = (await listen(ada, sid, notes=f"{changed} {STORE_FIRST}"))["follow_up"]
+    assert asked is None or asked["id"] != "probe-pair-sum-store-first"
+
+
+def _asking(seq: int, signal: str, stage: str, probe: str, why: str) -> dict[str, Any]:
+    follow_up = {"id": probe, "why": why, "about": STORE_FIRST}
+    payload = {"signal": signal, "say": [probe], "stage": stage, "hint_level": 0, "follow_up": follow_up}
+    return event(seq, "simulator.step", payload)
+
+
+@pytest.mark.parametrize(("depth", "follows"), [("light", False), ("standard", True), ("deep", True)])
+async def test_questions_are_recorded_resumed_and_checked(ada: Learner, depth: str, follows: bool) -> None:
+    sid = (await ada.start(mode="simulator", follow_ups=depth))["id"]
+    script = await ada.get(f"/sessions/{sid}/interview")
+    assert script["policy"]["probes"]["max_per_stage"] == POLICY["probes"]["max_per_stage"][depth]
+    first = step_events(FIXTURE)[0]
+    events = [
+        started(mode="simulator"),
+        first,
+        _asking(3, "proposes_optimal", "approach", "probe-pair-sum-store-first", "second_look"),
+        _asking(4, "answers", "approach", "probe-pair-sum-second-finds-first", "reason"),
+    ]
+    await ada.post_events(sid, events)
+    resumed = (await ada.get(f"/sessions/{sid}"))["resume"]["interview_steps"]
+    assert resumed[1]["follow_up"] == events[2]["payload"]["follow_up"]
+    assert (resumed[0]["follow_up"], resumed[0]["covered"]) == (None, None)
+    response = await ada.send("POST", f"/sessions/{sid}/finish", {"last_seq": 4})
+    interview = response.json()["result_summary"]["interview"]
+    assert (interview["stage"], interview["follows_rules"]) == ("approach", follows)
+
+
+async def test_a_release_from_before_follow_ups_goes_on_as_it_did(
+    ada: Learner, session: AsyncSession, content: Seeded
+) -> None:
+    policy = await session.get_one(SimulatorPolicy, (content.release_id, "default"))
+    policy.body = {name: value for name, value in POLICY.items() if name != "probes"}
+    await session.flush()
+    sid = (await ada.start(mode="simulator"))["id"]
+    script = await ada.get(f"/sessions/{sid}/interview")
+    assert script["policy"]["probes"] is None
+    assert not [line for line in script["lines"] if line["id"].startswith("probe-")]
+    assert await listen(ada, sid) == {"follow_up": None, "covered": []}
+
+
+async def test_listening_is_private_limited_and_only_for_interviews(
+    ada: Learner, connection: AsyncConnection, session: AsyncSession
+) -> None:
+    sid = (await ada.start(mode="simulator"))["id"]
+    assert (await listen(ada, (await ada.start())["id"], 409))["error"]["code"] == "not_an_interview"
+    for wrong in ({"notes": "x" * 20_001}, {"code": "x" * 70_000}, {"stage": "../x"}, {"said": ["a"] * 501}, {"x": 1}):
+        await listen(ada, sid, 422, **wrong)
+    client, other = await _learner(connection, session)
+    async with client:
+        await listen(other, sid, 404)
+    codes = [
+        (await ada.send("POST", f"/sessions/{sid}/interview/listen", {"stage": "a", "signal": "b"})).status_code
+        for _ in range(61)
+    ]
+    assert codes[0] == 200 and codes[-1] == 429

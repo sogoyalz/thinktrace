@@ -3,7 +3,8 @@
 Plain ASGI classes (not BaseHTTPMiddleware) so streaming bodies and uploads in later steps
 pass through untouched. Order, outermost first (see main.create_app):
 
-    RequestContext -> SecurityHeaders -> CORS -> HostCheck -> BodySizeLimit -> UnhandledError -> routes
+    RequestContext -> SecurityHeaders -> CORS -> HostCheck -> BodySizeLimit -> Deadline
+        -> UnhandledError -> routes
 
 CORS sits outside the host check and body limit so a browser can read those error responses too,
 and UnhandledError sits innermost so a 500 still gets CORS and security headers.
@@ -11,6 +12,7 @@ and UnhandledError sits innermost so a 500 still gets CORS and security headers.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 import time
@@ -19,8 +21,10 @@ from collections.abc import Iterable
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from thinktrace_api.db import leave_behind
 from thinktrace_api.errors import DEFAULT_CODES, PayloadTooLarge, error_response, internal_error_response
 from thinktrace_api.request_context import REQUEST_ID_HEADER, choose_request_id, request_id_var
+from thinktrace_api.vitals import Vitals
 
 access_logger = logging.getLogger("thinktrace_api.access")
 error_logger = logging.getLogger("thinktrace_api.errors")
@@ -48,8 +52,9 @@ class RequestContextMiddleware:
     resort for an exception raised by the middleware itself (UnhandledErrorMiddleware handles
     errors from routes)."""
 
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, *, vitals: Vitals | None = None) -> None:
         self.app = app
+        self.vitals = vitals
         self._warned = False
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
@@ -85,6 +90,10 @@ class RequestContextMiddleware:
                 raise
             await internal_error_response()(scope, receive, send_with_id)
         finally:
+            took = round((time.perf_counter() - started) * 1000, 1)
+            # Uptime checks come often and cost nothing: they would hide how learners fare.
+            if self.vitals is not None and not scope["path"].startswith("/health"):
+                self.vitals.note(took, status)
             access_logger.info(
                 "request",
                 extra={
@@ -92,7 +101,7 @@ class RequestContextMiddleware:
                     # Path only: query strings can hold search text and other user input.
                     "path": scope["path"],
                     "status": status,
-                    "duration_ms": round((time.perf_counter() - started) * 1000, 1),
+                    "duration_ms": took,
                 },
             )
             request_id_var.reset(token)
@@ -223,6 +232,64 @@ class BodySizeLimitMiddleware:
             return message
 
         await self.app(scope, limited_receive, send)
+
+
+class DeadlineMiddleware:
+    """Answer 503 when the work behind a request does not end in time, so that a database or a
+    bucket that hangs gives learners an error they can act on, not a page that loads for ever.
+
+    The clock starts when the whole body has arrived: a slow connection is not our delay. An
+    answer that has begun, such as a long download, may go on. Paths that match a pattern in
+    `longer` have their own limit."""
+
+    def __init__(self, app: ASGIApp, *, seconds: float, longer: Iterable[tuple[re.Pattern[str], float]] = ()) -> None:
+        self.app = app
+        self.seconds = seconds
+        self.longer = tuple(longer)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        seconds = max([self.seconds, *(limit for path, limit in self.longer if path.fullmatch(scope["path"]))])
+        begun = given_up = False
+        arrived = asyncio.Event()
+        headers = Headers(scope=scope)
+        if headers.get("content-length", "0") == "0" and "transfer-encoding" not in headers:
+            arrived.set()  # there is no body, and the route may never ask for one
+
+        async def watched_receive() -> Message:
+            message = await receive()
+            if not message.get("more_body", False):
+                arrived.set()
+            return message
+
+        async def watched_send(message: Message) -> None:
+            nonlocal begun
+            if not given_up:
+                begun = True
+                await send(message)
+
+        work = asyncio.ensure_future(self.app(scope, watched_receive, watched_send))
+        body = asyncio.ensure_future(arrived.wait())
+        try:
+            await asyncio.wait({work, body}, return_when=asyncio.FIRST_COMPLETED)
+            await asyncio.wait({work}, timeout=seconds)
+            if work.done() or begun:
+                await work
+                return
+        except asyncio.CancelledError:
+            leave_behind(work)
+            raise
+        finally:
+            body.cancel()
+        given_up = True
+        leave_behind(work)
+        error_logger.error(
+            "a request took too long", extra={"method": scope["method"], "path": scope["path"], "seconds": seconds}
+        )
+        answer = error_response(503, "too_slow", "This took too long. Try again in a moment.", retryable=True)
+        await answer(scope, receive, send)
 
 
 class UnhandledErrorMiddleware:

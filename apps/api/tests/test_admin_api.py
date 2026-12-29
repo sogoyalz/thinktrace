@@ -103,6 +103,18 @@ async def test_every_admin_route_is_for_admins_only(connection: AsyncConnection,
             assert (refused.status_code, refused.json()["error"]["code"]) == (403, "admin_only"), (method, path)
 
 
+async def test_every_admin_route_waits_for_the_second_step(
+    connection: AsyncConnection, owner: Learner, content: Seeded
+) -> None:
+    waiting = Viewer(user_id=owner.user.id, email=owner.user.email, role="admin", second_step="needed")
+    app = build_app(connection, viewer=waiting)
+    async with client_for(app) as client:
+        for method, path in admin_routes(app):
+            url = filled(path, content.release_id).removeprefix(V1)
+            refused = await Learner(client, owner.user).send(method, url, {})
+            assert (refused.status_code, refused.json()["error"]["code"]) == (403, "second_step_needed"), (method, path)
+
+
 async def _private_work(session: AsyncSession, user: User, release_id: uuid.UUID) -> None:
     """A learner's work with the same words wherever words can be."""
     practice = f.practice_session(user.id, release_id, status="review_ready", duration_ms=60_000)
@@ -197,6 +209,9 @@ async def test_overview_and_statistics_count_the_work(
     assert (found["worker"], found["worker_seen_at"]) == ("stopped", None)
     assert found["release"]["id"] == str(content.release_id)
     assert len(found["days"]) == 14
+    server = (await owner.get("/admin/overview"))["server"]  # the first answer is now counted
+    assert server["answers"] >= 1 and server["failed"] == 0 and server["memory_mb"] > 0
+    assert server["p50_ms"] <= server["p95_ms"] <= server["slowest_ms"]
     assert (found["days"][-1]["sessions"], found["days"][-1]["attempts"]) == (1, 1)
 
     stats = await owner.get("/admin/sessions/stats?days=7")

@@ -46,11 +46,17 @@ TOKEN_PER_IP = Rule("token:ip", 10, 60)
 VERIFY_EMAIL_PER_USER = Rule("verify-email:user", 3, 3600)
 CHANGE_EMAIL_PER_USER = Rule("change-email:user", 5, 3600)
 CLIP_REPORT_PER_USER = Rule("clip-report:user", 20, 3600)
+# Codes for the second step have six digits, and three of them work at any moment: at 50 tries a
+# day, somebody who has the password would need years.
+SECOND_STEP_PER_MINUTE = Rule("second-step:user", 5, 60)
+SECOND_STEP_PER_DAY = Rule("second-step-day:user", 50, 24 * 3600)
 DELETE_ACCOUNT_PER_USER = Rule("delete-account:user", 5, 3600)
 EXPORT_PER_USER = Rule("export:user", 5, 24 * 3600)
 # New practice sessions and saved answers: many times what a day of practice needs.
 SESSIONS_PER_USER = Rule("sessions:user", 200, 24 * 3600)
 ATTEMPTS_PER_USER = Rule("attempts:user", 1000, 24 * 3600)
+# The interviewer reads the learner's words after a button or a test run.
+LISTEN_PER_USER = Rule("listen:user", 60, 60)
 # Every change a signed-in user makes. A practice session sends a batch every few seconds and a
 # recording a piece every five, also after being offline for a while: far below this.
 WRITES_PER_USER = Rule("writes:user", 600, 60)

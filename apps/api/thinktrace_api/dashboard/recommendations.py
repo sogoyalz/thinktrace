@@ -63,8 +63,8 @@ class Facts:
     due: int = 0
     parts: Sequence[Part] = ()
     next_chapter: Place | None = None
-    # None before the first chapter is finished.
-    last_chapter: str | None = None
+    # The finished one right before it. None when the next chapter is the first.
+    previous_chapter: str | None = None
     new_problem: Place | None = None
     new_topic: str | None = None
     tried_any_problem: bool = False
@@ -111,12 +111,16 @@ def weakest_part(facts: Facts) -> Recommendation | None:
             return None
         drill = next((s.drill for s in lately if s.drill is not None), None)
         if drill is not None:
-            return Recommendation(
-                "weakest_part",
-                drill.title,
-                f"feedback found less for {_lower(part.name)} than for the other parts of your recent sessions.",
-                drill,
-            )
+            others = [r[0] for r in rated if r[2] is not part]
+            if others and found < min(others):
+                reason = (
+                    f"feedback found less for {_lower(part.name)} than for the other parts of your recent sessions."
+                )
+            else:
+                # Nothing to compare with, or another part went as badly and has no drill.
+                gaps = sum(s.level != FOUND for s in lately)
+                reason = f"feedback found gaps in {_lower(part.name)} in {_times(gaps, 'recent session')}."
+            return Recommendation("weakest_part", drill.title, reason, drill)
     return None
 
 
@@ -141,8 +145,8 @@ def next_chapter(facts: Facts) -> Recommendation | None:
         return None
     reason = (
         "the course teaches how to explain your thinking, one short chapter at a time."
-        if facts.last_chapter is None
-        else f"it comes after “{facts.last_chapter}”, the last chapter you finished."
+        if facts.previous_chapter is None
+        else f"it comes after “{facts.previous_chapter}”, which you finished."
     )
     return Recommendation("next_chapter", facts.next_chapter.title, reason, facts.next_chapter)
 

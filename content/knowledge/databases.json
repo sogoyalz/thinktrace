@@ -11,7 +11,7 @@
       "key_points": [
         "an index is an extra sorted structure, often a B-tree, that finds rows by a column without scanning the whole table",
         "lookups and range queries on the indexed column go from linear to roughly logarithmic",
-        "every insert, update and delete must also update the index, so writes get slower",
+        "every insert and delete, and every update of an indexed column, must also change the index, so writes get slower",
         "indexes use storage, and an index on a column that is rarely filtered on is pure cost"
       ],
       "follow_ups": [
@@ -427,7 +427,7 @@
       "level": "core",
       "question": "Indexes make reads faster. What do they cost?",
       "key_points": [
-        "every insert, update and delete must also update each index on the table",
+        "every insert and delete must also change each index on the table, and an update those that hold a changed column or a new row position",
         "indexes use disk and memory, and compete with table data for the cache",
         "the planner may pick a poor index, and unused indexes still cost on every write",
         "index what queries actually filter, join and sort on, and remove indexes nothing uses"

@@ -143,8 +143,8 @@ def test_a_linear_time_is_set_beside_the_code() -> None:
 
 
 def test_a_way_that_the_rules_do_not_know_counts_only_when_the_tests_passed() -> None:
-    facts = load_facts("top-k-frequent")
-    record = record_of("I count and then run quickselect on the counts until the k largest are on one side.")
+    facts = load_facts("cycle-check")
+    record = record_of("I reverse the links while I walk the list, and look whether I end up back at the head.")
 
     def approach(status: str | None) -> tuple[str, str]:
         runs = [RunFact("run", 1_000_000, 1, "submit", status, 9 if status == "pass" else 3, 9)] if status else []
@@ -195,19 +195,20 @@ def test_a_step_that_checks_something_is_still_the_approach(problem: str, words:
 @pytest.mark.parametrize(
     ("problem", "words", "level"),
     [
-        ("course-order", "The time is V plus E.", "unchecked"),
-        ("course-order", "That's V plus E time.", "unchecked"),
-        ("shortest-grid-route", "Rows times columns time and space.", "unchecked"),
-        ("fewest-coins", "Time is amount times the number of coins, and space is the amount.", "unchecked"),
+        ("course-order", "The time is V plus E.", "partly"),
+        ("course-order", "That's V plus E time.", "partly"),
+        ("shortest-grid-route", "Rows times columns time and space.", "partly"),
+        ("fewest-coins", "Time is amount times the number of coins, and space is the amount.", "partly"),
         ("anagram-groups", "Sorting each word costs k log k, so n times k log k in total.", "unchecked"),
-        ("top-k-frequent", "n plus d log k.", "unchecked"),
+        ("top-k-frequent", "n plus d log k.", "partly"),
         # No cost, or one that is denied:
         ("pair-sum", "Every time I add left plus right and compare it with the target.", "not_observed"),
         ("pair-sum", "It takes three times longer.", "not_observed"),
         ("pair-sum", "It is not O(n log n).", "not_observed"),
     ],
 )
-def test_a_cost_of_two_sizes_is_quoted_and_not_judged(problem: str, words: str, level: str) -> None:
+def test_a_cost_of_two_sizes_is_quoted(problem: str, words: str, level: str) -> None:
+    """One of the problem's usual costs is recognised in words too. Where it comes from is still missing."""
     assert _cost(problem, words) == level
 
 

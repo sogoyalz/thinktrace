@@ -64,6 +64,19 @@
       "expected": true
     },
     {
+      "id": "repeat-of-the-largest",
+      "kind": "edge",
+      "input": {
+        "nums": [
+          5,
+          4,
+          5,
+          2
+        ]
+      },
+      "expected": true
+    },
+    {
       "id": "all-equal",
       "kind": "edge",
       "input": {

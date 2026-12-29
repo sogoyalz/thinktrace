@@ -8,15 +8,17 @@ ThinkTrace is a website for practising technical interviews. It trains the part 
 
 ![The front page, with an example session that connects what was said to the code](docs/images/home.png)
 
-**Status: version 0.9.0.** All parts are built and work on your own computer. The site is not online; [one command](docs/SHARING.md) gives a copy of it a temporary public link. No person has approved the teaching content yet, the feedback has not been compared with what people would say, and the site has not been tried on a real phone. That is why this is not 1.0. [STATUS.md](docs/STATUS.md) has the details.
+**Status: version 0.9.0.** All parts are built and work on your own computer. The site is not online; [one command](docs/SHARING.md) gives a copy of it a temporary public link. No person has approved the teaching content yet, the feedback has not been compared with what people would say, nobody but its owner has used it, and it has not been tried on a real phone. That is why this is not 1.0. [STATUS.md](docs/STATUS.md) has the details.
 
 - [Why it exists](#why-it-exists)
 - [How it works](#how-it-works)
+- [The interviewer and the feedback](#the-interviewer-and-the-feedback)
 - [What is inside](#what-is-inside)
 - [What it does not do](#what-it-does-not-do)
 - [Run it on your computer](#run-it-on-your-computer)
 - [How it is built](#how-it-is-built)
 - [Tests](#tests)
+- [What comes next](#what-comes-next)
 - [Contributing](#contributing)
 - [More documents](#more-documents)
 
@@ -59,11 +61,31 @@ You find an input that fails, fix your own copy, run it in the browser and expla
 
 ### The bigger idea
 
-The goal is to connect what you said, what you wrote and which tests you ran on one timeline. Feedback points to the exact moment it is about, and you can replay the session from there. You can take a full mock interview, with an interviewer who responds to what you do, and record yourself while you talk. Written answers are compared with their key points, with your own sentence shown for each one found. The comparison follows fixed rules and looks at words, not meaning, so it gives no score.
+The goal is to connect what you said, what you wrote and which tests you ran on one timeline. Feedback points to the exact moment it is about, and you can replay the session from there. You can take a full mock interview, with an interviewer who asks about your own words, and record yourself while you talk.
 
 ![The practice room: the problem, the code editor and the tests](docs/images/practice-room.png)
 
 ![The review: one thing to do next, and findings that each quote the learner's own words](docs/images/review.png)
+
+## The interviewer and the feedback
+
+Both work by fixed rules. No language model reads, writes or judges anything, and nothing you say leaves the server.
+
+![A mock interview: the interviewer asks about a sentence in the notes](docs/images/interview.png)
+
+**The interviewer** goes through six stages, from understanding the problem to summing up. After each step it reads your notes, and the text of a recording if there is one, and picks the one thing most worth asking about: a statement that does not hold, words that do not fit your code, a cost without its memory, a step without a reason. It quotes your sentence, asks once, and goes on. With nothing to ask, or no connection, it follows its script. It never says that something is right or wrong. [INTERVIEWER.md](docs/INTERVIEWER.md)
+
+**The feedback** looks for six parts of a good explanation. For each part it shows the sentence, code or test run it rests on, says what the rules cannot know, and has a button for "This is wrong". It gives no score, because an earlier version did, and an audit showed that the numbers followed words and not reasoning. [FEEDBACK.md](docs/FEEDBACK.md)
+
+How good is it? Measured on 464 written cases, each labelled before the rules first saw it:
+
+| | Before | Now |
+|---|---:|---:|
+| Cases where it said what the label says | 112 of 464 | 319 of 464 |
+| Wrong statements it asked about | 66 of 243 | 171 of 243 |
+| Its praise that was deserved | – | 145 of 166 |
+
+So it still misses about 3 of 10 wrong statements, and 1 in 8 times it praises something it should not. The labels are the project's own, not other people's. [How this was measured](docs/release/03_FEEDBACK_EVALUATION.md)
 
 ## What is inside
 
@@ -119,37 +141,27 @@ Everything also works as text, so sound and a microphone are never required. The
 
 ### First time
 
-1. Install the packages, from the top folder of the repository:
+1. Start Docker. With Colima, run `colima start`.
+
+2. From the top folder of the repository, install everything and load the content:
 
    ```bash
-   pnpm install
-   (cd apps/api && uv sync)
+   pnpm bootstrap
    ```
 
-2. Start Docker. With Colima, run `colima start`.
-
-3. Start the database, the API and the website together:
+3. Start the API and the website:
 
    ```bash
    pnpm dev
    ```
 
-4. In a second terminal, load the content. Until this is done, the pages have nothing to show.
-
-   ```bash
-   cd apps/api
-   export DATABASE_URL=postgresql://thinktrace:thinktrace_dev@127.0.0.1:5433/thinktrace
-   uv run thinktrace-api import-content --activate
-   ```
-
-5. Open http://127.0.0.1:5173.
+4. Open http://127.0.0.1:5173.
 
 No settings file is needed. `.env.example` lists every setting, if you want to change one.
 
 ### After that
 
-- `pnpm dev` starts everything. Ctrl-C stops the API and the website; the database keeps running until `pnpm db:down`.
-- Run step 4 again when the files in `content/` change.
+- `pnpm dev` starts everything, and loads the content again if its files changed. Ctrl-C stops the API and the website; the database keeps running until `pnpm db:down`.
 - E-mails are not sent. Each one is written to `.local/outbox/`; open the newest file to find its link.
 
 ### If something goes wrong
@@ -157,7 +169,8 @@ No settings file is needed. `.env.example` lists every setting, if you want to c
 | What you see | What to do |
 |---|---|
 | "Docker is not running" | Start Docker, then run `pnpm dev` again |
-| Pages say there is no content, or that it could not be loaded | Load the content (step 4) |
+| "Port 8765 is taken" | `pnpm dev` is running already, perhaps in another window |
+| Pages say there is no content, or that it could not be loaded | Look for "The content was not loaded" where `pnpm dev` runs: the reason is above it |
 | "Too many attempts" when signing in | Wait a minute. The API allows five sign-ins a minute from one address. |
 | Lessons have no sound | This is expected: the recordings are not in the repository. Every lesson also works as text. |
 
@@ -170,6 +183,31 @@ No settings file is needed. `.env.example` lists every setting, if you want to c
 | Database | PostgreSQL |
 | Running learners' Python | Pyodide, in a Web Worker inside the browser |
 | Tests | Vitest, Playwright, axe and pytest |
+| Hosting | Docker; rehearsed locally, not deployed |
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[Website] <-->|code, results| PY[Python in a worker]
+    UI <--> DB1[(Work not sent yet)]
+  end
+  subgraph Server
+    API[API] <--> PG[(PostgreSQL)]
+    W[Worker: feedback, sound, copies] <--> PG
+    API & W <--> ST[(Private files)]
+  end
+  C[Content files] -->|checked, imported| PG
+  UI <-->|events in batches| API
+```
+
+Some parts that were interesting to build:
+
+- **A session is a list of numbered events**, never a final state. The browser keeps each event in its own database until the server has it, so a lost connection loses nothing and sending twice does no harm. The replay rebuilds the code of any moment from the list.
+- **No server runs a learner's code.** Python runs in a worker under its own security policy, with limits on time, output and memory. An endless loop is stopped and the editor stays usable.
+- **The interviewer's rules exist three times**, in the browser, the API and the content tools, and shared test cases hold them to the same answers. So an interview goes on without a connection.
+- **Going back is rehearsed.** One command builds the production container, freezes its database, loses it, brings it back from an encrypted copy, and then puts the previous version on the new database. It found two faults that no other test had.
+
+Measured on one Mac, not with real visitors: the largest part of the front page shows after 1.6 s on a slowed-down connection and processor, a press is answered in 16 to 56 ms, and 95 of 100 answers of the API take 19 ms with 20 learners at once. [Speed](docs/release/11_PERFORMANCE.md)
 
 The content is kept as files. A command checks them and loads them into the database. The API sends them to the website and stores each learner's answers and progress.
 
@@ -190,18 +228,26 @@ The content is kept as files. A command checks them and loads them into the data
 Run these from the top folder:
 
 ```bash
-# Website: format, lint, types, tests and build
+# Website, API and content tools: format, lint, types, tests and build (needs Docker)
 pnpm check
-
-# API (needs the database: pnpm db:up)
-(cd apps/api && uv run ruff check . && uv run mypy && uv run pytest)
-
-# Content and audio tools
-uv run ruff check tools tests && uv run mypy && uv run pytest
 
 # The whole site in Chrome, about 15 minutes (needs Docker and Google Chrome)
 pnpm test:e2e
 ```
+
+`E2E_BROWSER=webkit` or `firefox` runs the same journeys in another engine. What ran, what failed first and why: [cross-browser](docs/release/10_CROSS_BROWSER_TESTING.md), [last full run](docs/release/19_REGRESSION_RESULTS.md).
+
+## What comes next
+
+| Step | Who |
+|---|---|
+| A small beta with 10 to 20 students ([ready to hand out](docs/beta/README.md)) | The owner invites |
+| Two people rate the feedback, apart from each other ([kit](docs/evaluation/README.md)) | Two reviewers |
+| Somebody who teaches this reads the problems and lessons | A reviewer |
+| Real phones, a real microphone, a screen reader | People with the devices |
+| Hosting, e-mail and a domain, about $15 a month for a beta ([costs](docs/release/14_HOSTING_COSTS.md)) | The owner decides |
+
+Version 1.0 waits for these. What is judged and how: [the decision](docs/release/21_VERSION_1_RELEASE_DECISION.md).
 
 ## Audio
 

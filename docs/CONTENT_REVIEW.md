@@ -12,6 +12,28 @@ How a person reviews the words and the sound, and what programs have done alread
 
 `"review_status": "approved"` in the audio scripts is none of these. It is the owner's yes to spending credits on that script.
 
+## Where each item stands
+
+`python -m tools.content_review status` ends with one word for each item. It is worked out each time and never typed in by hand:
+
+| State | When | Now |
+|---|---|---:|
+| Unreviewed | No person has decided, and no program runs it | 953 |
+| Automatically checked | The tests run its code and compare the results: solutions, debugging challenges, the interviews that are replayed | 108 |
+| Human review pending | It is on the starter list, or was approved and has changed since | 25 |
+| Human approved | A person said yes to exactly this text | 0 |
+| Revision required | A person asked for a change, or said no | 0 |
+
+"Automatically checked" is about the code. It does not say that the explanation next to it is good.
+
+## Are the problems' tests strong enough?
+
+```bash
+uv run python -m tools.broken_solutions
+```
+
+It breaks each reference solution in one small place at a time (a `<` becomes `<=`, a line is left out) and runs the problem's tests. If they still pass, it compares the broken solution with the right one on 600 random inputs. A difference means that a test is missing, because a learner's wrong solution could pass in the same way. Run it after changing a problem's tests. It takes about 15 seconds.
+
 ## The words
 
 ```bash
@@ -84,3 +106,7 @@ Found, and left as it is:
 
 - **The recording `onb-04`** says "Your recordings stay on this device unless you choose to export them." On a hosted site that would be false: recordings go to the server. No page plays the welcome recordings, so nobody hears it. Do not use it without a new recording.
 - **The review list lacked the 120 spoken exercises' written answers.** They are on it now, so it grew from 966 to 1,086 items.
+
+## What was read on 29 December 2026
+
+A second time, for technical mistakes, with computer help: the 30 problems with their hints and approaches, the 287 knowledge answers and the 30 debugging challenges. **No item is marked because of it.** The results are in [the content report](release/05_CONTENT_REVIEW.md).

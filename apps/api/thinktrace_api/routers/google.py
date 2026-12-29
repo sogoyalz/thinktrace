@@ -41,13 +41,15 @@ from thinktrace_api.errors import AppError
 from thinktrace_api.flags import load_flags
 from thinktrace_api.legal import check_version
 from thinktrace_api.mailer import Email, send_quietly
-from thinktrace_api.models import GoogleAccount, User, UserSettings
+from thinktrace_api.models import GoogleAccount, User
 from thinktrace_api.routers.auth import (
     DisplayName,
+    SignupZone,
     UserOut,
     add_consents,
     clean_name,
     consume_invite,
+    new_settings,
     start_session,
     unchanged_since,
     user_out,
@@ -96,6 +98,7 @@ class GoogleSignupIn(BaseModel):
     display_name: DisplayName
     terms_version: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9._-]+$")
     invite_code: str | None = Field(default=None, min_length=1, max_length=100)
+    timezone: SignupZone = None
 
 
 class GoogleLinkIn(BaseModel):
@@ -324,7 +327,7 @@ async def signup(
             409, "email_taken", "An account with this e-mail already exists. Continue with Google again."
         ) from None
     await _connect(db, user.id, note["subject"])
-    db.add(UserSettings(user_id=user.id))
+    db.add(new_settings(user.id, body.timezone))
     add_consents(db, user.id, body.terms_version)
     token, session = await start_session(db, settings, request, user)
     verify_token = None if theirs_now or not settings.sends_email else await issue_token(db, user.id, "verify")

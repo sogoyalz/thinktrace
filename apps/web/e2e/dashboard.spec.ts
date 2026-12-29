@@ -19,7 +19,9 @@ test('the dashboard follows what the learner does', async ({ page }) => {
   await expect(answered).toHaveCount(0);
   await expectNoAxeViolations(page);
 
-  await page.getByRole('main').getByRole('link', { name: 'Concurrency', exact: false }).click();
+  // Areas without an answer yet are folded away; another journey may have begun some.
+  await page.getByText(/^(Lessons, questions and drills|Other areas): \d+ not started/).click();
+  await page.getByRole('main').getByRole('link', { name: 'Concurrency' }).click();
   await page.getByRole('searchbox', { name: 'Search questions' }).fill('race condition');
   await page.keyboard.press('Enter');
   await page.getByRole('link', { name: QUESTION }).click();
@@ -37,4 +39,44 @@ test('the dashboard follows what the learner does', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   expect(await page.evaluate<number>('document.documentElement.scrollWidth')).toBe(360);
   await expectNoAxeViolations(page);
+});
+
+test.describe('in a browser far from UTC', () => {
+  test.use({ timezoneId: 'Asia/Tokyo' });
+
+  test('an account on UTC is asked which day it follows, and nothing changes unasked', async ({
+    page,
+  }) => {
+    await signInAsSharedLearner(page);
+    const zone = page.getByRole('combobox', { name: 'Time zone' });
+    const choose = async (name: string) => {
+      await page.goto('/settings');
+      if ((await zone.inputValue()) === name) return;
+      await zone.selectOption(name);
+      await expect(page.getByText('Saved.')).toBeVisible();
+    };
+    await choose('UTC');
+    await page.goto('/dashboard');
+    const question = page.getByRole('region', { name: 'Your time zone' });
+    await expect(question.getByText(/a new day starts at 09:00 on your clock/)).toBeVisible();
+    await expectNoAxeViolations(page);
+    await page.goto('/settings');
+    await expect(zone).toHaveValue('UTC');
+
+    await page.goto('/dashboard');
+    await question.getByRole('button', { name: 'Yes, use Asia/Tokyo' }).click();
+    await expect(page.getByText('Your days now start at midnight in Asia/Tokyo.')).toBeVisible();
+    await expect(question).toHaveCount(0);
+    await page.goto('/settings');
+    await expect(zone).toHaveValue('Asia/Tokyo');
+
+    await choose('UTC');
+    await page.goto('/dashboard');
+    await question.getByRole('button', { name: 'Keep UTC' }).click();
+    await page.reload();
+    await expect(
+      page.getByText(/Your goal today|to go today|reached today|today$/).first(),
+    ).toBeVisible();
+    await expect(question).toHaveCount(0);
+  });
 });

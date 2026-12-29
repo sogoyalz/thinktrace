@@ -343,7 +343,7 @@ describe('the review of a session', () => {
         } satisfies Review),
     });
     expect(await screen.findByText('Some signs')).toBeVisible();
-    expect(screen.queryByText(/Nobody has checked whether/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Only fixed rules have read this/)).not.toBeInTheDocument();
   });
 
   it('leads back to the finding, and forgets the way once it is used', async () => {
@@ -356,6 +356,15 @@ describe('the review of a session', () => {
     await user.keyboard('{Enter}');
     expect(show).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Back to where you were' })).toBeNull();
+  });
+
+  it('leads back in Safari too, which does not focus a button that is clicked', async () => {
+    const { user } = open(`/review/${SESSION_ID}`);
+    const list = await screen.findByRole('list', { name: 'Feedback on each part' });
+    const show = within(list).getByRole('button', { name: 'Show 0:20 in the replay' });
+    fireEvent.click(show); // only the click: no focus comes with it
+    await user.click(screen.getByRole('button', { name: 'Back to where you were' }));
+    expect(show).toHaveFocus();
   });
 
   it('says that a result is from earlier code once the code has changed', async () => {
@@ -439,7 +448,7 @@ describe('the review of a session', () => {
     expect(within(list).getByText('Check this')).toBeVisible();
     expect(within(list).getByText('One pass with a map')).toBeVisible();
     const about = screen.getByRole('list', { name: 'What the question is about' });
-    expect(within(about).queryByText(/Shares words with/)).not.toBeInTheDocument();
+    expect(within(about).queryByText(/Read as:/)).not.toBeInTheDocument();
     const [approach] = within(list).getAllByText(/What this can’t tell you/, {
       selector: 'summary',
     });
@@ -447,9 +456,7 @@ describe('the review of a session', () => {
     expect(within(list).getByText(/cannot tell whether your description is right/)).toBeVisible();
     expect(screen.getByText(/This is not a grade/)).toBeVisible();
     // Said without a click, and once however much was found.
-    expect(screen.getAllByText(/Nobody has checked whether what you said is right/)).toHaveLength(
-      1,
-    );
+    expect(screen.getAllByText(/Only fixed rules have read this/)).toHaveLength(1);
     expect(document.body.textContent).not.toMatch(/\b[0-3] (of|out of|\/) 3\b/);
   });
 
@@ -459,7 +466,7 @@ describe('the review of a session', () => {
         Response.json({ ...REVIEW, status: 'outdated', findings: [] } satisfies Review),
       [`POST ${SESSION}/evaluate`]: () => Response.json(REVIEW, { status: 202 }),
     });
-    expect(await screen.findByText(/said more than they could know/)).toBeVisible();
+    expect(await screen.findByText(/feedback came from earlier rules/)).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Get feedback' }));
     expect(await screen.findByRole('list', { name: 'Feedback on each part' })).toBeVisible();
   });

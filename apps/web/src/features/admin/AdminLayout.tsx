@@ -1,6 +1,7 @@
 /** The frame around every admin page: links to the others beside or above the page itself. */
 import { NavLink, Outlet } from 'react-router';
 import { cx } from '../../lib/cx.ts';
+import { SecondStepGate } from '../secondStep/SecondStepGate.tsx';
 
 const LINKS = [
   ['/admin', 'Overview'],
@@ -17,6 +18,14 @@ const LINKS = [
 ] as const;
 
 export function AdminLayout() {
+  return (
+    <SecondStepGate>
+      <AdminFrame />
+    </SecondStepGate>
+  );
+}
+
+function AdminFrame() {
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:gap-10">
       <nav aria-label="Admin" className="lg:w-40 lg:shrink-0">

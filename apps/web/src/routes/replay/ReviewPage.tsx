@@ -18,7 +18,7 @@ import { type Recording, useSessionRecordings } from '../../features/recordings/
 import { ReplayView } from '../../features/replay/ReplayView.tsx';
 import { sessionReplay } from '../../features/replay/sessionReplay.ts';
 import { useReplay } from '../../features/replay/useReplay.ts';
-import { useDemos, useSessionEvents } from '../../features/review/api.ts';
+import { useDemos, useReview, useSessionEvents } from '../../features/review/api.ts';
 import { FindingsPanel } from '../../features/review/FindingsPanel.tsx';
 import { useTranscripts, wordsOf } from '../../features/transcripts/api.ts';
 import { TRANSCRIPT_HEADING } from '../../features/transcripts/heading.ts';
@@ -26,6 +26,7 @@ import { TranscriptPanel } from '../../features/transcripts/TranscriptPanel.tsx'
 import type { SessionEvent } from '../../lib/contracts/sessionEvents.ts';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatMinutes, formatWhen } from '../../lib/format.ts';
+import { useFirstAnswers } from '../../lib/useFirstAnswers.ts';
 
 const SPEAKERS = { interviewer: 'Interviewer', candidate: 'You' } as const;
 
@@ -155,11 +156,39 @@ function Reviewed({ detail, events, recordings }: ReviewedProps) {
   );
 }
 
+/** The replay and the feedback of a session that has ended. */
+function Ended({ detail }: { readonly detail: SessionDetail }) {
+  const events = useSessionEvents(detail.id);
+  const recordings = useSessionRecordings(detail.id);
+  // The feedback is above the replay, which would move down when it arrives.
+  const { waiting } = useFirstAnswers(useReview(detail.id));
+  if (events.isPending || recordings.isPending || waiting) {
+    return <Skeleton label="Loading your session" lines={8} />;
+  }
+  if (events.isError) {
+    return (
+      <ErrorState
+        title="Your session could not be loaded"
+        error={events.error}
+        onRetry={() => {
+          void events.refetch();
+        }}
+      />
+    );
+  }
+  return (
+    <>
+      {recordings.isError && (
+        <p role="alert">Your recordings could not be loaded, so the replay has no sound.</p>
+      )}
+      <Reviewed detail={detail} events={events.data} recordings={recordings.data ?? []} />
+    </>
+  );
+}
+
 function ReviewOf({ detail }: { readonly detail: SessionDetail }) {
   usePageTitle(`Review: ${detail.problem_title}`);
   const open = detail.status === 'active' || detail.status === 'draft';
-  const events = useSessionEvents(detail.id);
-  const recordings = useSessionRecordings(detail.id);
   const started = detail.started_at ?? detail.created_at;
   return (
     <div className="flex flex-col gap-10">
@@ -181,23 +210,8 @@ function ReviewOf({ detail }: { readonly detail: SessionDetail }) {
             Continue the session
           </ButtonLink>
         </Card>
-      ) : events.isPending || recordings.isPending ? (
-        <Skeleton label="Loading your session" lines={8} />
-      ) : events.isError ? (
-        <ErrorState
-          title="Your session could not be loaded"
-          error={events.error}
-          onRetry={() => {
-            void events.refetch();
-          }}
-        />
       ) : (
-        <>
-          {recordings.isError && (
-            <p role="alert">Your recordings could not be loaded, so the replay has no sound.</p>
-          )}
-          <Reviewed detail={detail} events={events.data} recordings={recordings.data ?? []} />
-        </>
+        <Ended detail={detail} />
       )}
     </div>
   );

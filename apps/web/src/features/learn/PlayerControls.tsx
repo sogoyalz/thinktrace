@@ -64,7 +64,9 @@ export function PlayerControls({
     ? PLAYBACK_RATES
     : [...PLAYBACK_RATES, { value: String(rate), label: `${String(rate)}×` }];
   return (
-    <div className="sticky top-0 z-10 -mx-4 border-y border-rule bg-surface px-4 py-2 sm:mx-0 sm:rounded-panel sm:border sm:px-3">
+    // Stays in view only where it leaves most of the screen for the words: not on a short phone, on
+    // its side or magnified.
+    <div className="top-0 z-10 -mx-4 border-y border-rule bg-surface px-4 py-2 sm:mx-0 sm:rounded-panel sm:border sm:px-3 [@media(min-height:38rem)]:sticky [@media(min-width:40rem)_and_(min-height:22rem)]:sticky">
       <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
         <button
           type="button"

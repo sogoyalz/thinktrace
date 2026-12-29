@@ -19,6 +19,7 @@ from thinktrace_api.feedback.matching import (
     says_otherwise,
     sentences,
 )
+from thinktrace_api.feedback.reading import is_word_list
 from thinktrace_api.feedback.sense import reads_as_sentences
 from thinktrace_api.feedback.session_rules import FOUND, GAP, NOT_OBSERVED, PARTLY, STRENGTH, UNOBSERVED, FindingLevel
 
@@ -37,6 +38,8 @@ REVIEW_LIST = "findings"
 LINES_APART = 1
 # A point with this share of its words there counts, whatever else the sentence fits.
 CLEAR_SHARE = 0.6
+# As long as the name of a thing gets: "least recently used".
+NAME_WORDS = 3
 
 
 @dataclass(frozen=True)
@@ -61,6 +64,8 @@ class AnswerCheck:
     mistakes: Sequence[PossibleMistake] = field(default=())
     # False when the words could not be read as sentences, so nothing was compared.
     readable: bool = True
+    # True when there was nothing but names of things in a row, which says nothing about any of them.
+    only_names: bool = False
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -69,6 +74,7 @@ class AnswerCheck:
             },
             "mistakes": [{"mistake": m.mistake, "quote": m.quote} for m in self.mistakes],
             "readable": self.readable,
+            "only_names": self.only_names,
         }
 
 
@@ -81,10 +87,13 @@ class ListFinding:
     explanation: str
 
 
-def _points(points: Sequence[str], texts: Sequence[str], question: str) -> list[PointMatch]:
+def _points(
+    points: Sequence[str], texts: Sequence[str], question: str, doubted: Mapping[str, float]
+) -> list[PointMatch]:
     """The points that were found. Points in one list often share words, so a sentence that fits
     one of them well is not also counted for another that it barely fits. A sentence that denies
-    a point, or says it about the wrong one of two compared things, does not make it."""
+    a point, or says it about the wrong one of two compared things, does not make it. Neither does
+    one that is nearer to a common mistake: `doubted` has how near it is."""
     things = compared(question, points)
     said = read_claims(texts, things)
     matches = {}
@@ -95,7 +104,7 @@ def _points(points: Sequence[str], texts: Sequence[str], question: str) -> list[
             return not says_otherwise(wanted, [c for claims in said[start : start + length] for c in claims])
 
         match = find_point(point, texts, fits=fits)
-        if match is not None:
+        if match is not None and match.share >= doubted.get(texts[match.start], 0.0):
             matches[at] = match
     best: dict[int, float] = {}
     for match in matches.values():
@@ -140,18 +149,24 @@ def check_answer(
     lists = {name: body[name] for name in names if body.get(name)}
     if not lists:
         return None
-    if not reads_as_sentences(texts):
-        return AnswerCheck(
-            {name: [] for name in lists}, {name: len(points) for name, points in lists.items()}, (), False
-        )
+    # Several lines of notes are a fair way to answer. One row of names, or a name on each line, says
+    # nothing about any of them.
+    bare = len(texts) == 1 or all(len(text.split()) <= NAME_WORDS for text in texts)
+    only_names = bare and all(is_word_list(text) for text in (texts if len(texts) == 1 else [", ".join(texts)]))
+    if only_names or not reads_as_sentences(texts):
+        nothing: dict[str, Sequence[PointMatch]] = {name: [] for name in lists}
+        sizes = {name: len(points) for name, points in lists.items()}
+        return AnswerCheck(nothing, sizes, (), readable=only_names, only_names=only_names)
     question = next((str(body[name]) for name in QUESTION_NAMES if body.get(name)), "")
     mistakes = []
+    doubted: dict[str, float] = {}
     for mistake in (body.get(mistakes_name) or []) if mistakes_name else []:
         match = find_mistake(mistake, texts)
         if match is not None:
             mistakes.append(PossibleMistake(mistake, texts[match.start]))
+            doubted[texts[match.start]] = max(match.share, doubted.get(texts[match.start], 0.0))
     return AnswerCheck(
-        {name: _points(points, texts, question) for name, points in lists.items()},
+        {name: _points(points, texts, question, doubted) for name, points in lists.items()},
         {name: len(points) for name, points in lists.items()},
         mistakes,
     )
@@ -165,7 +180,11 @@ def findings(check: AnswerCheck) -> list[ListFinding]:
         evidence = [{"kind": "answer", "point": m.point, "quote": m.quote} for m in found]
         if not found:
             text = "None of these points were found in your words. You may have made them in another way."
-            if not check.readable:
+            if check.only_names:
+                text = (
+                    "You named things, and said nothing about them yet. Write one sentence for the most important one."
+                )
+            elif not check.readable:
                 text = "Your words are in an order that could not be read as sentences, so they were not compared."
             made.append(ListFinding(name, UNOBSERVED, NOT_OBSERVED, evidence, text))
             continue

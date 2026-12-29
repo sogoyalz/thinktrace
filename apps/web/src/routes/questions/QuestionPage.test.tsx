@@ -114,6 +114,7 @@ describe('QuestionPage', () => {
     const auto_check = {
       points: { key_points: [{ point: 1, quote: 'Each write costs more.' }] },
       readable: true,
+      only_names: false,
       mistakes: [],
     };
     const { container, user } = setup(QUESTION, {

@@ -3120,8 +3120,8 @@
      "type": "test_run",
      "snapshot": "duplicate-check-strong-final",
      "turn": "duplicate-check-strong-14",
-     "passed": 9,
-     "total": 9,
+     "passed": 10,
+     "total": 10,
      "results": [
       {
        "case": "example-repeat",
@@ -3145,6 +3145,11 @@
       },
       {
        "case": "repeat-at-end",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "repeat-of-the-largest",
        "kind": "edge",
        "passed": true
       },
@@ -5315,8 +5320,8 @@
      "type": "test_run",
      "snapshot": "lru-cache-strong-final",
      "turn": "lru-cache-strong-14",
-     "passed": 7,
-     "total": 7,
+     "passed": 10,
+     "total": 10,
      "results": [
       {
        "case": "example",
@@ -5340,6 +5345,21 @@
       },
       {
        "case": "get-changes-order",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "put-changes-order",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "updated-key-leaves-in-its-turn",
+       "kind": "edge",
+       "passed": true
+      },
+      {
+       "case": "update-keeps-one-entry",
        "kind": "edge",
        "passed": true
       },

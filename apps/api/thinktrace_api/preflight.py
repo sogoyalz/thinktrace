@@ -28,7 +28,7 @@ from thinktrace_api.config import Settings
 from thinktrace_api.db import Database
 from thinktrace_api.flags import load_flags_or_defaults
 from thinktrace_api.mailer import MailError, SmtpMailer, mailer_from_settings
-from thinktrace_api.models import ContentRelease, User
+from thinktrace_api.models import ContentRelease, SecondStep, User
 from thinktrace_api.speech.engine import SpeechUnavailable, Whisper
 from thinktrace_api.storage import StorageError, storage_from_settings
 
@@ -89,6 +89,12 @@ async def check_database(settings: Settings) -> list[Result]:
             admins = await session.scalar(
                 select(func.count()).select_from(User).where(User.role == "admin", User.status == "active")
             )
+            without = await session.scalar(
+                select(func.count())
+                .select_from(User)
+                .outerjoin(SecondStep, SecondStep.user_id == User.id)
+                .where(User.role == "admin", User.status == "active", SecondStep.turned_on_at.is_(None))
+            )
         results.append(
             Result("content", "ok", f"release {active} is active")
             if active
@@ -99,6 +105,9 @@ async def check_database(settings: Settings) -> list[Result]:
             if admins
             else Result("admin", "note", "there is no admin account yet: run `thinktrace-api create-admin`")
         )
+        if without and settings.admins_need_second_step:
+            who = f"{without} admin account(s) have no authenticator app yet"
+            results.append(Result("second step", "note", f"{who}: the admin pages ask them to set one up"))
         flags = await load_flags_or_defaults(database, settings)
         sound = "ON: everyone can hear the recordings" if flags.audio_public else "off"
         results.append(Result("switches", "note", f"public audio is {sound}; sign-up is {flags.signup_mode}"))

@@ -8,12 +8,22 @@ from __future__ import annotations
 import uuid
 import zoneinfo
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
+from functools import lru_cache
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from thinktrace_api.models import DailyActivity, UserSettings
+
+
+@lru_cache(maxsize=1)
+def _time_zones() -> frozenset[str]:
+    return frozenset(zoneinfo.available_timezones())
+
+
+def is_known_zone(name: str) -> bool:
+    return name in _time_zones()
 
 
 async def user_zone(db: AsyncSession, user_id: uuid.UUID) -> tzinfo:

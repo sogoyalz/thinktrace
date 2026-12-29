@@ -8,7 +8,14 @@ import { join } from 'node:path';
 import { type Page, expect, test } from '@playwright/test';
 import { API as SERVER, SUFFIX } from './slot.ts';
 import { PACE, expectNoAxeViolations, signInAs, typeCode } from './support.ts';
-import { heardAs, speak } from './voice.ts';
+import {
+  BEEPING_MICROPHONE,
+  heardAs,
+  inChrome,
+  skipSpeech,
+  skipWithoutRecorder,
+  speak,
+} from './voice.ts';
 
 const API = `${SERVER}/api/v1`;
 /** Where scripts/e2e-api.sh keeps recordings. */
@@ -36,11 +43,7 @@ const SAID = [
 ];
 const VOICE = speak('interview-2', SAID.join(' '));
 
-test.use({ launchOptions: { args: heardAs(VOICE) } });
-test.skip(
-  ({ browserName }) => browserName !== 'chromium',
-  'only Chrome can play a file in place of a microphone, and lose its connection on demand',
-);
+if (inChrome) test.use({ launchOptions: { args: heardAs(VOICE) } });
 
 interface Finding {
   readonly criterion_id: string;
@@ -96,8 +99,14 @@ async function press(page: Page, ...names: string[]) {
 /** Sets an interview up, answering in this way, and starts it. */
 async function begin(page: Page, answer: RegExp): Promise<string> {
   await page.goto('/simulator?problem=pair-sum');
-  await page.getByRole('radio', { name: answer }).check();
-  await press(page, 'Go to the interview');
+  const go = page.getByRole('button', { name: 'Go to the interview' });
+  await expect(go).toBeVisible();
+  // A browser that cannot record has nothing to choose from, and says why.
+  const typingOnly = page.getByText('This browser cannot record a microphone');
+  if (answer.test('Type and code') && (await typingOnly.isVisible()))
+    await expect(page.getByRole('radio')).toHaveCount(0);
+  else await page.getByRole('radio', { name: answer }).check();
+  await go.click();
   await expect(page).toHaveURL(/\/practice\/session\/[0-9a-f-]{36}$/);
   await press(page, 'Start the interview');
   await expect(page.getByText('Stage 1 of 6: Understanding')).toBeVisible();
@@ -185,13 +194,14 @@ test('an interview answered only in the notes, in one sitting', async ({ page })
 test('an interview answered only out loud: the text fails, works, is corrected and deleted', async ({
   page,
 }) => {
+  test.skip(!inChrome, 'only Chrome can play a file in place of a microphone');
   const seconds = VOICE.seconds;
-  test.skip(seconds === null, 'This computer has no voice to record.');
+  skipSpeech(seconds === null, 'This computer has no voice to record.');
   const health = (await (await page.request.get(`${SERVER}/health`)).json()) as {
     flags: { transcription_ready: boolean };
   };
   const canListen = health.flags.transcription_ready;
-  test.skip(!canListen, 'The speech model is not installed.');
+  skipSpeech(!canListen, 'The speech model is not installed.');
   test.setTimeout(360_000 * PACE);
   await signInAs(page, 'e2e-speaks@example.com');
   await page.goto('/simulator?problem=pair-sum');
@@ -292,6 +302,8 @@ test('an interview goes on while the connection is gone, and nothing is lost', a
   context,
 }) => {
   test.setTimeout(240_000 * PACE);
+  await skipWithoutRecorder(page);
+  if (!inChrome) await page.addInitScript(BEEPING_MICROPHONE);
   await signInAs(page, 'e2e-types@example.com');
   const id = await begin(page, /^Speak and type/);
   const recorder = page.getByRole('region', { name: 'Recorder' });

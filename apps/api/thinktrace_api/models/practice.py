@@ -28,6 +28,7 @@ from thinktrace_api.models.base import (
 )
 
 SESSION_MODES = ("practice", "simulator", "explain_only", "debug")
+FOLLOW_UP_DEPTHS = ("light", "standard", "deep")
 SESSION_STATUSES = (
     "draft",
     "active",
@@ -61,6 +62,7 @@ class PracticeSession(Base):
         ForeignKeyConstraint(["release_id", "problem_id"], ["problems.release_id", "problems.id"], ondelete="RESTRICT"),
         one_of("mode", SESSION_MODES),
         one_of("status", SESSION_STATUSES),
+        one_of("follow_ups", FOLLOW_UP_DEPTHS),
         *non_negative("duration_ms", "final_revision", "event_count", "event_bytes"),
         # For removing a content release: the database looks for sessions that still use it.
         Index("ix_practice_sessions_problem", "release_id", "problem_id"),
@@ -81,7 +83,11 @@ class PracticeSession(Base):
     final_sha256: Mapped[str | None]
     submitted: Mapped[bool] = mapped_column(server_default=text("false"))
     # The setup page's choices (answer mode, timer, hint level, debug challenge); see routers/sessions.py.
+    # A new choice gets a column of its own: versions up to 0.9.0 refuse a key they do not know here,
+    # so after going back to one of them the learner's sessions could not be read.
     settings: Mapped[JsonObject] = mapped_column(server_default=text("'{}'::jsonb"))
+    # Mock interviews: how many questions about the learner's own words. None: as many as usual.
+    follow_ups: Mapped[str | None]
     # How much the event log holds: kept here so that the limits need not count the log each time.
     event_count: Mapped[int] = mapped_column(server_default=text("0"))
     event_bytes: Mapped[int] = mapped_column(BigInteger, server_default=text("0"))

@@ -333,9 +333,17 @@ class ReplayFile(Open):
     demos: Annotated[list[ReplayDemo], Field(min_length=1)]
 
 
+class SimulatorProbes(Open):
+    signals: TextList
+    holds: TextList
+    uncounted: TextList
+    max_per_stage: dict[Literal["light", "standard", "deep"], Annotated[int, Field(ge=0, le=5)]]
+
+
 class SimulatorPolicyFile(Open):
     start_stage: Text
     stages: TextList
     events: dict[str, Any]
     hint_ladder: dict[str, Any]
     rules: Annotated[list[Any], Field(min_length=1)]
+    probes: SimulatorProbes | None = None

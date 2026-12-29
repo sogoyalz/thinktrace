@@ -1,7 +1,15 @@
 import { defined } from '../../test/defined.ts';
 import { interviewScript } from '../../test/interview.ts';
 import type { Basis, Step, TimedStep } from './engine.ts';
-import { CODING_QUIET_MS, Interview, type InterviewRecorder, QUIET_MS } from './interview.ts';
+import {
+  CODING_QUIET_MS,
+  type HeardWords,
+  Interview,
+  type InterviewRecorder,
+  LISTEN_MS,
+  type Listening,
+  QUIET_MS,
+} from './interview.ts';
 import { PROMPTS, saysExplained } from './labels.ts';
 import type { Speaker } from './speaker.ts';
 
@@ -54,7 +62,15 @@ class FakeSpeaker implements Speaker {
   }
 }
 
-function setup(options: { limitMs?: number | null; steps?: TimedStep[]; code?: string } = {}) {
+interface Options {
+  readonly limitMs?: number | null;
+  readonly steps?: TimedStep[];
+  readonly code?: string;
+  readonly notes?: string;
+  readonly listen?: (to: Listening, stop: AbortSignal) => Promise<HeardWords>;
+}
+
+function setup(options: Options = {}) {
   const recorder = new FakeRecorder();
   const speaker = new FakeSpeaker();
   const onSaveError = vi.fn();
@@ -66,6 +82,8 @@ function setup(options: { limitMs?: number | null; steps?: TimedStep[]; code?: s
     code: options.code ?? 'pass',
     limitMs: options.limitMs ?? null,
     onSaveError,
+    ...(options.notes === undefined ? {} : { notes: options.notes }),
+    ...(options.listen === undefined ? {} : { listen: options.listen }),
   });
   const tell = (...signals: string[]) => {
     for (const signal of signals) interview.tell(signal);
@@ -460,4 +478,159 @@ it('reacts to words it hears from a recording, once, and only while the intervie
   interview.heard('apologizes_for_pause');
   expect(recorder.signals()).toEqual(['start', 'apologizes_for_pause']);
   expect(interview.getView().conversation.at(-1)?.who).toBe('interviewer');
+});
+
+describe('An interviewer who reads the notes', () => {
+  const SLIP = 'I store each number first and then look for its partner.';
+  const asking = (id: string, about: string | null = null, aboutIsNote = true): HeardWords => ({
+    follow_up: { id, why: 'second_look', about },
+    aboutIsNote,
+    covered: [],
+  });
+  /** Answers that the test gives when it wants to, and what was asked. */
+  function listener() {
+    const asked: Listening[] = [];
+    const answers: ((heard: HeardWords) => void)[] = [];
+    const listen = (to: Listening) => {
+      asked.push(to);
+      return new Promise<HeardWords>((resolve) => {
+        answers.push(resolve);
+      });
+    };
+    const answer = async (heard: HeardWords) => {
+      defined(answers.shift())(heard);
+      await vi.advanceTimersByTimeAsync(0);
+    };
+    return { asked, listen, answer };
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('asks about a sentence in place of the usual line, and shows which one', async () => {
+    const { asked, listen, answer } = listener();
+    const { interview, recorder, tell } = setup({ listen, code: 'x = 1' });
+    tell('start');
+    interview.noteChanged(SLIP);
+    tell('proposes_optimal');
+    expect(interview.getView()).toMatchObject({ listening: true, stage: 'understanding' });
+    expect(asked).toEqual([
+      {
+        stage: 'understanding',
+        signal: 'proposes_optimal',
+        notes: SLIP,
+        code: 'x = 1',
+        said: ['ivb-open-01', 'ivb-open-03', 'ivb-open-05'],
+      },
+    ]);
+    await answer(asking('probe-a', SLIP));
+    expect(interview.getView()).toMatchObject({
+      listening: false,
+      stage: 'approach',
+      prompt: null,
+    });
+    expect(interview.getView().conversation.at(-1)).toMatchObject({ key: 'probe-a', about: SLIP });
+    expect(recorder.steps.at(-1)).toMatchObject({
+      say: ['probe-a'],
+      basis: 'notes',
+      follow_up: { id: 'probe-a', why: 'second_look', about: SLIP },
+    });
+  });
+
+  it('waits for the answer to its question before the next stage', async () => {
+    const { listen, answer } = listener();
+    const { interview, tell } = setup({ listen, notes: SLIP });
+    tell('start', 'proposes_optimal');
+    await answer(asking('probe-a'));
+    tell('answers');
+    await answer(asking('probe-b'));
+    expect(interview.getView().stage).toBe('approach');
+    tell('answers');
+    // Two are enough for one stage.
+    await answer(asking('probe-c'));
+    expect(interview.getView().stage).toBe('implementation');
+  });
+
+  it('goes on by the rules when no answer comes in time, or it fails', async () => {
+    const { listen } = listener();
+    const late = setup({ listen, notes: SLIP });
+    late.tell('start', 'proposes_optimal');
+    await vi.advanceTimersByTimeAsync(LISTEN_MS - 1);
+    expect(late.interview.getView().listening).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(late.interview.getView()).toMatchObject({ listening: false, stage: 'approach' });
+    expect(late.recorder.steps.at(-1)?.say).toEqual(['ivb-reason-03']);
+
+    const broken = setup({ listen: () => Promise.reject(new Error('offline')), notes: SLIP });
+    broken.tell('start', 'proposes_optimal');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(broken.recorder.steps.at(-1)?.say).toEqual(['ivb-reason-03']);
+  });
+
+  it('keeps what happens meanwhile in order, and takes a double press as one', async () => {
+    const { listen, answer } = listener();
+    const { interview, recorder, tell } = setup({ listen, notes: SLIP });
+    tell('start', 'proposes_optimal', 'proposes_optimal');
+    interview.codeChanged(`${CODE}${CODE}`);
+    tell('asks_for_hint');
+    expect(recorder.signals()).toEqual(['start']);
+    await answer({});
+    expect(recorder.signals()).toEqual(['start', 'proposes_optimal', 'asks_for_hint']);
+  });
+
+  it('does not ask for words when there are none', () => {
+    const { asked, listen } = listener();
+    const { interview, recorder, tell } = setup({ listen });
+    tell('start', 'proposes_optimal', 'answers', 'code_done');
+    interview.ran(false, 1);
+    expect(asked).toEqual([]);
+    expect(recorder.signals()).toEqual(['start', 'proposes_optimal', 'answers', 'code_done']);
+  });
+
+  it('looks for another way in once it has nothing left to say about failing tests', async () => {
+    const { asked, listen, answer } = listener();
+    const { interview, recorder, tell } = setup({ listen });
+    tell('start', 'proposes_optimal', 'answers', 'answers');
+    interview.ran(false, 1);
+    interview.ran(false, 2);
+    expect(asked).toEqual([]);
+    interview.ran(false, 3);
+    expect(asked.map(({ signal }) => signal)).toEqual(['test_fails']);
+    await answer(asking('probe-failing'));
+    expect(recorder.steps.at(-1)?.say).toEqual(['probe-failing']);
+    // The fourth failure has nothing new, and nothing is recorded for it.
+    const before = recorder.steps.length;
+    interview.ran(false, 4);
+    await answer({});
+    expect(recorder.steps).toHaveLength(before);
+  });
+
+  it('never saves words from a recording with the question', async () => {
+    const { listen, answer } = listener();
+    const { interview, recorder, tell } = setup({ listen });
+    tell('start');
+    interview.recordingChanged(true);
+    tell('proposes_optimal');
+    await answer(asking('probe-a', SLIP, false));
+    expect(interview.getView().conversation.at(-1)?.about).toBe(SLIP);
+    expect(recorder.steps.at(-1)?.follow_up).toEqual({
+      id: 'probe-a',
+      why: 'second_look',
+      about: null,
+    });
+  });
+
+  it('says nothing more once the room is closed', async () => {
+    const { listen, answer } = listener();
+    const { interview, recorder, tell } = setup({ listen, notes: SLIP });
+    tell('start', 'proposes_optimal');
+    interview.stopListening();
+    await answer(asking('probe-a'));
+    expect(recorder.signals()).toEqual(['start']);
+    expect(interview.getView().listening).toBe(false);
+  });
 });

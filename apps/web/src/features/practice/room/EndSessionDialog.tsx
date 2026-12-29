@@ -5,8 +5,9 @@
 import { Button } from '../../../components/ui/Button.tsx';
 import { Dialog } from '../../../components/ui/Dialog.tsx';
 import { Icon } from '../../../components/ui/Icon.tsx';
+import { SignInToSave } from './SaveStatus.tsx';
 import type { UploadState } from '../recorder/uploader.ts';
-import { leaveOutMeaning, waitingReason } from './saveMessages.ts';
+import { leaveOutMeaning, signedOut, waitingReason } from './saveMessages.ts';
 
 interface EndSessionDialogProps {
   readonly open: boolean;
@@ -16,6 +17,7 @@ interface EndSessionDialogProps {
   readonly upload: UploadState;
   /** End without the work that the server refuses. */
   readonly onLeaveOut: () => void;
+  readonly onRetry: () => void;
   readonly error: string | null;
   /** A solution can be submitted in this mode, but none has been. */
   readonly notSubmitted: boolean;
@@ -28,6 +30,7 @@ export function EndSessionDialog({
   ending,
   upload,
   onLeaveOut,
+  onRetry,
   error,
   notSubmitted,
 }: EndSessionDialogProps) {
@@ -64,6 +67,11 @@ export function EndSessionDialog({
         <p role="alert" className="flex items-start gap-2 font-semibold text-bad">
           <Icon name="alert" className="mt-0.5 shrink-0" />
           {error}
+        </p>
+      )}
+      {error !== null && signedOut(upload) && (
+        <p>
+          <SignInToSave onRetry={onRetry} />
         </p>
       )}
       {error !== null && upload.kind === 'stopped' && upload.remedy !== null && (

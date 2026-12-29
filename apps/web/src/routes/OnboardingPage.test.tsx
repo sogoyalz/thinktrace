@@ -1,7 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { routes } from '../app/routes.ts';
-import { browserTimeZone } from '../features/settings/settings.ts';
 import { LEARNER, NEW_SETTINGS, SETTINGS, apiError, signedInAs } from '../test/api.ts';
 import { axeViolations } from '../test/axe.ts';
 import { expectFocused } from '../test/focus.ts';
@@ -65,7 +64,6 @@ describe('Onboarding page', () => {
       goal: 'job_search',
       daily_goal_minutes: 30,
       text_only_mode: false,
-      timezone: browserTimeZone(),
       recording_consent_version: '2026-12-23',
     });
     expect(screen.getByText('You are all set. Your answers are saved.')).toBeInTheDocument();
@@ -90,32 +88,6 @@ describe('Onboarding page', () => {
       text_only_mode: true,
       recording_consent_version: null,
     });
-  });
-
-  it('saves without the time zone when the API does not know it', async () => {
-    const api = signedInAs(LEARNER, {
-      'GET /api/v1/me/settings': () => Response.json(NEW_SETTINGS),
-      'POST /api/v1/me/onboarding': async (request) => {
-        const body = (await request.clone().json()) as { timezone: string | null };
-        if (body.timezone !== null) {
-          return apiError(422, 'validation_error', 'Some fields are missing or invalid.', {
-            fields: [{ location: 'body.timezone', message: 'Unknown time zone' }],
-          });
-        }
-        return saved(request);
-      },
-    });
-    const user = userEvent.setup();
-    renderRoutes(routes, '/onboarding');
-    await user.click(
-      await screen.findByRole('radio', { name: 'Prepare for school or university' }),
-    );
-    await user.click(screen.getByRole('radio', { name: 'Type my answers' }));
-    await user.click(screen.getByRole('button', { name: 'Finish and go to my dashboard' }));
-    await screen.findByRole('heading', { level: 1, name: 'Dashboard' });
-    const sent = api.calls.filter((call) => call.path === '/api/v1/me/onboarding');
-    expect(sent).toHaveLength(2);
-    expect(onboardingBody(api)).toMatchObject({ goal: 'school', timezone: null });
   });
 
   it('shows a refusal and keeps the answers', async () => {

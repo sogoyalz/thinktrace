@@ -2,7 +2,7 @@
 
 Programs cannot answer these. About two and a quarter hours in all, without the long listening. Write the date and what you saw; "not done" is a fine answer, a guess is not.
 
-**Before you start:** `pnpm dev`, the content imported ([README](../README.md#run-it-on-your-computer)). For sound: `uv run thinktrace-api upload-audio` in `apps/api` (needs the private recordings).
+**Before you start:** packages and content in place ([README](../README.md#run-it-on-your-computer)), and `pnpm dev` running. For sound: `uv run thinktrace-api upload-audio` in `apps/api` (needs the private recordings).
 
 ## 1. Listening (30 minutes)
 

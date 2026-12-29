@@ -1,6 +1,6 @@
 /** The learner's recordings: sending them, listing a session's, and deleting one. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, call } from '../../lib/api/client.ts';
+import { api, call, patience } from '../../lib/api/client.ts';
 import type { components } from '../../lib/api/schema.ts';
 import { API_BASE_URL } from '../../lib/config.ts';
 import type { RecordingApi } from '../../lib/recorder/upload.ts';
@@ -16,7 +16,8 @@ export const recordingKeys = {
 };
 
 export const recordingApi: RecordingApi = {
-  start: (recording) => call(api.POST('/api/v1/recordings', { body: recording })),
+  start: (recording) =>
+    call(api.POST('/api/v1/recordings', { body: recording, signal: patience() })),
   putChunk: (id, idx, data, sha256) =>
     call(
       api.PUT('/api/v1/recordings/{recording_id}/chunks/{idx}', {
@@ -25,6 +26,7 @@ export const recordingApi: RecordingApi = {
         // The schema can only call bytes a string.
         body: data as unknown as string,
         bodySerializer: (body) => body as unknown as ArrayBuffer,
+        signal: patience(data.byteLength),
       }),
     ),
   finalize: (id, chunks) =>
@@ -32,6 +34,7 @@ export const recordingApi: RecordingApi = {
       api.POST('/api/v1/recordings/{recording_id}/finalize', {
         params: { path: { recording_id: id } },
         body: { chunks },
+        signal: patience(),
       }),
     ),
 };

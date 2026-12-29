@@ -9,6 +9,7 @@ wrote for us and which part of the feedback it is about, without the words it qu
 from __future__ import annotations
 
 import uuid
+from dataclasses import asdict
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Literal, Self, cast
 
@@ -61,7 +62,9 @@ from thinktrace_api.models.practice import FINDING_LEVELS
 from thinktrace_api.pagination import Page, Paging
 from thinktrace_api.routers.common import NOT_FOUND_ERRORS, not_found
 from thinktrace_api.sessions import lifecycle
+from thinktrace_api.storage.watch import StorageState
 from thinktrace_api.viewer import Admin, require_admin, require_user_id
+from thinktrace_api.vitals import memory_limit_mb, memory_mb
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 
@@ -83,6 +86,20 @@ class ActiveReleaseOut(BaseModel):
     activated_at: datetime | None
 
 
+class ServerOut(BaseModel):
+    """The API process that answered, in the last hour or since it started (vitals.py)."""
+
+    minutes: int
+    answers: int
+    failed: int = Field(description="Answers with status 500 or more.")
+    p50_ms: float | None
+    p95_ms: float | None = Field(description="95 of 100 answers took no longer.")
+    slowest_ms: float | None
+    memory_mb: int
+    memory_limit_mb: int | None
+    storage: StorageState
+
+
 class OverviewOut(BaseModel):
     users: int
     new_users: int = Field(description="In the last 7 days.")
@@ -96,6 +113,16 @@ class OverviewOut(BaseModel):
     open_disputes: int
     release: ActiveReleaseOut | None
     staged_releases: int
+    server: ServerOut
+
+
+async def _server(request: Request) -> ServerOut:
+    return ServerOut(
+        **asdict(request.app.state.vitals.speed()),
+        memory_mb=memory_mb(),
+        memory_limit_mb=memory_limit_mb(),
+        storage=await request.app.state.storage_watch.state(),
+    )
 
 
 async def _days(db: AsyncSession, count: int) -> list[DayCount]:
@@ -116,7 +143,7 @@ async def _days(db: AsyncSession, count: int) -> list[DayCount]:
 
 
 @router.get("/overview", response_model=OverviewOut)
-async def overview(db: DbSession) -> OverviewOut:
+async def overview(request: Request, db: DbSession) -> OverviewOut:
     week_ago = now() - timedelta(days=7)
     users, new_users = (
         await db.execute(
@@ -157,6 +184,7 @@ async def overview(db: DbSession) -> OverviewOut:
             select(func.count()).select_from(ContentRelease).where(ContentRelease.status == "staged")
         )
         or 0,
+        server=await _server(request),
     )
 
 

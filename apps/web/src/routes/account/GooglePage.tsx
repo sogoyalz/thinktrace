@@ -19,6 +19,7 @@ import { safeNext, signupPath } from '../../features/auth/paths.ts';
 import { useSession } from '../../features/auth/session.ts';
 import { useSendsEmail, useSiteFlags } from '../../features/auth/siteFlags.ts';
 import { useDestination } from '../../features/auth/useDestination.ts';
+import { browserTimeZone } from '../../features/settings/settings.ts';
 import { isApiError } from '../../lib/api/errors.ts';
 import {
   type FieldErrors,
@@ -138,6 +139,7 @@ function NewAccount({ email, name: suggested, next }: StepProps & { readonly nam
       {
         display_name: name.trim(),
         terms_version: TERMS_VERSION,
+        timezone: browserTimeZone(),
         ...(needsInvite ? { invite_code: inviteCode.trim() } : {}),
       },
       {

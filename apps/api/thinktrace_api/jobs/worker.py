@@ -23,6 +23,7 @@ from thinktrace_api.jobs.queue import JOB_TIMEOUT_SECONDS, JobContext, JobError,
 from thinktrace_api.models import Job
 from thinktrace_api.privacy.housekeeping import keep_house
 from thinktrace_api.storage import StorageError
+from thinktrace_api.storage.watch import StorageWatch
 
 logger = logging.getLogger("thinktrace_api.jobs")
 
@@ -63,6 +64,7 @@ class Worker:
         self.handlers = handlers
         self.name = name or f"worker-{uuid.uuid4().hex[:8]}"
         self.poll_seconds = poll_seconds
+        self.storage_watch = StorageWatch(context.storage)
         self._takes = [Job.kind.not_in(without)] if only is None else [Job.kind.in_(only)]
 
     async def run(self, stop: asyncio.Event) -> None:
@@ -121,6 +123,13 @@ class Worker:
             await self._give_up_on_dead(job)
         async with self.context.database.sessions() as db:
             await keep_house(db, self.context.settings)
+        await self._look_at_storage()
+
+    async def _look_at_storage(self) -> None:
+        """An error in the log is e-mailed to the owner (alerts.py), at most once an hour."""
+        state = await self.storage_watch.state()
+        if state in {"not answering", "nearly full"}:
+            logger.error("file storage is %s", state, extra={"code": "storage"})
 
     async def _give_up_on_dead(self, job: Job) -> None:
         """End a job that has used up its tries by bringing its worker down every time."""

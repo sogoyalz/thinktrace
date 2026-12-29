@@ -1,11 +1,11 @@
 {
-  "engine": "rules-v3",
-  "rules_revision": 11,
+  "engine": "rules-v4",
+  "rules_revision": 12,
   "sessions": {
     "strong": {
       "cases": 25,
-      "found_share": 0.747,
-      "seen_share": 0.913,
+      "found_share": 0.88,
+      "seen_share": 0.887,
       "levels": {
         "assumptions": {
           "found": 24,
@@ -17,16 +17,18 @@
           "unchecked": 0
         },
         "correctness": {
-          "unchecked": 25,
-          "found": 0
+          "found": 25,
+          "unchecked": 0
         },
         "complexity": {
           "partly": 11,
-          "found": 14,
-          "unchecked": 0
+          "found": 13,
+          "unchecked": 1
         },
         "testing": {
-          "found": 25,
+          "found": 21,
+          "partly": 1,
+          "not_observed": 3,
           "unchecked": 0
         },
         "communication": {
@@ -75,7 +77,7 @@
     },
     "strong, shuffled in each sentence": {
       "cases": 25,
-      "found_share": 0.02,
+      "found_share": 0.027,
       "seen_share": 0.027,
       "levels": {
         "assumptions": {
@@ -90,8 +92,8 @@
         },
         "correctness": {
           "not_observed": 24,
-          "unchecked": 1,
-          "found": 0
+          "found": 1,
+          "unchecked": 0
         },
         "complexity": {
           "not_observed": 24,
@@ -114,7 +116,7 @@
     },
     "strong, every sentence denied": {
       "cases": 25,
-      "found_share": 0.113,
+      "found_share": 0.107,
       "seen_share": 0.147,
       "levels": {
         "assumptions": {
@@ -136,9 +138,9 @@
         },
         "complexity": {
           "partly": 11,
-          "found": 13,
-          "conflict": 1,
-          "unchecked": 0
+          "found": 12,
+          "unchecked": 1,
+          "conflict": 1
         },
         "testing": {
           "not_observed": 25,
@@ -191,35 +193,34 @@
     },
     "recover": {
       "cases": 30,
-      "found_share": 0.611,
-      "seen_share": 0.778,
+      "found_share": 0.733,
+      "seen_share": 0.789,
       "levels": {
         "assumptions": {
-          "partly": 6,
+          "partly": 5,
           "found": 17,
-          "not_observed": 5,
+          "not_observed": 6,
           "unchecked": 2
         },
         "approach": {
-          "found": 28,
-          "partly": 2,
+          "found": 30,
           "unchecked": 0
         },
         "correctness": {
-          "unchecked": 27,
-          "not_observed": 1,
-          "conflict": 2,
-          "found": 0
+          "found": 25,
+          "partly": 1,
+          "unchecked": 3,
+          "conflict": 1
         },
         "complexity": {
-          "partly": 17,
-          "found": 9,
-          "unchecked": 1,
+          "partly": 16,
+          "found": 6,
+          "unchecked": 5,
           "not_observed": 3
         },
         "testing": {
-          "found": 29,
-          "not_observed": 1,
+          "found": 27,
+          "not_observed": 3,
           "unchecked": 0
         },
         "communication": {
@@ -268,31 +269,30 @@
     },
     "recover, shuffled in each sentence": {
       "cases": 30,
-      "found_share": 0.072,
+      "found_share": 0.078,
       "seen_share": 0.094,
       "levels": {
         "assumptions": {
-          "not_observed": 26,
+          "not_observed": 27,
           "partly": 2,
-          "found": 2,
+          "found": 1,
           "unchecked": 0
         },
         "approach": {
           "not_observed": 25,
-          "found": 3,
-          "partly": 2,
+          "found": 5,
           "unchecked": 0
         },
         "correctness": {
           "not_observed": 25,
-          "unchecked": 4,
-          "conflict": 1,
+          "unchecked": 3,
+          "conflict": 2,
           "found": 0
         },
         "complexity": {
-          "not_observed": 26,
+          "not_observed": 27,
           "found": 1,
-          "partly": 3,
+          "partly": 2,
           "unchecked": 0
         },
         "testing": {
@@ -310,8 +310,8 @@
     },
     "recover, every sentence denied": {
       "cases": 30,
-      "found_share": 0.056,
-      "seen_share": 0.067,
+      "found_share": 0.033,
+      "seen_share": 0.061,
       "levels": {
         "assumptions": {
           "not_observed": 23,
@@ -321,8 +321,8 @@
         },
         "approach": {
           "not_observed": 21,
-          "partly": 6,
-          "found": 3,
+          "partly": 7,
+          "found": 2,
           "unchecked": 0
         },
         "correctness": {
@@ -332,10 +332,10 @@
           "found": 0
         },
         "complexity": {
-          "partly": 15,
-          "not_observed": 9,
-          "found": 6,
-          "unchecked": 0
+          "partly": 16,
+          "not_observed": 8,
+          "unchecked": 3,
+          "found": 3
         },
         "testing": {
           "not_observed": 30,
@@ -390,31 +390,33 @@
     },
     "weak": {
       "cases": 30,
-      "found_share": 0.05,
-      "seen_share": 0.05,
+      "found_share": 0.089,
+      "seen_share": 0.1,
       "levels": {
         "assumptions": {
           "not_observed": 26,
-          "found": 3,
-          "partly": 1,
+          "found": 2,
+          "partly": 2,
           "unchecked": 0
         },
         "approach": {
-          "partly": 18,
-          "not_observed": 7,
-          "found": 5,
+          "partly": 12,
+          "found": 12,
+          "not_observed": 6,
           "unchecked": 0
         },
         "correctness": {
-          "not_observed": 30,
-          "found": 0,
+          "not_observed": 19,
+          "partly": 3,
+          "found": 1,
+          "conflict": 7,
           "unchecked": 0
         },
         "complexity": {
           "not_observed": 22,
-          "partly": 8,
-          "found": 0,
-          "unchecked": 0
+          "partly": 6,
+          "unchecked": 2,
+          "found": 0
         },
         "testing": {
           "not_observed": 30,
@@ -478,13 +480,13 @@
     },
     "key points, words shuffled": {
       "cases": 287,
-      "points_matched": 0.237,
-      "answers_with_every_point": 20
+      "points_matched": 0.233,
+      "answers_with_every_point": 22
     },
     "key points, as a bag of words": {
       "cases": 287,
-      "points_matched": 0.38,
-      "answers_with_every_point": 93
+      "points_matched": 0.375,
+      "answers_with_every_point": 89
     },
     "key points, each denied": {
       "cases": 287,

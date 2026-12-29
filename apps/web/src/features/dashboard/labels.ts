@@ -29,6 +29,15 @@ export function levelWord(level: FindingLevel): string {
   return LEVEL_WORDS[level];
 }
 
+/** For the list that explains the boxes. */
+export const LEVEL_MEANINGS: Readonly<Record<FindingLevel, string>> = {
+  found: 'The rules found what they look for.',
+  partly: 'They found some of it.',
+  unchecked: 'Something was said that they could not check.',
+  conflict: 'Something did not fit the problem or your code.',
+  not_observed: 'There was nothing to go on.',
+};
+
 interface Item {
   readonly module_id: string;
   readonly module_kind: string;

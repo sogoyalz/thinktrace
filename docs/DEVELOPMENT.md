@@ -30,40 +30,37 @@ The API is a separate uv project, not a workspace member of the root project:
 
 ## First run
 
-1. Install the JavaScript packages:
-   ```bash
-   pnpm install
-   ```
-2. Install the API's Python packages:
-   ```bash
-   cd apps/api && uv sync
-   ```
-3. Optional: copy the environment example and fill in what you need. Every setting has a local default that works, so this is only for changing one, or for the Google keys.
-   ```bash
-   cp .env.example .env
-   ```
-4. Start Docker. With Colima:
+1. Start Docker. With Colima:
    ```bash
    colima start
    ```
-5. Start everything:
+2. From the top folder of the repository:
+   ```bash
+   pnpm bootstrap
+   ```
+   This runs `scripts/bootstrap.sh`. It checks the tools and names every one that is missing, installs the packages, starts Postgres on `127.0.0.1:5433`, applies the database migrations and loads `content/`. It can be run again at any time: it never deletes data, and it leaves the optional speech package alone. (It is not called `setup` because `pnpm setup` is a command of pnpm itself, which changes your shell's settings.)
+3. Start everything:
    ```bash
    pnpm dev
    ```
    This runs `scripts/dev.sh`, which:
-   - starts Postgres on `127.0.0.1:5433` and waits until it is healthy;
-   - applies the database migrations;
-   - starts the API on `127.0.0.1:8765`;
-   - starts the website on http://127.0.0.1:5173.
+   - starts Postgres, unless `DATABASE_URL` in the shell or in `.env` names a database of your own;
+   - applies migrations and loads `content/`, which takes about two seconds when nothing changed;
+   - starts the API on `127.0.0.1:8765` and the website on http://127.0.0.1:5173.
 
-   Ctrl-C stops the API and the website. Postgres keeps running.
-6. Load the content into the database, in a second terminal. The `thinktrace-api` commands read `DATABASE_URL` from the shell or `.env`; `pnpm dev` sets it only for itself.
-   ```bash
-   cd apps/api
-   export DATABASE_URL=postgresql://thinktrace:thinktrace_dev@127.0.0.1:5433/thinktrace
-   uv run thinktrace-api import-content --activate
-   ```
-   Run it again after content changes. Unchanged content is not imported twice.
+   Ctrl-C stops the API and the website. If one of them ends by itself, the other is stopped too. Postgres keeps running. Started a second time, it says so and changes nothing. A mistake in a content file is printed, and the website starts with the content it had.
+
+No settings file is needed. To change a setting, or for the Google keys, copy `.env.example` to `.env`.
+
+After changing a content file while `pnpm dev` runs, load it from a second terminal. The `thinktrace-api` commands read `DATABASE_URL` from the shell or `.env`:
+
+```bash
+cd apps/api
+export DATABASE_URL=postgresql://thinktrace:thinktrace_dev@127.0.0.1:5433/thinktrace
+uv run thinktrace-api import-content --activate
+```
+
+Unchanged content is not imported twice.
 
 ## Useful commands
 
@@ -73,7 +70,11 @@ The API is a separate uv project, not a workspace member of the root project:
 | `pnpm dev:web` | Website only |
 | `pnpm db:up` / `pnpm db:down` | Start or stop the local Postgres. `down` keeps the data volume. |
 | `docker compose --project-directory . -f infra/docker-compose.yml down -v` | Stop Postgres **and delete its data** |
-| `pnpm check` | Prettier, ESLint, TypeScript, Vitest and the web build |
+| `pnpm bootstrap` | Tools, packages, database and content, see above |
+| `pnpm check` | **Every check but the browser journeys**, as GitHub runs them: formatting, lint, types, generated files and tests of the website, the API and the tools, and the web build. About 70 seconds. It goes on after a failure and names each one; the full output is in `.local/check/` |
+| `pnpm check:web` | Only the website's part |
+| `pnpm test:e2e` | The browser journeys, see [The website](#the-website) |
+| `pnpm test:speech` | What needs the speech model: the engine with silence, noise, pauses, quiet, slow and fast speech, and the spoken journeys. Here a missing model is a failure, where the other commands skip those tests |
 | `cd apps/api && uv run ruff check && uv run mypy && uv run pytest` | API lint, types and tests |
 | `uv run ruff check tools tests apps/web/src/lib/runner/harness.py && uv run mypy && uv run pytest` (repo root, as in `AGENTS.md`) | Audio tooling and content checks, and the browser runner's Python judge (`harness.py`), which must run on Python 3.12 here and 3.14 in the browser |
 
@@ -92,6 +93,7 @@ The API is a separate uv project, not a workspace member of the root project:
 | `uv run thinktrace-api upload-audio` | Copy the clips in `content/audio/manifest.json` from `private/audio` to storage. It checks each file's sha256 and skips clips already stored. It never runs in CI. |
 | `uv run thinktrace-api worker` | Run the background jobs: feedback on sessions, preparing recordings, turning them into text, and deleting files. Not needed in development, where the API runs them itself (`WORKER_IN_API`). |
 | `uv run thinktrace-api create-admin --email you@example.com` | Make an admin account; it asks for the password twice. An existing account whose address is confirmed is promoted and keeps its password. Admins can only be made this way. |
+| `uv run thinktrace-api reset-second-step --email you@example.com` | For an admin who lost the phone and the recovery codes: turns the second step off and signs them out everywhere. |
 | `uv run thinktrace-api create-invite --uses 1 --days 14` | Make an invite code for `SIGNUP_MODE=invite`. The code is shown once. |
 | `uv run thinktrace-api export-judge-fixture --out ../../.local/judge-fixture.json` | Write every problem's tests with its reference solution, for the browser runner's tests (`pnpm test:e2e` runs it for you). It refuses any place inside the repository except `.local/`, because reference solutions must never be committed or shipped. Needs no database. |
 
@@ -135,7 +137,7 @@ How well it hears, how fast it is and what it needs: [SPEECH.md](SPEECH.md).
 
 - `SPEECH_MODEL` takes another model's name or a folder. `SPEECH_DEVICE` says where it runs; `auto` tries the graphics chip first. `SPEECH_THREADS` says how many CPU threads it may use. The worker keeps the model in memory after the first recording (about 1.1 GB for `small.en`).
 - To run the API tests in parts at the same time, give each part a database: `TEST_DB_NAME=thinktrace_test_a uv run pytest …`. `REQUIRE_DB_TESTS=1` makes a missing database a failure; without it those tests are skipped.
-- The browser test `e2e/transcript.spec.ts` and the spoken interview in `e2e/interviews.spec.ts` need the model and the `say` command of macOS, and are skipped without them.
+- The browser test `e2e/transcript.spec.ts` and the spoken interview in `e2e/interviews.spec.ts` need the model and a computer voice (`say` on macOS, `espeak-ng` elsewhere), and are skipped without them. `pnpm test:speech` runs them and fails instead of skipping.
 - Never use ElevenLabs clips to try it out (section 2, rule 5 of the build plan).
 
 ### Feedback locally
@@ -162,6 +164,7 @@ If maintenance mode locks you out, sign in as an admin: signing in always works.
 | All five pages, as on a mid-range phone (Lighthouse, middle of three runs) | largest element within 4 s, layout shift under 0.1, blocking time under 300 ms, accessibility 100 | the same file |
 | 16 read routes, 20 learners at once (Locust) | 95 of 100 answers within 200 ms on every route, and no errors | `apps/api/load/reads.py` |
 
+- `apps/web/scripts/paint.ts` then opens eight pages, some of them signed in, on a connection that really is slow. It checks when the main content shows, whether anything moves by itself, and how long a press takes to be answered. Lighthouse only estimates this ([numbers](release/11_PERFORMANCE.md)).
 - The reports are in `.local/perf`. Nothing is uploaded.
 - To act like a phone, Lighthouse slows the processor down 4 times. With `CI` set it is 2 times, because GitHub's computers are shared and their results jump around. The limits stay the same. The output shows each run's computer speed and blocking time. If only the blocking time fails there, run the job again before looking for a cause.
 - `e2e/security.spec.ts` checks that the code editor and Python load only on pages where code is written.
@@ -174,9 +177,10 @@ If maintenance mode locks you out, sign in as an admin: signing in always works.
 | Job | What it runs | When |
 |---|---|---|
 | Website | format, lint, types, generated files, unit tests, build | every push to the main branch, every pull request |
-| Audio and content tools | lint, types, tests | the same |
+| Audio and content tools | lint, types, tests; `shellcheck` on `scripts/` | the same |
 | API | lint, format, types, tests with Postgres | the same |
-| Browser journeys | `pnpm test:e2e` | all of them on the main branch, the most important ones on pull requests, after the others pass |
+| Browser journeys | `pnpm test:e2e`, in parts | all of them in Chrome, WebKit and Firefox on the main branch; the most important ones in Chrome on pull requests; after the others pass |
+| Speech model | `pnpm test:speech` | only by hand, with its box ticked |
 | Server image | builds `infra/Dockerfile` and tries it | the main branch only |
 | Speed limits | `scripts/perf.sh` | the main branch only, after the others pass |
 
@@ -218,7 +222,7 @@ The web app is in `apps/web/src`:
 | Command (in `apps/web`) | What it does |
 |---|---|
 | `pnpm gen:api` | Regenerate `src/lib/api/openapi.json` and `schema.ts` from the API. Run it after changing an API route or schema. |
-| `pnpm check:api` | Regenerate them and fail if they changed, so a forgotten `gen:api` shows up. It compares with git, so commit a deliberate change to them first. |
+| `pnpm check:api` | Regenerate them and fail if they changed, so a forgotten `gen:api` shows up. It compares with the files as they were before, so it also works before a commit. |
 | `pnpm gen:contracts` | Regenerate `src/lib/contracts/sessionEvents.ts` from `packages/contracts/session-events.schema.json` |
 | `pnpm check:contracts` | Regenerate it and fail if it changed |
 | `pnpm test` | Vitest, once. `pnpm exec vitest` keeps watching. |
@@ -236,7 +240,7 @@ The web app is in `apps/web/src`:
 - **Forms:** `src/lib/forms.ts` holds the shared checks (e-mail, new password), `useFormValidation` (errors show after a field loses focus or on submit) and `serverProblems`, which puts the API's field errors on the right field. Show problems in an `ErrorSummary` above the form.
 - **New accounts** go to `/onboarding` after sign-up, and after sign-in until onboarding is done (`onboarded_at` is set). The answers can be changed later in `/settings`.
 - **Information pages** (`routes/info/`: About, Privacy, Terms, Accessibility) take the facts that only the owner knows from `src/lib/siteFacts.ts`. While one is missing, the legal pages say that the site is not open yet. The versions of the texts are in `packages/contracts/legal-versions.json`; change one when its text changes in meaning, because consents are stored with the version.
-- **Running learner code:** `useRunner()` gives `run({ code, function_name, check_mode, cases, limits })`, which resolves to a result with a status (`pass`, `fail`, `error` or `timeout`), one entry per case, `elapsed_ms` and `runner_version`. Code runs only in the browser, never on the server. Each run gets a fresh Web Worker, which is stopped afterwards; the next one starts loading straight away, so a run usually waits only a moment. The time limit (5 s by default) starts once Python has loaded and stops the worker when it runs out.
+- **Running learner code:** `useRunner()` gives `run({ code, function_name, check_mode, cases, limits })`, which resolves to a result with a status (`pass`, `fail`, `error` or `timeout`), one entry per case, `elapsed_ms` and `runner_version`. Code runs only in the browser, never on the server. Each run gets a fresh Web Worker, which is stopped afterwards; the next one starts loading straight away, so a run usually waits only a moment. The time limit (5 s by default) starts once Python has loaded and stops the worker when it runs out. Python may take 512 MB of memory; past that the solution gets a `MemoryError`, so a list that grows without an end cannot take the tab with it.
 - **The runner lab** at http://127.0.0.1:5173/dev/runner runs any code against any cases, or a problem's examples, and shows the whole result. It exists only in development builds. Its buttons fill in code that tests each limit.
 - **Pyodide** is the npm package `pyodide` (exact version in `package.json`), served from `/pyodide/` by `vite-plugins/pyodide.ts` in development and copied into `dist/pyodide/` by the build. Nothing is loaded from a CDN. Every run records `runner_version`, such as `5+pyodide.314.0.8`: the judge's `VERSION` in `harness.py` and the version Pyodide reports. After upgrading Pyodide, run `pnpm test:e2e`, which checks every reference solution in the real runner.
 - **Changing the judge:** `harness.py` is a copy of the check modes in `tools/problems.py`. `tests/test_runner_harness.py` (repo root) checks the two agree on every test case and many wrong answers, so change both together, and raise `VERSION` in `harness.py` when results could change.
@@ -247,7 +251,7 @@ The web app is in `apps/web/src`:
 - **The lesson player** (`routes/learn/LessonPage.tsx`, `features/learn/`): `useLessonPlayer` moves through the turns, with clips or at speaking pace, and owns the audio element, which is never on the page. `useSavedPlace` sends the learner's turn to the API. `test/learn.ts` has the lessons for its tests; jsdom plays no sound, so the tests send the audio element's events themselves.
 - **The question pages** (`routes/questions/`, `features/questions/`): `content.ts` is the only place that reads a question's content, and decides what each kind may show. `example.ts` turns an example and its check into a run, and names what cannot run in a browser. `test/questions.ts` has the questions for the tests. The hub, the list, the rating and the earlier answers are shared with the drills; `area.ts` holds what differs.
 - **The drill pages** (`routes/drills/`, `features/drills/`): `content.ts` turns each kind's content into a checked shape. `DrillWork.tsx` is what shows before the answer and `DrillReveal.tsx` what shows after it. `python.ts` writes values as Python does and turns a debugging challenge into a run. Make links with `drillRef`, which hides the ids that give an answer away. `test/drills.ts` has one drill of each kind.
-- **The interview simulator** (`features/simulator/`): `engine.ts` holds the rules and nothing else. `interview.ts` is one running interview: it turns buttons, code, test runs and the clock into signals, says the lines and records them. The API has its own copy of the rules (`thinktrace_api/simulator/engine.py`) and replays every finished interview with it. Change both copies together; both are tested with `content/simulator/fixtures.json`. `test/interview.ts` gives the real rules to the web tests.
+- **The interview simulator** (`features/simulator/`): `engine.ts` holds the rules and nothing else. `interview.ts` is one running interview: it turns buttons, code, test runs and the clock into signals, says the lines and records them. The API has its own copy of the rules (`thinktrace_api/simulator/engine.py`) and replays every finished interview with it. Change both copies together; both are tested with `content/simulator/fixtures.json`. The question about the learner's own words comes from `POST /sessions/{id}/interview/listen` (`thinktrace_api/simulator/listen.py`), and the interview goes on without it after 1.5 seconds. `test/interview.ts` gives the real rules to the web tests.
 - **Review dates** are worked out in the API only (`spaced_review.py`, no database needed), and `activity.py` finds the learner's own day for both reviews and daily activity.
 - **Browser tests and sign-up:** the API allows three new accounts an hour from one address, and the suite uses all three. A new journey should run signed out or use `signInAsSharedLearner` in `e2e/support.ts`, which keeps one session because sign-ins are limited too. `e2e/google.spec.ts` makes one more account, and says it comes from another address.
 - **Testing the practice room:** `PracticeRoomPage` takes `createWorker` (a fake Python worker: `FakePython` in `src/test/practice.ts`) and `loadEditor={null}` (the plain text box instead of Monaco). `FakeEvents` stands in for the events and finish endpoints and keeps what it was sent. jsdom has no layout, so the room's tests use the stacked layout of a narrow screen. `fake-indexeddb` provides IndexedDB in the tests.
@@ -292,7 +296,7 @@ With local storage the API redirects to a signed link on itself (`/api/v1/storag
 ## Common problems
 
 - **"Docker is not running"**: start Docker (`colima start`) and run `pnpm dev` again.
+- **"Port 8765 is taken" or "Port 5173 is taken"**: `pnpm dev` is running already, perhaps in another window, or another program uses the port. The ports are fixed on purpose. `lsof -nP -iTCP:8765 -sTCP:LISTEN` names the program.
 - **"port is already allocated" on 5433**: another container uses it. Stop that container, or change the published port in `infra/docker-compose.yml` and in `DATABASE_URL`.
 - **uv warns that `VIRTUAL_ENV` does not match**: you have another virtual environment active in your shell. uv ignores it and uses the project's `.venv`. Run `deactivate` (or `unset VIRTUAL_ENV`) to silence it.
 - **The website cannot reach the API (a CORS error in the console)**: open the site at `http://127.0.0.1:5173`, not `http://localhost:5173`. The API allows exactly one web origin (`WEB_ORIGIN`).
-- **Port 5173 is in use**: another Vite server is running. Stop it; the port is fixed on purpose.

@@ -93,13 +93,14 @@ python3 infra/rehearsal/check.py "$WORK"
 step "Practise and record in Chrome, on the built site"
 (cd apps/web && pnpm exec playwright test -c playwright.rehearsal.config.ts)
 
+# Wait until the API answers.
 answers() {
   for _ in $(seq 60); do
     curl -fsS -o /dev/null --cacert "$WORK/certs/ca.pem" https://api.thinktrace.localhost:8443/health 2>/dev/null && return
     sleep 0.5
   done
 }
-sql() { "${COMPOSE[@]}" exec -T database psql -U thinktrace -d thinktrace -XqAt -v ON_ERROR_STOP=1 -c "$1"; }
+sql() { "${COMPOSE[@]}" exec -T database psql -U thinktrace -d "${REHEARSAL_DATABASE:-thinktrace}" -XqAt -v ON_ERROR_STOP=1 -c "$1"; }
 step "Sound: on, stopped at once with the switch, and off by the setting"
 clip="$(sql "SELECT asset_id FROM audio_clips LIMIT 1")"
 python3 infra/rehearsal/check.py --sound "$clip" "$WORK"
@@ -110,12 +111,32 @@ REHEARSAL_AUDIO_PUBLIC=false "${COMPOSE[@]}" up -d api worker >/dev/null 2>&1
 answers
 python3 infra/rehearsal/check.py --silent "$clip" "$WORK"
 
-step "Back up the database, and restore the copy"
-made="$(DATABASE_URL=postgresql://thinktrace:rehearsal@127.0.0.1:5434/thinktrace bash scripts/backup.sh make)"
-echo "$made"
-file="$(sed -E 's/^Wrote (.*) \(.*$/\1/' <<<"$made")"
-bash scripts/backup.sh practise "$file"
-rm "$file"
+step "The database freezes, and comes back"
+"${COMPOSE[@]}" pause database >/dev/null 2>&1
+python3 infra/rehearsal/check.py --frozen "$WORK" || { "${COMPOSE[@]}" unpause database >/dev/null 2>&1; exit 1; }
+"${COMPOSE[@]}" unpause database >/dev/null 2>&1
+started=$SECONDS
+answers
+echo "It answers again after $((SECONDS - started)) s, without a restart"
+
+step "The daily backup: an encrypted copy, compared with the database"
+export BACKUP_DIR="$WORK/backups" BACKUP_KEY_FILE="$WORK/backup-key"
+openssl rand -base64 32 >"$BACKUP_KEY_FILE"
+DATABASE_URL=postgresql://thinktrace:rehearsal@127.0.0.1:5434/thinktrace bash scripts/backup.sh daily
+
+step "The database is lost: a new one from that copy"
+started=$SECONDS
+"${COMPOSE[@]}" stop -t 30 api worker >/dev/null 2>&1
+bash scripts/backup.sh open "$WORK"/backups/*.dump.enc "$WORK/opened" >/dev/null
+"${COMPOSE[@]}" exec -T database psql -U thinktrace -d postgres -XqAt -v ON_ERROR_STOP=1 \
+  -c "DROP DATABASE thinktrace WITH (FORCE)" -c "CREATE DATABASE restored"
+"${COMPOSE[@]}" exec -T database pg_restore -U thinktrace -d restored --no-owner --exit-on-error <"$WORK/opened/dump"
+export REHEARSAL_DATABASE=restored
+api api db upgrade
+"${COMPOSE[@]}" up -d api worker >/dev/null 2>&1
+answers
+echo "The site is back after $((SECONDS - started)) s"
+python3 infra/rehearsal/check.py --back "$WORK"
 
 if [[ -n "${BACK_TO:-}" ]]; then
   step "Go back to $BACK_TO, on the same database"

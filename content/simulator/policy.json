@@ -67,6 +67,33 @@
   "fu-merge-sorted-lists-3"
  ],
  "leave_out_why": "These follow-ups open by saying that the learner's method works, which the interviewer cannot know. They stay in the problem's own list.",
+ "probes": {
+  "about": "Follow-up questions about the learner's own words. The API picks at most one per signal (apps/api/thinktrace_api/simulator/listen.py). It takes the place of the rule's line. After a signal in `holds` the stage waits until it is answered. `max_per_stage` keeps an interview moving, for each depth a learner can choose; signals in `uncounted` are the learner asking, or tests failing.",
+  "signals": [
+   "restates_problem",
+   "asks_clarification",
+   "states_assumption",
+   "proposes_brute",
+   "proposes_optimal",
+   "states_complexity",
+   "answers",
+   "code_done",
+   "test_fails",
+   "tests_pass"
+  ],
+  "holds": [
+   "answers"
+  ],
+  "uncounted": [
+   "asks_clarification",
+   "test_fails"
+  ],
+  "max_per_stage": {
+   "light": 1,
+   "standard": 2,
+   "deep": 3
+  }
+ },
  "rules": [
   {
    "stage": "opening",
@@ -133,6 +160,15 @@
    ],
    "next": "approach",
    "why": "ask why that approach"
+  },
+  {
+   "stage": "understanding",
+   "event": "answers",
+   "say": [
+    "ivb-understand-12|ivb-reason-01"
+   ],
+   "next": null,
+   "why": "one more example of their own, then on to a first idea"
   },
   {
    "stage": "understanding",
@@ -241,6 +277,15 @@
    ],
    "next": "approach",
    "why": "ask why the better approach works"
+  },
+  {
+   "stage": "optimization",
+   "event": "answers",
+   "say": [
+    "ivb-optimize-08|ivb-optimize-10"
+   ],
+   "next": null,
+   "why": "look for the input that hurts most"
   },
   {
    "stage": "optimization",

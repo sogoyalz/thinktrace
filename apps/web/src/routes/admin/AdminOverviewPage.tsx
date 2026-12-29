@@ -18,6 +18,14 @@ const WORKER_TROUBLE = {
   stuck: 'are stuck: one has been due for an hour',
 } as const;
 
+/** What is wrong with the place recordings are kept, after "File storage is". */
+const STORAGE_TROUBLE = {
+  ok: null,
+  'nearly full': 'nearly full: new recordings may soon be lost',
+  'not answering': 'not answering: recordings and sound do not work',
+  'not configured': 'not set up: recordings and sound do not work',
+} as const;
+
 function Attention({ overview }: { readonly overview: Overview }) {
   const waiting = [
     [overview.failed_jobs, 'failed job', '/admin/jobs?status=failed'],
@@ -27,12 +35,14 @@ function Attention({ overview }: { readonly overview: Overview }) {
   ] as const;
   const some = waiting.filter(([number]) => number > 0);
   const workerTrouble = overview.worker !== 'ok';
+  const storageTrouble = STORAGE_TROUBLE[overview.server.storage];
   return (
     <Card title="Needs attention">
-      {some.length === 0 && !workerTrouble ? (
+      {some.length === 0 && !workerTrouble && storageTrouble === null ? (
         <p>Nothing is waiting for you.</p>
       ) : (
         <ul className="flex flex-col gap-2">
+          {storageTrouble !== null && <li>File storage is {storageTrouble}.</li>}
           {workerTrouble && (
             <li>
               <TextLink to="/admin/jobs">
@@ -88,6 +98,34 @@ function SiteState({ overview }: { readonly overview: Overview }) {
   );
 }
 
+const milliseconds = (value: number | null) =>
+  value === null ? '–' : `${Math.round(value).toLocaleString('en')} ms`;
+
+function ServerState({ server }: { readonly server: Overview['server'] }) {
+  return (
+    <Card title="The server">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5">
+        <dt className="text-graphite">Answers</dt>
+        <dd>
+          {count(server.answers)} in the last {count(server.minutes, 'minute')}, {server.failed}{' '}
+          failed
+        </dd>
+        <dt className="text-graphite">Half within</dt>
+        <dd>{milliseconds(server.p50_ms)}</dd>
+        <dt className="text-graphite">95 of 100 within</dt>
+        <dd>{milliseconds(server.p95_ms)}</dd>
+        <dt className="text-graphite">Slowest</dt>
+        <dd>{milliseconds(server.slowest_ms)}</dd>
+        <dt className="text-graphite">Memory</dt>
+        <dd>
+          {count(server.memory_mb)} MB
+          {server.memory_limit_mb !== null && ` of ${count(server.memory_limit_mb)} MB`}
+        </dd>
+      </dl>
+    </Card>
+  );
+}
+
 export function AdminOverviewPage() {
   return (
     <>
@@ -95,9 +133,10 @@ export function AdminOverviewPage() {
       <Loaded query={useOverview()} what="the overview">
         {(overview) => (
           <>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               <Attention overview={overview} />
               <SiteState overview={overview} />
+              <ServerState server={overview.server} />
             </div>
             <p className="max-w-prose text-lg">
               {count(overview.users, 'account')}. In the last 7 days, {count(overview.new_users)}{' '}

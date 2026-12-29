@@ -5,6 +5,7 @@
  */
 import { type Page, expect, test } from '@playwright/test';
 import { API, PACE, expectNoAxeViolations, signInAs, typeCode } from './support.ts';
+import { skipWithoutRecorder } from './voice.ts';
 
 const EDITOR = 'Solution in Python';
 const FIRST_NOTE = 'I compare every pair, so it takes O(n^2) time.';
@@ -41,6 +42,7 @@ const notes = (page: Page) => page.getByRole('textbox', { name: 'Your notes' });
 
 test('a second attempt starts empty, and the first one stays as it was', async ({ page }) => {
   test.setTimeout(150_000 * PACE);
+  await skipWithoutRecorder(page);
   await signInAs(page, 'e2e-retry@example.com');
   await page.goto('/practice/pair-sum/setup');
   await page.getByRole('button', { name: 'Start the session' }).click();
@@ -59,7 +61,11 @@ test('a second attempt starts empty, and the first one stays as it was', async (
   await expect(page).toHaveURL(new RegExp(`/review/${first}$`));
   expect(await sessionCount(page)).toBe(1);
 
-  // For real, with a microphone that the browser does not give.
+  // For real, with a microphone that is refused. (Firefox would wait for a person to answer.)
+  await page.addInitScript(() => {
+    MediaDevices.prototype.getUserMedia = () =>
+      Promise.reject(new DOMException('Not allowed.', 'NotAllowedError'));
+  });
   await again.click();
   await page.reload();
   await page.getByRole('radio', { name: /^Speak and code/ }).check();

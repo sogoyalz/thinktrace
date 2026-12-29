@@ -3,8 +3,8 @@
 #   - a fresh `thinktrace_e2e` database each run, so accounts and rate limits from earlier runs
 #     never get in the way (the development database is not touched);
 #   - the practice problems from content/, imported and made active;
-#   - one admin account, one for the journey that deletes its account and one that is connected to
-#     Google, with a password that is only for this database;
+#   - two admin accounts (one of them sets up the second step), one for the journey that deletes
+#     its account and one that is connected to Google, with a password that is only for this database;
 #   - e-mails written to .local/e2e-outbox, where the tests read the links;
 #   - recordings kept in .local/e2e-storage, away from the development ones;
 #   - port 8766, allowing only the test web server on http://127.0.0.1:5174;
@@ -64,6 +64,16 @@ async def accounts(url: str) -> None:
     await _create_admin(url, "e2e-admin@example.com", "Test Admin", PASSWORD)
     database = Database.from_url(url)
     async with database.sessions() as session:
+        # An administrator who sets up the second step; the other one stays without it.
+        careful = User(
+            email="e2e-careful@example.com",
+            display_name="Careful Admin",
+            password_hash=hash_password_sync(PASSWORD),
+            role="admin",
+        )
+        session.add(careful)
+        await session.flush()
+        session.add(UserSettings(user_id=careful.id))
         for email, name in (
             ("e2e-leaver@example.com", "Leaver"),
             ("e2e-connects@gmail.com", "Connects"),

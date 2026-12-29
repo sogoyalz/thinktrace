@@ -1,6 +1,9 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Outlet } from 'react-router';
+import { createQueryClient } from '../../app/queryClient.ts';
+import { api, call } from '../../lib/api/client.ts';
 import { ADMIN, LEARNER, apiError, mockApi, signedInAs } from '../../test/api.ts';
 import { renderRoutes } from '../../test/render.tsx';
 import { RequireAdmin, RequireAuth } from './guards.tsx';
@@ -62,6 +65,81 @@ describe('RequireAuth', () => {
     const { router } = renderRoutes(routes, '/history');
     expect(await screen.findByText(/Could not reach ThinkTrace/)).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/history');
+  });
+});
+
+describe('a sign-in that ends while a page is open', () => {
+  function Lessons() {
+    const lessons = useQuery({
+      queryKey: ['lessons'],
+      queryFn: () => call(api.GET('/api/v1/lessons')),
+    });
+    return <p>{lessons.isError ? 'could not be read' : 'lessons'}</p>;
+  }
+
+  function Work() {
+    const save = useMutation({
+      mutationFn: () => call(api.POST('/api/v1/auth/request-verification')),
+    });
+    return (
+      <>
+        <textarea aria-label="Answer" />
+        <button
+          type="button"
+          onClick={() => {
+            save.mutate();
+          }}
+        >
+          Save
+        </button>
+        {save.isError && <p>not saved</p>}
+      </>
+    );
+  }
+
+  const pages = (page: React.ReactNode) => [
+    { path: '/login', Component: LoginProbe },
+    { Component: RequireAuth, children: [{ path: 'history', element: page }] },
+  ];
+
+  /** Signed in for the first question, and what `later` says for every one after it. */
+  function signedInOnce(later: () => Response) {
+    let asked = 0;
+    mockApi({
+      'GET /api/v1/auth/me': () => (++asked === 1 ? Response.json(LEARNER) : later()),
+      'GET /api/v1/auth/csrf': () => Response.json({ csrf_token: 'token' }),
+      'GET /api/v1/lessons': () => apiError(401, 'not_authenticated', 'Sign in to use this.'),
+      'POST /api/v1/auth/request-verification': () => apiError(401, 'not_authenticated'),
+    });
+  }
+
+  it('leads a page that cannot be read to sign in, and back to it', async () => {
+    signedInOnce(() => apiError(401, 'not_authenticated'));
+    const { router } = renderRoutes(pages(<Lessons />), '/history?page=2', createQueryClient());
+    expect(await screen.findByRole('heading', { name: 'Sign in page' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?next=%2Fhistory%3Fpage%3D2');
+  });
+
+  it.each([
+    ['the account is still signed in', () => Response.json(LEARNER)],
+    ['nobody can say', () => apiError(500, 'internal')],
+  ])('leaves the page alone when %s', async (_, later) => {
+    signedInOnce(later);
+    const { router } = renderRoutes(pages(<Lessons />), '/history', createQueryClient());
+    expect(await screen.findByText('could not be read')).toBeInTheDocument();
+    await new Promise((done) => setTimeout(done, 50));
+    expect(router.state.location.pathname).toBe('/history');
+    expect(screen.getByText('could not be read')).toBeInTheDocument();
+  });
+
+  it('keeps what a learner typed when saving it is refused', async () => {
+    signedInOnce(() => apiError(401, 'not_authenticated'));
+    const user = userEvent.setup();
+    renderRoutes(pages(<Work />), '/history', createQueryClient());
+    await user.type(await screen.findByRole('textbox', { name: 'Answer' }), 'my words');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('not saved')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Answer' })).toHaveValue('my words');
   });
 });
 

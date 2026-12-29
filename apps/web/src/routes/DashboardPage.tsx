@@ -1,6 +1,7 @@
 /**
  * Dashboard (/dashboard): today's goal, what to do next and why, and how practice is going.
- * Everything comes from the learner's own work. There is no overall score.
+ * Everything comes from the learner's own work. There is no overall score. What has not been
+ * started takes one line, so that the page stays short enough to read.
  */
 import type { UseQueryResult } from '@tanstack/react-query';
 import { type ReactNode, useId } from 'react';
@@ -21,22 +22,28 @@ import {
   useSummary,
 } from '../features/dashboard/api.ts';
 import {
+  type AreaTotal,
   areaTotals,
   DUE_SECTION,
   isNew,
   itemPath,
+  LEVEL_MEANINGS,
   plural,
   recentPath,
   reviewPath,
   targetPath,
 } from '../features/dashboard/labels.ts';
 import { ProblemTotals } from '../features/dashboard/ProblemTotals.tsx';
-import { SkillTrend } from '../features/dashboard/SkillTrend.tsx';
+import { LevelBox, SkillTrend } from '../features/dashboard/SkillTrend.tsx';
 import { MODE_LABELS, STATUS_LABELS, type StoredMode } from '../features/practice/labels.ts';
 import { ratingLabel } from '../features/questions/labels.ts';
 import { useSettings } from '../features/settings/settings.ts';
+import { ZoneQuestion } from '../features/settings/ZoneQuestion.tsx';
 import { cx } from '../lib/cx.ts';
-import { formatDay, formatWhen } from '../lib/format.ts';
+import { useFirstAnswers } from '../lib/useFirstAnswers.ts';
+import { formatDate, formatDay } from '../lib/format.ts';
+
+const RECENT_SHOWN = 5;
 
 function Section({
   title,
@@ -102,14 +109,14 @@ function Today({ summary }: { readonly summary: Summary }) {
     ...(today.attempts > 0 ? [plural(today.attempts, 'answer')] : []),
   ].join(' and ');
   return (
-    <div className="flex flex-col gap-5">
+    <div className="grid gap-5 lg:grid-cols-2 lg:items-center lg:gap-6">
       <div className="flex items-center gap-5">
         {goal > 0 && (
           <ProgressRing
             value={today.minutes}
             max={goal}
             label="Minutes practised today"
-            size={112}
+            size={88}
           />
         )}
         <div className="flex flex-col gap-1">
@@ -130,11 +137,11 @@ function Today({ summary }: { readonly summary: Summary }) {
         </div>
       </div>
       {resume && (
-        <div className="flex flex-col items-start gap-2 border-t border-rule pt-4">
-          <p>
-            <span className="text-graphite">
-              {resume.kind === 'session' ? 'You left a session open:' : 'You were listening to:'}
-            </span>{' '}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-rule pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+          <p className="flex min-w-0 flex-col">
+            <span className="text-sm text-graphite">
+              {resume.kind === 'session' ? 'You left a session open' : 'You were listening to'}
+            </span>
             <span className="font-semibold">{resume.title}</span>
           </p>
           <ButtonLink
@@ -177,7 +184,7 @@ function Suggestions({ newHere }: { readonly newHere: boolean }) {
               <TextLink to="/drills">the drills</TextLink>.
             </p>
           ) : (
-            <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-3">
+            <ul className="grid gap-3 sm:grid-cols-2">
               {found.map((item) => (
                 <li
                   key={item.rule}
@@ -226,30 +233,36 @@ function ActivityPanel({ streak }: { readonly streak: Summary['streak'] | undefi
   );
 }
 
-function Due() {
+/** When the next answer comes back, while there is none to go over today. */
+function NextReview() {
   const queue = useReviewQueue();
   const settings = useSettings();
+  if (!queue.data || queue.data.items.length > 0) return null;
+  const next = queue.data.next_at;
   return (
-    <Loaded query={queue} what="Reviews">
-      {({ total, items, next_at }) => {
-        const start = reviewPath(items);
-        if (start === null) {
-          return (
-            <p className="max-w-prose">
-              Nothing is due.{' '}
-              {next_at === null
-                ? 'After you answer a question or a drill, it comes back here on the day to review it.'
-                : `Your next review is on ${formatDay(next_at, settings.data?.timezone)}.`}
-            </p>
-          );
-        }
-        return (
+    <p className="text-sm text-graphite">
+      {next === null
+        ? 'After you answer a question or a drill, it comes back here on the day to review it.'
+        : `Nothing is due for review. The next one is on ${formatDay(next, settings.data?.timezone)}.`}
+    </p>
+  );
+}
+
+/** The answers to go over again. No panel while there are none. */
+function Due() {
+  const queue = useReviewQueue();
+  const start = queue.data ? reviewPath(queue.data.items) : null;
+  if (queue.data && start === null) return null;
+  return (
+    <Section title="Due for review" id={DUE_SECTION} className="scroll-mt-24">
+      <Loaded query={queue} what="Reviews">
+        {({ total, items }) => (
           <>
-            <ul className="flex flex-col">
+            <ul className="grid gap-x-10 sm:grid-cols-2">
               {items.map((item) => (
                 <li
                   key={`${item.module_id}/${item.id}`}
-                  className="relative flex flex-col border-t border-rule py-2 first:border-t-0 first:pt-0"
+                  className="relative flex flex-col border-t border-rule py-2"
                 >
                   <RowLink to={itemPath(item)}>{item.title}</RowLink>
                   <span className="text-sm text-graphite">{item.module_title}</span>
@@ -259,13 +272,15 @@ function Due() {
             {total > items.length && (
               <p className="text-graphite">And {total - items.length} more after these.</p>
             )}
-            <ButtonLink to={start} variant="secondary" className="self-start">
-              Start reviewing
-            </ButtonLink>
+            {start !== null && (
+              <ButtonLink to={start} variant="secondary" className="self-start">
+                Start reviewing
+              </ButtonLink>
+            )}
           </>
-        );
-      }}
-    </Loaded>
+        )}
+      </Loaded>
+    </Section>
   );
 }
 
@@ -281,17 +296,28 @@ function SkillsPanel() {
           </p>
         ) : (
           <>
-            <p className="max-w-prose text-graphite">
-              From your last {data.sessions === 1 ? 'session' : `${String(data.sessions)} sessions`}
-              . A full box means the rules found what they look for, a low one that they found some
-              of it, and a dashed one that there was nothing to go on. None of these is a grade: the
-              rules see words, not whether your reasoning is right.
+            <p className="text-graphite">
+              Your last {data.sessions === 1 ? 'session' : `${String(data.sessions)} sessions`} with
+              feedback, oldest first. Not a grade.
             </p>
             <ul>
               {data.skills.map((skill) => (
                 <SkillTrend key={skill.id} skill={skill} />
               ))}
             </ul>
+            <details>
+              <summary className="cursor-pointer text-pen">What the boxes mean</summary>
+              <ul className="mt-2 flex flex-col gap-1.5">
+                {(['found', 'partly', 'unchecked', 'conflict', 'not_observed'] as const).map(
+                  (level) => (
+                    <li key={level} className="flex items-center gap-3">
+                      <LevelBox level={level} />
+                      {LEVEL_MEANINGS[level]}
+                    </li>
+                  ),
+                )}
+              </ul>
+            </details>
           </>
         )
       }
@@ -308,27 +334,27 @@ function RecentRow({ recent }: { readonly recent: Recent }) {
           .filter((part) => part !== null && part !== '')
           .join('. ');
   return (
-    <li className="relative grid gap-1 border-t border-rule py-3 first:border-t-0 first:pt-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6">
+    <li className="relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-t border-rule py-2.5 first:border-t-0 first:pt-0">
       <div className="flex min-w-0 flex-col">
         <RowLink to={recentPath(recent)}>{recent.title}</RowLink>
         <span className="text-sm text-graphite">{detail}</span>
       </div>
-      <div className="flex items-center gap-3 text-sm text-graphite">
+      <div className="flex flex-col items-end gap-1 pt-0.5 text-sm text-graphite sm:flex-row-reverse sm:gap-3">
+        {!active && formatDate(recent.when)}
         {active && <Badge tone="mark">{STATUS_LABELS.active}</Badge>}
-        {formatWhen(recent.when)}
       </div>
     </li>
   );
 }
 
-function Areas({ summary }: { readonly summary: Summary }) {
+function AreaList({ areas }: { readonly areas: readonly AreaTotal[] }) {
   return (
-    <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-      {areaTotals(summary).map((area) => (
-        <li key={area.id} className="relative flex flex-col gap-2">
+    <ul className="flex flex-col gap-3">
+      {areas.map((area) => (
+        <li key={area.id} className="relative flex flex-col gap-1.5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
             <RowLink to={area.to}>{area.name}</RowLink>
-            <span className="text-sm text-graphite tabular-nums">
+            <span className="text-graphite tabular-nums">
               {area.done} of {area.total} {area.verb}
             </span>
           </div>
@@ -339,12 +365,58 @@ function Areas({ summary }: { readonly summary: Summary }) {
   );
 }
 
+/** The problems have bars of their own, so here are the other areas: those begun, then the rest. */
+function Areas({ summary }: { readonly summary: Summary }) {
+  const areas = areaTotals(summary).filter((area) => area.id !== 'problems');
+  const begun = areas.filter((area) => area.done > 0);
+  const rest = areas.filter((area) => area.done === 0);
+  return (
+    <>
+      {begun.length > 0 && <AreaList areas={begun} />}
+      {rest.length > 0 && (
+        <details>
+          <summary className="cursor-pointer text-pen">
+            {begun.length === 0 ? 'Lessons, questions and drills' : 'Other areas'}: {rest.length}{' '}
+            not started
+          </summary>
+          <ul className="mt-2 grid gap-x-8 gap-y-1 sm:grid-cols-2">
+            {rest.map((area) => (
+              <li key={area.id} className="flex flex-wrap justify-between gap-x-3">
+                <TextLink to={area.to}>{area.name}</TextLink>
+                <span className="text-graphite tabular-nums">{area.total}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
+  );
+}
+
 export function DashboardPage() {
   const summary = useSummary();
+  // What the panels at the top are made of; further down each waits for its own.
+  const { waiting } = useFirstAnswers(
+    summary,
+    useSettings(),
+    useRecommendations(),
+    useReviewQueue(),
+    useSkills(),
+  );
   const newHere = summary.data !== undefined && isNew(summary.data);
+  const heading = <h1 className="text-4xl">Dashboard</h1>;
+  if (waiting) {
+    return (
+      <div className="flex flex-col gap-5 sm:gap-6">
+        {heading}
+        <Skeleton label="Loading your dashboard" lines={8} />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
-      <h1 className="text-4xl">Dashboard</h1>
+      {heading}
+      <ZoneQuestion />
 
       <Section title="Today">
         <Loaded query={summary} what="Today">
@@ -354,54 +426,53 @@ export function DashboardPage() {
 
       <Section title={newHere ? 'Where to start' : 'What to do next'}>
         <Suggestions newHere={newHere} />
+        <NextReview />
       </Section>
+
+      <Due />
 
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
-        <Section title="Your last 12 weeks">
-          <ActivityPanel streak={summary.data?.streak} />
-        </Section>
-        <Section title="Due for review" id={DUE_SECTION} className="scroll-mt-24">
-          <Due />
-        </Section>
+        <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
+          <Section title="How you explain">
+            <SkillsPanel />
+          </Section>
+          <Section title="Recent work">
+            <Loaded query={summary} what="Recent work">
+              {(data) =>
+                data.recent.length === 0 ? (
+                  <p>Your sessions and answers show here, newest first.</p>
+                ) : (
+                  <>
+                    <ul>
+                      {data.recent.slice(0, RECENT_SHOWN).map((recent) => (
+                        <RecentRow key={recent.id} recent={recent} />
+                      ))}
+                    </ul>
+                    <p>
+                      <TextLink to="/history">All your sessions</TextLink>
+                    </p>
+                  </>
+                )
+              }
+            </Loaded>
+          </Section>
+        </div>
+        <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
+          <Section title="Progress">
+            <Loaded query={summary} what="Progress">
+              {(data) => (
+                <>
+                  <ProblemTotals problems={data.problems} />
+                  <Areas summary={data} />
+                </>
+              )}
+            </Loaded>
+          </Section>
+          <Section title="Your last 12 weeks">
+            <ActivityPanel streak={summary.data?.streak} />
+          </Section>
+        </div>
       </div>
-
-      <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
-        <Section title="How you explain">
-          <SkillsPanel />
-        </Section>
-        <Section title="Problems">
-          <Loaded query={summary} what="Problems">
-            {(data) => <ProblemTotals problems={data.problems} />}
-          </Loaded>
-        </Section>
-      </div>
-
-      <Section title="Progress by area">
-        <Loaded query={summary} what="Progress">
-          {(data) => <Areas summary={data} />}
-        </Loaded>
-      </Section>
-
-      <Section title="Recent work">
-        <Loaded query={summary} what="Recent work">
-          {(data) =>
-            data.recent.length === 0 ? (
-              <p>Your sessions and answers show here, newest first.</p>
-            ) : (
-              <>
-                <ul>
-                  {data.recent.map((recent) => (
-                    <RecentRow key={recent.id} recent={recent} />
-                  ))}
-                </ul>
-                <p>
-                  <TextLink to="/history">All your sessions</TextLink>
-                </p>
-              </>
-            )
-          }
-        </Loaded>
-      </Section>
     </div>
   );
 }

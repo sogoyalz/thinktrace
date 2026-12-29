@@ -22,11 +22,15 @@ COPY packages/contracts packages/contracts
 COPY content content
 COPY scripts/build-site.sh scripts/
 COPY apps/web apps/web
+# What the privacy notice names. Another host, or a plan that can send e-mail, sets its own: Render
+# hands the environment's settings of the same names to the build.
+ARG VITE_HOSTING="Render runs the server. Neon keeps the database and the files. Both are in the United States."
+ARG VITE_EMAIL_SERVICE=none
 # The bucket's address is not known here. start.sh puts it in place of this one.
 RUN VITE_API_BASE_URL=same-origin \
     VITE_MEDIA_ORIGINS=https://bucket.invalid \
-    VITE_HOSTING="Render runs the server. Neon keeps the database and the files. Both are in the United States." \
-    VITE_EMAIL_SERVICE=none \
+    VITE_HOSTING="$VITE_HOSTING" \
+    VITE_EMAIL_SERVICE="$VITE_EMAIL_SERVICE" \
     bash scripts/build-site.sh /site
 # Smaller copies of the files, made once here: the host's processor is slow.
 RUN node -e 'const fs=require("fs"),z=require("zlib");for(const f of fs.readdirSync("/site",{recursive:true}))if(/\.(js|css|html|svg|json|wasm|zip|txt)$/.test(f)){const d=fs.readFileSync("/site/"+f);fs.writeFileSync(`/site/${f}.br`,z.brotliCompressSync(d,{params:{[z.constants.BROTLI_PARAM_QUALITY]:10}}));fs.writeFileSync(`/site/${f}.gz`,z.gzipSync(d,{level:9}))}'

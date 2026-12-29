@@ -4,6 +4,7 @@ import { defineConfig } from 'vite';
 import { configDefaults } from 'vitest/config';
 import { EDITOR_BUDGET, chunkBudget } from './vite-plugins/chunkBudget.ts';
 import { pyodide } from './vite-plugins/pyodide.ts';
+import { sharedChunks } from './vite-plugins/sharedChunks.ts';
 import { WORKERS, securityHeaders } from './vite-plugins/securityHeaders.ts';
 
 // Ports are fixed and documented in README.md. strictPort fails loudly instead of
@@ -22,7 +23,10 @@ export default defineConfig({
   },
   // Chunk sizes are checked by chunkBudget(), which holds the app's own chunks to 500 kB and
   // the code editor's to more; Vite's single limit is set to the larger one.
-  build: { chunkSizeWarningLimit: EDITOR_BUDGET / 1000 },
+  build: {
+    chunkSizeWarningLimit: EDITOR_BUDGET / 1000,
+    rolldownOptions: { output: { codeSplitting: sharedChunks } },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

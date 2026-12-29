@@ -159,7 +159,7 @@ async def test_somebody_new_agrees_to_the_terms_and_then_has_an_account(
             "email": "asha@gmail.com",
             "display_name": "Asha Learner",
         }
-        response = await google_signup(client)
+        response = await google_signup(client, timezone="Asia/Kolkata")
         assert response.status_code == 201, response.text
         body = response.json()
         assert (body["email"], body["display_name"], body["role"]) == ("asha@gmail.com", "Asha", "learner")
@@ -176,7 +176,8 @@ async def test_somebody_new_agrees_to_the_terms_and_then_has_an_account(
     [connection] = await fresh(session, GoogleAccount)
     assert (connection.subject, connection.user_id) == (subject_for("asha@gmail.com"), user.id)
     assert {(c.kind, c.version) for c in await fresh(session, Consent)} == {("terms", TERMS), ("privacy", TERMS)}
-    assert len(await fresh(session, UserSettings)) == 1
+    [settings] = await fresh(session, UserSettings)
+    assert settings.timezone == "Asia/Kolkata"
     [entry] = await fresh(session, AuditEntry)
     assert (entry.action, entry.details["with"]) == ("auth.register", "google")
     assert mailer.sent == []  # Google runs the mailbox, so there is nothing to confirm

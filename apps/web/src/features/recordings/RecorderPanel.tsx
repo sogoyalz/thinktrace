@@ -7,19 +7,35 @@ import { Recorder } from '../../components/ui/Recorder.tsx';
 import { TextLink } from '../../components/ui/Link.tsx';
 import { messageFor } from '../../lib/api/errors.ts';
 import { RECORDING_NOTICE, RECORDING_NOTICE_VERSION } from '../../lib/legal.ts';
-import { useChangeConsent, useConsents } from '../settings/consents.ts';
+import { useSession } from '../auth/session.ts';
+import {
+  hadAgreedToRecording,
+  noteAgreedToRecording,
+  useChangeConsent,
+  useConsents,
+} from '../settings/consents.ts';
 import type { RecorderControl, RecordingPlan } from './recorderControl.ts';
 import { useRecorderPhase } from './useRecorderPhase.ts';
 
 const FRAME_MS = 100;
+/** A working microphone in a quiet room is louder than this; one that is muted is not. */
+const SOUND_LEVEL = 0.05;
+/** Long enough to take a breath before speaking. */
+const UNHEARD_MS = 8000;
 
-/** The loudness and length of the recording, about ten times a second while it runs. */
+/**
+ * The loudness and length of the recording, about ten times a second while it runs, and whether
+ * there has been no sound at all: a muted microphone records silence without any error.
+ */
 function useMeter(control: RecorderControl, recording: boolean) {
-  const [now, setNow] = useState({ level: 0, elapsedMs: 0 });
+  const [now, setNow] = useState({ level: 0, elapsedMs: 0, unheard: false });
   useEffect(() => {
     if (!recording) return;
+    let heard = false;
     const timer = setInterval(() => {
-      setNow(control.read());
+      const read = control.read();
+      heard ||= read.level >= SOUND_LEVEL;
+      setNow({ ...read, unheard: !heard && read.elapsedMs >= UNHEARD_MS });
     }, FRAME_MS);
     return () => {
       clearInterval(timer);
@@ -39,16 +55,24 @@ interface RecorderPanelProps {
 
 export function RecorderPanel({ control, plan, note, startLabel, plain }: RecorderPanelProps) {
   const phase = useRecorderPhase(control);
-  const { level, elapsedMs } = useMeter(control, phase.kind === 'recording');
+  const { level, elapsedMs, unheard } = useMeter(control, phase.kind === 'recording');
   const consents = useConsents();
   const change = useChangeConsent();
   const [ticked, setTicked] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
-  const agreed = consents.data?.some((consent) => consent.kind === 'recording') ?? false;
+  const userId = useSession().user?.id;
+  const agreed = consents.data?.some((consent) => consent.kind === 'recording');
+  // Until it is known, only a learner who had agreed before waits. Anyone else sees the box at
+  // once, for asking is always right. Without a connection it stays unknown, and is asked too.
+  const checking =
+    consents.isPending && consents.fetchStatus !== 'paused' && hadAgreedToRecording(userId);
+  useEffect(() => {
+    if (userId !== undefined && agreed !== undefined) noteAgreedToRecording(userId, agreed);
+  }, [userId, agreed]);
 
   async function start() {
     setRefused(null);
-    if (!agreed) {
+    if (agreed !== true) {
       try {
         await change.mutateAsync({
           kind: 'recording',
@@ -71,8 +95,10 @@ export function RecorderPanel({ control, plan, note, startLabel, plain }: Record
       state={problem === undefined ? phase.kind : 'problem'}
       level={level}
       elapsedMs={elapsedMs}
+      checking={checking}
+      unheard={unheard}
       problem={problem}
-      {...(agreed || consents.isPending
+      {...(agreed === true || checking
         ? {}
         : {
             consent: {

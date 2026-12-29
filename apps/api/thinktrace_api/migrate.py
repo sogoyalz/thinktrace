@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
+from alembic.util import CommandError
 from sqlalchemy import create_engine, pool
 
 from thinktrace_api.db import normalise_url
@@ -41,3 +43,17 @@ def current_revision(database_url: str) -> str | None:
             return MigrationContext.configure(connection).get_current_revision()
     finally:
         engine.dispose()
+
+
+@lru_cache(maxsize=4)
+def is_behind(current: str | None) -> bool:
+    """Whether the database lacks something this version needs. One that a newer version has
+    changed is fine: that is what going back to an older version looks like."""
+    if current is None:
+        return True
+    script = ScriptDirectory.from_config(alembic_config("postgresql://unused"))
+    try:
+        script.get_revision(current)
+    except CommandError:  # not known here, so newer
+        return False
+    return current != script.get_current_head()

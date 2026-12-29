@@ -13,6 +13,7 @@ import { messageFor } from '../../lib/api/errors.ts';
 import { formatClock } from '../../lib/format.ts';
 import { TRANSCRIPTION_NOTICE, TRANSCRIPTION_NOTICE_VERSION } from '../../lib/legal.ts';
 import { useSiteFlags } from '../auth/siteFlags.ts';
+import type { Jump } from '../replay/useReplay.ts';
 import { TRANSCRIPT_HEADING } from './heading.ts';
 import { useChangeConsent, useConsents } from '../settings/consents.ts';
 import {
@@ -87,7 +88,7 @@ function Passage({
 }: {
   readonly segment: Segment;
   readonly atMs: number;
-  readonly onJump: (tMs: number) => void;
+  readonly onJump: Jump;
 }) {
   const [editing, setEditing] = useState(false);
   const row = useRef<HTMLLIElement>(null);
@@ -122,8 +123,8 @@ function Passage({
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => {
-              onJump(atMs);
+            onClick={(event) => {
+              onJump(atMs, event.currentTarget);
             }}
           >
             {at} <span className="sr-only">Show this in the replay</span>
@@ -240,7 +241,7 @@ interface TranscriptPanelProps {
   readonly transcripts: readonly Transcript[];
   /** When each recording starts in the session. */
   readonly startsAt: ReadonlyMap<string, number>;
-  readonly onJump: (tMs: number) => void;
+  readonly onJump: Jump;
 }
 
 export function TranscriptPanel({ transcripts, startsAt, onJump }: TranscriptPanelProps) {

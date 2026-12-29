@@ -26,6 +26,7 @@ from thinktrace_api.mailer import Mailer, mailer_from_settings
 from thinktrace_api.maintenance import closed_for_maintenance
 from thinktrace_api.middleware import (
     BodySizeLimitMiddleware,
+    DeadlineMiddleware,
     HostCheckMiddleware,
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
@@ -53,13 +54,16 @@ from thinktrace_api.routers import (
     questions,
     recordings,
     review,
+    second_step,
     sessions,
     simulator,
     transcripts,
 )
 from thinktrace_api.speech.engine import Whisper
 from thinktrace_api.storage import Storage, StorageError, storage_from_settings
+from thinktrace_api.storage.watch import StorageWatch
 from thinktrace_api.text_safety import StorableTextMiddleware
+from thinktrace_api.vitals import Vitals
 
 API_PREFIX = "/api/v1"
 
@@ -73,6 +77,10 @@ CORS_HEADERS = ["Content-Type", CSRF_HEADER, REQUEST_ID_HEADER, recordings.CHUNK
 CLEANED_BY_ROUTE = (re.compile(rf"{API_PREFIX}/sessions/[^/]+/events"),)
 # Who somebody is, and how they sign in.
 EXACT_TEXT = (re.compile(rf"{API_PREFIX}/(auth|me)(/.*)?"),)
+# How long the server may work on one request. Checking a password is hard work on purpose, and
+# on a small server many people who sign in at once wait for each other.
+REQUEST_SECONDS = 30.0
+LONGER_WORK = ((re.compile(rf"{API_PREFIX}/(auth|me)(/.*)?"), 90.0),)
 LARGER_BODIES = ((re.compile(rf"{API_PREFIX}/recordings/[^/]+/chunks/[^/]+"), MAX_CHUNK_BYTES),)
 
 
@@ -133,6 +141,8 @@ def create_app(
     # None means "not configured": /health says "unknown" and database routes answer 503.
     app.state.database = database
     app.state.storage = storage if storage is not None else _storage(settings)
+    app.state.storage_watch = StorageWatch(app.state.storage)
+    app.state.vitals = Vitals()
     app.state.mailer = mailer
 
     install_error_handlers(app)
@@ -149,6 +159,7 @@ def create_app(
         google.router,
         account.router,
         profile.router,
+        second_step.router,
         privacy.router,
         admin.router,
         admin_content.router,
@@ -172,6 +183,7 @@ def create_app(
 
     # add_middleware wraps the app, so the last one added runs first (outermost).
     app.add_middleware(UnhandledErrorMiddleware)
+    app.add_middleware(DeadlineMiddleware, seconds=REQUEST_SECONDS, longer=LONGER_WORK)
     app.add_middleware(StorableTextMiddleware, leave=CLEANED_BY_ROUTE, refuse=EXACT_TEXT)
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_body_bytes, larger=LARGER_BODIES)
     app.add_middleware(HostCheckMiddleware, allowed_hosts=settings.allowed_hosts)
@@ -185,5 +197,5 @@ def create_app(
         max_age=600,
     )
     app.add_middleware(SecurityHeadersMiddleware, hsts=settings.is_deployed)
-    app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(RequestContextMiddleware, vitals=app.state.vitals)
     return app

@@ -4,7 +4,7 @@
  * seconds. A part is removed once the server has it, and a recording once the server has all of
  * it. Without IndexedDB (some private-browsing modes) recordings are kept in memory only.
  */
-import Dexie, { type Table } from 'dexie';
+import type { Dexie, Table } from 'dexie';
 import type { RecordingMime } from './formats.ts';
 
 export interface StoredRecording {
@@ -103,7 +103,7 @@ class IndexedDbStore implements RecordingStore {
   #range(id: string) {
     return this.#db.chunks
       .where('[recording_id+idx]')
-      .between([id, Dexie.minKey], [id, Dexie.maxKey]);
+      .between([id, 0], [id, Number.MAX_SAFE_INTEGER]);
   }
 
   chunks(id: string): Promise<StoredChunk[]> {
@@ -182,6 +182,8 @@ export class MemoryStore implements RecordingStore {
 /** The device's recordings, or a store in memory when IndexedDB is not available. */
 export async function openRecordings(name = RECORDINGS_NAME): Promise<RecordingStore> {
   try {
+    // Loaded here, not with the page: it is large, and the words of the page come first.
+    const { Dexie } = await import('dexie');
     const db = new Dexie(name) as RecordingsDatabase;
     db.version(1).stores({ recordings: 'id, user_id', chunks: '[recording_id+idx]' });
     await db.open();

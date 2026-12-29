@@ -15,6 +15,7 @@ Older plans and reports were removed on 26 December 2026. Some comments in the c
 | [SPEECH.md](SPEECH.md) | When spoken words reach the feedback, how well they are heard, and what a server needs for it |
 | [evaluation](evaluation) | How people can check the feedback: consent, a guide for reviewers, and the measure of agreement |
 | [DEMO.md](DEMO.md) | The Pair Sum demonstration: what to type, show and say |
+| [PORTFOLIO.md](PORTFOLIO.md) | The project in one sentence, in 30 seconds and in two minutes, and what not to claim |
 | [adr](adr) | Decisions that shaped the project, and why |
 
 ## Running the site
@@ -27,12 +28,15 @@ Older plans and reports were removed on 26 December 2026. Some comments in the c
 | [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) | What must be decided, checked and approved before learners come in |
 | [SECURITY.md](SECURITY.md) | How learners and their data are protected, and the known limits |
 | [ACCESSIBILITY.md](ACCESSIBILITY.md) | What is checked, and what a person still has to try |
+| [beta](beta/README.md) | A test with 10 to 20 students: what they get, what is counted, what to decide first |
 
 ## Where things stand
 
 | Document | What it covers |
 |---|---|
 | [STATUS.md](STATUS.md) | **Start here.** What works, what was checked, what is left, what waits |
+| [release](release/00_MASTER_CHECKLIST.md) | The work since the audit, towards 1.0: a report for each part, and what still needs a person |
+| [audit](audit/README.md) | The audit of 28 December 2026: scores, bugs, repairs, what is not proven |
 | [OWNER_DECISIONS.md](OWNER_DECISIONS.md) | What only the owner can decide, with the choices |
 | [LICENSING.md](LICENSING.md) | Which licence covers which part, and why |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the parts fit together, with pictures |

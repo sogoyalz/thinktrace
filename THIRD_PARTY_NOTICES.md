@@ -75,12 +75,14 @@ Written by `scripts/third_party.py`. Do not edit by hand.
 | pydantic-core | 2.50.5 | MIT |
 | pydantic-settings | 2.16.4 | MIT |
 | pygments | 2.21.0 | BSD-2-Clause |
+| pyotp | 2.12.5 | MIT |
 | python-dateutil | 4.0.0 | BSD-3-Clause |
 | python-dotenv | 1.2.4 | BSD-3-Clause |
 | referencing | 0.37.0 | MIT |
 | rich | 15.0.0 | MIT License |
 | rpds-py | 2026.9.1 | MIT |
 | s3transfer | 0.19.4 | Apache Software License |
+| segno | 1.6.6 | BSD License |
 | shellingham | 1.5.4 | ISC License (ISCL) |
 | sqlalchemy | 2.1.10 | MIT |
 | starlette | 1.10.0 | BSD-3-Clause |

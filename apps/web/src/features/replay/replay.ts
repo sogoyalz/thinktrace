@@ -13,7 +13,7 @@ export interface Line {
   readonly endMs: number;
   readonly speaker: 'interviewer' | 'candidate';
   readonly text: string;
-  /** What the line does, in a few words ("states the cost"). Demos only. */
+  /** What the line does, in a few words ("states the cost"), or what a question is about. */
   readonly about: string | null;
 }
 

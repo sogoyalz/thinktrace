@@ -23,6 +23,7 @@ export function interviewScript(hasAudio: (id: string) => boolean = () => true):
       max_hint_level: policyFile.max_hint_level,
       hint_ladder: ladder,
       rules: policyFile.rules.map(({ stage, event, say, next }) => ({ stage, event, say, next })),
+      probes: { ...policyFile.probes, max_per_stage: policyFile.probes.max_per_stage.standard },
     },
     problem: {
       id: 'pair-sum',

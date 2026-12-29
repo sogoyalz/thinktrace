@@ -23,6 +23,10 @@ interface RecorderProps {
     readonly ticked: boolean;
     readonly onChange: (ticked: boolean) => void;
   };
+  /** Not known yet whether the learner has agreed: nothing can start. */
+  readonly checking?: boolean;
+  /** It has been recording for a while, and there was no sound at all. */
+  readonly unheard?: boolean;
   /** What went wrong, in words, when state is "problem". */
   readonly problem?: string | undefined;
   /** More to say next to the state, such as what happens to the recording. */
@@ -48,6 +52,8 @@ export function Recorder({
   level,
   elapsedMs,
   consent,
+  checking = false,
+  unheard = false,
   problem,
   note,
   startLabel = 'Start recording',
@@ -59,7 +65,7 @@ export function Recorder({
   const needsConsent = consent !== undefined && !consent.ticked;
   const percent = Math.round(Math.min(1, Math.max(0, level)) * 100);
   const recording = state === 'recording';
-  const busy = state === 'requesting' || state === 'saving';
+  const busy = checking || state === 'requesting' || state === 'saving';
   return (
     <section
       aria-label="Recorder"
@@ -140,6 +146,18 @@ export function Recorder({
         )}
       </div>
 
+      {/* There from the start, so that a screen reader notices what is added to it. */}
+      <div aria-live="polite" className="empty:-mt-3">
+        {recording && unheard && (
+          <p className="flex items-start gap-2 text-sm font-semibold">
+            <Icon name="alert" size={18} className="mt-0.5 shrink-0 text-bad" />
+            <span>
+              No sound has been heard yet. If you are talking, check that your microphone is not
+              muted and that the right one is chosen.
+            </span>
+          </p>
+        )}
+      </div>
       {needsConsent && !recording && (
         <p className="text-sm text-graphite">Tick the box above to turn on recording.</p>
       )}

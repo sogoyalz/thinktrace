@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { toast } from '../../stores/toasts.ts';
 import type { SessionDetail } from '../practice/api.ts';
 import type { Restored, SessionRecorder } from '../practice/recorder/recorder.ts';
-import type { InterviewScript } from './api.ts';
+import { type InterviewScript, listenTo } from './api.ts';
 import { Interview, type InterviewView } from './interview.ts';
 import { ClipSpeaker } from './speaker.ts';
 
@@ -27,6 +27,7 @@ export function useInterview(
       steps: restored.interviewSteps,
       code: restored.code,
       notes: Object.values(restored.notes).join('\n'),
+      listen: (to, stop) => listenTo(detail.id, to, stop),
       limitMs: minutes === null ? null : minutes * 60_000,
       onSaveError: () => {
         toast.error('Part of this interview could not be saved to your session.');
@@ -39,6 +40,7 @@ export function useInterview(
     }, 1000);
     return () => {
       clearInterval(id);
+      interview.stopListening();
       interview.stopSpeaking();
     };
   }, [interview]);

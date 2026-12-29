@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import re
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
+from functools import lru_cache
 
 from thinktrace_api.feedback.growth import growth_of
 
@@ -44,7 +46,10 @@ _DENIED = re.compile(
     re.IGNORECASE,
 )
 # "I am not sure if it is linear", "I don't know whether ...": nothing is claimed.
-_OPEN = re.compile(r"\b(?:whether|(?:sure|know|say|tell|checked) (?:if|that))\b[^.;,]*$", re.IGNORECASE)
+_OPEN = re.compile(r"\b(?:whether|(?:sure|know|say|tell|checked) (?:if|that))\b", re.IGNORECASE)
+_STOP = re.compile(r"[.;,]")
+# How far back a denial is looked for: it reaches over three words.
+_DENIAL_REACH = 200
 _SPACE_WORD = re.compile(r"\b(space|memory|storage|stack|extra)\b", re.IGNORECASE)
 _TIME_WORD = re.compile(r"\b(time|runs?|steps?|lookups?|passe?s?|operations?|scan|visit\w*)\b", re.IGNORECASE)
 _CLAUSE = re.compile(r"[,;:.]\s|\band\b|\bwith\b|\bplus\b", re.IGNORECASE)
@@ -62,14 +67,26 @@ def _spoken_class(words: str) -> str:
     return growth_of(" ".join(_NUMBER_WORDS.get(word, word) for word in words.lower().split()))
 
 
-def claims(text: str) -> list[Claim]:
+# The rules ask about the same sentence again and again.
+@lru_cache(maxsize=4096)
+def claims(text: str) -> tuple[Claim, ...]:
     """Every cost the text states, each with what it is the cost of. A cost whose clause names
     neither is taken as time, which is what people usually mean. A cost the text denies is left
     out, and one that cannot be read has the cost "unknown"."""
+    # One look at the whole text for each pattern. Looking again before every cost took minutes on a
+    # long note that repeats one.
+    clauses = [(cut.start(), cut.end()) for cut in _CLAUSE.finditer(text)]
+    clause_starts, clause_ends = [start for start, _ in clauses], [end for _, end in clauses]
+    opened, closed = [word.end() for word in _OPEN.finditer(text)], [stop.start() for stop in _STOP.finditer(text)]
+    space, time = ([word.start() for word in words.finditer(text)] for words in (_SPACE_WORD, _TIME_WORD))
     found: list[Claim] = []
     for hit in _CLAIM.finditer(text):
-        before = _CLAUSE.split(text[: hit.start()])[-1]
-        if _DENIED.search(before) or _OPEN.search(text[: hit.start()]):
+        earlier = bisect_right(clause_ends, hit.start())
+        begins = clause_ends[earlier - 1] if earlier else 0
+        if _DENIED.search(text[max(begins, hit.start() - _DENIAL_REACH) : hit.start()]):
+            continue
+        doubts, stops = bisect_right(opened, hit.start()), bisect_left(closed, hit.start())
+        if doubts and (not stops or closed[stops - 1] < opened[doubts - 1]):
             continue
         if hit.group("body") is not None:
             cost = growth_of(hit.group("body"))
@@ -77,10 +94,11 @@ def claims(text: str) -> list[Claim]:
             cost = _spoken_class(hit.group("said"))
         else:
             cost = next(name for at, (name, _) in enumerate(_CLASSES) if hit.group(f"c{at}") is not None)
-        after = _CLAUSE.split(text[hit.end() :], maxsplit=1)[0]
-        of = next((kind for part in (after, before) if (kind := _kind(part)) is not None), TIME)
+        later = bisect_left(clause_starts, hit.end())
+        ends = clause_starts[later] if later < len(clauses) else len(text)
+        of = _kind(space, time, hit.end(), ends) or _kind(space, time, begins, hit.start()) or TIME
         found.append(Claim(cost, of))
-    return found
+    return tuple(found)
 
 
 def names_a_cost(text: str) -> bool:
@@ -93,8 +111,11 @@ def without_costs(text: str) -> str:
     return re.sub(r"\b(?:time|space|memory|extra|complexity|cost)\b", " ", _CLAIM.sub(" ", text), flags=re.IGNORECASE)
 
 
-def _kind(words: str) -> str | None:
-    space, time = _SPACE_WORD.search(words), _TIME_WORD.search(words)
-    if space and time:
-        return SPACE if space.start() < time.start() else TIME
-    return SPACE if space else TIME if time else None
+def _kind(space: list[int], time: list[int], start: int, end: int) -> str | None:
+    """Which comes first between two places in the text: a word about space, or one about time."""
+    firsts = [
+        (words[at], kind)
+        for kind, words in ((SPACE, space), (TIME, time))
+        if (at := bisect_left(words, start)) < len(words) and words[at] < end
+    ]
+    return min(firsts)[1] if firsts else None

@@ -120,7 +120,7 @@ test('every reference solution passes all of its tests in the browser runner', a
     }
   }
   expect(failures).toEqual([]);
-  expect(tests).toBe(283);
+  expect(tests).toBe(287);
 });
 
 test('an infinite loop times out and the next run still works', async ({ page }) => {
@@ -138,7 +138,7 @@ test('an infinite loop times out and the next run still works', async ({ page })
 
   const next = await run(page, solve('def solve(x):\n    return x + 1\n'));
   expect(next.status).toBe('pass');
-  expect(next.runner_version).toBe('5+pyodide.314.0.8');
+  expect(next.runner_version).toBe('6+pyodide.314.0.8');
 });
 
 test('state from one run never reaches the next', async ({ page }) => {
@@ -217,9 +217,11 @@ test('code that takes all the memory ends its own run only', async ({ page }) =>
       'def solve(x):\n    kept = []\n    while True:\n        kept.append(bytes(50_000_000))\n',
     ),
   );
-  // Python says so, the browser stops Python, or time runs out: never a page that is stuck.
-  expect(['error', 'timeout']).toContain(hungry.status);
+  // The runner stops Python at 512 MB, long before the browser would end the tab.
+  expect(hungry.status).toBe('error');
   expect(hungry.cases).toHaveLength(2);
+  expect(hungry.cases[0]?.error).toMatchObject({ type: 'MemoryError', line: 4 });
+  expect(hungry.cases[0]?.error?.message).toContain('ran out of memory');
   expect((await run(page, solve('def solve(x):\n    return x + 1\n'))).status).toBe('pass');
 });
 

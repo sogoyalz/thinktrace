@@ -7,7 +7,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { api, call } from '../../lib/api/client.ts';
+import { api, call, patience } from '../../lib/api/client.ts';
 import type { components } from '../../lib/api/schema.ts';
 import type { SessionEvent } from '../../lib/contracts/sessionEvents.ts';
 import { useSession } from '../auth/session.ts';
@@ -171,10 +171,12 @@ export function sendEvents(
   sessionId: string,
   events: readonly SessionEvent[],
 ): Promise<BatchResult> {
+  const size = events.reduce((sum, event) => sum + JSON.stringify(event).length, 0);
   return call(
     api.POST('/api/v1/sessions/{session_id}/events', {
       params: { path: { session_id: sessionId } },
       body: { events: events as unknown as Record<string, unknown>[] },
+      signal: patience(size),
     }),
   );
 }

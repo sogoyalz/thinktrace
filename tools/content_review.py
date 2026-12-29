@@ -231,6 +231,38 @@ def state(item: Item, record: Mapping[str, Any]) -> str:
     return str(decision["decision"]) if decision["sha256"] == item.sha else "changed since"
 
 
+STANDINGS = (
+    "unreviewed", "automatically checked", "human review pending", "human approved", "revision required",
+)  # fmt: skip
+
+
+def run_by_tests(content: Path = CONTENT) -> set[str]:
+    """The items whose code the tests run, with the results compared. For the rest the tests only see
+    that nothing is missing, which says nothing about what a text claims."""
+    demos = _json(content / "replay" / "demos.json")["demos"]
+    return {f"script/{demo['group_id']}" for demo in demos} | {
+        item.id for item in items(content) if item.id.split("/")[0] in ("problem", "solution", "debugging")
+    }
+
+
+def standing(item: Item, record: Mapping[str, Any], run: set[str], next_up: set[str]) -> str:
+    """One word for where an item is. Only a person's decision about this exact text can approve it."""
+    decided = state(item, record)
+    if decided == "approved":
+        return "human approved"
+    if decided in ("needs_change", "rejected"):
+        return "revision required"
+    if decided == "changed since" or item.id in next_up:
+        return "human review pending"
+    return "automatically checked" if item.id in run else "unreviewed"
+
+
+def standings(all_items: list[Item], record: Mapping[str, Any]) -> str:
+    run, next_up = run_by_tests(), {item.id for item in starter(all_items)[0]}
+    counts = Counter(standing(item, record, run, next_up) for item in all_items)
+    return "\n".join(f"{name:24} {counts[name]:5}" for name in STANDINGS)
+
+
 def apply(all_items: list[Item], exported: Mapping[str, Any], record: dict[str, Any]) -> list[str]:
     """Add the decisions of one page to the record. Returns what was refused, and why."""
     by_id = {item.id: item for item in all_items}
@@ -445,7 +477,8 @@ def main(argv: list[str] | None = None) -> int:
         print(status(all_items, record))
         few, _ = starter(all_items)
         states = Counter(state(item, record) for item in few)
-        print(f"\nTo begin with (page --starter): {states['approved']} of {len(few)} approved")
+        print(f"\nTo begin with (page --starter): {states['approved']} of {len(few)} approved\n")
+        print(standings(all_items, record))
     elif args.command == "checks":
         costs = problem_costs(all_items)
         noticed = [(item, found) for item in all_items if (found := notices(item, costs))]

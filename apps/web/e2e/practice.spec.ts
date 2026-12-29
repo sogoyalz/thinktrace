@@ -9,6 +9,7 @@ import { type Page, expect, test } from '@playwright/test';
 import {
   API,
   PACE,
+  PASSWORD,
   expectNoAxeViolations,
   signInAsSharedLearner,
   signUp,
@@ -445,4 +446,70 @@ test('a full disk is not called saved', async ({ page }) => {
     (session) => session.resume.notes.notes,
     'Nowhere to keep this.',
   );
+});
+
+test('signed out in the middle of a session: sign in from the room, and nothing is lost', async ({
+  page,
+}) => {
+  await signInAsSharedLearner(page);
+  const user = (await (await page.request.get(`${API}/api/v1/auth/me`)).json()) as {
+    email: string;
+  };
+  await page.goto('/practice/anagram-check/setup');
+  await page.getByRole('button', { name: 'Start the session' }).click();
+  await expect(page).toHaveURL(/\/practice\/session\//);
+  const room = page.url();
+  const id = room.split('/').pop() ?? '';
+  await typeCode(page, EDITOR, 'def anagram_check(a, b):\n    return a == b\n');
+  await expectStored(page, id, (s) => s.resume.code?.source.includes('a == b'), true);
+
+  await page.context().clearCookies();
+  await page.getByRole('textbox', { name: 'Your notes' }).fill('Written after the sign-in ended.');
+  const signIn = page.getByRole('button', { name: 'Sign in to save it' });
+  await expect(signIn).toBeVisible({ timeout: 15_000 });
+  await expectNoAxeViolations(page);
+  // The window that ends the session has the way out too.
+  await page.getByRole('button', { name: 'End session' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'End session' }).click();
+  await dialog.getByRole('button', { name: 'Sign in to save it' }).click();
+
+  await expect(page).toHaveURL(/\/login\?next=/);
+  await page.getByRole('textbox', { name: 'E-mail address' }).fill(user.email);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(room);
+  await expect(page.getByRole('textbox', { name: 'Your notes' })).toHaveValue(
+    'Written after the sign-in ended.',
+  );
+  await expectStored(page, id, (s) => Object.values(s.resume.notes), [
+    'Written after the sign-in ended.',
+  ]);
+});
+
+test('leaves the room while nothing can be sent, and comes straight back', async ({ page }) => {
+  await signInAsSharedLearner(page);
+  await page.goto('/practice/duplicate-check/setup');
+  await page.getByRole('button', { name: 'Start the session' }).click();
+  await expect(page).toHaveURL(/\/practice\/session\//);
+  const room = page.url();
+  const id = room.split('/').pop() ?? '';
+  const notes = page.getByRole('textbox', { name: 'Your notes' });
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+
+  await page.route(`${API}/api/v1/sessions/*/events`, (route) => route.abort());
+  await notes.fill('Typed without a connection.');
+  await expect(page.getByText('Kept on this device', { exact: true })).toBeVisible();
+  for (const text of ['Typed without a connection.', 'And once more.']) {
+    // The last words are typed right before leaving.
+    await notes.fill(text);
+    await page.getByRole('main').getByRole('link', { name: 'Problems', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Practice problems' })).toBeVisible();
+    await page.goBack();
+    await expect(notes).toHaveValue(text);
+    await expect(page.getByText('in another tab')).toHaveCount(0);
+  }
+  await page.unroute(`${API}/api/v1/sessions/*/events`);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expectStored(page, id, (s) => Object.values(s.resume.notes), ['And once more.']);
 });

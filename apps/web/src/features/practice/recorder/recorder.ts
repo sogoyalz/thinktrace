@@ -455,9 +455,27 @@ export class SessionRecorder {
   }
 
   /** A signal in a mock interview, and where it took the interview. */
-  recordStep({ signal, say, stage, hint_level }: Step, basis: Basis): Promise<void> {
+  recordStep(step: Step, basis: Basis): Promise<void> {
+    const { signal, say, stage, hint_level, follow_up, covered } = step;
+    const [first, ...others] = covered ?? [];
     return this.#serial(() =>
-      this.#append('simulator.step', { signal, say: [...say], stage, hint_level, basis }),
+      this.#append('simulator.step', {
+        signal,
+        say: [...say],
+        stage,
+        hint_level,
+        basis,
+        ...(follow_up == null
+          ? {}
+          : {
+              follow_up: {
+                id: follow_up.id,
+                why: follow_up.why,
+                ...(follow_up.about == null ? {} : { about: storableText(follow_up.about) }),
+              },
+            }),
+        ...(first === undefined ? {} : { covered: [first, ...others] }),
+      }),
     );
   }
 

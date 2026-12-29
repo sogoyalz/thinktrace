@@ -169,7 +169,7 @@ def test_sentences_keep_the_words_exactly() -> None:
     ],
 )
 def test_costs_are_read_from_words_and_symbols(text: str, expected: list[tuple[str, str]]) -> None:
-    assert claims(text) == [Claim(cost, of) for cost, of in expected]
+    assert list(claims(text)) == [Claim(cost, of) for cost, of in expected]
 
 
 @pytest.mark.parametrize(
@@ -223,10 +223,10 @@ def test_a_cost_is_never_guessed() -> None:
     ],
 )
 def test_a_denied_cost_is_not_a_claim(text: str) -> None:
-    assert claims(text) == []
+    assert not claims(text)
 
 
 def test_only_the_denied_cost_is_dropped() -> None:
-    assert claims("It is linear, not quadratic") == [Claim("linear", TIME)]
-    assert claims("It is not O(n^2) but O(n)") == [Claim("linear", TIME)]
-    assert claims("It is no worse than O(n) and not only linear but simple") == [Claim("linear", TIME)] * 2
+    assert list(claims("It is linear, not quadratic")) == [Claim("linear", TIME)]
+    assert list(claims("It is not O(n^2) but O(n)")) == [Claim("linear", TIME)]
+    assert list(claims("It is no worse than O(n) and not only linear but simple")) == [Claim("linear", TIME)] * 2

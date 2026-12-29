@@ -1,7 +1,7 @@
 """What scripts/rehearse.sh asks of the running site, from outside, as a browser would.
 
 Uses only Python's own library. With --headers it turns the site's _headers file into rules for
-the rehearsal's web server instead. With --sound, --silent or --back it asks only what those steps need.
+the rehearsal's web server instead. With --sound, --silent, --back or --frozen it asks only what those steps need.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -59,7 +60,7 @@ class Visitor:
             request.add_header("Origin", SITE)
             request.add_header("X-CSRF-Token", self.token)
         try:
-            with self.opener.open(request, timeout=30) as answer:
+            with self.opener.open(request, timeout=45) as answer:
                 return answer.status, {k.lower(): v for k, v in answer.headers.items()}, answer.read()
         except urllib.error.HTTPError as error:
             return error.code, {k.lower(): v for k, v in error.headers.items()}, error.read()
@@ -96,9 +97,49 @@ def check_site(visitor: Visitor, site: Path) -> None:
     check("robots.txt is there", visitor.ask(f"{SITE}/robots.txt")[2].startswith(b"#"))
 
 
+def interview(visitor: Visitor, finish: bool) -> str:
+    """A mock interview with a question about the learner's own words, left open or handed in."""
+    what = "handed in" if finish else "left open"
+    chosen = {"answer_mode": "both", "follow_ups": "deep"}
+    started = {"problem_id": "pair-sum", "mode": "simulator", "settings": chosen}
+    status, _, body = visitor.ask(f"{API}/api/v1/sessions", started)
+    check(f"a mock interview can be started ({what})", status == 201, (status, body))
+    if status != 201:
+        return ""
+    session = str(json.loads(body)["id"])
+    said = "I store each number first and then look for its partner."
+    about = {"id": "probe-pair-sum-store-first", "why": "second_look", "about": said}
+    step = {"signal": "answers", "stage": "approach", "hint_level": 0, "say": [about["id"]], "basis": "notes"}
+    happened: list[tuple[str, dict[str, Any]]] = [
+        ("session.started", {"mode": "simulator", "problem_id": "pair-sum", "problem_version": 1, "language": "python"}),
+        ("candidate.note", {"note_id": "notes", "text": said, "source": "typed"}),
+        ("simulator.step", {**step, "follow_up": about, "covered": ["fu-pair-sum-4"]}),
+    ]
+    events = [
+        {"schema_version": 1, "event_id": str(uuid.uuid4()), "seq": n, "t_ms": n * 1000, "type": kind, "payload": what}
+        for n, (kind, what) in enumerate(happened, start=1)
+    ]
+    status, _, body = visitor.ask(f"{API}/api/v1/sessions/{session}/events", {"events": events})
+    check("what happens in it is saved", status == 200, (status, body))
+    if finish:
+        status, _, body = visitor.ask(f"{API}/api/v1/sessions/{session}/finish", {"last_seq": len(events)})
+        check("it can be handed in", status == 200, (status, body))
+        visitor.ask(f"{API}/api/v1/sessions/{session}/evaluate", {})
+        review: dict[str, Any] = {}
+        for _ in range(60):
+            review = json.loads(visitor.ask(f"{API}/api/v1/sessions/{session}/review")[2])
+            if review.get("status") == "ready":
+                break
+            time.sleep(0.5)
+        check("and its feedback is made", review.get("status") == "ready", review)
+    return session
+
+
 def check_api(visitor: Visitor, mail: Path) -> None:
     status, _, body = visitor.ask(f"{API}/health")
     check("/health answers for an uptime check", status == 200 and json.loads(body)["database"] == "ok", body)
+    status, _, body = visitor.ask(f"{API}/health/ready")
+    check("/health/ready finds the tables, the content and the bucket", status == 200, body)
     modules = visitor.ask(f"{API}/api/v1/modules")
     check("the content is there", modules[0] == 200, modules[0])
 
@@ -116,11 +157,8 @@ def check_api(visitor: Visitor, mail: Path) -> None:
     check("and the learner stays signed in", visitor.ask(f"{API}/api/v1/auth/me")[0] == 200)
     # With what the newest version can store, so that going back has something hard to read.
     visitor.get_token()
-    started = {"problem_id": "pair-sum", "mode": "practice", "settings": {"answer_mode": "both"}}
-    status, _, body = visitor.ask(f"{API}/api/v1/sessions", started)
-    check("a session can be started", status == 201, (status, body))
-    if status == 201:
-        (mail.parent / "session").write_text(json.loads(body)["id"])  # for --back
+    kept = [interview(visitor, finish) for finish in (False, True)]
+    (mail.parent / "sessions").write_text("\n".join(kept))  # for --back
 
     link = None
     for _ in range(40):
@@ -187,10 +225,28 @@ def check_back(visitor: Visitor, folder: Path) -> None:
             break
         time.sleep(int(headers.get("retry-after", "10")) + 1)
     check("a learner of the newer version signs in", status == 200, (status, body))
-    session = f"sessions/{(folder / 'session').read_text()}"
-    for path in ("auth/me", "sessions", session, "me/exports", "problems", "modules", "dashboard/summary"):
+    paths = ["auth/me", "sessions", "me/exports", "problems", "modules", "dashboard/summary"]
+    for session in (folder / "sessions").read_text().split():
+        paths += [f"sessions/{session}{part}" for part in ("", "/events", "/interview", "/review")]
+    for path in paths:
         answer = visitor.ask(f"{API}/api/v1/{path}")
         check(f"/{path} answers", answer[0] == 200, answer[0])
+
+
+def check_frozen(visitor: Visitor) -> None:
+    """The database is frozen: it keeps its connections and answers nothing."""
+    for path in ("health", "health/ready", "health/worker"):
+        started = time.monotonic()
+        status = visitor.ask(f"{API}/{path}")[0]
+        took = time.monotonic() - started
+        check(f"/{path} says so within 4 seconds", status == 503 and took < 4, (status, round(took, 1)))
+    started = time.monotonic()
+    try:
+        status, _, body = visitor.ask(f"{API}/api/v1/problems")
+    except TimeoutError:
+        status, body = 0, b"nothing"
+    took = round(time.monotonic() - started)
+    check(f"a learner gets an error after {took} s, not a page that loads for ever", status == 503, (status, body))
 
 
 def main() -> None:
@@ -200,9 +256,11 @@ def main() -> None:
         return
     ca = folder / "certs" / "ca.pem"
     visitor = Visitor(ca)
-    if sys.argv[1] in ("--sound", "--silent", "--back"):
+    if sys.argv[1] in ("--sound", "--silent", "--back", "--frozen"):
         if sys.argv[1] == "--back":
             check_back(visitor, folder)
+        elif sys.argv[1] == "--frozen":
+            check_frozen(visitor)
         else:
             check_sound(visitor, sys.argv[2], sys.argv[1] == "--sound")
         if failures:

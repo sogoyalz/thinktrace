@@ -47,6 +47,29 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Stands in for TT Text until it has loaded: a font the device has, stretched to the same widths and
+   heights, so that no line breaks elsewhere when the real one arrives. */
+@font-face {
+  font-family: 'TT Text Waiting';
+  font-weight: 400 599;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 105.1%;
+  ascent-override: 92.9%;
+  descent-override: 24.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'TT Text Waiting';
+  font-weight: 600 900;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold');
+  size-adjust: 101.9%;
+  ascent-override: 95.8%;
+  descent-override: 25.3%;
+  line-gap-override: 0%;
+}
+
 /*
  * Two parts of the page can have their own tokens, and everything in them follows:
  *   .studio     the replay and code panels, dark in both themes;
@@ -189,7 +212,7 @@
 }
 
 @theme {
-  --font-sans: 'TT Text', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'TT Text', 'TT Text Waiting', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'TT Code', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   /* Type scale: a 16px body, and steps that grow from 1.125 to 1.25 towards the headings. */
@@ -397,6 +420,14 @@
       right 0.875rem center;
     background-size: 0.3125rem 0.3125rem;
     background-repeat: no-repeat;
+  }
+}
+
+/* iPhones magnify the whole page when a field with smaller text gets the focus, and leave it so.
+ * The code editor sets its own size. */
+@media (pointer: coarse) {
+  :is(input, select, textarea):not(.monaco-editor *) {
+    font-size: 1rem;
   }
 }
 

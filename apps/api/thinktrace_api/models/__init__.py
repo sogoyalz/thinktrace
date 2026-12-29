@@ -1,6 +1,16 @@
 """All database models. Importing this package registers every table on `Base.metadata`."""
 
-from thinktrace_api.models.accounts import AuthSession, Consent, EmailToken, GoogleAccount, Invite, User, UserSettings
+from thinktrace_api.models.accounts import (
+    AuthSession,
+    Consent,
+    EmailToken,
+    GoogleAccount,
+    Invite,
+    RecoveryCode,
+    SecondStep,
+    User,
+    UserSettings,
+)
 from thinktrace_api.models.base import Base
 from thinktrace_api.models.content import (
     AudioClip,
@@ -71,5 +81,7 @@ __all__ = [
     "TranscriptSegment",
     "User",
     "UserSettings",
+    "RecoveryCode",
+    "SecondStep",
     "WorkerBeat",
 ]

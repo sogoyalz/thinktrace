@@ -6,8 +6,8 @@ tests/test_runner_harness.py checks that the two agree on every problem. JSON go
 so the same file also runs under ordinary Python in those tests.
 
 This file adds three limits: a cap on printed output, a recursion limit, and refusing imports
-of the modules that reach outside Python. The time limit and the removal of the browser's
-network functions need the browser, so they live in runner.ts and worker.ts.
+of the modules that reach outside Python. The time limit, the memory limit and the removal of the
+browser's network functions need the browser, so they live in runner.ts and worker.ts.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from contextlib import contextmanager
 from types import ModuleType
 from typing import Any
 
-VERSION = "5"
+VERSION = "6"
 SOLUTION_FILE = "solution.py"
 SOLUTION_MODULE = "solution"
 CHECK_MODES = ("exact", "valid-pair", "sorted-groups", "unordered", "valid-topo", "linked-list", "linked-cycle")
@@ -292,6 +292,8 @@ def _words(error: BaseException) -> str:
     """The error's message. A learner's own exception can have a __str__ that fails."""
     if isinstance(error, SystemExit):
         return "Your code called exit()."
+    if isinstance(error, MemoryError) and not error.args:
+        return "Your code ran out of memory. Look for a list, set or string that keeps growing."
     try:
         return str(error)
     except BaseException as problem:

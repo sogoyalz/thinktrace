@@ -10,6 +10,7 @@ To report a problem, use GitHub's private form rather than a public issue. [The 
 |---|---|
 | Someone guesses a password | argon2id hashes, 5 tries a minute per address and per e-mail, the same answer and the same time for an unknown e-mail |
 | Someone steals a sign-in | The cookie is HttpOnly, SameSite=Lax and, over https, `__Host-` and Secure. Only a hash is stored. Learners see their sign-ins and can end them |
+| Someone has an administrator's password | The admin pages also need a code from the administrator's phone. See "The second step for administrators" |
 | Someone at an open computer moves the account to their own address | It needs the password, the old address is told at once, and a new password stops the change |
 | Someone gets in through Google with an address that is not theirs | Accounts are found by Google's number for the person, not by the address. An address that already has an account needs that account's password once. See "Signing in with Google" |
 | Another site acts as the learner | A signed CSRF token on every change, an origin check, and one allowed origin for CORS |
@@ -17,6 +18,7 @@ To report a problem, use GitHub's private form rather than a public issue. [The 
 | A script is slipped into a page | React escapes text, and the page policy below refuses inline scripts and scripts from other sites |
 | Learners' code reaches out | It runs only in the browser, in a worker with a policy of its own that allows this site's files and nothing else |
 | Recordings leak | The storage is private; each play or download gets a link that soon expires, given only to the owner |
+| Somebody finds a copy of the database | `scripts/backup.sh` encrypts copies when `BACKUP_KEY_FILE` is set. Passwords are hashes in it, but addresses and answers are readable without the encryption |
 | Someone floods the site | The limits below. They do not replace a host's protection against large attacks |
 | A package has a known problem | The dependency audit below |
 
@@ -46,6 +48,12 @@ Everything else is `'none'` by default. All files also get `nosniff`, `X-Frame-O
 
 **Checks:** `vite-plugins/securityHeaders.test.ts` and `tests/test_middleware.py` read the headers. `e2e/security.spec.ts` tries to get out of the worker in a real browser, with and without the policy, and opens the built site. `e2e/accessibility.spec.ts` fails if any page breaks its own policy.
 
+## Things that hang
+
+A request is given up after 30 seconds of work, 90 for passwords, and answered with an error that says to try again (`DeadlineMiddleware`). The clock starts when the whole request has arrived, so a slow connection is not cut off. Before 29 December 2026 a database that froze held every page that needed it until it came back. `scripts/rehearse.sh` freezes the real one and watches.
+
+A request that computes is another matter: giving up on it does not stop the work. The longest texts that the feedback and the interviewer read, 20,000 characters of notes or an answer and 64 kB of code, are therefore read in under a second whatever they say. Until 29 December 2026 a note that repeated “n squared” to its limit took minutes, and slowed everybody's pages (BUG-019). `test_the_longest_note_does_not_keep_the_server_busy` watches the kind of note that did it.
+
 ## Limits
 
 Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail or user. An IPv6 address counts as its /64 network, because one line has all of them to choose from. Answers are 429 with `Retry-After`.
@@ -58,6 +66,7 @@ Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail 
 | Continue with Google | 10 starts and 10 returns a minute per address. The password asked for when connecting counts as signing in, and a new account as any other |
 | Use an e-mailed link | 10 a minute per address |
 | Confirmation e-mails | 3 an hour per user |
+| Codes for the second step | 5 a minute and 50 a day per administrator |
 | Delete the account (password tries) | 5 an hour per user |
 | Ask to change the e-mail address (password tries) | 5 an hour per user |
 | Copies of the data | 5 a day per user, one at a time |
@@ -74,6 +83,22 @@ Counted in Postgres in fixed windows, under a keyed hash of the address, e-mail 
 **Storage limits** are checked while the learner's row is locked, so requests sent together cannot pass a limit that each alone would respect. The batch that ends a session may go up to 400 events and 2 MB over: otherwise a full session could never end. The sizes are those of the events as JSON; the database also keeps each version of the code and each run a second time, so plan for about twice as much.
 
 **Review in step 21:** copies of the data and changes in general had no limit, and now do. Reading has none: the pages are cheap and mostly public, and the host should limit floods. Behind a proxy, `TRUSTED_PROXIES` has to list the proxy's address, or every visitor shares one address and one limit; the API logs a warning when it does not. It refuses `*`: then anybody could make up addresses and get around the limits.
+
+## The second step for administrators
+
+An administrator can change things for everybody, so a password (or Google) is not enough. Every route under `/admin` also asks for a code from an authenticator app, given in this browser in the last 12 hours (`viewer.require_admin`, `auth/second_step.py`).
+
+- **Codes** follow the open standard for such apps (TOTP, RFC 6238), through the `pyotp` library. One earlier or later is taken too, because clocks differ. Each works once: the database remembers the last one, in a single statement, so of two requests with the same code one is refused.
+- **The app's key is not stored.** It is made from `SESSION_SECRET` and a random value in the database. A copy of the database alone gives no codes.
+- **Recovery codes:** ten, shown once, each good for one time, kept as hashes. Making new ones ends the old ones.
+- **Setting it up** takes the password again, and never replaces one that is on: that takes a code. A password reset does not turn it off, so whoever reads an administrator's e-mail still needs the phone.
+- **Where it is required:** in staging and production. `ADMIN_SECOND_STEP=false` turns that off, and `true` turns it on locally. Whoever has set it up is asked in any case.
+- **Lost phone:** use a recovery code, turn the second step off in Settings, and set it up again. **Lost codes as well:** `thinktrace-api reset-second-step --email you@example.com` on the server. It turns the step off and ends every sign-in of that account. There is no way to do this over the web.
+- **The security log** has every wrong code, every recovery code used, and every time it was turned on or off.
+
+**What it does not do.** Codes can be typed into a false page that passes them on at once; passkeys would stop that, and codes do not. It protects the admin routes and not the administrator's own practice. Until an administrator has set it up, whoever has the password can do so first: set it up right after `create-admin`.
+
+**Checks:** `tests/test_second_step.py`, a test that tries every admin route without the code, and `e2e/second-step.spec.ts`, which works the codes out by itself.
 
 ## Signing in with Google
 
@@ -130,7 +155,9 @@ Off until the API has both keys. It follows OpenID Connect, with the code flow a
 
 **Feedback made while words are deleted.** The job that makes feedback reads the words again, holding the session's row, just before it stores the result. If they changed, it starts over.
 
-**In the browser** (`features/account/deviceData.ts`). Some work exists only there: answers to chapter exercises, answers not saved yet, and anything still being sent. Signing out looks for it. If there is any, the learner chooses to delete it, keep it or stay signed in. Otherwise everything the account left is cleared. Deleting the account clears it without asking. Other people's work in the same browser is left alone.
+**What the interviewer reads.** In a mock interview the notes typed so far, and the text of a recording once there is one, are read on the server to choose the next question (`simulator/listen.py`). They go to no other company, nothing new is stored but the question that was asked, and no log contains them.
+
+**In the browser** (`features/account/deviceData.ts`). Two small notes keep the pages from moving while they load: `thinktrace.shell` (signed in or not) and `thinktrace.agreed-to-recording.<user>`. Neither allows anything; both go when the account's data is cleared. Some work exists only there: answers to chapter exercises, answers not saved yet, and anything still being sent. Signing out looks for it. If there is any, the learner chooses to delete it, keep it or stay signed in. Otherwise everything the account left is cleared. Deleting the account clears it without asking. Other people's work in the same browser is left alone.
 
 ## In a deployment
 
@@ -163,7 +190,7 @@ The editor ships its own copy of that library, so it cannot be replaced from out
 - An account cannot be disconnected from Google in Settings yet. A password reset does it when the account has a password.
 - "Sign out everywhere" clears only the browser it is pressed in. Work kept in another browser stays there until someone signs in and out on it.
 - Signing out in one tab does not stop a practice session open in another tab from keeping its last edits in the browser.
-- Two-step sign-in does not exist, for admins either. An admin account rests on one long password, and on the Google account if one is connected. Add it before more than one person runs the site.
+- Two-step sign-in exists for administrators only. Learners have a password or Google.
 - Creating an account says when an address already has one, so someone can ask about 3 addresses an hour from one place. Hiding it would leave people who forgot their account without help. Signing in and asking for a new password do not tell.
 - Results of tests come from the learner's browser and can be faked. They are for the learner alone: nothing is ranked, compared or certified.
 - The browser's worker is not a sandbox for hostile code ([ARCHITECTURE.md](ARCHITECTURE.md)).

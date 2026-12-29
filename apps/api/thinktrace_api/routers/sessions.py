@@ -62,8 +62,18 @@ class SessionSettings(BaseModel):
     timer_minutes: int | None = Field(default=None, ge=5, le=120)
     # Hints with a level above this stay hidden. 0 means no hints.
     max_hint_level: int = Field(default=3, ge=0, le=10)
+    # Mock interviews only: how many questions about the learner's own words a stage may have.
+    # None: as many as usual.
+    follow_ups: script.Depth | None = None
     # Debug sessions only: the challenge whose buggy code the editor starts with.
     challenge_id: SlugText | None = None
+
+
+def _settings_of(session: PracticeSession) -> SessionSettings:
+    """What is stored, without anything that only a newer version knows: after going back to this
+    one, its sessions must still open."""
+    known = {key: value for key, value in session.settings.items() if key in SessionSettings.model_fields}
+    return SessionSettings.model_validate({**known, "follow_ups": session.follow_ups})
 
 
 class SessionCreate(BaseModel):
@@ -143,6 +153,8 @@ class InterviewStepOut(BaseModel):
     stage: str
     hint_level: int
     basis: script.Basis | None = None
+    follow_up: script.AskedFollowUp | None = None
+    covered: list[str] | None = None
 
 
 class OpenSegmentOut(BaseModel):
@@ -219,7 +231,7 @@ def _out(session: PracticeSession, title: str, recordings: int) -> SessionOut:
         problem_version=session.problem_version,
         mode=cast(Mode, session.mode),
         status=cast(SessionStatus, session.status),
-        settings=SessionSettings.model_validate(session.settings),
+        settings=_settings_of(session),
         started_at=session.started_at,
         ended_at=session.ended_at,
         duration_ms=session.duration_ms,
@@ -336,7 +348,7 @@ async def create_session(
         raise not_found("problem", "problem_not_found")
     if body.mode == "simulator":
         await script.load_policy(db, release_id)  # refuses when the release has no simulator
-    settings = body.settings.model_dump()
+    settings = body.settings.model_dump(exclude={"follow_ups"})
     if body.mode == "debug":
         challenges = [cid for cid, _title in await lifecycle.debug_challenges(db, release_id, problem.id)]
         if not challenges:
@@ -358,6 +370,7 @@ async def create_session(
         status=lifecycle.ACTIVE,
         started_at=started,
         settings=settings,
+        follow_ups=body.settings.follow_ups,
     )
     db.add(session)
     await db.flush()
@@ -437,6 +450,8 @@ async def get_session(session_id: uuid.UUID, db: DbSession, viewer: SignedIn, re
                     stage=s.step.stage,
                     hint_level=s.step.hint_level,
                     basis=s.basis,
+                    follow_up=s.follow_up,
+                    covered=list(s.step.covered) or None,
                 )
                 for s in steps
             ],

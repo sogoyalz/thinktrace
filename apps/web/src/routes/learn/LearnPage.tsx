@@ -147,7 +147,7 @@ function InterviewsSection({ lessons }: { readonly lessons: readonly LessonSumma
       <CompleteCount lessons={lessons} />
       <SearchBox
         label="Search interviews by problem"
-        placeholder="Search by problem, such as “pair”"
+        hint="Such as “pair”"
         value={search}
         onChange={setSearch}
         onSearch={setSearch}

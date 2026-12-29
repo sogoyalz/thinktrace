@@ -67,11 +67,16 @@ export function PrivacyPage() {
         <li>The links we e-mailed you, in a form that cannot be used.</li>
         <li>Which notices you agreed to, and when.</li>
       </ul>
-      <h2>How feedback is made</h2>
+      <h2>How the interviewer and the feedback work</h2>
       <p>
-        Fixed rules on our own server compare your words, code and test runs with what a good answer
-        covers. The result is only shown to you. No decision about you is based on it. If you think
-        it is wrong, you can say so next to it.
+        In a mock interview, fixed rules on our own server read your notes while you practise, and
+        the text of your recordings if you agreed to have one, to choose the next question. No other
+        company and no AI service reads them.
+      </p>
+      <p>
+        For the feedback, fixed rules on our own server on our own server compare your words, code
+        and test runs with what a good answer covers. The result is only shown to you. No decision
+        about you is based on it. If you think it is wrong, you can say so next to it.
       </p>
       <h2>What ThinkTrace does not do</h2>
       <ul>
@@ -120,9 +125,9 @@ export function PrivacyPage() {
         ThinkTrace uses two cookies, and needs both: one keeps you signed in, and one stops other
         sites from acting in your name. If you continue with Google, two more remember that you
         started, for 10 minutes, and what Google told us until you finish, for at most 30. Your
-        theme, your answers to chapter exercises and work that has not been sent yet are kept in
-        your browser’s storage. Signing out clears what your account left there, and asks first if
-        something would be lost.
+        theme, your time zone, how the pages were laid out for you last time, your answers to
+        chapter exercises and work that has not been sent yet are kept in your browser’s storage.
+        Signing out clears what your account left there, and asks first if something would be lost.
       </p>
       <h2>For how long</h2>
       <ul>

@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { ButtonLink, TextLink } from '../../components/ui/Link.tsx';
 import { drillPath, drillRef, drillTitle } from '../drills/drillPath.ts';
+import type { Jump } from '../replay/useReplay.ts';
 import type { Finding, Review } from './api.ts';
 import { Evidence } from './Evidence.tsx';
 import { InputToTry } from './InputToTry.tsx';
@@ -21,7 +22,7 @@ interface NextStepProps {
   readonly againTo: string;
   /** Leads to where the recording can become text. Null when there is nothing left to read. */
   readonly onReadVoice: (() => void) | null;
-  readonly onJump: (tMs: number) => void;
+  readonly onJump: Jump;
 }
 
 export function NextStep({

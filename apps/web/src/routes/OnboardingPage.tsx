@@ -16,12 +16,7 @@ import { Skeleton } from '../components/ui/Skeleton.tsx';
 import { MicCheck } from '../features/onboarding/MicCheck.tsx';
 import { GOALS, type Goal } from '../features/settings/choices.ts';
 import type { MicSource } from '../lib/recorder/microphone.ts';
-import {
-  type Settings,
-  browserTimeZone,
-  useFinishOnboarding,
-  useSettings,
-} from '../features/settings/settings.ts';
+import { type Settings, useFinishOnboarding, useSettings } from '../features/settings/settings.ts';
 import { type FieldErrors, problemsIn, serverProblems, useFormValidation } from '../lib/forms.ts';
 import { RECORDING_NOTICE, RECORDING_NOTICE_VERSION } from '../lib/legal.ts';
 import { toast } from '../stores/toasts.ts';
@@ -125,7 +120,6 @@ function OnboardingForm({ initial, openMicrophone }: OnboardingFormProps) {
         goal,
         daily_goal_minutes: Number(minutes),
         text_only_mode: mode === 'type',
-        timezone: browserTimeZone(),
         recording_consent_version: mode === 'speak' && consent ? RECORDING_NOTICE_VERSION : null,
       },
       {
