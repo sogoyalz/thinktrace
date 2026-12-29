@@ -254,6 +254,45 @@
         "title": "AdminUserPatch",
         "type": "object"
       },
+      "AskedFollowUp": {
+        "properties": {
+          "about": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "why": {
+            "enum": [
+              "second_look",
+              "promise",
+              "code",
+              "cost",
+              "unsure",
+              "short",
+              "reason",
+              "way",
+              "test",
+              "given",
+              "stuck"
+            ],
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": ["id", "why"],
+        "title": "AskedFollowUp",
+        "type": "object"
+      },
       "AttemptIn": {
         "additionalProperties": false,
         "properties": {
@@ -2655,6 +2694,49 @@
         "title": "FlagPatch",
         "type": "object"
       },
+      "FollowUpAsked": {
+        "properties": {
+          "about": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About"
+          },
+          "about_is_note": {
+            "title": "About Is Note",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "why": {
+            "enum": [
+              "second_look",
+              "promise",
+              "code",
+              "cost",
+              "unsure",
+              "short",
+              "reason",
+              "way",
+              "test",
+              "given",
+              "stuck"
+            ],
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": ["id", "why", "about", "about_is_note"],
+        "title": "FollowUpAsked",
+        "type": "object"
+      },
       "FollowUpOut": {
         "properties": {
           "id": {
@@ -2886,6 +2968,30 @@
               }
             ],
             "title": "Basis"
+          },
+          "covered": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Covered"
+          },
+          "follow_up": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AskedFollowUp"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "hint_level": {
             "title": "Hint Level",
@@ -3862,6 +3968,79 @@
         "title": "LineOut",
         "type": "object"
       },
+      "ListenIn": {
+        "additionalProperties": false,
+        "description": "What the learner just did, and what there is to go on. Nothing of it is stored here.",
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 65536,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "notes": {
+            "default": "",
+            "maxLength": 20000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "said": {
+            "items": {
+              "maxLength": 120,
+              "pattern": "^[a-z0-9][a-z0-9._-]*$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Said",
+            "type": "array"
+          },
+          "signal": {
+            "maxLength": 120,
+            "pattern": "^[a-z0-9][a-z0-9._-]*$",
+            "title": "Signal",
+            "type": "string"
+          },
+          "stage": {
+            "maxLength": 120,
+            "pattern": "^[a-z0-9][a-z0-9._-]*$",
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": ["stage", "signal"],
+        "title": "ListenIn",
+        "type": "object"
+      },
+      "ListenOut": {
+        "properties": {
+          "covered": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Covered",
+            "type": "array"
+          },
+          "follow_up": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FollowUpAsked"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["follow_up", "covered"],
+        "title": "ListenOut",
+        "type": "object"
+      },
       "LoginIn": {
         "additionalProperties": false,
         "properties": {
@@ -4553,6 +4732,16 @@
             "title": "Max Hint Level",
             "type": "integer"
           },
+          "probes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProbesOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "rules": {
             "items": {
               "$ref": "#/components/schemas/RuleOut"
@@ -4579,7 +4768,15 @@
             "type": "string"
           }
         },
-        "required": ["start_stage", "stages", "signals", "max_hint_level", "hint_ladder", "rules"],
+        "required": [
+          "start_stage",
+          "stages",
+          "signals",
+          "max_hint_level",
+          "hint_ladder",
+          "rules",
+          "probes"
+        ],
         "title": "PolicyOut",
         "type": "object"
       },
@@ -4596,6 +4793,39 @@
         },
         "required": ["mistake", "quote"],
         "title": "PossibleMistake",
+        "type": "object"
+      },
+      "ProbesOut": {
+        "description": "After which signals a follow-up about the learner's words may take the place of a line.",
+        "properties": {
+          "holds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Holds",
+            "type": "array"
+          },
+          "max_per_stage": {
+            "title": "Max Per Stage",
+            "type": "integer"
+          },
+          "signals": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "uncounted": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Uncounted",
+            "type": "array"
+          }
+        },
+        "required": ["signals", "holds", "uncounted", "max_per_stage"],
+        "title": "ProbesOut",
         "type": "object"
       },
       "ProblemDetail": {
@@ -6485,6 +6715,18 @@
               }
             ],
             "title": "Challenge Id"
+          },
+          "follow_ups": {
+            "anyOf": [
+              {
+                "enum": ["light", "standard", "deep"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Ups"
           },
           "max_hint_level": {
             "default": 3,
@@ -12856,6 +13098,64 @@
           }
         },
         "summary": "Get Interview",
+        "tags": ["sessions"]
+      }
+    },
+    "/api/v1/sessions/{session_id}/interview/listen": {
+      "post": {
+        "description": "The question about the learner's own words that is most worth asking now, if there is one.",
+        "operationId": "listen_to_learner_api_v1_sessions__session_id__interview_listen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No session of yours with that id"
+          },
+          "409": {
+            "description": "The session is not an interview"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Listen To Learner",
         "tags": ["sessions"]
       }
     },

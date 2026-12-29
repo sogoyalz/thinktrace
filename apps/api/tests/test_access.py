@@ -142,6 +142,7 @@ BODIES: dict[str, Any] = {
     "POST /api/v1/recordings/{recording_id}/finalize": {"chunks": 1},
     "POST /api/v1/sessions/{session_id}/events": {"events": [started()]},
     "POST /api/v1/sessions/{session_id}/finish": {"last_seq": 0},
+    "POST /api/v1/sessions/{session_id}/interview/listen": {"stage": "approach", "signal": "answers"},
     "PATCH /api/v1/transcript-segments/{segment_id}": {"corrected_text": "Theirs."},
 }
 

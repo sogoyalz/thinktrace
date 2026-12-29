@@ -8,9 +8,9 @@ Status words: PASS, FAIL, FIXED AND VERIFIED, PARTIALLY VERIFIED, IMPLEMENTED �
 |---|---|---|---|---|---|---|---|---|---|---|
 | REL-001 | P0 | Audit work preserved | 11 commits on `audit/full-0.9.0`, bundle and tag made | git | none | Keep the branch, work on `improvement/thinktrace-1.0-readiness` | Bundle verifies, no commit lost | `git bundle verify` | PASS | Owner's approval to push and open the pull request |
 | REL-002 | P0 | The 11 earlier repairs checked again | docs/audit/06_FIXES_IMPLEMENTED.md | web, api, scripts | REL-001 | Reproduce each on 668ed9d and on this branch | All 11 hold, BUG-011 has an automated test | tests, journeys | NOT TESTED | – |
-| REL-003 | P0 | Feedback praises the use of words | docs/audit: 1 bare word list praised, 2 of 8 wrong statements partly praised; sealed set 4 of 37 | api feedback, web review page | none | A concept layer: relations between ideas, misconceptions, contradictions, uncertainty | No wrong statement praised in the misconception suite; at least 95% of explicit praise deserved on unseen cases | tests/unseen_feedback.py, one run on sealed cases | NOT TESTED | People's ratings |
-| REL-004 | P0 | Framework to measure feedback | Earlier sets have all been seen | api tests, tools/evaluation.py | none | New sealed set (180 cases, 30 problems), critical misconception suite, old against new on the same data | Raw counts per kind and part, repeatable | command in 03_FEEDBACK_EVALUATION.md | PARTIALLY VERIFIED | Two independent reviewers |
-| REL-005 | P0 | The interviewer does not react to what is said | docs/audit/03: fixed policy, buttons only | simulator in three engines, web room, session events | REL-003 | Follow-up questions from the shared concept layer, fixed policy as fallback | Different meaningful answers give different questions; no repeats; ends; survives a reload | unit fixtures, journeys | NOT TESTED | – |
+| REL-003 | P0 | Feedback praises the use of words | docs/audit: 1 bare word list praised, 2 of 8 wrong statements partly praised; sealed set 4 of 37 | api feedback, web review page | none | A concept layer: relations between ideas, misconceptions, contradictions, uncertainty | No wrong statement praised in the misconception suite; at least 95% of explicit praise deserved on unseen cases | tests/unseen_feedback.py, one run on sealed cases | FIXED AND VERIFIED on written cases; HUMAN REVIEW REQUIRED (02, 03) | People's ratings |
+| REL-004 | P0 | Framework to measure feedback | Earlier sets have all been seen | api tests, tools/evaluation.py | none | New sealed set (180 cases, 30 problems), critical misconception suite, old against new on the same data | Raw counts per kind and part, repeatable | command in 03_FEEDBACK_EVALUATION.md | PARTIALLY VERIFIED: kit for two reviewers ready (03) | Two independent reviewers |
+| REL-005 | P0 | The interviewer does not react to what is said | docs/audit/03: fixed policy, buttons only | simulator in three engines, web room, session events | REL-003 | Follow-up questions from the shared concept layer, fixed policy as fallback | Different meaningful answers give different questions; no repeats; ends; survives a reload | unit fixtures, journeys | FIXED AND VERIFIED on written candidates; HUMAN REVIEW REQUIRED (04) | – |
 | REL-006 | P1 | Learning content | docs/audit: 25 of 30 problems have no human-checked explanation | content, tools | none | Review all, repair defects, honest review states | Validators, reference solutions and links pass; nothing marked approved | tools tests, content review page | NOT TESTED | A teacher or engineer has to approve |
 | REL-007 | P1 | Known UX faults | long dashboard, cut-off search hints on phones, repeated topics, no sign-in link in the room | web | none | Repair each | Seen in a browser at phone and desktop size | journeys, screenshots | NOT TESTED | – |
 | REL-008 | P1 | Phones and tablets | Emulated only | web | REL-007 | Walk 8 sizes, both directions, repair what breaks | No sideways scrolling, no covered controls | script over all pages, checklist for devices | NOT TESTED | Real iPhone, Android phone, iPad, Windows laptop |
@@ -31,8 +31,10 @@ Status words: PASS, FAIL, FIXED AND VERIFIED, PARTIALLY VERIFIED, IMPLEMENTED �
 ## Where the work stands
 
 - 28 December: audit kept safe, checklist written, 180 held-out cases labelled and committed before any rule was changed.
+- Feedback rebuilt on a concept layer (rules 12). Four sets of cases, each labelled before its first run: praise deserved in 145 of 166 cases (87%); at least 95% on two of the four sets, not in general. One of 364 wrong statements still gets partial praise, a known exception.
+- The interviewer asks about the learner's own words, in all three engines, with the fixed rules as fallback.
 
 ## Next
 
-1. REL-003 and REL-004: the concept layer, then the one run on the held-out cases.
-2. REL-005 on top of it.
+1. REL-002: the 11 repairs again, an automated test for BUG-011, the tests with the speech model.
+2. REL-007, REL-011, REL-010, then content, phones and audio.

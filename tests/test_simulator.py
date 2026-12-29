@@ -40,7 +40,8 @@ def _stages(fixture: dict[str, Any]) -> list[dict[str, str]]:
 
 @pytest.mark.parametrize("fixture", FIXTURES, ids=[f["id"] for f in FIXTURES])
 def test_fixture_replays_exactly(fixture: dict[str, Any]) -> None:
-    got = [s.as_dict() for s in run(fixture["problem_id"], fixture["events"])]
+    depth = fixture.get("depth", "standard")
+    got = [s.as_dict() for s in run(fixture["problem_id"], fixture["events"], POLICY, fixture.get("heard"), depth)]
     assert got == fixture["expected"]
 
 
@@ -48,7 +49,9 @@ def test_fixture_replays_exactly(fixture: dict[str, Any]) -> None:
 def test_session_properties(fixture: dict[str, Any]) -> None:
     said = [c for s in fixture["expected"] for c in s["say"]]
     assert len(said) == len(set(said)), "a clip was played twice"
-    assert set(said) <= CLIPS, f"clips without audio script: {set(said) - CLIPS}"
+    # The words of a follow-up about the learner's own words come from the API, and are only shown.
+    asked = {s["asks"] for s in fixture["expected"] if "asks" in s}
+    assert set(said) - asked <= CLIPS, f"clips without audio script: {set(said) - asked - CLIPS}"
     prev_stage, prev_level = POLICY["start_stage"], 0
     for s in fixture["expected"]:
         if s["stage"] == prev_stage:
@@ -77,6 +80,22 @@ def test_policy_is_well_formed() -> None:
             assert rung["clip"].replace("{problem}", pid) in CLIPS, (level, pid)
     keys = [(r["stage"], r["event"]) for r in POLICY["rules"]]
     assert len(keys) == len(set(keys)), "two rules for the same stage and event"
+
+
+def test_follow_ups_are_bounded_in_every_stage() -> None:
+    probes = POLICY["probes"]
+    assert set(probes["holds"]) | set(probes["uncounted"]) <= set(probes["signals"]) <= set(POLICY["events"])
+    assert probes["max_per_stage"] == {"light": 1, "standard": 2, "deep": 3}
+    # Neither a quiet spell nor the clock ever leads to a question about the learner's words.
+    assert not {"silent_long", "coding_silent", "time_low", "time_up", "finishes"} & set(probes["signals"])
+    for fixture in FIXTURES:
+        counts: dict[int, int] = {}
+        visit, stage = 0, POLICY["start_stage"]
+        for step in fixture["expected"]:
+            visit, stage = visit + (step["stage"] != stage), step["stage"]
+            if "asks" in step and step["event"] not in probes["uncounted"]:
+                counts[visit] = counts.get(visit, 0) + 1
+        assert all(n <= probes["max_per_stage"][fixture.get("depth", "standard")] for n in counts.values())
 
 
 def test_silence_is_never_escalated() -> None:

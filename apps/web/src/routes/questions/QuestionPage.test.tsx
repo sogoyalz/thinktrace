@@ -113,7 +113,8 @@ describe('QuestionPage', () => {
   it('shows what the check found once the answer is saved', async () => {
     const auto_check = {
       points: { key_points: [{ point: 1, quote: 'Each write costs more.' }] },
-      readable: true, only_names: false,
+      readable: true,
+      only_names: false,
       mistakes: [],
     };
     const { container, user } = setup(QUESTION, {

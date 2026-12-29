@@ -21,12 +21,16 @@ from thinktrace_api.models import (
     SimulatorPolicy,
 )
 from thinktrace_api.simulator.engine import FollowUp, InterviewProblem, Step, check_steps
+from thinktrace_api.simulator.listen import Why, questions
 
 SIMULATOR = "simulator"
 STEP_EVENT = "simulator.step"
 STUDIO_MODULE_KIND = "studio"
+STANDARD = "standard"
 
 Basis = Literal["room", "notes", "recording", "button"]
+# The keys of the policy's probes.max_per_stage.
+Depth = Literal["light", "standard", "deep"]
 
 
 @dataclass(frozen=True)
@@ -45,12 +49,21 @@ class KeyIdea:
 
 
 @dataclass(frozen=True)
+class AskedFollowUp:
+    id: str
+    why: Why
+    about: str | None = None
+
+
+@dataclass(frozen=True)
 class RecordedStep:
     seq: int
     t_ms: int
     step: Step
     # What stood behind the learner's word for it. None in sessions from before it was kept.
     basis: Basis | None = None
+    # A question about the learner's words, if this step asked one.
+    follow_up: AskedFollowUp | None = None
 
 
 async def load_policy(db: AsyncSession, release_id: uuid.UUID) -> dict[str, Any]:
@@ -60,11 +73,21 @@ async def load_policy(db: AsyncSession, release_id: uuid.UUID) -> dict[str, Any]
     return dict(body)
 
 
-def interview_problem(problem: Problem, policy: dict[str, Any]) -> InterviewProblem:
+def interview_problem(problem: Problem, policy: dict[str, Any], depth: str = STANDARD) -> InterviewProblem:
     """The problem as the rules see it, without the follow-ups that the policy leaves out."""
     left_out = policy.get("leave_out", ())
     asked = (FollowUp(f["id"], f["stage"]) for f in problem.follow_ups if f["id"] not in left_out)
-    return InterviewProblem(problem.id, tuple(asked))
+    return InterviewProblem(problem.id, tuple(asked), frozenset(probe_texts(problem, policy)), depth)
+
+
+def probe_texts(problem: Problem, policy: dict[str, Any]) -> dict[str, str]:
+    """The follow-ups about the learner's words, in releases whose rules have a place for them."""
+    return questions(problem.id, problem.body.get("assumptions") or []) if policy.get("probes") else {}
+
+
+def depth_of(session: PracticeSession) -> str:
+    """How many of them a stage may have, as the learner chose it."""
+    return str(session.settings.get("follow_ups") or STANDARD)
 
 
 def line_ids(policy: dict[str, Any], problem: InterviewProblem) -> list[str]:
@@ -116,20 +139,21 @@ async def recorded_steps(db: AsyncSession, session_id: uuid.UUID) -> list[Record
         .where(SessionEvent.session_id == session_id, SessionEvent.type == STEP_EVENT)
         .order_by(SessionEvent.seq)
     )
-    return [
-        RecordedStep(
-            seq=row.seq,
-            t_ms=row.t_ms,
-            step=Step(
-                signal=row.payload["signal"],
-                say=tuple(row.payload["say"]),
-                stage=row.payload["stage"],
-                hint_level=row.payload["hint_level"],
-            ),
-            basis=row.payload.get("basis"),
-        )
-        for row in rows
-    ]
+    return [_recorded(row.seq, row.t_ms, row.payload) for row in rows]
+
+
+def _recorded(seq: int, t_ms: int, payload: dict[str, Any]) -> RecordedStep:
+    asked = payload.get("follow_up")
+    follow_up = None if asked is None else AskedFollowUp(asked["id"], asked["why"], asked.get("about"))
+    step = Step(
+        signal=payload["signal"],
+        say=tuple(payload["say"]),
+        stage=payload["stage"],
+        hint_level=payload["hint_level"],
+        asks=None if follow_up is None else follow_up.id,
+        covered=tuple(payload.get("covered") or ()),
+    )
+    return RecordedStep(seq, t_ms, step, payload.get("basis"), follow_up)
 
 
 async def interview_summary(db: AsyncSession, session: PracticeSession) -> dict[str, Any]:
@@ -138,7 +162,7 @@ async def interview_summary(db: AsyncSession, session: PracticeSession) -> dict[
     policy = await load_policy(db, session.release_id)
     problem = await db.get_one(Problem, (session.release_id, session.problem_id))
     recorded = await recorded_steps(db, session.id)
-    wrong = check_steps([r.step for r in recorded], policy, interview_problem(problem, policy))
+    wrong = check_steps([r.step for r in recorded], policy, interview_problem(problem, policy, depth_of(session)))
     prompts = await db.scalar(
         select(func.count()).where(
             SessionEvent.session_id == session.id, SessionEvent.type == "interviewer.prompt.started"

@@ -207,6 +207,7 @@ async def test_a_new_session_is_active_with_its_settings(ada: Learner) -> None:
         "answer_mode": "text",
         "timer_minutes": 25,
         "max_hint_level": 1,
+        "follow_ups": None,
         "challenge_id": None,
     }
     detail = await ada.get(f"/sessions/{created['id']}")

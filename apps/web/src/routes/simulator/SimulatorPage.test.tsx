@@ -45,7 +45,12 @@ describe('SimulatorPage', () => {
       id: expect.any(String) as string,
       problem_id: 'all-subsets',
       mode: 'simulator',
-      settings: { answer_mode: 'text', timer_minutes: 40, max_hint_level: 3 },
+      settings: {
+        answer_mode: 'text',
+        timer_minutes: 40,
+        max_hint_level: 3,
+        follow_ups: 'standard',
+      },
     });
   });
 
@@ -55,9 +60,13 @@ describe('SimulatorPage', () => {
     const button = await go();
     expect(screen.getByRole('combobox', { name: /Problem/ })).toHaveValue('');
     await user.click(screen.getByRole('checkbox', { name: 'Keep to 40 minutes' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: /Follow-up/ }), 'deep');
     await user.click(button);
     await waitFor(() => {
-      expect(sent()).toMatchObject({ problem_id: 'pair-sum', settings: { timer_minutes: null } });
+      expect(sent()).toMatchObject({
+        problem_id: 'pair-sum',
+        settings: { timer_minutes: null, follow_ups: 'deep' },
+      });
     });
   });
 

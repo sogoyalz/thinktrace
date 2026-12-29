@@ -1,5 +1,5 @@
 /** Words for the interview's stages, and for the things a learner can tell the interviewer. */
-import { findRule, type Policy } from './engine.ts';
+import { findRule, type FollowUpWhy, type Policy } from './engine.ts';
 
 /** The stages a learner sees, in order. "opening" comes before them and "done" after. */
 export const STAGES = [
@@ -102,4 +102,23 @@ export function movesFor(policy: Policy, stage: string) {
 
 export function helpFor(policy: Policy, stage: string) {
   return HELP.filter(([signal]) => findRule(policy, stage, signal) !== null);
+}
+
+const REASONS: Readonly<Record<FollowUpWhy, string>> = {
+  second_look: 'asks for a second look',
+  promise: 'asks what the problem promises',
+  code: 'compares your words with your code',
+  cost: 'asks about the cost',
+  unsure: 'picks up something you were unsure of',
+  short: 'asks you to say more',
+  reason: 'asks why it works',
+  way: 'asks how it works',
+  test: 'asks for a test',
+  given: 'answers your question',
+  stuck: 'offers another way in',
+};
+
+/** Why the interviewer asked, for the replay. */
+export function followUpReason(why: FollowUpWhy, about?: string): string {
+  return about === undefined ? REASONS[why] : `${REASONS[why]}, after your “${about}”`;
 }

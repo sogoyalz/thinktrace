@@ -122,6 +122,11 @@ function Conversation({ view }: { readonly view: InterviewView }) {
           <span className="sr-only">
             {remark.who === 'learner' ? 'You told the interviewer: ' : 'Interviewer: '}
           </span>
+          {remark.about != null && (
+            <span className="mb-0.5 block border-l-2 border-rule pl-2 text-sm text-graphite">
+              You said: “{remark.about}”
+            </span>
+          )}
           {remark.text}
           {remark.onlyTold && (
             <span className="block text-graphite">Your word only: no notes or recording</span>
@@ -256,17 +261,21 @@ export function InterviewerPane({ interview, headingId, onFinish }: InterviewerP
   const pressed = useRef(false);
 
   // A new stage has other buttons. If the one just pressed is gone, keep the keyboard here.
+  const { listening } = view;
   useEffect(() => {
-    if (pressed.current && !actions.current?.contains(document.activeElement)) {
-      actions.current?.focus();
-    }
+    if (listening) return;
+    // The focus is nowhere when its button is gone. Whoever went on to type keeps it.
+    const lost = document.activeElement === null || document.activeElement === document.body;
+    if (pressed.current && lost) actions.current?.focus();
     pressed.current = false;
-  }, [stage]);
+  }, [stage, listening]);
 
   function tell(signal: string) {
+    pressed.current = true;
     interview.tell(signal);
-    // Only a press that changed the stage: a later change may come while the learner types.
-    pressed.current = interview.getView().stage !== stage;
+    // Without a change there is nothing to wait for: a later one may come while the learner types.
+    const now = interview.getView();
+    pressed.current = now.listening || now.stage !== stage;
   }
 
   const button = ([signal, label]: readonly [string, string]): ReactNode => (
@@ -311,8 +320,9 @@ export function InterviewerPane({ interview, headingId, onFinish }: InterviewerP
         {startedAt === null ? (
           <>
             <p>
-              Answer out loud or in your notes. The interviewer cannot hear you: press a button to
-              say what you did. For feedback afterwards, record yourself or write notes.
+              {policy.probes == null
+                ? 'Answer out loud or in your notes. The interviewer cannot hear you: press a button to say what you did. For feedback afterwards, record yourself or write notes.'
+                : 'Answer in your notes or out loud, then press a button to say what you did. The interviewer reads your notes, and the text of a recording once there is one, and may ask about them. They cannot hear you live.'}
             </p>
             <div>
               <Button
@@ -349,6 +359,7 @@ export function InterviewerPane({ interview, headingId, onFinish }: InterviewerP
         )}
       </div>
       <p role="status" className={HINT}>
+        {view.listening && 'The interviewer is reading what you wrote.'}
         {view.unanswered &&
           'The interviewer has nothing to add to that. Carry on, or tell them something else.'}
       </p>

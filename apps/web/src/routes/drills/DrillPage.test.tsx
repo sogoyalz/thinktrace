@@ -404,7 +404,8 @@ describe('earlier answers to a drill', () => {
         response: { ...blank, choice: 'consistent' },
         auto_check: {
           choice: { expected: 'inconsistent', correct: false },
-          readable: true, only_names: false,
+          readable: true,
+          only_names: false,
           mistakes: [],
         },
         self_check: { covered: {}, total: 0 },

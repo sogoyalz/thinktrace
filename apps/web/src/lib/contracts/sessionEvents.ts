@@ -268,6 +268,38 @@ export interface SimulatorStepPayload {
    * What the browser had to go on: the room saw it happen, or the learner pressed a button and there were new notes, a recording, or nothing but the button. It never changes the interview. Missing in older sessions.
    */
   basis?: 'room' | 'notes' | 'recording' | 'button';
+  /**
+   * A question about the learner's own words that took the place of the rule's line. Its id is the only one in say. Missing when none was asked.
+   */
+  follow_up?: {
+    id: Slug;
+    /**
+     * What it is about: a claim to look at again, something the problem does not promise, code that differs from the words, a cost, something the learner was unsure of or said in a few words, a missing reason or plan, a test, the learner's own question, or tests that keep failing.
+     */
+    why:
+      | 'second_look'
+      | 'promise'
+      | 'code'
+      | 'cost'
+      | 'unsure'
+      | 'short'
+      | 'reason'
+      | 'way'
+      | 'test'
+      | 'given'
+      | 'stuck';
+    /**
+     * The sentence in the notes that it is about. Never words from a recording, which can be deleted on their own.
+     */
+    about?: string;
+  };
+  /**
+   * The problem's own questions that the learner's words answered already, so they are not asked. Missing when there are none.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  covered?: [Slug, ...Slug[]];
 }
 export interface InterviewerPromptStartedEvent {
   schema_version: 1;

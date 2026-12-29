@@ -18,12 +18,19 @@
  * stage. It is not one of the interviewer's lines, changes nothing in the rules, is not
  * recorded, and may be left.
  *
+ * After some signals the learner's words are read first (options.listen, api.ts): that may give a
+ * question about them, which then takes the place of the rule's line. Until the answer comes, or
+ * for LISTEN_MS at most, other signals wait in line. Without an answer the rules go on alone, so
+ * an interview needs no connection.
+ *
  * Every step is saved as a `simulator.step` event, and each line as interviewer.prompt.started
  * and .ended, so a reload carries on from the same place and a replay can show the interview.
  */
 import {
   advance,
   type Basis,
+  findRule,
+  type Heard,
   type InterviewState,
   stateAfter,
   type Step,
@@ -48,6 +55,8 @@ const BEFORE_TESTING = new Set(['understanding', 'approach', 'optimization', 'im
 const NOTE_CHARS = 4;
 /** A recording shorter than this has no answer in it. */
 const RECORDED_MS = 3000;
+/** The interviewer never keeps a learner waiting longer than this for a question. */
+export const LISTEN_MS = 1500;
 const KEY_IDEA_LINE = 'sim-hint-direct';
 
 export type PromptOutcome = 'played' | 'shown' | 'stopped' | 'failed';
@@ -77,6 +86,8 @@ export interface Remark {
   readonly text: string;
   /** The learner said they explained something, and there is no trace of it. */
   readonly onlyTold?: boolean;
+  /** The learner's own sentence that this question is about. */
+  readonly about?: string | null;
 }
 
 export interface InterviewView {
@@ -87,6 +98,8 @@ export interface InterviewView {
   /** Stages with something behind them: notes, a recording, code or a test run. */
   readonly backedStages: ReadonlySet<string>;
   readonly speaking: boolean;
+  /** The interviewer is reading what the learner wrote or said. */
+  readonly listening: boolean;
   readonly keyIdeaShown: boolean;
   /** The learner's last button got no answer, because everything there has been said. */
   readonly unanswered: boolean;
@@ -95,6 +108,21 @@ export interface InterviewView {
   readonly audioFailed: boolean;
   /** The interviewer's last turn has a recording. */
   readonly lastHasAudio: boolean;
+}
+
+/** What there is to go on for a question about the learner's words. */
+export interface Listening {
+  readonly stage: string;
+  readonly signal: string;
+  readonly notes: string;
+  readonly code: string;
+  /** The lines that were said, and those that need not be. */
+  readonly said: readonly string[];
+}
+
+export interface HeardWords extends Heard {
+  /** The sentence the question is about is in the notes, and not only in a recording. */
+  readonly aboutIsNote?: boolean;
 }
 
 interface InterviewOptions {
@@ -107,6 +135,8 @@ interface InterviewOptions {
   readonly limitMs: number | null;
   readonly onSaveError?: () => void;
   readonly newId?: () => string;
+  /** Reads the learner's words. Without it, or when it fails, the rules decide alone. */
+  readonly listen?: (to: Listening, stop: AbortSignal) => Promise<HeardWords>;
 }
 
 interface Waiting {
@@ -156,6 +186,13 @@ function backedStages(start: string, steps: readonly TimedStep[]): ReadonlySet<s
   return backed;
 }
 
+/** The step as it is saved. Words from a recording stay out of it: the learner can delete a
+ * recording and its text, and must not find them here afterwards. */
+function storable(step: Step, heard: HeardWords): Step {
+  if (step.follow_up == null || heard.aboutIsNote === true) return step;
+  return { ...step, follow_up: { ...step.follow_up, about: null } };
+}
+
 export class Interview {
   readonly script: InterviewScript;
   readonly limitMs: number | null;
@@ -188,6 +225,11 @@ export class Interview {
   /** Stages in which a question was offered already, also before a reload. */
   readonly #prompted: Set<string>;
   readonly #recorded: { from: number; to: number }[] = [];
+  /** Something was recorded, also before a reload. */
+  #spoke: boolean;
+  #listeningTo: { signal: string; fromRoom: boolean; stop: AbortController } | null = null;
+  /** Signals that came while the interviewer was reading. */
+  #inLine: { signal: string; fromRoom: boolean }[] = [];
 
   constructor(options: InterviewOptions) {
     const { script, steps } = options;
@@ -211,12 +253,14 @@ export class Interview {
     this.#stageBegan = { notes: this.#notes, at: this.#lastActivity };
     this.#lastTurn = this.#stageBegan;
     this.#prompted = promptedStages(script.policy.start_stage, steps);
+    this.#spoke = steps.some((step) => step.basis === 'recording');
     this.#view = {
       backedStages: backedStages(script.policy.start_stage, steps),
       stage: this.#state.stage,
       startedAt: steps[0]?.t_ms ?? null,
       conversation: steps.flatMap((step, index) => this.#remarks(step, index)),
       speaking: false,
+      listening: false,
       keyIdeaShown: this.#state.said.has(KEY_IDEA_LINE),
       unanswered: false,
       prompt: null,
@@ -282,6 +326,7 @@ export class Interview {
   /** The microphone started or stopped. Whether anything was said is not known here. */
   recordingChanged(on: boolean): void {
     const now = this.#options.recorder.time();
+    this.#spoke ||= on;
     if (on) this.#recordingSince ??= now;
     else if (this.#recordingSince !== null) {
       this.#recorded.push({ from: this.#recordingSince, to: now });
@@ -329,7 +374,7 @@ export class Interview {
 
   /** Called about once a second. While the page is hidden, nothing is said about the quiet. */
   tick(visible: boolean): void {
-    if (!this.#running) return;
+    if (!this.#running || this.#listeningTo !== null) return;
     const now = this.#options.recorder.time();
     const left = this.#timeLeft(now);
     if (left !== null && left <= 0) {
@@ -383,15 +428,96 @@ export class Interview {
     this.#update({ speaking: false });
   }
 
-  /** Run one signal through the rules. Returns whether it changed or said anything. */
+  /** Take a signal, at once or after reading the learner's words. Returns whether the rules have an
+   * answer to it. */
   #act(signal: string, fromRoom: boolean): boolean {
+    const now = this.#listeningTo;
+    if (now !== null) {
+      if (fromRoom && !this.#hasAnswer(signal)) return false;
+      const last = this.#inLine.at(-1) ?? now;
+      // The same button twice in a moment is one press.
+      if (last.signal !== signal) this.#inLine.push({ signal, fromRoom });
+      return true;
+    }
+    if (this.#worthReading(signal, fromRoom)) {
+      void this.#read(signal, fromRoom);
+      return true;
+    }
+    return this.#take(signal, fromRoom, fromRoom ? 'room' : this.#behind(signal), {});
+  }
+
+  #hasAnswer(signal: string): boolean {
+    const { policy, problem } = this.script;
+    const { step } = advance(this.#state, signal, policy, problem);
+    return step.say.length > 0 || step.stage !== this.#state.stage;
+  }
+
+  /** There are words to read, or the rules have run out of lines for what happens in the room. */
+  #worthReading(signal: string, fromRoom: boolean): boolean {
+    const { policy } = this.script;
+    if (this.#options.listen === undefined || !policy.probes?.signals.includes(signal))
+      return false;
+    if (fromRoom && findRule(policy, this.#state.stage, signal) === null) return false;
+    return this.#spoke || this.#notes.trim() !== '' || (fromRoom && !this.#hasAnswer(signal));
+  }
+
+  async #read(signal: string, fromRoom: boolean): Promise<void> {
+    const stop = new AbortController();
+    const basis = fromRoom ? 'room' : this.#behind(signal);
+    const reading = { signal, fromRoom, stop };
+    this.#listeningTo = reading;
+    this.stopSpeaking();
+    this.#update({ listening: true, unanswered: false });
+    const late = setTimeout(() => {
+      stop.abort();
+    }, LISTEN_MS);
+    const heard = await this.#listen(signal, stop.signal);
+    clearTimeout(late);
+    // The room was closed meanwhile.
+    if (this.#listeningTo !== reading) return;
+    this.#listeningTo = null;
+    this.#update({ listening: false });
+    this.#take(signal, fromRoom, basis, heard);
+    const waiting = this.#inLine.splice(0);
+    for (const next of waiting) this.#act(next.signal, next.fromRoom);
+  }
+
+  /** What was heard, or nothing when it takes too long or goes wrong. */
+  async #listen(signal: string, stop: AbortSignal): Promise<HeardWords> {
+    const nothing = new Promise<HeardWords>((resolve) => {
+      stop.addEventListener('abort', () => {
+        resolve({});
+      });
+    });
+    const { listen } = this.#options;
+    if (listen === undefined) return {};
+    const { stage, said } = this.#state;
+    const to = { stage, signal, notes: this.#notes, code: this.#code, said: [...said] };
+    try {
+      return await Promise.race([listen(to, stop), nothing]);
+    } catch {
+      return {};
+    }
+  }
+
+  /** The room closes: nothing waits for an answer any more. */
+  stopListening(): void {
+    const waiting = this.#listeningTo;
+    this.#listeningTo = null;
+    this.#inLine = [];
+    waiting?.stop.abort();
+    if (waiting !== null) this.#update({ listening: false });
+  }
+
+  /** Run one signal through the rules. Returns whether it changed or said anything. */
+  #take(signal: string, fromRoom: boolean, basis: Basis, heard: HeardWords): boolean {
     const before = this.#state;
-    const { state, step } = advance(before, signal, this.script.policy, this.script.problem);
+    const { policy, problem } = this.script;
+    const { state, step } = advance(before, signal, policy, problem, heard);
     const answered = step.say.length > 0 || step.stage !== before.stage;
     if (fromRoom && !answered) return false;
     const { recorder } = this.#options;
     const now = recorder.time();
-    const basis = fromRoom ? 'room' : this.#behind(signal);
     this.#state = state;
     this.#signals.add(signal);
     this.#lastActivity = now;
@@ -404,7 +530,7 @@ export class Interview {
       this.#stageBegan = { notes: this.#notes, at: now };
     }
     if (step.say.length > 0) this.#lastTurn = { notes: this.#notes, at: now };
-    this.#save(recorder.recordStep(step, basis));
+    this.#save(recorder.recordStep(storable(step, heard), basis));
     const hint = step.say.at(-1);
     if (hint !== undefined && step.hint_level > before.hintLevel) {
       this.#save(recorder.revealHint(hint, step.hint_level));
@@ -418,7 +544,9 @@ export class Interview {
         : this.#view.backedStages,
       keyIdeaShown: state.said.has(KEY_IDEA_LINE),
       unanswered: !answered,
-      ...(fromRoom ? {} : { prompt: this.#promptFor(before.stage, signal, basis) }),
+      ...(fromRoom
+        ? {}
+        : { prompt: step.follow_up == null ? this.#promptFor(before.stage, signal, basis) : null }),
     });
     this.#steps += 1;
     if (step.say.length > 0) {
@@ -452,6 +580,7 @@ export class Interview {
         key: id,
         who: 'interviewer' as const,
         text: this.#text(id),
+        about: step.follow_up?.id === id ? (step.follow_up.about ?? null) : null,
       })),
     ];
   }

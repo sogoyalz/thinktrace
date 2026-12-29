@@ -80,7 +80,7 @@ def note_statements(events: Sequence[SessionEvent]) -> list[Statement]:
     ]
 
 
-async def _spoken_statements(db: AsyncSession, session_id: uuid.UUID) -> list[Statement]:
+async def spoken_statements(db: AsyncSession, session_id: uuid.UUID) -> list[Statement]:
     """What was said, from the newest transcript of each recording, on the session's timeline."""
     newest = (
         select(Transcript.id, Transcript.recording_id)
@@ -146,7 +146,7 @@ async def load_record(db: AsyncSession, session_id: uuid.UUID) -> Record:
             SessionEvent.payload["signal"].astext == session_rules.RUSHED,
         )
     )
-    statements = [*note_statements(notes), *await _spoken_statements(db, session_id)]
+    statements = [*note_statements(notes), *await spoken_statements(db, session_id)]
     return Record(
         statements=sorted(statements, key=lambda s: s.t_ms),
         code=[CodeVersion(row.revision, row.t_ms) for row in code],

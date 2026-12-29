@@ -62,6 +62,9 @@ class SessionSettings(BaseModel):
     timer_minutes: int | None = Field(default=None, ge=5, le=120)
     # Hints with a level above this stay hidden. 0 means no hints.
     max_hint_level: int = Field(default=3, ge=0, le=10)
+    # Mock interviews only: how many questions about the learner's own words a stage may have.
+    # None: as many as usual.
+    follow_ups: script.Depth | None = None
     # Debug sessions only: the challenge whose buggy code the editor starts with.
     challenge_id: SlugText | None = None
 
@@ -143,6 +146,8 @@ class InterviewStepOut(BaseModel):
     stage: str
     hint_level: int
     basis: script.Basis | None = None
+    follow_up: script.AskedFollowUp | None = None
+    covered: list[str] | None = None
 
 
 class OpenSegmentOut(BaseModel):
@@ -437,6 +442,8 @@ async def get_session(session_id: uuid.UUID, db: DbSession, viewer: SignedIn, re
                     stage=s.step.stage,
                     hint_level=s.step.hint_level,
                     basis=s.basis,
+                    follow_up=s.follow_up,
+                    covered=list(s.step.covered) or None,
                 )
                 for s in steps
             ],

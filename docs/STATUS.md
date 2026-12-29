@@ -43,10 +43,10 @@ The words are drafts made with AI help. The voices are made by a computer.
 | Accounts, settings, a copy of one's data, deleting the account | Works |
 | Continue with Google | Works with a stand-in for Google. With the real one: the owner still has to try it ([MANUAL_TESTING.md](MANUAL_TESTING.md)) |
 | Practice room: Python in the browser, tests, notes, history | Works. Anybody can read a problem; working on it needs an account |
-| Interview simulator: an interviewer who follows fixed rules | Works |
+| Interview simulator: an interviewer who follows fixed rules and asks about what the learner wrote or said | Works |
 | Recording spoken answers, playing them back, deleting them | Works in Chrome. A short recording with a real microphone was stored on 26 December 2026; other browsers with a real microphone are not tried |
 | Speech to text on one's own server | Works where the model is installed, and needs a bigger server ([SPEECH.md](SPEECH.md)). Elsewhere learners are told that their voice is only for replay. **Not tried with a real voice**, and so neither is the feedback on spoken words |
-| Feedback from fixed rules, with a quote for each point and no score | Works; it compares words, not meaning. It rarely praises a wrong statement now, and does not recognise three of four as wrong ([FEEDBACK_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FEEDBACK_REPORT.md)) |
+| Feedback from fixed rules, with a quote for each point and no score | Works; it compares words, not meaning. On sentences it had not seen, 145 of 166 times that it praised were deserved, and it asked about 7 of 10 wrong statements. People have not rated it yet ([release/03_FEEDBACK_EVALUATION.md](release/03_FEEDBACK_EVALUATION.md)) |
 | Replay of a session | Works |
 | Lessons, questions and drills with review dates; dashboard | Works |
 | Admin pages | Work; no second step at sign-in |

@@ -1896,6 +1896,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/sessions/{session_id}/interview/listen': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Listen To Learner
+     * @description The question about the learner's own words that is most worth asking now, if there is one.
+     */
+    post: operations['listen_to_learner_api_v1_sessions__session_id__interview_listen_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/sessions/{session_id}/recordings': {
     parameters: {
       query?: never;
@@ -2092,6 +2112,29 @@ export interface components {
       role?: ('learner' | 'admin') | null;
       /** Status */
       status?: ('active' | 'suspended') | null;
+    };
+    /** AskedFollowUp */
+    AskedFollowUp: {
+      /** About */
+      about?: string | null;
+      /** Id */
+      id: string;
+      /**
+       * Why
+       * @enum {string}
+       */
+      why:
+        | 'second_look'
+        | 'promise'
+        | 'code'
+        | 'cost'
+        | 'unsure'
+        | 'short'
+        | 'reason'
+        | 'way'
+        | 'test'
+        | 'given'
+        | 'stuck';
     };
     /** AttemptIn */
     AttemptIn: {
@@ -3049,6 +3092,31 @@ export interface components {
       /** Value */
       value?: string | null;
     };
+    /** FollowUpAsked */
+    FollowUpAsked: {
+      /** About */
+      about: string | null;
+      /** About Is Note */
+      about_is_note: boolean;
+      /** Id */
+      id: string;
+      /**
+       * Why
+       * @enum {string}
+       */
+      why:
+        | 'second_look'
+        | 'promise'
+        | 'code'
+        | 'cost'
+        | 'unsure'
+        | 'short'
+        | 'reason'
+        | 'way'
+        | 'test'
+        | 'given'
+        | 'stuck';
+    };
     /** FollowUpOut */
     FollowUpOut: {
       /** Id */
@@ -3132,6 +3200,9 @@ export interface components {
     InterviewStepOut: {
       /** Basis */
       basis?: ('room' | 'notes' | 'recording' | 'button') | null;
+      /** Covered */
+      covered?: string[] | null;
+      follow_up?: components['schemas']['AskedFollowUp'] | null;
       /** Hint Level */
       hint_level: number;
       /** Say */
@@ -3517,6 +3588,31 @@ export interface components {
       /** Text */
       text: string;
     };
+    /**
+     * ListenIn
+     * @description What the learner just did, and what there is to go on. Nothing of it is stored here.
+     */
+    ListenIn: {
+      /** Code */
+      code?: string | null;
+      /**
+       * Notes
+       * @default
+       */
+      notes: string;
+      /** Said */
+      said?: string[];
+      /** Signal */
+      signal: string;
+      /** Stage */
+      stage: string;
+    };
+    /** ListenOut */
+    ListenOut: {
+      /** Covered */
+      covered: string[];
+      follow_up: components['schemas']['FollowUpAsked'] | null;
+    };
     /** LoginIn */
     LoginIn: {
       /** Email */
@@ -3798,6 +3894,7 @@ export interface components {
       hint_ladder: string[];
       /** Max Hint Level */
       max_hint_level: number;
+      probes: components['schemas']['ProbesOut'] | null;
       /** Rules */
       rules: components['schemas']['RuleOut'][];
       /** Signals */
@@ -3813,6 +3910,20 @@ export interface components {
       mistake: string;
       /** Quote */
       quote: string;
+    };
+    /**
+     * ProbesOut
+     * @description After which signals a follow-up about the learner's words may take the place of a line.
+     */
+    ProbesOut: {
+      /** Holds */
+      holds: string[];
+      /** Max Per Stage */
+      max_per_stage: number;
+      /** Signals */
+      signals: string[];
+      /** Uncounted */
+      uncounted: string[];
     };
     /** ProblemDetail */
     ProblemDetail: {
@@ -4517,6 +4628,8 @@ export interface components {
       answer_mode: 'text' | 'mic' | 'both';
       /** Challenge Id */
       challenge_id?: string | null;
+      /** Follow Ups */
+      follow_ups?: ('light' | 'standard' | 'deep') | null;
       /**
        * Max Hint Level
        * @default 3
@@ -8705,6 +8818,55 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['InterviewScript'];
+        };
+      };
+      /** @description No session of yours with that id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The session is not an interview */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  listen_to_learner_api_v1_sessions__session_id__interview_listen_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ListenIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListenOut'];
         };
       };
       /** @description No session of yours with that id */
