@@ -54,22 +54,22 @@ The words are drafts made with AI help. The voices are made by a computer.
 
 ## Checks
 
-Run on one Mac (Apple M5, 16 GB). The tests, journeys, types, speed and rehearsal: 28 December 2026, after the repairs of the second audit. The rest: 22 December, unless it says otherwise.
+Run on one Mac (Apple M5, 16 GB). The tests, journeys, types, speed, packages and rehearsal: 29 December 2026 ([release/19](release/19_REGRESSION_RESULTS.md)). The rest: 22 December, unless it says otherwise.
 
 | Check | Result |
 |---|---|
-| API tests, with a real database | 1,424 passed, 6 of them only with the speech package |
-| Website unit tests | 899 passed |
-| Content and tool tests | 1,424 passed |
-| Browser journeys in Chrome | 80 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
-| The same journeys in WebKit, Safari's engine | 76 passed, 4 skipped: speech, and a lost connection |
-| The same journeys in Firefox, in a Linux container | 58 passed, 7 stopped by the container ([audit](audit/06_BACKEND_FRONTEND_AND_E2E.md)); not all were run |
+| API tests, with a real database | 1,601 passed, 18 of them only with the speech package |
+| Website unit tests | 956 passed |
+| Content and tool tests | 1,463 passed |
+| Browser journeys in Chrome | 97 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
+| The same journeys in WebKit, Safari's engine | On the Mac 93 passed, 4 skipped. On Linux 83 passed, 14 skipped: that build cannot record |
+| The same journeys in Firefox, in a Linux container | 93 passed, 4 skipped ([release/10](release/10_CROSS_BROWSER_TESTING.md) says which and why) |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; a second recogniser agrees, apart from eight doubtful clips ([MANUAL_TESTING.md](MANUAL_TESTING.md)); ten heard by the owner (eight approved, two to record again), 2,272 heard by nobody |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
 | Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 and by a search of our own, on 23 December 2026. The commits of 24 December: only by a search of our own |
-| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac, twice; the second time on `ffe4712`. Passed again on 24 December with the core product work. Going back to `17e3baa` needs one more step, `db downgrade 0016`, which was found and rehearsed then. A fourth time on `7fc5dd9`, going back to `7d52e31`: passed. A fifth on `2b3ac04`, going back to `7fc5dd9`: passed. A sixth on 28 December, going back to `668ed9d`: passed. Work in a folder that Docker can see; in a temporary folder it stops at the web server |
-| A fresh copy of the repository, without recordings or keys | Installs, builds, passes its tests (one skipped: the optional speech package) and the browser journeys (60 passed, one skipped: speech to text) |
+| Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac, twice; the second time on `ffe4712`. Passed again on 24 December with the core product work. Going back to `17e3baa` needs one more step, `db downgrade 0016`, which was found and rehearsed then. A fourth time on `7fc5dd9`, going back to `7d52e31`: passed. A fifth on `2b3ac04`, going back to `7fc5dd9`: passed. A sixth on 28 December and more on 29 December, going back to `668ed9d`: passed. Since then it also freezes and loses the database, and opens finished interviews after going back. Work in a folder that Docker can see; in a temporary folder it stops at the web server |
+| A fresh copy of the repository, without recordings or keys | Set up in one command, passes every check (18 API tests skipped: the optional speech package), and a new learner's way through the site works ([release/19](release/19_REGRESSION_RESULTS.md)) |
 | Coverage of the API | 97.4% of lines, 84.2% of branches, measured before the last small changes. The website is not measured |
 
 These were run on this Mac.
@@ -78,8 +78,8 @@ These were run on this Mac.
 
 | Speed | Result |
 |---|---|
-| API with 20 learners at once | 95 of 100 answers within 19 ms, no errors in 2,299 requests |
-| Largest part of a page visible, on Lighthouse's simulated slow phone | 2.4 to 3.2 seconds on five pages, the middle of three runs; 2.5 is called good, the limit here is 4 |
+| API with 20 learners at once | 95 of 100 answers within 20 ms, no errors in 2,148 requests |
+| Largest part of a page visible, on a simulated slow phone | 1.4 to 2.3 seconds on eight pages, the middle of three loads; 2.5 is called good and is the limit here ([release/11](release/11_PERFORMANCE.md)) |
 
 ## Version 1.0: what is in and what waits
 
