@@ -28,7 +28,7 @@
 | Browser | Passed | Failed | Skipped |
 |---|---:|---:|---:|
 | Chrome, after all repairs | 80 | 0 | 0 |
-| WebKit, Safari's engine, after all repairs | 76 | 0 | 4 (spoken words: only Chrome can play a file as the microphone) |
+| WebKit, Safari's engine, after all repairs | 76 | 0 | 4 (only Chrome can play a file as the microphone or lose its connection on demand) |
 | Firefox in a Linux container, before the last two repairs | 58 | 7 | |
 
 The seven in Firefox were all traced to the set-up: too little memory in the container (2), no sound device (1, passes with a virtual one), the path of a download over a remote connection (1), and three keyboard journeys that press the Mac's keys (they pass with Linux's). Not run in Firefox: questions, recording, interviews, transcript, demos.

@@ -61,7 +61,7 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types, speed and rehearsa
 | Website unit tests | 899 passed |
 | Content and tool tests | 1,424 passed |
 | Browser journeys in Chrome | 80 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
-| The same journeys in WebKit, Safari's engine | 76 passed, 4 skipped because they need spoken words |
+| The same journeys in WebKit, Safari's engine | 76 passed, 4 skipped: speech, and a lost connection |
 | The same journeys in Firefox, in a Linux container | 58 passed, 7 stopped by the container ([audit](audit/06_BACKEND_FRONTEND_AND_E2E.md)); not all were run |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; a second recogniser agrees, apart from eight doubtful clips ([MANUAL_TESTING.md](MANUAL_TESTING.md)); ten heard by the owner (eight approved, two to record again), 2,272 heard by nobody |

@@ -31,4 +31,4 @@ Started from `668ed9d` (0.9.0) in a fresh clone, branch `audit/full-0.9.0`, 28 D
 | 26 | Sharing and deployment | PARTIALLY VERIFIED: rehearsed, never online |
 | 27 | Ready for 1.0 | Judged: no |
 | 28 | Repairs | FIXED AND VERIFIED, eleven |
-| 29 | Last run in a new clone | See [23_FINAL_VALIDATION.md](23_FINAL_VALIDATION.md) |
+| 29 | Last run in a new clone | PASS: [23_FINAL_VALIDATION.md](23_FINAL_VALIDATION.md) |

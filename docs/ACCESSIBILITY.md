@@ -26,10 +26,10 @@ Programs find only part of the problems. They cannot tell whether words make sen
 | Browser | What ran | What was found |
 |---|---|---|
 | Chrome | Every browser test | |
-| WebKit 2405, the engine of Safari, as Playwright ships it | Every browser test but four with spoken words | Runaway recursion ended Python before it could say why: the learner now reads `RecursionError`. Recording, its file format and playing back work with a generated sound in place of a microphone |
+| WebKit 2405, the engine of Safari, as Playwright ships it | Every browser test but four | Runaway recursion ended Python before it could say why: the learner now reads `RecursionError`. Recording, its file format and playing back work with a generated sound in place of a microphone |
 | Firefox 1586, in a Linux container | Most browser tests | Nothing wrong in the site ([audit](audit/06_BACKEND_FRONTEND_AND_E2E.md)) |
 
-The four tests that WebKit skips need spoken words: only Chrome can play a file in place of a microphone, and the server does the rest. WebKit on a Mac is close to Safari, but it is not Safari on an iPhone.
+WebKit skips four tests, on speech and on a lost connection: only Chrome can play a file in place of a microphone, and the server does the rest. WebKit on a Mac is close to Safari, but it is not Safari on an iPhone.
 
 ## Found and fixed in step 20
 
