@@ -198,6 +198,17 @@ async def test_a_session_keeps_how_the_learner_answers(ada: Learner, mode: str) 
     assert (await ada.get(f"/sessions/{created['id']}"))["settings"]["answer_mode"] == mode
 
 
+async def test_stored_settings_can_be_read_by_the_version_before_and_after(ada: Learner, session: AsyncSession) -> None:
+    created = await ada.start(follow_ups="deep")
+    stored = await session.get_one(PracticeSession, uuid.UUID(created["id"]))
+    # Versions up to 0.9.0 refuse any other key, and with it the learner's whole list of sessions.
+    assert set(stored.settings) == {"answer_mode", "timer_minutes", "max_hint_level", "challenge_id"}
+    assert stored.follow_ups == "deep"
+    stored.settings = {**stored.settings, "something_newer": True}
+    await session.flush()
+    assert (await ada.get(f"/sessions/{created['id']}"))["settings"]["follow_ups"] == "deep"
+
+
 async def test_a_new_session_is_active_with_its_settings(ada: Learner) -> None:
     created = await ada.start(timer_minutes=25, max_hint_level=1)
     assert created["status"] == "active"

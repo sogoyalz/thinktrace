@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import uuid
 from collections.abc import Iterator
 from typing import Any
 
@@ -100,6 +102,39 @@ def test_upgrade_downgrade_upgrade(scratch_database: str) -> None:
     assert migrate.current_revision(scratch_database) is None
     migrate.upgrade(scratch_database)
     assert migrate.current_revision(scratch_database) == migrate.head_revision()
+
+
+def test_the_depth_of_an_interview_moves_out_of_the_settings_and_back(scratch_database: str) -> None:
+    migrate.upgrade(scratch_database, "0019")
+    engine = create_engine(normalise_url(scratch_database), poolclass=NullPool)
+    ids = [uuid.uuid4() for _ in range(3)]
+    before = [{"timer_minutes": 30, "follow_ups": "deep"}, {"timer_minutes": 30, "follow_ups": None}, {}]
+    with Session(engine) as db:
+        user, rel = f.user(), f.release()
+        db.add_all([user, rel])
+        db.flush()
+        db.add(f.problem(rel.id))
+        db.flush()
+        for sid, settings in zip(ids, before, strict=True):
+            db.execute(
+                text(
+                    "INSERT INTO practice_sessions (id, user_id, mode, release_id, problem_id, problem_version, "
+                    "status, settings) VALUES (:id, :user, 'simulator', :release, 'pair-sum', 1, 'active', :settings)"
+                ),
+                {"id": sid, "user": user.id, "release": rel.id, "settings": json.dumps(settings)},
+            )
+        db.commit()
+    read = text("SELECT settings, follow_ups FROM practice_sessions WHERE id = :id")
+    migrate.upgrade(scratch_database, "0020")
+    with engine.connect() as conn:
+        after = [tuple(conn.execute(read, {"id": sid}).one()) for sid in ids]
+    assert after == [({"timer_minutes": 30}, "deep"), ({"timer_minutes": 30}, None), ({}, None)]
+    migrate.downgrade(scratch_database, "0019")
+    with engine.connect() as conn:
+        kept = conn.execute(text("SELECT settings FROM practice_sessions WHERE id = :id"), {"id": ids[0]}).scalar_one()
+    assert kept == before[0]
+    engine.dispose()
+    migrate.upgrade(scratch_database)
 
 
 def test_going_back_leaves_only_what_the_version_before_can_read(scratch_database: str) -> None:

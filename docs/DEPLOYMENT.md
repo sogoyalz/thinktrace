@@ -97,6 +97,8 @@ For a moment the old version runs on the new tables. So a migration may add thin
 
 One exception: to go back to a version from before 24 December 2026, whose database is revision 0016, first run `thinktrace-api db downgrade 0016 --yes` from the *new* image, with the API and worker stopped. That version cannot read a session set to "Speak and type" and would answer that learner's history with an error. The step deletes nothing a learner made: "Speak and type" becomes "speak", and "Not checked" becomes "Not observed".
 
+Version 0.9.0 as it was on 28 December 2026 (`668ed9d`) needs no such step: it runs on today's tables as they are. So that this stays true, a new choice for a session gets a column of its own and never a new key in `practice_sessions.settings`, which older versions refuse to read. `BACK_TO=668ed9d bash scripts/rehearse.sh` checks it with a real mock interview.
+
 **New content** needs no new tables: deploy the image, run `import-content`, look at the release in the admin pages, and activate it there.
 
 **The website's files.** `_headers` gives the security policies, and tells browsers to keep files with a hash in their name. The `404.html` in each folder of files stops the host from answering a missing script with the app's page. `SECURITY.md` says what a host that does not read `_headers` needs.

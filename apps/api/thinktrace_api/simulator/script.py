@@ -87,7 +87,7 @@ def probe_texts(problem: Problem, policy: dict[str, Any]) -> dict[str, str]:
 
 def depth_of(session: PracticeSession) -> str:
     """How many of them a stage may have, as the learner chose it."""
-    return str(session.settings.get("follow_ups") or STANDARD)
+    return session.follow_ups or STANDARD
 
 
 def line_ids(policy: dict[str, Any], problem: InterviewProblem) -> list[str]:

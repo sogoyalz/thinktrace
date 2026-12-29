@@ -69,6 +69,13 @@ class SessionSettings(BaseModel):
     challenge_id: SlugText | None = None
 
 
+def _settings_of(session: PracticeSession) -> SessionSettings:
+    """What is stored, without anything that only a newer version knows: after going back to this
+    one, its sessions must still open."""
+    known = {key: value for key, value in session.settings.items() if key in SessionSettings.model_fields}
+    return SessionSettings.model_validate({**known, "follow_ups": session.follow_ups})
+
+
 class SessionCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -224,7 +231,7 @@ def _out(session: PracticeSession, title: str, recordings: int) -> SessionOut:
         problem_version=session.problem_version,
         mode=cast(Mode, session.mode),
         status=cast(SessionStatus, session.status),
-        settings=SessionSettings.model_validate(session.settings),
+        settings=_settings_of(session),
         started_at=session.started_at,
         ended_at=session.ended_at,
         duration_ms=session.duration_ms,
@@ -341,7 +348,7 @@ async def create_session(
         raise not_found("problem", "problem_not_found")
     if body.mode == "simulator":
         await script.load_policy(db, release_id)  # refuses when the release has no simulator
-    settings = body.settings.model_dump()
+    settings = body.settings.model_dump(exclude={"follow_ups"})
     if body.mode == "debug":
         challenges = [cid for cid, _title in await lifecycle.debug_challenges(db, release_id, problem.id)]
         if not challenges:
@@ -363,6 +370,7 @@ async def create_session(
         status=lifecycle.ACTIVE,
         started_at=started,
         settings=settings,
+        follow_ups=body.settings.follow_ups,
     )
     db.add(session)
     await db.flush()
