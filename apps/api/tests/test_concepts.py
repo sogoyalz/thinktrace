@@ -18,7 +18,7 @@ from thinktrace_api.feedback.concept_data import CONCEPTS, COSTS, Concept, Misco
 from thinktrace_api.feedback.reading import pattern, plain
 from thinktrace_api.feedback.session_rules import CONFLICT, FOUND, NOT_OBSERVED, evaluate
 
-SETS = ("dev", "unseen", "holdout", "final", "release", "blind", "third")
+SETS = ("dev", "unseen", "holdout", "final", "release", "blind", "third", "fourth")
 # Praised in part, and known: the shape of the sentence is that of a good one.
 KNOWN = {"vocabulary-17"}
 

@@ -92,6 +92,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             why(
                 "second-finds-first",
                 "why no pair can be missed",
+                r"(left|first|earlier) (one|number|value)? .. (is|was) .. ({store}|saved|there|in) .. before .. (arrive|reach\w*|get to|come to) .. (right|second|later|other)",
                 r"(number|one|value) .. (went|gone|got|is|was) .. (in|into) .. {seen} .. ... (ask\w*|{check}|look\w*|query) .. ... (hits?|finds?|found|succeeds?|there|yes)",
                 r"(everything|every\w*|all|anything|whatever) .. (left|before|earlier|behind|passed) .. (is|are|was|has|been) .. (on|in|been) .. (list|{seen}|{store}|here)",
                 r"(second|later|other half|whichever|comes? (?:second|last|later)) ... (first|earlier|other|partner|complement) ... "
@@ -139,6 +140,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
                 r"{check} .. after .. {store}",
                 ask="Take the list 3, 1 and the target 6. Go through your steps in the order you gave: what comes back?",
                 unless=(
+                    r"(arrive|reach\w*|get to|come to|earlier|left one|first (one|number|of))",
                     r"{check} .. before .. {store}",
                     r"{check} .. (first|then) .. {store}",
                     r"(only then|after that|afterwards) .. {store}",
@@ -193,6 +195,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             why(
                 "second-copy",
                 "why a repeat is always noticed",
+                r"(set|it) .. (has|holds?|contains?|knows?) .. (every|all|each) .. ... (next|new|current) .. (in there|in it|there|in the set|inside) .. ... (before|repeat|duplicate|already|twice)",
                 r"(second|twice|again|repeated?|next copy|another copy|later copy) ... ({already}|first .. (?:in|there)|in (?:my|the) {seen})",
                 r"(first|earlier) (copy|one|time|occurrence) .. ({already}|in|stored|there)",
                 r"(reach|get to|end) .. (end|list) .. ... (nothing|no|never|none|every|all) .. (repeated?|twice|new|distinct|duplicates?|different)",
@@ -202,6 +205,13 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             ),
         ),
         (
+            wrong(
+                "length-turned",
+                C,
+                r"(set|it) .. (as long as|same (length|size)|equal in (length|size)|equally long) .. (list|array|nums)? .. ... (there is|has|is|have) .. (a )?(duplicate|repeat)",
+                ask="What is the length of the set for the list 1, 2, 3? Is there a duplicate in it?",
+                unless=(r"(not|no|never|shorter|smaller|unless|otherwise .. duplicate)",),
+            ),
             wrong(
                 "sums",
                 C,
@@ -289,6 +299,8 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             wrong(
                 "length-enough",
                 C,
+                r"same (length|size) .. (they|it|the words)? .. (are|is|must be|means?) .. anagrams?",
+                r"(equal|equally) (length|long) .. ... (are|is) .. anagrams?",
                 r"same length .. (so|means|then|therefore) .. anagrams?",
                 ask="Are ab and cd anagrams? They have the same length.",
             ),
@@ -338,6 +350,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             wrong(
                 "set-key",
                 C,
+                r"(set|sets) of .. (its |the )?letters .. ... (group|key|by that|by it)",
                 r"(set of (?:its |the |distinct |different )?(?:letters|characters)|distinct letters|unique letters|which letters) .. (as|is|for|works?|be) .. (key|same|group)",
                 r"key .. (is|be|as) .. (set|distinct|unique|frozenset) .. (letters|characters)?",
                 r"(use|using|take) .. set of .. (letters|characters) .. (key|because)",
@@ -513,6 +526,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             wrong(
                 "partial",
                 C,
+                r"cycle .. ... (return|give|answer|output) .. courses? .. (could|can|managed|finished?|took|taken|able)",
                 r"cycle .. ... (return|give|answer) .. (courses?|those|ones|what|part) .. (managed|placed|could|so far|have|got|already)",
                 r"(managed|partial|so far|placed) .. ... (still|also) .. (valid|fine|ok|correct)",
                 r"(cycle|circular) .. return .. (what|courses|order|those|the ones) .. (have|so far|got|placed|possible)",
@@ -575,6 +589,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             wrong(
                 "may-jump",
                 C,
+                r"(fast|quick\w*) .. (jump|skip|leap|hop)\w* .. (over|past) .. ... (never|not|miss\w*) .. (meet|land|catch|collide)?",
                 r"(leap|hop|skip|jump)\w* .. (over|past) .. ... (cannot|not|never|no) .. (rely|sure|guarantee\w*|certain|meet\w*|trust)",
                 r"(fast|hare|quick\w*) .. (can|could|may|might|will) .. (leap|hop|skip|jump|pass|step)\w* .. (over|past|around)",
                 r"(fast|they|pointers?) .. (jump|skip|hop)\w* .. (past|over) .. (forever|slow|each other|never meet)",
@@ -600,6 +615,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             why(
                 "last-coin",
                 "why looking at the last coin is enough",
+                r"(coin) .. as .. (final|last) .. ... (best|fewest|minimum|least|optimal) .. (answer|count|number|way)? .. (for|of) .. (what|rest|remain\w*|left|smaller|amount)",
                 r"(last|final) .. (one|coin) .. ... (under|before|below|rest|remaining|left|smaller|without) .. ... (best|fewest|optimal|cheapest|least|minimum) .. ... (each|every|all) .. coin",
                 r"(cheapest|best|fewest|least|optimal|smallest) .. (pay\w*|make|making|way|amount|coins?) .. (uses?|ends?|contains?|has|with) .. ... (other|rest|remaining|remainder|what is left) .. ... (cheapest|best|fewest|optimal|least|too|as well)",
                 r"(try\w*|trying|consider\w*) .. {every} coin .. (as )?.. last",
@@ -655,6 +671,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             why(
                 "whole-island",
                 "why each island is counted once",
+                r"(land|cell|one) .. not .. (marked|visited|seen) .. ... (new|another|different) island .. ... (marked|visited|took|covered|reached) .. (every\w*|all|whole) .. (connected|reachable|joined|attached|belong\w*)",
                 r"(search|flood|walk|visit|fill|spread) .. (over|done|finished|ends?|complete) .. ... (everything|every\w*|all|whole) .. (joined|connected|attached|belong\w*|reachable|linked) .. ... (mark\w*|visited|sunk|seen)",
                 r"next (unmarked|unvisited|unseen|new) .. (land|cell|one) .. (has to|must|is|belongs?|starts?|can only) .. (different|another|new|other)",
                 r"(one|a|each|every|single) .. (fill|search|traversal|flood|dfs|bfs|start) .. (whole|entire|exactly|complete|all|one|every) .. (island|land|connected|reachable)",
@@ -677,6 +694,8 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             wrong(
                 "diagonal",
                 S,
+                r"(diagonal\w*|corners?) .. ... (same island|eight|8) .. (neighbou?rs?|directions?)?",
+                r"(eight|8) (neighbou?rs?|directions?)",
                 r"(corner|corners|diagonal\w*) .. (are|is|count|counts|belong\w*|make|form) .. (part of )?.. (one|same|single|connected|island)",
                 r"(touch\w*|meet\w*) .. (at |in |only )*.. corners? .. ... (same|belong|count\w*|connected)",
                 r"(diagonal\w*) .. (are|is|also|count\w*|as well|too|belong|connect\w*|include\w*|neighbours?)",
@@ -713,6 +732,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             why(
                 "queue-is-level",
                 "why levels do not get mixed",
+                r"(length|size|number) of .. queue .. ... (belong|are|form|make) .. (to )?.. (this|one|current|the) .. level .. ... (children|next|behind)",
                 r"(queue|it) .. (holds?|has|contains?) .. (one|a|exactly|the|just|only) .. (complete|whole|full|entire|current|one|single)? .. (level|row|layer) .. ... (take|remove|pop|process|handle)\w* .. ... (next|children)",
                 r"(count|note|know|take|read|measure|remember|fix) .. (how many|size|length|number) .. (are |is )?.. (wait\w*|{queue}|in it|there) .. ... (exactly|those|these|only) .. (this|one|current|whole|same)? .. (row|level|layer)",
                 r"(children|kids) .. (join|come|go|enter|are added) .. ... (after|behind|end) .. ... (row|level|parents?|everyone)",
@@ -728,6 +748,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             wrong(
                 "stack",
                 A,
+                r"use .. {stack} .. ... (level by level|levels?|level order)",
                 r"{stack} .. (also )?(gives?|works?|returns?|visits?) .. ... (level by level|level)",
                 r"{stack} .. ... (level by level|level order)",
                 r"(use|using|with|need|take) .. {stack} ... (level|bfs|breadth|order)",
@@ -801,6 +822,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             wrong(
                 "restart",
                 C,
+                r"repeats? .. ... (start|begin) .. (over|again|new|fresh) .. ... (empty|next|new|current)",
                 r"(throw|drop|discard|empty|clear|forget|reset|delete) .. (whole|entire|complete|all|everything) .. ... (begin|start|again|over|new|restart|current)",
                 r"(clear|empty|reset|start over|restart|throw away) .. (window|set|map|everything|whole) .. (repeat\w*|duplicate|again|when|from)",
                 ask="Go through dvdf with that rule. Which substring do you find, and which is the longest?",
@@ -842,6 +864,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             wrong(
                 "evicts-newest",
                 C,
+                r"(remove|evict|drop|delete|throw out) .. (key|one|entry|node) .. (used|touched|read) (last|most recently|just now)",
                 r"({drop}|evict\w*) .. (most recent\w*|newest|latest) .. (used|key|one|entry)?",
                 ask="Capacity 1: put a, put b. Which one should still be there, and which one does your rule keep?",
                 unless=(r"(not|end|to the|node|least|move\w*|front)",),
@@ -892,6 +915,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             why(
                 "closed-block",
                 "why a finished block stays finished",
+                r"(only|just) .. overlap .. (with )?.. (last|latest|previous|current) .. ... (starts?|begins?) .. (after|later|behind) .. ... (finished|done|closed|complete|over|final)",
                 r"(begins?|starts?) .. (after|behind|beyond|later than) .. (block|interval|current|one|range|end) .. ... (every\w*|all|rest|others?|later|next|following) .. ... (start|begin|touch|overlap|reach|later|join)\w*",
                 r"(sort\w*|in order|order of) .. ... (later|following|next|after|all) .. ... (start\w*|begin\w*) .. ... (not|cannot|no|never|too|after|at least|later) .. ... (overlap\w*|reach\w*|block|touch\w*|close\w*|final|done|merge\w*|back)?",
                 r"(no|nothing|never|cannot) .. (later|following|after|next) .. (reach\w*|overlap\w*|touch\w*|start\w*)",
@@ -999,6 +1023,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             wrong(
                 "drop-rest",
                 C,
+                r"(one|a|either) list .. (runs? out|empty|ends|finished|over) .. (i )?.. (stop|quit|break|am done|return)",
                 r"(one|either|first|a) list .. (empty|over|finished|done|runs out|ends) .. ... (result|answer|merge|work|we|i|loop) .. (is |are |am )?.. (complete|done|finished|ready|over)",
                 r"(runs? out|empty|ends?|finished|done) .. ... (stop|return|finish\w*|done|loop ends) .. ... (not|no|nothing) .. (need\w*|matter|left|more|rest)?",
                 r"(remain\w*|rest|leftover) .. (nodes?|values?|list)? .. (not|no) .. (needed|matter\w*|necessary|used)",
@@ -1324,6 +1349,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             why(
                 "one-half-sorted",
                 "why the choice of the half is safe",
+                r"(one|at least one) .. (half|halves|side|part) .. (always )?.. sorted .. ... (ends?|borders?|bounds?|first and last|range) .. ... (target) .. ... (drop|half|side|which|other|throw|keep|tells)",
                 r"(at least |always )?(one|either) .. (half|half|side\w*|part|two|halves) .. (is |are |must be |always )*(always )?.. (sorted|in normal order|in order|ordered)",
                 r"(between|inside|within|fits?) .. (ends?|endpoints?|first and last|range|bounds) .. ... (has to|must|only|there|otherwise|else|can only|other)",
                 r"(rotation point|pivot|break|drop|jump) .. (only )?.. (one|at most one|other) .. (half|side|part)",
@@ -1460,6 +1486,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             why(
                 "bounds",
                 "what your two bounds guarantee",
+                r"(equal|match\w*|same|hit|found) .. not (stop|return|done|finish\w*) .. ... (another|earlier|before|first|copy|more) .. ... (left|first|before|earlier)",
                 r"(hit|match|copy|found|equal) .. (not|never|may|might|could) .. (settle|enough|end|done|first|last|decide|finish)\w* .. ... (left|earlier|before|further) .. ... (keep|go on|continue|search|look|until|narrow\w*|shrink\w*)",
                 r"(left of|before|below) .. (lo|low|left|it) .. ... (smaller|less|too small) .. ... (hi|high|right|from|at least|big enough|not smaller|after)",
                 r"(lo|low|left) .. (and|meets?|equals?) .. (hi|high|right)?.. ... (first|only|position|spot|place) .. ... (target|could|smaller|candidate|match|can|not)",
@@ -1517,6 +1544,8 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             wrong(
                 "wrong-way",
                 C,
+                r"(too big|too large|too high|bigger|larger|greater|over) .. (i |we )?.. (increase|raise|increment|move up|advance) .. (the )?left",
+                r"(too small|too low|less|smaller|below) .. (i |we )?.. (decrease|lower|decrement|move down) .. (the )?right",
                 r"(sum )?.. (too small|smaller|less|too low) .. ... {move} .. (the )?(right|hi|high)\b(?! number)",
                 r"(sum )?.. (too large|too big|larger|bigger|greater|too high) .. ... {move} .. (the )?(left|lo|low)\b(?! number)",
                 ask="The list is sorted. If you move that pointer, does the sum get larger or smaller?",
@@ -1675,6 +1704,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             why(
                 "weakest-root",
                 "why the right k stay in the heap",
+                r"(least|lowest|smallest|weakest|rarest) .. (common|frequent|count|one)? .. (goes|leaves|{drop}|falls) .. ... (k|others?) .. (others?)? .. ... (more|higher|better|ahead)",
                 r"(throw|{drop}|kick|leav\w*|evict\w*) .. (out)? .. (is |the )?(rarest|least|weakest|smallest|lowest) .. ... k .. (more often|more frequent|that are|that appear|better|others?|higher|stronger)",
                 r"({drop}|throw\w* out|removed?) .. (smallest|lowest|weakest|least) .. ... (k|more than k|never|not|cannot) .. ... (answer|k|above|better)?",
                 r"(root|top|smallest|weakest|min\w*|lowest) .. ... ({drop}|beat\w*|compare\w*|replace\w*|leaves?|kick\w*|enter\w*|gets? in|push\w* out|evict\w*|goes) .. ... (k|best|stay\w*|left|most|remain\w*|frequent|larger|so|new|only|out)",
@@ -1732,6 +1762,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             why(
                 "through-root",
                 "why one more than the deeper side is right",
+                r"deepest .. (leaf|node|path|point) .. (left|either|one) .. ... right .. ... (one|plus|1|root) .. ... (bigger|larger|max\w*|deeper|greater)",
                 r"(only|just|one) .. (go|walk|continue|pass|take|follow)\w* .. (into|down|through|one|to)? .. (one|either|single) .. (of the two |of the |of )?(sides?|child\w*|subtrees?|branch\w*) .. ... (deeper|{max}|best|longer|taller) .. ... (one|plus|more|1|itself|add\w*)",
                 r"(longest|deepest) .. (path|way|route|branch) .. ... (root|through|one|top) .. ... (deeper|longest|one|side|subtree|child|larger|max\w*)",
                 r"(root|node|itself) .. (adds?|counts?|is|contributes?) .. (one|1|for one|itself) .. ... (deeper|longer|larger|subtree|side|below|max\w*)",
@@ -1846,6 +1877,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             why(
                 "all-ancestors",
                 "why a node has to fit all the nodes above it",
+                r"(range|limits?|bounds?|interval) .. (from|of|by) .. (its |the |all )*(ancestors?|parents?|above|root|nodes above) .. ... left .. ... (max\w*|upper|limit|bound)",
                 r"! (enough|only|just|suffic\w*) .. (to )?(check\w*|compar\w*|look\w*) .. ... (parent|child\w*)",
                 r"(every\w*|all|whole|any) .. (ancestors?|above|hangs? below|it hangs) .. ... (not only|not just|bounds?|so|limits?|fit\w*|smaller|larger|satisf\w*|respect)?",
                 r"(not (?:only|just|enough)|more than) .. ... (parent|children|child|direct|immediate|neighbours?)",
@@ -1934,6 +1966,8 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
             wrong(
                 "no-copy",
                 C,
+                r"copy .. not .. (needed|necessary|required|needs)",
+                r"(append|add|put)\w* .. (current|the) (list|path|array) (itself|directly)",
                 r"(put|add|append|store|push)\w* .. (the )?same (list|array|path|object) .. ... (every time|each time|always|again|result|at that moment)",
                 r"(append|store|save|add|record|put) .. (path|list|current|subset|it) .. ... (without|not|no) .. (copy\w*|copies)",
                 r"(not|no) .. (need\w*|have to|necessary) .. (to )?copy",

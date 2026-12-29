@@ -17,6 +17,7 @@ UNSEEN = "b0b5edf24056344346c201e7a86ed0428de39b35b6e15a523e252fdea6135193"
 RELEASE = "e6aa267baca03f6abbb6fd4f35a357b5da61baab732462c8abcb88771ed8c81a"
 BLIND = "d0123a8bded9d55478ff09dfa6a1c2dda848bb51ba971479bb95c6b2b643a956"
 THIRD = "04ffb56a29528e0b934a08b1d5db064095b24a8bcb4699d33e1aaf6d0c049c97"
+FOURTH = "6cc1e93cee70ef0f81f5694101f78dce4f66ee29b7105610882bab97d8a3204c"
 
 
 def _load(name: str) -> dict[str, Any]:
@@ -31,6 +32,7 @@ def test_the_frozen_sets_are_unchanged() -> None:
     assert cases_hash(_load("release")) == RELEASE
     assert cases_hash(_load("blind")) == BLIND
     assert cases_hash(_load("third")) == THIRD
+    assert cases_hash(_load("fourth")) == FOURTH
 
 
 def test_another_meaning_of_the_levels_needs_another_engine_name() -> None:

@@ -42,7 +42,7 @@ _CUES: tuple[tuple[str, tuple[str, ...]], ...] = (
             r"(every|each|all) (possible)? pairs?",
             r"nested loops?",
             r"(for|at|from) (every|each) .. {go} .. (all|entire|whole|rest|again|others?|earlier|later|end of)",
-            r"{go} .. (all|entire|whole|rest|end of) .. (again )?.. for (every|each)",
+            r"{go} .. (all|entire|whole|rest|end of|second|other|list|array) .. (again )?.. for (every|each)",
             r"(each|every) .. {go} .. (all|entire|whole|rest) .. (list|others?|again|grid|array|string)",
             r"(start|begin)\w* .. (at|from) (every|each) .. {go}? .. (until|stop|till|end)",
             r"(each|every) (round|pass|step) .. (copies|rebuilds|scans|copy)",

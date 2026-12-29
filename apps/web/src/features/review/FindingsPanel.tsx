@@ -34,9 +34,9 @@ const LIMITS: Readonly<Record<string, string>> = {
   approach:
     'The rules know the usual approaches to this problem and compare words with them. They cannot tell whether your description is right, and they may not know your approach.',
   correctness:
-    'The rules see words of reasoning and the results of your tests. They cannot tell whether the argument holds. Passing tests do not prove it either.',
+    'The rules know why the usual ways work and the common mistakes, in many wordings and not in all. They cannot follow an argument step by step. Passing tests do not prove it either.',
   complexity:
-    'The rules read the cost you gave and compare it with the usual ones. They do not measure your code.',
+    'The rules compare the cost you gave with the usual ones and with the work you described. They do not measure your code.',
   testing:
     'The rules see the cases you named and the tests you ran. They cannot tell whether those are the cases that would break your code.',
   communication:
@@ -205,10 +205,11 @@ export function FindingsPanel({
           Feedback
         </h2>
         <p>
-          Fixed rules look for certain words, code and test runs, and show you where. This is not a
-          grade. “Signs found” means that the words were there, not that they were right. “Not
-          checked” means that we saw what you said and cannot tell whether it is right. “Not
-          observed” means only that the rules did not find it: you may have said it in your own way.
+          Fixed rules compare what you said, wrote and ran with what is known about this problem,
+          and show you where. This is not a grade. “Signs found” means that they recognised what
+          they look for. They can be mistaken, so read your words again yourself. “Not checked”
+          means that we saw what you said and cannot tell whether it is right. “Not observed” means
+          only that the rules did not find it: you may have said it in your own way.
         </p>
       </div>
       {findings.length > 0 && review.data?.basis != null && (
@@ -230,8 +231,8 @@ export function FindingsPanel({
       {status === 'outdated' && (
         <>
           <p>
-            This session’s feedback came from earlier rules, which said more than they could know.
-            Get it again to see what the new rules find.
+            This session’s feedback came from earlier rules. Get it again to see what the new rules
+            find.
           </p>
           {askButton}
         </>

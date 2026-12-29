@@ -68,6 +68,18 @@ On 24 December 2026, later the same day, replies that turned down right answers 
 
 On 24 December 2026 "I didn't find" became "I didn't recognise", costs of two sizes are quoted, and test cases are no longer quoted as the approach. Interviews that recover, found or quoted: 77.2% to 77.8%. Everything else here and all 132 cases below: unchanged. More: [FEEDBACK_REPORT.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FEEDBACK_REPORT.md).
 
+## After revision 12
+
+On 28 December 2026 the rules became `rules-v4`: they read relations between ideas (`concepts.py`), the work that a sentence describes (`work.py`), and lists of names. The meaning of one level changed: a reason that states what a problem hangs on can be "found". That principle, "a reason is never praised", was given up on purpose, because it also hid right answers.
+
+- Strong interviews: signs found 74.7% to 88.0%. With what is quoted: 91.3% to 88.7%, because a cost whose reason does not lead to it is no longer taken as it stands. Interviews that recover: 61.1% to 73.3%.
+- Weak interviews: signs found 5.0% to 8.9%. They name how a way works in a few short remarks; that is now heard.
+- Of the 43 written cases 39 are as wanted (34 before): five right explanations are no longer "not judged".
+- Of the 132 cases below 107 are as wanted (72 before).
+- Two mistakes of the old rules came to light. "I reverse the links" was taken for a change of plan, and the repair of misspelled words turned "compare" into "compar" (new in this revision, mended before it was finished).
+
+Four new sets, each run once on both revisions: [FEEDBACK.md](../FEEDBACK.md#what-was-measured). Raw results: `tests/data/feedback_release_results.json`, `…_blind_…`, `…_third_…` and `…_fourth_results.json`.
+
 ## Changing a rule
 
 `tests/test_feedback_cases.py` compares every number with `tests/data/feedback_baseline.json`. When a change is meant, raise `RULES_REVISION`, freeze the numbers again and say here what moved.

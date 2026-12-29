@@ -91,6 +91,8 @@ def _fits(patterns: Sequence[str], words: str) -> bool:
 def _meant(text: str) -> bool:
     # "I use a stack instead of a queue" is a claim of its own.
     claimed = re.sub(r"\b(?:instead of|rather than)\b", "and not", text, flags=re.IGNORECASE)
+    # "The courses that I could finish" turns nothing down either.
+    claimed = re.sub(r"\b(i|we|pointer|one) could\b", r"\1 can", claimed, flags=re.IGNORECASE)
     return not text.rstrip().endswith("?") and not wording.turned_down(claimed)
 
 
