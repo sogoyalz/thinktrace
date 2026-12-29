@@ -111,12 +111,16 @@ def weakest_part(facts: Facts) -> Recommendation | None:
             return None
         drill = next((s.drill for s in lately if s.drill is not None), None)
         if drill is not None:
-            return Recommendation(
-                "weakest_part",
-                drill.title,
-                f"feedback found less for {_lower(part.name)} than for the other parts of your recent sessions.",
-                drill,
-            )
+            others = [r[0] for r in rated if r[2] is not part]
+            if others and found < min(others):
+                reason = (
+                    f"feedback found less for {_lower(part.name)} than for the other parts of your recent sessions."
+                )
+            else:
+                # Nothing to compare with, or another part went as badly and has no drill.
+                gaps = sum(s.level != FOUND for s in lately)
+                reason = f"feedback found gaps in {_lower(part.name)} in {_times(gaps, 'recent session')}."
+            return Recommendation("weakest_part", drill.title, reason, drill)
     return None
 
 
