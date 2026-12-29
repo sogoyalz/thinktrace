@@ -2,11 +2,15 @@ from __future__ import annotations
 
 from typing import Any
 
+import psycopg
 import pytest
 from fastapi import FastAPI
 from pydantic import BaseModel
+from sqlalchemy.exc import InterfaceError, OperationalError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 
 from tests.conftest import client_for, make_settings
+from thinktrace_api.db import Database
 from thinktrace_api.errors import AppError
 from thinktrace_api.main import create_app
 
@@ -94,6 +98,58 @@ async def test_unavailable_is_retryable() -> None:
         response = await client.get("/api/v1/_test/busy")
     assert response.status_code == 503
     assert_error_shape(response.json(), "unavailable", retryable=True)
+
+
+@pytest.mark.parametrize(
+    "away",
+    [
+        OperationalError("SELECT secret", {}, psycopg.errors.AdminShutdown("stopping")),
+        OperationalError("SELECT secret", {}, psycopg.errors.TooManyConnections("full")),
+        InterfaceError("SELECT secret", {}, psycopg.InterfaceError("closed"), connection_invalidated=True),
+        PoolTimeoutError("every connection is in use"),
+    ],
+)
+async def test_a_database_that_is_away_is_worth_trying_again(away: Exception) -> None:
+    app = app_with_test_routes()
+
+    @app.get("/api/v1/_test/away")
+    async def ask() -> None:
+        raise away
+
+    async with client_for(app) as client:
+        response = await client.get("/api/v1/_test/away")
+    assert response.status_code == 503
+    assert_error_shape(response.json(), "database_unavailable", retryable=True)
+    assert "secret" not in response.text
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        OperationalError("SELECT 1", {}, psycopg.errors.ProgramLimitExceeded("too large")),
+        InterfaceError("SELECT 1", {}, psycopg.InterfaceError("used wrongly")),
+    ],
+)
+async def test_a_fault_in_a_query_is_not_called_an_outage(fault: Exception) -> None:
+    app = app_with_test_routes()
+
+    @app.get("/api/v1/_test/fault")
+    async def ask() -> None:
+        raise fault
+
+    async with client_for(app) as client:
+        response = await client.get("/api/v1/_test/fault")
+    assert response.status_code == 500
+    assert_error_shape(response.json(), "internal_error")
+
+
+async def test_a_page_asked_for_while_the_database_is_down() -> None:
+    # Nothing listens on port 1.
+    app = create_app(make_settings(), database=Database.from_url("postgresql://nobody@127.0.0.1:1/none"))
+    async with client_for(app) as client:
+        response = await client.get("/api/v1/modules")
+    assert response.status_code == 503
+    assert_error_shape(response.json(), "database_unavailable", retryable=True)
 
 
 async def test_unexpected_error_returns_500_without_internal_detail() -> None:

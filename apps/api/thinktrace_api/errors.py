@@ -18,7 +18,8 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import DataError
+from sqlalchemy.exc import DataError, DBAPIError, InterfaceError, OperationalError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from thinktrace_api.request_context import REQUEST_ID_HEADER, current_request_id
@@ -165,6 +166,33 @@ async def _handle_data_error(request: Request, exc: Exception) -> JSONResponse:
     return error_response(422, "unstorable_value", "Something in this request cannot be stored.")
 
 
+# Asking for more than Postgres can do (too many columns, too deep). Waiting does not change that.
+_LIMIT_CLASS = "54"
+
+
+async def _handle_database_away(request: Request, exc: Exception) -> JSONResponse:
+    """The database is stopped, starting, full or too busy. The same request works once it is
+    back, so this is a 503: the web app then keeps the learner's work and goes on trying."""
+    sqlstate = None
+    if isinstance(exc, DBAPIError):
+        sqlstate = getattr(exc.orig, "sqlstate", None)
+        gone = isinstance(exc, OperationalError) or exc.connection_invalidated
+        if not gone or (sqlstate or "").startswith(_LIMIT_CLASS):
+            raise exc
+    logger.error(
+        "the database is not available",
+        extra={
+            "method": request.method,
+            "path": request.url.path,
+            "error_type": type(exc).__name__,
+            "sqlstate": sqlstate,
+        },
+    )
+    return error_response(
+        503, "database_unavailable", "ThinkTrace cannot reach its data right now. Try again soon.", retryable=True
+    )
+
+
 async def _handle_validation_error(_request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, RequestValidationError):  # registered only for this type
         raise TypeError(type(exc).__name__)
@@ -179,4 +207,6 @@ def install_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, _handle_app_error)
     app.add_exception_handler(StarletteHTTPException, _handle_http_exception)
     app.add_exception_handler(DataError, _handle_data_error)
+    for away in (OperationalError, InterfaceError, PoolTimeoutError):
+        app.add_exception_handler(away, _handle_database_away)
     app.add_exception_handler(RequestValidationError, _handle_validation_error)
