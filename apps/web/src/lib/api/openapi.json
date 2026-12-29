@@ -4420,6 +4420,9 @@
             "title": "Reported Clips",
             "type": "integer"
           },
+          "server": {
+            "$ref": "#/components/schemas/ServerOut"
+          },
           "staged_releases": {
             "title": "Staged Releases",
             "type": "integer"
@@ -4462,7 +4465,8 @@
           "reported_clips",
           "open_disputes",
           "release",
-          "staged_releases"
+          "staged_releases",
+          "server"
         ],
         "title": "OverviewOut",
         "type": "object"
@@ -5398,6 +5402,37 @@
         },
         "required": ["ids"],
         "title": "QuestionSet",
+        "type": "object"
+      },
+      "Ready": {
+        "properties": {
+          "content": {
+            "enum": ["ok", "missing", "unknown"],
+            "title": "Content",
+            "type": "string"
+          },
+          "database": {
+            "enum": ["ok", "unreachable", "unknown"],
+            "title": "Database",
+            "type": "string"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "storage": {
+            "enum": ["ok", "nearly full", "not answering", "not configured"],
+            "title": "Storage",
+            "type": "string"
+          },
+          "tables": {
+            "enum": ["ok", "behind", "unknown"],
+            "title": "Tables",
+            "type": "string"
+          }
+        },
+        "required": ["ready", "database", "tables", "content", "storage"],
+        "title": "Ready",
         "type": "object"
       },
       "RecentOut": {
@@ -6416,6 +6451,91 @@
         },
         "required": ["covered", "total"],
         "title": "SelfCheckOut",
+        "type": "object"
+      },
+      "ServerOut": {
+        "description": "The API process that answered, in the last hour or since it started (vitals.py).",
+        "properties": {
+          "answers": {
+            "title": "Answers",
+            "type": "integer"
+          },
+          "failed": {
+            "description": "Answers with status 500 or more.",
+            "title": "Failed",
+            "type": "integer"
+          },
+          "memory_limit_mb": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memory Limit Mb"
+          },
+          "memory_mb": {
+            "title": "Memory Mb",
+            "type": "integer"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "p50_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50 Ms"
+          },
+          "p95_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "95 of 100 answers took no longer.",
+            "title": "P95 Ms"
+          },
+          "slowest_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slowest Ms"
+          },
+          "storage": {
+            "enum": ["ok", "nearly full", "not answering", "not configured"],
+            "title": "Storage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "minutes",
+          "answers",
+          "failed",
+          "p50_ms",
+          "p95_ms",
+          "slowest_ms",
+          "memory_mb",
+          "memory_limit_mb",
+          "storage"
+        ],
+        "title": "ServerOut",
         "type": "object"
       },
       "SessionCreate": {
@@ -13634,6 +13754,36 @@
           }
         },
         "summary": "Health",
+        "tags": ["health"]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "description": "503 unless everything that learners need is there.",
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ready"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ready"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Ready",
         "tags": ["health"]
       }
     },

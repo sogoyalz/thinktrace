@@ -209,6 +209,9 @@ async def test_overview_and_statistics_count_the_work(
     assert (found["worker"], found["worker_seen_at"]) == ("stopped", None)
     assert found["release"]["id"] == str(content.release_id)
     assert len(found["days"]) == 14
+    server = (await owner.get("/admin/overview"))["server"]  # the first answer is now counted
+    assert server["answers"] >= 1 and server["failed"] == 0 and server["memory_mb"] > 0
+    assert server["p50_ms"] <= server["p95_ms"] <= server["slowest_ms"]
     assert (found["days"][-1]["sessions"], found["days"][-1]["attempts"]) == (1, 1)
 
     stats = await owner.get("/admin/sessions/stats?days=7")

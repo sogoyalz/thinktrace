@@ -2111,6 +2111,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/health/ready': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ready
+     * @description 503 unless everything that learners need is there.
+     */
+    get: operations['ready_health_ready_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health/worker': {
     parameters: {
       query?: never;
@@ -3890,6 +3910,7 @@ export interface components {
       release: components['schemas']['ActiveReleaseOut'] | null;
       /** Reported Clips */
       reported_clips: number;
+      server: components['schemas']['ServerOut'];
       /** Staged Releases */
       staged_releases: number;
       /** Users */
@@ -4246,6 +4267,31 @@ export interface components {
     QuestionSet: {
       /** Ids */
       ids: string[];
+    };
+    /** Ready */
+    Ready: {
+      /**
+       * Content
+       * @enum {string}
+       */
+      content: 'ok' | 'missing' | 'unknown';
+      /**
+       * Database
+       * @enum {string}
+       */
+      database: 'ok' | 'unreachable' | 'unknown';
+      /** Ready */
+      ready: boolean;
+      /**
+       * Storage
+       * @enum {string}
+       */
+      storage: 'ok' | 'nearly full' | 'not answering' | 'not configured';
+      /**
+       * Tables
+       * @enum {string}
+       */
+      tables: 'ok' | 'behind' | 'unknown';
     };
     /** RecentOut */
     RecentOut: {
@@ -4623,6 +4669,39 @@ export interface components {
       };
       /** Total */
       total: number;
+    };
+    /**
+     * ServerOut
+     * @description The API process that answered, in the last hour or since it started (vitals.py).
+     */
+    ServerOut: {
+      /** Answers */
+      answers: number;
+      /**
+       * Failed
+       * @description Answers with status 500 or more.
+       */
+      failed: number;
+      /** Memory Limit Mb */
+      memory_limit_mb: number | null;
+      /** Memory Mb */
+      memory_mb: number;
+      /** Minutes */
+      minutes: number;
+      /** P50 Ms */
+      p50_ms: number | null;
+      /**
+       * P95 Ms
+       * @description 95 of 100 answers took no longer.
+       */
+      p95_ms: number | null;
+      /** Slowest Ms */
+      slowest_ms: number | null;
+      /**
+       * Storage
+       * @enum {string}
+       */
+      storage: 'ok' | 'nearly full' | 'not answering' | 'not configured';
     };
     /** SessionCreate */
     SessionCreate: {
@@ -9384,6 +9463,35 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Health'];
+        };
+      };
+    };
+  };
+  ready_health_ready_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Ready'];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Ready'];
         };
       };
     };

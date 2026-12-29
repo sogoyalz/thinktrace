@@ -47,6 +47,17 @@ const OVERVIEW: Overview = {
   open_disputes: 0,
   release: { id: RELEASE.id, git_commit: '1111111222', activated_at: RELEASE.activated_at },
   staged_releases: 0,
+  server: {
+    minutes: 60,
+    answers: 1234,
+    failed: 2,
+    p50_ms: 8.4,
+    p95_ms: 1019.2,
+    slowest_ms: 2300,
+    memory_mb: 126,
+    memory_limit_mb: 512,
+    storage: 'ok',
+  },
 };
 
 function clip(id: string, extra: Partial<Clip> = {}): Clip {
@@ -263,6 +274,20 @@ describe('overview', () => {
     expect(screen.getByRole('link', { name: '1 reported clip' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /dispute/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Background jobs/ })).not.toBeInTheDocument();
+  });
+
+  it('shows how the server is doing, and says when files cannot be stored', async () => {
+    open('/admin', {
+      [`GET ${API}/overview`]: () =>
+        Response.json({
+          ...OVERVIEW,
+          server: { ...OVERVIEW.server, storage: 'nearly full', memory_limit_mb: null },
+        }),
+    });
+    expect(await screen.findByText('1,234 in the last 60 minutes, 2 failed')).toBeVisible();
+    expect(screen.getByText('1,019 ms')).toBeVisible();
+    expect(screen.getByText('126 MB')).toBeVisible();
+    expect(screen.getByText(/File storage is nearly full/)).toBeVisible();
   });
 
   it('says when the worker has stopped', async () => {

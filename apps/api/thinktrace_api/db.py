@@ -9,9 +9,9 @@ nothing connects until the first query, so the app starts even if Postgres is do
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Coroutine
 from contextlib import asynccontextmanager
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, Request
 from sqlalchemy import text
@@ -22,6 +22,16 @@ from thinktrace_api.errors import AppError
 
 DRIVER = "postgresql+psycopg"
 HEALTH_TIMEOUT_SECONDS = 2.0
+# A server that vanished (its machine is gone, the network is cut) says nothing at all. The
+# operating system then asks it for a sign of life, and gives the connection up after about a
+# minute instead of two hours.
+NOTICE_A_DEAD_SERVER = {
+    "keepalives": 1,
+    "keepalives_idle": 30,
+    "keepalives_interval": 10,
+    "keepalives_count": 3,
+    "tcp_user_timeout": 60_000,
+}
 
 
 def normalise_url(raw: str) -> URL:
@@ -42,8 +52,40 @@ def make_engine(raw_url: str, *, pool_size: int = 5) -> AsyncEngine:
         pool_pre_ping=True,
         pool_recycle=1800,
         # Fail fast instead of hanging a request when the database is unreachable.
-        connect_args={"connect_timeout": 5},
+        connect_args={"connect_timeout": 5, **NOTICE_A_DEAD_SERVER},
     )
+
+
+# Work that was given up on but has not ended yet. A task nobody refers to may vanish.
+_left_behind: set[asyncio.Future[Any]] = set()
+
+
+def leave_behind(task: asyncio.Future[Any]) -> None:
+    """Cancel a task without waiting for it. psycopg asks the server to stop its query, and a
+    server that does not answer takes its time over that too."""
+    _left_behind.add(task)
+
+    def ended(task: asyncio.Future[Any]) -> None:
+        _left_behind.discard(task)
+        if not task.cancelled():
+            task.exception()  # seen, so that asyncio does not log it
+
+    task.add_done_callback(ended)
+    task.cancel()
+
+
+async def within[T](seconds: float, work: Coroutine[Any, Any, T]) -> T:
+    """`work`'s result, or TimeoutError after `seconds`, even if it cannot be stopped quickly."""
+    task = asyncio.ensure_future(work)
+    try:
+        done, _ = await asyncio.wait({task}, timeout=seconds)
+    except asyncio.CancelledError:
+        leave_behind(task)
+        raise
+    if not done:
+        leave_behind(task)
+        raise TimeoutError
+    return task.result()
 
 
 class Database:
@@ -57,11 +99,14 @@ class Database:
 
     async def ping(self) -> bool:
         try:
-            async with asyncio.timeout(HEALTH_TIMEOUT_SECONDS), self.engine.connect() as conn:
-                await conn.execute(text("SELECT 1"))
+            await within(HEALTH_TIMEOUT_SECONDS, self._ask())
         except Exception:
             return False
         return True
+
+    async def _ask(self) -> None:
+        async with self.engine.connect() as conn:
+            await conn.execute(text("SELECT 1"))
 
     async def dispose(self) -> None:
         await self.engine.dispose()
