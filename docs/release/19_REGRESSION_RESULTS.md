@@ -1,6 +1,6 @@
 # The last run of everything
 
-29 December 2026, on one Mac (Apple M5, 16 GB). Nothing here ran on GitHub, on a server or on a real phone.
+29 December 2026, on one Mac (Apple M5, 16 GB). Nothing here ran on a server or on a real phone. GitHub came afterwards, at the end of this page.
 
 **A new clone** of this branch in an empty folder, with an empty database: `git clone`, `pnpm bootstrap`, `pnpm dev`, then a new learner's way through the site in Chrome, driven by a program. After it, every automatic check.
 
@@ -39,7 +39,7 @@
 |---|---:|---:|---:|---:|
 | API, with a real database | 1,601 | 1,601 | 0 | 0 (12 only in `pnpm test:speech`, where they passed) |
 | Website | 956 | 956 | 0 | 0 |
-| Content and tools | 1,463 | 1,463 | 0 | 0 |
+| Content and tools (one more test since) | 1,463 | 1,463 | 0 | 0 |
 | Journeys, Chrome on the Mac | 97 | 97 | 0 | 0 |
 | Journeys, WebKit on the Mac | 93 | 93 | 0 | 4 |
 | Journeys, Firefox on Linux | 93 | 93 | 0 | 4 |
@@ -75,4 +75,8 @@ What changed after Firefox's run: the reason for a suggested chapter, the stop o
 
 ## Not run
 
-GitHub's checks (nothing was pushed); a real host, bucket, e-mail service or Google; real phones, microphones, screen readers; Windows; more than 20 learners at once.
+GitHub's runs of Firefox and WebKit, which need a merge; a real host, bucket, e-mail service or Google; real phones, microphones, screen readers; Windows; more than 20 learners at once.
+
+## The first run on GitHub
+
+Pull request 14, commit `7022c1d`: the website and the API passed, **the tools' tests failed**, and the browser journeys were not started because of it. Eight tests of the set-up scripts waited for a database on the computer's real port 5433. On the Mac one of our own was running there each time, so nothing showed. The cause is the wait added in `002a796`, and the fault was in the tests: they have a port of their own now, and one more test checks that nothing starts before the database can be reached. It could be repeated on the Mac with nothing on that port. How later runs went is on the pull request.

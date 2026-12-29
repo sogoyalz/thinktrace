@@ -47,4 +47,4 @@ The one failure in Linux WebKit was a wrong expectation too: that build cannot r
 
 ## On GitHub
 
-`.github/workflows/checks.yml` runs Chrome on pull requests with the most important journeys, and all journeys in all three engines, in three parts each, when something lands on the main branch. A failure keeps its trace for a week. The file passes `actionlint`. **It has never run**: that needs a push. Status: IMPLEMENTED — EXTERNAL VERIFICATION PENDING.
+`.github/workflows/checks.yml` runs Chrome on pull requests with the most important journeys, and all journeys in all three engines, in three parts each, when something lands on the main branch. A failure keeps its trace for a week. The file passes `actionlint`. It ran for the first time on 29 December 2026, for pull request 14: see [19](19_REGRESSION_RESULTS.md). The three engines run there only after a merge into the main branch, and have not yet. Status: IMPLEMENTED — EXTERNAL VERIFICATION PENDING.

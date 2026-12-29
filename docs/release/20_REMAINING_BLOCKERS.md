@@ -17,7 +17,7 @@
 | 9 | VoiceOver or NVDA ([12](12_ACCESSIBILITY.md)) | Takes over the computer; needs a person's ear | 1.0 | 1 h |
 | 10 | 10 to 20 students ([17](17_BETA_TESTING_PLAN.md)) | People | 1.0 | Two weeks |
 | 11 | Reading the changed privacy notice and terms; a lawyer before the public gets in | Not a program's decision | Beta (owner), public (lawyer) | 1 h |
-| 12 | The yes to publish this branch, so that the checks run on GitHub in three browsers | Publishing | Proof that the workflow works | 5 min |
+| 12 | Merging pull request 14, after which GitHub runs all three browsers | The owner decides what goes into the main branch | Proof that Firefox and WebKit pass there | 5 min |
 | 13 | Two recordings said wrong, and the hint of Fewest Coins | New recordings cost credits | Nothing | 15 min |
 
 ## Known limits of the software

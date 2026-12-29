@@ -60,7 +60,7 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types, speed, packages an
 |---|---|
 | API tests, with a real database | 1,601 passed, 18 of them only with the speech package |
 | Website unit tests | 956 passed |
-| Content and tool tests | 1,463 passed |
+| Content and tool tests | 1,464 passed |
 | Browser journeys in Chrome | 97 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
 | The same journeys in WebKit, Safari's engine | On the Mac 93 passed, 4 skipped. On Linux 83 passed, 14 skipped: that build cannot record |
 | The same journeys in Firefox, in a Linux container | 93 passed, 4 skipped ([release/10](release/10_CROSS_BROWSER_TESTING.md) says which and why) |

@@ -52,6 +52,12 @@ class Copy:
         self.ports = (free_port(), free_port())
         dev = self.root / "scripts/dev.sh"
         dev.write_text(dev.read_text().replace("for port in 8765 5173", f"for port in {self.ports[0]} {self.ports[1]}"))
+        # A database that can be reached, whatever this computer has at the real port.
+        self.database = socket.create_server(("127.0.0.1", 0))
+        local = self.root / "scripts/local.sh"
+        waits, port = "until in_use 5433", self.database.getsockname()[1]
+        assert waits in local.read_text()
+        local.write_text(local.read_text().replace(waits, f"until in_use {port}"))
         self.running: list[subprocess.Popen[str]] = []
 
     def start(self, script: str, **extra: str) -> subprocess.Popen[str]:
@@ -116,6 +122,7 @@ def wait_for(ready: Callable[[], bool], what: str) -> None:
 def copy(tmp_path: Path) -> Iterator[Copy]:
     made = Copy(tmp_path)
     yield made
+    made.database.close()
     for process in made.running:
         if process.poll() is None:
             os.killpg(process.pid, signal.SIGKILL)
@@ -157,6 +164,18 @@ def test_everything_is_ready_before_the_servers_start(copy: Copy) -> None:
         "import-content",
         "serve",
     ]
+
+
+def test_nothing_starts_before_the_database_can_be_reached(copy: Copy) -> None:
+    """Docker can call the database healthy a moment before its port leads anywhere."""
+    address = copy.database.getsockname()
+    copy.database.close()
+    copy.start("dev")
+    wait_for(lambda: any("up -d" in call for call in copy.calls()), "docker to be asked")
+    time.sleep(1)
+    assert not any("uv" in call.split()[0] for call in copy.calls())
+    copy.database = socket.create_server(address)
+    assert alive(copy.pid("api"))
 
 
 @pytest.mark.parametrize(("dies", "stays"), [("api", "web"), ("web", "api")])

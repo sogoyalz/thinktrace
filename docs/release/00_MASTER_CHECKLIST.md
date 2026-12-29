@@ -1,6 +1,6 @@
 # Master checklist: from 0.9.0 towards 1.0
 
-Started 28 December 2026 on `improvement/thinktrace-1.0-readiness`, which begins at the last audit commit `9bc6f8c`. The version stays 0.9.0. Nothing here has been pushed or published.
+Started 28 December 2026 on `improvement/thinktrace-1.0-readiness`, which begins at the last audit commit `9bc6f8c`. The version stays 0.9.0. It is a draft pull request, number 14, since 29 December. Nothing is merged, deployed or published as a site.
 
 Status words: PASS, FAIL, FIXED AND VERIFIED, PARTIALLY VERIFIED, IMPLEMENTED — EXTERNAL VERIFICATION PENDING, HUMAN REVIEW REQUIRED, BLOCKED, NOT APPLICABLE, NOT TESTED.
 
