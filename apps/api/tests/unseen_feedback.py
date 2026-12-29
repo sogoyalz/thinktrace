@@ -157,7 +157,7 @@ def moved(cases: list[dict[str, Any]], before: dict[str, str], after: dict[str, 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--set", default="unseen", choices=("unseen", "dev", "holdout", "final"))
+    parser.add_argument("--set", default="unseen", choices=("unseen", "dev", "holdout", "final", "release"))
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--against", type=Path, help="An earlier --json of the same set.")
     chosen = parser.parse_args()

@@ -20,7 +20,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
-from thinktrace_api.feedback import code_facts, complexity, doubts
+from thinktrace_api.feedback import code_facts, complexity, concepts, doubts
 from thinktrace_api.feedback.evidence import Evidence, Record, RunFact, Statement
 from thinktrace_api.feedback.growth import UNKNOWN
 from thinktrace_api.feedback.matching import Claim, find_point, ideas, is_denied, read_claims, says_otherwise, share
@@ -1004,6 +1004,109 @@ _RULES: dict[str, Callable[[ProblemFacts, Criterion, Record], _Judged]] = {
 }
 
 
+def _look_again(judged: _Judged, statement: Statement, ask: str) -> _Judged:
+    """A sentence that states something known to go wrong. A failed submit stays part of it."""
+    text = f"At {clock(statement.t_ms)} you said something that I would look at again. {ask}"
+    if judged.level == CONFLICT and judged.runs:
+        last = judged.runs[-1]
+        text += f" Your last submit passed {last.passed} of {last.total} tests, which may have the same cause."
+    return _Judged(GAP, CONFLICT, [statement], text, judged.runs)
+
+
+def _explained_way(facts: ProblemFacts, record: Record, reading: concepts.Reading, judged: _Judged) -> _Judged:
+    """The approach: whether the learner said how it works, or only which one it is."""
+    told = reading.in_state("explained", "how")
+    if judged.level == CONFLICT or judged.kind == REVISION:
+        return judged
+    if told:
+        quotes = _unique([record.statements[at] for heard in told for at in heard.at])
+        labels = {record.statements[at]: heard.concept.label for heard in told for at in heard.at}
+        text = f"At {clock(quotes[0].t_ms)} you explained {told[0].concept.label}. "
+        if len(told) > 1:
+            text += f"You also explained {told[1].concept.label}. Say which one you chose, and why."
+        elif judged.level == FOUND and _OTHER_WAY.search(" ".join(s.text for s in judged.quotes)):
+            text += "You mentioned another way too. Check that you said why you chose this one."
+        else:
+            text += "Next time, name one other way and its cost: it shows that you weighed the choice."
+        return _Judged(STRENGTH, FOUND, _unique([*quotes, *judged.quotes]), text, judged.runs, labels)
+    if (brief := reading.in_state("brief", "how")) and judged.level in (FOUND, NOT_OBSERVED, UNCHECKED):
+        quotes = [record.statements[at] for at in brief[0].at]
+        text = f"At {clock(quotes[0].t_ms)} you named the idea in a few words. {brief[0].concept.ask}"
+        return _Judged(GAP, PARTLY, quotes, text, judged.runs)
+    if (unsure := reading.in_state("unsure", "how")) and judged.level in (FOUND, NOT_OBSERVED, UNCHECKED):
+        quotes = [record.statements[at] for at in unsure[0].at]
+        text = f"At {clock(quotes[0].t_ms)} you described {unsure[0].concept.label}, and said that you were not sure. "
+        return _Judged(GAP, PARTLY, quotes, text + unsure[0].concept.ask)
+    if judged.level == FOUND and not judged.runs and concepts.knows(facts.id):
+        if any(_KNOWN_NAME.search(s.text) for s in judged.quotes) and not any(
+            _DOES.search(s.text) and len(ideas(s.text)) >= 7 for s in judged.quotes
+        ):
+            ask = next(h.concept.ask for h in reading.heard if h.concept.kind == "how")
+            text = f"At {clock(judged.quotes[0].t_ms)} you mentioned an approach. I did not recognise how it works "
+            return _Judged(GAP, PARTLY, judged.quotes, text + f"here. {ask}", concepts=judged.concepts)
+    return judged
+
+
+# Techniques that learners name without saying how they are used.
+_KNOWN_NAME = re.compile(
+    r"\b(?:hash ?(?:map|table|set)|dictionary|binary search|two pointers|sliding window|dynamic programming|dp|"
+    r"backtracking|recursion|bfs|dfs|breadth[- ]first|depth[- ]first|stack|queue|heap|greedy|memoi[sz]ation)\b",
+    re.IGNORECASE,
+)
+
+
+def _explained_reason(facts: ProblemFacts, record: Record, reading: concepts.Reading, judged: _Judged) -> _Judged:
+    """Why it works. A reason that says what this problem hangs on is the only one that is called
+    explained; any other stays "not checked"."""
+    reasons, halves = reading.in_state("explained", "why"), reading.in_state("explained", "part")
+    if judged.level == CONFLICT:
+        said = max((s.t_ms for s in judged.quotes), default=-1)
+        # A doubt about something from before the learner said how it really is.
+        if judged.runs or not any(record.statements[h.at[0]].t_ms > said for h in reasons):
+            return judged
+    unsaid = reading.in_state("missing", "why")
+    told = [*reasons, *halves]
+    submits = [r for r in record.runs if r.kind == "submit"]
+    runs = submits[-1:]
+    if told:
+        labels = {record.statements[at]: heard.concept.label for heard in told for at in heard.at}
+        quotes = _unique(labels)
+        named = " and ".join(heard.concept.label for heard in told[:2])
+        text = f"At {clock(quotes[0].t_ms)} you explained {named}. "
+        if reasons:
+            if runs:
+                text += f"Your last submit passed all {runs[0].total} tests, which goes with it. "
+            text += f"To go further: {unsaid[0].concept.ask}" if unsaid else "Try it once on a small input of your own."
+            return _Judged(STRENGTH, FOUND, quotes, text, runs, labels)
+        text += f"That is one part of the reason. {unsaid[0].concept.ask}" if unsaid else ""
+        return _Judged(GAP, PARTLY, quotes, text.strip(), runs, labels)
+    if brief := reading.in_state("brief", "why"):
+        quotes = [record.statements[at] for at in brief[0].at]
+        text = f"At {clock(quotes[0].t_ms)} you touched on {brief[0].concept.label}, in a few words. "
+        return _Judged(GAP, PARTLY, quotes, text + brief[0].concept.ask, runs)
+    if unsure := reading.in_state("unsure", "why", "part"):
+        quotes = [record.statements[at] for at in unsure[0].at]
+        text = f"At {clock(quotes[0].t_ms)} you touched on {unsure[0].concept.label}, and said that you were not sure. "
+        return _Judged(GAP, PARTLY, quotes, text + unsure[0].concept.ask, runs)
+    if unsaid and judged.level in (UNCHECKED, NOT_OBSERVED, PARTLY):
+        return replace(judged, explanation=f"{judged.explanation} A question to try it on: {unsaid[0].concept.ask}")
+    return judged
+
+
+def _with_concepts(
+    facts: ProblemFacts, criterion: Criterion, record: Record, reading: concepts.Reading, judged: _Judged
+) -> _Judged:
+    """What the words say about this problem's own reasoning goes before what they look like."""
+    doubt = reading.doubt(criterion.id)
+    if doubt is not None:
+        return _look_again(judged, record.statements[doubt.at], doubt.ask)
+    if criterion.id == "approach":
+        return _explained_way(facts, record, reading, judged)
+    if criterion.id == "correctness":
+        return _explained_reason(facts, record, reading, judged)
+    return judged
+
+
 def _checked(finding: Finding, record: Record) -> Finding:
     """The finding with only the evidence that is really in the record. A finding that claims to
     have seen something, with nothing left to show for it, becomes "not observed"."""
@@ -1034,17 +1137,31 @@ def _no_use_for_words(facts: ProblemFacts, record: Record, library: Library | No
     return None
 
 
+_ONLY_NAMES = (
+    "Your notes name things, and say nothing about them yet. An interviewer hears a list of terms as a start and not "
+    "as an answer. Pick the most important one and finish this sentence: “I use it because …”."
+)
+
+
 def evaluate(facts: ProblemFacts, record: Record, library: Library | None = None) -> list[Finding]:
     """One finding for each criterion that has a rule, in the rubric's order."""
     unusable = _no_use_for_words(facts, record, library)
     if unusable is not None:
         record = replace(record, statements=())
+    reading = concepts.read(facts.id, [s.text for s in record.statements])
+    if reading.lists:
+        # A row of names is no statement. If there is nothing else, say so instead of "not observed".
+        named = [s for at, s in enumerate(record.statements) if at in reading.lists]
+        record = replace(record, statements=[s for s in record.statements if s not in named])
+        reading = concepts.read(facts.id, [s.text for s in record.statements])
+        if not record.statements:
+            unusable = _ONLY_NAMES
     findings = []
     for criterion in facts.criteria:
         rule = _RULES.get(criterion.id)
         if rule is None:
             continue
-        judged = rule(facts, criterion, record)
+        judged = _with_concepts(facts, criterion, record, reading, rule(facts, criterion, record))
         if unusable is not None:
             judged = replace(judged, explanation=unusable) if not judged.runs else judged
         runs = [record.run(r) for r in judged.runs]
