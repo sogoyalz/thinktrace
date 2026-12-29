@@ -9,6 +9,10 @@ export const sharedChunks: Rolldown.OutputOptions['codeSplitting'] = {
   groups: [
     // What the first script needs stays with it, so that the groups below cannot make it larger.
     { name: 'first', tags: ['$initial'], priority: 3 },
+    // Small things that nearly every page needs. In the groups below they would bring the whole
+    // group along: the front page got all controls for one sentence, and Learn the recorder.
+    { name: 'words', test: /[\\/]src[\\/]lib[\\/](voice|format)\.ts$/, priority: 2.5 },
+    { name: 'player', test: /[\\/](useLessonPlayer|useMayPlayAudio)\.ts$/, priority: 2.5 },
     // Questions, drills and the practice room all record.
     {
       name: 'recording',
