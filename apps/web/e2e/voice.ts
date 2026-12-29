@@ -17,6 +17,38 @@ interface Voice {
   readonly seconds: number | null;
 }
 
+export const inChrome = (process.env.E2E_BROWSER ?? 'chromium') === 'chromium';
+
+/** What Chrome has to be started with to have a microphone, which beeps, and to ask nobody. */
+export const PRETEND_MICROPHONE = [
+  '--use-fake-device-for-media-stream',
+  '--use-fake-ui-for-media-stream',
+];
+
+/**
+ * Safari and Firefox have no pretend microphone that a test can switch on. There a generated
+ * beep takes its place, so everything after the microphone is the browser's own: recording,
+ * its file format, playing. Asking for permission and a real microphone are for a person to try
+ * (docs/ACCESSIBILITY.md).
+ */
+export const BEEPING_MICROPHONE = `
+  // Safari starts sound only inside a click, and asks nothing of a page that has a microphone.
+  let context;
+  addEventListener('click', () => { context ??= new AudioContext(); void context.resume(); }, true);
+  MediaDevices.prototype.getUserMedia = async () => {
+    const tone = context.createOscillator();
+    const beeps = context.createGain();
+    const pulse = context.createOscillator();
+    pulse.type = 'square';
+    pulse.frequency.value = 2;
+    pulse.connect(beeps.gain);
+    const out = context.createMediaStreamDestination();
+    tone.connect(beeps).connect(out);
+    tone.start();
+    pulse.start();
+    return out.stream;
+  };`;
+
 /** Says `words` into a file, once. A new text needs a new `name`. */
 export function speak(name: string, words: string): Voice {
   const path = join(FOLDER, `${name}.wav`);
@@ -57,8 +89,7 @@ export function speak(name: string, words: string): Voice {
  */
 export function heardAs(voice: Voice): string[] {
   return [
-    '--use-fake-device-for-media-stream',
-    '--use-fake-ui-for-media-stream',
+    ...PRETEND_MICROPHONE,
     ...(voice.seconds === null ? [] : [`--use-file-for-fake-audio-capture=${voice.path}%noloop`]),
   ];
 }

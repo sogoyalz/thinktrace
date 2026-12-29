@@ -45,7 +45,10 @@ test('downloads a copy, ends a sign-in, and deletes the account', async ({ page,
   await link.click();
   const file = await downloading;
   expect(file.suggestedFilename()).toBe('thinktrace-export.zip');
-  const data = execFileSync('unzip', ['-p', await file.path(), 'data.json'], { encoding: 'utf8' });
+  // Copied here first: the browser can be on another computer.
+  const copy = test.info().outputPath('copy.zip');
+  await file.saveAs(copy);
+  const data = execFileSync('unzip', ['-p', copy, 'data.json'], { encoding: 'utf8' });
   expect(JSON.stringify(JSON.parse(data))).toContain('e2e-leaver@example.com');
 
   await page.getByRole('button', { name: 'Delete your account' }).click();

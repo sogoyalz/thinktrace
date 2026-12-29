@@ -6,8 +6,14 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import { PACE, expectNoAxeViolations, signInAs, tabKey } from './support.ts';
 
-/** The code editor uses Ctrl+Shift+M on a Mac, and Ctrl+M elsewhere (docs/ACCESSIBILITY.md). */
-const LEAVE_EDITOR = process.platform === 'darwin' ? 'Control+Shift+m' : 'Control+m';
+/**
+ * The code editor uses Ctrl+Shift+M on a Mac, and Ctrl+M elsewhere (docs/ACCESSIBILITY.md). What
+ * counts is the browser's computer, which need not be the one that runs the tests.
+ */
+async function leaveEditor(page: Page) {
+  const mac = await page.evaluate(() => navigator.userAgent.includes('Macintosh'));
+  await page.keyboard.press(mac ? 'Control+Shift+m' : 'Control+m');
+}
 const MOST_STOPS = 80;
 
 /** Presses Tab until `target` has the focus, as a person would. */
@@ -46,7 +52,7 @@ for (const [colorScheme, zoomed] of [
     await tabTo(page, editor);
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.type('def pair_sum(nums, target): return [0, 1]', { delay: 10 });
-    await page.keyboard.press(LEAVE_EDITOR);
+    await leaveEditor(page);
     await page.keyboard.press(tabKey(page));
     await expect(editor).not.toBeFocused();
 

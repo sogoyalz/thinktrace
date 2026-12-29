@@ -52,6 +52,8 @@ export class FakeMediaRecorder extends EventTarget {
 export interface FakeMic {
   /** Refuse the microphone with this DOMException name. */
   refuse: string | null;
+  /** How far the sound swings, from 0 (muted) to 1. */
+  loudness: number;
   /** How many microphones are open now. */
   open: number;
   recorder(): FakeMediaRecorder;
@@ -60,6 +62,7 @@ export interface FakeMic {
 export function fakeMicrophone(): FakeMic {
   const mic: FakeMic = {
     refuse: null,
+    loudness: 0.1,
     open: 0,
     recorder() {
       if (FakeMediaRecorder.last === null) throw new Error('Nothing is being recorded.');
@@ -72,7 +75,7 @@ export function fakeMicrophone(): FakeMic {
     createAnalyser() {
       return {
         fftSize: 0,
-        getFloatTimeDomainData: (samples: Float32Array) => samples.fill(0.1),
+        getFloatTimeDomainData: (samples: Float32Array) => samples.fill(mic.loudness),
       };
     }
     createMediaStreamSource() {

@@ -92,6 +92,30 @@ describe('a spoken answer', () => {
     expect(await axeViolations(container, { page: true })).toEqual([]);
   });
 
+  it('cannot start before it is known whether the learner has agreed', async () => {
+    server.agreed = false;
+    let answer: () => void = () => undefined;
+    const asked = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    const { api, user } = open({
+      'GET /api/v1/me/consents': async () => {
+        await asked;
+        return Response.json([]);
+      },
+    });
+    const start = await button('Record my answer');
+    expect(start).toHaveAttribute('aria-disabled', 'true');
+    await user.click(start);
+    expect(mic.open).toBe(0);
+    expect(api.calls.filter((call) => call.path === '/api/v1/me/consents' && call.body)).toEqual(
+      [],
+    );
+    answer();
+    expect(await screen.findByRole('checkbox', { name: /records my voice/ })).not.toBeChecked();
+    expect(start).toBeDisabled();
+  });
+
   it('records nothing when the consent could not be saved', async () => {
     server.agreed = false;
     const { user } = open({ 'POST /api/v1/me/consents': () => apiError(500, 'server_error') });
@@ -151,6 +175,23 @@ describe('a spoken answer', () => {
     expect(await screen.findByRole('alert')).toBeVisible();
     expect(screen.getByLabelText('Your recorded answer')).toBeInTheDocument();
     expect(await onDevice()).toHaveLength(1);
+  });
+
+  it('says so when a muted microphone gives no sound, until there is some', async () => {
+    const { user } = open();
+    mic.loudness = 0;
+    await user.click(await button('Record my answer'));
+    await button('Stop recording');
+    const words = /^No sound has been heard yet/;
+    expect(screen.queryByText(words)).not.toBeInTheDocument();
+    const now = performance.now();
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => now + 9000);
+    expect(await screen.findByText(words)).toBeVisible();
+    mic.loudness = 0.1;
+    await waitFor(() => {
+      expect(screen.queryByText(words)).not.toBeInTheDocument();
+    });
+    clock.mockRestore();
   });
 
   it('stops recording when the learner checks their answer or leaves the page', async () => {

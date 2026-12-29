@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { type Page, expect, test } from '@playwright/test';
 import { API as SERVER, SUFFIX } from './slot.ts';
 import { PACE, expectNoAxeViolations, signInAs, typeCode } from './support.ts';
-import { heardAs, skipSpeech, speak } from './voice.ts';
+import { BEEPING_MICROPHONE, heardAs, inChrome, skipSpeech, speak } from './voice.ts';
 
 const API = `${SERVER}/api/v1`;
 /** Where scripts/e2e-api.sh keeps recordings. */
@@ -36,11 +36,7 @@ const SAID = [
 ];
 const VOICE = speak('interview-2', SAID.join(' '));
 
-test.use({ launchOptions: { args: heardAs(VOICE) } });
-test.skip(
-  ({ browserName }) => browserName !== 'chromium',
-  'only Chrome can play a file in place of a microphone, and lose its connection on demand',
-);
+if (inChrome) test.use({ launchOptions: { args: heardAs(VOICE) } });
 
 interface Finding {
   readonly criterion_id: string;
@@ -185,6 +181,7 @@ test('an interview answered only in the notes, in one sitting', async ({ page })
 test('an interview answered only out loud: the text fails, works, is corrected and deleted', async ({
   page,
 }) => {
+  test.skip(!inChrome, 'only Chrome can play a file in place of a microphone');
   const seconds = VOICE.seconds;
   skipSpeech(seconds === null, 'This computer has no voice to record.');
   const health = (await (await page.request.get(`${SERVER}/health`)).json()) as {
@@ -292,6 +289,7 @@ test('an interview goes on while the connection is gone, and nothing is lost', a
   context,
 }) => {
   test.setTimeout(240_000 * PACE);
+  if (!inChrome) await page.addInitScript(BEEPING_MICROPHONE);
   await signInAs(page, 'e2e-types@example.com');
   const id = await begin(page, /^Speak and type/);
   const recorder = page.getByRole('region', { name: 'Recorder' });

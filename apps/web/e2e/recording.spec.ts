@@ -6,41 +6,11 @@
  */
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { API as SERVER, PACE, expectNoAxeViolations, signInAsSharedLearner } from './support.ts';
+import { BEEPING_MICROPHONE, PRETEND_MICROPHONE, inChrome } from './voice.ts';
 
 const API = `${SERVER}/api/v1`;
 
-/**
- * Safari and Firefox have no pretend microphone that a test can switch on. There a generated
- * beep takes its place, so everything after the microphone is the browser's own: recording,
- * its file format, playing. Asking for permission and a real microphone are for a person to try
- * (docs/ACCESSIBILITY.md).
- */
-const BEEPING_MICROPHONE = `
-  // Safari starts sound only inside a click, and asks nothing of a page that has a microphone.
-  let context;
-  addEventListener('click', () => { context ??= new AudioContext(); void context.resume(); }, true);
-  MediaDevices.prototype.getUserMedia = async () => {
-    const tone = context.createOscillator();
-    const beeps = context.createGain();
-    const pulse = context.createOscillator();
-    pulse.type = 'square';
-    pulse.frequency.value = 2;
-    pulse.connect(beeps.gain);
-    const out = context.createMediaStreamDestination();
-    tone.connect(beeps).connect(out);
-    tone.start();
-    pulse.start();
-    return out.stream;
-  };`;
-
-const inChrome = (process.env.E2E_BROWSER ?? 'chromium') === 'chromium';
-if (inChrome) {
-  test.use({
-    launchOptions: {
-      args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
-    },
-  });
-}
+if (inChrome) test.use({ launchOptions: { args: PRETEND_MICROPHONE } });
 test.beforeEach(async ({ page }) => {
   if (!inChrome) await page.addInitScript(BEEPING_MICROPHONE);
 });
@@ -62,19 +32,23 @@ interface Recording {
 
 const recorder = (page: Page) => page.getByRole('region', { name: 'Recorder' });
 
-/** Agrees to recording the first time it is asked, then starts. */
-async function startRecording(page: Page, name: string) {
+/** Agrees to recording the first time it is asked, then presses the button. */
+async function pressRecord(page: Page, name: string) {
   const start = recorder(page).getByRole('button', { name, exact: true });
   await expect(start).toBeVisible();
   const consent = page.getByRole('checkbox', { name: /records my voice/ });
-  // The box is there only until the learner has agreed once.
-  await page.waitForLoadState('networkidle');
+  // The box is there only until the learner has agreed once, and the page has to look that up.
+  await expect(start).not.toHaveAttribute('aria-disabled', 'true');
   if (await consent.isVisible()) {
     await expect(start).toBeDisabled();
     await expectNoAxeViolations(page);
     await consent.check();
   }
   await start.click();
+}
+
+async function startRecording(page: Page, name: string) {
+  await pressRecord(page, name);
   await expect(recorder(page).getByRole('status')).toHaveText('Recording');
 }
 
@@ -258,4 +232,66 @@ test('on a phone, the recorder fits without side scrolling', async ({ page }) =>
   await expect(recorder(page)).toBeInViewport({ ratio: 0.9 });
   await expectNoAxeViolations(page);
   await stopRecording(page);
+});
+
+test.describe('a microphone that does not work', () => {
+  /** Runs in every browser: the page asks for the microphone, and this is what it gets. */
+  const answerWith = (code: string) =>
+    `addEventListener('click', () => { window.opened ??= new AudioContext(); }, true);
+     window.tracks = [];
+     MediaDevices.prototype.getUserMedia = async () => { ${code} };`;
+  const openQuestion = async (page: Page) => {
+    await signInAsSharedLearner(page);
+    await page.goto('/questions/item/oop-encapsulation');
+  };
+
+  test('refused: it says how to allow it, and typing goes on', async ({ page }) => {
+    await page.addInitScript(answerWith(`throw new DOMException('no', 'NotAllowedError');`));
+    await openQuestion(page);
+    await pressRecord(page, 'Record my answer');
+    await expect(recorder(page).getByRole('alert')).toContainText('The microphone is blocked');
+    await expect(recorder(page).getByRole('status')).toHaveText('Not recording');
+    await expectNoAxeViolations(page);
+    await expect(page.getByRole('button', { name: 'Check my answer' })).toBeEnabled();
+  });
+
+  test('none there: it says so', async ({ page }) => {
+    await page.addInitScript(answerWith(`throw new DOMException('no', 'NotFoundError');`));
+    await openQuestion(page);
+    await pressRecord(page, 'Record my answer');
+    await expect(recorder(page).getByRole('alert')).toContainText('No microphone was found');
+  });
+
+  test('muted, then unplugged: silence is noticed, and what was recorded is kept', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000 * PACE);
+    await page.addInitScript(
+      answerWith(`await window.opened.resume();
+        const silence = new ConstantSourceNode(window.opened, { offset: 0 });
+        const out = window.opened.createMediaStreamDestination();
+        silence.connect(out);
+        silence.start();
+        const { stream } = out;
+        window.tracks.push(...stream.getTracks());
+        return stream;`),
+    );
+    await openQuestion(page);
+    await startRecording(page, 'Record my answer');
+    await expect(recorder(page).getByText(/^No sound has been heard yet/)).toBeVisible({
+      timeout: 15_000 * PACE,
+    });
+    await expectNoAxeViolations(page);
+    // Pulled out: the browser ends the track by itself, and tells the page.
+    await page.evaluate(
+      'for (const track of window.tracks) { track.stop(); track.dispatchEvent(new Event("ended")); }',
+    );
+    await expect(recorder(page).getByRole('status')).toHaveText('Recording stopped', {
+      timeout: 15_000 * PACE,
+    });
+    await expect(page.getByLabel('Your recorded answer')).toBeVisible();
+    expect(
+      await page.evaluate('window.tracks.every((track) => track.readyState === "ended")'),
+    ).toBe(true);
+  });
 });
