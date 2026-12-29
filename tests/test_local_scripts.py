@@ -22,7 +22,11 @@ STAND_INS = {
     "docker": 'echo "docker $*" >>"$CALLS"; [ "$1" != info ] || [ ! -e "$HOLD/no-docker" ]',
     "uv": """echo "uv $*" >>"$CALLS"
 case "$*" in
-  *serve*) echo $$ >"$HOLD/api.pid"; exec sleep 60;;
+  *serve*) if [ -n "${DEAF:-}" ]; then
+      trap '' INT TERM; sleep 60 & echo $! >"$HOLD/child.pid"
+      echo $$ >"$HOLD/api.pid"; while :; do wait; sleep 1; done
+    fi
+    echo $$ >"$HOLD/api.pid"; exec sleep 60;;
   *import-content*) if [ -e "$HOLD/bad-content" ]; then echo "lesson 3 has no title" >&2; exit 1; fi;;
 esac""",
     "vite": 'echo "vite $*" >>"$CALLS"; echo $$ >"$HOLD/web.pid"; exec sleep 60',
@@ -130,6 +134,15 @@ def test_a_stop_signal_ends_the_api_and_the_website(copy: Copy, how: signal.Sign
     dev.send_signal(how)
     assert dev.wait(timeout=15) == 128 + how
     wait_for(lambda: not alive(api) and not alive(web), "both servers to end")
+
+
+def test_a_locked_api_is_ended_all_the_same(copy: Copy) -> None:
+    """Two stop signals close together can lock uvicorn's reloader for ever. It kept the port."""
+    dev = copy.start("dev", DEAF="1")
+    api, child, web = copy.pid("api"), copy.pid("child"), copy.pid("web")
+    os.killpg(dev.pid, signal.SIGINT)
+    dev.communicate(timeout=15)
+    assert not any(alive(pid) for pid in (api, child, web))
 
 
 def test_everything_is_ready_before_the_servers_start(copy: Copy) -> None:

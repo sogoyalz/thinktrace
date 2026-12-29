@@ -22,10 +22,29 @@ for port in 8765 5173; do
 done
 
 pids=()
+# Ends a program and everything it started, whether it wants to or not.
+end_tree() {
+  local child
+  for child in $(pgrep -P "$1" || true); do
+    end_tree "$child"
+  done
+  kill -9 "$1" 2>/dev/null || true
+}
 cleanup() {
   trap - EXIT INT TERM
+  local pid tries=0
   for pid in ${pids[@]+"${pids[@]}"}; do
     kill "$pid" 2>/dev/null || true
+  done
+  for pid in ${pids[@]+"${pids[@]}"}; do
+    while kill -0 "$pid" 2>/dev/null && ((++tries <= 50)); do
+      sleep 0.1
+    done
+    # Two stop signals close together, as after Ctrl-C, can lock uvicorn's reloader for ever: about
+    # one time in thirty. It would keep the port.
+    if kill -0 "$pid" 2>/dev/null; then
+      end_tree "$pid"
+    fi
   done
   wait 2>/dev/null || true
 }
