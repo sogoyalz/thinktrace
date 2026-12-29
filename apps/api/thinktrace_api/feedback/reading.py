@@ -77,13 +77,14 @@ _SHORT = (
 )
 # Words worth mending when they are misspelled.
 _KNOWN = sorted(
-    {word for ways in VOCABULARY.values() for word in re.findall(r"[a-z]{5,}", re.sub(r"\([^()]*\)\??", "", ways))}
+    # A stem and its endings, as in "compar(?:e|es|ed|ing)", are no words.
+    {word for ways in VOCABULARY.values() for word in re.findall(r"[a-z]{5,}", re.sub(r"[a-z]+\([^()]*\)", "", ways))}
     | set(
         "already before because value values number numbers check checked every bracket brackets stack queue empty "
         "sorted search binary level children subtree interval intervals overlap smaller larger pointer pointers middle "
         "target letters letter character characters product prefix suffix visited island neighbour neighbours course "
         "courses prerequisite recursion recursive memory length window position previous current reverse opening closing "
-        "minimum maximum element elements duplicate duplicates complement dictionary constant linear quadratic".split()
+        "compare compared delete remove minimum maximum element elements duplicate duplicates complement dictionary constant linear quadratic".split()
     )
 )
 # Right as they are, though close to a word above.
@@ -96,6 +97,7 @@ _LEAVE = frozenset(
     "member members letter better latter later layer matter course source force height weight right might light "
     "night eight fight table tables stable cable unable stack slack track queue queen heaps helps hashes "
     "opening closing opener closer closes closed close opens empty amount mount points point pointer printer "
+    "last mins minute internal internals coarse singly precious math market forged tablets "
     "pairs pair parts part paths path passes passed parent parents tokens reach reached teach beach".split()
 )
 
@@ -105,7 +107,8 @@ def _one_slip(word: str) -> str | None:
     if len(word) < 4 or word in _LEAVE:
         return None
     for known in _KNOWN:
-        if word == known:
+        # Another ending is another form of the word, and no slip.
+        if word[:-1] in (known, known[:-1]) or word in (known[:-1], f"{known}es"):
             return None
     for known in _KNOWN:
         if abs(len(known) - len(word)) > 1 or known[0] != word[0]:

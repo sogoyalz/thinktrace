@@ -20,7 +20,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
-from thinktrace_api.feedback import code_facts, complexity, concepts, doubts
+from thinktrace_api.feedback import code_facts, complexity, concepts, doubts, work
 from thinktrace_api.feedback.evidence import Evidence, Record, RunFact, Statement
 from thinktrace_api.feedback.growth import UNKNOWN
 from thinktrace_api.feedback.matching import Claim, find_point, ideas, is_denied, read_claims, says_otherwise, share
@@ -719,6 +719,36 @@ def _more_than_it_keeps(facts: ProblemFacts, statements: Sequence[Statement]) ->
     return None
 
 
+def _unexpected_space(
+    facts: ProblemFacts, stated: Sequence[tuple[Statement, complexity.Claim]]
+) -> tuple[Statement, str] | None:
+    """A space that none of the known ways needs. Constant and linear have rules of their own, and
+    a recursive search may keep one call for each halving."""
+    known = {c.cost for a in facts.approaches for c in complexity.claims(f"{a.space} space")}
+    if not known or UNKNOWN in known:
+        return None
+    for statement, claim in stated:
+        if claim.of != complexity.SPACE or claim.cost in {*known, UNKNOWN, "constant", "linear"}:
+            continue
+        halves = claim.cost == "logarithmic" and "logarithmic" in _known_times(facts)
+        if not halves and not doubts.turned_down(statement.text):
+            return statement, claim.cost
+    return None
+
+
+def _less_than_its_work(facts: ProblemFacts, statements: Sequence[Statement]) -> tuple[Statement, str] | None:
+    """A sentence that gives a time and describes more work than that, with the work it describes."""
+    for statement in statements:
+        times = sorted(_times_in(facts, statement))
+        if not times or statement.text.endswith("?") or doubts.turned_down(statement.text):
+            continue
+        if (described := work.less_than_described(statement.text, times)) is not None:
+            return statement, described
+        if work.side_by_side_multiplied(statement.text, times):
+            return statement, "linear"
+    return None
+
+
 _RECURSION = re.compile(r"\brecurs\w*", re.IGNORECASE)
 _STORES = r"(?:stor|sav|cach|memo|remember|keep)\w*"
 _STORES_NOTHING = re.compile(
@@ -868,8 +898,34 @@ def _grows_in_words(facts: ProblemFacts, statement: Statement) -> bool:
     return _GROWS.search(text) is not None and len(set(_WORK.findall(text.lower()))) >= 2 and _touches(facts, statement)
 
 
+# A constant space without the word for it: "only two numbers are kept", "no extra space".
+_KEEPS_FEW = re.compile(
+    r"\b(?:no|without(?: any)?|zero) (?:extra|additional|more) (?:space|memory|storage)\b|"
+    r"\b(?:only|just|besides|apart from the output,?)(?: \w+){0,4} (?:one|two|three|a few|a couple of|1|2|3) (?:\w+ )?"
+    r"(?:numbers?|ind(?:ices|exes)|pointers?|variables?|references?|totals?|counters?|integers?|nodes?)\b",
+    re.IGNORECASE,
+)
+
+
+_KEPT_THINGS = re.compile(
+    r"\b(?:(?:call )?stack|recursion|queue|set|map|heap|memory|space)\b[^.]{0,40}\b(?:is|holds?|keeps?|grows?|can|deep|takes?|wide)\b|"
+    r"\bfor the (?:recursion|(?:call )?stack|queue|map|set|heap|table)\b",
+    re.IGNORECASE,
+)
+
+
+def _spaces_in_words(facts: ProblemFacts, record: Record) -> list[tuple[Statement, complexity.Claim]]:
+    """Sentences that say that next to nothing is kept, where one of the usual ways does that."""
+    if not any(c.cost == "constant" for a in facts.approaches for c in complexity.claims(f"{a.space} space")):
+        return []
+    said = [s for s in record.statements if _KEEPS_FEW.search(s.text) and not s.text.endswith("?")]
+    return [(s, complexity.Claim("constant", complexity.SPACE)) for s in said if not is_denied(s.text)]
+
+
 def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
     stated = [(s, claim) for s in record.statements if not s.text.endswith("?") for claim in complexity.claims(s.text)]
+    if stated and all(claim.of == complexity.TIME for _, claim in stated):
+        stated += _spaces_in_words(facts, record)
     if not stated and (told := [s for s in record.statements if _known_two_sizes(facts, s)]):
         text = (
             f"At {clock(told[0].t_ms)} you gave a cost in the sizes of this problem, and it is one of the usual ones "
@@ -913,6 +969,11 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         text = f"At {clock(statement.t_ms)} the space you gave is more than I expected for “{approach.name}”, which "
         text += "keeps the same few things however long the input is. List what yours keeps. What of it grows?"
         return _Judged(GAP, CONFLICT, [statement], text)
+    if (odd := _unexpected_space(facts, stated)) is not None:
+        statement, cost = odd
+        text = f"At {clock(statement.t_ms)} you gave a {cost} space, which isn't one I expected for the usual approaches "
+        text += "to this problem. List what yours keeps at the same time. How much is that for n values?"
+        return _Judged(GAP, CONFLICT, [statement], text)
     if (forgotten := _forgotten_stack(stated)) is not None:
         text = f"At {clock(forgotten.t_ms)} you gave a constant space for a recursive version. Each call waits on the "
         text += "call stack until the one below it is done, so the space grows with the depth. How deep can it get?"
@@ -931,6 +992,11 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         text = f"At {clock(times_said[0][0].t_ms)} you gave a linear time, but your final code has a loop over the "
         text += "input inside another loop over the same input. Count how often the inner one runs in all."
         return _Judged(GAP, CONFLICT, _unique(s for s, _ in times_said), text)
+    if (short := _less_than_its_work(facts, said)) is not None:
+        statement, described = short
+        text = f"At {clock(statement.t_ms)} the work you described and the time you gave don't go together. What you "
+        text += f"described sounds {described} to me. Take n values: how many steps does your description come to?"
+        return _Judged(GAP, CONFLICT, [statement], text)
     unread = _unique(s for s, claim in stated if claim.cost == UNKNOWN)
     if unread and not any(c.of == complexity.TIME and c.cost != UNKNOWN for _, c in stated):
         text = f"At {clock(unread[0].t_ms)} you gave a cost I couldn't read, so I can't say whether it fits. "
@@ -943,7 +1009,11 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         )
         text += "size may have a fixed limit; if it does, say so. If not, the space grows with the input."
         return _Judged(GAP, CONFLICT, _unique(s for s, _ in spaces), text)
-    both = {claim.of for _, claim in stated} == {complexity.TIME, complexity.SPACE}
+    both = {claim.of for _, claim in stated} == {complexity.TIME, complexity.SPACE} or any(
+        # "O(n), and the call stack is as deep as the tree, which is O(n)": the second is what is kept.
+        len(complexity.claims(s.text)) >= 2 and _KEPT_THINGS.search(s.text)
+        for s in quotes
+    )
     why = any(
         (_has_reason(s) or len(ideas(complexity.without_costs(s.text))) >= 4) and _about(facts, s) for s in quotes
     )
