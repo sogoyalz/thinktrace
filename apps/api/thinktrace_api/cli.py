@@ -18,7 +18,7 @@ import uvicorn
 from email_validator import EmailNotValidError, validate_email
 from sqlalchemy import select
 
-from thinktrace_api import audit, migrate
+from thinktrace_api import audit, beta, migrate
 from thinktrace_api.alerts import alerts_from_settings
 from thinktrace_api.auth import second_step
 from thinktrace_api.auth.passwords import MAX_LENGTH as MAX_PASSWORD_LENGTH
@@ -578,6 +578,25 @@ def create_invite(
     asyncio.run(_create_invite(url, code, uses, days or None))
     lasting = f"for {days} days" if days else "with no expiry"
     typer.echo(f"Invite code (shown once), good for {uses} sign-up(s) {lasting}:\n{code}")
+
+
+@cli.command("beta-report")
+def beta_report(
+    since: Annotated[
+        datetime, typer.Option("--since", formats=["%Y-%m-%d"], help="Learners who joined from this day.")
+    ],
+) -> None:
+    """Count how far invited learners came (docs/beta). Counts only: no names, no answers."""
+
+    async def read(url: str) -> dict[str, list[beta.Line]]:
+        database = Database.from_url(url)
+        try:
+            async with database.sessions() as session:
+                return await beta.report(session, since.replace(tzinfo=UTC), datetime.now(UTC))
+        finally:
+            await database.dispose()
+
+    typer.echo(beta.as_text(asyncio.run(read(_database_url(get_settings())))))
 
 
 @cli.command("preflight")
