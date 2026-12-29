@@ -85,8 +85,8 @@ def test_a_part_is_only_called_weaker_than_others_when_it_is() -> None:
 def test_the_next_chapter_says_what_it_follows() -> None:
     first = recommend(Facts(next_chapter=CHAPTER))[0]
     assert "one short chapter at a time" in first.reason
-    later = recommend(Facts(next_chapter=CHAPTER, last_chapter="Course 1"))[0]
-    assert later.reason == "it comes after “Course 1”, the last chapter you finished."
+    later = recommend(Facts(next_chapter=CHAPTER, previous_chapter="Course 1"))[0]
+    assert later.reason == "it comes after “Course 1”, which you finished."
 
 
 def test_a_new_topic() -> None:

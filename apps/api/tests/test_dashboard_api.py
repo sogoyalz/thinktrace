@@ -228,6 +228,28 @@ async def test_progress_counts_each_thing_once(ada: Learner, session: AsyncSessi
     )
 
 
+async def test_the_reason_for_a_chapter_names_the_one_right_before_it(
+    ada: Learner, session: AsyncSession, content: Seeded
+) -> None:
+    for at in (2, 3):
+        chapter = f.item(content.release_id, f"course-0{at}", "course", kind="chapter", title=f"Ch {at}", position=at)
+        await f.add(session, chapter)
+
+    async def finish(at: int) -> tuple[str, str]:
+        lesson = LessonProgress(user_id=ada.user.id, module_id="course", item_id=f"course-0{at}", completed_at=NOON)
+        await f.add(session, lesson)
+        found = next(r for r in await ada.get("/dashboard/recommendations") if r["rule"] == "next_chapter")
+        return found["target"]["id"], found["reason"]
+
+    # Somebody who begins with the third is still offered the first, but it does not come after it.
+    offered, reason = await finish(3)
+    assert offered == "course-01"
+    assert "comes after" not in reason
+    offered, reason = await finish(1)
+    assert offered == "course-02"
+    assert reason == "it comes after “Course 1: technical interviews”, which you finished."
+
+
 async def test_the_newest_unfinished_thing_is_the_one_to_continue(
     ada: Learner, session: AsyncSession, content: Seeded
 ) -> None:

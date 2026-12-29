@@ -63,8 +63,8 @@ class Facts:
     due: int = 0
     parts: Sequence[Part] = ()
     next_chapter: Place | None = None
-    # None before the first chapter is finished.
-    last_chapter: str | None = None
+    # The finished one right before it. None when the next chapter is the first.
+    previous_chapter: str | None = None
     new_problem: Place | None = None
     new_topic: str | None = None
     tried_any_problem: bool = False
@@ -145,8 +145,8 @@ def next_chapter(facts: Facts) -> Recommendation | None:
         return None
     reason = (
         "the course teaches how to explain your thinking, one short chapter at a time."
-        if facts.last_chapter is None
-        else f"it comes after “{facts.last_chapter}”, the last chapter you finished."
+        if facts.previous_chapter is None
+        else f"it comes after “{facts.previous_chapter}”, which you finished."
     )
     return Recommendation("next_chapter", facts.next_chapter.title, reason, facts.next_chapter)
 
