@@ -140,3 +140,7 @@ What it says:
 What it does not say: the cases are synthetic, written with computer help by the same hand that worked on the rules, who knew them. Nobody else checked the labels. The kinds were chosen to be hard and in equal parts, so the share is not what a learner would meet. The interval covers chance in the choice of cases and nothing else. This is not accuracy with learners (TT-14 stays open).
 
 **No rule was changed because of this set.** `data/feedback_unseen_results.json` holds the level of every case. From now on the cases are seen: after a change of the rules they can show what moved, and a new claim needs a new set.
+
+## After revision 13
+
+On 30 December 2026 promises of [FEEDBACK.md](../FEEDBACK.md) that the rules did not keep were mended: "I store every value in a dictionary" beside code without one is asked about, a logarithmic time beside a loop through the whole input too, someone who corrects themselves is not asked about what they took back, and a sentence that denies its own cost is asked about. Every number on this page and all 132 cases below: unchanged. What it changed on cases written for it, and on a sealed set run once: [the audit](../audit/2026-12-30/12_FEEDBACK_ENGINE_EVALUATION.md).

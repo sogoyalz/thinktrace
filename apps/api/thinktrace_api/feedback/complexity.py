@@ -80,6 +80,7 @@ def claims(text: str) -> tuple[Claim, ...]:
     opened, closed = [word.end() for word in _OPEN.finditer(text)], [stop.start() for stop in _STOP.finditer(text)]
     space, time = ([word.start() for word in words.finditer(text)] for words in (_SPACE_WORD, _TIME_WORD))
     found: list[Claim] = []
+    last_end = 0
     for hit in _CLAIM.finditer(text):
         earlier = bisect_right(clause_ends, hit.start())
         begins = clause_ends[earlier - 1] if earlier else 0
@@ -96,7 +97,13 @@ def claims(text: str) -> tuple[Claim, ...]:
             cost = next(name for at, (name, _) in enumerate(_CLASSES) if hit.group(f"c{at}") is not None)
         later = bisect_left(clause_starts, hit.end())
         ends = clause_starts[later] if later < len(clauses) else len(text)
-        of = _kind(space, time, hit.end(), ends) or _kind(space, time, begins, hit.start()) or TIME
+        of = _kind(space, time, hit.end(), ends) or _kind(space, time, begins, hit.start())
+        if of is None and not text[begins : hit.start()].strip() and earlier:
+            # "..., with two numbers in memory, O(1)": the clause before says what it is the cost of.
+            before = clause_ends[earlier - 2] if earlier > 1 else 0
+            if not (found and last_end > before):
+                of = _kind(space, time, before, begins)
+        of, last_end = of or TIME, hit.end()
         found.append(Claim(cost, of))
     return tuple(found)
 

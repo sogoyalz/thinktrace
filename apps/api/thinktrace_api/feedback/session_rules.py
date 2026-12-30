@@ -347,7 +347,9 @@ def _not_in_the_code(record: Record, since: int) -> tuple[Statement, str] | None
     """A structure the learner said they use, from `since` on, that the final code has no sign of."""
     if record.final_code is None:
         return None
-    there = code_facts.structures_in(record.final_code)
+    submits = [r for r in record.runs if r.kind == "submit"]
+    finished = bool(submits) and submits[-1].status == "pass"
+    there = code_facts.structures_in(record.final_code, finished=finished)
     if there is None:
         return None
     later = [s for s in record.statements if s.t_ms >= since]
@@ -864,6 +866,69 @@ _WORK = re.compile(
 )
 
 
+# "An entry for every n", "all the numbers in a set", in the sentence that calls the space constant.
+_ONE_FOR_EACH = re.compile(
+    r"\b(?:entry|entries|slot|cell|result|answer|value|number|item)s? (?:for|per) (?:every|each)\b|"
+    r"\b(?:every|all)(?: (?:of )?the)? \w+ (?:in|into) (?:it|an?|the|my)\b",
+    re.IGNORECASE,
+)
+_FIXED_SIZE = re.compile(r"\b(?:alphabet|letters?|fixed|at most|digits?|characters?|limit\w*|bound\w*|\d{2,})\b", re.I)
+_NO_EXTRA = re.compile(r"\b(?:no|without(?: any)?|zero) (?:extra|additional|more) (?:space|memory|storage)\b", re.I)
+
+
+def _keeps_them_all(statements: Sequence[Statement]) -> Statement | None:
+    """A sentence that keeps something for each value and calls that no space, or a constant one."""
+    for statement in statements:
+        text = statement.text
+        if text.endswith("?") or doubts.turned_down(text) or _FIXED_SIZE.search(text) or not _ONE_FOR_EACH.search(text):
+            continue
+        spaces = {claim.cost for claim in complexity.claims(text) if claim.of == complexity.SPACE}
+        kept = code_facts.structures_named(text) & set(code_facts.GROWING) or re.search(
+            r"\b(?:table|memo|cache)\b", text
+        )
+        if kept and (spaces == {"constant"} or (not spaces and _NO_EXTRA.search(text))):
+            return statement
+    return None
+
+
+_SIZES = ("constant", "logarithmic", "linear", "n log n", "quadratic", "cubic", "exponential")
+_SO_IN_ALL = re.compile(r"\bso\b[^.;]{0,25}\b(?:overall|in total|altogether|as a whole|the whole)\b", re.IGNORECASE)
+_MADE_LESS = re.compile(r"\b(?:amorti\w+|but|instead|worst|only|replac\w*|avoid\w*|better|unless|except)\b", re.I)
+
+
+def _total_below_a_part(statements: Sequence[Statement]) -> Statement | None:
+    """ "Every pair, which is quadratic, so overall it is linear": the whole costs less than its part."""
+    for statement in statements:
+        cut = _SO_IN_ALL.search(statement.text)
+        if cut is None or statement.text.endswith("?") or _MADE_LESS.search(statement.text):
+            continue
+        part, whole = (
+            [_SIZES.index(c.cost) for c in complexity.claims(half) if c.of == complexity.TIME and c.cost in _SIZES]
+            for half in (statement.text[: cut.start()], statement.text[cut.start() :])
+        )
+        if part and whole and max(whole) < max(part):
+            return statement
+    return None
+
+
+_CORRECTS = re.compile(r"^\W*(?:actually|sorry|hmm+|oops|wait|no,|correction|scratch that|on second thought)\b", re.I)
+
+
+def _last_word(
+    statements: Sequence[Statement], stated: Sequence[tuple[Statement, complexity.Claim]]
+) -> list[tuple[Statement, complexity.Claim]]:
+    """The costs without those that the learner then corrected: "Actually ..., so it is O(h)"."""
+    place = {id(s): at for at, s in enumerate(statements)}
+    kept = list(stated)
+    for at, statement in enumerate(statements):
+        if _CORRECTS.search(statement.text) or _CHANGED.search(statement.text) or _TAKEN_BACK.search(statement.text):
+            again = {claim.of for s, claim in stated if place[id(s)] == at}
+            if again and re.search(r"\b(?:call stack|space|memory)\b", statement.text, re.IGNORECASE):
+                again.add(complexity.SPACE)  # "the call stack counts too, so it is O(h)"
+            kept = [(s, claim) for s, claim in kept if place[id(s)] >= at or claim.of not in again]
+    return kept
+
+
 # A cost of two sizes, said in words: "V plus E time", "the time is amount times the number of
 # coins", "k log k". "Every time I add left plus right" is none.
 _ONE_SIZE = (
@@ -978,6 +1043,21 @@ def _spaces_in_words(facts: ProblemFacts, record: Record) -> list[tuple[Statemen
     return [(s, complexity.Claim("constant", complexity.SPACE)) for s in said if not is_denied(s.text)]
 
 
+# "The queue can hold n times in the worst case": a linear space without the word for it.
+_HOLDS_ALL = re.compile(
+    r"\b(?:stack|queue|set|map|dictionary|table|heap|list)\b(?: \w+){0,2} (?:holds?|contains?|grows? to|reach(?:es)?) "
+    r"(?:up to |at most |all )?n\b",
+    re.IGNORECASE,
+)
+
+
+def _spaces_that_grow(facts: ProblemFacts, record: Record) -> list[tuple[Statement, complexity.Claim]]:
+    if not any(c.cost == "linear" for a in facts.approaches for c in complexity.claims(f"{a.space} space")):
+        return []
+    said = [s for s in record.statements if _HOLDS_ALL.search(s.text) and not s.text.endswith("?")]
+    return [(s, complexity.Claim("linear", complexity.SPACE)) for s in said if not is_denied(s.text)]
+
+
 def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _Judged:
     # Each cost of a sentence once: a sentence that repeats one is not looked at that many times.
     stated = [
@@ -986,8 +1066,19 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
         if not s.text.endswith("?")
         for claim in dict.fromkeys(complexity.claims(s.text))
     ]
+    stated = _last_word(record.statements, stated)
     if stated and all(claim.of == complexity.TIME for _, claim in stated):
-        stated += _spaces_in_words(facts, record)
+        stated += _spaces_in_words(facts, record) or _spaces_that_grow(facts, record)
+    if (all_kept := _keeps_them_all(record.statements)) is not None:
+        text = (
+            f"At {clock(all_kept.t_ms)} you said that something is kept for each value, and that this needs no space "
+        )
+        text += "that grows. How much is kept once there are a million values?"
+        return _Judged(GAP, CONFLICT, [all_kept], text)
+    if (smaller := _total_below_a_part(record.statements)) is not None:
+        text = f"At {clock(smaller.t_ms)} the whole you gave costs less than one of its parts. It can't be faster than "
+        text += "its slowest part: which of the two is it?"
+        return _Judged(GAP, CONFLICT, [smaller], text)
     if not stated and (told := [s for s in record.statements if _known_two_sizes(facts, s)]):
         if (short := _less_than_its_work(facts, told)) is not None:
             return _more_work(*short)
@@ -1057,6 +1148,16 @@ def _complexity(facts: ProblemFacts, criterion: Criterion, record: Record) -> _J
     ):
         text = f"At {clock(times_said[0][0].t_ms)} you gave a linear time, but your final code has a loop over the "
         text += "input inside another loop over the same input. Count how often the inner one runs in all."
+        return _Judged(GAP, CONFLICT, _unique(s for s, _ in times_said), text)
+    if (
+        times_said
+        and all(claim.cost == "logarithmic" for _, claim in times_said)
+        and code_facts.goes_through_all(record.final_code or "")
+    ):
+        text = (
+            f"At {clock(times_said[0][0].t_ms)} you gave a logarithmic time, but your final code has a loop that goes "
+        )
+        text += "through the whole input. How many steps does it take when the target is not there?"
         return _Judged(GAP, CONFLICT, _unique(s for s, _ in times_said), text)
     if (short := _less_than_its_work(facts, said)) is not None:
         return _more_work(*short)
