@@ -14,7 +14,7 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Any
 
 from fastapi import Depends, Request
-from sqlalchemy import text
+from sqlalchemy import event, text
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
@@ -45,7 +45,7 @@ def normalise_url(raw: str) -> URL:
 
 
 def make_engine(raw_url: str, *, pool_size: int = 5) -> AsyncEngine:
-    return create_async_engine(
+    engine = create_async_engine(
         normalise_url(raw_url),
         pool_size=pool_size,
         max_overflow=5,
@@ -54,6 +54,18 @@ def make_engine(raw_url: str, *, pool_size: int = 5) -> AsyncEngine:
         # Fail fast instead of hanging a request when the database is unreachable.
         connect_args={"connect_timeout": 5, **NOTICE_A_DEAD_SERVER},
     )
+    event.listen(engine.sync_engine, "connect", _use_utc)
+    return engine
+
+
+def _use_utc(connection: Any, _: object) -> None:
+    """Times are answered in UTC, whatever the server's own time zone is. A Postgres installed on a
+    laptop has the laptop's, and the same moment would then read differently on every computer.
+    As a command and not as a start option, which connection poolers refuse."""
+    cursor = connection.cursor()
+    cursor.execute("SET TIME ZONE 'UTC'")
+    cursor.close()
+    connection.commit()  # a rollback would take it back
 
 
 # Work that was given up on but has not ended yet. A task nobody refers to may vanish.

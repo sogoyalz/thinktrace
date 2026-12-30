@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 from fastapi import FastAPI
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tests import factories as f
 from tests.conftest import client_for, make_settings
-from thinktrace_api.db import DbSession, normalise_url, transaction
+from thinktrace_api.db import Database, DbSession, normalise_url, transaction
 from thinktrace_api.main import create_app
 from thinktrace_api.models import User
 
@@ -53,6 +53,21 @@ async def test_transaction_rolls_back_on_error(session: AsyncSession) -> None:
             await session.flush()
             raise RuntimeError("stop")
     assert await _count_users(session) == 0
+
+
+@pytest.mark.anyio
+async def test_times_are_in_utc_whatever_the_servers_zone(database_url: str) -> None:
+    """As on a laptop, where Postgres takes the computer's zone."""
+    here = f"{database_url}{'&' if '?' in database_url else '?'}options=-c%20timezone%3DAmerica/Chicago"
+    database = Database.from_url(here)
+    try:
+        for _ in range(2):  # a connection that has been used before as well
+            async with database.sessions() as session:
+                assert await session.scalar(text("SHOW TIME ZONE")) == "UTC"
+                moment = await session.scalar(select(func.now()))
+            assert moment is not None and moment.isoformat().endswith("+00:00")
+    finally:
+        await database.dispose()
 
 
 @pytest.mark.anyio
