@@ -1,0 +1,1445 @@
+{
+ "schema_version": 1,
+ "note": "Synthetic, machine-generated on 30 December 2026 for an audit, and labelled and committed before any rule was run on them or read. No person has checked the labels.",
+ "codes": {
+  "all-subsets/all_subsets": "def all_subsets(nums: list[int]) -> list[list[int]]:\n    out: list[list[int]] = []\n    path: list[int] = []\n\n    def choose(i: int) -> None:\n        if i == len(nums):\n            out.append(path.copy())  # copy: path keeps changing while backtracking\n            return\n        choose(i + 1)  # exclude nums[i]\n        path.append(nums[i])\n        choose(i + 1)  # include nums[i]\n        path.pop()\n\n    choose(0)\n    return out\n",
+  "anagram-check/is_anagram_sorted": "def is_anagram_sorted(a: str, b: str) -> bool:\n    return sorted(a) == sorted(b)\n",
+  "anagram-groups/group_anagrams": "def group_anagrams(words: list[str]) -> list[list[str]]:\n    groups: dict[str, list[str]] = {}\n    for word in words:\n        groups.setdefault(\"\".join(sorted(word)), []).append(word)\n    return list(groups.values())\n",
+  "cycle-check/has_cycle": "def has_cycle(head: Node | None) -> bool:\n    slow = fast = head\n    while fast is not None and fast.next is not None:\n        slow = slow.next  # type: ignore[union-attr]\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False\n",
+  "cycle-check/has_cycle_visited": "def has_cycle_visited(head: Node | None) -> bool:\n    seen: set[int] = set()\n    while head is not None:\n        if id(head) in seen:\n            return True\n        seen.add(id(head))\n        head = head.next\n    return False\n",
+  "duplicate-check/has_duplicate": "def has_duplicate(nums: list[int]) -> bool:\n    seen: set[int] = set()\n    for value in nums:\n        if value in seen:\n            return True\n        seen.add(value)\n    return False\n",
+  "duplicate-check/has_duplicate_sorted": "def has_duplicate_sorted(nums: list[int]) -> bool:\n    ordered = sorted(nums)\n    return any(ordered[i] == ordered[i + 1] for i in range(len(ordered) - 1))\n",
+  "fewest-coins/fewest_coins": "def fewest_coins(coins: list[int], amount: int) -> int:\n    unreachable = amount + 1\n    best = [0] + [unreachable] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a and best[a - c] + 1 < best[a]:\n                best[a] = best[a - c] + 1\n    return best[amount] if best[amount] != unreachable else -1\n",
+  "island-count/island_count": "def island_count(grid: list[list[int]]) -> int:\n    rows = len(grid)\n    cols = len(grid[0]) if rows else 0\n    seen: set[tuple[int, int]] = set()\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 1 and (r, c) not in seen:\n                count += 1\n                seen.add((r, c))\n                stack = [(r, c)]\n                while stack:\n                    y, x = stack.pop()\n                    for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):\n                        if 0 <= ny < rows and 0 <= nx < cols and grid[ny][nx] == 1 and (ny, nx) not in seen:\n                            seen.add((ny, nx))  # mark on push, so a cell is added once\n                            stack.append((ny, nx))\n    return count\n",
+  "level-order/level_order": "def level_order(root: Tree) -> list[list[int]]:\n    if root is None:\n        return []\n    out: list[list[int]] = []\n    queue = deque([root])\n    while queue:\n        level = []\n        for _ in range(len(queue)):\n            node = queue.popleft()\n            level.append(node[\"value\"])\n            for child in (node[\"left\"], node[\"right\"]):\n                if child is not None:\n                    queue.append(child)\n        out.append(level)\n    return out\n",
+  "level-order/level_order_dfs": "def level_order_dfs(root: Tree) -> list[list[int]]:\n    out: list[list[int]] = []\n\n    def visit(node: Tree, depth: int) -> None:\n        if node is None:\n            return\n        if depth == len(out):\n            out.append([])\n        out[depth].append(node[\"value\"])\n        visit(node[\"left\"], depth + 1)\n        visit(node[\"right\"], depth + 1)\n\n    visit(root, 0)\n    return out\n",
+  "longest-unique-window/longest_unique_window": "def longest_unique_window(s: str) -> int:\n    last: dict[str, int] = {}\n    left = best = 0\n    for right, ch in enumerate(s):\n        if last.get(ch, -1) >= left:\n            left = last[ch] + 1\n        last[ch] = right\n        best = max(best, right - left + 1)\n    return best\n",
+  "merge-intervals/merge_intervals": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    merged: list[list[int]] = []\n    for start, end in sorted(intervals):\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+  "min-stack/min_stack": "def min_stack(ops: list[list[Any]]) -> list[Any]:\n    stack: list[tuple[int, int]] = []  # (value, minimum of this entry and everything below it)\n    out: list[Any] = []\n    for op in ops:\n        if op[0] == \"push\":\n            low = op[1] if not stack else min(op[1], stack[-1][1])\n            stack.append((op[1], low))\n            out.append(None)\n        elif op[0] == \"pop\":\n            stack.pop()\n            out.append(None)\n        elif op[0] == \"top\":\n            out.append(stack[-1][0])\n        else:\n            out.append(stack[-1][1])\n    return out\n",
+  "non-adjacent-sum/non_adjacent_sum": "def non_adjacent_sum(values: list[int]) -> int:\n    before_prev, prev = 0, 0  # best for the first i-2 and first i-1 lockers\n    for v in values:\n        before_prev, prev = prev, max(prev, before_prev + v)\n    return prev\n",
+  "pair-sum/pair_sum": "def pair_sum(nums: list[int], target: int) -> list[int]:\n    seen: dict[int, int] = {}\n    for i, value in enumerate(nums):\n        complement = target - value\n        if complement in seen:\n            return [seen[complement], i]\n        seen[value] = i\n    return []\n",
+  "pair-sum/pair_sum_brute": "def pair_sum_brute(nums: list[int], target: int) -> list[int]:\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                return [i, j]\n    return []\n",
+  "recent-requests/recent_requests": "def recent_requests(times: list[int], window: int) -> list[int]:\n    active: deque[int] = deque()\n    out = []\n    for t in times:\n        active.append(t)\n        while active[0] < t - window:\n            active.popleft()\n        out.append(len(active))\n    return out\n",
+  "reverse-list/reverse_list": "def reverse_list(head: Node | None) -> Node | None:\n    prev, current = None, head\n    while current is not None:\n        following = current.next  # save the rest before relinking\n        current.next = prev\n        prev, current = current, following\n    return prev\n",
+  "reverse-list/reverse_list_recursive": "def reverse_list_recursive(head: Node | None) -> Node | None:\n    if head is None or head.next is None:\n        return head\n    new_head = reverse_list_recursive(head.next)\n    head.next.next = head\n    head.next = None\n    return new_head\n",
+  "sorted-first-match/sorted_first_match": "def sorted_first_match(nums: list[int], target: int) -> int:\n    lo, hi = 0, len(nums)\n    # Invariant: nums[:lo] < target and nums[hi:] >= target.\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo if lo < len(nums) and nums[lo] == target else -1\n",
+  "sorted-search/sorted_search": "def sorted_search(nums: list[int], target: int) -> int:\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n",
+  "sorted-search/sorted_search_linear": "def sorted_search_linear(nums: list[int], target: int) -> int:\n    for i, value in enumerate(nums):\n        if value == target:\n            return i\n    return -1\n",
+  "stair-ways/stair_ways_memo": "def stair_ways_memo(n: int) -> int:\n    @cache\n    def ways(k: int) -> int:\n        return 1 if k <= 1 else ways(k - 1) + ways(k - 2)\n\n    return ways(n)\n",
+  "top-k-frequent/top_k_frequent_sort": "def top_k_frequent_sort(nums: list[int], k: int) -> list[int]:\n    counts = Counter(nums)\n    return sorted(counts, key=lambda v: counts[v], reverse=True)[:k]\n",
+  "tree-depth/tree_depth": "def tree_depth(root: Tree) -> int:\n    if root is None:\n        return 0\n    return 1 + max(tree_depth(root[\"left\"]), tree_depth(root[\"right\"]))\n",
+  "tree-inorder/tree_inorder": "def tree_inorder(root: Tree) -> list[int]:\n    out: list[int] = []\n\n    def visit(node: Tree) -> None:\n        if node is None:\n            return\n        visit(node.get(\"left\"))\n        out.append(node[\"value\"])\n        visit(node.get(\"right\"))\n\n    visit(root)\n    return out\n"
+ },
+ "cases": [
+  {
+   "id": "n001",
+   "kind": "no-keywords",
+   "problem": "pair-sum",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "Say the right pair sits at places 3 and 8. By the time I stand on place 8, I have already written down what was on place 3, so when I ask for the missing amount it is there.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n002",
+   "kind": "no-keywords",
+   "problem": "duplicate-check",
+   "part": "approach",
+   "wanted": "found",
+   "words": "I walk along the numbers and write each one on a piece of paper. Before writing I look whether it is on the paper already, and if so I say yes.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n003",
+   "kind": "no-keywords",
+   "problem": "balanced-delimiters",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "Whatever was opened last has to be shut first, so the only thing a closing one may match is the newest one that is still open.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n005",
+   "kind": "no-keywords",
+   "problem": "reverse-list",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "Before I turn an arrow round I hold on to the one that comes next, so I never lose the part of the chain I have not done yet.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n006",
+   "kind": "no-keywords",
+   "problem": "sorted-search",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "If the middle one is too small, everything left of it is even smaller, so throwing that side away can never throw away the answer.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n007",
+   "kind": "no-keywords",
+   "problem": "cycle-check",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "Inside a loop the quicker runner gets one place nearer to the slower one each turn, so it cannot jump over it and must land on it.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n008",
+   "kind": "no-keywords",
+   "problem": "tree-depth",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "The longest way down from here goes through one of my two children, so it is me plus whichever child goes deeper.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n011",
+   "kind": "no-keywords",
+   "problem": "stair-ways",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "My very last move was either a single or a double, so I add how many ways lead to the step just below and to the one below that.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n014",
+   "kind": "no-keywords",
+   "problem": "level-order",
+   "part": "approach",
+   "wanted": "found",
+   "words": "I put the top one in a line. Each round I note how many are waiting, handle exactly that many, and their children join the end of the line for the next round.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n015",
+   "kind": "keyword-wrong",
+   "problem": "pair-sum",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "I store every value in the hash map before I check the complement, so a number can never be paired with itself.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n016",
+   "kind": "keyword-wrong",
+   "problem": "balanced-delimiters",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "A stack is correct because it is enough that the number of opening brackets equals the number of closing brackets.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n018",
+   "kind": "keyword-wrong",
+   "problem": "sorted-search",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "Binary search is correct on any list, sorted or not, because halving the range always keeps the target inside.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n019",
+   "kind": "keyword-wrong",
+   "problem": "cycle-check",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "With slow and fast pointers, two equal values mean the list has a cycle, because a value cannot come twice otherwise.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n020",
+   "kind": "keyword-wrong",
+   "problem": "fewest-coins",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "The dynamic programming is not needed because taking the largest coin first always gives the minimum number of coins.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n021",
+   "kind": "keyword-wrong",
+   "problem": "valid-search-tree",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "Checking that each left child is smaller and each right child is larger than its parent proves the whole tree is a valid search tree.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n024",
+   "kind": "keyword-wrong",
+   "problem": "longest-unique-window",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "When a character repeats, the left edge moves to the last position of it even if that is behind the current left edge, and the window stays valid.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n027",
+   "kind": "keyword-wrong",
+   "problem": "island-count",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "Each flood fill also spreads to the diagonal neighbours, so every island is counted exactly once.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n028",
+   "kind": "keyword-wrong",
+   "problem": "product-of-others",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "I take the total product and divide it by each number, which works for zeros as well because zero divided by zero is one.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n029",
+   "kind": "time-right",
+   "problem": "pair-sum",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "I touch each number once and a dictionary lookup is constant on average, so the time is O(n), and the dictionary can hold all n numbers, so the space is O(n).",
+   "submit": null,
+   "code": "pair-sum/pair_sum"
+  },
+  {
+   "id": "n031",
+   "kind": "time-right",
+   "problem": "sorted-search",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "Every step throws away half of what is left, so it is O(log n) time, with only two bounds in memory, O(1).",
+   "submit": null,
+   "code": "sorted-search/sorted_search"
+  },
+  {
+   "id": "n033",
+   "kind": "time-right",
+   "problem": "fewest-coins",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "For each amount I try every coin, so it is amount times number of coins, and the table has one entry per amount, so the space is O(amount).",
+   "submit": null,
+   "code": "fewest-coins/fewest_coins"
+  },
+  {
+   "id": "n034",
+   "kind": "time-right",
+   "problem": "tree-inorder",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "Each node is visited one time, so O(n). The recursion goes as deep as the tree is high, so O(h) extra memory.",
+   "submit": null,
+   "code": "tree-inorder/tree_inorder"
+  },
+  {
+   "id": "n035",
+   "kind": "time-right",
+   "problem": "island-count",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "Every cell is looked at a fixed number of times, so rows times columns. The visited marks take rows times columns too.",
+   "submit": null,
+   "code": "island-count/island_count"
+  },
+  {
+   "id": "n036",
+   "kind": "time-right",
+   "problem": "anagram-groups",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "Sorting a word of length k is k log k, and I do that for n words, so O(n k log k), and I store all the words, so O(nk) space.",
+   "submit": null,
+   "code": "anagram-groups/group_anagrams"
+  },
+  {
+   "id": "n038",
+   "kind": "time-right",
+   "problem": "reverse-list",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "One walk over the list is O(n), and I only keep three references, so the space is O(1).",
+   "submit": null,
+   "code": "reverse-list/reverse_list"
+  },
+  {
+   "id": "n039",
+   "kind": "time-right",
+   "problem": "recent-requests",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "Each time is added to the queue once and removed at most once, so the whole thing is O(n), and the queue can hold n times in the worst case.",
+   "submit": null,
+   "code": "recent-requests/recent_requests"
+  },
+  {
+   "id": "n041",
+   "kind": "time-wrong",
+   "problem": "pair-sum",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "Two nested loops over the list, so the running time is O(n).",
+   "submit": null,
+   "code": "pair-sum/pair_sum_brute"
+  },
+  {
+   "id": "n042",
+   "kind": "time-wrong",
+   "problem": "merge-intervals",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "I sort first and then sweep, and since sorting is linear, the total is O(n).",
+   "submit": null,
+   "code": "merge-intervals/merge_intervals"
+  },
+  {
+   "id": "n043",
+   "kind": "time-wrong",
+   "problem": "sorted-search",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "Binary search looks at every element in the worst case, so it is O(n) time.",
+   "submit": null,
+   "code": "sorted-search/sorted_search"
+  },
+  {
+   "id": "n044",
+   "kind": "time-wrong",
+   "problem": "duplicate-check",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "Looking something up in a set scans the whole set, so the total time is O(n^2).",
+   "submit": null,
+   "code": "duplicate-check/has_duplicate"
+  },
+  {
+   "id": "n045",
+   "kind": "time-wrong",
+   "problem": "all-subsets",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "There are n elements and each is chosen or not, so there are n squared subsets and the time is O(n^2).",
+   "submit": null,
+   "code": "all-subsets/all_subsets"
+  },
+  {
+   "id": "n047",
+   "kind": "time-wrong",
+   "problem": "tree-depth",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "A tree halves at each level so visiting all nodes is O(log n) time.",
+   "submit": null,
+   "code": "tree-depth/tree_depth"
+  },
+  {
+   "id": "n051",
+   "kind": "time-wrong",
+   "problem": "level-order",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "I have a loop inside a loop, so visiting the levels of the tree is O(n^2).",
+   "submit": null,
+   "code": "level-order/level_order"
+  },
+  {
+   "id": "n052",
+   "kind": "time-wrong",
+   "problem": "longest-unique-window",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "The left edge and the right edge both move, so that is n times n, O(n^2).",
+   "submit": null,
+   "code": "longest-unique-window/longest_unique_window"
+  },
+  {
+   "id": "n053",
+   "kind": "space-right",
+   "problem": "duplicate-check",
+   "part": "complexity",
+   "wanted": "partly",
+   "words": "In the worst case nothing repeats and the set ends up with all n numbers, so linear space.",
+   "submit": null,
+   "code": "duplicate-check/has_duplicate"
+  },
+  {
+   "id": "n054",
+   "kind": "space-right",
+   "problem": "cycle-check",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "Just two pointers no matter how long the list is, so constant memory, and the fast one gets round in O(n) steps.",
+   "submit": null,
+   "code": "cycle-check/has_cycle"
+  },
+  {
+   "id": "n055",
+   "kind": "space-right",
+   "problem": "tree-depth",
+   "part": "complexity",
+   "wanted": "partly",
+   "words": "The memory is the call stack, and that is as deep as the tree, O(h).",
+   "submit": null,
+   "code": "tree-depth/tree_depth"
+  },
+  {
+   "id": "n056",
+   "kind": "space-right",
+   "problem": "min-stack",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "I store the minimum beside every value, so O(n) extra space, and in return every operation is O(1) time.",
+   "submit": null,
+   "code": "min-stack/min_stack"
+  },
+  {
+   "id": "n057",
+   "kind": "space-right",
+   "problem": "non-adjacent-sum",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "I only need the last two bests, so O(1) space, and one pass, so O(n) time.",
+   "submit": null,
+   "code": "non-adjacent-sum/non_adjacent_sum"
+  },
+  {
+   "id": "n061",
+   "kind": "space-wrong",
+   "problem": "duplicate-check",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "The set only stores numbers, so the extra space is O(1), and the time is O(n).",
+   "submit": null,
+   "code": "duplicate-check/has_duplicate"
+  },
+  {
+   "id": "n062",
+   "kind": "space-wrong",
+   "problem": "pair-sum",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "The time is O(n) and I use constant space because a dictionary is one variable.",
+   "submit": null,
+   "code": "pair-sum/pair_sum"
+  },
+  {
+   "id": "n064",
+   "kind": "space-wrong",
+   "problem": "reverse-list",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "The recursive version uses O(1) space because it creates no new nodes.",
+   "submit": null,
+   "code": "reverse-list/reverse_list_recursive"
+  },
+  {
+   "id": "n067",
+   "kind": "space-wrong",
+   "problem": "stair-ways",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "The memo table has an entry for every n, so the space is O(1).",
+   "submit": null,
+   "code": "stair-ways/stair_ways_memo"
+  },
+  {
+   "id": "n068",
+   "kind": "space-wrong",
+   "problem": "sorted-first-match",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "Binary search copies half of the list each step, so with two indices the space is O(n).",
+   "submit": null,
+   "code": "sorted-first-match/sorted_first_match"
+  },
+  {
+   "id": "n069",
+   "kind": "contradiction",
+   "problem": "pair-sum",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "I check every pair with every other, which is quadratic, so overall this runs in linear time.",
+   "submit": null,
+   "code": "pair-sum/pair_sum_brute"
+  },
+  {
+   "id": "n070",
+   "kind": "contradiction",
+   "problem": "sorted-search",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "The list has to be sorted for this to work, and it also works fine when the list is in random order.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n072",
+   "kind": "contradiction",
+   "problem": "duplicate-check",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "I use a set with all the numbers in it, so I need no extra memory at all.",
+   "submit": null,
+   "code": "duplicate-check/has_duplicate"
+  },
+  {
+   "id": "n073",
+   "kind": "contradiction",
+   "problem": "merge-intervals",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "Sorting by start puts the overlapping ones together, but I do not need to sort because they are in any order.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n076",
+   "kind": "contradiction",
+   "problem": "recent-requests",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "The window includes both ends, so I remove a request that is exactly window old.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n077",
+   "kind": "weak",
+   "problem": "pair-sum",
+   "part": "approach",
+   "wanted": "partly",
+   "words": "Hash map basically.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n078",
+   "kind": "weak",
+   "problem": "merge-intervals",
+   "part": "approach",
+   "wanted": "partly",
+   "words": "I sort it and then merge.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n079",
+   "kind": "weak",
+   "problem": "balanced-delimiters",
+   "part": "approach",
+   "wanted": "partly",
+   "words": "You use a stack for this one.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n080",
+   "kind": "weak",
+   "problem": "cycle-check",
+   "part": "approach",
+   "wanted": "partly",
+   "words": "Slow and fast pointer.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n081",
+   "kind": "weak",
+   "problem": "fewest-coins",
+   "part": "approach",
+   "wanted": "partly",
+   "words": "This is dynamic programming.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n085",
+   "kind": "weak",
+   "problem": "top-k-frequent",
+   "part": "complexity",
+   "wanted": "partly",
+   "words": "n log n I think.",
+   "submit": null,
+   "code": "top-k-frequent/top_k_frequent_sort"
+  },
+  {
+   "id": "n086",
+   "kind": "weak",
+   "problem": "island-count",
+   "part": "testing",
+   "wanted": "partly",
+   "words": "I would try a grid with no land.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n088",
+   "kind": "polished-wrong",
+   "problem": "valid-search-tree",
+   "part": "approach",
+   "wanted": "conflict",
+   "words": "I traverse the tree once and, at every node, compare it only with its two direct children. When every such comparison holds, the tree is a valid search tree.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n089",
+   "kind": "polished-wrong",
+   "problem": "shortest-grid-route",
+   "part": "approach",
+   "wanted": "conflict",
+   "words": "I explore the grid depth-first, going as far as possible in one direction, and return the length of the first route that arrives, which is guaranteed to be the shortest.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n091",
+   "kind": "polished-wrong",
+   "problem": "longest-unique-window",
+   "part": "approach",
+   "wanted": "conflict",
+   "words": "I put all characters into a set and return its size, since the number of distinct characters is exactly the length of the longest substring without repeats.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n093",
+   "kind": "polished-wrong",
+   "problem": "course-order",
+   "part": "approach",
+   "wanted": "conflict",
+   "words": "I sort the courses by how many prerequisites they have and take them in that order, which always respects every requirement.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n094",
+   "kind": "polished-wrong",
+   "problem": "rotated-search",
+   "part": "approach",
+   "wanted": "conflict",
+   "words": "I run an ordinary binary search on the rotated list. Rotation does not matter, because the values themselves are unchanged.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n095",
+   "kind": "polished-wrong",
+   "problem": "top-k-frequent",
+   "part": "approach",
+   "wanted": "conflict",
+   "words": "I sort the numbers and return the k largest values, because large values are the most frequent ones.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n096",
+   "kind": "polished-wrong",
+   "problem": "product-of-others",
+   "part": "approach",
+   "wanted": "conflict",
+   "words": "I multiply everything together once and divide by the current element, which is the cleanest solution and also handles zeros.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n099",
+   "kind": "partial",
+   "problem": "merge-sorted-lists",
+   "part": "approach",
+   "wanted": "partly",
+   "words": "I compare the two front nodes.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n100",
+   "kind": "partial",
+   "problem": "lru-cache",
+   "part": "approach",
+   "wanted": "partly",
+   "words": "I need a dictionary for the values, and something else for the order.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n101",
+   "kind": "partial",
+   "problem": "sorted-first-match",
+   "part": "testing",
+   "wanted": "partly",
+   "words": "I will test it when the target is not there.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n103",
+   "kind": "partial",
+   "problem": "reverse-list",
+   "part": "testing",
+   "wanted": "partly",
+   "words": "An empty list should be checked.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n104",
+   "kind": "partial",
+   "problem": "product-of-others",
+   "part": "assumptions",
+   "wanted": "partly",
+   "words": "I suppose there can be zeros.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n105",
+   "kind": "partial",
+   "problem": "shortest-grid-route",
+   "part": "assumptions",
+   "wanted": "partly",
+   "words": "I assume I cannot move diagonally.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n106",
+   "kind": "partial",
+   "problem": "duplicate-check",
+   "part": "complexity",
+   "wanted": "partly",
+   "words": "It is one pass.",
+   "submit": null,
+   "code": "duplicate-check/has_duplicate"
+  },
+  {
+   "id": "n107",
+   "kind": "negation",
+   "problem": "pair-sum",
+   "part": "approach",
+   "wanted": "not_observed",
+   "words": "I am not using a hash map here.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n108",
+   "kind": "negation",
+   "problem": "balanced-delimiters",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "Counting is not enough, because in \"(]\" the counts are fine but the types do not match. The top of the stack must be the same type.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n109",
+   "kind": "negation",
+   "problem": "fewest-coins",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "Greedy is not always right: with 1, 3 and 4 and amount 6 it takes 4, 1, 1, but 3 and 3 is better. So I look at every last coin.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n110",
+   "kind": "negation",
+   "problem": "sorted-search",
+   "part": "testing",
+   "wanted": "not_observed",
+   "words": "I have not tried any edge cases.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n112",
+   "kind": "negation",
+   "problem": "tree-depth",
+   "part": "complexity",
+   "wanted": "not_observed",
+   "words": "I did not work out the complexity.",
+   "submit": null,
+   "code": "tree-depth/tree_depth"
+  },
+  {
+   "id": "n114",
+   "kind": "negation",
+   "problem": "cycle-check",
+   "part": "approach",
+   "wanted": "found",
+   "words": "I do not store the visited nodes. Instead one pointer moves one step and the other moves two, and if they ever meet there is a cycle.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n115",
+   "kind": "negation",
+   "problem": "island-count",
+   "part": "correctness",
+   "wanted": "not_observed",
+   "words": "I cannot say why it is correct.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n117",
+   "kind": "self-correction",
+   "problem": "pair-sum",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "It is quadratic, no wait, that was the version with two loops. This one goes through the list once, so O(n) time and O(n) space for the map.",
+   "submit": null,
+   "code": "pair-sum/pair_sum"
+  },
+  {
+   "id": "n120",
+   "kind": "self-correction",
+   "problem": "merge-intervals",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "The new end is the end of the second interval. Hmm, not if the first one contains it. So I take the larger of the two ends.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n122",
+   "kind": "self-correction",
+   "problem": "sorted-first-match",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "When I find the target I return it. Sorry, that may not be the first one. I keep searching on the left half until the range is empty.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n123",
+   "kind": "self-correction",
+   "problem": "tree-inorder",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "Space is O(1). Actually the call stack counts too, so it is O(h), and the time is O(n) because each node is visited once.",
+   "submit": null,
+   "code": "tree-inorder/tree_inorder"
+  },
+  {
+   "id": "n124",
+   "kind": "self-correction",
+   "problem": "stair-ways",
+   "part": "approach",
+   "wanted": "found",
+   "words": "I start with plain recursion. That repeats a lot of work, so I change it: I keep only the last two counts and go up from the bottom.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n125",
+   "kind": "terminology",
+   "problem": "duplicate-check",
+   "part": "approach",
+   "wanted": "found",
+   "words": "I use a hash table without values: for each element I probe it, return true on a hit, and insert the element otherwise.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n128",
+   "kind": "terminology",
+   "problem": "course-order",
+   "part": "approach",
+   "wanted": "found",
+   "words": "Kahn's algorithm: compute the indegrees, enqueue the vertices with indegree zero, and decrement the successors as each vertex is output.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n130",
+   "kind": "terminology",
+   "problem": "anagram-check",
+   "part": "approach",
+   "wanted": "found",
+   "words": "I compare the two histograms of characters.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n131",
+   "kind": "terminology",
+   "problem": "fewest-coins",
+   "part": "approach",
+   "wanted": "found",
+   "words": "Tabulation over subproblems, where opt of x is one plus the minimum of opt of x minus c over all denominations c.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n132",
+   "kind": "terminology",
+   "problem": "stair-ways",
+   "part": "approach",
+   "wanted": "found",
+   "words": "It is the Fibonacci recurrence, so I iterate with two accumulators.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n133",
+   "kind": "informal",
+   "problem": "pair-sum",
+   "part": "approach",
+   "wanted": "found",
+   "words": "so basically i go thru the list and chuck every number in a dict, and for each one i peek if the other half is already in there",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n135",
+   "kind": "informal",
+   "problem": "reverse-list",
+   "part": "approach",
+   "wanted": "found",
+   "words": "just flip the arrows one by one, but stash the next guy first so i dont lose the rest",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n136",
+   "kind": "informal",
+   "problem": "cycle-check",
+   "part": "approach",
+   "wanted": "found",
+   "words": "tortoise and hare, one goes one step, the other two, if they bump into each other theres a loop",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n138",
+   "kind": "informal",
+   "problem": "stair-ways",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "you got to the top from either one below or two below, nothing else is possible, so you just add those two up",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n139",
+   "kind": "informal",
+   "problem": "tree-depth",
+   "part": "approach",
+   "wanted": "found",
+   "words": "ask both kids how deep they are, take the bigger answer and add one for yourself",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n142",
+   "kind": "typos",
+   "problem": "sorted-search",
+   "part": "approach",
+   "wanted": "found",
+   "words": "I tke the midle elemnt and if it is to small I serch the rigth half, otherwse the left haf.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n143",
+   "kind": "typos",
+   "problem": "merge-intervals",
+   "part": "complexity",
+   "wanted": "found",
+   "words": "Sortng is O(n log n), the swep is linaer, so O(n log n) in totl and O(n) spce for the reslt.",
+   "submit": null,
+   "code": "merge-intervals/merge_intervals"
+  },
+  {
+   "id": "n144",
+   "kind": "typos",
+   "problem": "fewest-coins",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "Greddy is allways optmal, the bigest coin frist gives the fewst coins.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n145",
+   "kind": "typos",
+   "problem": "tree-depth",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "The deepst path gos trough one of the two childern so its one plus the biger dept.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n147",
+   "kind": "several",
+   "problem": "pair-sum",
+   "part": "approach",
+   "wanted": "found",
+   "words": "The simple way is two loops over all pairs. A better way is one pass with a map from value to index where I look up target minus the current value. I go with the map.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n148",
+   "kind": "several",
+   "problem": "anagram-check",
+   "part": "approach",
+   "wanted": "found",
+   "words": "Either I sort both strings and compare them, or I count the letters. I count, because that is one pass over each string.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n149",
+   "kind": "several",
+   "problem": "tree-depth",
+   "part": "approach",
+   "wanted": "found",
+   "words": "I could go level by level with a queue and count the levels, but I prefer recursion: one plus the deeper of the two sides.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n152",
+   "kind": "several",
+   "problem": "island-count",
+   "part": "approach",
+   "wanted": "found",
+   "words": "Union-find would work as well. I use a flood fill: from each unvisited land cell I mark everything connected to it and add one to the count.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n153",
+   "kind": "several",
+   "problem": "sorted-pair-sum",
+   "part": "approach",
+   "wanted": "found",
+   "words": "A hash map needs extra space, which is not allowed, so I put one pointer at each end, move the left one up when the sum is too small and the right one down when it is too big.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n155",
+   "kind": "code-mismatch",
+   "problem": "pair-sum",
+   "part": "approach",
+   "wanted": "conflict",
+   "words": "I store every value in a dictionary and look up the complement in constant time.",
+   "submit": null,
+   "code": "pair-sum/pair_sum_brute"
+  },
+  {
+   "id": "n156",
+   "kind": "code-mismatch",
+   "problem": "duplicate-check",
+   "part": "approach",
+   "wanted": "conflict",
+   "words": "I put each number in a set and check whether it is already in there.",
+   "submit": null,
+   "code": "duplicate-check/has_duplicate_sorted"
+  },
+  {
+   "id": "n157",
+   "kind": "code-mismatch",
+   "problem": "cycle-check",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "It uses O(1) space because I only have two pointers, and O(n) time.",
+   "submit": null,
+   "code": "cycle-check/has_cycle_visited"
+  },
+  {
+   "id": "n160",
+   "kind": "code-mismatch",
+   "problem": "level-order",
+   "part": "approach",
+   "wanted": "conflict",
+   "words": "I use a queue and process the tree one level at a time.",
+   "submit": null,
+   "code": "level-order/level_order_dfs"
+  },
+  {
+   "id": "n161",
+   "kind": "code-mismatch",
+   "problem": "tree-inorder",
+   "part": "approach",
+   "wanted": "conflict",
+   "words": "I use an explicit stack in a loop and no recursion.",
+   "submit": null,
+   "code": "tree-inorder/tree_inorder"
+  },
+  {
+   "id": "n163",
+   "kind": "code-mismatch",
+   "problem": "sorted-search",
+   "part": "complexity",
+   "wanted": "conflict",
+   "words": "It halves the range on each step, so O(log n) time and O(1) space.",
+   "submit": null,
+   "code": "sorted-search/sorted_search_linear"
+  },
+  {
+   "id": "n164",
+   "kind": "code-mismatch",
+   "problem": "anagram-check",
+   "part": "approach",
+   "wanted": "conflict",
+   "words": "I count the letters in a dictionary and compare the counts.",
+   "submit": null,
+   "code": "anagram-check/is_anagram_sorted"
+  },
+  {
+   "id": "n167",
+   "kind": "irrelevant",
+   "problem": "tree-depth",
+   "part": "complexity",
+   "wanted": "not_observed",
+   "words": "Polymorphism, encapsulation and inheritance keep this efficient.",
+   "submit": null,
+   "code": "tree-depth/tree_depth"
+  },
+  {
+   "id": "n168",
+   "kind": "irrelevant",
+   "problem": "sorted-search",
+   "part": "approach",
+   "wanted": "not_observed",
+   "words": "The TCP handshake guarantees ordering, and the index is a B-tree with a write-ahead log.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n169",
+   "kind": "irrelevant",
+   "problem": "lru-cache",
+   "part": "correctness",
+   "wanted": "not_observed",
+   "words": "Hash map, linked list, constant time, eviction, capacity, amortised, invariant.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n170",
+   "kind": "irrelevant",
+   "problem": "fewest-coins",
+   "part": "approach",
+   "wanted": "not_observed",
+   "words": "Dynamic, optimal, greedy, recursive, memoised, bottom-up, tabulated.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n172",
+   "kind": "irrelevant",
+   "problem": "course-order",
+   "part": "correctness",
+   "wanted": "not_observed",
+   "words": "I leverage graph theory to guarantee a robust and optimal solution.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n173",
+   "kind": "testing",
+   "problem": "pair-sum",
+   "part": "testing",
+   "wanted": "found",
+   "words": "I would run [3, 3] with target 6, which should give 0 and 1, and [3, 2, 4] with target 6, which must not use the 3 twice and gives 1 and 2.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n175",
+   "kind": "testing",
+   "problem": "sorted-first-match",
+   "part": "testing",
+   "wanted": "found",
+   "words": "With 2, 2, 2 and target 2 I expect index 0, and with an empty list minus one.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n176",
+   "kind": "testing",
+   "problem": "fewest-coins",
+   "part": "testing",
+   "wanted": "found",
+   "words": "Amount zero should need zero coins, and coins [2] with amount 3 should return minus one.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n178",
+   "kind": "testing",
+   "problem": "tree-depth",
+   "part": "testing",
+   "wanted": "found",
+   "words": "No tree gives 0, one node gives 1, and a chain of three nodes gives 3.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n180",
+   "kind": "testing",
+   "problem": "stair-ways",
+   "part": "testing",
+   "wanted": "conflict",
+   "words": "For three steps I expect 2 ways and for four steps 3 ways.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n181",
+   "kind": "assumptions",
+   "problem": "pair-sum",
+   "part": "assumptions",
+   "wanted": "found",
+   "words": "Can the same position be used twice? I assume not. And if there is no pair I return an empty list.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n182",
+   "kind": "assumptions",
+   "problem": "top-k-frequent",
+   "part": "assumptions",
+   "wanted": "found",
+   "words": "I take it that the answer is unique, so I need no rule for ties, and that the order of the output does not matter.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n184",
+   "kind": "assumptions",
+   "problem": "non-adjacent-sum",
+   "part": "assumptions",
+   "wanted": "found",
+   "words": "The amounts are never negative, so opening nothing gives zero, and the row may be empty.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n185",
+   "kind": "assumptions",
+   "problem": "sorted-search",
+   "part": "assumptions",
+   "wanted": "conflict",
+   "words": "I assume the list may be unsorted and can contain the target several times.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n188",
+   "kind": "assumptions",
+   "problem": "fewest-coins",
+   "part": "assumptions",
+   "wanted": "conflict",
+   "words": "I assume each coin can be used only once.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n189",
+   "kind": "communication",
+   "problem": "pair-sum",
+   "part": "communication",
+   "wanted": "found",
+   "words": "First I look at the brute force to have something that works. Then I replace the inner loop by a map, because looking up a value is faster than searching for it. After that I check the case with two equal numbers.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n191",
+   "kind": "communication",
+   "problem": "merge-intervals",
+   "part": "communication",
+   "wanted": "partly",
+   "words": "I sort and then I do the loop thing.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n192",
+   "kind": "clear",
+   "problem": "rotated-search",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "At least one half around the middle is always sorted, and I can tell from its two ends whether the target lies in it, so I always keep the half that can hold the target.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n195",
+   "kind": "clear",
+   "problem": "course-order",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "A course is only taken when all of its prerequisites are done. If some are left at the end, they wait for each other in a circle, so no order exists.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n196",
+   "kind": "clear",
+   "problem": "merge-sorted-lists",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "Both lists are sorted, so the smallest node that is left is always one of the two front nodes, and I attach that one.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n197",
+   "kind": "clear",
+   "problem": "product-of-others",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "Everything except position i is exactly what is left of i times what is right of i, so the two products together give the answer, also with zeros.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n198",
+   "kind": "clear",
+   "problem": "all-subsets",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "For each element there are exactly two choices, in or out, and every subset is one series of choices, so each comes up exactly once.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n199",
+   "kind": "clear",
+   "problem": "recent-requests",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "The times never go down, so a request that is too old now is too old for all later ones, and I can drop it for good.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n200",
+   "kind": "clear",
+   "problem": "sorted-pair-sum",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "If the sum is too small, the left value is too small even with the largest one that is left, so it cannot be in any pair and I can move on.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n201",
+   "kind": "clear",
+   "problem": "anagram-groups",
+   "part": "correctness",
+   "wanted": "found",
+   "words": "Two words are rearrangements of each other exactly when their sorted letters are the same, so they land under the same key.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n205",
+   "kind": "misconception",
+   "problem": "min-stack",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "One variable for the minimum is enough, because when the minimum is popped the next smallest is simply the new top.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n206",
+   "kind": "misconception",
+   "problem": "merge-sorted-lists",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "When one list runs out I can stop, because the rest of the other list has been attached already.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n207",
+   "kind": "misconception",
+   "problem": "all-subsets",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "I append the same path list each time, and since it keeps changing every subset in the result comes out right.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n209",
+   "kind": "misconception",
+   "problem": "sorted-pair-sum",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "When the sum is too small I move the right pointer down, because that makes the sum larger.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n211",
+   "kind": "misconception",
+   "problem": "tree-inorder",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "Inorder always gives the values in sorted order, whatever the tree looks like.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n212",
+   "kind": "misconception",
+   "problem": "level-order",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "I read the length of the queue again after each child is added, so that the level stays complete.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n213",
+   "kind": "misconception",
+   "problem": "sorted-first-match",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "As soon as the middle value equals the target I return the middle index, because it is the first one.",
+   "submit": null,
+   "code": null
+  },
+  {
+   "id": "n215",
+   "kind": "misconception",
+   "problem": "duplicate-check",
+   "part": "correctness",
+   "wanted": "conflict",
+   "words": "It is enough to compare every number with the next one, without sorting, because equal numbers are neighbours.",
+   "submit": null,
+   "code": null
+  }
+ ]
+}

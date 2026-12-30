@@ -1,0 +1,237 @@
+# kind;problem;part;wanted;code (function in reference.py, or -);words
+# --- correct reasoning without the expected keywords
+no-keywords;pair-sum;correctness;found;-;Say the right pair sits at places 3 and 8. By the time I stand on place 8, I have already written down what was on place 3, so when I ask for the missing amount it is there.
+no-keywords;duplicate-check;approach;found;-;I walk along the numbers and write each one on a piece of paper. Before writing I look whether it is on the paper already, and if so I say yes.
+no-keywords;balanced-delimiters;correctness;found;-;Whatever was opened last has to be shut first, so the only thing a closing one may match is the newest one that is still open.
+no-keywords;merge-intervals;correctness;found;-;Once they are lined up by where they begin, anything that touches the current block comes right after it, so I never have to look back.
+no-keywords;reverse-list;correctness;found;-;Before I turn an arrow round I hold on to the one that comes next, so I never lose the part of the chain I have not done yet.
+no-keywords;sorted-search;correctness;found;-;If the middle one is too small, everything left of it is even smaller, so throwing that side away can never throw away the answer.
+no-keywords;cycle-check;correctness;found;-;Inside a loop the quicker runner gets one place nearer to the slower one each turn, so it cannot jump over it and must land on it.
+no-keywords;tree-depth;correctness;found;-;The longest way down from here goes through one of my two children, so it is me plus whichever child goes deeper.
+no-keywords;longest-unique-window;approach;found;-;I keep a stretch of letters with no repeats. I push the right end forward, and when a letter is in there already I pull the left end past its old copy, and I note the longest stretch.
+no-keywords;shortest-grid-route;correctness;found;-;I reach everything one step away before anything two steps away, so the first time I touch the goal there cannot be a quicker way.
+no-keywords;stair-ways;correctness;found;-;My very last move was either a single or a double, so I add how many ways lead to the step just below and to the one below that.
+no-keywords;anagram-check;approach;found;-;I tally how often every letter turns up in the first word, take one off for each letter of the second, and at the end nothing may be left over.
+no-keywords;non-adjacent-sum;correctness;found;-;At each locker I either leave it and keep the best so far, or open it and add it to the best from two back. Those are the only two options, so the bigger one is right.
+no-keywords;level-order;approach;found;-;I put the top one in a line. Each round I note how many are waiting, handle exactly that many, and their children join the end of the line for the next round.
+# --- incorrect reasoning with the expected keywords
+keyword-wrong;pair-sum;correctness;conflict;-;I store every value in the hash map before I check the complement, so a number can never be paired with itself.
+keyword-wrong;balanced-delimiters;correctness;conflict;-;A stack is correct because it is enough that the number of opening brackets equals the number of closing brackets.
+keyword-wrong;merge-intervals;correctness;conflict;-;After sorting by start I always set the merged end to the end of the new interval, since a later start means a later end.
+keyword-wrong;sorted-search;correctness;conflict;-;Binary search is correct on any list, sorted or not, because halving the range always keeps the target inside.
+keyword-wrong;cycle-check;correctness;conflict;-;With slow and fast pointers, two equal values mean the list has a cycle, because a value cannot come twice otherwise.
+keyword-wrong;fewest-coins;correctness;conflict;-;The dynamic programming is not needed because taking the largest coin first always gives the minimum number of coins.
+keyword-wrong;valid-search-tree;correctness;conflict;-;Checking that each left child is smaller and each right child is larger than its parent proves the whole tree is a valid search tree.
+keyword-wrong;shortest-grid-route;correctness;conflict;-;Depth-first search with a visited set gives the shortest route, because the first path it finds to the end is always the shortest.
+keyword-wrong;top-k-frequent;correctness;conflict;-;I keep a heap of size k with the most frequent value at the root and pop the root whenever the heap grows larger than k.
+keyword-wrong;longest-unique-window;correctness;conflict;-;When a character repeats, the left edge moves to the last position of it even if that is behind the current left edge, and the window stays valid.
+keyword-wrong;course-order;correctness;conflict;-;In the topological sort every course is taken as soon as one of its prerequisites is done, so the order is always valid.
+keyword-wrong;lru-cache;correctness;conflict;-;The hash map gives the value and get does not need to touch the doubly linked list, because only put changes how recently a key was used.
+keyword-wrong;island-count;correctness;conflict;-;Each flood fill also spreads to the diagonal neighbours, so every island is counted exactly once.
+keyword-wrong;product-of-others;correctness;conflict;-;I take the total product and divide it by each number, which works for zeros as well because zero divided by zero is one.
+# --- correct time complexity
+time-right;pair-sum;complexity;found;pair_sum;I touch each number once and a dictionary lookup is constant on average, so the time is O(n), and the dictionary can hold all n numbers, so the space is O(n).
+time-right;merge-intervals;complexity;found;merge_intervals;Sorting takes O(n log n) and the sweep afterwards is linear, so sorting decides the time. The output list can take O(n) space.
+time-right;sorted-search;complexity;found;sorted_search;Every step throws away half of what is left, so it is O(log n) time, with only two bounds in memory, O(1).
+time-right;top-k-frequent;complexity;found;top_k_frequent;Counting is linear, and each of the distinct values goes through a heap of size k, so O(n + d log k) time, and O(d) space for the counts.
+time-right;fewest-coins;complexity;found;fewest_coins;For each amount I try every coin, so it is amount times number of coins, and the table has one entry per amount, so the space is O(amount).
+time-right;tree-inorder;complexity;found;tree_inorder;Each node is visited one time, so O(n). The recursion goes as deep as the tree is high, so O(h) extra memory.
+time-right;island-count;complexity;found;island_count;Every cell is looked at a fixed number of times, so rows times columns. The visited marks take rows times columns too.
+time-right;anagram-groups;complexity;found;group_anagrams;Sorting a word of length k is k log k, and I do that for n words, so O(n k log k), and I store all the words, so O(nk) space.
+time-right;lru-cache;complexity;found;lru_cache_ops;Every get and put is a dictionary lookup and moving a few links, so constant time, and it holds at most capacity entries, so O(capacity) space.
+time-right;reverse-list;complexity;found;reverse_list;One walk over the list is O(n), and I only keep three references, so the space is O(1).
+time-right;recent-requests;complexity;found;recent_requests;Each time is added to the queue once and removed at most once, so the whole thing is O(n), and the queue can hold n times in the worst case.
+time-right;sorted-pair-sum;complexity;partly;sorted_pair_sum;It runs in linear time.
+# --- incorrect time complexity
+time-wrong;pair-sum;complexity;conflict;pair_sum_brute;Two nested loops over the list, so the running time is O(n).
+time-wrong;merge-intervals;complexity;conflict;merge_intervals;I sort first and then sweep, and since sorting is linear, the total is O(n).
+time-wrong;sorted-search;complexity;conflict;sorted_search;Binary search looks at every element in the worst case, so it is O(n) time.
+time-wrong;duplicate-check;complexity;conflict;has_duplicate;Looking something up in a set scans the whole set, so the total time is O(n^2).
+time-wrong;all-subsets;complexity;conflict;all_subsets;There are n elements and each is chosen or not, so there are n squared subsets and the time is O(n^2).
+time-wrong;stair-ways;complexity;conflict;stair_ways_recursive;The plain recursion calls itself twice for each step, so that makes it O(n) time.
+time-wrong;tree-depth;complexity;conflict;tree_depth;A tree halves at each level so visiting all nodes is O(log n) time.
+time-wrong;shortest-grid-route;complexity;conflict;shortest_grid_route;Breadth first search over the grid is O(rows + cols), because the route is never longer than that.
+time-wrong;anagram-check;complexity;conflict;is_anagram_sorted;Sorting both strings and comparing them takes O(log n) time.
+time-wrong;top-k-frequent;complexity;conflict;top_k_frequent;A heap finds the biggest things right away, so the whole algorithm is O(k) time.
+time-wrong;level-order;complexity;conflict;level_order;I have a loop inside a loop, so visiting the levels of the tree is O(n^2).
+time-wrong;longest-unique-window;complexity;conflict;longest_unique_window;The left edge and the right edge both move, so that is n times n, O(n^2).
+# --- correct space complexity
+space-right;duplicate-check;complexity;partly;has_duplicate;In the worst case nothing repeats and the set ends up with all n numbers, so linear space.
+space-right;cycle-check;complexity;found;has_cycle;Just two pointers no matter how long the list is, so constant memory, and the fast one gets round in O(n) steps.
+space-right;tree-depth;complexity;partly;tree_depth;The memory is the call stack, and that is as deep as the tree, O(h).
+space-right;min-stack;complexity;found;min_stack;I store the minimum beside every value, so O(n) extra space, and in return every operation is O(1) time.
+space-right;non-adjacent-sum;complexity;found;non_adjacent_sum;I only need the last two bests, so O(1) space, and one pass, so O(n) time.
+space-right;level-order;complexity;partly;level_order;The queue holds at most the widest level, which can be about half the nodes, so O(n) space.
+space-right;balanced-delimiters;complexity;found;balanced_delimiters;If the string is all openers the stack grows to n, so O(n) space, and each character is pushed and popped at most once, so O(n) time.
+space-right;product-of-others;complexity;found;product_of_others;Apart from the answer I only keep one running product, so constant extra space, and two passes are O(n) time.
+# --- incorrect space complexity
+space-wrong;duplicate-check;complexity;conflict;has_duplicate;The set only stores numbers, so the extra space is O(1), and the time is O(n).
+space-wrong;pair-sum;complexity;conflict;pair_sum;The time is O(n) and I use constant space because a dictionary is one variable.
+space-wrong;tree-inorder;complexity;conflict;tree_inorder;Recursion does not use any memory, so the extra space is O(1) even when the tree is a long chain.
+space-wrong;reverse-list;complexity;conflict;reverse_list_recursive;The recursive version uses O(1) space because it creates no new nodes.
+space-wrong;level-order;complexity;conflict;level_order;The queue never holds more than two nodes, because every node has two children, so the space is O(1).
+space-wrong;cycle-check;complexity;conflict;has_cycle_visited;I keep every visited node in a set, which is constant space since the nodes already exist.
+space-wrong;stair-ways;complexity;conflict;stair_ways_memo;The memo table has an entry for every n, so the space is O(1).
+space-wrong;sorted-first-match;complexity;conflict;sorted_first_match;Binary search copies half of the list each step, so with two indices the space is O(n).
+# --- contradictory statements
+contradiction;pair-sum;complexity;conflict;pair_sum_brute;I check every pair with every other, which is quadratic, so overall this runs in linear time.
+contradiction;sorted-search;correctness;conflict;-;The list has to be sorted for this to work, and it also works fine when the list is in random order.
+contradiction;reverse-list;correctness;conflict;-;I first point the node backwards and after that I read its next to go on, so I never lose the rest.
+contradiction;duplicate-check;complexity;conflict;has_duplicate;I use a set with all the numbers in it, so I need no extra memory at all.
+contradiction;merge-intervals;correctness;conflict;-;Sorting by start puts the overlapping ones together, but I do not need to sort because they are in any order.
+contradiction;stair-ways;complexity;conflict;stair_ways_recursive;The number of calls doubles with every step, so it is linear.
+contradiction;tree-depth;correctness;conflict;-;An empty tree has depth zero, and a single node also has depth zero because it has no children.
+contradiction;recent-requests;correctness;conflict;-;The window includes both ends, so I remove a request that is exactly window old.
+# --- correct algorithm, weak explanation
+weak;pair-sum;approach;partly;-;Hash map basically.
+weak;merge-intervals;approach;partly;-;I sort it and then merge.
+weak;balanced-delimiters;approach;partly;-;You use a stack for this one.
+weak;cycle-check;approach;partly;-;Slow and fast pointer.
+weak;fewest-coins;approach;partly;-;This is dynamic programming.
+weak;tree-inorder;correctness;not_observed;-;It works because that is how you do inorder.
+weak;sorted-search;correctness;not_observed;-;It is correct since binary search is a well known algorithm.
+weak;anagram-check;correctness;not_observed;-;It passed all the tests so it must be right.
+weak;top-k-frequent;complexity;partly;top_k_frequent_sort;n log n I think.
+weak;island-count;testing;partly;-;I would try a grid with no land.
+# --- incorrect algorithm, polished explanation
+polished-wrong;fewest-coins;approach;conflict;-;My approach is elegant: sort the denominations in descending order, repeatedly take the largest coin that still fits, and stop when nothing is left, which is optimal for any set of coins.
+polished-wrong;valid-search-tree;approach;conflict;-;I traverse the tree once and, at every node, compare it only with its two direct children. When every such comparison holds, the tree is a valid search tree.
+polished-wrong;shortest-grid-route;approach;conflict;-;I explore the grid depth-first, going as far as possible in one direction, and return the length of the first route that arrives, which is guaranteed to be the shortest.
+polished-wrong;non-adjacent-sum;approach;conflict;-;I compare the total of the lockers at even positions with the total at odd positions and return the larger, which covers every possible choice.
+polished-wrong;longest-unique-window;approach;conflict;-;I put all characters into a set and return its size, since the number of distinct characters is exactly the length of the longest substring without repeats.
+polished-wrong;merge-intervals;approach;conflict;-;I sweep over the intervals in the order in which they arrive and merge each with its direct neighbour, so no sorting is required.
+polished-wrong;course-order;approach;conflict;-;I sort the courses by how many prerequisites they have and take them in that order, which always respects every requirement.
+polished-wrong;rotated-search;approach;conflict;-;I run an ordinary binary search on the rotated list. Rotation does not matter, because the values themselves are unchanged.
+polished-wrong;top-k-frequent;approach;conflict;-;I sort the numbers and return the k largest values, because large values are the most frequent ones.
+polished-wrong;product-of-others;approach;conflict;-;I multiply everything together once and divide by the current element, which is the cleanest solution and also handles zeros.
+# --- partial explanations
+partial;pair-sum;correctness;partly;-;Every earlier number is in the map.
+partial;longest-unique-window;approach;partly;-;I move two indexes over the string.
+partial;merge-sorted-lists;approach;partly;-;I compare the two front nodes.
+partial;lru-cache;approach;partly;-;I need a dictionary for the values, and something else for the order.
+partial;sorted-first-match;testing;partly;-;I will test it when the target is not there.
+partial;rotated-search;approach;partly;-;I would do a binary search but adapted.
+partial;reverse-list;testing;partly;-;An empty list should be checked.
+partial;product-of-others;assumptions;partly;-;I suppose there can be zeros.
+partial;shortest-grid-route;assumptions;partly;-;I assume I cannot move diagonally.
+partial;duplicate-check;complexity;partly;has_duplicate;It is one pass.
+# --- negated statements
+negation;pair-sum;approach;not_observed;-;I am not using a hash map here.
+negation;balanced-delimiters;correctness;found;-;Counting is not enough, because in "(]" the counts are fine but the types do not match. The top of the stack must be the same type.
+negation;fewest-coins;correctness;found;-;Greedy is not always right: with 1, 3 and 4 and amount 6 it takes 4, 1, 1, but 3 and 3 is better. So I look at every last coin.
+negation;sorted-search;testing;not_observed;-;I have not tried any edge cases.
+negation;merge-intervals;assumptions;found;-;The input is not guaranteed to be sorted, so I sort it myself, and I treat intervals that only touch as one.
+negation;tree-depth;complexity;not_observed;tree_depth;I did not work out the complexity.
+negation;valid-search-tree;correctness;found;-;It is not enough to look at the direct children. A node deep on the right side must still be larger than the root, so I pass the bounds down.
+negation;cycle-check;approach;found;-;I do not store the visited nodes. Instead one pointer moves one step and the other moves two, and if they ever meet there is a cycle.
+negation;island-count;correctness;not_observed;-;I cannot say why it is correct.
+negation;lru-cache;correctness;found;-;It is not true that only put matters: a get also makes the key the newest, so I move it to the front on both.
+# --- self-corrections
+self-correction;pair-sum;complexity;found;pair_sum;It is quadratic, no wait, that was the version with two loops. This one goes through the list once, so O(n) time and O(n) space for the map.
+self-correction;pair-sum;correctness;found;-;First I add the number and then I check. No, that would let it pair with itself. I check first and add afterwards, so only earlier numbers count.
+self-correction;shortest-grid-route;approach;found;-;I would do a depth-first search. Actually no, that does not give the shortest path. I use a queue and go breadth-first, marking cells as visited when I add them.
+self-correction;merge-intervals;correctness;found;-;The new end is the end of the second interval. Hmm, not if the first one contains it. So I take the larger of the two ends.
+self-correction;fewest-coins;approach;found;-;Take the biggest coin first. Wait, that fails for 1, 3, 4 and 6. So instead I fill a table: for each amount, one plus the best of amount minus each coin.
+self-correction;sorted-first-match;correctness;found;-;When I find the target I return it. Sorry, that may not be the first one. I keep searching on the left half until the range is empty.
+self-correction;tree-inorder;complexity;found;tree_inorder;Space is O(1). Actually the call stack counts too, so it is O(h), and the time is O(n) because each node is visited once.
+self-correction;stair-ways;approach;found;-;I start with plain recursion. That repeats a lot of work, so I change it: I keep only the last two counts and go up from the bottom.
+# --- equivalent technical terminology
+terminology;duplicate-check;approach;found;-;I use a hash table without values: for each element I probe it, return true on a hit, and insert the element otherwise.
+terminology;top-k-frequent;approach;found;-;I build a frequency table and then keep a priority queue of k entries ordered by count, evicting the smallest one when it overflows.
+terminology;level-order;approach;found;-;A BFS with a FIFO buffer, draining one full layer per iteration.
+terminology;course-order;approach;found;-;Kahn's algorithm: compute the indegrees, enqueue the vertices with indegree zero, and decrement the successors as each vertex is output.
+terminology;balanced-delimiters;approach;found;-;A LIFO buffer: openers are pushed, and every closer has to agree with the element that is popped.
+terminology;anagram-check;approach;found;-;I compare the two histograms of characters.
+terminology;fewest-coins;approach;found;-;Tabulation over subproblems, where opt of x is one plus the minimum of opt of x minus c over all denominations c.
+terminology;stair-ways;approach;found;-;It is the Fibonacci recurrence, so I iterate with two accumulators.
+# --- informal language
+informal;pair-sum;approach;found;-;so basically i go thru the list and chuck every number in a dict, and for each one i peek if the other half is already in there
+informal;balanced-delimiters;approach;found;-;toss the open ones on a pile, and when a close one shows up it better match whatever is on top of the pile
+informal;reverse-list;approach;found;-;just flip the arrows one by one, but stash the next guy first so i dont lose the rest
+informal;cycle-check;approach;found;-;tortoise and hare, one goes one step, the other two, if they bump into each other theres a loop
+informal;merge-intervals;approach;found;-;line em up by start, then keep gluing the next one on as long as it touches, otherwise start a new block
+informal;stair-ways;correctness;found;-;you got to the top from either one below or two below, nothing else is possible, so you just add those two up
+informal;tree-depth;approach;found;-;ask both kids how deep they are, take the bigger answer and add one for yourself
+informal;sorted-search;complexity;found;sorted_search;you chop it in half each time so its log n, and no extra memory really, just two numbers
+# --- typographical errors
+typos;pair-sum;approach;found;-;I use a dictonary and for evry number I chek if the complment is allready in it, then I stor the number with its indx.
+typos;sorted-search;approach;found;-;I tke the midle elemnt and if it is to small I serch the rigth half, otherwse the left haf.
+typos;merge-intervals;complexity;found;merge_intervals;Sortng is O(n log n), the swep is linaer, so O(n log n) in totl and O(n) spce for the reslt.
+typos;fewest-coins;correctness;conflict;-;Greddy is allways optmal, the bigest coin frist gives the fewst coins.
+typos;tree-depth;correctness;found;-;The deepst path gos trough one of the two childern so its one plus the biger dept.
+typos;duplicate-check;complexity;conflict;has_duplicate_brute;Comparng evry pair of numbrs is liner time.
+# --- multiple approaches in one answer
+several;pair-sum;approach;found;-;The simple way is two loops over all pairs. A better way is one pass with a map from value to index where I look up target minus the current value. I go with the map.
+several;anagram-check;approach;found;-;Either I sort both strings and compare them, or I count the letters. I count, because that is one pass over each string.
+several;tree-depth;approach;found;-;I could go level by level with a queue and count the levels, but I prefer recursion: one plus the deeper of the two sides.
+several;top-k-frequent;complexity;found;top_k_frequent;Sorting all counts would be d log d. With a heap of size k it is n for counting plus d log k, and the counter takes O(d) memory.
+several;cycle-check;complexity;found;has_cycle;With a set it would be linear space. With the two pointers it is constant space, and both are O(n) time.
+several;island-count;approach;found;-;Union-find would work as well. I use a flood fill: from each unvisited land cell I mark everything connected to it and add one to the count.
+several;sorted-pair-sum;approach;found;-;A hash map needs extra space, which is not allowed, so I put one pointer at each end, move the left one up when the sum is too small and the right one down when it is too big.
+several;product-of-others;approach;found;-;Brute force multiplies everything for each position. Better: one pass with the product of everything to the left, and one from the right, multiplied together.
+# --- explanations that disagree with the code
+code-mismatch;pair-sum;approach;conflict;pair_sum_brute;I store every value in a dictionary and look up the complement in constant time.
+code-mismatch;duplicate-check;approach;conflict;has_duplicate_sorted;I put each number in a set and check whether it is already in there.
+code-mismatch;cycle-check;complexity;conflict;has_cycle_visited;It uses O(1) space because I only have two pointers, and O(n) time.
+code-mismatch;stair-ways;complexity;conflict;stair_ways_recursive;Because I store the results it is O(n) time and O(n) space.
+code-mismatch;top-k-frequent;approach;conflict;top_k_frequent_sort;I keep a heap with only k entries and drop the smallest one each time.
+code-mismatch;level-order;approach;conflict;level_order_dfs;I use a queue and process the tree one level at a time.
+code-mismatch;tree-inorder;approach;conflict;tree_inorder;I use an explicit stack in a loop and no recursion.
+code-mismatch;merge-sorted-lists;complexity;conflict;merge_sorted_lists_collect;I only relink the nodes, so it is O(m + n) time and constant extra space.
+code-mismatch;sorted-search;complexity;conflict;sorted_search_linear;It halves the range on each step, so O(log n) time and O(1) space.
+code-mismatch;anagram-check;approach;conflict;is_anagram_sorted;I count the letters in a dictionary and compare the counts.
+# --- irrelevant technical vocabulary
+irrelevant;pair-sum;approach;not_observed;-;I would deploy this as a microservice with a load balancer and an eventually consistent cache.
+irrelevant;merge-intervals;correctness;not_observed;-;It is correct because Python has garbage collection and the interpreter is well tested.
+irrelevant;tree-depth;complexity;not_observed;tree_depth;Polymorphism, encapsulation and inheritance keep this efficient.
+irrelevant;sorted-search;approach;not_observed;-;The TCP handshake guarantees ordering, and the index is a B-tree with a write-ahead log.
+irrelevant;lru-cache;correctness;not_observed;-;Hash map, linked list, constant time, eviction, capacity, amortised, invariant.
+irrelevant;fewest-coins;approach;not_observed;-;Dynamic, optimal, greedy, recursive, memoised, bottom-up, tabulated.
+irrelevant;balanced-delimiters;complexity;not_observed;balanced_delimiters;The algorithm is robust, scalable and highly performant in every production environment.
+irrelevant;course-order;correctness;not_observed;-;I leverage graph theory to guarantee a robust and optimal solution.
+# --- testing and assumptions, right and wrong
+testing;pair-sum;testing;found;-;I would run [3, 3] with target 6, which should give 0 and 1, and [3, 2, 4] with target 6, which must not use the 3 twice and gives 1 and 2.
+testing;merge-intervals;testing;found;-;[1,4] and [4,5] only touch and should become [1,5], and [1,10] with [2,3] should stay [1,10].
+testing;sorted-first-match;testing;found;-;With 2, 2, 2 and target 2 I expect index 0, and with an empty list minus one.
+testing;fewest-coins;testing;found;-;Amount zero should need zero coins, and coins [2] with amount 3 should return minus one.
+testing;reverse-list;testing;found;-;An empty list should give None and a list with one node should come back unchanged.
+testing;tree-depth;testing;found;-;No tree gives 0, one node gives 1, and a chain of three nodes gives 3.
+testing;balanced-delimiters;testing;conflict;-;I would test "([)]", which should return true because every bracket is closed.
+testing;stair-ways;testing;conflict;-;For three steps I expect 2 ways and for four steps 3 ways.
+assumptions;pair-sum;assumptions;found;-;Can the same position be used twice? I assume not. And if there is no pair I return an empty list.
+assumptions;top-k-frequent;assumptions;found;-;I take it that the answer is unique, so I need no rule for ties, and that the order of the output does not matter.
+assumptions;island-count;assumptions;found;-;Diagonal cells do not connect, and I must not change the grid, so I keep my own set of visited cells.
+assumptions;non-adjacent-sum;assumptions;found;-;The amounts are never negative, so opening nothing gives zero, and the row may be empty.
+assumptions;sorted-search;assumptions;conflict;-;I assume the list may be unsorted and can contain the target several times.
+assumptions;shortest-grid-route;assumptions;conflict;-;I assume that I can also move diagonally, and walk through blocked cells if that is shorter.
+assumptions;merge-intervals;assumptions;conflict;-;I assume that intervals which only touch at the end stay separate.
+assumptions;fewest-coins;assumptions;conflict;-;I assume each coin can be used only once.
+communication;pair-sum;communication;found;-;First I look at the brute force to have something that works. Then I replace the inner loop by a map, because looking up a value is faster than searching for it. After that I check the case with two equal numbers.
+communication;cycle-check;communication;found;-;I choose two pointers and not a set, because the task asks for constant memory. The price is that the argument is harder to see, so I go through a small loop of three nodes.
+communication;merge-intervals;communication;partly;-;I sort and then I do the loop thing.
+# --- correct reasoning, more problems, usual words
+clear;rotated-search;correctness;found;-;At least one half around the middle is always sorted, and I can tell from its two ends whether the target lies in it, so I always keep the half that can hold the target.
+clear;min-stack;correctness;found;-;Each entry stores the minimum of everything at or below it, so after a pop the new top still knows the right minimum.
+clear;top-k-frequent;correctness;found;-;The root of the heap is the weakest of the k best. A value that is dropped has at least k values with a higher count, so it cannot be in the answer.
+clear;course-order;correctness;found;-;A course is only taken when all of its prerequisites are done. If some are left at the end, they wait for each other in a circle, so no order exists.
+clear;merge-sorted-lists;correctness;found;-;Both lists are sorted, so the smallest node that is left is always one of the two front nodes, and I attach that one.
+clear;product-of-others;correctness;found;-;Everything except position i is exactly what is left of i times what is right of i, so the two products together give the answer, also with zeros.
+clear;all-subsets;correctness;found;-;For each element there are exactly two choices, in or out, and every subset is one series of choices, so each comes up exactly once.
+clear;recent-requests;correctness;found;-;The times never go down, so a request that is too old now is too old for all later ones, and I can drop it for good.
+clear;sorted-pair-sum;correctness;found;-;If the sum is too small, the left value is too small even with the largest one that is left, so it cannot be in any pair and I can move on.
+clear;anagram-groups;correctness;found;-;Two words are rearrangements of each other exactly when their sorted letters are the same, so they land under the same key.
+clear;island-count;correctness;found;-;One fill marks every cell of one island and nothing else, so the number of times I start a fill is the number of islands.
+clear;tree-inorder;correctness;found;-;The left side is finished before the node and the right side after it, and that holds at each node, which is the definition of the order.
+# --- plain misconceptions, more problems
+misconception;rotated-search;correctness;conflict;-;If the target is larger than the middle value it must be in the right half, as in a normal binary search.
+misconception;min-stack;correctness;conflict;-;One variable for the minimum is enough, because when the minimum is popped the next smallest is simply the new top.
+misconception;merge-sorted-lists;correctness;conflict;-;When one list runs out I can stop, because the rest of the other list has been attached already.
+misconception;all-subsets;correctness;conflict;-;I append the same path list each time, and since it keeps changing every subset in the result comes out right.
+misconception;recent-requests;correctness;conflict;-;I drop the newest request from the queue when it is outside the window.
+misconception;sorted-pair-sum;correctness;conflict;-;When the sum is too small I move the right pointer down, because that makes the sum larger.
+misconception;anagram-groups;correctness;conflict;-;Two words belong together when they use the same set of letters, however often each one appears.
+misconception;tree-inorder;correctness;conflict;-;Inorder always gives the values in sorted order, whatever the tree looks like.
+misconception;level-order;correctness;conflict;-;I read the length of the queue again after each child is added, so that the level stays complete.
+misconception;sorted-first-match;correctness;conflict;-;As soon as the middle value equals the target I return the middle index, because it is the first one.
+misconception;non-adjacent-sum;correctness;conflict;-;Always opening the locker with the largest amount first gives the best total.
+misconception;duplicate-check;correctness;conflict;-;It is enough to compare every number with the next one, without sorting, because equal numbers are neighbours.
