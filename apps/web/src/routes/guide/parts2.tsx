@@ -1,5 +1,6 @@
 /** The guide's last three parts: questions about you, practising, and the day itself. */
 import { TextLink } from '../../components/ui/Link.tsx';
+import { PlanLink } from '../../features/plan/PlanLink.tsx';
 import { Example, GuideFrame } from './GuideFrame.tsx';
 
 export function AboutYou() {
@@ -135,8 +136,8 @@ export function Practising() {
         </ul>
       </Example>
       <p>
-        You do not have to make this yourself. <TextLink to="/plan">Your plan</TextLink> spreads
-        lessons, problems and questions over the weeks you have. You need an account for it.
+        You do not have to make this yourself. <PlanLink>Your plan</PlanLink> spreads lessons,
+        problems and questions over the weeks you have. You need an account for it.
       </p>
       <h2>Keep going, and stop in time</h2>
       <ul>

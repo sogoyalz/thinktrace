@@ -35,7 +35,10 @@ export function PlanForm({ settings, plan, onSaved, onCancel }: PlanFormProps) {
   const today = plan?.today ?? todayIn(settings.timezone);
   // A plan whose weeks are over begins again; one that runs keeps its start and its ticks.
   const over = plan?.current === null;
-  const [aim, setAim] = useState<Aim | null>(plan?.aim ?? null);
+  const [aim, setAim] = useState<Aim | null>(
+    // Whoever said there is no interview has answered this already.
+    plan?.aim ?? (settings.goal === 'curiosity' ? 'course' : null),
+  );
   const [date, setDate] = useState(over ? '' : (plan?.interview_on ?? ''));
   // A date field that is half filled in says "" and keeps the rest to itself.
   const [unreadable, setUnreadable] = useState(false);

@@ -23,6 +23,7 @@ import {
 } from '../../features/plan/labels.ts';
 import { PlanForm } from '../../features/plan/PlanForm.tsx';
 import { Steps } from '../../features/plan/Steps.tsx';
+import { ToCalendar } from '../../features/plan/ToCalendar.tsx';
 import { WeekStrip } from '../../features/plan/WeekStrip.tsx';
 import { type Settings, useSettings } from '../../features/settings/settings.ts';
 import { messageFor } from '../../lib/api/errors.ts';
@@ -142,18 +143,26 @@ function OwnPlan({ plan, settings }: { readonly plan: Plan; readonly settings: S
       <PageHeader
         title="Your plan"
         actions={
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setChanging(true);
-              focusHeading();
-            }}
-          >
-            {over ? 'Make a new plan' : 'Change my plan'}
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            {!over && <ToCalendar plan={plan} />}
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setChanging(true);
+                focusHeading();
+              }}
+            >
+              {over ? 'Make a new plan' : 'Change my plan'}
+            </Button>
+          </div>
         }
       >
         <About plan={plan} />
+        {settings.onboarded_at === null && (
+          <p>
+            Next, <TextLink to="/onboarding">say whether you will speak or type</TextLink>.
+          </p>
+        )}
       </PageHeader>
 
       <div className="flex max-w-4xl flex-col gap-6">

@@ -26,6 +26,7 @@ import { useFilters } from '../../features/admin/useFilters.ts';
 import { HearClip } from '../../features/questions/HearClip.tsx';
 import { useSettings } from '../../features/settings/settings.ts';
 import { messageFor } from '../../lib/api/errors.ts';
+import { downloadFile } from '../../lib/download.ts';
 import { formatClock } from '../../lib/format.ts';
 import { useLastPage } from '../../lib/useLastPage.ts';
 import { toast } from '../../stores/toasts.ts';
@@ -123,17 +124,6 @@ function ClipRow({ clip }: { readonly clip: Clip }) {
   );
 }
 
-function download(name: string, data: unknown) {
-  const link = document.createElement('a');
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-  );
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 export function AdminClipsPage() {
   const filters = useFilters();
   const search = filters.get('q');
@@ -166,7 +156,7 @@ export function AdminClipsPage() {
     setExporting(true);
     exportClips(query)
       .then((data) => {
-        download(`clips-${shown}.json`, data);
+        downloadFile(`clips-${shown}.json`, JSON.stringify(data, null, 2), 'application/json');
         toast.success(`Saved a list of ${count(data.clips.length, 'clip')}.`);
       })
       .catch((error: unknown) => {

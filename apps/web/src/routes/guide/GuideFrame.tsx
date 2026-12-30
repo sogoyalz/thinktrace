@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { ExternalLink, TextLink } from '../../components/ui/Link.tsx';
 import { GUIDE_PARTS, type GuidePartId } from '../../features/guide/parts.ts';
+import { PlanLink } from '../../features/plan/PlanLink.tsx';
 import { InfoPage } from '../info/InfoPage.tsx';
 import { SOURCES, type SourceId } from './sources.ts';
 
@@ -39,8 +40,8 @@ export function GuideFrame({ part, sources, children }: GuideFrameProps) {
           </>
         ) : (
           <>
-            That was the last part. <TextLink to="/plan">Make your own plan</TextLink>, or go back
-            to <TextLink to="/guide">the whole guide</TextLink>.
+            That was the last part. <PlanLink>Make your own plan</PlanLink>, or go back to{' '}
+            <TextLink to="/guide">the whole guide</TextLink>.
           </>
         )}
       </p>
