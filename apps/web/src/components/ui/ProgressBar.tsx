@@ -20,7 +20,7 @@ export function ProgressBar({ value, max, label }: ProgressBarProps) {
       className="h-1.5 overflow-hidden rounded-full bg-rule"
     >
       <div
-        className="h-full rounded-full bg-pen forced-color-adjust-none"
+        className="h-full rounded-full bg-pen transition-[width] duration-500 ease-pen forced-color-adjust-none"
         style={{ width: `${String((clamped / safeMax) * 100)}%` }}
       />
     </div>

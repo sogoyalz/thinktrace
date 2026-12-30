@@ -20,6 +20,7 @@
 | "Your clock says…" question about the time zone | Yes | Yes | Errors are alerts |
 | The server's numbers on the admin overview | Yes | Nothing to press | – |
 | Consent to record | Yes | Yes | – |
+| Guide, common questions, plan | Light, dark, phone | An answer opens and closes by keys; the plan's weeks are buttons that say how much is done | What was saved is a toast; the focus goes to the page's heading |
 
 ## WCAG 2.2: the nine new criteria
 

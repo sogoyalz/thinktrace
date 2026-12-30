@@ -42,6 +42,30 @@ const publicPages: RouteObject[] = [
   page('accessibility', 'Accessibility', async () => ({
     Component: (await import('../routes/info/AccessibilityPage.tsx')).AccessibilityPage,
   })),
+  page('faq', 'Common questions', async () => ({
+    Component: (await import('../routes/info/FaqPage.tsx')).FaqPage,
+  })),
+  page('guide', 'Internship and interview guide', async () => ({
+    Component: (await import('../routes/guide/GuidePage.tsx')).GuidePage,
+  })),
+  page('guide/applying', 'Find places and apply', async () => ({
+    Component: (await import('../routes/guide/parts1.tsx')).Applying,
+  })),
+  page('guide/stages', 'What happens after you apply', async () => ({
+    Component: (await import('../routes/guide/parts1.tsx')).Stages,
+  })),
+  page('guide/coding-interview', 'Prepare for the coding interview', async () => ({
+    Component: (await import('../routes/guide/parts1.tsx')).CodingInterview,
+  })),
+  page('guide/about-you', 'Prepare for questions about you', async () => ({
+    Component: (await import('../routes/guide/parts2.tsx')).AboutYou,
+  })),
+  page('guide/practising', 'Practise so that it sticks', async () => ({
+    Component: (await import('../routes/guide/parts2.tsx')).Practising,
+  })),
+  page('guide/interview-day', 'The day, and what comes after', async () => ({
+    Component: (await import('../routes/guide/parts2.tsx')).InterviewDay,
+  })),
   page(
     'signup',
     'Create an account',
@@ -141,6 +165,9 @@ const signedInPages: RouteObject[] = [
   })),
   page('dashboard', 'Dashboard', async () => ({
     Component: (await import('../routes/DashboardPage.tsx')).DashboardPage,
+  })),
+  page('plan', 'Your plan', async () => ({
+    Component: (await import('../routes/plan/PlanPage.tsx')).PlanPage,
   })),
   page('settings', 'Settings', async () => ({
     Component: (await import('../routes/SettingsPage.tsx')).SettingsPage,

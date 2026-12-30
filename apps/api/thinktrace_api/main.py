@@ -48,6 +48,7 @@ from thinktrace_api.routers import (
     google,
     health,
     learn,
+    plan,
     privacy,
     problems,
     profile,
@@ -177,6 +178,7 @@ def create_app(
         simulator.router,
         review.router,
         dashboard.router,
+        plan.router,
     ):
         v1.include_router(router)
     app.include_router(v1)

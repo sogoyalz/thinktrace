@@ -34,6 +34,7 @@ Eight new addresses since the audit: `/health/ready`, six for the second step, a
 | Copies of the database keep deleted things for up to 30 days | Before |
 | What administrators see: name, e-mail address, last sign-in, what somebody writes in a report, and counts for everybody together | New |
 | The technical log of requests, and that the host sees internet addresses | New |
+| The plan: what one prepares for, the date of the interview, what one wants more of, and what one ticked. It is in the copy of one's data and goes with the account | New on 30 December |
 | An e-mail when an account is connected to Google; a profile picture that Google may send is not kept | New |
 
 On 29 December every sentence of the notice and the terms was compared with the program. The notice left out the last three rows and part of what the browser keeps, and is complete now as far as this comparison can tell. The terms had one mistake: they forbade copying the lessons, which are published under an open licence. Both texts, and the page About, now say that ThinkTrace is a student project run by one person, and not a company. The program broke one promise: after signing out, the answer about the time zone stayed in the browser. It is removed now, and a test checks it. This compares the text with the program. It does not say whether the text is enough in law.

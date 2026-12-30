@@ -38,6 +38,10 @@ export function PrivacyPage() {
         </li>
         <li>Your settings and your answers from the getting-started questions.</li>
         <li>
+          Your plan, if you make one: what you prepare for, the date of your interview, what you
+          want more of, and what you ticked.
+        </li>
+        <li>
           Your practice: the code you write, your notes and typed answers, the tests you run, your
           progress, and the feedback made from them.
         </li>

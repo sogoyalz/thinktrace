@@ -1235,6 +1235,51 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/me/plan': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Plan
+     * @description The plan with its weeks, or null while there is none.
+     */
+    get: operations['get_plan_api_v1_me_plan_get'];
+    /** Save Plan */
+    put: operations['save_plan_api_v1_me_plan_put'];
+    post?: never;
+    /**
+     * Remove Plan
+     * @description Forget the plan. What the learner practised stays.
+     */
+    delete: operations['remove_plan_api_v1_me_plan_delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/plan/tasks/{task}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Tick Task
+     * @description Tick something done outside the site, or take the tick back. Returns what is ticked.
+     */
+    put: operations['tick_task_api_v1_me_plan_tasks__task__put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/me/profile': {
     parameters: {
       query?: never;
@@ -4024,6 +4069,122 @@ export interface components {
       /** Title */
       title: string;
     };
+    /** PlanIn */
+    PlanIn: {
+      /**
+       * Aim
+       * @enum {string}
+       */
+      aim: 'internship' | 'new_grad' | 'job' | 'course';
+      /** Days A Week */
+      days_a_week: number;
+      /**
+       * Focus
+       * @default []
+       */
+      focus: ('coding' | 'explaining' | 'knowledge' | 'about_you' | 'design' | 'mock')[];
+      /** Interview On */
+      interview_on?: string | null;
+      /** Minutes A Day */
+      minutes_a_day: number;
+      /**
+       * Start Again
+       * @default false
+       */
+      start_again: boolean;
+    };
+    /** PlanItemOut */
+    PlanItemOut: {
+      /** Done */
+      done: boolean;
+      /** Id */
+      id: string;
+      /** Position */
+      position: number;
+      /** Title */
+      title: string;
+    };
+    /** PlanOut */
+    PlanOut: {
+      /**
+       * Aim
+       * @enum {string}
+       */
+      aim: 'internship' | 'new_grad' | 'job' | 'course';
+      /** Current */
+      current: number | null;
+      /** Days A Week */
+      days_a_week: number;
+      /**
+       * Ends On
+       * Format: date
+       */
+      ends_on: string;
+      /** Focus */
+      focus: ('coding' | 'explaining' | 'knowledge' | 'about_you' | 'design' | 'mock')[];
+      /** Interview On */
+      interview_on: string | null;
+      /** Minutes A Day */
+      minutes_a_day: number;
+      /**
+       * Starts On
+       * Format: date
+       */
+      starts_on: string;
+      /** Ticked */
+      ticked: (
+        'cv' | 'projects' | 'cv_checked' | 'roles' | 'applied' | 'stories' | 'questions' | 'setup'
+      )[];
+      /**
+       * Today
+       * Format: date
+       */
+      today: string;
+      /** Weeks */
+      weeks: components['schemas']['PlanWeekOut'][];
+    };
+    /** PlanStepOut */
+    PlanStepOut: {
+      /** Done */
+      done: number;
+      /** Items */
+      items: components['schemas']['PlanItemOut'][];
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'lesson' | 'problem' | 'questions' | 'drills' | 'mock';
+      /** Minutes */
+      minutes: number;
+      /** Module Id */
+      module_id: string | null;
+      /** Module Kind */
+      module_kind: string | null;
+      /** Title */
+      title: string;
+    };
+    /** PlanWeekOut */
+    PlanWeekOut: {
+      /**
+       * Ends On
+       * Format: date
+       */
+      ends_on: string;
+      /** Number */
+      number: number;
+      /**
+       * Phase
+       * @enum {string}
+       */
+      phase: 'basics' | 'practice' | 'interviews' | 'last';
+      /**
+       * Starts On
+       * Format: date
+       */
+      starts_on: string;
+      /** Steps */
+      steps: components['schemas']['PlanStepOut'][];
+    };
     /** PointFound */
     PointFound: {
       /** Point */
@@ -5096,6 +5257,11 @@ export interface components {
       resume: components['schemas']['ContinueOut'] | null;
       streak: components['schemas']['StreakOut'];
       today: components['schemas']['TodayOut'];
+    };
+    /** TaskIn */
+    TaskIn: {
+      /** Done */
+      done: boolean;
     };
     /**
      * TestCounts
@@ -7427,6 +7593,134 @@ export interface operations {
         content: {
           'application/json': components['schemas']['SettingsOut'];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  get_plan_api_v1_me_plan_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PlanOut'] | null;
+        };
+      };
+    };
+  };
+  save_plan_api_v1_me_plan_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PlanIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PlanOut'];
+        };
+      };
+      /** @description The interview is in the past or years away */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  remove_plan_api_v1_me_plan_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  tick_task_api_v1_me_plan_tasks__task__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        task:
+          | 'cv'
+          | 'projects'
+          | 'cv_checked'
+          | 'roles'
+          | 'applied'
+          | 'stories'
+          | 'questions'
+          | 'setup';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TaskIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': (
+            | 'cv'
+            | 'projects'
+            | 'cv_checked'
+            | 'roles'
+            | 'applied'
+            | 'stories'
+            | 'questions'
+            | 'setup'
+          )[];
+        };
+      };
+      /** @description There is no plan */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

@@ -16,16 +16,20 @@ interface NavItem {
   readonly label: string;
   readonly icon: IconName;
   readonly signedInOnly?: boolean;
+  /** Left out of the row for people who are signed in: the row is full without it. */
+  readonly notInFullRow?: boolean;
 }
 
 const NAV: readonly NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: 'dashboard', signedInOnly: true },
+  { to: '/plan', label: 'Plan', icon: 'calendar', signedInOnly: true },
   { to: '/learn', label: 'Learn', icon: 'book' },
   { to: '/practice', label: 'Practice', icon: 'code' },
   { to: '/simulator', label: 'Simulator', icon: 'people', signedInOnly: true },
   { to: '/questions', label: 'Questions', icon: 'question' },
   { to: '/drills', label: 'Drills', icon: 'target' },
   { to: '/history', label: 'History', icon: 'history', signedInOnly: true },
+  { to: '/guide', label: 'Guide', icon: 'signpost', notInFullRow: true },
 ];
 
 /** The address the menu goes by. A mock interview shares its address with practice sessions. */
@@ -52,14 +56,22 @@ function NavLinks({ signedIn, place }: { readonly signedIn: boolean; readonly pl
       {NAV.filter((item) => signedIn || item.signedInOnly !== true).map((item) => {
         const isOpen = section === item.to || section.startsWith(`${item.to}/`);
         return (
-          <li key={item.to}>
+          <li
+            key={item.to}
+            className={cx(
+              item.notInFullRow === true &&
+                signedIn &&
+                place !== 'menu' &&
+                (place === 'side' ? 'max-xl:hidden' : 'hidden'),
+            )}
+          >
             <Link
               to={item.to}
               aria-current={isOpen ? 'page' : undefined}
               className={cx(
                 'flex min-h-11 items-center gap-2 rounded-control px-3 font-medium whitespace-nowrap no-underline transition-colors',
                 place === 'side' && 'xl:min-h-10 xl:gap-3',
-                place === 'narrow row' && signedIn && 'max-xl:px-2',
+                place !== 'menu' && signedIn && 'max-xl:px-2',
                 isOpen ? 'bg-pen-soft text-ink' : 'text-graphite hover:bg-sunken hover:text-ink',
               )}
             >
@@ -69,7 +81,7 @@ function NavLinks({ signedIn, place }: { readonly signedIn: boolean; readonly pl
                 className={cx(
                   'shrink-0',
                   isOpen && 'text-pen',
-                  // Seven links in a row leave no room for drawings on a small laptop.
+                  // Eight links in a row leave no room for drawings on a small laptop.
                   place === 'row' && signedIn && 'hidden xl:block',
                   place === 'narrow row' && signedIn && 'hidden',
                   place === 'side' && signedIn && 'max-xl:hidden',
@@ -166,7 +178,7 @@ function Disclosure({
         id={panelId}
         hidden={!open}
         className={cx(
-          'absolute top-full z-30 mt-2 w-max max-w-[min(20rem,calc(100vw-2rem))] min-w-56 rounded-panel border border-rule bg-surface p-2 shadow-lift',
+          'absolute top-full z-30 mt-2 w-max max-w-[min(20rem,calc(100vw-2rem))] min-w-56 rounded-panel border border-rule bg-surface p-2 shadow-lift transition-[opacity,translate] duration-150 ease-pen starting:-translate-y-1 starting:opacity-0',
           align === 'right' ? 'right-0' : 'left-0',
           side && 'xl:top-auto xl:right-auto xl:bottom-full xl:left-0 xl:mt-0 xl:mb-2',
         )}
@@ -235,7 +247,9 @@ function UserArea({ side }: { readonly side: boolean }) {
               data-initial={initial}
               className="inline-flex size-8 items-center justify-center rounded-full bg-pen-soft font-bold text-pen before:content-[attr(data-initial)]"
             />
-            <span className="hidden max-w-40 truncate sm:inline">{user.display_name}</span>
+            <span className="hidden max-w-40 truncate sm:inline lg:max-xl:max-w-28">
+              {user.display_name}
+            </span>
           </>
         }
       >

@@ -397,6 +397,91 @@
   }
 }
 
+/* A bar, drawn from its start to its end. */
+@keyframes tt-along {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes tt-tick {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* A line of a small picture, coming in after the one before it. */
+@keyframes tt-arrive {
+  from {
+    transform: translateY(0.5rem);
+    opacity: 0;
+  }
+}
+
+/* All of these also wait before they start, so with less motion they are not there at all. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced-motion='true']) {
+    .tt-along {
+      transform-origin: left;
+      animation: tt-along 500ms var(--ease-pen) both;
+    }
+
+    .tt-tick {
+      animation: tt-tick 250ms var(--ease-pen);
+    }
+
+    /* The pictures of the four steps play once, when they are first seen. */
+    .tt-scene:not([data-seen]) .tt-part {
+      opacity: 0;
+    }
+
+    .tt-scene[data-seen] .tt-part {
+      animation: tt-arrive 350ms var(--ease-pen) both;
+      animation-delay: calc(var(--tt-at, 0) * 1ms);
+    }
+
+    .tt-scene:not([data-seen]) .tt-voice {
+      transform: scaleY(0.12);
+    }
+
+    .tt-scene[data-seen] .tt-voice {
+      animation: tt-speak 350ms var(--ease-pen) both;
+      animation-delay: calc(var(--tt-at, 0) * 1ms);
+    }
+  }
+}
+
+/* A question's answer unfolds where the browser can measure it, and simply opens elsewhere. */
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  .tt-unfold {
+    interpolate-size: allow-keywords;
+  }
+
+  .tt-unfold::details-content {
+    block-size: 0;
+    overflow: clip;
+    overflow-clip-margin: 0.375rem;
+    transition:
+      block-size 200ms var(--ease-pen),
+      content-visibility 200ms allow-discrete;
+  }
+
+  .tt-unfold[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tt-unfold::details-content {
+    transition: none;
+  }
+}
+
+:root[data-reduced-motion='true'] .tt-unfold::details-content {
+  transition: none;
+}
+
 @keyframes tt-shimmer {
   from {
     opacity: 0.55;

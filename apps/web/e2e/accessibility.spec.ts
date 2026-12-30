@@ -24,6 +24,10 @@ const PUBLIC = [
   '/privacy',
   '/terms',
   '/accessibility',
+  '/faq',
+  '/guide',
+  '/guide/applying',
+  '/guide/coding-interview',
   '/status',
   '/signup',
   '/login',
@@ -266,6 +270,11 @@ test('pages for a learner, with work in them', async ({ page }) => {
   const finished = await post('/sessions', { problem_id: 'pair-sum', mode: 'practice' });
   await post(`/sessions/${finished.id}/finish`, { last_seq: 0 });
   const running = await post('/sessions', { problem_id: 'pair-sum', mode: 'practice' });
+  const plan = await page.request.put(`${API}/me/plan`, {
+    data: { aim: 'internship', days_a_week: 5, minutes_a_day: 30 },
+    headers: { 'X-CSRF-Token': token, Origin: WEB },
+  });
+  expect(plan.ok()).toBe(true);
   const [set] = await firstLinks(page, '/questions', '/questions/');
   const [question] = await firstLinks(page, set, '/questions/item/');
   const drills: string[] = [];
@@ -274,6 +283,7 @@ test('pages for a learner, with work in them', async ({ page }) => {
   }
   await auditAll(page, [
     '/dashboard',
+    '/plan',
     '/onboarding',
     '/settings',
     '/history',

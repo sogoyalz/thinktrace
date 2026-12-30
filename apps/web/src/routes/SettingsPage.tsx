@@ -174,6 +174,9 @@ function SettingsForm({ user, settings }: SettingsFormProps) {
             save({ timezone: event.target.value });
           }}
         />
+        <p>
+          <TextLink to="/plan">Your plan</TextLink> uses the daily goal too.
+        </p>
       </Card>
 
       <Card title="Listening and speaking">

@@ -33,3 +33,14 @@ Looked at in Chrome at 1280×800, 390×844 and 320×568 (emulated), signed in as
 The blue pen, the yellow marker, the typefaces and the dark session are the same as before. Whether people find their way better is for the test group to say: HUMAN REVIEW REQUIRED.
 
 Seen and left: the review page is long on a phone (six parts, each with its evidence). It is the page people come to read, and the next step stands first.
+
+## Guide, plan, common questions and movement, 30 December 2026
+
+| New | What it does | Checked by | Status |
+|---|---|---|---|
+| `/guide`: six parts on internships and interviews, open to everybody | When to apply, the stages, the coding interview, questions about oneself, how to practise, the day itself. Every part ends with its sources and the next part | Every link by a unit test; the searches it links to give results | Works. Whether the advice is good: HUMAN REVIEW REQUIRED |
+| `/plan`: the weeks before an interview | Made from the aim, the date, the days, the minutes and what the learner wants more of, by fixed rules (`thinktrace_api/plan/builder.py`). What was done before is left out; what is done after is ticked. It can be changed, begun again and removed. The dashboard shows what is next | API and unit tests, a journey in Chrome and WebKit | Works. The shares and times are the project's own judgement: HUMAN REVIEW REQUIRED |
+| `/faq`: 22 common questions, four of them on the front page | Answers that promise nothing the site cannot do | Unit test, journey with the keyboard | Works |
+| Movement | The four small pictures on the front page play once, when they are seen; bars are drawn from their start; an answer unfolds; a tick appears; menus fade in. With less motion, in the system or in the settings, none of it is there | Journeys with and without less motion; the page moves by 0.001 | Works |
+
+Found by looking and mended on the way: inside a part of the guide the bars stood beside their months; a ticked box jumped back for a moment; a long name broke the menu into two rows on a small laptop; whoever asked for more mock interviews got two of them at the top of the first week.

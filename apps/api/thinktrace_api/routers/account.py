@@ -139,7 +139,7 @@ class DeleteAccountIn(BaseModel):
     password: str | None = Field(default=None, min_length=1, max_length=MAX_LENGTH)
 
 
-async def _settings_row(db: AsyncSession, user_id: uuid.UUID) -> UserSettings:
+async def settings_row(db: AsyncSession, user_id: uuid.UUID) -> UserSettings:
     row = await db.get(UserSettings, user_id)
     if row is None:  # e.g. an admin made with the command line
         row = UserSettings(user_id=user_id)
@@ -163,14 +163,14 @@ async def _active_consents(db: AsyncSession, user_id: uuid.UUID) -> list[Consent
 
 @router.get("/settings", response_model=SettingsOut)
 async def get_settings(viewer: SignedIn, db: DbSession) -> SettingsOut:
-    row = await _settings_row(db, require_user_id(viewer))
+    row = await settings_row(db, require_user_id(viewer))
     await db.commit()
     return SettingsOut.model_validate(row)
 
 
 @router.patch("/settings", response_model=SettingsOut)
 async def patch_settings(body: SettingsPatch, viewer: SignedIn, db: DbSession) -> SettingsOut:
-    row = await _settings_row(db, require_user_id(viewer))
+    row = await settings_row(db, require_user_id(viewer))
     for name, value in body.model_dump(exclude_unset=True).items():
         setattr(row, name, value)
     await db.commit()
@@ -183,7 +183,7 @@ async def finish_onboarding(body: OnboardingIn, viewer: SignedIn, db: DbSession)
     """Save the onboarding answers and the recording consent (if given) in one transaction, and
     mark onboarding as done. Sending it again changes the answers and keeps the first date."""
     user_id = require_user_id(viewer)
-    row = await _settings_row(db, user_id)
+    row = await settings_row(db, user_id)
     row.goal = body.goal
     row.daily_goal_minutes = body.daily_goal_minutes
     row.text_only_mode = body.text_only_mode

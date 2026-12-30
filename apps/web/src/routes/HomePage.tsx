@@ -1,7 +1,7 @@
 /**
  * The front page: what ThinkTrace is, next to two answers to listen to; the four steps of practising
  * with it; an example replay, the idea the product is built on, across the whole window; what is
- * inside; and sign-up. It makes no promise about interview results.
+ * inside; internships and common questions; and sign-up. It makes no promise about interview results.
  */
 import { type ReactNode, lazy } from 'react';
 import { WhenNear } from '../components/WhenNear.tsx';
@@ -9,6 +9,7 @@ import { Icon } from '../components/ui/Icon.tsx';
 import { ButtonLink, TextLink } from '../components/ui/Link.tsx';
 import { Skeleton } from '../components/ui/Skeleton.tsx';
 import { useSession } from '../features/auth/session.ts';
+import { arriveAt, useSeen } from '../features/home/scene.ts';
 import { SessionMoments } from '../features/home/SessionMoments.tsx';
 import { WeakAndStrong } from '../features/home/WeakAndStrong.tsx';
 import { cx } from '../lib/cx.ts';
@@ -16,6 +17,9 @@ import { loudness } from '../lib/voice.ts';
 
 const Inside = lazy(async () => ({
   default: (await import('../features/home/Inside.tsx')).Inside,
+}));
+const Prepare = lazy(async () => ({
+  default: (await import('../features/home/Prepare.tsx')).Prepare,
 }));
 const ReplayDemo = lazy(async () => ({
   default: (await import('../features/home/ReplayDemo.tsx')).ReplayDemo,
@@ -33,6 +37,7 @@ function Step({
   readonly text: string;
   readonly children: ReactNode;
 }) {
+  const picture = useSeen<HTMLDivElement>();
   return (
     <li className="flex flex-col gap-5 border-t-2 border-ink pt-4">
       <div className="flex flex-col gap-1.5">
@@ -43,7 +48,7 @@ function Step({
         </h3>
         <p className="text-graphite">{text}</p>
       </div>
-      <div aria-hidden="true" className="text-sm">
+      <div ref={picture} aria-hidden="true" className="tt-scene text-sm">
         {children}
       </div>
     </li>
@@ -58,15 +63,15 @@ function Listen() {
         {Array.from({ length: 20 }, (_, bar) => (
           <span
             key={bar}
-            className={cx('w-1 shrink-0 rounded-full', bar < 8 ? 'bg-voice' : 'bg-edge')}
-            style={{ height: `${String(24 * loudness(bar))}px` }}
+            className={cx('tt-voice w-1 shrink-0 rounded-full', bar < 8 ? 'bg-voice' : 'bg-edge')}
+            style={{ height: `${String(24 * loudness(bar))}px`, ...arriveAt(bar * 30) }}
           />
         ))}
       </div>
-      <p className="rounded-control bg-bad-soft px-3 py-2">
+      <p style={arriveAt(500)} className="tt-part rounded-control bg-bad-soft px-3 py-2">
         <span className="font-semibold text-bad">Weak</span> “I’ll just use a hash map.”
       </p>
-      <p className="rounded-control bg-ok-soft px-3 py-2">
+      <p style={arriveAt(900)} className="tt-part rounded-control bg-ok-soft px-3 py-2">
         <span className="font-semibold text-ok">Strong</span> “I need fast lookups by value, so I’ll
         keep a hash map.”
       </p>
@@ -75,16 +80,16 @@ function Listen() {
 }
 
 function Speak() {
-  const bubble = 'max-w-[92%] rounded-panel px-3 py-2';
+  const bubble = 'tt-part max-w-[92%] rounded-panel px-3 py-2';
   return (
     <div className="flex flex-col gap-2">
-      <p className={cx(bubble, 'self-start rounded-bl-sm bg-sunken')}>
+      <p style={arriveAt(0)} className={cx(bubble, 'self-start rounded-bl-sm bg-sunken')}>
         What would it cost in time and memory?
       </p>
-      <p className={cx(bubble, 'self-end rounded-br-sm bg-act text-on-act')}>
+      <p style={arriveAt(450)} className={cx(bubble, 'self-end rounded-br-sm bg-act text-on-act')}>
         Quadratic time, because I try every pair.
       </p>
-      <p className={cx(bubble, 'self-start rounded-bl-sm bg-sunken')}>
+      <p style={arriveAt(900)} className={cx(bubble, 'self-start rounded-bl-sm bg-sunken')}>
         Can we do better than that?
       </p>
     </div>
@@ -92,18 +97,30 @@ function Speak() {
 }
 
 function Write() {
-  const line = 'block px-3 whitespace-pre-wrap';
+  const line = 'tt-part block px-3 whitespace-pre-wrap';
   return (
     <div className="flex flex-col gap-2.5">
       <div className="rounded-control bg-sunken py-2.5 font-mono text-[0.8125rem] leading-relaxed">
-        <span className={line}>{'seen = {}'}</span>
-        <span className={line}>{'for i, n in enumerate(nums):'}</span>
-        <span className={cx(line, 'bg-mark text-on-mark')}>{'  if target - n in seen:'}</span>
-        <span className={line}>{'    return [seen[target-n], i]'}</span>
+        <span style={arriveAt(0)} className={line}>
+          {'seen = {}'}
+        </span>
+        <span style={arriveAt(200)} className={line}>
+          {'for i, n in enumerate(nums):'}
+        </span>
+        <span style={arriveAt(400)} className={cx(line, 'bg-mark text-on-mark')}>
+          {'  if target - n in seen:'}
+        </span>
+        <span style={arriveAt(600)} className={line}>
+          {'    return [seen[target-n], i]'}
+        </span>
       </div>
       <div className="flex flex-wrap gap-1.5 font-semibold">
-        {['Test 1', 'Test 2', 'Test 3'].map((test) => (
-          <span key={test} className="rounded-control bg-ok-soft px-2 py-0.5 text-ok">
+        {['Test 1', 'Test 2', 'Test 3'].map((test, number) => (
+          <span
+            key={test}
+            style={arriveAt(900 + number * 150)}
+            className="tt-part rounded-control bg-ok-soft px-2 py-0.5 text-ok"
+          >
             {test}
           </span>
         ))}
@@ -228,6 +245,12 @@ export function HomePage() {
           </WhenNear>
         </div>
       </section>
+
+      <div className="min-h-[61rem] sm:min-h-[56rem] lg:min-h-[37.5rem]">
+        <WhenNear fallback={<Skeleton label="Loading more" lines={7} />}>
+          <Prepare />
+        </WhenNear>
+      </div>
 
       <section
         aria-labelledby="start-heading"

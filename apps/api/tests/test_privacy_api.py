@@ -11,7 +11,7 @@ import threading
 import uuid
 import zipfile
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -49,6 +49,7 @@ from thinktrace_api.models import (
     ItemProgress,
     Job,
     LessonProgress,
+    PracticePlan,
     Recording,
     RecordingChunk,
     RecoveryCode,
@@ -144,6 +145,7 @@ async def own_everything(session: AsyncSession, store: LocalStorage, tmp_path: P
         ItemProgress(user_id=user.id, module_id="os", item_id="os-processes"),
         LessonProgress(user_id=user.id, module_id="os", item_id="os-processes"),
         Bookmark(user_id=user.id, module_id="os", item_id="os-processes"),
+        PracticePlan(user_id=user.id, aim="internship", days_a_week=5, interview_on=date(2027, 1, 13)),
         DailyActivity(user_id=user.id, day=now.date()),
         ClipReport(user_id=user.id, asset_id="a", reason="other", note=f"{mark} reported"),
     )  # fmt: skip
