@@ -9,9 +9,9 @@ they own (ON DELETE CASCADE); audit entries and admin references are kept but un
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, text
+from sqlalchemy import ARRAY, BigInteger, CheckConstraint, ForeignKey, Index, Text, text
 from sqlalchemy.dialects.postgresql import CITEXT
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -27,6 +27,8 @@ CONSENT_KINDS = ("terms", "privacy", "recording", "transcription")
 GOALS = ("job_search", "school", "curiosity")
 # How many days recordings are kept; 0 means until the learner deletes them.
 RETENTION_DAYS = (0, 30, 90, 180, 365)
+# What a practice plan prepares for (plan/builder.py).
+PLAN_AIMS = ("internship", "new_grad", "job", "course")
 
 USER_FK = "users.id"
 
@@ -163,6 +165,29 @@ class UserSettings(Base):
     recording_retention_days: Mapped[int] = mapped_column(server_default=text("0"))
     # Set when the learner finishes onboarding; until then the web app offers it after sign-in.
     onboarded_at: Mapped[datetime | None]
+    updated_at: Mapped[datetime] = updated_at()
+
+
+class PracticePlan(Base):
+    """What the learner prepares for and by when. The weeks are worked out from it each time
+    (plan/builder.py) and never stored, so they always fit the content and what is done."""
+
+    __tablename__ = "practice_plans"
+    __table_args__ = (
+        one_of("aim", PLAN_AIMS),
+        CheckConstraint("days_a_week BETWEEN 1 AND 7", name="days_a_week_range"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(USER_FK, ondelete="CASCADE"), primary_key=True)
+    aim: Mapped[str]
+    # None while no date is known.
+    interview_on: Mapped[date | None]
+    days_a_week: Mapped[int]
+    focus: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'::text[]"))
+    # What the learner ticked off outside the site, such as their resume.
+    ticked: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'::text[]"))
+    # What was done before then is not planned again.
+    started_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
     updated_at: Mapped[datetime] = updated_at()
 
 

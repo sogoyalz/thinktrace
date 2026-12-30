@@ -45,6 +45,10 @@ ThinkTrace is an independent student project. Sourav Goyal designs, builds and r
 3. **Check.** Only after you answer do you see the points a good answer covers. Tick the ones you reached, then rate how it went.
 4. **Come back.** Questions and drills return on a review date: sooner if they were hard, later if they were easy.
 
+**With an interview ahead**, an account can make a plan: say what it is for, when it is and how much time you have, and get a list for every week. What you do anywhere on the site is ticked off by itself.
+
+![A plan for six weeks, with the steps of the first one](docs/images/plan.png)
+
 ### An example
 
 A debugging drill shows this code and says that it sometimes returns the same position twice:
@@ -101,6 +105,8 @@ So it still misses about 3 of 10 wrong statements, and 1 in 8 times it praises s
 | Personal questions | 40 about your resume and 32 behavioural |
 | System design | 20 questions |
 | Drills | 350 short exercises, in eight kinds |
+| Guide | Six parts on getting an internship: when to apply, the stages, the coding interview, questions about you, how to practise, the day itself. Each names its sources |
+| Plan | The weeks up to your interview, made by fixed rules from your date, your time and what you want more of |
 
 ### The drills
 

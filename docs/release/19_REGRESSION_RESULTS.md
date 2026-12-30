@@ -80,3 +80,19 @@ A real host, bucket, e-mail service or Google; real phones, microphones, screen 
 ## The first run on GitHub
 
 Pull request 14, commit `7022c1d`: the website and the API passed, **the tools' tests failed**, and the browser journeys were not started because of it. Eight tests of the set-up scripts waited for a database on the computer's real port 5433. On the Mac one of our own was running there each time, so nothing showed. The cause is the wait added in `002a796`, and the fault was in the tests: they have a port of their own now, and one more test checks that nothing starts before the database can be reached. It could be repeated on the Mac with nothing on that port. A second fault showed only there: the main branch requires a check named "Browser journeys", and the new workflow gave its parts other names, so the pull request could never have been merged. One more job now reports under that name, and passes only if every part did. At the merge of pull request 14, `067f466`, every job passed on 29 December 2026 (run 52584816172), on the main branch, in all three engines: Chrome 95 journeys and 2 skipped, Firefox 93 and 4, WebKit 83 and 14.
+
+## After the guide and the plan, 30 December 2026
+
+On the same Mac, with an empty database. The migration `0021` only adds a table, so an older version runs on it as it is.
+
+| What | Executed | Passed | Failed | Skipped |
+|---|---:|---:|---:|---:|
+| API, with a real database | 1,636 | 1,636 | 0 | 12, which need the speech model |
+| Website | 1,004 | 1,004 | 0 | 0 |
+| Content and tools | 1,464 | 1,464 | 0 | 0 |
+| Journeys, Chrome on the Mac | 102 | 102 | 0 | 0 |
+| Journeys, WebKit on the Mac | 98 | 98 | 0 | 4 |
+| Speed limits for pages | 13 | 13 | 0 | 0 |
+| Types, lint, format, generated files, packages | all | all | 0 | 0 |
+
+After the full runs, the rule for mock interviews in the plan changed. Its own tests, the plan's journeys and the accessibility checks ran again after that. Not run again here: Firefox, WebKit on Linux, the speech model, the rehearsal of a deployment, and the API with 20 learners at once.

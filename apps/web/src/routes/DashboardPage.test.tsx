@@ -19,6 +19,7 @@ import {
   SKILLS,
 } from '../test/dashboard.ts';
 import { defined } from '../test/defined.ts';
+import { PLAN } from '../test/plan.ts';
 import { renderWithRouter } from '../test/render.tsx';
 import { DashboardPage } from './DashboardPage.tsx';
 
@@ -154,5 +155,40 @@ describe('the dashboard', () => {
     fail = false;
     await user.click(skills.getByRole('button', { name: 'Try again' }));
     expect(await skills.findByText('Testing & edge cases')).toBeVisible();
+  });
+});
+
+describe('the plan on the dashboard', () => {
+  it('shows what is next this week, without what is done', async () => {
+    setup(dashboardApi({ summary: BUSY_SUMMARY, plan: PLAN }));
+    const plan = within(await section('Your plan'));
+    expect(plan.getByText(/Your interview is in 13 days/)).toBeVisible();
+    expect(plan.getByRole('progressbar', { name: 'Steps done this week' })).toHaveAttribute(
+      'aria-valuetext',
+      '1 of 4',
+    );
+    expect(plan.queryByRole('link', { name: /Island Count/ })).not.toBeInTheDocument();
+    expect(plan.getByRole('link', { name: 'Pair Sum' })).toHaveAttribute(
+      'href',
+      '/practice/pair-sum/setup',
+    );
+    expect(plan.getByRole('link', { name: 'See the whole plan' })).toHaveAttribute('href', '/plan');
+    expect(screen.queryByRole('link', { name: /Make a plan/ })).not.toBeInTheDocument();
+  });
+
+  it('asks how it went when the weeks are over', async () => {
+    setup(dashboardApi({ plan: { ...PLAN, today: '2027-01-20', current: null } }));
+    const plan = within(await section('Your plan'));
+    expect(plan.getByText(/Your interview date is over/)).toBeVisible();
+    expect(plan.getByRole('link', { name: 'Look back or make a new plan' })).toBeVisible();
+  });
+
+  it('offers one to somebody without a plan, in one line', async () => {
+    setup(dashboardApi());
+    expect(await screen.findByRole('link', { name: 'Make a plan, week by week' })).toHaveAttribute(
+      'href',
+      '/plan',
+    );
+    expect(screen.queryByRole('region', { name: 'Your plan' })).not.toBeInTheDocument();
   });
 });

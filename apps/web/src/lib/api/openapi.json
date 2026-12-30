@@ -4722,6 +4722,269 @@
         "title": "PlaceOut",
         "type": "object"
       },
+      "PlanIn": {
+        "additionalProperties": false,
+        "properties": {
+          "aim": {
+            "enum": ["internship", "new_grad", "job", "course"],
+            "title": "Aim",
+            "type": "string"
+          },
+          "days_a_week": {
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Days A Week",
+            "type": "integer"
+          },
+          "focus": {
+            "default": [],
+            "items": {
+              "enum": ["coding", "explaining", "knowledge", "about_you", "design", "mock"],
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Focus",
+            "type": "array"
+          },
+          "interview_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview On"
+          },
+          "minutes_a_day": {
+            "maximum": 240.0,
+            "minimum": 5.0,
+            "title": "Minutes A Day",
+            "type": "integer"
+          },
+          "start_again": {
+            "default": false,
+            "title": "Start Again",
+            "type": "boolean"
+          }
+        },
+        "required": ["aim", "days_a_week", "minutes_a_day"],
+        "title": "PlanIn",
+        "type": "object"
+      },
+      "PlanItemOut": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": ["id", "title", "position", "done"],
+        "title": "PlanItemOut",
+        "type": "object"
+      },
+      "PlanOut": {
+        "properties": {
+          "aim": {
+            "enum": ["internship", "new_grad", "job", "course"],
+            "title": "Aim",
+            "type": "string"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "days_a_week": {
+            "title": "Days A Week",
+            "type": "integer"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "focus": {
+            "items": {
+              "enum": ["coding", "explaining", "knowledge", "about_you", "design", "mock"],
+              "type": "string"
+            },
+            "title": "Focus",
+            "type": "array"
+          },
+          "interview_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview On"
+          },
+          "minutes_a_day": {
+            "title": "Minutes A Day",
+            "type": "integer"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "ticked": {
+            "items": {
+              "enum": [
+                "cv",
+                "projects",
+                "cv_checked",
+                "roles",
+                "applied",
+                "stories",
+                "questions",
+                "setup"
+              ],
+              "type": "string"
+            },
+            "title": "Ticked",
+            "type": "array"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/PlanWeekOut"
+            },
+            "title": "Weeks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "aim",
+          "interview_on",
+          "days_a_week",
+          "minutes_a_day",
+          "focus",
+          "ticked",
+          "today",
+          "starts_on",
+          "ends_on",
+          "current",
+          "weeks"
+        ],
+        "title": "PlanOut",
+        "type": "object"
+      },
+      "PlanStepOut": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": ["lesson", "problem", "questions", "drills", "mock"],
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "module_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module Id"
+          },
+          "module_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module Kind"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": ["kind", "title", "minutes", "module_id", "module_kind", "items", "done"],
+        "title": "PlanStepOut",
+        "type": "object"
+      },
+      "PlanWeekOut": {
+        "properties": {
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "phase": {
+            "enum": ["basics", "practice", "interviews", "last"],
+            "title": "Phase",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PlanStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": ["number", "starts_on", "ends_on", "phase", "steps"],
+        "title": "PlanWeekOut",
+        "type": "object"
+      },
       "PointFound": {
         "properties": {
           "point": {
@@ -7520,6 +7783,18 @@
         },
         "required": ["today", "streak", "resume", "modules", "problems", "recent"],
         "title": "SummaryOut",
+        "type": "object"
+      },
+      "TaskIn": {
+        "additionalProperties": false,
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          }
+        },
+        "required": ["done"],
+        "title": "TaskIn",
         "type": "object"
       },
       "TestCounts": {
@@ -11086,6 +11361,153 @@
         },
         "summary": "Finish Onboarding",
         "tags": ["account"]
+      }
+    },
+    "/api/v1/me/plan": {
+      "delete": {
+        "description": "Forget the plan. What the learner practised stays.",
+        "operationId": "remove_plan_api_v1_me_plan_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Remove Plan",
+        "tags": ["plan"]
+      },
+      "get": {
+        "description": "The plan with its weeks, or null while there is none.",
+        "operationId": "get_plan_api_v1_me_plan_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlanOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Plan Api V1 Me Plan Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Plan",
+        "tags": ["plan"]
+      },
+      "put": {
+        "operationId": "save_plan_api_v1_me_plan_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "The interview is in the past or years away"
+          }
+        },
+        "summary": "Save Plan",
+        "tags": ["plan"]
+      }
+    },
+    "/api/v1/me/plan/tasks/{task}": {
+      "put": {
+        "description": "Tick something done outside the site, or take the tick back. Returns what is ticked.",
+        "operationId": "tick_task_api_v1_me_plan_tasks__task__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task",
+            "required": true,
+            "schema": {
+              "enum": [
+                "cv",
+                "projects",
+                "cv_checked",
+                "roles",
+                "applied",
+                "stories",
+                "questions",
+                "setup"
+              ],
+              "title": "Task",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "enum": [
+                      "cv",
+                      "projects",
+                      "cv_checked",
+                      "roles",
+                      "applied",
+                      "stories",
+                      "questions",
+                      "setup"
+                    ],
+                    "type": "string"
+                  },
+                  "title": "Response Tick Task Api V1 Me Plan Tasks  Task  Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "There is no plan"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tick Task",
+        "tags": ["plan"]
       }
     },
     "/api/v1/me/profile": {

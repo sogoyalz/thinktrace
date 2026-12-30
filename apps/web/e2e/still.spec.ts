@@ -9,6 +9,7 @@ import { inChrome, skipWithoutRecorder } from './voice.ts';
 
 const PAGES = [
   '/dashboard',
+  '/plan',
   '/simulator',
   '/practice/pair-sum/setup',
   '/questions/oop',

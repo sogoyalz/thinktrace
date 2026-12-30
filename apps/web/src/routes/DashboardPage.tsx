@@ -38,6 +38,8 @@ import { ProblemTotals } from '../features/dashboard/ProblemTotals.tsx';
 import { LevelBox, SkillTrend } from '../features/dashboard/SkillTrend.tsx';
 import { MODE_LABELS, STATUS_LABELS, type StoredMode } from '../features/practice/labels.ts';
 import { ratingLabel } from '../features/questions/labels.ts';
+import { usePlan } from '../features/plan/api.ts';
+import { ThisWeek } from '../features/plan/ThisWeek.tsx';
 import { useSettings } from '../features/settings/settings.ts';
 import { ZoneQuestion } from '../features/settings/ZoneQuestion.tsx';
 import { cx } from '../lib/cx.ts';
@@ -252,6 +254,18 @@ function NextReview() {
   );
 }
 
+/** For somebody without a plan. One line, because not everybody wants one. */
+function OfferPlan() {
+  const plan = usePlan();
+  if (plan.data !== null) return null;
+  return (
+    <p className="text-graphite">
+      Preparing for an internship or an interview?{' '}
+      <TextLink to="/plan">Make a plan, week by week</TextLink>
+    </p>
+  );
+}
+
 /** The answers to go over again. No panel while there are none. */
 function Due() {
   const queue = useReviewQueue();
@@ -399,6 +413,7 @@ function Areas({ summary }: { readonly summary: Summary }) {
 
 export function DashboardPage() {
   const summary = useSummary();
+  const plan = usePlan();
   // What the panels at the top are made of; further down each waits for its own.
   const { waiting } = useFirstAnswers(
     summary,
@@ -406,6 +421,7 @@ export function DashboardPage() {
     useRecommendations(),
     useReviewQueue(),
     useSkills(),
+    plan,
   );
   const newHere = summary.data !== undefined && isNew(summary.data);
   const heading = <h1 className="text-4xl">Dashboard</h1>;
@@ -428,9 +444,18 @@ export function DashboardPage() {
         </Loaded>
       </Section>
 
+      {(plan.isError || plan.data) && (
+        <Section title="Your plan">
+          <Loaded query={plan} what="Your plan">
+            {(data) => data && <ThisWeek plan={data} />}
+          </Loaded>
+        </Section>
+      )}
+
       <Section title={newHere ? 'Where to start' : 'What to do next'}>
         <Suggestions newHere={newHere} />
         <NextReview />
+        <OfferPlan />
       </Section>
 
       <Due />

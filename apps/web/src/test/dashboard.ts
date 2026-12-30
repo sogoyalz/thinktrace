@@ -6,6 +6,7 @@ import type {
   Skills,
   Summary,
 } from '../features/dashboard/api.ts';
+import type { Plan } from '../features/plan/api.ts';
 import type { Handler } from './api.ts';
 
 const module = (module_id: string, kind: string, title: string, done: number, total: number) => ({
@@ -193,6 +194,7 @@ interface Panels {
   readonly skills?: Skills;
   readonly queue?: ReviewQueue;
   readonly suggestions?: Recommendation[];
+  readonly plan?: Plan | null;
 }
 
 /** Handlers for every panel; someone new, unless told otherwise. */
@@ -202,6 +204,7 @@ export function dashboardApi({
   skills = { sessions: 0, skills: [] },
   queue = { total: 0, items: [], next_at: null },
   suggestions = [CHAPTER, FIRST_PROBLEM],
+  plan = null,
 }: Panels = {}): Record<string, Handler> {
   const root = 'GET /api/v1/dashboard';
   return {
@@ -210,5 +213,6 @@ export function dashboardApi({
     [`${root}/skills`]: () => Response.json(skills),
     [`${root}/review-queue`]: () => Response.json(queue),
     [`${root}/recommendations`]: () => Response.json(suggestions),
+    'GET /api/v1/me/plan': () => Response.json(plan),
   };
 }

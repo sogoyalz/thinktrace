@@ -34,7 +34,7 @@ describe('Header', () => {
     const names = within(mainNav())
       .getAllByRole('link')
       .map((link) => link.textContent);
-    expect(names).toEqual(['Learn', 'Practice', 'Questions', 'Drills']);
+    expect(names).toEqual(['Learn', 'Practice', 'Questions', 'Drills', 'Guide']);
     expect(screen.getByRole('link', { name: 'Create account' })).toHaveAttribute('href', '/signup');
     expect(screen.getByRole('link', { name: 'ThinkTrace, home' })).toHaveAttribute('href', '/');
   });
@@ -60,12 +60,14 @@ describe('Header', () => {
       .map((link) => link.textContent);
     expect(names).toEqual([
       'Dashboard',
+      'Plan',
       'Learn',
       'Practice',
       'Simulator',
       'Questions',
       'Drills',
       'History',
+      'Guide',
     ]);
   });
 

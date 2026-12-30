@@ -29,7 +29,9 @@ export type IconName =
   | 'people'
   | 'question'
   | 'target'
-  | 'history';
+  | 'history'
+  | 'calendar'
+  | 'signpost';
 
 const PATHS: Record<IconName, string> = {
   check: 'M4 12.5l5 5L20 6.5',
@@ -57,6 +59,8 @@ const PATHS: Record<IconName, string> = {
     'M9 11.500a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 19.500c0-3.5 2.5-5.5 6.5-5.500s6.5 2 6.5 5.500M16 4.800a3.5 3.5 0 010 6.400M18 14.300c2.2.7 3.5 2.5 3.5 5.2',
   question: 'M4 5h16v11.500h-8L7 20.500v-4H4zM10 9a2 2 0 113 1.700c-.7.4-1 .7-1 1.300M12 14v.01',
   target: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16.500a4.5 4.5 0 100-9 4.5 4.5 0 000 9zM12 12v.01',
+  calendar: 'M4 6h16v14H4zM4 10.500h16M8.5 3.500V8M15.5 3.500V8',
+  signpost: 'M12 3v18M12 5h6.500L21 7.500 18.500 10H12M12 11.500H5.500L3 14l2.500 2.500H12',
   history: 'M4 12a8 8 0 108-8 8 8 0 00-7 4.200M4.5 4v4.500H9M12 8v4.500l3 1.8',
 };
 

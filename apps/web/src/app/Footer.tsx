@@ -13,6 +13,8 @@ const PRACTISE = [
   { to: '/demos', label: 'Replay library' },
 ] as const;
 const ABOUT = [
+  { to: '/guide', label: 'Internship guide' },
+  { to: '/faq', label: 'Common questions' },
   { to: '/about', label: 'About' },
   { to: '/accessibility', label: 'Accessibility' },
   { to: '/status', label: 'System status' },

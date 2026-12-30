@@ -43,6 +43,7 @@ from thinktrace_api.models import (
     GoogleAccount,
     ItemProgress,
     LessonProgress,
+    PracticePlan,
     PracticeSession,
     Recording,
     RecordingChunk,
@@ -112,6 +113,7 @@ def _feedback(user_id: uuid.UUID) -> ColumnElement[bool]:
 SECTIONS: Sequence[Section] = (
     Section("account", User, lambda u: User.id == u, "Your account.", frozenset({"password_hash"})),
     Section("settings", UserSettings, _of_user(UserSettings), "Your settings."),
+    Section("plan", PracticePlan, _of_user(PracticePlan), "Your plan: what you prepare for, and when."),
     Section("consents", Consent, _of_user(Consent), "What you agreed to, and when."),
     Section(
         "google_sign_in",

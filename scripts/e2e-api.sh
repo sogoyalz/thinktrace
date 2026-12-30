@@ -83,6 +83,7 @@ async def accounts(url: str) -> None:
             ("e2e-keyboard@example.com", "Keyboard"),
             ("e2e-speaks@example.com", "Speaks"),
             ("e2e-types@example.com", "Types"),
+            ("e2e-plans@example.com", "Plans"),
         ):
             user = User(email=email, display_name=name, password_hash=hash_password_sync(PASSWORD))
             session.add(user)

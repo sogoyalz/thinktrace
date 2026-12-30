@@ -38,7 +38,7 @@ export const BACKUP_DAYS = 30;
 export const SIGN_IN_LOG_DAYS = 90;
 export const ACCOUNT_LOG_DAYS = 365;
 /** When the terms and the privacy notice last changed. */
-export const LEGAL_DATE = '29 December 2026';
+export const LEGAL_DATE = '30 December 2026';
 
 const MISSING: Readonly<Record<keyof SiteFacts, string>> = {
   operator: 'who runs it',
