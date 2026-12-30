@@ -2,7 +2,7 @@
  * Every page in docs/WEBSITE_BUILD_PLAN.md section 7. Pages load on demand.
  */
 import type { ComponentType } from 'react';
-import type { RouteObject } from 'react-router';
+import { type RouteObject, redirect } from 'react-router';
 import { RequireAdmin, RequireAuth } from '../features/auth/guards.tsx';
 import { AppLoading } from './AppLoading.tsx';
 import type { RouteHandle } from './handle.ts';
@@ -136,6 +136,12 @@ const publicPages: RouteObject[] = [
   page('practice', 'Practice problems', async () => ({
     Component: (await import('../routes/practice/PracticeCatalogPage.tsx')).PracticeCatalogPage,
   })),
+  // Nothing links here, but it is what is left of the address below without its last part.
+  {
+    path: 'practice/:problemId',
+    loader: ({ params }) =>
+      redirect(`/practice/${encodeURIComponent(params.problemId ?? '')}/setup`),
+  },
   page('practice/:problemId/setup', 'Practice problem', async () => ({
     Component: (await import('../routes/practice/PracticeSetupPage.tsx')).PracticeSetupPage,
   })),
