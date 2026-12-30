@@ -20,7 +20,7 @@ Words for a portfolio, a recruiter and an interview. Every number has its source
 
 "A session is an append-only list of numbered events. The browser writes each one to IndexedDB, then sends batches. The server takes a number once, so sending again is safe, and it answers with the last number it has. The replay rebuilds the code of any moment from that list. Feedback is a job over the same events, so each finding points at the sentence or run it rests on.
 
-"The interviewer is a state machine with a layer on top that reads the learner's notes: relations between ideas, known mistakes, costs that do not fit the approach. It is rules, not a language model. That was a choice: it is free, it can be tested, and no words leave the server. The price is that it compares words. On 464 cases I had not tuned on, it asked about 171 of 243 wrong statements, and 145 of 166 times its praise was deserved. That is why there is no score."
+"The interviewer is a state machine with a layer on top that reads the learner's notes: relations between ideas, known mistakes, costs that do not fit the approach. It is rules, not a language model. That was a choice: it is free, it can be tested, and no words leave the server. The price is that it compares words. On 464 cases I had not tuned on, it asked about 171 of 243 wrong statements, and 145 of 166 times its praise was deserved. On 215 newer ones it asked about only 39 of 82 at first sight. That is why there is no score."
 
 ## Lines for a résumé
 

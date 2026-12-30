@@ -61,12 +61,12 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types, speed and packages
 
 | Check | Result |
 |---|---|
-| API tests, with a real database | 1,636 passed, 12 more need the speech model |
-| Website unit tests | 1,004 passed |
+| API tests, with a real database | 1,654 passed on a computer without the speech model, 18 skipped there |
+| Website unit tests | 1,026 passed |
 | Content and tool tests | 1,464 passed |
 | Browser journeys in Chrome | 102 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
 | The same journeys in WebKit, Safari's engine | On the Mac 98 passed, 4 skipped. On Linux 83 passed, 14 skipped: that build cannot record |
-| The same journeys in Firefox, in a Linux container | 93 passed, 4 skipped ([release/10](release/10_CROSS_BROWSER_TESTING.md) says which and why) |
+| The same journeys in Firefox | On the Mac 98 passed, 4 skipped, on 30 December. In a Linux container 93 passed, 4 skipped ([release/10](release/10_CROSS_BROWSER_TESTING.md) says which and why) |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; a second recogniser agrees, apart from eight doubtful clips ([MANUAL_TESTING.md](MANUAL_TESTING.md)); ten heard by the owner (eight approved, two to record again), 2,272 heard by nobody |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
