@@ -163,6 +163,9 @@ export class SessionRecorder {
   #saved: SavedCode | null;
   #latestSource: string;
   #savedNotes: Record<string, string>;
+  /** Edits on their way to the device's storage. A page that closes now can't tell if they arrive. */
+  #storingCode: string | null = null;
+  readonly #storingNotes = new Map<string, string>();
   readonly #latestNotes = new Map<string, string>();
   readonly #hints: Set<string>;
   #queue: Promise<unknown> = Promise.resolve();
@@ -402,20 +405,25 @@ export class SessionRecorder {
       const source = this.#latestSource;
       if (this.#saved !== null && this.#saved.source === source) return this.#saved;
       if (utf8Bytes(source) > MAX_CODE_BYTES) throw new CodeTooLargeError();
-      const code: SavedCode = {
-        revision: (this.#saved?.revision ?? 0) + 1,
-        source,
-        sha256: await sha256Hex(source),
-      };
-      await this.#appendEdit('code.snapshot', {
-        language: 'python',
-        source: code.source,
-        revision: code.revision,
-        sha256: code.sha256,
-        reason,
-      });
-      this.#saved = code;
-      return code;
+      this.#storingCode = source;
+      try {
+        const code: SavedCode = {
+          revision: (this.#saved?.revision ?? 0) + 1,
+          source,
+          sha256: await sha256Hex(source),
+        };
+        await this.#appendEdit('code.snapshot', {
+          language: 'python',
+          source: code.source,
+          revision: code.revision,
+          sha256: code.sha256,
+          reason,
+        });
+        this.#saved = code;
+        return code;
+      } finally {
+        this.#storingCode = null;
+      }
     });
   }
 
@@ -441,8 +449,13 @@ export class SessionRecorder {
     return this.#serial(async () => {
       const text = this.#latestNotes.get(noteId);
       if (text === undefined || text === (this.#savedNotes[noteId] ?? '')) return;
-      await this.#appendEdit('candidate.note', { note_id: noteId, text, source: 'typed' });
-      this.#savedNotes[noteId] = text;
+      this.#storingNotes.set(noteId, text);
+      try {
+        await this.#appendEdit('candidate.note', { note_id: noteId, text, source: 'typed' });
+        this.#savedNotes[noteId] = text;
+      } finally {
+        this.#storingNotes.delete(noteId);
+      }
     });
   }
 
@@ -555,19 +568,28 @@ export class SessionRecorder {
     const draft: {
       t_ms: number;
       code?: NonNullable<Draft['code']>;
-      notes?: Record<string, { text: string; base: string }>;
+      notes?: Record<string, NonNullable<Draft['notes']>[string]>;
     } = { t_ms: this.time() };
     const saved = this.#saved;
+    const source = this.#latestSource;
+    const storing = this.#storingCode;
     if (
       saved !== null &&
-      this.#latestSource !== saved.source &&
-      utf8Bytes(this.#latestSource) <= MAX_CODE_BYTES
+      (source !== saved.source || (storing !== null && storing !== source)) &&
+      utf8Bytes(source) <= MAX_CODE_BYTES
     ) {
-      draft.code = { source: this.#latestSource, base: saved.revision };
+      draft.code = { source, base: saved.revision, ...(storing === null ? {} : { storing }) };
     }
     for (const [noteId, text] of this.#latestNotes) {
       const base = this.#savedNotes[noteId] ?? '';
-      if (text !== base) (draft.notes ??= {})[noteId] = { text, base };
+      const going = this.#storingNotes.get(noteId);
+      if (text !== base || (going !== undefined && going !== text)) {
+        (draft.notes ??= {})[noteId] = {
+          text,
+          base,
+          ...(going === undefined ? {} : { storing: going }),
+        };
+      }
     }
     if (draft.code === undefined && draft.notes === undefined) this.#drafts.clear(this.#id);
     else this.#drafts.write(this.#id, draft);
@@ -575,15 +597,19 @@ export class SessionRecorder {
 
   /** Record a draft's edits, unless something newer was saved since it was taken. */
   async #recordDraft(draft: Draft): Promise<void> {
-    const code = draft.code;
-    if (code !== undefined && this.#saved?.revision === code.base) {
+    const { code } = draft;
+    const saved = this.#saved;
+    // What was being stored when the copy was taken may have got through after all.
+    const gotThrough = saved?.revision === (code?.base ?? 0) + 1 && saved.source === code?.storing;
+    if (code !== undefined && (saved?.revision === code.base || gotThrough)) {
       this.#latestSource = storableCode(code.source);
       await this.saveCode('hidden').catch((error: unknown) => {
         if (!(error instanceof CodeTooLargeError)) throw error;
       });
     }
     for (const [noteId, note] of Object.entries(draft.notes ?? {})) {
-      if ((this.#savedNotes[noteId] ?? '') !== note.base) continue;
+      const text = this.#savedNotes[noteId] ?? '';
+      if (text !== note.base && text !== note.storing) continue;
       this.#latestNotes.set(noteId, storableText(note.text.slice(0, MAX_NOTE_CHARS)));
       await this.saveNote(noteId);
     }
