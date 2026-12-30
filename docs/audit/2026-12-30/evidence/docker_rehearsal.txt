@@ -1,0 +1,147 @@
+
+== Certificates that only this rehearsal trusts
+
+== Build the image and the website
+sha256:2db735dfed3798a637c5c9b1b5dea1615e4b55191c9a602441b8b76b2c3c1bd7
+sha256:87bf4f4b80f451a9fd19a15ccb720074e141d2bb44115cb2bd6524946dcc0e80
+Built in …/tt-audit/.local/rehearsal/site
+
+== Database, private bucket, e-mail
+
+== Migrations, then content
+Database is at revision 0021.
+Content is valid: 444 files, hash dc1c006b0958.
+Created release 01a2c82f-c195-737c-a69f-5081ab769c1d (status: active).
+
+== Start the API and the worker, and run the preflight check
+ok    addresses: thinktrace.localhost and api.thinktrace.localhost are one site
+ok    database: answers, at revision 0021
+ok    content: release 01a2c82f-c195-737c-a69f-5081ab769c1d is active
+note  admin: there is no admin account yet: run `thinktrace-api create-admin`
+note  switches: public audio is ON: everyone can hear the recordings; sign-up is open
+ok    bucket: stores, reads and deletes files; strangers are refused
+ok    e-mail: signed in to mail; nothing was sent
+note  alerts: nobody gets an e-mail when something breaks (ALERT_EMAIL)
+ok    recordings: ffmpeg is installed
+note  speech to text: switched off, so feedback uses only what learners type
+
+== Use the site from outside
+The website
+  ok    the home page opens
+  ok    its policy names this API and this bucket
+  ok    it must be opened over https
+  ok    search engines are asked to stay away
+  ok    a page is not kept by browsers
+  ok    an address inside the site opens the app
+  ok    a script is kept by browsers
+  ok    learners' code cannot reach the API
+  ok    a missing script is not answered with a page
+  ok    robots.txt is there
+The API and the worker
+  ok    /health answers for an uptime check
+  ok    /health/ready finds the tables, the content and the bucket
+  ok    the content is there
+  ok    a learner can sign up
+  ok    the sign-in cookies need https
+  ok    and the learner stays signed in
+  ok    a mock interview can be started (left open)
+  ok    what happens in it is saved
+  ok    a mock interview can be started (handed in)
+  ok    what happens in it is saved
+  ok    it can be handed in
+  ok    and its feedback is made
+  ok    the e-mail arrives, with a link to this site
+  ok    a job can be queued
+  ok    the worker does it
+  ok    the learner gets the file from the bucket
+  ok    made-up addresses do not get around the sign-in limit
+
+== Practise and record in Chrome, on the built site
+
+Running 2 tests using 1 worker
+
+  ✓  1 e2e/practice.spec.ts:102:1 › pick a problem, code, run, submit, reload and finish (19.9s)
+  ✓  2 e2e/recording.spec.ts:93:1 › a session recording survives a reload and plays after finishing (21.5s)
+
+  2 passed (42.8s)
+
+== Sound: on, stopped at once with the switch, and off by the setting
+  ok    /health says that public sound is on
+  ok    a visitor is sent to the clip
+  ok    /health says that public sound is off
+  ok    a visitor gets no clip
+  ok    the words are still there
+  ok    /health says that public sound is off
+  ok    a visitor gets no clip
+  ok    the words are still there
+
+== The database freezes, and comes back
+  ok    /health says so within 4 seconds
+  ok    /health/ready says so within 4 seconds
+  ok    /health/worker says so within 4 seconds
+  ok    a learner gets an error after 10 s, not a page that loads for ever
+It answers again after 0 s, without a restart
+
+== The daily backup: an encrypted copy, compared with the database
+Wrote …/tt-audit/.local/rehearsal/backups/20261230T182253Z.dump.enc (900K)
+Restored in 0 s: 44 tables with the same rows and the same contents, revision 0021.
+
+== The database is lost: a new one from that copy
+Database is at revision 0021.
+The site is back after 5 s
+  ok    a learner of the newer version signs in
+  ok    /auth/me answers
+  ok    /sessions answers
+  ok    /me/exports answers
+  ok    /problems answers
+  ok    /modules answers
+  ok    /dashboard/summary answers
+  ok    /sessions/01a2c82f-d492-7656-b96d-9103367e2264 answers
+  ok    /sessions/01a2c82f-d492-7656-b96d-9103367e2264/events answers
+  ok    /sessions/01a2c82f-d492-7656-b96d-9103367e2264/interview answers
+  ok    /sessions/01a2c82f-d492-7656-b96d-9103367e2264/review answers
+  ok    /sessions/01a2c82f-d4eb-7c74-8e59-82247379ddc0 answers
+  ok    /sessions/01a2c82f-d4eb-7c74-8e59-82247379ddc0/events answers
+  ok    /sessions/01a2c82f-d4eb-7c74-8e59-82247379ddc0/interview answers
+  ok    /sessions/01a2c82f-d4eb-7c74-8e59-82247379ddc0/review answers
+
+== Go back to d4b4e76, on the same database
+sha256:5cdbb33f8f1cb33cd2ddc549c9d993c88e70eb74d51601dd24d4e24d5d3afe13
+It answers after 3 s
+  ok    a learner of the newer version signs in
+  ok    /auth/me answers
+  ok    /sessions answers
+  ok    /me/exports answers
+  ok    /problems answers
+  ok    /modules answers
+  ok    /dashboard/summary answers
+  ok    /sessions/01a2c82f-d492-7656-b96d-9103367e2264 answers
+  ok    /sessions/01a2c82f-d492-7656-b96d-9103367e2264/events answers
+  ok    /sessions/01a2c82f-d492-7656-b96d-9103367e2264/interview answers
+  ok    /sessions/01a2c82f-d492-7656-b96d-9103367e2264/review answers
+  ok    /sessions/01a2c82f-d4eb-7c74-8e59-82247379ddc0 answers
+  ok    /sessions/01a2c82f-d4eb-7c74-8e59-82247379ddc0/events answers
+  ok    /sessions/01a2c82f-d4eb-7c74-8e59-82247379ddc0/interview answers
+  ok    /sessions/01a2c82f-d4eb-7c74-8e59-82247379ddc0/review answers
+And forward again:
+  ok    a learner of the newer version signs in
+  ok    /auth/me answers
+  ok    /sessions answers
+  ok    /me/exports answers
+  ok    /problems answers
+  ok    /modules answers
+  ok    /dashboard/summary answers
+  ok    /sessions/01a2c82f-d492-7656-b96d-9103367e2264 answers
+  ok    /sessions/01a2c82f-d492-7656-b96d-9103367e2264/events answers
+  ok    /sessions/01a2c82f-d492-7656-b96d-9103367e2264/interview answers
+  ok    /sessions/01a2c82f-d492-7656-b96d-9103367e2264/review answers
+  ok    /sessions/01a2c82f-d4eb-7c74-8e59-82247379ddc0 answers
+  ok    /sessions/01a2c82f-d4eb-7c74-8e59-82247379ddc0/events answers
+  ok    /sessions/01a2c82f-d4eb-7c74-8e59-82247379ddc0/interview answers
+  ok    /sessions/01a2c82f-d4eb-7c74-8e59-82247379ddc0/review answers
+
+== Stopping takes no longer than it should
+1 s
+
+== All of it worked
+exit 0

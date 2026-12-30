@@ -1,0 +1,25 @@
+  ok: account made
+  ok: address confirmed
+  ok: first questions answered, dashboard opens
+  ok: lesson completed
+  ok: signed out, and the dashboard asks to sign in
+  ok: back in, progress kept
+PASSED 1 new user (2 s)
+  ok: a wrong solution: 1 of 2
+  ok: submitted: ["Submitted. Your solution passed all 9 tests.","9 of 9 tests passed"]
+  ok: feedback: Approach & alternatives Signs found At 0:02 you explained how one pass finds the partner of each number. Next time, name one other way and its cost: it shows that you weighed the choice. I keep a hash map from each value to its position and look up the complement before storing. Read as: how one pass finds the partner of each number In your notes Show 0:02 in the replay What this can’t tell you : Approach & alternatives An example from another session This is wrong : Approach & alternatives Correctness reasoning Signs found At 0:02 you explained why no pair can be missed. Your last submit passed all 9 tests, which goes with it. To go further: In which order do you look and store, and what co
+  ok: replay from start to end
+PASSED 2 coding practice (11 s)
+  ok: six weeks; done already counted: 0
+  ok: a finished lesson ticks itself
+  ok: date moved to 20 days: three weeks, the tick stays
+PASSED 5 plan of six weeks (1 s)
+  ok: choices ["I could not answer it","I got part of it","I got most of it","I could explain it well"]
+  ok: next dates, each after coming back on the due date (stored interval, days from today): [["I could explain it well","comes back for review on Sunday 3 January","4 days, 4"],["I could explain it well","comes back for review on Tuesday 5 January","6 days, 6"],["I could explain it well","comes back for review on Saturday 16 January","17 days, 17"],["I could not answer it","comes back for review on Thursday 31 December","1 days, 1"]]
+PASSED 9 returning learner (2 s)
+  ok: server dead: "Kept on this device"
+  ok: server back: saved by itself
+  ok: killed again right after the end; jobs: session.evaluate:done, session.evaluate:done
+  ok: the feedback was still made
+PASSED 10 the server is killed (11 s)
+problems: 0

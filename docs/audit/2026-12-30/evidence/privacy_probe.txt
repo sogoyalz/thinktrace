@@ -1,0 +1,38 @@
+PASS a change from another site is refused 403
+PASS a cookie is worth nothing after signing out 401
+PASS unknown address and wrong password answer the same 401
+PASS password guessing is stopped [401, 401, 401, 401, 401, 429, 429]
+consent 200 [{"kind":"recording","version":"2026-12-23","granted_at":"2026-12-30T17:15:41.728857Z"}]
+recording 201 {"id":"125adea1-2b48-48f4-bbcf-91b86ddaa129","session_id":"01a2c7f3-5132-7a55-a2c3-923bff025f89","attempt_id":null,"segment_no":1,"mime":"au
+PASS a wrong checksum is refused 
+PASS first piece {"idx":0,"stored":true}
+PASS the same piece again 
+finalize wants ['chunks'] ['chunks']
+PASS another learner: piece 404
+PASS another learner: read 404
+PASS another learner: listen 404
+PASS another learner: delete 404
+PASS another learner: transcript 404
+PASS another learner: transcribe 404
+PASS another learner: list 404
+PASS another learner: attach 403
+PASS another learner: finalize 404
+PASS finalize {"id":"125adea1-2b48-48f4-bbcf-91b86ddaa129","session_id":"01a2c7f3-5132-7a55-a2c3-923bff025f89","attempt_id":null,"segment_no":1,"mime":"audio/webm","status":"
+recording became final 6008
+audio answer 302 []
+export 200 {"id":"01a2c7f3-c977-7d41-b4e5-09c28a8a8ea6","status":"ready","include_audio":true,"bytes":63046,"created_at":"2026-12-30T17:16:12.528853Z","expires_at":"2026-12-31T17:16:13.624785Z"}
+export holds ['README.txt', 'data.json', 'recordings/125adea1-2b48-48f4-bbcf-91b86ddaa129.webm'] 4278
+PASS the note is in the copy 
+PASS no hashes or keys 
+PASS other learner's link to it 
+PASS deletion needs the password 403
+PASS deleted (204, '')
+rows that still name them: {'jobs.payload': 4}
+after the worker: {'jobs.payload': [('storage.delete', 'queued', '{"prefix": "recordings/01a2c7f1-2f35-7050-bb4e-c8df9c0722ce/"}'), ('storage.delete', 'queued', '{"prefix": "exports/01a2c7f1-2f35-7050-bb4e-c8df9c0722ce/"}'), ('storage.delete', 'done', '{"prefix": "recordings/01a2c7f1-2f35-7050-bb4e-
+PASS the old cookie is dead 
+USER 01a2c7f1-2f35-7050-bb4e-c8df9c0722ce
+an administrator without the second step (asked for only outside development): 200
+PASS second step on 200
+PASS the same code again is refused 
+admin: 1029 requests, {200: 122, 404: 30, 422: 877}
+PASS no 5xx on the admin routes []

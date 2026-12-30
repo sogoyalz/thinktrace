@@ -91,7 +91,7 @@ How good is it? Measured on 464 written cases, each labelled before the rules fi
 | Wrong statements it asked about | 66 of 243 | 171 of 243 |
 | Its praise that was deserved | – | 145 of 166 |
 
-So it still misses about 3 of 10 wrong statements, and 1 in 8 times it praises something it should not. The labels are the project's own, not other people's. [How this was measured](docs/release/03_FEEDBACK_EVALUATION.md)
+So on these cases it misses about 3 of 10 wrong statements, and 1 in 8 times it praises something it should not. **On newer sentences it does worse:** of 215 cases written for an audit on 30 December 2026, it agreed with the label in 131 and asked about 39 of 82 wrong statements, so about half passed without a question. The labels are the project's own, not other people's. [How this was measured](docs/release/03_FEEDBACK_EVALUATION.md), [the audit](docs/audit/2026-12-30/12_FEEDBACK_ENGINE_EVALUATION.md)
 
 ## What is inside
 

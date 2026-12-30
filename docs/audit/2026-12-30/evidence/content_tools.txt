@@ -1,0 +1,26 @@
+top-k-frequent: 27 broken, 0 wrong and not noticed
+tree-depth: 57 broken, 0 wrong and not noticed
+tree-inorder: 20 broken, 0 wrong and not noticed
+valid-search-tree: 54 broken, 0 wrong and not noticed
+
+971 broken solutions, 0 wrong and not noticed by a test, 146 the same on 600 random inputs
+    a word that is hard to be sure of: “always”
+exercises/ex-compare-2-10
+    a word that is hard to be sure of: “never”
+exercises/ex-edge-2-01
+    a word that is hard to be sure of: “impossible”
+exercises/ex-edge-2-10
+    a word that is hard to be sure of: “never”
+276 of 1086 items have something to look at. None is approved by this.
+6. Communication lessons                16         0          0              0            16
+7. AlgoHear lessons                     30         0          0              0            30
+8. Debugging and comparing solutions    81         0          0              0            81
+9. Everything else                     522         0          0              0           522
+
+To begin with (page --starter): 0 of 25 approved
+
+unreviewed                 953
+automatically checked      108
+human review pending        25
+human approved               0
+revision required            0

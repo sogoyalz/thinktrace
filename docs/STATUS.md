@@ -48,7 +48,7 @@ The words are drafts made with AI help. The voices are made by a computer.
 | Interview simulator: an interviewer who follows fixed rules and asks about what the learner wrote or said | Works, also without a connection ([release/04](release/04_ADAPTIVE_INTERVIEWER.md)). Whether people find the questions good: not known |
 | Recording spoken answers, playing them back, deleting them | Works with artificial sound in Chrome, Safari's engine on a Mac and Firefox. A short recording with a real microphone was stored in Chrome on 26 December 2026; other browsers with a real microphone are not tried |
 | Speech to text on one's own server | Works where the model is installed, and needs a bigger server ([SPEECH.md](SPEECH.md)). Elsewhere learners are told that their voice is only for replay. **Not tried with a real voice**, and so neither is the feedback on spoken words |
-| Feedback from fixed rules, with a quote for each point and no score | Works; it compares words, not meaning. On sentences it had not seen, 145 of 166 times that it praised were deserved, and it asked about 7 of 10 wrong statements. People have not rated it yet ([release/03_FEEDBACK_EVALUATION.md](release/03_FEEDBACK_EVALUATION.md)) |
+| Feedback from fixed rules, with a quote for each point and no score | Works; it compares words, not meaning. On sentences it had not seen, 145 of 166 times that it praised were deserved, and it asked about 7 of 10 wrong statements. On 215 newer ones ([audit](audit/2026-12-30/12_FEEDBACK_ENGINE_EVALUATION.md)) it asked about 39 of 82, not quite half. People have not rated it yet ([release/03_FEEDBACK_EVALUATION.md](release/03_FEEDBACK_EVALUATION.md)) |
 | Replay of a session | Works |
 | Lessons, questions and drills with review dates; dashboard | Works |
 | Plan for the weeks before an interview, ticked by what one does | Works. The shares and times in it are the project's own judgement; nobody has followed one yet |
@@ -101,7 +101,7 @@ Nothing in this list stops version 1.0.
 
 ## Known limits
 
-- The feedback can miss a good explanation in other words, and lets about 3 of 10 wrong ones pass without a question.
+- The feedback can miss a good explanation in other words, and lets between 3 and 5 of 10 wrong ones pass without a question, depending on how they are worded.
 - Tests run in the learner's browser, so results can be faked and hidden tests can be read. Nothing depends on them.
 - The recordings are not in the repository. A fresh copy allows sound but has none to play, so it works as text.
 - Not tried: a real host, bucket and mail service; real phones (left out by the owner's decision); a real voice with speech to text; screen readers; Windows ([ACCESSIBILITY.md](ACCESSIBILITY.md)).

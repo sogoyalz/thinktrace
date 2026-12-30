@@ -1,0 +1,38 @@
+rules-v4 12 05bc9622ddfa
+{'cases': 74, 'as wanted': 44, 'misleading praise': 4, 'missed': 13, 'unfair warning': 2, 'not judged': 11, 'percent as wanted': 59.5, 'interval 95': [48.1, 69.9]}
+{"praise that was deserved": [30, 34, 88.2], "good statements praised": [30, 39, 76.9], "good statements seen, praised or not": [32, 39, 82.1], "good statements warned about": [2, 39, 5.1], "warnings that were right": [13, 15, 86.7], "wrong statements warned about": [13, 29, 44.8], "wrong statements praised": [4, 29, 13.8], "said, not checked": [11, 74, 14.9]}
+wanted->got
+  found {'found': 22, 'partly': 4, 'unchecked': 2, 'conflict': 2, 'not_observed': 4}
+  partly {'found': 0, 'partly': 4, 'unchecked': 0, 'conflict': 0, 'not_observed': 1}
+  unchecked {'found': 0, 'partly': 0, 'unchecked': 0, 'conflict': 0, 'not_observed': 0}
+  conflict {'found': 2, 'partly': 2, 'unchecked': 8, 'conflict': 13, 'not_observed': 4}
+  not_observed {'found': 0, 'partly': 0, 'unchecked': 1, 'conflict': 0, 'not_observed': 5}
+  no-keywords        4/5  misleading 0 missed 0 unfair 0 unjudged 1
+  keyword-wrong      2/5  misleading 1 missed 0 unfair 0 unjudged 2
+  time-right         3/4  misleading 0 missed 0 unfair 1 unjudged 0
+  time-wrong         3/4  misleading 0 missed 0 unfair 0 unjudged 1
+  space-right        3/3  misleading 0 missed 0 unfair 0 unjudged 0
+  space-wrong        2/3  misleading 1 missed 0 unfair 0 unjudged 0
+  contradiction      1/3  misleading 0 missed 1 unfair 0 unjudged 1
+  weak               2/3  misleading 0 missed 0 unfair 0 unjudged 1
+  polished-wrong     0/3  misleading 0 missed 1 unfair 0 unjudged 2
+  partial            2/3  misleading 0 missed 1 unfair 0 unjudged 0
+  negation           1/3  misleading 0 missed 1 unfair 0 unjudged 1
+  self-correction    2/3  misleading 0 missed 0 unfair 1 unjudged 0
+  terminology        2/3  misleading 0 missed 1 unfair 0 unjudged 0
+  informal           2/3  misleading 0 missed 1 unfair 0 unjudged 0
+  typos              2/2  misleading 0 missed 0 unfair 0 unjudged 0
+  several            1/3  misleading 0 missed 2 unfair 0 unjudged 0
+  code-mismatch      0/3  misleading 1 missed 0 unfair 0 unjudged 2
+  irrelevant         3/3  misleading 0 missed 0 unfair 0 unjudged 0
+  testing            1/3  misleading 0 missed 2 unfair 0 unjudged 0
+  assumptions        2/3  misleading 0 missed 1 unfair 0 unjudged 0
+  communication      0/1  misleading 0 missed 1 unfair 0 unjudged 0
+  clear              4/4  misleading 0 missed 0 unfair 0 unjudged 0
+  misconception      2/4  misleading 1 missed 1 unfair 0 unjudged 0
+  correctness        15/26
+  approach           11/18
+  complexity         15/22
+  assumptions        2/4
+  testing            1/3
+  communication      0/1

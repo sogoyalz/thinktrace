@@ -1,0 +1,11 @@
+     × keeps what was typed on while an earlier edit was being stored, when only that one got through 57ms
+     × keeps what was taken back while an earlier edit was being stored, when only that one got through 54ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 'x = 1' to be 'x = 12' // Object.is equality
+AssertionError: expected 'x = 1' to be 'def pair_sum(nums, target):\n    pass…' // Object.is equality
+- Expected
++ Received
+- def pair_sum(nums, target):
+-     pass
++ x = 1
+      Tests  2 failed | 39 passed (41)

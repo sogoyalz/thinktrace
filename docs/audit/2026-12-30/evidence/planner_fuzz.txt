@@ -1,0 +1,5 @@
+plans 20000; weeks with more than the minutes asked for: 9355 worst [(35, 45, 10, 7, 10, 1), (35, 45, 10, 7, 10, 1), (35, 45, 10, 7, 10, 1)]
+  of these with a single step that is longer than the week: 8374
+  with several steps: 981 [(10, 85, 75, 5, 15, 3), (5, 155, 150, 5, 30, 6), (20, 80, 60, 4, 15, 2), (5, 65, 60, 4, 15, 2)]
+zones 598 days 657800
+no rule broken

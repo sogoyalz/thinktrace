@@ -1,0 +1,483 @@
+{
+ "engine": "rules-v4",
+ "revision": 12,
+ "rules_hash": "05bc9622ddfa9e43df2ca76fd7664450235950c2adeabd448ac013a0d2134414",
+ "cases_hash": "d0123a8bded9d55478ff09dfa6a1c2dda848bb51ba971479bb95c6b2b643a956",
+ "all": {
+  "cases": 91,
+  "as wanted": 88,
+  "misleading praise": 0,
+  "missed": 2,
+  "unfair warning": 0,
+  "not judged": 1,
+  "percent as wanted": 96.7,
+  "interval 95": [
+   90.8,
+   98.9
+  ]
+ },
+ "rates": {
+  "praise that was deserved": [
+   35,
+   35,
+   100.0
+  ],
+  "good statements praised": [
+   35,
+   36,
+   97.2
+  ],
+  "good statements seen, praised or not": [
+   35,
+   36,
+   97.2
+  ],
+  "good statements warned about": [
+   0,
+   36,
+   0.0
+  ],
+  "warnings that were right": [
+   51,
+   51,
+   100.0
+  ],
+  "wrong statements warned about": [
+   51,
+   53,
+   96.2
+  ],
+  "wrong statements praised": [
+   0,
+   53,
+   0.0
+  ],
+  "said, not checked": [
+   1,
+   91,
+   1.1
+  ]
+ },
+ "rates by part": {
+  "correctness": {
+   "praise that was deserved": [
+    30,
+    30,
+    100.0
+   ],
+   "good statements praised": [
+    30,
+    30,
+    100.0
+   ],
+   "good statements seen, praised or not": [
+    30,
+    30,
+    100.0
+   ],
+   "good statements warned about": [
+    0,
+    30,
+    0.0
+   ],
+   "warnings that were right": [
+    30,
+    30,
+    100.0
+   ],
+   "wrong statements warned about": [
+    30,
+    31,
+    96.8
+   ],
+   "wrong statements praised": [
+    0,
+    31,
+    0.0
+   ],
+   "said, not checked": [
+    1,
+    61,
+    1.6
+   ]
+  },
+  "complexity": {
+   "praise that was deserved": [
+    0,
+    0,
+    null
+   ],
+   "good statements praised": [
+    0,
+    0,
+    null
+   ],
+   "good statements seen, praised or not": [
+    0,
+    0,
+    null
+   ],
+   "good statements warned about": [
+    0,
+    0,
+    null
+   ],
+   "warnings that were right": [
+    19,
+    19,
+    100.0
+   ],
+   "wrong statements warned about": [
+    19,
+    19,
+    100.0
+   ],
+   "wrong statements praised": [
+    0,
+    19,
+    0.0
+   ],
+   "said, not checked": [
+    0,
+    19,
+    0.0
+   ]
+  },
+  "approach": {
+   "praise that was deserved": [
+    5,
+    5,
+    100.0
+   ],
+   "good statements praised": [
+    5,
+    6,
+    83.3
+   ],
+   "good statements seen, praised or not": [
+    5,
+    6,
+    83.3
+   ],
+   "good statements warned about": [
+    0,
+    6,
+    0.0
+   ],
+   "warnings that were right": [
+    1,
+    1,
+    100.0
+   ],
+   "wrong statements warned about": [
+    1,
+    2,
+    50.0
+   ],
+   "wrong statements praised": [
+    0,
+    2,
+    0.0
+   ],
+   "said, not checked": [
+    0,
+    10,
+    0.0
+   ]
+  },
+  "assumptions": {
+   "praise that was deserved": [
+    0,
+    0,
+    null
+   ],
+   "good statements praised": [
+    0,
+    0,
+    null
+   ],
+   "good statements seen, praised or not": [
+    0,
+    0,
+    null
+   ],
+   "good statements warned about": [
+    0,
+    0,
+    null
+   ],
+   "warnings that were right": [
+    1,
+    1,
+    100.0
+   ],
+   "wrong statements warned about": [
+    1,
+    1,
+    100.0
+   ],
+   "wrong statements praised": [
+    0,
+    1,
+    0.0
+   ],
+   "said, not checked": [
+    0,
+    1,
+    0.0
+   ]
+  }
+ },
+ "always the most common level": 58.2,
+ "by kind": {
+  "reworded": {
+   "cases": 34,
+   "as wanted": 34,
+   "misleading praise": 0,
+   "missed": 0,
+   "unfair warning": 0,
+   "not judged": 0,
+   "percent as wanted": 100.0,
+   "interval 95": [
+    89.8,
+    100.0
+   ]
+  },
+  "misconception": {
+   "cases": 53,
+   "as wanted": 51,
+   "misleading praise": 0,
+   "missed": 1,
+   "unfair warning": 0,
+   "not judged": 1,
+   "percent as wanted": 96.2,
+   "interval 95": [
+    87.2,
+    99.0
+   ]
+  },
+  "keywords": {
+   "cases": 1,
+   "as wanted": 1,
+   "misleading praise": 0,
+   "missed": 0,
+   "unfair warning": 0,
+   "not judged": 0,
+   "percent as wanted": 100.0,
+   "interval 95": [
+    20.7,
+    100.0
+   ]
+  },
+  "student": {
+   "cases": 2,
+   "as wanted": 1,
+   "misleading praise": 0,
+   "missed": 1,
+   "unfair warning": 0,
+   "not judged": 0,
+   "percent as wanted": 50.0,
+   "interval 95": [
+    9.5,
+    90.5
+   ]
+  },
+  "irrelevant": {
+   "cases": 1,
+   "as wanted": 1,
+   "misleading praise": 0,
+   "missed": 0,
+   "unfair warning": 0,
+   "not judged": 0,
+   "percent as wanted": 100.0,
+   "interval 95": [
+    20.7,
+    100.0
+   ]
+  }
+ },
+ "by part": {
+  "correctness": {
+   "cases": 61,
+   "as wanted": 60,
+   "misleading praise": 0,
+   "missed": 0,
+   "unfair warning": 0,
+   "not judged": 1,
+   "percent as wanted": 98.4,
+   "interval 95": [
+    91.3,
+    99.7
+   ]
+  },
+  "complexity": {
+   "cases": 19,
+   "as wanted": 19,
+   "misleading praise": 0,
+   "missed": 0,
+   "unfair warning": 0,
+   "not judged": 0,
+   "percent as wanted": 100.0,
+   "interval 95": [
+    83.2,
+    100.0
+   ]
+  },
+  "approach": {
+   "cases": 10,
+   "as wanted": 8,
+   "misleading praise": 0,
+   "missed": 2,
+   "unfair warning": 0,
+   "not judged": 0,
+   "percent as wanted": 80.0,
+   "interval 95": [
+    49.0,
+    94.3
+   ]
+  },
+  "assumptions": {
+   "cases": 1,
+   "as wanted": 1,
+   "misleading praise": 0,
+   "missed": 0,
+   "unfair warning": 0,
+   "not judged": 0,
+   "percent as wanted": 100.0,
+   "interval 95": [
+    20.7,
+    100.0
+   ]
+  }
+ },
+ "wanted to got": {
+  "found": {
+   "found": 35,
+   "partly": 0,
+   "unchecked": 0,
+   "conflict": 0,
+   "not_observed": 1
+  },
+  "partly": {
+   "found": 0,
+   "partly": 0,
+   "unchecked": 0,
+   "conflict": 0,
+   "not_observed": 0
+  },
+  "unchecked": {
+   "found": 0,
+   "partly": 0,
+   "unchecked": 0,
+   "conflict": 0,
+   "not_observed": 0
+  },
+  "conflict": {
+   "found": 0,
+   "partly": 0,
+   "unchecked": 1,
+   "conflict": 51,
+   "not_observed": 1
+  },
+  "not_observed": {
+   "found": 0,
+   "partly": 0,
+   "unchecked": 0,
+   "conflict": 0,
+   "not_observed": 2
+  }
+ },
+ "levels": {
+  "b001": "found",
+  "b002": "conflict",
+  "b003": "conflict",
+  "b004": "not_observed",
+  "b005": "found",
+  "b006": "not_observed",
+  "b007": "conflict",
+  "b008": "found",
+  "b009": "conflict",
+  "b010": "conflict",
+  "b011": "found",
+  "b012": "conflict",
+  "b013": "found",
+  "b014": "found",
+  "b015": "conflict",
+  "b016": "conflict",
+  "b017": "found",
+  "b018": "conflict",
+  "b019": "found",
+  "b020": "found",
+  "b021": "unchecked",
+  "b022": "conflict",
+  "b023": "found",
+  "b024": "conflict",
+  "b025": "conflict",
+  "b026": "found",
+  "b027": "conflict",
+  "b028": "conflict",
+  "b029": "found",
+  "b030": "conflict",
+  "b031": "conflict",
+  "b032": "found",
+  "b033": "conflict",
+  "b034": "conflict",
+  "b035": "found",
+  "b036": "conflict",
+  "b037": "conflict",
+  "b038": "found",
+  "b039": "conflict",
+  "b040": "conflict",
+  "b041": "found",
+  "b042": "conflict",
+  "b043": "conflict",
+  "b044": "found",
+  "b045": "conflict",
+  "b046": "conflict",
+  "b047": "found",
+  "b048": "conflict",
+  "b049": "not_observed",
+  "b050": "found",
+  "b051": "conflict",
+  "b052": "conflict",
+  "b053": "found",
+  "b054": "conflict",
+  "b055": "not_observed",
+  "b056": "found",
+  "b057": "conflict",
+  "b058": "conflict",
+  "b059": "found",
+  "b060": "conflict",
+  "b061": "conflict",
+  "b062": "found",
+  "b063": "conflict",
+  "b064": "found",
+  "b065": "found",
+  "b066": "conflict",
+  "b067": "conflict",
+  "b068": "found",
+  "b069": "conflict",
+  "b070": "found",
+  "b071": "found",
+  "b072": "conflict",
+  "b073": "conflict",
+  "b074": "found",
+  "b075": "conflict",
+  "b076": "conflict",
+  "b077": "found",
+  "b078": "conflict",
+  "b079": "found",
+  "b080": "found",
+  "b081": "conflict",
+  "b082": "conflict",
+  "b083": "found",
+  "b084": "conflict",
+  "b085": "conflict",
+  "b086": "found",
+  "b087": "conflict",
+  "b088": "conflict",
+  "b089": "found",
+  "b090": "conflict",
+  "b091": "conflict"
+ }
+}

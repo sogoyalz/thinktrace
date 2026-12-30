@@ -1,0 +1,5 @@
+21 revisions; heads ['0021']
+one by one up 2.8 s
+again to head same schema: True ; differing downs 0
+No new upgrade operations detected.
+models and migrations agree
