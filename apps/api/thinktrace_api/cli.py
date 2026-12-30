@@ -17,6 +17,7 @@ import typer
 import uvicorn
 from email_validator import EmailNotValidError, validate_email
 from sqlalchemy import select
+from sqlalchemy.exc import OperationalError
 
 from thinktrace_api import audit, beta, migrate
 from thinktrace_api.alerts import alerts_from_settings
@@ -616,4 +617,14 @@ def preflight() -> None:
 
 
 def main() -> None:
-    cli()
+    try:
+        cli()
+    except OperationalError as error:
+        # Without a code from Postgres, it was never reached: a wrong address, or it does not run.
+        # The first line says which; hundreds of lines of our own code after it help nobody.
+        if getattr(error.orig, "sqlstate", None) is not None:
+            raise
+        reason = str(error.orig).strip().splitlines()
+        typer.echo(f"The database cannot be reached: {reason[0] if reason else 'no reason given'}", err=True)
+        typer.echo("Is it running, and is DATABASE_URL right? See docs/DEVELOPMENT.md.", err=True)
+        raise SystemExit(1) from None
