@@ -1,7 +1,14 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Plan } from '../../features/plan/api.ts';
-import { type Handler, LEARNER, SETTINGS, apiError, signedInAs } from '../../test/api.ts';
+import {
+  type Handler,
+  LEARNER,
+  NEW_SETTINGS,
+  SETTINGS,
+  apiError,
+  signedInAs,
+} from '../../test/api.ts';
 import { axeViolations } from '../../test/axe.ts';
 import { PLAN } from '../../test/plan.ts';
 import { renderWithRouter } from '../../test/render.tsx';
@@ -152,6 +159,55 @@ describe('a plan', () => {
     expect(JSON.parse(sent('PUT')[0] ?? '')).toMatchObject({ days_a_week: 7, start_again: false });
   });
 
+  it('leads whoever skipped the first questions to them', async () => {
+    setup(PLAN, { 'GET /api/v1/me/settings': () => Response.json(NEW_SETTINGS) });
+    expect(
+      await screen.findByRole('link', { name: 'say whether you will speak or type' }),
+    ).toHaveAttribute('href', '/onboarding');
+  });
+
+  it('makes a calendar file for the days and the time that were chosen', async () => {
+    const files: Blob[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((file) => {
+      files.push(file as Blob);
+      return 'blob:plan';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const names: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function click(
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
+    const { container, user } = setup(PLAN);
+    await user.click(await screen.findByRole('button', { name: 'Add to my calendar' }));
+    const dialog = within(
+      await screen.findByRole('dialog', { name: 'Add your plan to your calendar' }),
+    );
+    const make = dialog.getByRole('button', { name: 'Download file' });
+    for (const day of ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']) {
+      const box = dialog.getByRole('checkbox', { name: day });
+      expect(box).toBeChecked();
+      await user.click(box);
+    }
+    await user.click(make);
+    expect(dialog.getByRole('alert')).toHaveTextContent('Choose at least one day.');
+    expect(dialog.getByRole('checkbox', { name: 'Monday' })).toHaveFocus();
+    expect(await axeViolations(container)).toEqual([]);
+    expect(files).toEqual([]);
+
+    await user.click(dialog.getByRole('checkbox', { name: 'Saturday' }));
+    fireEvent.change(dialog.getByLabelText('At what time?'), { target: { value: '09:15' } });
+    await user.click(make);
+    expect(names).toEqual(['thinktrace-plan.ics']);
+    const text = (await files[0]?.text()) ?? '';
+    expect(text.match(/DTSTART:.*/g)).toEqual([
+      'DTSTART:20261219T091500',
+      'DTSTART:20261226T091500',
+    ]);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('removes it after asking', async () => {
     const { user } = setup(PLAN, {
       [`DELETE ${ADDRESS}`]: () => new Response(null, { status: 204 }),
@@ -167,6 +223,7 @@ describe('a plan', () => {
     expect(
       await screen.findByText('These weeks are over. You finished 2 of 6 steps.'),
     ).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Add to my calendar' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Make a new plan' }));
     expect(screen.getByLabelText(/Interview date/)).toHaveValue('');
   });

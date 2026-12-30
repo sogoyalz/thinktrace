@@ -22,8 +22,12 @@ import { RECORDING_NOTICE, RECORDING_NOTICE_VERSION } from '../lib/legal.ts';
 import { toast } from '../stores/toasts.ts';
 
 type AnswerMode = 'speak' | 'type';
+type Next = '/dashboard' | '/plan';
 type Field = 'goal' | 'minutes' | 'mode';
 const FIELDS: readonly Field[] = ['goal', 'minutes', 'mode'];
+
+/** The id of the button that goes on to the plan. */
+const TO_PLAN = 'onboarding-to-plan';
 
 const MINUTES: readonly RadioOption<string>[] = [5, 10, 15, 30, 60].map((minutes) => ({
   value: String(minutes),
@@ -103,6 +107,7 @@ function OnboardingForm({ initial, openMicrophone }: OnboardingFormProps) {
     returning ? (initial.text_only_mode ? 'type' : 'speak') : null,
   );
   const [consent, setConsent] = useState(false);
+  const [next, setNext] = useState<Next>('/dashboard');
 
   const errors: FieldErrors<Field> = {
     goal: goal === null ? 'Choose what brings you to ThinkTrace.' : undefined,
@@ -115,6 +120,8 @@ function OnboardingForm({ initial, openMicrophone }: OnboardingFormProps) {
     event.preventDefault();
     if (!form.submit() || finish.isPending) return;
     if (goal === null || minutes === null || mode === null) return;
+    const to: Next = event.submitter?.id === TO_PLAN ? '/plan' : '/dashboard';
+    setNext(to);
     finish.mutate(
       {
         goal,
@@ -125,7 +132,7 @@ function OnboardingForm({ initial, openMicrophone }: OnboardingFormProps) {
       {
         onSuccess: () => {
           toast.success('You are all set. Your answers are saved.');
-          void navigate('/dashboard');
+          void navigate(to);
         },
         onError: () => {
           form.focusSummary();
@@ -209,9 +216,21 @@ function OnboardingForm({ initial, openMicrophone }: OnboardingFormProps) {
         )}
       </div>
 
-      <Button type="submit" loading={finish.isPending} className="self-start">
-        {returning ? 'Save my answers' : 'Finish and go to my dashboard'}
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" loading={finish.isPending && next === '/dashboard'}>
+          {returning ? 'Save my answers' : 'Finish and go to my dashboard'}
+        </Button>
+        {!returning && (
+          <Button
+            id={TO_PLAN}
+            type="submit"
+            variant="secondary"
+            loading={finish.isPending && next === '/plan'}
+          >
+            Finish and plan my weeks
+          </Button>
+        )}
+      </div>
     </form>
   );
 }

@@ -69,6 +69,24 @@ describe('Onboarding page', () => {
     expect(screen.getByText('You are all set. Your answers are saved.')).toBeInTheDocument();
   });
 
+  it('goes on to the plan for someone who asks for it', async () => {
+    signedInAs(LEARNER, {
+      'GET /api/v1/me/settings': () => Response.json(NEW_SETTINGS),
+      'POST /api/v1/me/onboarding': saved,
+      'GET /api/v1/me/plan': () => Response.json(null),
+    });
+    const user = userEvent.setup();
+    const { router } = renderRoutes(routes, '/onboarding');
+    await user.click(await screen.findByRole('radio', { name: 'Get better at explaining code' }));
+    await user.click(screen.getByRole('radio', { name: '30 minutes a day' }));
+    await user.click(screen.getByRole('radio', { name: 'Type my answers' }));
+    await user.click(screen.getByRole('button', { name: 'Finish and plan my weeks' }));
+    // What was just answered is not asked again.
+    expect(await screen.findByLabelText('Time on each of them')).toHaveValue('30');
+    expect(screen.getByRole('radio', { name: /A course, or no interview yet/ })).toBeChecked();
+    expect(router.state.location.pathname).toBe('/plan');
+  });
+
   it('records no consent for someone who types', async () => {
     const api = signedInAs(LEARNER, {
       'GET /api/v1/me/settings': () => Response.json(NEW_SETTINGS),
@@ -120,6 +138,7 @@ describe('Onboarding page', () => {
     expect(screen.getByRole('radio', { name: '30 minutes a day' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Type my answers' })).toBeChecked();
     expect(screen.getByRole('button', { name: 'Save my answers' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /plan my weeks/ })).not.toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {

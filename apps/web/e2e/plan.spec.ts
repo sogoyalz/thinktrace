@@ -4,6 +4,7 @@
  * the front page play once, and are simply there for whoever asked for less motion.
  * Runs against a real API and database (see playwright.config.ts).
  */
+import { readFile } from 'node:fs/promises';
 import { type Page, expect, test } from '@playwright/test';
 import { expectNoAxeViolations, signInAs } from './support.ts';
 
@@ -63,6 +64,14 @@ test('an answer opens with the keyboard and can be read', async ({ page }) => {
 test('a learner makes a plan, does a step, changes the plan and removes it', async ({ page }) => {
   test.slow();
   await signInAs(page, 'e2e-plans@example.com');
+  // The first questions can lead straight on to the plan.
+  await page.goto('/onboarding');
+  await page.getByRole('radio', { name: 'Get ready for job interviews' }).check();
+  await page.getByRole('radio', { name: '30 minutes a day' }).check();
+  await page.getByRole('radio', { name: 'Type my answers' }).check();
+  await page.getByRole('button', { name: 'Finish and plan my weeks' }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page.getByLabel('Time on each of them')).toHaveValue('30');
   await page.goto('/dashboard');
   await page.getByRole('link', { name: 'Make a plan, week by week' }).click();
   await page.getByRole('button', { name: 'Make my plan' }).click();
@@ -78,6 +87,20 @@ test('a learner makes a plan, does a step, changes the plan and removes it', asy
   const weeks = page.getByRole('list', { name: 'Weeks of your plan' }).getByRole('button');
   await expect(weeks).toHaveCount(5);
   await expectNoAxeViolations(page);
+
+  // The practice days as a file for the learner's own calendar.
+  await page.getByRole('button', { name: 'Add to my calendar' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add your plan to your calendar' });
+  await dialog.getByLabel('At what time?').fill('07:30');
+  await expectNoAxeViolations(page);
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Download file' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('thinktrace-plan.ics');
+  const calendar = await readFile(await file.path(), 'utf8');
+  expect(calendar.match(/^DTSTART:\d{8}T073000\r$/gm)?.length).toBeGreaterThan(15);
+  expect(calendar).toContain('SUMMARY:Interview\r\n');
+  await expect(dialog).toBeHidden();
 
   // The first step is a lesson. Doing it ticks it off here and on the dashboard.
   const steps = page.getByRole('region', { name: /^Week 1:/ }).getByRole('listitem');

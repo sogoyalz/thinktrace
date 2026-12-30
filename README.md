@@ -45,7 +45,7 @@ ThinkTrace is an independent student project. Sourav Goyal designs, builds and r
 3. **Check.** Only after you answer do you see the points a good answer covers. Tick the ones you reached, then rate how it went.
 4. **Come back.** Questions and drills return on a review date: sooner if they were hard, later if they were easy.
 
-**With an interview ahead**, an account can make a plan: say what it is for, when it is and how much time you have, and get a list for every week. What you do anywhere on the site is ticked off by itself.
+**With an interview ahead**, an account can make a plan: say what it is for, when it is and how much time you have, and get a list for every week. What you do anywhere on the site is ticked off by itself. The practice days can go into your own calendar as a file.
 
 ![A plan for six weeks, with the steps of the first one](docs/images/plan.png)
 

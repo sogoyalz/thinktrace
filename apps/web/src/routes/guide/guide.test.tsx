@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { matchRoutes } from 'react-router';
 import { routes } from '../../app/routes.ts';
@@ -73,6 +73,26 @@ describe('the guide and the common questions', () => {
       'href',
       '/plan',
     );
+  });
+
+  it.each([
+    ['/faq', 'make a plan'],
+    ['/guide/practising', 'Your plan'],
+    ['/guide/interview-day', 'Make your own plan'],
+  ])('%s leads a visitor to an account, and a learner to the plan', async (path, name) => {
+    signedInAs(null);
+    const visitor = renderRoutes(routes, path);
+    expect(await screen.findByRole('link', { name })).toHaveAttribute(
+      'href',
+      '/signup?next=%2Fplan',
+    );
+    visitor.unmount();
+    signedInAs(LEARNER);
+    renderRoutes(routes, path);
+    await screen.findByRole('link', { name });
+    await waitFor(() => {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', '/plan');
+    });
   });
 
   it('opens and closes an answer', async () => {

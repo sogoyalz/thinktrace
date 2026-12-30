@@ -1,6 +1,7 @@
 /** /faq: common questions, with answers that promise nothing the site cannot do. */
 import { ExternalLink, TextLink } from '../../components/ui/Link.tsx';
 import { Question, Questions } from '../../features/faq/Question.tsx';
+import { PlanLink } from '../../features/plan/PlanLink.tsx';
 import { MINIMUM_AGE, REPOSITORY } from '../../lib/siteFacts.ts';
 import { Contact, InfoPage } from './InfoPage.tsx';
 
@@ -30,8 +31,8 @@ export function FaqPage() {
         </Question>
         <Question ask="Where should I begin?">
           <p>
-            With an interview ahead, <TextLink to="/plan">make a plan</TextLink>: it gives you a
-            list for each week. Without one, listen to the first chapters of{' '}
+            With an interview ahead, <PlanLink>make a plan</PlanLink>: it gives you a list for each
+            week. Without one, listen to the first chapters of{' '}
             <TextLink to="/learn">the course</TextLink>, then solve{' '}
             <TextLink to="/practice?difficulty=easy">an easy problem</TextLink> and say every step
             out loud.
@@ -68,6 +69,13 @@ export function FaqPage() {
             weeks, easy ones first. Mock interviews come after about a third of the time, or sooner
             if you ask for more of them. The last week is a light one. What you do anywhere on the
             site is ticked off by itself.
+          </p>
+        </Question>
+        <Question ask="Can I put the plan in my calendar?">
+          <p>
+            Yes. On the page of your plan, choose “Add to my calendar”, then the days and the time.
+            You get a file that calendar apps can open. Your calendar does not follow later changes:
+            after one, delete the old events and download a new file.
           </p>
         </Question>
         <Question ask="Does it work on a phone?">
