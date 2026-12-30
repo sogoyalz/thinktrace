@@ -22,7 +22,7 @@ _NAMES = {
     QUEUE: r"(?<!priority )queues?|deques?",
 }
 _USES = (
-    r"\b(?:use|using|keep|build|create|make|"
+    r"\b(?:use[sd]?|using|keeps?|kept|builds?|built|creates?|created|makes?|made|"
     # "I store every value in a dictionary", "I count the letters in a map".
     r"(?:store|put|save|add|push|count|collect|record|remember|track)(?:e?s)?\s+(?:[\w'-]+\s+){1,6}?(?:in|into|on|onto|to|with))"
     r"\s+(?:an?|the|my|one)\s+"
@@ -31,7 +31,9 @@ _SAYS = {
     what: re.compile(rf"{_USES}(?:(?!of\b|for\b|to\b)\w+ ){{0,2}}(?:{names})\b", re.I) for what, names in _NAMES.items()
 }
 _NAMES[OWN_STACK] = r"explicit stacks?|(?:my )?own stacks?|stacks? of my own"
-_SAYS[OWN_STACK] = re.compile(rf"\b(?:use|using|keep|with)\s+(?:(?:an?|the)\s+)?(?:{_NAMES[OWN_STACK]})\b", re.I)
+_SAYS[OWN_STACK] = re.compile(
+    rf"\b(?:use[sd]?|using|keeps?|kept|with)\s+(?:(?:an?|the)\s+)?(?:{_NAMES[OWN_STACK]})\b", re.I
+)
 _SAYS[SORT] = re.compile(r"\b(?:i(?:'ll| will| am going to)?|first,?|then) sort(?:ing)? (?:the|them|it|by|all)\b", re.I)
 # "I could use", "instead of using", "a brute force would": talk about another way.
 _MAYBE = re.compile(

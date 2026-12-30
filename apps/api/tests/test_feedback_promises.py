@@ -43,6 +43,7 @@ SCANS = """def search(nums, target):
             return i
     return -1
 """
+COUNTS = "def is_balanced(s):\n    n = 0\n    for c in s:\n        n += 1 if c in '([{' else -1\n    return n == 0\n"
 SHORT = "def is_anagram(a, b):\n    return sorted(a) == sorted(b)\n"
 
 
@@ -65,6 +66,14 @@ def level(problem: str, part: str, words: str, code: str | None = None, *, passe
 def test_a_structure_that_is_not_in_the_final_code_is_asked_about(words: str) -> None:
     assert level("pair-sum", "approach", words, BRUTE, passed=True) == "conflict"
     assert level("pair-sum", "approach", words, WITH_MAP, passed=True) != "conflict"
+
+
+@pytest.mark.parametrize("verb", ["uses", "keeps", "used"])
+def test_the_code_may_be_what_does_it(verb: str) -> None:
+    assert (
+        level("balanced-delimiters", "approach", f"My solution {verb} a stack for the opening brackets.", COUNTS)
+        == "conflict"
+    )
 
 
 def test_short_code_that_passed_is_read_too() -> None:
