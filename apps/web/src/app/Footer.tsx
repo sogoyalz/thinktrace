@@ -60,7 +60,7 @@ function Column({
 function Owner() {
   return SITE.operator === null ? null : (
     <p className="text-sm text-graphite">
-      © {new Date().getFullYear()} {SITE.operator}
+      © {new Date().getFullYear()} {SITE.operator}. An independent student project.
     </p>
   );
 }

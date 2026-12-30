@@ -16,7 +16,7 @@
 | 8 | A real microphone with a real voice, speech to text included ([08](08_AUDIO_VALIDATION.md)) | A person's voice and yes | 1.0 | 20 min |
 | 9 | VoiceOver or NVDA ([12](12_ACCESSIBILITY.md)) | Takes over the computer; needs a person's ear | 1.0 | 1 h |
 | 10 | 10 to 20 students ([17](17_BETA_TESTING_PLAN.md)) | People | 1.0 | Two weeks |
-| 11 | Reading the changed privacy notice and terms; a lawyer before the public gets in | Not a program's decision | Beta (owner), public (lawyer) | 1 h |
+| 11 | Reading the changed privacy notice and terms; before sign-up opens to everybody, advice from somebody who knows the law, such as a university's free legal service for students | Not a program's decision | Beta (reading), open sign-up (advice) | 1 h |
 | 12 | Two recordings said wrong, and the hint of Fewest Coins | New recordings cost credits | Nothing | 15 min |
 
 ## Known limits of the software

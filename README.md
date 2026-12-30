@@ -36,6 +36,8 @@ Many people can solve a problem but struggle to talk through it. That is a skill
 
 It is written for adults: university students, job seekers and working engineers.
 
+ThinkTrace is an independent student project. Sourav Goyal designs, builds and runs it alone; there is no company behind it.
+
 ## How it works
 
 1. **Learn.** Follow a course on explaining your reasoning, and go through example interviews turn by turn. Some show a weak answer next to a strong one.

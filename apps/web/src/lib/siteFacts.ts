@@ -5,15 +5,15 @@
  * sends its e-mails differ between copies of the site, so each build is told (infra/hosting).
  */
 export interface SiteFacts {
-  /** The person or company responsible for the site and the data. */
+  /** The person responsible for the site and the data. No company stands behind it. */
   readonly operator: string | null;
   /** An address that a person reads. */
   readonly contactEmail: string | null;
   /** Whose law applies, as in "the law of …". */
   readonly law: string | null;
-  /** The companies that run the servers, database and files, and the country of the data. */
+  /** The services that run the servers, database and files, and the country of the data. */
   readonly hosting: string | null;
-  /** The company that delivers the e-mails, or NO_EMAIL. */
+  /** The service that delivers the e-mails, or NO_EMAIL. */
   readonly emailService: string | null;
 }
 
@@ -28,6 +28,9 @@ export const SITE: SiteFacts = {
   emailService: import.meta.env.VITE_EMAIL_SERVICE ?? null,
 };
 
+/** The source, with its licences. */
+export const REPOSITORY = 'https://github.com/sogoyalz/thinktrace';
+
 export const MINIMUM_AGE = 18;
 /** Whoever runs the site must delete its backups by then (docs/DEPLOYMENT.md, "Backups"). */
 export const BACKUP_DAYS = 30;
@@ -41,8 +44,8 @@ const MISSING: Readonly<Record<keyof SiteFacts, string>> = {
   operator: 'who runs it',
   contactEmail: 'how to reach them',
   law: 'the law that applies',
-  hosting: 'the companies that store your data (with the country)',
-  emailService: 'the company that delivers its e-mails',
+  hosting: 'the services that store your data (with the country)',
+  emailService: 'the service that delivers its e-mails',
 };
 
 /** What the legal pages cannot name yet, in words. Empty once every fact is filled in. */

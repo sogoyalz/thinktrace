@@ -148,6 +148,9 @@ describe('layout', () => {
         `mailto:${SITE.contactEmail ?? 'missing'}`,
       );
       expect(container).not.toHaveTextContent(/to do for the owner|null|undefined/i);
+      if (title !== 'Accessibility') {
+        expect(container).toHaveTextContent(/independent student project/);
+      }
       await screen.findByRole('link', { name: 'Sign in' });
       expect(await axeViolations(container, { page: true })).toEqual([]);
     },

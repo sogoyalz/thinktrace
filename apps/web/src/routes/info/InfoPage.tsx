@@ -71,7 +71,7 @@ export function InfoPage({ title, legal = false, children }: InfoPageProps) {
             <p className="flex items-start gap-2 rounded-panel border border-warn bg-warn-soft p-4">
               <Icon name="info" className="mt-0.5 shrink-0 text-warn" />
               <span>
-                <strong>ThinkTrace is not open to the public yet.</strong> Before it opens, this
+                <strong>ThinkTrace is not open to the public yet.</strong> When it goes online, this
                 page will also name {new Intl.ListFormat('en-GB').format(missing)}.
               </span>
             </p>

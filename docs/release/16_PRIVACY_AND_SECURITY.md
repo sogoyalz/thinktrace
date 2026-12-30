@@ -36,9 +36,9 @@ Eight new addresses since the audit: `/health/ready`, six for the second step, a
 | The technical log of requests, and that the host sees internet addresses | New |
 | An e-mail when an account is connected to Google; a profile picture that Google may send is not kept | New |
 
-On 29 December every sentence of the notice and the terms was compared with the program. The notice left out the last three rows and part of what the browser keeps, and is complete now as far as this comparison can tell. The terms needed no change. The program broke one promise: after signing out, the answer about the time zone stayed in the browser. It is removed now, and a test checks it. This compares the text with the program. It does not say whether the text is enough in law.
+On 29 December every sentence of the notice and the terms was compared with the program. The notice left out the last three rows and part of what the browser keeps, and is complete now as far as this comparison can tell. The terms had one mistake: they forbade copying the lessons, which are published under an open licence. Both texts, and the page About, now say that ThinkTrace is a student project run by one person, and not a company. The program broke one promise: after signing out, the answer about the time zone stayed in the browser. It is removed now, and a test checks it. This compares the text with the program. It does not say whether the text is enough in law.
 
-HUMAN REVIEW REQUIRED: the owner has to read the changed notice, and a lawyer should before the public gets in. The companies that host the site and send its e-mails are named when the site is built (`VITE_HOSTING`, `VITE_EMAIL_SERVICE`).
+HUMAN REVIEW REQUIRED: the owner has to read the changed notice. Before sign-up opens to everybody, somebody who knows the law should too; many universities have a free legal service for students. The services that host the site and send its e-mails are named when the site is built (`VITE_HOSTING`, `VITE_EMAIL_SERVICE`); the prepared container (`infra/hosting`) names Render and Neon, and sends no e-mail.
 
 ## What is known and accepted for now
 
