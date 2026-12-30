@@ -58,8 +58,8 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types, speed, packages an
 
 | Check | Result |
 |---|---|
-| API tests, with a real database | 1,601 passed, 18 of them only with the speech package |
-| Website unit tests | 956 passed |
+| API tests, with a real database | 1,602 passed, 18 of them only with the speech package |
+| Website unit tests | 958 passed |
 | Content and tool tests | 1,464 passed |
 | Browser journeys in Chrome | 97 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
 | The same journeys in WebKit, Safari's engine | On the Mac 93 passed, 4 skipped. On Linux 83 passed, 14 skipped: that build cannot record |
@@ -74,7 +74,7 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types, speed, packages an
 
 These were run on this Mac.
 
-**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3, `898b4d4`, did not pass the same day (run 51275423744): five jobs passed, and in the sixth 72 journeys passed, 1 was skipped and 1 failed. The cause was in the test and is mended ([FULL_REVIEW.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FULL_REVIEW.md)). With the review, all six jobs passed on the default branch, `3aa1e4c` (run 51366324085), and with the feedback work on `7e41eaf` (run 51370226568), merged as `40eec48` with the same files. Each time 73 journeys passed and 1 was skipped. Pull request 6 followed, `17e3baa`, with all six jobs passed (run 51483289989). The core product work was merged with pull request 7; on the merged commit, `7d52e31`, all six jobs passed on 24 December 2026 (run 51585627754). They passed again on 26 December 2026 with the temporary link, on `2170df7` (run 51998143955).
+**On GitHub:** all six jobs passed on `4bc1a11`, the end of phase 2, on 23 December 2026 (run 51267177510; 67 journeys passed, 1 skipped). Phase 3, `898b4d4`, did not pass the same day (run 51275423744): five jobs passed, and in the sixth 72 journeys passed, 1 was skipped and 1 failed. The cause was in the test and is mended ([FULL_REVIEW.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/FULL_REVIEW.md)). With the review, all six jobs passed on the default branch, `3aa1e4c` (run 51366324085), and with the feedback work on `7e41eaf` (run 51370226568), merged as `40eec48` with the same files. Each time 73 journeys passed and 1 was skipped. Pull request 6 followed, `17e3baa`, with all six jobs passed (run 51483289989). The core product work was merged with pull request 7; on the merged commit, `7d52e31`, all six jobs passed on 24 December 2026 (run 51585627754). They passed again on 26 December 2026 with the temporary link, on `2170df7` (run 51998143955). At the merge of pull request 14, `067f466`, every job passed on 29 December 2026 (run 52584816172), for the first time in three engines: Chrome 95 journeys and 2 skipped, Firefox 93 and 4, WebKit 83 and 14.
 
 | Speed | Result |
 |---|---|

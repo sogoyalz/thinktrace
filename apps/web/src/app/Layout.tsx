@@ -22,7 +22,7 @@ export function Layout() {
     <div
       className={cx(
         'flex min-h-dvh flex-col',
-        layout === 'panel' && 'gap-2 p-2 xl:flex-row xl:items-stretch',
+        layout === 'panel' && 'xl:flex-row xl:items-stretch',
       )}
     >
       <a
@@ -32,12 +32,7 @@ export function Layout() {
         Skip to main content
       </a>
       <Header />
-      <div
-        className={cx(
-          'flex min-w-0 flex-1 flex-col',
-          layout === 'panel' && 'rounded-dialog border border-rule bg-paper',
-        )}
-      >
+      <div className="flex min-w-0 flex-1 flex-col">
         <main
           ref={main}
           id="main"
@@ -46,8 +41,8 @@ export function Layout() {
             // While a page loads, the footer waits below the screen, so that it does not jump.
             'mx-auto w-full flex-1 px-4 focus:outline-none has-[[data-skeleton]]:min-h-dvh sm:px-6',
             layout === 'wide' ? 'max-w-[1800px] py-4' : 'max-w-6xl',
-            layout === 'panel' && 'py-6 sm:py-8 xl:px-8',
-            layout === 'front' && 'py-8 sm:py-10',
+            layout === 'panel' && 'py-6 sm:py-8 xl:px-10 xl:py-10',
+            layout === 'front' && 'py-10 sm:py-14',
           )}
         >
           <div className="notices">
@@ -57,7 +52,7 @@ export function Layout() {
           </div>
           <Outlet />
         </main>
-        <Footer />
+        <Footer full={layout === 'front'} />
       </div>
       <ToastRegion />
       {/* Every page that is loaded afresh has the key "default": without the path, it would open

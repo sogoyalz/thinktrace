@@ -6,7 +6,7 @@
 
 ThinkTrace is a website for practising technical interviews. It trains the part most coding sites leave out: explaining your thinking while you solve the problem.
 
-![The front page, with an example session that connects what was said to the code](docs/images/home.png)
+![The front page, with a weak and a strong answer to the same question](docs/images/home.png)
 
 **Status: version 0.9.0.** All parts are built and work on your own computer. The site is not online; [one command](docs/SHARING.md) gives a copy of it a temporary public link. No person has approved the teaching content yet, the feedback has not been compared with what people would say, nobody but its owner has used it, and it has not been tried on a real phone. That is why this is not 1.0. [STATUS.md](docs/STATUS.md) has the details.
 

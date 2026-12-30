@@ -1,5 +1,11 @@
 /** The frame for the information pages: About, Privacy, Terms and Accessibility. */
-import type { ReactNode } from 'react';
+import {
+  Children,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+  cloneElement,
+  isValidElement,
+} from 'react';
 import { Band } from '../../components/ui/Band.tsx';
 import { Icon } from '../../components/ui/Icon.tsx';
 import { ExternalLink } from '../../components/ui/Link.tsx';
@@ -12,25 +18,68 @@ interface InfoPageProps {
   readonly children: ReactNode;
 }
 
+/** With fewer headings than this, a reader sees the whole page without a list of them. */
+const WORTH_A_LIST = 5;
+
+/** Gives every heading an address of its own, and lists them. */
+function withAddresses(children: ReactNode) {
+  const headings: { readonly id: string; readonly title: string }[] = [];
+  const content = Children.map(children, (child) => {
+    if (!isValidElement<ComponentPropsWithoutRef<'h2'>>(child) || child.type !== 'h2') return child;
+    const title = child.props.children;
+    if (typeof title !== 'string') return child;
+    const id = title.toLowerCase().replaceAll(/[^a-z]+/g, '-');
+    headings.push({ id, title });
+    return cloneElement(child, { id });
+  });
+  return { headings, content };
+}
+
 export function InfoPage({ title, legal = false, children }: InfoPageProps) {
   const missing = missingFacts(SITE);
+  const { headings, content } = withAddresses(children);
   return (
-    <article className="flex max-w-prose flex-col gap-6 [&_h2]:mt-4 [&_h2]:text-2xl [&_li]:ml-6 [&_li]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2">
+    <div className="flex flex-col gap-8">
       <Band>
         <h1 className="text-4xl">{title}</h1>
         {legal && <p className="text-graphite">Last changed on {LEGAL_DATE}.</p>}
       </Band>
-      {legal && missing.length > 0 && (
-        <p className="flex items-start gap-2 rounded-panel border border-warn bg-warn-soft p-4">
-          <Icon name="info" className="mt-0.5 shrink-0 text-warn" />
-          <span>
-            <strong>ThinkTrace is not open to the public yet.</strong> Before it opens, this page
-            will also name {new Intl.ListFormat('en-GB').format(missing)}.
-          </span>
-        </p>
-      )}
-      {children}
-    </article>
+      <div className="flex flex-col gap-x-16 gap-y-8 lg:flex-row-reverse lg:justify-end">
+        {headings.length >= WORTH_A_LIST && (
+          <nav aria-labelledby="contents-heading" className="lg:w-56 lg:shrink-0">
+            <div className="flex flex-col gap-2 lg:sticky lg:top-10">
+              <h2 id="contents-heading" className="text-sm">
+                On this page
+              </h2>
+              <ul className="text-sm">
+                {headings.map((heading) => (
+                  <li key={heading.id}>
+                    <a
+                      href={`#${heading.id}`}
+                      className="inline-flex min-h-8 items-center text-graphite no-underline hover:text-ink hover:underline"
+                    >
+                      {heading.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </nav>
+        )}
+        <article className="flex max-w-prose min-w-0 flex-col gap-5 [&_h2]:mt-4 [&_h2]:text-2xl [&_li]:ml-6 [&_li]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2">
+          {legal && missing.length > 0 && (
+            <p className="flex items-start gap-2 rounded-panel border border-warn bg-warn-soft p-4">
+              <Icon name="info" className="mt-0.5 shrink-0 text-warn" />
+              <span>
+                <strong>ThinkTrace is not open to the public yet.</strong> Before it opens, this
+                page will also name {new Intl.ListFormat('en-GB').format(missing)}.
+              </span>
+            </p>
+          )}
+          {content}
+        </article>
+      </div>
+    </div>
   );
 }
 

@@ -153,6 +153,18 @@ describe('layout', () => {
     },
   );
 
+  it.each(['/privacy', '/terms'])('lists the parts of %s, each with a link to it', async (path) => {
+    signedInAs(null);
+    renderRoutes(routes, path);
+    const list = await screen.findByRole('navigation', { name: 'On this page' });
+    const links = within(list).getAllByRole('link');
+    const parts = within(screen.getByRole('article')).getAllByRole('heading', { level: 2 });
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual(
+      parts.map((part) => [part.textContent, `#${part.id}`]),
+    );
+    expect(new Set(parts.map((part) => part.id)).size).toBe(parts.length);
+  });
+
   it('has no accessibility violations on the home page', async () => {
     signedInAs(LEARNER);
     const { container } = renderRoutes(routes, '/');

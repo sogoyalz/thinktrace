@@ -1,11 +1,12 @@
 /**
  * A sheet: one row for each thing to work through, with its state at the end of the row. The whole
- * row opens it. The rows sit in a tray, so a page of sheets reads as one list for each subject.
+ * row opens it.
  */
 import type { ReactNode } from 'react';
 import { cx } from '../../lib/cx.ts';
 import { Icon } from './Icon.tsx';
 import { RowLink } from './Link.tsx';
+import { LIST } from './styles.ts';
 
 interface SheetProps {
   readonly label?: string;
@@ -18,7 +19,7 @@ interface SheetProps {
 export function Sheet({ label, ordered = false, className, children }: SheetProps) {
   const List = ordered ? 'ol' : 'ul';
   return (
-    <List aria-label={label} className={cx('flex flex-col gap-1.5', className)}>
+    <List aria-label={label} className={cx(LIST, className)}>
       {children}
     </List>
   );
@@ -41,7 +42,7 @@ export function SheetRow({ to, title, level, start, about, end }: SheetRowProps)
   const link = <RowLink to={to}>{title}</RowLink>;
   const Heading = level === 2 ? 'h2' : 'h3';
   return (
-    <li className="group relative flex items-center gap-3 rounded-panel border border-rule bg-surface px-3 py-3 transition-colors hover:border-pen sm:gap-4 sm:px-4">
+    <li className="group relative flex items-center gap-3 px-3 py-3 transition-colors first:rounded-t-panel last:rounded-b-panel hover:bg-rail sm:gap-4 sm:px-4">
       {start}
       <div className="flex min-w-0 flex-1 flex-col gap-x-6 gap-y-2 sm:flex-row sm:items-center">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">

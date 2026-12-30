@@ -224,13 +224,25 @@ def _matched(points: Iterable[str], statements: Sequence[Statement]) -> dict[str
     return found
 
 
+def _states_another_cost(point: str, text: str) -> bool:
+    """Both give a cost in time, or both in space, and it is not the same one."""
+    wanted, said = complexity.claims(point), complexity.claims(text)
+    for of in (complexity.TIME, complexity.SPACE):
+        costs, given = {c.cost for c in wanted if c.of == of}, {c.cost for c in said if c.of == of}
+        if costs and given and not costs & given:
+            return True
+    return False
+
+
 def _concepts(*matches: Mapping[str, Sequence[Statement]]) -> dict[Statement, str]:
-    """The first point each sentence was matched with."""
+    """The first point each sentence was matched with. The learner sees it as "Read as", so a point
+    with another cost than the sentence gives is left out: "O(n) time" is never read as "O(n^2) time"."""
     named: dict[Statement, str] = {}
     for found in matches:
         for point, statements in found.items():
             for statement in statements:
-                named.setdefault(statement, point)
+                if not _states_another_cost(point, statement.text):
+                    named.setdefault(statement, point)
     return named
 
 

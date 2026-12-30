@@ -32,8 +32,8 @@ export function PrivacyPage() {
         <li>
           If you continue with Google: the number Google gives your Google account, so that we know
           it is you next time. Google also tells us your name and e-mail address, and whether the
-          address is confirmed. We ask for nothing else, cannot see or change anything in your
-          Google account, and never see your Google password.
+          address is confirmed. It may send your profile picture along, which we do not keep. We
+          cannot see or change anything in your Google account, and never see your Google password.
         </li>
         <li>Your settings and your answers from the getting-started questions.</li>
         <li>
@@ -66,6 +66,11 @@ export function PrivacyPage() {
         </li>
         <li>The links we e-mailed you, in a form that cannot be used.</li>
         <li>Which notices you agreed to, and when.</li>
+        <li>
+          A technical log of each request: which address on the site, when, how long it took and
+          whether it worked. It has no names, internet addresses or contents, but an address can
+          hold the random number of one of your sessions.
+        </li>
       </ul>
       <h2>How the interviewer and the feedback work</h2>
       <p>
@@ -74,9 +79,9 @@ export function PrivacyPage() {
         company and no AI service reads them.
       </p>
       <p>
-        For the feedback, fixed rules on our own server on our own server compare your words, code
-        and test runs with what a good answer covers. The result is only shown to you. No decision
-        about you is based on it. If you think it is wrong, you can say so next to it.
+        For the feedback, fixed rules on our own server compare your words, code and test runs with
+        what a good answer covers. The result is only shown to you. No decision about you is based
+        on it. If you think it is wrong, you can say so next to it.
       </p>
       <h2>What ThinkTrace does not do</h2>
       <ul>
@@ -84,7 +89,9 @@ export function PrivacyPage() {
         <li>No third-party trackers or analytics.</li>
         <li>
           Your recordings and answers are not shown to other learners, and the admin pages do not
-          show them either.
+          show them either. Those show your name, your e-mail address, when you last signed in, and
+          what you write to us when you report a recording or disagree with feedback. They also
+          count how much each part of the site is used by everybody together.
         </li>
         <li>Your recordings and answers are not used to train AI models.</li>
       </ul>
@@ -98,8 +105,9 @@ export function PrivacyPage() {
           <strong>Hosting.</strong>{' '}
           {SITE.hosting ??
             'The companies that run the servers, the database and the file storage, and the country where they keep your data, will be named here.'}{' '}
-          The few people who run the servers could technically read what is stored there. They do so
-          only to fix a problem or when the law requires it.
+          These companies also see your internet address, as every host does. The few people who run
+          the servers could technically read what is stored there. They do so only to fix a problem
+          or when the law requires it.
         </li>
         <li>
           <strong>E-mail.</strong>{' '}
@@ -109,7 +117,8 @@ export function PrivacyPage() {
             <>
               {SITE.emailService ?? 'An e-mail company'} delivers our e-mails, so it handles your
               address and name. We write to you only to confirm or change your address, to reset
-              your password, and about important changes to these notices.
+              your password, to tell you when your account is connected to Google, and about
+              important changes to these notices.
             </>
           )}
         </li>
@@ -124,10 +133,14 @@ export function PrivacyPage() {
       <p>
         ThinkTrace uses two cookies, and needs both: one keeps you signed in, and one stops other
         sites from acting in your name. If you continue with Google, two more remember that you
-        started, for 10 minutes, and what Google told us until you finish, for at most 30. Your
-        theme, your time zone, how the pages were laid out for you last time, your answers to
-        chapter exercises and work that has not been sent yet are kept in your browser’s storage.
-        Signing out clears what your account left there, and asks first if something would be lost.
+        started, for 10 minutes, and what Google told us until you finish, for at most 30.
+      </p>
+      <p>
+        Your browser’s storage keeps your theme and whether you want less motion, how the pages and
+        the parts of the practice room were laid out last time, whether you agreed to recordings and
+        kept your time zone, your answers to chapter exercises, answers you have not saved, and work
+        that has not been sent yet. Signing out clears what belongs to your account, and asks first
+        if something would be lost.
       </p>
       <h2>For how long</h2>
       <ul>
@@ -143,6 +156,7 @@ export function PrivacyPage() {
         </li>
         <li>A copy of your data that you asked for: 24 hours.</li>
         <li>Counts of sign-ins and changes: about a day.</li>
+        <li>The technical log: as long as the company that hosts the site keeps such logs.</li>
         <li>Ended sign-ins and used e-mail links: 30 days.</li>
         <li>
           Backups of the database: at most {BACKUP_DAYS} days. Something you delete stays in them
@@ -164,8 +178,9 @@ export function PrivacyPage() {
         <li>
           Delete your account. Your account, practice, answers, recordings, their text and your part
           of the security log are deleted for good. What stays is a note that an account was deleted
-          and when, without saying whose. For up to a week, our list of finished work also shows the
-          random number that named your files, with nothing else about you.
+          and when, and what an administrator changed about it, such as suspending it, both without
+          saying whose it was. For up to a week, our list of finished work also shows the random
+          number that named your files, with nothing else about you.
         </li>
       </ul>
       <p>

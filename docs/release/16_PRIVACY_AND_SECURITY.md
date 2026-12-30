@@ -32,6 +32,11 @@ Eight new addresses since the audit: `/health/ready`, six for the second step, a
 | Recording: asked before the first, off by default, can be deleted alone | Before |
 | A copy of everything; deleting the account | Before |
 | Copies of the database keep deleted things for up to 30 days | Before |
+| What administrators see: name, e-mail address, last sign-in, what somebody writes in a report, and counts for everybody together | New |
+| The technical log of requests, and that the host sees internet addresses | New |
+| An e-mail when an account is connected to Google; a profile picture that Google may send is not kept | New |
+
+On 29 December every sentence of the notice and the terms was compared with the program. The notice left out the last three rows and part of what the browser keeps, and is complete now as far as this comparison can tell. The terms needed no change. The program broke one promise: after signing out, the answer about the time zone stayed in the browser. It is removed now, and a test checks it. This compares the text with the program. It does not say whether the text is enough in law.
 
 HUMAN REVIEW REQUIRED: the owner has to read the changed notice, and a lawyer should before the public gets in. The companies that host the site and send its e-mails are named when the site is built (`VITE_HOSTING`, `VITE_EMAIL_SERVICE`).
 

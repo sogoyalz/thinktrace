@@ -5,11 +5,11 @@ import { ButtonLink, TextLink } from '../components/ui/Link.tsx';
 export function NotFoundPage() {
   const { pathname } = useLocation();
   return (
-    <div className="flex max-w-prose flex-col items-start gap-4">
+    <div className="flex flex-col gap-6">
       <Band>
         <h1 className="text-4xl">Page not found</h1>
       </Band>
-      <p>
+      <p className="max-w-prose">
         There is no page at{' '}
         <code className="rounded-control bg-sunken px-1.5 py-0.5 break-all">{pathname}</code>. If
         you followed a link here, it may be out of date.

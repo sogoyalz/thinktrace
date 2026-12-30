@@ -214,6 +214,12 @@ def test_a_wrong_cost_is_not_praised(cost: str, said: str) -> None:
     assert said in finding.explanation
 
 
+def test_a_sentence_is_never_read_as_a_point_with_another_cost() -> None:
+    said = "O(n) time and O(n) space, because the map can hold every value."
+    evidence = judge("approach", record_of(said)).evidence
+    assert [(item.quote, item.concept) for item in evidence] == [(said, None)]
+
+
 def test_a_denied_cost_is_not_praised() -> None:
     assert judge("complexity", record_of("It is not O(n) time.")).level == NOT_OBSERVED
 

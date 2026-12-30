@@ -129,7 +129,7 @@ export function PracticeCatalogPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Practice problems" art="code">
+      <PageHeader title="Practice problems">
         <p>
           Solve a coding problem while you explain your thinking. Your code runs here in your
           browser, and the session is saved as you go.

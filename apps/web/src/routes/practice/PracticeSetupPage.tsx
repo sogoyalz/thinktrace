@@ -293,7 +293,7 @@ export function PracticeSetupPage() {
   const intro = detail.statement.split(/\n\s*\n/)[0] ?? '';
   return (
     <div className="flex flex-col gap-8">
-      <Band art="code">
+      <Band>
         <p className="text-sm font-semibold">
           <TextLink to="/practice">Problems</TextLink>
         </p>

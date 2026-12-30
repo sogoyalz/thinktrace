@@ -13,7 +13,7 @@ interface EmptyStateProps {
 export function EmptyState({ title, children, action, headingLevel = 2 }: EmptyStateProps) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
-    <div className="flex flex-col items-start gap-3 rounded-panel border border-dashed border-edge p-6">
+    <div className="flex flex-col items-start gap-3 rounded-panel border border-rule bg-rail p-6">
       <svg
         width="64"
         height="24"

@@ -13,6 +13,7 @@ import { browserDrafts } from '../practice/recorder/drafts.ts';
 import { deviceOutbox } from '../practice/recorder/outbox.ts';
 import type { components } from '../../lib/api/schema.ts';
 import { describeBrowser } from './describeBrowser.ts';
+import { keepUtc, keepsUtc } from '../settings/zone.ts';
 import { clearDeviceData, findOnlyHere } from './deviceData.ts';
 import { describeOnlyHere } from './onlyHere.ts';
 
@@ -127,7 +128,11 @@ describe('what an account leaves in this browser', () => {
 
   it('clears all of it and leaves other people’s work alone', async () => {
     await fill();
+    keepUtc(LEARNER.id);
+    keepUtc(OTHER);
     await clearDeviceData(LEARNER.id);
+    expect(keepsUtc(LEARNER.id)).toBe(false);
+    expect(keepsUtc(OTHER)).toBe(true);
     expect(describeOnlyHere(await findOnlyHere(LEARNER.id, 0))).toEqual([]);
     expect(browserDrafts.list(true)).toEqual(['s-theirs']);
     expect(readNote(OTHER, 'question.q1')).toBe('theirs');

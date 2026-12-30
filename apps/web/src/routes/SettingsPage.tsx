@@ -66,6 +66,8 @@ export function SettingsPage() {
         'flex flex-col gap-6',
         // On a wide screen, each panel has its name on the left and its choices on the right.
         'lg:[&>section]:grid lg:[&>section]:grid-cols-[15rem_minmax(0,40rem)] lg:[&>section]:gap-x-8 lg:[&>section]:gap-y-4',
+        // A button is as wide as its words, and not as its column.
+        'lg:[&>section>a]:justify-self-start lg:[&>section>button]:justify-self-start',
         'lg:[&>section>*]:col-start-2 lg:[&>section>:first-child]:col-start-1 lg:[&>section>:nth-child(2)]:row-start-1',
       )}
     >

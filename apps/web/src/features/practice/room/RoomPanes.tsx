@@ -322,7 +322,8 @@ function StackedPanes({ problem, notes, code, tests, interviewer }: RoomPanesPro
             else places.current.delete(name);
           }}
           tabIndex={-1}
-          className="rounded-panel focus:outline-none"
+          // Stops so close under the bar that nothing of the pane before it peeks out.
+          className="-scroll-mt-4 rounded-panel focus:outline-none"
         >
           <Pane scroll={scroll ?? true}>{pane}</Pane>
         </div>

@@ -6,6 +6,7 @@
  * evidence leads to its moment in the replay, and a learner who thinks a finding is wrong can
  * say so.
  */
+import { Fragment } from 'react';
 import { Badge, type BadgeTone } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
@@ -26,6 +27,14 @@ const TONES: Readonly<Record<FindingLevel, BadgeTone>> = {
   conflict: 'warning',
   not_observed: 'neutral',
 };
+
+const LABELS = [
+  ['found', 'The rules recognised what they look for. It does not mean that it is right.'],
+  ['partly', 'They recognised a part of it.'],
+  ['unchecked', 'They saw what you said and cannot tell whether it is right.'],
+  ['conflict', 'Something did not fit the problem, your code or a test run. Look at it again.'],
+  ['not_observed', 'They did not find it. You may have said it in your own way.'],
+] as const satisfies readonly (readonly [FindingLevel, string])[];
 
 /** What the rules cannot tell about each part. */
 const LIMITS: Readonly<Record<string, string>> = {
@@ -205,16 +214,30 @@ export function FindingsPanel({
           Feedback
         </h2>
         <p>
-          Fixed rules compare what you said, wrote and ran with what is known about this problem,
-          and show you where. This is not a grade. “Signs found” means that they recognised what
-          they look for. They can be mistaken, so read your words again yourself. “Not checked”
-          means that we saw what you said and cannot tell whether it is right. “Not observed” means
-          only that the rules did not find it: you may have said it in your own way.
+          Fixed rules compare what you said, wrote and ran with what is known about this problem.
+          This is not a grade, and they can be mistaken, so read your words again yourself.
         </p>
+        {findings.length > 0 && (
+          <>
+            {review.data?.basis != null && (
+              <p className="text-graphite">{madeFrom(review.data.basis)}</p>
+            )}
+            <details>
+              <summary className="cursor-pointer text-pen">What the labels mean</summary>
+              <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)]">
+                {LABELS.map(([level, meaning]) => (
+                  <Fragment key={level}>
+                    <dt>
+                      <Badge tone={TONES[level]}>{levelWord(level)}</Badge>
+                    </dt>
+                    <dd>{meaning}</dd>
+                  </Fragment>
+                ))}
+              </dl>
+            </details>
+          </>
+        )}
       </div>
-      {findings.length > 0 && review.data?.basis != null && (
-        <p className="max-w-prose">{madeFrom(review.data.basis)}</p>
-      )}
       <div role="status">
         {review.isPending && 'Loading the feedback…'}
         {status === 'working' && 'Your feedback is being prepared. It appears here by itself.'}

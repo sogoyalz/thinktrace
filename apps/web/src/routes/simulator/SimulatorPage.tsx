@@ -168,7 +168,7 @@ export function SimulatorPage() {
   const open = active.data?.items.find((session) => session.mode === 'simulator');
 
   const header = (
-    <PageHeader title="Interview simulator" art="interview">
+    <PageHeader title="Interview simulator">
       <p>
         A full mock interview on one problem. The interviewer opens, asks about your approach,
         watches you code and test, and closes. What they say depends on what you do.

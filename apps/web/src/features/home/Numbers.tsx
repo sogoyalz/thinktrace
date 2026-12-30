@@ -17,14 +17,11 @@ export function Numbers() {
     ['lessons to listen to', lessons.data?.length],
   ] as const;
   return (
-    <dl className="grid grid-cols-2 gap-y-6 rounded-dialog border border-rule bg-paper px-2 py-6 lg:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:flex sm:flex-wrap sm:gap-x-12">
       {figures.map(([name, value]) => (
-        <div
-          key={name}
-          className="flex flex-col-reverse px-4 lg:border-l lg:border-rule lg:first:border-l-0"
-        >
+        <div key={name} className="flex flex-col-reverse">
           <dt className="text-sm text-graphite">{name}</dt>
-          <dd className="text-3xl font-semibold tracking-[-0.02em] tabular-nums">{value ?? '–'}</dd>
+          <dd className="text-2xl font-semibold tracking-[-0.02em] tabular-nums">{value ?? '–'}</dd>
         </div>
       ))}
     </dl>

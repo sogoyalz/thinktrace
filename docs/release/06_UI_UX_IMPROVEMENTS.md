@@ -17,6 +17,19 @@ Looked at in Chrome at 1280×800, 390×844 and 320×568 (emulated), signed in as
 | Feedback: "Signs found" was not explained where it stands, and "Shares words with" was no longer true of the new rules | One line says that only fixed rules have read it, and that recognised does not mean right. "Read as: …" says what they took a sentence for | unit tests, demonstration journey | FIXED AND VERIFIED |
 | **Feedback warned about a right sentence**: "I keep each value in a map, because then I can look up the partner" (BUG-015) | "Because then" is read as a reason and not as an order. 67 casual, right sentences for all 30 problems: 1 warned about before, 0 now | API tests | FIXED AND VERIFIED |
 
-The colours, type, drawings and panels are the same as before. Whether people find their way better is for the test group to say: HUMAN REVIEW REQUIRED.
+## A new look for the whole site, 29 December 2026
+
+| What was wrong | What it is now | Checked by | Status |
+|---|---|---|---|
+| Every page was a set of floating boxes on grey, with round corners and a decorative drawing in the title | One white sheet with thin lines, smaller corners, and lists whose rows belong together. No drawings in titles | pictures at 1280×800 and 390×844, light and dark | FIXED AND VERIFIED |
+| Front page: the first screen had no clear way in, and what the product does came late | What it is, both ways in and an example on the first screen; then how one practises, a replay, and what there is | pictures, journeys | FIXED AND VERIFIED |
+| Signing in and up: a form alone | The form beside an example of a session | pictures, journeys | FIXED AND VERIFIED |
+| The front page had no proper end | A footer with the parts of the site, the legal pages and who runs it | pictures | FIXED AND VERIFIED |
+| Privacy and terms: long pages without a way around | A list of their parts that leads to each | unit test | FIXED AND VERIFIED |
+| Interview on a phone: a press on "Notes" left a strip of the part above under the bar, with half-hidden buttons (this redesign made it worse, and a journey found it) | The part stops close under the bar | journey | FIXED AND VERIFIED |
+| Feedback: a long introduction before the first finding | Two sentences; what the labels mean opens on request | unit tests, journey | FIXED AND VERIFIED |
+| **"Read as" could name another cost than the learner's**: "O(n) time and O(n) space" was read as "brute force … O(n^2) time" | A point with another cost is never shown for a sentence that names one. No judgement changed | API test | FIXED AND VERIFIED |
+
+The blue pen, the yellow marker, the typefaces and the dark session are the same as before. Whether people find their way better is for the test group to say: HUMAN REVIEW REQUIRED.
 
 Seen and left: the review page is long on a phone (six parts, each with its evidence). It is the page people come to read, and the next step stands first.
