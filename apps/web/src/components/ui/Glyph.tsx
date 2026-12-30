@@ -174,11 +174,11 @@ export function GlyphTile({
     <span
       aria-hidden="true"
       className={cx(
-        'inline-flex size-12 shrink-0 items-center justify-center rounded-control bg-pen-soft text-pen',
+        'inline-flex size-10 shrink-0 items-center justify-center rounded-control bg-pen-soft text-pen',
         className,
       )}
     >
-      <svg viewBox="0 0 48 48" focusable="false" className="size-8">
+      <svg viewBox="0 0 48 48" focusable="false" className="size-7">
         <path d={lit} fill="var(--tt-mark)" />
         <path
           d={line + lit}

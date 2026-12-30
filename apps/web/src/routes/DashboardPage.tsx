@@ -7,6 +7,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { type ReactNode, useId } from 'react';
 import { Badge } from '../components/ui/Badge.tsx';
 import { ErrorState } from '../components/ui/ErrorState.tsx';
+import { Icon } from '../components/ui/Icon.tsx';
 import { ButtonLink, RowLink, TextLink } from '../components/ui/Link.tsx';
 import { ProgressBar } from '../components/ui/ProgressBar.tsx';
 import { ProgressRing } from '../components/ui/ProgressRing.tsx';
@@ -116,7 +117,7 @@ function Today({ summary }: { readonly summary: Summary }) {
             value={today.minutes}
             max={goal}
             label="Minutes practised today"
-            size={88}
+            size={72}
           />
         )}
         <div className="flex flex-col gap-1">
@@ -184,16 +185,19 @@ function Suggestions({ newHere }: { readonly newHere: boolean }) {
               <TextLink to="/drills">the drills</TextLink>.
             </p>
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="-mx-5 divide-y divide-rule border-y border-rule sm:-mx-6">
               {found.map((item) => (
                 <li
                   key={item.rule}
-                  className="relative flex flex-col gap-1 rounded-control bg-pen-soft p-4 transition-colors hover:bg-sunken"
+                  className="group relative flex items-center gap-4 px-5 py-3 transition-colors hover:bg-rail sm:px-6"
                 >
-                  <RowLink to={targetPath(item.target, due.data?.items ?? [])}>
-                    {item.title}
-                  </RowLink>
-                  <p className="max-w-prose text-sm text-graphite">Because {item.reason}</p>
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <RowLink to={targetPath(item.target, due.data?.items ?? [])}>
+                      {item.title}
+                    </RowLink>
+                    <p className="text-sm text-graphite">Because {item.reason}</p>
+                  </div>
+                  <Icon name="chevron-right" size={18} className="shrink-0 text-graphite" />
                 </li>
               ))}
             </ul>

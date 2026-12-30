@@ -1,5 +1,5 @@
-import { TextLink } from '../../components/ui/Link.tsx';
-import { SITE } from '../../lib/siteFacts.ts';
+import { ExternalLink, TextLink } from '../../components/ui/Link.tsx';
+import { REPOSITORY, SITE } from '../../lib/siteFacts.ts';
 import { Contact, InfoPage } from './InfoPage.tsx';
 
 export function AboutPage() {
@@ -26,9 +26,10 @@ export function AboutPage() {
       </ul>
       <h2>Who makes it</h2>
       <p>
-        {SITE.operator ?? 'A single developer'} makes and runs ThinkTrace. It started from a simple
-        observation: many people can solve a problem but struggle to talk through it, and few places
-        let them practise that.
+        ThinkTrace is an independent student project. {SITE.operator ?? 'One student'} designs,
+        builds and runs it alone, without a company behind it. It started from a simple observation:
+        many people can solve a problem but struggle to talk through it, and few places let them
+        practise that. The source is <ExternalLink href={REPOSITORY}>open on GitHub</ExternalLink>.
       </p>
       <p>
         The problems are original. The lessons, questions and answers were drafted with the help of

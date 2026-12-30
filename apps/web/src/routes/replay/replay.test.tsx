@@ -342,7 +342,8 @@ describe('the review of a session', () => {
           ],
         } satisfies Review),
     });
-    expect(await screen.findByText('Some signs')).toBeVisible();
+    const parts = await screen.findByRole('list', { name: 'Feedback on each part' });
+    expect(within(parts).getByText('Some signs')).toBeVisible();
     expect(screen.queryByText(/Only fixed rules have read this/)).not.toBeInTheDocument();
   });
 

@@ -50,7 +50,7 @@ function AnswerCard({ answer, current, playing, moving, take, rate, onPlay }: An
     <li
       aria-current={current && playing ? 'step' : undefined}
       className={cx(
-        'flex flex-col gap-3 rounded-panel border bg-surface p-4 transition-colors sm:p-5',
+        'flex flex-col gap-2.5 rounded-panel border bg-surface p-4 transition-colors',
         current && playing ? 'border-pen' : 'border-rule',
       )}
     >
@@ -66,7 +66,7 @@ function AnswerCard({ answer, current, playing, moving, take, rate, onPlay }: An
           <Icon name="sound" size={18} />
         </Button>
       </div>
-      <div aria-hidden="true" className="relative h-9">
+      <div aria-hidden="true" className="relative h-8">
         <Bars from={from} className="bg-edge/50 forced-colors:bg-[GrayText]" />
         {current && (
           <span
@@ -82,7 +82,7 @@ function AnswerCard({ answer, current, playing, moving, take, rate, onPlay }: An
           </span>
         )}
       </div>
-      <p className="text-lg leading-snug">“{turn.text}”</p>
+      <p className="leading-snug">“{turn.text}”</p>
       <p className="mt-auto text-sm text-graphite">{why}</p>
     </li>
   );
@@ -103,27 +103,27 @@ export function WeakAndStrong() {
   return (
     <section
       aria-labelledby="hear-heading"
-      className="mx-auto flex w-full max-w-4xl flex-col gap-4 rounded-dialog border border-rule bg-paper p-3 text-left sm:p-5"
+      className="flex w-full flex-col gap-4 rounded-dialog border border-rule bg-rail p-3 sm:p-5"
     >
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Button
-          onClick={() => {
-            setOnly(undefined);
-            player.toggle();
-          }}
-          className="min-h-12 px-5"
-        >
-          <Icon name={playing ? 'pause' : 'play'} size={20} />
-          {playing ? 'Pause' : finished ? 'Hear them again' : 'Hear the difference'}
-        </Button>
-        <div className="min-w-0 flex-1 basis-64">
+        <div className="min-w-0 flex-1 basis-48">
           <h2 id="hear-heading" className="text-lg">
             “How would you start?”
           </h2>
           <p className="text-sm text-graphite">The same question, answered twice in 12 seconds.</p>
         </div>
+        <Button
+          onClick={() => {
+            setOnly(undefined);
+            player.toggle();
+          }}
+          variant="secondary"
+        >
+          <Icon name={playing ? 'pause' : 'play'} size={20} />
+          {playing ? 'Pause' : finished ? 'Hear them again' : 'Hear the difference'}
+        </Button>
       </div>
-      <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
         {ANSWERS.map((answer, at) => (
           <AnswerCard
             key={answer.name}

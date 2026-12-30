@@ -1,13 +1,14 @@
-import { TextLink } from '../../components/ui/Link.tsx';
-import { MINIMUM_AGE, NO_EMAIL, SITE } from '../../lib/siteFacts.ts';
+import { ExternalLink, TextLink } from '../../components/ui/Link.tsx';
+import { MINIMUM_AGE, NO_EMAIL, REPOSITORY, SITE } from '../../lib/siteFacts.ts';
 import { Contact, InfoPage } from './InfoPage.tsx';
 
 export function TermsPage() {
   return (
     <InfoPage title="Terms of use" legal>
       <p>
-        These terms are an agreement between you and {SITE.operator ?? 'the owner of ThinkTrace'}{' '}
-        (“we”), who provides ThinkTrace. By creating an account, you accept them.
+        ThinkTrace is an independent student project and not a company. These terms are an agreement
+        between you and {SITE.operator ?? 'its owner'} (“we”), who builds and runs it alone. By
+        creating an account, you accept them.
       </p>
       <h2>What ThinkTrace is for</h2>
       <p>
@@ -57,15 +58,17 @@ export function TermsPage() {
       </p>
       <h2>What we provide</h2>
       <p>
-        The lessons, problems, recordings and the site itself belong to us or to those who let us
-        use them. You may use them for your own practice. Please do not copy them to publish or sell
-        elsewhere.
+        You may use everything here for your own practice. The code and the written lessons,
+        problems and questions are{' '}
+        <ExternalLink href={REPOSITORY}>published with their licences</ExternalLink>, which say what
+        else you may do with them. The recordings, the name and the logo are not part of that:
+        please do not copy or publish them.
       </p>
       <h2>Availability and changes to the site</h2>
       <p>
-        We try to keep ThinkTrace working, but cannot promise that it is always available or free of
-        errors. Parts of it may change or end. If we close it for good, we tell you in advance, so
-        that you can download your data.
+        One person looks after ThinkTrace. We try to keep it working, but cannot promise that it is
+        always available or free of errors. Parts of it may change or end. If we close it for good,
+        we tell you in advance, so that you can download your data.
       </p>
       <h2>Our responsibility</h2>
       <p>

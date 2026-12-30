@@ -49,8 +49,8 @@ What must be true before learners come in. Nothing here is ticked by a program: 
 
 ## 5. Legal and privacy
 
-- [ ] Terms and privacy notice reviewed, if possible by a lawyer. They are not legal advice.
-- [ ] `apps/web/src/lib/siteFacts.ts` is filled in. The owner, the contact address and the law are there; the hosts with the country of the data, and the e-mail company, come from `VITE_HOSTING` and `VITE_EMAIL_SERVICE` when the website is built. Somebody reads the contact address. The note "not open to the public yet" then goes away by itself.
+- [ ] Terms and privacy notice read by the owner: is every sentence true? For a small beta by invitation that is the step to take. Before sign-up opens to everybody, ask somebody who knows the law; many universities have a free legal service for students. The texts are not legal advice.
+- [ ] `apps/web/src/lib/siteFacts.ts` is filled in. The owner, the contact address and the law are there; the hosts with the country of the data, and the e-mail service, come from `VITE_HOSTING` and `VITE_EMAIL_SERVICE` when the website is built. Somebody reads the contact address. The note "not open to the public yet" then goes away by itself.
 - [ ] `LEGAL_DATE` there, and the versions in `legal.ts`, are the date of the final texts.
 - [ ] Old backups are really deleted within `BACKUP_DAYS`.
 - [ ] The same contact address is in `.github/SECURITY.md`.

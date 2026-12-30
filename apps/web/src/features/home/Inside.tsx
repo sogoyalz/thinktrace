@@ -1,6 +1,7 @@
 /**
- * What is on the site, as sheets that open the real thing: the first problems, the question sets,
- * the drills and the course. The numbers are counted from the content, never written in.
+ * What is on the site: how much of each, and sheets that open the real thing (the first problems,
+ * the question sets, the drills and the course). The numbers are counted from the content, never
+ * written in.
  */
 import type { ReactNode } from 'react';
 import { ErrorState } from '../../components/ui/ErrorState.tsx';
@@ -12,6 +13,7 @@ import { Tabs } from '../../components/ui/Tabs.tsx';
 import { formatMinutes } from '../../lib/format.ts';
 import { isDrillModule } from '../drills/api.ts';
 import { ALL_PROBLEMS, count } from './counts.ts';
+import { Numbers } from './Numbers.tsx';
 import { useLessons } from '../learn/api.ts';
 import { lessonPath, shortTitle } from '../learn/labels.ts';
 import { useProblems } from '../practice/api.ts';
@@ -172,22 +174,25 @@ function Course() {
 
 export function Inside() {
   return (
-    <Tabs
-      label="What you can practise"
-      items={[
-        { id: 'problems', label: 'Problems', content: <Problems /> },
-        {
-          id: 'questions',
-          label: 'Questions',
-          content: <Modules root="/questions" many="questions" belongs={isQuestionModule} />,
-        },
-        {
-          id: 'drills',
-          label: 'Drills',
-          content: <Modules root="/drills" many="drills" belongs={isDrillModule} />,
-        },
-        { id: 'course', label: 'The course', content: <Course /> },
-      ]}
-    />
+    <div className="flex flex-col gap-8">
+      <Numbers />
+      <Tabs
+        label="What you can practise"
+        items={[
+          { id: 'problems', label: 'Problems', content: <Problems /> },
+          {
+            id: 'questions',
+            label: 'Questions',
+            content: <Modules root="/questions" many="questions" belongs={isQuestionModule} />,
+          },
+          {
+            id: 'drills',
+            label: 'Drills',
+            content: <Modules root="/drills" many="drills" belongs={isDrillModule} />,
+          },
+          { id: 'course', label: 'The course', content: <Course /> },
+        ]}
+      />
+    </div>
   );
 }

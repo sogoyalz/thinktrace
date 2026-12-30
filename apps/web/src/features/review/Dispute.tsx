@@ -56,7 +56,7 @@ export function Dispute({
         <Button
           variant="ghost"
           size="sm"
-          className="self-start"
+          className="-ml-3 self-start"
           onClick={() => {
             dispute.reset();
             setReason(finding.dispute_reason ?? '');

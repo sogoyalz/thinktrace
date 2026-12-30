@@ -74,7 +74,7 @@ function CourseSection({ lessons }: { readonly lessons: readonly LessonSummary[]
             start={
               <span
                 aria-hidden="true"
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-pen-soft font-semibold text-pen tabular-nums"
+                className="w-7 shrink-0 text-right text-graphite tabular-nums"
               >
                 {at + 1}
               </span>
@@ -215,7 +215,7 @@ function Started({ lessons }: { readonly lessons: readonly LessonSummary[] }) {
   return (
     <section
       aria-labelledby="started-heading"
-      className="flex flex-col gap-3 rounded-panel bg-pen-soft p-5"
+      className="flex flex-col gap-3 rounded-panel border border-rule bg-rail p-5"
     >
       <h2 id="started-heading" className="text-xl">
         Carry on where you left off
@@ -242,7 +242,7 @@ export function LearnPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Learn" art="voice">
+      <PageHeader title="Learn">
         <p>
           Hear and read how a clear explanation sounds before you give your own. Every lesson has
           its full words on the page.

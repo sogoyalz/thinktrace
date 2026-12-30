@@ -29,7 +29,7 @@ export function StatusPage({ apiBaseUrl = API_BASE_URL }: { readonly apiBaseUrl?
   }, [apiBaseUrl]);
 
   return (
-    <div className="flex max-w-prose flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <Band>
         <h1 className="text-4xl">System status</h1>
       </Band>

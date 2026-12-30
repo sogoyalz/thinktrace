@@ -46,7 +46,7 @@ function NavLinks({ signedIn, place }: { readonly signedIn: boolean; readonly pl
       className={cx(
         'flex',
         place === 'menu' ? 'flex-col gap-1' : 'items-center gap-0.5',
-        place === 'side' && 'xl:flex-col xl:items-stretch xl:gap-1',
+        place === 'side' && 'xl:flex-col xl:items-stretch xl:gap-0.5',
       )}
     >
       {NAV.filter((item) => signedIn || item.signedInOnly !== true).map((item) => {
@@ -58,7 +58,7 @@ function NavLinks({ signedIn, place }: { readonly signedIn: boolean; readonly pl
               aria-current={isOpen ? 'page' : undefined}
               className={cx(
                 'flex min-h-11 items-center gap-2 rounded-control px-3 font-medium whitespace-nowrap no-underline transition-colors',
-                place === 'side' && 'xl:gap-3',
+                place === 'side' && 'xl:min-h-10 xl:gap-3',
                 place === 'narrow row' && signedIn && 'max-xl:px-2',
                 isOpen ? 'bg-pen-soft text-ink' : 'text-graphite hover:bg-sunken hover:text-ink',
               )}
@@ -269,8 +269,8 @@ function UserArea({ side }: { readonly side: boolean }) {
 }
 
 /**
- * The site's menu: a floating bar at the top of the front page and in the practice room, and a
- * panel down the side of every other page once the window is wide enough for both.
+ * The site's menu: a bar across the top of the front page and the practice room, and a rail down
+ * the side of every other page once the window is wide enough for both.
  */
 export function Header() {
   const signedIn = useShell().shape !== 'signed out';
@@ -279,17 +279,17 @@ export function Header() {
   return (
     <header
       className={cx(
-        side && 'xl:sticky xl:top-2 xl:h-[calc(100dvh-1rem)] xl:w-60 xl:shrink-0',
-        layout === 'front' &&
-          'mx-auto w-full max-w-[74rem] px-2 pt-2 sm:px-4 lg:sticky lg:top-0 lg:z-20 lg:pt-4',
-        layout === 'wide' && 'px-2 pt-2',
+        'border-b border-rule bg-paper',
+        side &&
+          'xl:sticky xl:top-0 xl:h-dvh xl:w-60 xl:shrink-0 xl:border-r xl:border-b-0 xl:bg-rail',
+        layout === 'front' && 'lg:sticky lg:top-0 lg:z-20',
       )}
     >
       <div
         className={cx(
-          'flex min-h-14 flex-wrap items-center gap-x-2 rounded-dialog border border-rule bg-surface px-3 py-1 sm:gap-x-3 sm:px-4',
-          side && 'xl:h-full xl:flex-col xl:flex-nowrap xl:items-stretch xl:gap-4 xl:px-3 xl:py-4',
-          layout === 'front' && 'shadow-lift',
+          'flex min-h-14 flex-wrap items-center gap-x-2 px-4 py-1 sm:gap-x-3 sm:px-6',
+          side && 'xl:h-full xl:flex-col xl:flex-nowrap xl:items-stretch xl:gap-3 xl:px-3 xl:py-3',
+          layout === 'front' && 'mx-auto min-h-16 max-w-6xl',
         )}
       >
         <Link
@@ -309,7 +309,7 @@ export function Header() {
           aria-label="Main"
           className={cx(
             'hidden lg:block',
-            side && 'xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:border-t xl:border-rule xl:pt-4',
+            side && 'xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:pt-1',
           )}
         >
           <NavLinks

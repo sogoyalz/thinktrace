@@ -75,15 +75,16 @@
  *   .studio     the replay and code panels, dark in both themes;
  *   .off-field  back to the page's own tokens, for a menu or a dialog that opens inside one.
  *
- * From back to front: base is the window, paper the panel a page sits in, surface a card on it.
+ * The page is one flat sheet: paper is the page, rail the menu beside it, surface a card on it and
+ * sunken what is set into it. Lines divide; only what floats above the page has a shadow.
  */
 :root,
 .off-field {
   color-scheme: light;
-  --tt-base: #e9ebf0;
-  --tt-paper: #f7f8fa;
+  --tt-paper: #ffffff;
+  --tt-rail: #f7f8fa;
   --tt-surface: #ffffff;
-  --tt-sunken: #edeff3;
+  --tt-sunken: #f1f3f6;
   --tt-ink: #15171c;
   --tt-graphite: #525866;
   --tt-rule: #dcdfe6;
@@ -106,7 +107,7 @@
   --tt-bad-soft: #fde7e4;
   --tt-warn: #855600;
   --tt-warn-soft: #fff0cc;
-  --tt-shadow: 0 24px 48px -24px rgb(20 24 36 / 0.3);
+  --tt-shadow: 0 12px 32px -12px rgb(20 24 36 / 0.24);
 }
 
 /* Dark values appear twice: for an explicit choice, and for "system" on a dark OS. Keep them in step. */
@@ -114,7 +115,7 @@
 :root[data-theme='dark'] .off-field,
 .studio {
   color-scheme: dark;
-  --tt-base: #060608;
+  --tt-rail: #0a0b0d;
   --tt-paper: #0f1012;
   --tt-surface: #17181b;
   --tt-sunken: #0a0b0d;
@@ -147,7 +148,7 @@
   :root:not([data-theme='light']),
   :root:not([data-theme='light']) .off-field {
     color-scheme: dark;
-    --tt-base: #060608;
+    --tt-rail: #0a0b0d;
     --tt-paper: #0f1012;
     --tt-surface: #17181b;
     --tt-sunken: #0a0b0d;
@@ -184,6 +185,7 @@
 
 @theme inline {
   --color-paper: var(--tt-paper);
+  --color-rail: var(--tt-rail);
   --color-surface: var(--tt-surface);
   --color-sunken: var(--tt-sunken);
   --color-ink: var(--tt-ink);
@@ -226,17 +228,17 @@
   --text-xl--line-height: 1.3;
   --text-2xl: 1.5rem;
   --text-2xl--line-height: 1.25;
-  --text-3xl: clamp(1.625rem, 1.45rem + 0.7vw, 2rem);
+  --text-3xl: clamp(1.5rem, 1.4rem + 0.5vw, 1.75rem);
   --text-3xl--line-height: 1.2;
-  /* The title of a section's own page, and the front page's headline. */
-  --text-4xl: clamp(1.875rem, 1.6rem + 1vw, 2.375rem);
+  /* The title of a page, and the front page's headline. */
+  --text-4xl: clamp(1.75rem, 1.6rem + 0.6vw, 2.125rem);
   --text-4xl--line-height: 1.15;
-  --text-5xl: clamp(2.25rem, 1.5rem + 2.8vw, 3.75rem);
-  --text-5xl--line-height: 1.08;
+  --text-5xl: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+  --text-5xl--line-height: 1.06;
 
-  --radius-control: 0.625rem;
-  --radius-panel: 1rem;
-  --radius-dialog: 1.25rem;
+  --radius-control: 0.375rem;
+  --radius-panel: 0.5rem;
+  --radius-dialog: 0.75rem;
 
   --ease-pen: cubic-bezier(0.2, 0, 0, 1);
 }
@@ -272,10 +274,10 @@
 
 @layer base {
   html {
-    background-color: var(--tt-base);
+    background-color: var(--tt-paper);
     color: var(--tt-ink);
-    /* What is scrolled to stays clear of the front page's floating header. */
-    scroll-padding-top: 6rem;
+    /* What is scrolled to stays clear of the front page's header. */
+    scroll-padding-top: 5rem;
     font-family: var(--font-sans);
     font-size: 100%;
     -webkit-text-size-adjust: 100%;

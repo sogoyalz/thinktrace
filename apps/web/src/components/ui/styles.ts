@@ -42,7 +42,7 @@ export const CONTROL =
  */
 export const LIST = 'divide-y divide-rule rounded-panel border border-rule bg-surface';
 export const ROW =
-  'relative px-4 py-4 transition-colors first:rounded-t-panel last:rounded-b-panel hover:bg-pen-soft/45 sm:px-5';
+  'relative px-4 py-4 transition-colors first:rounded-t-panel last:rounded-b-panel hover:bg-rail sm:px-5';
 export const ROW_LINK =
   'font-semibold text-ink no-underline underline-offset-[0.2em] after:absolute after:inset-0 hover:text-pen hover:underline';
 export const ROW_EXTRA = 'relative z-10';

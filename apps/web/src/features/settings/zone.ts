@@ -41,3 +41,12 @@ export function keepUtc(userId: string): void {
     // It is asked again next time.
   }
 }
+
+/** When the learner signs out: nothing of the account stays in this browser. */
+export function forgetZoneAnswer(userId: string): void {
+  try {
+    localStorage.removeItem(KEY + userId);
+  } catch {
+    // Nothing was kept.
+  }
+}
