@@ -1,14 +1,15 @@
 """The active content release, and HTTP caching keyed by it.
 
 Content only changes when the owner activates a new release, so every content response carries
-an ETag made of the release id and the API version. Anonymous responses may be cached publicly
-for five minutes; a client that sends the ETag back in If-None-Match gets 304 Not Modified
-without the content being read again. Responses for a signed-in user include their progress,
-so they are private and carry no ETag.
+an ETag made of the release id and the build of the API: a new build may shape the same content
+differently. Anonymous responses may be cached publicly for five minutes; a client that sends the
+ETag back in If-None-Match gets 304 Not Modified without the content being read again. Responses
+for a signed-in user include their progress, so they are private and carry no ETag.
 """
 
 from __future__ import annotations
 
+import os
 import uuid
 from typing import Annotated
 
@@ -46,7 +47,9 @@ async def active_release_id(db: AsyncSession) -> uuid.UUID:
 
 
 def content_etag(release_id: uuid.UUID) -> str:
-    return f'"{release_id.hex}-{__version__}"'
+    # Two deployments can have the same version, so the commit counts when it is known.
+    build = "-".join(part for part in (__version__, os.environ.get("SOURCE_COMMIT", "")[:12]) if part)
+    return f'"{release_id.hex}-{build}"'
 
 
 def etag_matches(if_none_match: str | None, etag: str) -> bool:
