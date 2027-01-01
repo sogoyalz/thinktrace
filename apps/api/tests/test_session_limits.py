@@ -262,6 +262,17 @@ async def test_ending_at_once_counts_the_session_once(crowd: Make, db_engine: As
         assert await db.scalar(select(func.count()).select_from(Job)) == 1
 
 
+async def test_a_lesson_finished_many_times_at_once_counts_once(crowd: Make, db_engine: AsyncEngine) -> None:
+    """A double click, or the same lesson open in two tabs."""
+    ada = await crowd()
+    lesson = (await ada.client.get("/api/v1/lessons")).json()[0]["id"]
+    body = {"last_turn_index": 0, "completed": True}
+    answers = await asyncio.gather(*(ada.send("POST", f"/lessons/{lesson}/progress", body) for _ in range(8)))
+    assert [a.status_code for a in answers] == [200] * 8
+    async with AsyncSession(db_engine) as db:
+        assert (await db.scalars(select(DailyActivity.minutes))).all() == [1]
+
+
 async def test_one_batch_sent_at_once_is_stored_once(crowd: Make, db_engine: AsyncEngine) -> None:
     ada = await crowd()
     sid = (await ada.start())["id"]
