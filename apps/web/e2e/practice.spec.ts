@@ -111,6 +111,8 @@ test('pick a problem, code, run, submit, reload and finish', async ({ page }) =>
   await page.getByRole('searchbox', { name: 'Search problems' }).fill('pair sum');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/q=pair\+sum/);
+  // The full list stays until the answer is here; a press before that could land beside the link.
+  await expect(page.getByText(/^Showing .* of 30 problems$/)).toHaveCount(0);
   await page.getByRole('link', { name: 'Pair Sum', exact: true }).click();
 
   // Setup: the defaults, then start.

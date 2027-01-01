@@ -65,18 +65,26 @@ export async function noticeSignedOut(client: QueryClient): Promise<boolean> {
   return true;
 }
 
-/** Ends the sign-in. features/account/useLeave.tsx also looks after what is in this browser. */
+/**
+ * Ends the sign-in. features/account/useLeave.tsx also looks after what is in this browser. Only the
+ * server can take the sign-in cookie back, so when it was not reached the learner is still signed
+ * in, and the pages go on saying so.
+ */
 export function useSignOut() {
   const client = useQueryClient();
+  const over = () => {
+    forgetCsrfToken();
+    switchUser(client, null);
+  };
   return useMutation({
     mutationFn: async ({ everywhere }: { everywhere: boolean }) => {
       if (everywhere) {
         await call(api.POST('/api/v1/me/sessions/sign-out', { body: { keep_this_one: false } }));
       } else await call(api.POST('/api/v1/auth/logout'));
     },
-    onSettled: () => {
-      forgetCsrfToken();
-      switchUser(client, null);
+    onSuccess: over,
+    onError: (error) => {
+      if (isApiError(error) && error.kind === 'not_signed_in') over();
     },
   });
 }

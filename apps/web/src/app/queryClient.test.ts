@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { ApiError, networkError } from '../lib/api/errors.ts';
 import { createQueryClient, shouldRetry } from './queryClient.ts';
 
@@ -33,4 +34,18 @@ it('reads the dashboard again after anything is saved', async () => {
     .execute(undefined);
   expect(client.getQueryState(['dashboard', 'summary'])?.isInvalidated).toBe(true);
   expect(client.getQueryState(['problems'])?.isInvalidated).toBe(false);
+});
+
+it('tries a press at once without a connection, and never sends it later', async () => {
+  const client = createQueryClient();
+  const send = vi.fn(() => Promise.reject(networkError(null)));
+  onlineManager.setOnline(false);
+  try {
+    const press = client.getMutationCache().build(client, { mutationFn: send }).execute(undefined);
+    await expect(press).rejects.toMatchObject({ kind: 'network' });
+  } finally {
+    onlineManager.setOnline(true);
+  }
+  await client.resumePausedMutations();
+  expect(send).toHaveBeenCalledTimes(1);
 });

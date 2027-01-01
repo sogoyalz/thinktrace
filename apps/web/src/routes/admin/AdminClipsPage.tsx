@@ -30,6 +30,7 @@ import { downloadFile } from '../../lib/download.ts';
 import { formatClock } from '../../lib/format.ts';
 import { useLastPage } from '../../lib/useLastPage.ts';
 import { toast } from '../../stores/toasts.ts';
+import { useSearchText } from '../../lib/useSearchText.ts';
 
 const SHOW = [
   { value: 'needs', label: 'Needs listening' },
@@ -127,7 +128,7 @@ function ClipRow({ clip }: { readonly clip: Clip }) {
 export function AdminClipsPage() {
   const filters = useFilters();
   const search = filters.get('q');
-  const [typed, setTyped] = useState(search);
+  const [typed, setTyped] = useSearchText(search);
   const [exporting, setExporting] = useState(false);
   const options = useClipFilterOptions().data;
   const settings = useSettings().data;

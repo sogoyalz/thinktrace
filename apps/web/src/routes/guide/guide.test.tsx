@@ -46,7 +46,10 @@ describe('the guide and the common questions', () => {
     signedInAs(null);
     renderRoutes(routes, `/guide/${part.id}`);
     expect(await screen.findByRole('heading', { level: 1, name: part.title })).toBeInTheDocument();
-    expect(document.title).toBe(`${part.title} | ThinkTrace`);
+    // The title follows just after the heading.
+    await waitFor(() => {
+      expect(document.title).toBe(`${part.title} | ThinkTrace`);
+    });
     const text = screen.getByRole('article');
     expect(within(text).getByRole('heading', { name: 'Sources' })).toBeInTheDocument();
     const next = GUIDE_PARTS[GUIDE_PARTS.indexOf(part) + 1];

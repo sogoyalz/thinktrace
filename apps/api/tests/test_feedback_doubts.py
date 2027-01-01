@@ -112,6 +112,25 @@ def test_a_cost_is_doubted_only_when_it_does_not_go_with_what_was_named(problem:
 
 
 @pytest.mark.parametrize(
+    ("words", "praised"),
+    [
+        ("Two strings are anagrams exactly when their sorted letters are equal.", True),
+        ("Two strings are anagrams if and only if their sorted forms are the same.", True),
+        ("If the sorted letters are equal then the strings are anagrams.", True),
+        ("Two strings are anagrams exactly when their sorted letters are different.", False),
+        ("Two strings are anagrams exactly when their sorted letters are not equal.", False),
+        ("Two strings are anagrams exactly when they have the same length.", False),
+        ("The strings are not anagrams if their sorted letters are equal.", False),
+        ("If the sorted letters are the same, the strings are not anagrams.", False),
+    ],
+)
+def test_sorted_letters_are_a_reason_for_anagrams(words: str, praised: bool) -> None:
+    findings = evaluate(load_facts("anagram-check"), record_of(words))
+    level = next(f.level for f in findings if f.criterion_id == "correctness")
+    assert (level == "found") is praised
+
+
+@pytest.mark.parametrize(
     ("loops", "over_itself"),
     [
         ("for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            pass", True),

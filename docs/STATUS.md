@@ -57,23 +57,23 @@ The words are drafts made with AI help. The voices are made by a computer.
 
 ## Checks
 
-Run on one Mac (Apple M5, 16 GB). The tests, journeys, types, speed and packages: 30 December 2026, except Firefox, Linux, the speech model and the rehearsal, 29 December ([release/19](release/19_REGRESSION_RESULTS.md)). The rest: 22 December, unless it says otherwise.
+Run on one Mac (Apple M5, 16 GB). The tests, journeys, types, speed, packages and a rehearsal: 31 December 2026, except Linux and the speech model, 29 December ([release/19](release/19_REGRESSION_RESULTS.md)). The rest: 22 December, unless it says otherwise.
 
 | Check | Result |
 |---|---|
-| API tests, with a real database | 1,654 passed on a computer without the speech model, 18 skipped there |
-| Website unit tests | 1,026 passed |
+| API tests, with a real database | 1,664 passed on a computer without the speech model, 18 skipped there |
+| Website unit tests | 1,045 passed |
 | Content and tool tests | 1,464 passed |
-| Browser journeys in Chrome | 102 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
+| Browser journeys in Chrome | 101 passed, 2 skipped: the two for spoken words, which need the speech model |
 | The same journeys in WebKit, Safari's engine | On the Mac 98 passed, 4 skipped. On Linux 83 passed, 14 skipped: that build cannot record |
-| The same journeys in Firefox | On the Mac 98 passed, 4 skipped, on 30 December. In a Linux container 93 passed, 4 skipped ([release/10](release/10_CROSS_BROWSER_TESTING.md) says which and why) |
+| The same journeys in Firefox | On the Mac 98 passed, 4 skipped. In a Linux container 93 passed, 4 skipped ([release/10](release/10_CROSS_BROWSER_TESTING.md) says which and why) |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; a second recogniser agrees, apart from eight doubtful clips ([MANUAL_TESTING.md](MANUAL_TESTING.md)); ten heard by the owner (eight approved, two to record again), 2,272 heard by nobody |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
 | Secrets in the files and the history of this branch | None found, by Gitleaks 8.30.1 and by a search of our own, on 23 December 2026. The commits of 24 December: only by a search of our own |
 | Rehearsal: image, https, database, worker, bucket, mail, sound on and off, backup and restore, going back a version | Passed on 23 December 2026, on this Mac, twice; the second time on `ffe4712`. Passed again on 24 December with the core product work. Going back to `17e3baa` needs one more step, `db downgrade 0016`, which was found and rehearsed then. A fourth time on `7fc5dd9`, going back to `7d52e31`: passed. A fifth on `2b3ac04`, going back to `7fc5dd9`: passed. A sixth on 28 December and more on 29 December, going back to `668ed9d`: passed. Since then it also freezes and loses the database, and opens finished interviews after going back. Work in a folder that Docker can see; in a temporary folder it stops at the web server |
 | A fresh copy of the repository, without recordings or keys | Set up in one command, passes every check (18 API tests skipped: the optional speech package), and a new learner's way through the site works ([release/19](release/19_REGRESSION_RESULTS.md)) |
-| Coverage of the API | 97.4% of lines, 84.2% of branches, measured before the last small changes. The website is not measured |
+| Coverage | API: 96% of lines and branches together. Website: 93% of lines, 86% of branches, by its unit tests alone. Measured on 31 December 2026, before the last small changes |
 
 These were run on this Mac.
 

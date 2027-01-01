@@ -32,6 +32,7 @@ import { CodeBlock } from '../../features/questions/CodeBlock.tsx';
 import { messageFor } from '../../lib/api/errors.ts';
 import { formatWhen } from '../../lib/format.ts';
 import { toast } from '../../stores/toasts.ts';
+import { useSearchText } from '../../lib/useSearchText.ts';
 
 function releaseName(release: Release): string {
   return release.git_commit?.slice(0, 7) ?? release.id.slice(0, 8);
@@ -136,7 +137,7 @@ function Items({ releaseId }: { readonly releaseId: string }) {
   const filters = useFilters();
   const module = filters.get('module');
   const search = filters.get('q');
-  const [typed, setTyped] = useState(search);
+  const [typed, setTyped] = useSearchText(search);
   const [open, setOpen] = useState<{ module: string; id: string; title: string } | null>(null);
   const modules = useReleaseModules(releaseId).data ?? [];
   const items = useReleaseItems(releaseId, {

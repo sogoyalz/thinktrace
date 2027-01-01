@@ -386,6 +386,17 @@ async def test_the_etag_changes_when_a_new_release_is_activated(
     assert newer.release_id.hex in response.headers["etag"]
 
 
+async def test_the_etag_changes_with_the_build(api: AsyncClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Two deployments of one version may shape the same content differently."""
+    monkeypatch.setenv("SOURCE_COMMIT", "a" * 40)
+    old = (await api.get(f"{V1}/modules")).headers["etag"]
+    assert (await api.get(f"{V1}/modules", headers={"If-None-Match": old})).status_code == 304
+    monkeypatch.setenv("SOURCE_COMMIT", "b" * 40)
+    response = await api.get(f"{V1}/modules", headers={"If-None-Match": old})
+    assert response.status_code == 200
+    assert response.headers["etag"] != old
+
+
 async def test_errors_are_not_cached(api: AsyncClient) -> None:
     response = await api.get(f"{V1}/modules/nope")
     assert response.headers["cache-control"] == "no-store"

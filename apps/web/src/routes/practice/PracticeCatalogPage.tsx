@@ -3,7 +3,6 @@
  * usually takes and, when signed in, how far you got with it. Filters live in the address, so
  * a filtered list can be bookmarked and the Back button works.
  */
-import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Badge } from '../../components/ui/Badge.tsx';
 import { Button } from '../../components/ui/Button.tsx';
@@ -30,6 +29,7 @@ import { topicLine } from '../../features/practice/topics.ts';
 import { problemGlyph } from '../../features/practice/glyph.ts';
 import { MODE_LABELS, PROGRESS_LABELS, difficultyLabel } from '../../features/practice/labels.ts';
 import { cx } from '../../lib/cx.ts';
+import { useSearchText } from '../../lib/useSearchText.ts';
 
 const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium', 'hard'];
 const MODES: readonly PracticeMode[] = ['practice', 'explain_only', 'debug'];
@@ -95,7 +95,7 @@ function ProblemRow({ problem }: { readonly problem: ProblemSummary }) {
 export function PracticeCatalogPage() {
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
-  const [search, setSearch] = useState(filters.q);
+  const [search, setSearch] = useSearchText(filters.q);
   const problems = useProblems(filters);
   const filtered =
     filters.topic !== null || filters.difficulty !== null || filters.mode !== null || filters.q;

@@ -184,11 +184,50 @@ describe('signing out', () => {
     await waitFor(() => {
       expect(sent(api, 'POST', '/auth/logout')).toHaveLength(1);
     });
-    expect(readNote(LEARNER.id, 'question.q1')).toBe(left);
+    await waitFor(() => {
+      expect(readNote(LEARNER.id, 'question.q1')).toBe(left);
+    });
+  });
+
+  it('keeps the learner signed in, and their work, when the server was not reached', async () => {
+    writeNote(LEARNER.id, 'question.q1', 'mine');
+    const api = accountApi({
+      'POST /api/v1/auth/logout': () => apiError(503, 'unavailable', 'Try again in a moment.'),
+    });
+    const { user } = await pressSignOut();
+    await user.click(await screen.findByRole('button', { name: 'Delete it and sign out' }));
+    await waitFor(() => {
+      expect(useToasts.getState().toasts.map((t) => t.message)).toEqual([
+        'Signing out did not work, so you are still signed in here. Check your connection and try again.',
+      ]);
+    });
+    expect(sent(api, 'POST', '/auth/logout')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Account menu for Asha' })).toBeVisible();
+    expect(readNote(LEARNER.id, 'question.q1')).toBe('mine');
   });
 });
 
 describe('account cards in Settings', () => {
+  it('deletes what was asked, when the sign-in had ended before signing out everywhere', async () => {
+    writeNote(LEARNER.id, 'question.q1', 'mine');
+    accountApi({
+      'POST /api/v1/me/sessions/sign-out': () => apiError(401, 'not_signed_in', 'Sign in.'),
+    });
+    const user = userEvent.setup();
+    renderRoutes(routes, '/settings');
+    await user.click(await screen.findByRole('button', { name: 'Sign out everywhere' }));
+    await user.click(await screen.findByRole('button', { name: 'Delete it and sign out' }));
+    await waitFor(() => {
+      expect(useToasts.getState().toasts.map((t) => t.message)).toEqual([
+        'You were signed out here already, so your other devices may still be signed in. Sign in and try again.',
+      ]);
+    });
+    await waitFor(() => {
+      expect(readNote(LEARNER.id, 'question.q1')).toBe('');
+    });
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeVisible();
+  });
+
   it('lists sign-ins and ends one', async () => {
     const api = accountApi({
       [`DELETE /api/v1/me/sessions/${SIGN_INS[1]?.id ?? ''}`]: () =>

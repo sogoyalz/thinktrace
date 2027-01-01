@@ -144,3 +144,7 @@ What it does not say: the cases are synthetic, written with computer help by the
 ## After revision 13
 
 On 30 December 2026 promises of [FEEDBACK.md](../FEEDBACK.md) that the rules did not keep were mended: "I store every value in a dictionary" beside code without one is asked about, a logarithmic time beside a loop through the whole input too, someone who corrects themselves is not asked about what they took back, and a sentence that denies its own cost is asked about. Every number on this page and all 132 cases below: unchanged. What it changed on cases written for it, and on a sealed set run once: [the audit](../audit/2026-12-30/12_FEEDBACK_ENGINE_EVALUATION.md).
+
+## After revision 14
+
+On 31 December 2026 the most usual reason for Anagram Check, "they are anagrams exactly when their sorted letters are equal", was still answered with "I can't tell whether the reason holds". It is now recognised, in both orders and with "if and only if"; the same sentence with "different", "not equal" or "not anagrams" is not. Every number on this page: unchanged.

@@ -139,6 +139,7 @@ const publicPages: RouteObject[] = [
   // Nothing links here, but it is what is left of the address below without its last part.
   {
     path: 'practice/:problemId',
+    element: null, // Nothing is ever shown; without it the router warns.
     loader: ({ params }) =>
       redirect(`/practice/${encodeURIComponent(params.problemId ?? '')}/setup`),
   },

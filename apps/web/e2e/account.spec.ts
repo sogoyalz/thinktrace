@@ -11,12 +11,44 @@ import { API as SERVER } from './slot.ts';
 
 const API = `${SERVER}/api/v1`;
 
+test('without a connection, signing in says so, and is not done later', async ({
+  page,
+  context,
+}) => {
+  let asked = 0;
+  page.on('request', (request) => {
+    if (request.method() === 'POST') asked += 1;
+  });
+  await page.goto('/login');
+  await page.getByLabel('E-mail address').fill('e2e-leaver@example.com');
+  await page.getByLabel('Password', { exact: true }).fill('not the passphrase');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByText(/Could not reach ThinkTrace/)).toBeVisible();
+  asked = 0;
+  await context.setOffline(false);
+  await page.waitForTimeout(1_000);
+  expect(asked).toBe(0);
+});
+
 test('downloads a copy, ends a sign-in, and deletes the account', async ({ page, browser }) => {
   test.setTimeout(120_000 * PACE);
   expect(await signInAsLeaver(page)).toBe(true);
   const elsewhere = await browser.newContext();
   const there = await elsewhere.newPage();
   expect(await signInAsLeaver(there)).toBe(true);
+
+  // Without a connection nobody is signed out, and the page does not say so.
+  await page.goto('/learn');
+  const menu = page.getByRole('button', { name: 'Account menu for Leaver' });
+  await menu.click();
+  await page.context().setOffline(true);
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(page.getByText(/Signing out did not work/)).toBeVisible();
+  await page.context().setOffline(false);
+  await page.waitForTimeout(1_000);
+  await page.reload();
+  await expect(menu).toBeVisible();
 
   // An answer that is typed but not saved is only in this browser.
   await page.goto('/questions');
