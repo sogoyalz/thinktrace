@@ -36,7 +36,7 @@ Written by `scripts/third_party.py`. Do not edit by hand.
 | react-resizable-panels | 4.27.4 | MIT |
 | react-router | 8.5.5 | MIT |
 | scheduler | 0.28.0 | MIT |
-| ws | 8.23.3 | MIT |
+| ws | 8.23.4 | MIT |
 | zustand | 5.1.0 | MIT |
 
 ## API

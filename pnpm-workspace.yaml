@@ -2,6 +2,12 @@ packages:
   - 'apps/*'
   - 'packages/*'
 
+overrides:
+  # 8.23.3, through the speed tool (@lhci/cli) and pyodide (only outside a browser), could be
+  # stalled by a hostile server: GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525. Remove once both
+  # ask for this version or a newer one.
+  ws@>=8.0.0 <8.23.4: 8.23.4
+
 # Advisories that were read and do not apply (scripts/audit-deps.sh, docs/SECURITY.md).
 auditConfig:
   ignoreGhsas:
