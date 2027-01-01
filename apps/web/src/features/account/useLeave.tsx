@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { Button } from '../../components/ui/Button.tsx';
 import { Dialog } from '../../components/ui/Dialog.tsx';
+import { isApiError } from '../../lib/api/errors.ts';
 import { toast } from '../../stores/toasts.ts';
 import { useSession, useSignOut } from '../auth/session.ts';
 import { describeOnlyHere } from './onlyHere.ts';
@@ -26,27 +27,36 @@ export function useLeave() {
     // Leave first. A page for signed-in people would otherwise send them to sign in again, and a
     // page that keeps drafts could write one after this browser was cleared.
     await goHome();
+    let over = false;
     try {
-      if (clear && userId !== null) {
-        await deviceData()
-          .then((device) => device.clearDeviceData(userId))
-          .catch(() => {
-            toast.error(
-              'This browser could not delete everything you left in it. Clear its data for this site to be sure.',
-            );
-          });
-      }
       await signOut.mutateAsync({ everywhere });
-      toast.info(everywhere ? 'You are signed out everywhere.' : 'You are signed out.');
-    } catch {
+    } catch (error) {
+      // The sign-in here had ended by itself. Then only the other devices are left.
+      over = isApiError(error) && error.kind === 'not_signed_in';
       toast.error(
-        everywhere
-          ? 'Signing out did not reach the server, so your other devices are still signed in. Sign in and try again.'
-          : 'Signing out did not reach the server. This browser has forgotten you anyway.',
+        over
+          ? 'You were signed out here already, so your other devices may still be signed in. Sign in and try again.'
+          : everywhere
+            ? 'Signing out everywhere did not work, so your devices may still be signed in. Check your connection and try again.'
+            : 'Signing out did not work, so you are still signed in here. Check your connection and try again.',
       );
-    } finally {
-      setBusy(false);
+      if (!over) {
+        setBusy(false);
+        return;
+      }
     }
+    // Only now: had the server not been reached, this work would be gone for nothing.
+    if (clear && userId !== null) {
+      await deviceData()
+        .then((device) => device.clearDeviceData(userId))
+        .catch(() => {
+          toast.error(
+            'This browser could not delete everything you left in it. Clear its data for this site to be sure.',
+          );
+        });
+    }
+    if (!over) toast.info(everywhere ? 'You are signed out everywhere.' : 'You are signed out.');
+    setBusy(false);
   }
 
   async function leave(everywhere = false) {

@@ -40,7 +40,9 @@ export function createQueryClient(): QueryClient {
     }),
     defaultOptions: {
       queries: { retry: shouldRetry, staleTime: 30_000, refetchOnWindowFocus: false },
-      mutations: { retry: false },
+      // Without a connection, a press fails at once and says so. Left to wait, it would look as
+      // if nothing happened, and then sign in, save or delete by itself once the network is back.
+      mutations: { retry: false, networkMode: 'always' },
     },
   });
   return client;
