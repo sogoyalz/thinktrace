@@ -1,0 +1,25 @@
+accounts 50; rows: users 59, events 1764; load average (5.0908203125, 5.19775390625, 4.94091796875)
+users  answers  per s errors    p50    p95    p99    max  feedback p50/p95 s  CPU%  MB
+    1       70    1.5      0     14     17     20     20  1.3 / 2.1 (3)         2  137 
+        dashboard           15  p50    10  p95    17
+        problem list         3  p50    12  p95    13
+        problem              3  p50     7  p95    10
+        start session        3  p50    13  p95    15
+        send events         36  p50    14  p95    16
+        end session          3  p50    18  p95    20
+        review               4  p50    13  p95    15
+        delete session       3  p50    11  p95    13
+    5      400    6.9      0     14     21     23     25  1.5 / 2.3 (17)         8  73 
+   10      868   14.6      0     13     22     65     98  1.5 / 2.1 (37)        14  90 
+   25     2231   37.3      0     11     32     67    233  1.5 / 2.2 (95)        26  74 
+   50     4078   67.9      0     21    137    275    705  1.8 / 2.9 (171)        53  123 
+        dashboard          855  p50    16  p95   234
+        problem list       171  p50    18  p95    85
+        problem            171  p50    12  p95    65
+        start session      171  p50    25  p95    90
+        send events       2052  p50    21  p95   100
+        end session        171  p50    38  p95   215
+        review             316  p50    27  p95   159
+        delete session     171  p50    22  p95   194
+refusals 0 []
+load average (10.9482421875, 7.78369140625, 6.0859375) connections 6

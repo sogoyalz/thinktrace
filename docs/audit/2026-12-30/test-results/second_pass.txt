@@ -1,0 +1,40 @@
+Second pass, clone of 56c5b51, 30 December 2026
+tools-lint rc=0 0s
+api-lint rc=0 0s
+api-format rc=0 0s
+tools-types rc=0 1s
+web-format rc=1 2s
+api-types rc=0 6s
+web-lint rc=1 26s
+web-types rc=0 6s
+web-generated rc=0 4s
+web-unit rc=0 17s
+tools-tests rc=0 55s
+audio-scripts rc=0 0s
+third-party rc=0 0s
+web-build rc=0 6s
+api-tests-0 rc=0 69s
+api-tests-2 rc=0 77s
+api-tests-1 rc=0 97s
+(web-format and web-lint named only the temporary test config; repeated without it: rc=0)
+shellcheck: not installed
+== chromium
+  26 passed (6.9m)
+  32 passed (5.3m)
+  20 passed (6.0m)
+  2 skipped
+  22 passed (3.4m)
+== webkit
+  26 passed (7.0m)
+  1 skipped
+  26 passed (4.1m)
+  35 passed (8.1m)
+  3 skipped
+  11 passed (1.2m)
+== firefox
+  26 passed (14.9m)
+  1 skipped
+  26 passed (9.8m)
+  35 passed (14.6m)
+  3 skipped
+  11 passed (2.1m)

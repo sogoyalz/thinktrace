@@ -2,7 +2,7 @@
 
 How to put ThinkTrace online for good without paying and without a domain. `DEPLOYMENT.md` is the way with a domain and paid servers. `SHARING.md` is a link that lives only while your computer is on.
 
-**Not done yet.** On 26 December 2026 everything here was tried on one Mac, in a container as small as the free one. Render and Neon themselves have not been tried.
+**Done.** The demo has been online since 30 December 2026 at https://thinktrace-x34g.onrender.com. It was tried before on one Mac, in a container as small as the free one.
 
 ## What runs where
 

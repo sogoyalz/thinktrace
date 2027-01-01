@@ -62,9 +62,10 @@ describe('route table', () => {
     ]) {
       expect(PATHS).toContain(path);
     }
-    // 33 public pages (with /status), 11 signed-in pages and 11 admin pages, plus the
+    // 33 public pages (with /status), 11 signed-in pages and 11 admin pages, one address that
+    // leads on to one of them, plus the
     // development tools (only in development builds, which tests are).
-    expect(PATHS.filter((path) => !path.startsWith('/dev/'))).toHaveLength(55);
+    expect(PATHS.filter((path) => !path.startsWith('/dev/'))).toHaveLength(56);
     expect(PATHS.filter((path) => path.startsWith('/dev/'))).toEqual(
       import.meta.env.DEV ? ['/dev/runner'] : [],
     );
@@ -99,6 +100,15 @@ describe('layout', () => {
     await waitFor(() => {
       expect(document.title).toBe('Practice problems | ThinkTrace');
     });
+  });
+
+  it('opens a problem when the end of its address is missing', async () => {
+    signedInAs(null);
+    const { router } = renderRoutes(routes, '/practice/pair-sum');
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/practice/pair-sum/setup');
+    });
+    await expectInLayout();
   });
 
   it('shows a 404 page inside the layout', async () => {

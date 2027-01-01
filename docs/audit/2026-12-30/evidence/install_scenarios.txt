@@ -1,0 +1,95 @@
+
+## 0. pnpm dev before anything is installed
+The packages are not installed yet. Run: pnpm bootstrap
+ ELIFECYCLE  Command failed with exit code 1.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+   -> exit 1, 0 s
+
+## 6. Docker unavailable, no database of one's own
+Checking the tools...
+Docker is not running. Start it first (for example: colima start), then run this again.
+ ELIFECYCLE  Command failed with exit code 1.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+   -> exit 1, 1 s
+
+## 1+2+3. clean clone, empty database, no .env, warm package caches
+Installing the packages of the API and of the content tools...
+Using the database named by DATABASE_URL.
+Applying database migrations...
+Database is at revision 0021.
+Loading the content...
+
+Ready. Start the website with: pnpm dev
+   -> exit 0, 6 s
+
+## 8. bootstrap again
+Loading the content...
+
+Ready. Start the website with: pnpm dev
+   -> exit 0, 3 s
+
+## 9. the installer killed after 0.4, 0.8, 1.5, 2.5 and 4 s, from nothing each time, then run again
+   killed after 0.4 s:
+Ready. Start the website with: pnpm dev
+   -> exit 0, 6 s
+   killed after 0.8 s:
+Ready. Start the website with: pnpm dev
+   -> exit 0, 7 s
+   killed after 1.5 s:
+Ready. Start the website with: pnpm dev
+   -> exit 0, 7 s
+   killed after 2.5 s:
+Ready. Start the website with: pnpm dev
+   -> exit 0, 4 s
+   killed after 4 s:
+Ready. Start the website with: pnpm dev
+   -> exit 0, 3 s
+
+## 10. start
+   both answer after 6 s
+{"status":"ok","version":"0.9.0","database":"ok","flags":{"audio_public":true,"signup_mode":"open","transcription_enabled":true,"transcription_ready":false,"maintenance":false,"google_sign_in":false,"sends_email":true}}
+{"items":[{"id":"anagram-check","title":"Anagram Check","topic":"frequency counting","topics":["strings","hashing","counting"],"difficulty":"easy","review_statu
+
+## 4. no audio files: a lesson
+{"module_id":"course","module_kind":"course","id":"course-01-technical-interviews","kind":"chapter","title":"Course 1: technical interviews","level":null,"position":0,"problem_id":null,"problem_title":null,"compare_with":null,"turns":[{"id":"course-01-technica
+{"ready":true,"database":"ok","tables":"ok","content":"ok","storage":"ok"}
+
+## 7. started twice: port taken
+Port 8765 is taken. Is `pnpm dev` running already? Use that one, or stop it first. Nothing was started.
+ ELIFECYCLE  Command failed with exit code 1.
+   -> exit 1, 0 s
+
+## stop and start again
+COMMAND     PID        USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+node      98150 souravgoyal   28u  IPv4 0xbcf86e85c680cd5f      0t0  TCP 127.0.0.1:5173 (LISTEN)
+python3.1 98152 souravgoyal    3u  IPv4 0xf7a7c5edad34db0e      0t0  TCP 127.0.0.1:8765 (LISTEN)
+python3.1 98189 souravgoyal    3u  IPv4 0xf7a7c5edad34db0e      0t0  TCP 127.0.0.1:8765 (LISTEN)
+   PORTS STILL TAKEN
+   both answer after 0 s
+halt:kill: kill 98361 failed: no such process
+COMMAND     PID        USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+node      98150 souravgoyal   28u  IPv4 0xbcf86e85c680cd5f      0t0  TCP 127.0.0.1:5173 (LISTEN)
+python3.1 98152 souravgoyal    3u  IPv4 0xf7a7c5edad34db0e      0t0  TCP 127.0.0.1:8765 (LISTEN)
+python3.1 98189 souravgoyal    3u  IPv4 0xf7a7c5edad34db0e      0t0  TCP 127.0.0.1:8765 (LISTEN)
+   PORTS STILL TAKEN
+
+## 7b. a stranger on the port
+
+Port 8765 is taken. Is `pnpm dev` running already? Use that one, or stop it first. Nothing was started.
+ ELIFECYCLE  Command failed with exit code 1.
+   -> exit 1, 0 s
+$S/install.sh:kill:21: kill 98371 failed: no such process
+
+## 5. database unavailable at the start
+Port 8765 is taken. Is `pnpm dev` running already? Use that one, or stop it first. Nothing was started.
+{"status":"ok","version":"0.9.0","database":"ok","flags":{"audio_public":true,"signup_mode":"open","transcription_enabled":true,"transcription_ready":false,"maintenance":false,"google_sign_in":false,"sends_email":true}} 200
+COMMAND     PID        USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+node      98150 souravgoyal   28u  IPv4 0xbcf86e85c680cd5f      0t0  TCP 127.0.0.1:5173 (LISTEN)
+python3.1 98152 souravgoyal    3u  IPv4 0xf7a7c5edad34db0e      0t0  TCP 127.0.0.1:8765 (LISTEN)
+python3.1 98189 souravgoyal    3u  IPv4 0xf7a7c5edad34db0e      0t0  TCP 127.0.0.1:8765 (LISTEN)
+
+## no ffmpeg
+Note: without ffmpeg, spoken answers cannot be prepared for playing. Everything else works.
+Already up to date
+Ready. Start the website with: pnpm dev
+   -> exit 0, 4 s

@@ -17,7 +17,7 @@ from thinktrace_api.feedback.matching import find_mistake, ideas
 _TURNED_DOWN = re.compile(
     r"\b(not enough|isn't enough|would|could|otherwise|(?:can )?fails?|wrong|mistake|instead of|rather than|"
     r"looks? (?:like|as if|as though|right|fine|good|quadratic|linear)|seems?|"
-    r"los(?:e|es|ing)|throws? away|caught|catch(?:es)?|"
+    r"los(?:e|es|ing)|throws? away|caught|catch(?:es)?|not always|(?:isn't|doesn't|does not) always|"
     r"(?:can't|cannot|can not|don't|do not|not|must not|mustn't|never) "
     r"(?:just|only|simply|assume|use|do|try|take|need|compare|rely))\b|\?",
     re.IGNORECASE,
@@ -134,6 +134,12 @@ _PROMISES = (
         r"\b(?:distinct|unique|no (?:duplicates|repeats)|(?:never|not|don't) repeat)\b",
         r"\b(?:duplicates?|repeat(?:s|ed)?|equal values)\b",
     ),
+    ("in no order", r"\b(?:unsorted|not sorted|not in order|in any order|in random order)\b", r"\bsorted\b"),
+    (
+        "used only once",
+        r"\b(?:only|at most|just|exactly) once\b|\bonly one time\b",
+        r"\b(?:reused?|any number of times|as often as|as many (?:times )?as|unlimited|more than once)\b",
+    ),
     ("never empty", r"\b(?:never|not|isn't) empty\b|\bat least one\b", r"\bempty\b"),
 )
 _NOT = re.compile(r"\b(?:not|never|un|isn't|aren't|need not be|may not be)[ -]?$", re.IGNORECASE)
@@ -147,7 +153,9 @@ def doubted_assumption(text: str, problem: Sequence[str]) -> str | None:
     taken = plain[_ASSUMES.search(plain).start() :]  # type: ignore[union-attr]
     for name, claimed, ruled_out in _PROMISES:
         hit = re.search(claimed, taken, re.IGNORECASE)
-        if hit is None or re.search(r"\bmay\b|\bmight\b|\bcan\b", taken[: hit.start()]):
+        # "It may be unsorted" takes away what the problem promises; "it may be sorted" adds nothing.
+        maybe = hit is not None and re.search(r"\bmay\b|\bmight\b|\bcan\b", taken[: hit.start()])
+        if hit is None or (maybe and name not in ("in no order", "used only once")):
             continue
         promised = any(
             re.search(claimed, fact, re.I) and not re.search(rf"\b{_DENIES}(?:{claimed})", fact, re.I)

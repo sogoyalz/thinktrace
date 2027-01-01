@@ -1,0 +1,210 @@
+visitor /learn/course/course-01-technical-interviews at 320x568: small target 47x21 Course
+visitor /learn/course/course-01-technical-interviews at 375x667: small target 47x21 Course
+visitor /learn/course/course-01-technical-interviews at 390x844: small target 47x21 Course
+visitor /learn/course/course-01-technical-interviews at 430x932: small target 47x21 Course
+visitor /learn/course/course-01-technical-interviews at 768x1024: small target 47x21 Course
+visitor /learn/course/course-01-technical-interviews at 1024x768: small target 47x21 Course
+visitor /learn/course/course-01-technical-interviews at 1280x720: small target 47x21 Course
+visitor /learn/course/course-01-technical-interviews at 1440x900: small target 47x21 Course
+visitor /learn/course/course-01-technical-interviews at 1920x1080: small target 47x21 Course
+visitor /learn/course/course-01-technical-interviews at 2560x1440: small target 47x21 Course
+visitor /demos/replay-pair-sum-recover at 320x568: small target 89x21 Replay library
+visitor /demos/replay-pair-sum-recover at 375x667: small target 89x21 Replay library
+visitor /demos/replay-pair-sum-recover at 390x844: small target 89x21 Replay library
+visitor /demos/replay-pair-sum-recover at 430x932: small target 89x21 Replay library
+visitor /demos/replay-pair-sum-recover at 768x1024: small target 89x21 Replay library
+visitor /demos/replay-pair-sum-recover at 1024x768: small target 89x21 Replay library
+visitor /demos/replay-pair-sum-recover at 1280x720: small target 89x21 Replay library
+visitor /demos/replay-pair-sum-recover at 1440x900: small target 89x21 Replay library
+visitor /demos/replay-pair-sum-recover at 1920x1080: small target 89x21 Replay library
+visitor /demos/replay-pair-sum-recover at 2560x1440: small target 89x21 Replay library
+learner /plan at 320x568: small target 30x21 How: Get my resume down to one
+learner /plan at 320x568: small target 30x21 How: Pick two projects I can t
+learner /plan at 320x568: small target 30x21 How: Ask someone to read my re
+learner /plan at 320x568: small target 30x21 How: Make a list of places to 
+learner /plan at 320x568: small target 30x21 How: Send the first five appli
+learner /plan at 320x568: small target 30x21 How: Write down six short stor
+learner /plan at 320x568: small target 30x21 How: Prepare three questions t
+learner /plan at 320x568: small target 30x21 How: Test my camera, sound and
+learner /plan at 375x667: small target 30x21 How: Get my resume down to one
+learner /plan at 375x667: small target 30x21 How: Pick two projects I can t
+learner /plan at 375x667: small target 30x21 How: Ask someone to read my re
+learner /plan at 375x667: small target 30x21 How: Make a list of places to 
+learner /plan at 375x667: small target 30x21 How: Send the first five appli
+learner /plan at 375x667: small target 30x21 How: Write down six short stor
+learner /plan at 375x667: small target 30x21 How: Prepare three questions t
+learner /plan at 375x667: small target 30x21 How: Test my camera, sound and
+learner /plan at 390x844: small target 30x21 How: Get my resume down to one
+learner /plan at 390x844: small target 30x21 How: Pick two projects I can t
+learner /plan at 390x844: small target 30x21 How: Ask someone to read my re
+learner /plan at 390x844: small target 30x21 How: Make a list of places to 
+learner /plan at 390x844: small target 30x21 How: Send the first five appli
+learner /plan at 390x844: small target 30x21 How: Write down six short stor
+learner /plan at 390x844: small target 30x21 How: Prepare three questions t
+learner /plan at 390x844: small target 30x21 How: Test my camera, sound and
+learner /plan at 430x932: small target 30x21 How: Get my resume down to one
+learner /plan at 430x932: small target 30x21 How: Pick two projects I can t
+learner /plan at 430x932: small target 30x21 How: Ask someone to read my re
+learner /plan at 430x932: small target 30x21 How: Make a list of places to 
+learner /plan at 430x932: small target 30x21 How: Send the first five appli
+learner /plan at 430x932: small target 30x21 How: Write down six short stor
+learner /plan at 430x932: small target 30x21 How: Prepare three questions t
+learner /plan at 430x932: small target 30x21 How: Test my camera, sound and
+learner /plan at 768x1024: small target 30x21 How: Get my resume down to one
+learner /plan at 768x1024: small target 30x21 How: Pick two projects I can t
+learner /plan at 768x1024: small target 30x21 How: Ask someone to read my re
+learner /plan at 768x1024: small target 30x21 How: Make a list of places to 
+learner /plan at 768x1024: small target 30x21 How: Send the first five appli
+learner /plan at 768x1024: small target 30x21 How: Write down six short stor
+learner /plan at 768x1024: small target 30x21 How: Prepare three questions t
+learner /plan at 768x1024: small target 30x21 How: Test my camera, sound and
+learner /plan at 1024x768: small target 30x21 How: Get my resume down to one
+learner /plan at 1024x768: small target 30x21 How: Pick two projects I can t
+learner /plan at 1024x768: small target 30x21 How: Ask someone to read my re
+learner /plan at 1024x768: small target 30x21 How: Make a list of places to 
+learner /plan at 1024x768: small target 30x21 How: Send the first five appli
+learner /plan at 1024x768: small target 30x21 How: Write down six short stor
+learner /plan at 1024x768: small target 30x21 How: Prepare three questions t
+learner /plan at 1024x768: small target 30x21 How: Test my camera, sound and
+learner /plan at 1280x720: small target 30x21 How: Get my resume down to one
+learner /plan at 1280x720: small target 30x21 How: Pick two projects I can t
+learner /plan at 1280x720: small target 30x21 How: Ask someone to read my re
+learner /plan at 1280x720: small target 30x21 How: Make a list of places to 
+learner /plan at 1280x720: small target 30x21 How: Send the first five appli
+learner /plan at 1280x720: small target 30x21 How: Write down six short stor
+learner /plan at 1280x720: small target 30x21 How: Prepare three questions t
+learner /plan at 1280x720: small target 30x21 How: Test my camera, sound and
+learner /plan at 1440x900: small target 30x21 How: Get my resume down to one
+learner /plan at 1440x900: small target 30x21 How: Pick two projects I can t
+learner /plan at 1440x900: small target 30x21 How: Ask someone to read my re
+learner /plan at 1440x900: small target 30x21 How: Make a list of places to 
+learner /plan at 1440x900: small target 30x21 How: Send the first five appli
+learner /plan at 1440x900: small target 30x21 How: Write down six short stor
+learner /plan at 1440x900: small target 30x21 How: Prepare three questions t
+learner /plan at 1440x900: small target 30x21 How: Test my camera, sound and
+learner /plan at 1920x1080: small target 30x21 How: Get my resume down to one
+learner /plan at 1920x1080: small target 30x21 How: Pick two projects I can t
+learner /plan at 1920x1080: small target 30x21 How: Ask someone to read my re
+learner /plan at 1920x1080: small target 30x21 How: Make a list of places to 
+learner /plan at 1920x1080: small target 30x21 How: Send the first five appli
+learner /plan at 1920x1080: small target 30x21 How: Write down six short stor
+learner /plan at 1920x1080: small target 30x21 How: Prepare three questions t
+learner /plan at 1920x1080: small target 30x21 How: Test my camera, sound and
+learner /plan at 2560x1440: small target 30x21 How: Get my resume down to one
+learner /plan at 2560x1440: small target 30x21 How: Pick two projects I can t
+learner /plan at 2560x1440: small target 30x21 How: Ask someone to read my re
+learner /plan at 2560x1440: small target 30x21 How: Make a list of places to 
+learner /plan at 2560x1440: small target 30x21 How: Send the first five appli
+learner /plan at 2560x1440: small target 30x21 How: Write down six short stor
+learner /plan at 2560x1440: small target 30x21 How: Prepare three questions t
+learner /plan at 2560x1440: small target 30x21 How: Test my camera, sound and
+learner /questions/item/oop-encapsulation at 320x568: small target 193x21 Object-oriented programming
+learner /questions/item/oop-encapsulation at 375x667: small target 193x21 Object-oriented programming
+learner /questions/item/oop-encapsulation at 390x844: small target 193x21 Object-oriented programming
+learner /questions/item/oop-encapsulation at 430x932: small target 193x21 Object-oriented programming
+learner /questions/item/oop-encapsulation at 768x1024: small target 193x21 Object-oriented programming
+learner /questions/item/oop-encapsulation at 1024x768: small target 193x21 Object-oriented programming
+learner /questions/item/oop-encapsulation at 1280x720: small target 193x21 Object-oriented programming
+learner /questions/item/oop-encapsulation at 1440x900: small target 193x21 Object-oriented programming
+learner /questions/item/oop-encapsulation at 1920x1080: small target 193x21 Object-oriented programming
+learner /questions/item/oop-encapsulation at 2560x1440: small target 193x21 Object-oriented programming
+learner /drills/debugging/self-pair at 320x568: small target 120x21 Spoken debugging
+learner /drills/debugging/self-pair at 375x667: small target 120x21 Spoken debugging
+learner /drills/debugging/self-pair at 390x844: small target 120x21 Spoken debugging
+learner /drills/debugging/self-pair at 430x932: small target 120x21 Spoken debugging
+learner /drills/debugging/self-pair at 768x1024: small target 120x21 Spoken debugging
+learner /drills/debugging/self-pair at 1024x768: small target 120x21 Spoken debugging
+learner /drills/debugging/self-pair at 1280x720: small target 120x21 Spoken debugging
+learner /drills/debugging/self-pair at 1440x900: small target 120x21 Spoken debugging
+learner /drills/debugging/self-pair at 1920x1080: small target 120x21 Spoken debugging
+learner /drills/debugging/self-pair at 2560x1440: small target 120x21 Spoken debugging
+learner /history at 320x568: small target 95x21 Practise again
+learner /history at 320x568: small target 95x21 Practise again
+learner /history at 320x568: small target 95x21 Practise again
+learner /history at 320x568: small target 95x21 Practise again
+learner /history at 320x568: small target 95x21 Practise again
+learner /history at 320x568: small target 95x21 Practise again
+learner /history at 375x667: small target 95x21 Practise again
+learner /history at 375x667: small target 95x21 Practise again
+learner /history at 375x667: small target 95x21 Practise again
+learner /history at 375x667: small target 95x21 Practise again
+learner /history at 375x667: small target 95x21 Practise again
+learner /history at 375x667: small target 95x21 Practise again
+learner /history at 390x844: small target 95x21 Practise again
+learner /history at 390x844: small target 95x21 Practise again
+learner /history at 390x844: small target 95x21 Practise again
+learner /history at 390x844: small target 95x21 Practise again
+learner /history at 390x844: small target 95x21 Practise again
+learner /history at 390x844: small target 95x21 Practise again
+learner /history at 430x932: small target 95x21 Practise again
+learner /history at 430x932: small target 95x21 Practise again
+learner /history at 430x932: small target 95x21 Practise again
+learner /history at 430x932: small target 95x21 Practise again
+learner /history at 430x932: small target 95x21 Practise again
+learner /history at 430x932: small target 95x21 Practise again
+learner /history at 768x1024: small target 95x21 Practise again
+learner /history at 768x1024: small target 95x21 Practise again
+learner /history at 768x1024: small target 95x21 Practise again
+learner /history at 768x1024: small target 95x21 Practise again
+learner /history at 768x1024: small target 95x21 Practise again
+learner /history at 768x1024: small target 95x21 Practise again
+learner /history at 1024x768: small target 95x21 Practise again
+learner /history at 1024x768: small target 95x21 Practise again
+learner /history at 1024x768: small target 95x21 Practise again
+learner /history at 1024x768: small target 95x21 Practise again
+learner /history at 1024x768: small target 95x21 Practise again
+learner /history at 1024x768: small target 95x21 Practise again
+learner /history at 1280x720: small target 95x21 Practise again
+learner /history at 1280x720: small target 95x21 Practise again
+learner /history at 1280x720: small target 95x21 Practise again
+learner /history at 1280x720: small target 95x21 Practise again
+learner /history at 1280x720: small target 95x21 Practise again
+learner /history at 1280x720: small target 95x21 Practise again
+learner /history at 1440x900: small target 95x21 Practise again
+learner /history at 1440x900: small target 95x21 Practise again
+learner /history at 1440x900: small target 95x21 Practise again
+learner /history at 1440x900: small target 95x21 Practise again
+learner /history at 1440x900: small target 95x21 Practise again
+learner /history at 1440x900: small target 95x21 Practise again
+learner /history at 1920x1080: small target 95x21 Practise again
+learner /history at 1920x1080: small target 95x21 Practise again
+learner /history at 1920x1080: small target 95x21 Practise again
+learner /history at 1920x1080: small target 95x21 Practise again
+learner /history at 1920x1080: small target 95x21 Practise again
+learner /history at 1920x1080: small target 95x21 Practise again
+learner /history at 2560x1440: small target 95x21 Practise again
+learner /history at 2560x1440: small target 95x21 Practise again
+learner /history at 2560x1440: small target 95x21 Practise again
+learner /history at 2560x1440: small target 95x21 Practise again
+learner /history at 2560x1440: small target 95x21 Practise again
+learner /history at 2560x1440: small target 95x21 Practise again
+learner /practice/session/ID at 320x568: small target 24x16 Go to your notes
+learner /practice/session/ID at 320x568: small target 24x16 Back to the interviewer
+learner /practice/session/ID at 375x667: small target 24x16 Go to your notes
+learner /practice/session/ID at 375x667: small target 24x16 Back to the interviewer
+learner /practice/session/ID at 390x844: small target 24x16 Go to your notes
+learner /practice/session/ID at 390x844: small target 24x16 Back to the interviewer
+learner /practice/session/ID at 430x932: small target 24x16 Go to your notes
+learner /practice/session/ID at 430x932: small target 24x16 Back to the interviewer
+learner /practice/session/ID at 768x1024: small target 24x16 Go to your notes
+learner /practice/session/ID at 768x1024: small target 24x16 Back to the interviewer
+learner /practice/session/ID at 1024x768: small target 24x16 Go to your notes
+learner /practice/session/ID at 1024x768: small target 24x16 Back to the interviewer
+learner /practice/session/ID at 1280x720: small target 24x16 Go to your notes
+learner /practice/session/ID at 1280x720: small target 24x16 Back to the interviewer
+learner /practice/session/ID at 1440x900: small target 24x16 Go to your notes
+learner /practice/session/ID at 1440x900: small target 24x16 Back to the interviewer
+learner /practice/session/ID at 1920x1080: small target 24x16 Go to your notes
+learner /practice/session/ID at 1920x1080: small target 24x16 Back to the interviewer
+learner /practice/session/ID at 2560x1440: small target 24x16 Go to your notes
+learner /practice/session/ID at 2560x1440: small target 24x16 Back to the interviewer
+learner /review/ID at 320x568: small target 47x21 History
+learner /review/ID at 375x667: small target 47x21 History
+learner /review/ID at 390x844: small target 47x21 History
+learner /review/ID at 430x932: small target 47x21 History
+learner /review/ID at 768x1024: small target 47x21 History
+learner /review/ID at 1024x768: small target 47x21 History
+learner /review/ID at 1280x720: small target 47x21 History
+learner /review/ID at 1440x900: small target 47x21 History
+learner /review/ID at 1920x1080: small target 47x21 History
+learner /review/ID at 2560x1440: small target 47x21 History

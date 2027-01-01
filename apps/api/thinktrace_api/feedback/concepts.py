@@ -63,6 +63,7 @@ class Reading:
 CHANGED = re.compile(
     r"\b(?:actually|on second thought|i (?:was|had) (?:wrong|missed)|that is wrong|that was wrong|scratch that|"
     r"correction|no , wait|wait , no|let me correct|i take that back|"
+    r"(?:hmm+|sorry|oops) (?:, )?(?:no|not|wait|that|it|i)|"
     r"(?:i will|i would|let me|i) (?:change|switch|fix|correct|replace|rewrite))\b"
 )
 

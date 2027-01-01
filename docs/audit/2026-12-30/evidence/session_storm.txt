@@ -1,0 +1,22 @@
+storm 0: 44 events, 3 runs kept of 5 started, {"kill":6,"ok":3,"code":14,"run":7,"note":15,"network":8,"clear":2,"close":5,"offline":5,"lost answer":2,"reload":3,"broken":5,"pressed try again":1,"slow":6}; 0 problems
+storm 3: 48 events, 1 runs kept of 5 started, {"run":5,"ok":13,"network":9,"reload":10,"code":15,"lost answer":11,"clear":5,"pressed try again":1,"close":7,"note":9,"broken":1,"offline":3,"slow":1}; 0 problems
+storm 2: 47 events, 3 runs kept of 3 started, {"ok":8,"note":17,"clear":3,"reload":6,"code":14,"network":11,"broken":2,"slow":8,"close":6,"run":3,"pressed try again":1,"lost answer":13}; 0 problems
+storm 1: 48 events, 1 runs kept of 6 started, {"code":12,"ok":7,"note":10,"run":7,"network":10,"reload":7,"lost answer":12,"close":10,"pressed try again":3,"clear":4,"slow":11,"offline":4}; 0 problems
+problems in all: 0
+storm 0: 46 events, 4 runs kept of 5 started, {"close":5,"ok":8,"note":7,"network":8,"clear":4,"code":13,"slow":6,"reload":7,"run":6,"kill":10,"offline":3,"broken":4,"pressed try again":1}; 0 problems
+storm 3: 47 events, 3 runs kept of 6 started, {"note":9,"ok":6,"network":13,"code":10,"offline":5,"run":8,"close":6,"lost answer":6,"reload":9,"broken":4,"slow":4,"clear":5,"pressed try again":1}; 0 problems
+storm 1: 48 events, 4 runs kept of 6 started, {"clear":6,"run":8,"ok":8,"note":10,"code":15,"network":10,"broken":2,"close":6,"lost answer":7,"reload":5,"pressed try again":1,"slow":2,"offline":7}; 0 problems
+storm 2: 45 events, 3 runs kept of 4 started, {"code":16,"ok":7,"clear":7,"network":11,"reload":10,"broken":8,"run":4,"note":10,"pressed try again":1,"offline":6,"close":2,"lost answer":2}; 0 problems
+problems in all: 0
+storm 6: 42 events, 4 runs kept of 5 started, {"network":14,"offline":4,"close":4,"note":8,"lost answer":4,"reload":4,"code":20,"clear":5,"broken":4,"run":5,"ok":3,"slow":4}; 0 problems
+storm 4: 50 events, 3 runs kept of 6 started, {"note":14,"ok":13,"code":14,"run":6,"close":3,"clear":5,"network":8,"broken":18,"reload":10,"slow":2}; 0 problems
+storm 5: 50 events, 6 runs kept of 8 started, {"run":10,"ok":15,"clear":8,"note":8,"code":16,"network":11,"broken":2,"reload":4,"lost answer":5,"offline":5,"close":3,"slow":3}; 0 problems
+problems in all: 0
+storm 3: 41 events, 3 runs kept of 4 started, {"ok":4,"clear":6,"note":9,"network":7,"code":11,"offline":6,"reload":7,"run":6,"slow":9,"lost answer":2,"close":4,"broken":2}; 0 problems
+storm 2: 38 events, 1 runs kept of 3 started, {"ok":8,"reload":5,"close":8,"code":13,"network":9,"slow":6,"offline":3,"run":3,"clear":5,"note":7,"lost answer":4,"broken":3}; 0 problems
+storm 1: 37 events, 3 runs kept of 3 started, {"ok":15,"network":10,"code":16,"reload":2,"note":12,"slow":4,"run":3,"clear":6,"offline":6,"close":1}; 0 problems
+problems in all: 0
+storm 6: 55 events, 4 runs kept of 6 started, {"code":13,"ok":6,"run":6,"note":11,"network":7,"offline":24,"reload":8,"clear":5,"close":10,"slow":3,"broken":4}; 0 problems
+storm 5: 45 events, 3 runs kept of 4 started, {"code":22,"close":6,"network":11,"note":8,"slow":11,"run":4,"offline":8,"clear":5,"reload":4,"broken":3,"ok":3}; 0 problems
+storm 4: 44 events, 4 runs kept of 4 started, {"close":5,"ok":14,"code":18,"note":7,"reload":6,"clear":6,"network":14,"broken":8,"lost answer":5,"run":4,"offline":5}; 0 problems
+problems in all: 0

@@ -4,9 +4,9 @@
 
 ## In short
 
-- **This is version 0.9.0.** The website is built and runs on a developer's computer. It has never been deployed. 1.0 waits for hosting, and for the checks by people that are listed below.
+- **This is version 0.9.0.** The website is built, and a demo has been online since 30 December 2026 at https://thinktrace-x34g.onrender.com. 1.0 waits for hosting that suits real learners, and for the checks by people that are listed below.
 - One command shares a copy of the site with a temporary public link ([SHARING.md](SHARING.md)). It was tried with a real link on 26 December 2026: pages, sound and the invite field worked from the public address, in Chrome at the size of a phone. No guest has used it yet.
-- Free hosting without a domain is prepared, not done: one container at Render, with the database and the voices at Neon ([HOSTING.md](HOSTING.md)). It was tried on a Mac at the free plan's size. The site sends no e-mail there, so a forgotten password cannot be reset.
+- The demo uses free hosting without a domain: one container at Render, with the database and the voices at Neon ([HOSTING.md](HOSTING.md)). It sleeps when nobody uses it: on 31 December 2026 the first page took 36 seconds, and the next ones under a second. The site sends no e-mail there, so a forgotten password cannot be reset.
 - The owner is the only person who checks the site. On 26 December 2026 they went through the pages and the sound on the Mac and found nothing wrong. They decided to leave out the test on a real phone.
 - The source is public on GitHub since 24 December 2026, by the owner's decision. Private security reports, secret scanning and the protection of the main branch are on; [PUBLISHING.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/PUBLISHING.md) has the few steps that are left.
 - An audit on 22 December 2026 found 28 problems. [REMEDIATION_TRACKER.md](https://github.com/sogoyalz/thinktrace/blob/13cdd7c/docs/REMEDIATION_TRACKER.md) says what became of each.
@@ -48,7 +48,7 @@ The words are drafts made with AI help. The voices are made by a computer.
 | Interview simulator: an interviewer who follows fixed rules and asks about what the learner wrote or said | Works, also without a connection ([release/04](release/04_ADAPTIVE_INTERVIEWER.md)). Whether people find the questions good: not known |
 | Recording spoken answers, playing them back, deleting them | Works with artificial sound in Chrome, Safari's engine on a Mac and Firefox. A short recording with a real microphone was stored in Chrome on 26 December 2026; other browsers with a real microphone are not tried |
 | Speech to text on one's own server | Works where the model is installed, and needs a bigger server ([SPEECH.md](SPEECH.md)). Elsewhere learners are told that their voice is only for replay. **Not tried with a real voice**, and so neither is the feedback on spoken words |
-| Feedback from fixed rules, with a quote for each point and no score | Works; it compares words, not meaning. On sentences it had not seen, 145 of 166 times that it praised were deserved, and it asked about 7 of 10 wrong statements. People have not rated it yet ([release/03_FEEDBACK_EVALUATION.md](release/03_FEEDBACK_EVALUATION.md)) |
+| Feedback from fixed rules, with a quote for each point and no score | Works; it compares words, not meaning. On sentences it had not seen, 145 of 166 times that it praised were deserved, and it asked about 7 of 10 wrong statements. On 215 newer ones ([audit](audit/2026-12-30/12_FEEDBACK_ENGINE_EVALUATION.md)) it asked about 39 of 82, not quite half. People have not rated it yet ([release/03_FEEDBACK_EVALUATION.md](release/03_FEEDBACK_EVALUATION.md)) |
 | Replay of a session | Works |
 | Lessons, questions and drills with review dates; dashboard | Works |
 | Plan for the weeks before an interview, ticked by what one does | Works. The shares and times in it are the project's own judgement; nobody has followed one yet |
@@ -61,12 +61,12 @@ Run on one Mac (Apple M5, 16 GB). The tests, journeys, types, speed and packages
 
 | Check | Result |
 |---|---|
-| API tests, with a real database | 1,636 passed, 12 more need the speech model |
-| Website unit tests | 1,004 passed |
+| API tests, with a real database | 1,654 passed on a computer without the speech model, 18 skipped there |
+| Website unit tests | 1,026 passed |
 | Content and tool tests | 1,464 passed |
 | Browser journeys in Chrome | 102 passed on the Mac that has the speech model and a voice; elsewhere the two for spoken words are skipped |
 | The same journeys in WebKit, Safari's engine | On the Mac 98 passed, 4 skipped. On Linux 83 passed, 14 skipped: that build cannot record |
-| The same journeys in Firefox, in a Linux container | 93 passed, 4 skipped ([release/10](release/10_CROSS_BROWSER_TESTING.md) says which and why) |
+| The same journeys in Firefox | On the Mac 98 passed, 4 skipped, on 30 December. In a Linux container 93 passed, 4 skipped ([release/10](release/10_CROSS_BROWSER_TESTING.md) says which and why) |
 | Types, lint, format, generated files | Clean |
 | Recordings against their list | 2,282 of 2,282 valid by machine; a second recogniser agrees, apart from eight doubtful clips ([MANUAL_TESTING.md](MANUAL_TESTING.md)); ten heard by the owner (eight approved, two to record again), 2,272 heard by nobody |
 | Known weaknesses in packages | None in Python; two in the editor's copy of a library, accepted (TT-26) |
@@ -101,8 +101,8 @@ Nothing in this list stops version 1.0.
 
 ## Known limits
 
-- The feedback can miss a good explanation in other words, and lets about 3 of 10 wrong ones pass without a question.
+- The feedback can miss a good explanation in other words, and lets between 3 and 5 of 10 wrong ones pass without a question, depending on how they are worded.
 - Tests run in the learner's browser, so results can be faked and hidden tests can be read. Nothing depends on them.
 - The recordings are not in the repository. A fresh copy allows sound but has none to play, so it works as text.
-- Not tried: a real host, bucket and mail service; real phones (left out by the owner's decision); a real voice with speech to text; screen readers; Windows ([ACCESSIBILITY.md](ACCESSIBILITY.md)).
+- Not tried: a mail service, and a restore on the real host; real phones (left out by the owner's decision); a real voice with speech to text; screen readers; Windows ([ACCESSIBILITY.md](ACCESSIBILITY.md)).
 - No outside expert has tested the security ([SECURITY.md](SECURITY.md)).

@@ -5,7 +5,8 @@
  * can be cut off, so code typed in the moment before a reload could be lost. localStorage is
  * written at once, so the recorder copies unsaved edits there on the way out (keepDraft) and
  * records them when the session next opens. Each copy says what it was typed on top of (the
- * saved code revision, the saved note text), so a copy older than what was saved is ignored.
+ * saved code revision, the saved note text), so a copy older than what was saved is ignored. An
+ * edit that was being saved at that moment may or may not get through, so the copy names it too.
  *
  * Like the outbox, the copy stays on this device until it is recorded, the session finishes or
  * is deleted, or the learner signs out (features/account/deviceData.ts).
@@ -15,9 +16,23 @@ export interface Draft {
   /** Session time when the copy was taken: the session carries on from here after a reload. */
   readonly t_ms?: number;
   /** The code, and the saved revision it was typed on top of. */
-  readonly code?: { readonly source: string; readonly base: number };
+  readonly code?: CodeDraft;
   /** Notes by id, each with the saved text it was typed on top of. */
-  readonly notes?: Readonly<Record<string, { readonly text: string; readonly base: string }>>;
+  readonly notes?: Readonly<Record<string, NoteDraft>>;
+}
+
+interface CodeDraft {
+  readonly source: string;
+  readonly base: number;
+  /** The code that was being saved as the revision after `base`. */
+  readonly storing?: string;
+}
+
+interface NoteDraft {
+  readonly text: string;
+  readonly base: string;
+  /** The text that was being saved over `base`. */
+  readonly storing?: string;
 }
 
 export interface DraftStore {
@@ -37,6 +52,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** What was being saved when the copy was taken, if it is there. */
+function storingIn({ storing }: Record<string, unknown>): { storing?: string } {
+  return typeof storing === 'string' ? { storing } : {};
+}
+
 /** A stored draft, or null when it is missing or not in the expected shape. */
 export function parseDraft(text: string | null): Draft | null {
   if (text === null) return null;
@@ -50,18 +70,18 @@ export function parseDraft(text: string | null): Draft | null {
   const draft: {
     t_ms?: number;
     code?: NonNullable<Draft['code']>;
-    notes?: Record<string, { text: string; base: string }>;
+    notes?: Record<string, NoteDraft>;
   } = {};
   const { t_ms, code, notes } = value;
   if (typeof t_ms === 'number' && Number.isFinite(t_ms) && t_ms >= 0) draft.t_ms = t_ms;
   if (isRecord(code) && typeof code.source === 'string' && typeof code.base === 'number') {
-    draft.code = { source: code.source, base: code.base };
+    draft.code = { source: code.source, base: code.base, ...storingIn(code) };
   }
   if (isRecord(notes)) {
-    const kept: Record<string, { text: string; base: string }> = {};
+    const kept: Record<string, NoteDraft> = {};
     for (const [id, note] of Object.entries(notes)) {
       if (isRecord(note) && typeof note.text === 'string' && typeof note.base === 'string') {
-        kept[id] = { text: note.text, base: note.base };
+        kept[id] = { text: note.text, base: note.base, ...storingIn(note) };
       }
     }
     if (Object.keys(kept).length > 0) draft.notes = kept;

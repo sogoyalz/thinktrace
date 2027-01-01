@@ -1735,7 +1735,7 @@ CONCEPTS: Mapping[str, ProblemConcepts] = {
                 "larger-is-frequent",
                 C,
                 r"(most (frequent|common)|top) .. (numbers|values|ones) .. (are|is) .. (the )?(largest|biggest|highest)",
-                r"(larger|bigger|largest) values? .. ... (more|most) (often|frequent\w*)",
+                r"(larger|bigger|largest|large|big) (values?|numbers?|ones) .. ... (more|most) (often|frequent\w*)",
                 ask="Take 1, 1, 9 with k = 1. What should come back?",
                 unless=(r"(not|counts?)",),
             ),
@@ -2059,7 +2059,7 @@ COSTS = (
         ),
         "What does the sort itself cost? The whole can't be faster than its slowest part.",
         unless=(
-            r"(log|already sorted|is sorted|are sorted|not sort\w*|without|instead|no sort\w*|counting sort|bucket\w*|space|memory|avoid\w*|"
+            r"(log|\S*log\S*|already sorted|is sorted|are sorted|not sort\w*|without|instead|no sort\w*|counting sort|bucket\w*|space|memory|avoid\w*|"
             r"sorted (?:order|lists?|input|array|half|halves)|after (?:the )?sort\w*|sweep .. {linear}|extra|slower|dominat\w*)",
         ),
     ),

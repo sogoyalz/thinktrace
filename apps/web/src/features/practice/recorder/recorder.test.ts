@@ -573,6 +573,56 @@ describe('SessionRecorder', () => {
     recorder.stop();
   });
 
+  // The device keeps an earlier edit, but the page is gone before it hears so.
+  it.each([
+    ['typed on', 'x = 12', 'a last thought'],
+    ['taken back', STARTER, ''],
+  ])(
+    'keeps what was %s while an earlier edit was being stored, when only that one got through',
+    async (_, lastCode, lastNote) => {
+      for (const kind of ['code', 'note'] as const) {
+        const drafts = new MemoryDrafts();
+        const outbox = new MemoryOutbox();
+        const server = new FakeServer();
+        const id = sessionId();
+        const { recorder } = await SessionRecorder.open(
+          start(id),
+          deps(outbox, server, { drafts, snapshotDelayMs: 60_000, noteDelayMs: 60_000 }),
+        );
+        await recorder.flush();
+        const add = outbox.add.bind(outbox);
+        let stored = false;
+        outbox.add = async (...row) => {
+          await add(...row);
+          stored = true;
+          return new Promise<void>(() => undefined);
+        };
+        const type = (code: string, note: string): void => {
+          if (kind === 'code') recorder.codeChanged(code);
+          else recorder.noteChanged(NOTES_ID, note);
+        };
+        type('x = 1', 'a last');
+        recorder.saveAll('blur').catch(() => undefined);
+        await waitFor(() => {
+          expect(stored).toBe(true);
+        });
+        type(lastCode, lastNote);
+        recorder.keepDraft();
+        recorder.stop();
+        outbox.add = add;
+
+        const second = await SessionRecorder.open(
+          start(id, server.resume()),
+          deps(outbox, server, { drafts }),
+        );
+        await second.recorder.end();
+        const { code, notes } = server.resume();
+        if (kind === 'code') expect(code?.source).toBe(lastCode);
+        else expect(notes[NOTES_ID]).toBe(lastNote);
+      }
+    },
+  );
+
   it('restores an interview from the server and this device, each step once and in order', async () => {
     const id = sessionId();
     const server = new FakeServer();

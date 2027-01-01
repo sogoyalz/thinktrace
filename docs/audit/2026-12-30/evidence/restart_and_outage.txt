@@ -1,0 +1,26 @@
+3
+start 1: up after 9.7 s, health 200, process runs
+  database gone: health 503 problems 503
+  database back: health 200 problems 200
+  Ctrl-C: ended in 1.0 s, left on the ports: []
+start 2: up after 7.8 s, health 200, process runs
+  Ctrl-C: ended in 1.0 s, left on the ports: []
+start 3: up after 7.2 s, health 200, process runs
+  Ctrl-C: ended in 0.7 s, left on the ports: []
+start 4: up after 7.2 s, health 200, process runs
+  Ctrl-C: ended in 0.8 s, left on the ports: []
+5. no database at the start: up after 2.4 s, health None, process ended 1
+  [31m│[0m   [2m125 [0m[2m│   │   │   [0m[94mif[0m [96mlen[0m(conn_errors) == [94m1[0m:                                  [31m│[0m
+  [31m│[0m [31m❱ [0m126 [2m│   │   │   │   [0m[1;4;94mraise[0m[1;4m last_ex.with_traceback([0m[1;4;94mNone[0m[1;4m)[0m                     [31m│[0m
+  [31m│[0m   [2m127 [0m[2m│   │   │   [0m                                                           [31m│[0m
+  [31m│[0m   [2m128 [0m[2m│   │   │   [0m[2m# Create a new exception with the same type as the last [0m   [31m│[0m
+  [31m│[0m       [2mone, containing[0m                                                        [31m│[0m
+  [31m│[0m   [2m129 [0m[2m│   │   │   [0m[2m# all attempt errors while preserving backward [0m            [31m│[0m
+  [31m│[0m       [2mcompatibility.[0m                                                         [31m│[0m
+  [31m╰──────────────────────────────────────────────────────────────────────────────╯[0m
+  [1;91mOperationalError: [0m[1m([0mpsycopg.OperationalError[1m)[0m connection failed: connection to 
+  server at [32m"127.0.0.1"[0m, port [1;36m55999[0m failed: Connection refused
+          Is the server running on that host and accepting TCP/IP connections?
+  [1m([0mBackground on this error at: [4;94mhttps://sqlalche.me/e/21/e3q8[0m[4;94m)[0m
+  The database could not be brought up to date. Its data is as it was.
+   ELIFECYCLE  Command failed with exit code 1.

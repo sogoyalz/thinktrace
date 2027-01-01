@@ -1,0 +1,15 @@
+Chrome 159.0.8154.113
+/                                  largest paint 104 ms, shift 0.077, 278 kB over the wire (middle of 5, empty cache, no slowdown)
+/learn                             largest paint 100 ms, shift 0.001, 250 kB over the wire (middle of 5, empty cache, no slowdown)
+/practice                          largest paint 80 ms, shift 0.002, 213 kB over the wire (middle of 5, empty cache, no slowdown)
+/practice/pair-sum/setup           largest paint 104 ms, shift 0.001, 298 kB over the wire (middle of 5, empty cache, no slowdown)
+/demos/replay-pair-sum-recover     largest paint 108 ms, shift 0.001, 227 kB over the wire (middle of 5, empty cache, no slowdown)
+/dashboard                         largest paint 140 ms, shift 0.012, 293 kB over the wire (middle of 5, empty cache, no slowdown)
+/history                           largest paint 88 ms, shift 0.012, 262 kB over the wire (middle of 5, empty cache, no slowdown)
+start pressed to editor usable 565 ms
+memory at the start 13.7 MB
+first run, Python starting included 1829 ms
+after 41 runs: memory 18.8 MB, middle run 822 ms, slowest 1328 ms
+after 81 runs: memory 19.6 MB, middle run 822 ms, slowest 1328 ms
+after 121 runs: memory 20.1 MB, middle run 822 ms, slowest 1329 ms
+typing while an endless loop runs: 20 of 20 keys taken within 200 ms

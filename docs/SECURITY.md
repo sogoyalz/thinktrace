@@ -1,6 +1,6 @@
 # Security and privacy
 
-How ThinkTrace protects learners and their data, what it is held to, and what is still open. Written in step 21, for a site that is not deployed yet.
+How ThinkTrace protects learners and their data, what it is held to, and what is still open. Written in step 21, before the demo went online.
 
 To report a problem, use GitHub's private form rather than a public issue. [The security policy](../.github/SECURITY.md) says how.
 

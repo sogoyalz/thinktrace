@@ -135,7 +135,9 @@ async def test_a_job_that_kills_its_worker_uses_up_its_tries(
         await due_now(session)
     assert claimed == 3
     assert gave_up == ["worker_died"]
-    fatal_job, fine_job = await jobs(session)
+    # By kind: ids made in the same millisecond have no order.
+    by_kind = {job.kind: job for job in await jobs(session)}
+    fatal_job, fine_job = by_kind["fatal"], by_kind["fine"]
     assert (fatal_job.status, fatal_job.attempts, fatal_job.error_code) == ("failed", 3, "worker_died")
     assert (fatal_job.locked_by, fatal_job.locked_at, fine_job.status) == (None, None, "done")
     await worker.tidy()

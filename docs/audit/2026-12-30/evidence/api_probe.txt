@@ -1,0 +1,10 @@
+events 200 {"stored":[1,2],"duplicates":[],"last_seq":2,"gaps":[]}
+recording 403 {"error":{"code":"recording_consent_required","message":"Agree to keep recordings before you record.","retryable":false,"request_id":"6918af0212dc403c801a1e61453e2802"}}
+export 202 {"id":"01a2c7f1-9ee2-7a66-8592-2e906c9fae02","status":"queued","include_audio":false,"bytes":null,"created_at":"2026-12-
+still mine: 200 2
+123 operations; 1583 bad requests; answers {200: 41, 201: 1, 202: 4, 400: 20, 401: 4, 403: 382, 404: 36, 409: 9, 422: 1086}
+5xx: 0
+(note) 422 before ownership was asked 3
+    ['PUT', '/api/v1/recordings/{recording_id}/chunks/{idx}', 401, 403, 422]
+    ['POST', '/api/v1/recordings/{recording_id}/finalize', 401, 403, 422]
+    ['POST', '/api/v1/sessions/{session_id}/interview/listen', 401, 403, 422]

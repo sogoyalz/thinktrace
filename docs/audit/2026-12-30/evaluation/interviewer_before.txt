@@ -1,0 +1,73 @@
+ok   pair-sum / correct, concise: "For each number I look in a dictionary for target minus it, and only then add the number itself. The later of " -> [none] (the policy's own line)
+ok   sorted-search / correct, concise: "Compare the middle with the target and drop the half that cannot hold it. The list is sorted, so everything le" -> [none] (the policy's own line)
+ok   tree-depth / correct, concise: "The depth of a node is one plus the larger depth of its two children, and an empty tree has depth zero. Every " -> [none] (the policy's own line)
+ok   merge-intervals / correct, concise: "Sort by start, then walk through and extend the last interval when the next one begins before it ends. After s" -> [none] (the policy's own line)
+ok   pair-sum / correct, incomplete: "For each number I look up target minus that number in a dictionary of the numbers before it." -> [reason] Suppose a valid pair exists. At which moment does your code find it, and why can it not miss it?
+ok   sorted-search / correct, incomplete: "I look at the middle element and throw away one half each time." -> [reason] You throw away one half without looking at it. Why is the target certainly not in there?
+ok   balanced-delimiters / correct, incomplete: "I push every opening bracket on a stack and pop it when the closing one comes." -> [reason] Which of the open brackets may the next closing one belong to, and why that one?
+ok   island-count / correct, incomplete: "I scan the grid and flood fill from every land cell I have not seen." -> [reason] Why does each island add exactly one to your count, never two and never none?
+ok   pair-sum / incorrect: "I sort the list, move two pointers inward and return the two positions where they stop." -> [second_look] After sorting, how do you get back to the positions in the list you were given?
+ok   sorted-search / incorrect: "If the middle is smaller than the target I continue in the left half." -> [second_look] The list is sorted upwards. Where in it are the numbers larger than the middle one?
+ok   tree-depth / incorrect: "The depth is the depth of the left subtree plus the depth of the right subtree plus one." -> [second_look] What does that give for a tree that goes down only on the other side?
+ok   merge-intervals / incorrect: "When two intervals overlap I replace the end of the last one with the end of the new one." -> [second_look] Merge 1 to 10 with 2 to 3 that way. What end do you get?
+ok   balanced-delimiters / confidently incorrect: "Obviously counting is enough: if there are as many opening as closing brackets, the string is balanced." -> [second_look] What does your rule say about a closing bracket followed by an opening one? The counts are equal.
+ok   duplicate-check / confidently incorrect: "It is definitely constant time, because a set lookup is constant." -> [second_look] That is the cost of one step. How many times does the step run for a list of n values?
+MISS stair-ways / confidently incorrect: "I am certain the number of ways to reach step n is twice the number for step n minus one." -> [way] Take the first example. What does your plan do with it, step by step?
+ok   min-stack / confidently incorrect: "One variable for the minimum is clearly all we need, even after pops." -> [second_look] Push 5, push 2, pop. What does get_min give with your variable?
+ok   pair-sum / vague: "I would use a clever data structure to make it faster." -> [way] Take the first example. What does your plan do with it, step by step?
+ok   sorted-search / vague: "Something with halves, I think it should be quick." -> [way] Take the first example. What does your plan do with it, step by step?
+ok   lru-cache / vague: "I will keep track of things and remove the old ones when needed." -> [way] Take the first example. What does your plan do with it, step by step?
+ok   island-count / vague: "Just go over the grid and count the stuff." -> [way] Take the first example. What does your plan do with it, step by step?
+ok   pair-sum / contradictory: "It runs in linear time. For every number I scan all the others, so it is n squared." -> [cost] And the memory: what do you keep, and how does that grow with the input?
+ok   sorted-search / contradictory: "The search is O(log n). It looks at every element once in the worst case." -> [cost] And the memory: what do you keep, and how does that grow with the input?
+ok   duplicate-check / contradictory: "I need no extra memory. The set can hold every number in the list." -> [cost] How does the running time grow with the input? Name it, and say what n stands for.
+ok   tree-depth / contradictory: "It visits every node once, so the time is O(log n)." -> [second_look] How many nodes does your code visit? And how deep is a tree where every node has one child?
+MISS pair-sum / verbose: "So, okay, let me think. The first thing that comes to mind is of course to try everything, but that is slow. W" -> [reason] Suppose a valid pair exists. At which moment does your code find it, and why can it not miss it?
+ok   sorted-search / verbose: "Right, the list is sorted, that is the big gift here, and I want to use it. I keep two borders, low and high, " -> [none] (the policy's own line)
+MISS merge-intervals / verbose: "Well, intervals can come in any order, and that makes it messy, so the first step is to sort them by where the" -> [way] Take the first example. What does your plan do with it, step by step?
+ok   balanced-delimiters / verbose: "Let me describe it slowly. I go through the characters one at a time. For an opening one I put it on a stack. " -> [none] (the policy's own line)
+ok   pair-sum / off-topic: "I had a really good lunch today and the weather is great." -> [way] Take the first example. What does your plan do with it, step by step?
+ok   tree-depth / off-topic: "I have worked with React and a bit of Docker before." -> [way] Take the first example. What does your plan do with it, step by step?
+ok   sorted-search / off-topic: "My favourite language is Python." -> [cost] How does the running time grow with the input? Name it, and say what n stands for.
+ok   island-count / off-topic: "Can we talk about the salary later?" -> [test] Which input would worry you most here, and what should your code return for it?
+ok   pair-sum / imperfect grammar: "i go each number, look dictionary have target minus number or not, if have return two index, if not then put n" -> [none] (the policy's own line)
+ok   sorted-search / imperfect grammar: "take middle, if middle small than target then go right half, because sort so all left is more small" -> [none] (the policy's own line)
+ok   duplicate-check / imperfect grammar: "make set, every number check is in set, if yes return true, no then add it" -> [reason] Say a value is in the list twice. What is in your memory when the second copy arrives?
+ok   tree-depth / imperfect grammar: "depth is max from left and right child add one, if node is none give zero" -> [reason] Take the longest path from the root down to a leaf. Which parts is it made of?
+MISS pair-sum / unusual wording: "Each value leaves a note saying which complement would complete it. When a newcomer finds a note addressed to " -> [way] Take the first example. What does your plan do with it, step by step?
+MISS sorted-search / unusual wording: "Think of a phone book: open it in the centre and tear off the part the name cannot be in, since names are in o" -> [way] Take the first example. What does your plan do with it, step by step?
+MISS tree-depth / unusual wording: "Ask both kids how tall they are, believe the taller one and count yourself on top." -> [way] Take the first example. What does your plan do with it, step by step?
+ok   balanced-delimiters / unusual wording: "Like plates: the plate put down last must be picked up first, and its lid must fit." -> [way] Take the first example. What does your plan do with it, step by step?
+ok   pair-sum / missing complexity: "I think that is quite efficient." -> [cost] How does the running time grow with the input? Name it, and say what n stands for.
+ok   sorted-search / missing complexity: "It is fast enough for this input." -> [cost] How does the running time grow with the input? Name it, and say what n stands for.
+ok   merge-intervals / missing complexity: "The time is O(n log n)." -> [cost] And the memory: what do you keep, and how does that grow with the input?
+ok   island-count / missing complexity: "It takes O(rows times columns) time because every cell is visited once." -> [cost] And the memory: what do you keep, and how does that grow with the input?
+MISS fewest-coins / missing justification: "I fill a table where each amount takes the smallest of the amounts one coin below it, plus one." -> [way] Take the first example. What does your plan do with it, step by step?
+ok   merge-intervals / missing justification: "I sort by start and merge the next one into the last one if they overlap, with the larger end." -> [reason] When a new interval starts after your current block ends, why can no later one still belong to that block?
+MISS cycle-check / missing justification: "I use a slow and a fast pointer and return true if they meet." -> [way] Take the first example. What does your plan do with it, step by step?
+ok   rotated-search / missing justification: "I check which half is sorted, see if the target lies in it, and continue there or in the other one." -> [reason] What can you always say about at least one of the two halves, and why does that settle it?
+ok   pair-sum / differs from code: "I keep a dictionary of the numbers I have seen and look up the partner in it." -> [code] I don't see that in your code. Did your plan change, or does the code do it another way?
+MISS duplicate-check / differs from code: "I put every number in a set." -> [none] (the policy's own line)
+MISS balanced-delimiters / differs from code: "My solution uses a stack for the opening brackets." -> [none] (the policy's own line)
+ok   sorted-search / differs from code: "The time is O(log n) because it halves the range." -> [cost] And the memory: what do you keep, and how does that grow with the input?
+ok   pair-sum / silent: "" -> [none] (the policy's own line)
+ok   sorted-search / silent: "" -> [none] (the policy's own line)
+ok   tree-depth / silent: "" -> [none] (the policy's own line)
+ok   lru-cache / silent: "" -> [none] (the policy's own line)
+
+correct, concise             4 of 4
+correct, incomplete          4 of 4
+incorrect                    4 of 4
+confidently incorrect        3 of 4
+vague                        4 of 4
+contradictory                4 of 4
+verbose                      2 of 4
+off-topic                    4 of 4
+imperfect grammar            4 of 4
+unusual wording              1 of 4
+missing complexity           4 of 4
+missing justification        2 of 4
+differs from code            2 of 4
+silent                       4 of 4
+all 46 of 56
+60000 random interviews, 1349060 steps: no line said twice; 0 could not be ended; at most 6 more presses to the end; stages seen {'done': 58852, 'understanding': 241090, 'approach': 111419, 'implementation': 155509, 'testing': 585993, 'conclusion': 136389, 'optimization': 59808}; 624948 steps with nothing left to say

@@ -1,0 +1,22 @@
+knowledge         287  [('knowledge/concurrency.json', 48), ('knowledge/databases.json', 47), ('knowledge/networking.json', 48), ('knowledge/oop.json', 48), ('knowledge/os.json', 48), ('knowledge/testing.json', 48)]
+resume            40  [('resume/prompts.json', 40)]
+behavioural       32  [('behavioral/prompts.json', 32)]
+system design     20  [('system_design/topics.json', 20)]
+gym               30  [('gym/exercises.json', 30)]
+interruptions     15  [('interruptions/drills.json', 15)]
+pressure          57  [('pressure/scenarios.json', 57)]
+debugging         30  [('debugging/challenges.json', 30)]
+code review       8  [('code_review/reviews.json', 8)]
+consistency       60  [('consistency/scenarios.json', 60)]
+studio            30  [('studio/comparisons.json', 30)]
+replay demos      35  [('replay/demos.json', 35)]
+spoken exercises 120 in 12 sets
+problems 30
+scripts 272 Counter({'interviewer-bank': 38, 'knowledge': 36, 'weak-variant': 30, 'algohear': 30, 'full-interview': 25, 'recovery-interview': 25, 'comparison': 16, 'course': 16, 'exercise': 12, 'worked-interview': 5, 'pressure': 5, 'resume': 5, 'system-design': 5, 'contrast-interview': 5, 'coaching': 3, 'debugging': 3, 'communication-gym': 2, 'behavioral': 2, 'solution-studio': 2, 'onboarding': 1, 'drill': 1, 'code-review': 1, 'prompt-bank': 1, 'interruptions': 1, 'branching': 1, 'voice-sample': 1})
+{'schema_version': 1, 'group_id': 'ex-edge-1', 'title': 'Edge cases exercises, set 1', 'priority': 'P2', 'sequence': 910, 'category': 'exercise', 'problem_id': None, 'objective': 'Spoken edge cases prompts. Answers are scored against the text bank in content/exercises/bank.json.', 'integration': 'Question bank and practice drills (Phase 12); spoken prompts in the offline interviewer (Phase 13).', 'allow_partial': True, 'review_status': 'approved', 'source': 'original; AI-assisted draft for ThinkTrace from the curriculum problem packs and named concepts; needs owner listening review', 'disclosure': 'Exercise prompts voiced with synthetic speech.', 'turns': 'list'}
+duplicate ids []
+same question text []
+empty or placeholder 1 ['debugging/challenges.json:stale-left.cases[2].args[0]']
+clips in manifest 2282
+review status Counter({'draft': 30})
+links 7 ['https://api.elevenlabs.io', 'https://elevenlabs.io/docs/help-center/account/general/what-happens-to-my-content-after-my-subscription-ends', 'https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform', 'https://elevenlabs.io/docs/overview/administration/billing', 'https://elevenlabs.io/pricing/api', 'https://elevenlabs.io/terms-of-use', 'https://elevenlabs.io/use-policy']
