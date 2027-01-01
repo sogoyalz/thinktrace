@@ -24,6 +24,7 @@ import { messageFor } from '../../lib/api/errors.ts';
 import { formatWhen } from '../../lib/format.ts';
 import { useLastPage } from '../../lib/useLastPage.ts';
 import { toast } from '../../stores/toasts.ts';
+import { useSearchText } from '../../lib/useSearchText.ts';
 
 type Action = 'make-admin' | 'make-learner' | 'suspend' | 'reactivate';
 
@@ -137,7 +138,7 @@ export function AdminUsersPage() {
   const filters = useFilters();
   const search = filters.get('q');
   const status = filters.choice('status', ['active', 'suspended'] as const);
-  const [typed, setTyped] = useState(search);
+  const [typed, setTyped] = useSearchText(search);
   const [pending, setPending] = useState<{ action: Action; user: AdminUser } | null>(null);
   const me = useSession().user;
   const change = useChangeUser();

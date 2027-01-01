@@ -1,5 +1,4 @@
 /** Audit log (/admin/audit): sign-ins, account changes and everything admins changed. */
-import { useState } from 'react';
 import { EmptyState } from '../../components/ui/EmptyState.tsx';
 import { Select } from '../../components/ui/FormField.tsx';
 import { Pagination } from '../../components/ui/Pagination.tsx';
@@ -11,6 +10,7 @@ import { PageHeading } from '../../features/admin/PageHeading.tsx';
 import { Table } from '../../features/admin/Table.tsx';
 import { useFilters } from '../../features/admin/useFilters.ts';
 import { formatWhen } from '../../lib/format.ts';
+import { useSearchText } from '../../lib/useSearchText.ts';
 
 const KINDS = [
   { value: '', label: 'Everything' },
@@ -32,7 +32,7 @@ function detail(details: Readonly<Record<string, unknown>>): string {
 export function AdminAuditPage() {
   const filters = useFilters();
   const target = filters.get('target');
-  const [typed, setTyped] = useState(target);
+  const [typed, setTyped] = useSearchText(target);
   const kind = filters.choice(
     'action',
     KINDS.map((choice) => choice.value),

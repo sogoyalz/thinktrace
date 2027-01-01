@@ -36,6 +36,7 @@ import { isApiError } from '../../lib/api/errors.ts';
 import { formatDay } from '../../lib/format.ts';
 import { useLastPage } from '../../lib/useLastPage.ts';
 import { usePageTitle } from '../../stores/pageTitle.ts';
+import { useSearchText } from '../../lib/useSearchText.ts';
 
 type FilterKey = 'level' | 'show' | 'q' | 'page';
 
@@ -99,7 +100,7 @@ function ItemList({ area, module }: { readonly area: StudyArea; readonly module:
   const settings = useSettings().data;
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
-  const [search, setSearch] = useState(filters.q);
+  const [search, setSearch] = useSearchText(filters.q);
   const items = useQuestionList(module.id, filters);
   const progress = useModuleProgress();
   const due = progress.data?.find((item) => item.module_id === module.id)?.due ?? 0;

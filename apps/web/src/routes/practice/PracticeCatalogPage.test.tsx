@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ProblemSummary } from '../../features/practice/api.ts';
 import { apiError, LEARNER, signedInAs } from '../../test/api.ts';
@@ -103,6 +103,19 @@ describe('PracticeCatalogPage', () => {
       topic: 'graphs',
       q: 'island',
     });
+  });
+
+  it('shows the words of the search it went back to', async () => {
+    const { router, user } = setup();
+    const box = await screen.findByRole('searchbox', { name: 'Search problems' });
+    await user.type(box, 'island{Enter}');
+    await waitFor(() => {
+      expect(router.state.location.search).toBe('?q=island');
+    });
+    await act(() => router.navigate(-1));
+    expect(box).toHaveValue('');
+    await act(() => router.navigate(1));
+    expect(box).toHaveValue('island');
   });
 
   it('offers only the difficulties that have problems', async () => {
