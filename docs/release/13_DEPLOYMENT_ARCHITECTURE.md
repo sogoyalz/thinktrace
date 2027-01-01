@@ -1,6 +1,6 @@
 # Deployment architecture
 
-29 December 2026. **Nothing is deployed, bought or signed up for.** The steps are in [DEPLOYMENT.md](../DEPLOYMENT.md) (own domain, separate parts) and [HOSTING.md](../HOSTING.md) (one container, no domain). This report says which shape fits which stage and what was proven. Prices: [14](14_HOSTING_COSTS.md).
+29 December 2026, a day before the demo went online on free hosting. **Nothing else is deployed or bought.** The steps are in [DEPLOYMENT.md](../DEPLOYMENT.md) (own domain, separate parts) and [HOSTING.md](../HOSTING.md) (one container, no domain). This report says which shape fits which stage and what was proven. Prices: [14](14_HOSTING_COSTS.md).
 
 ## Three stages, one codebase
 

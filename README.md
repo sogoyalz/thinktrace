@@ -8,7 +8,7 @@ ThinkTrace is a website for practising technical interviews. It trains the part 
 
 ![The front page, with a weak and a strong answer to the same question](docs/images/home.png)
 
-**Status: version 0.9.0.** All parts are built and work on your own computer. The site is not online; [one command](docs/SHARING.md) gives a copy of it a temporary public link. No person has approved the teaching content yet, the feedback has not been compared with what people would say, nobody but its owner has used it, and it has not been tried on a real phone. That is why this is not 1.0. [STATUS.md](docs/STATUS.md) has the details.
+**Status: version 0.9.0.** All parts are built. A demo is online at [thinktrace-x34g.onrender.com](https://thinktrace-x34g.onrender.com), on free hosting: it sleeps when nobody uses it, so the first page can take up to a minute. It sends no e-mail, so a forgotten password cannot be reset there. No person has approved the teaching content yet, the feedback has not been compared with what people would say, nobody but its owner has used it, and it has not been tried on a real phone. That is why this is not 1.0. [STATUS.md](docs/STATUS.md) has the details.
 
 - [Why it exists](#why-it-exists)
 - [How it works](#how-it-works)
@@ -191,7 +191,7 @@ No settings file is needed. `.env.example` lists every setting, if you want to c
 | Database | PostgreSQL |
 | Running learners' Python | Pyodide, in a Web Worker inside the browser |
 | Tests | Vitest, Playwright, axe and pytest |
-| Hosting | Docker; rehearsed locally, not deployed |
+| Hosting | Docker; the demo runs in one container at Render, with the database and the voices at Neon |
 
 ```mermaid
 flowchart LR

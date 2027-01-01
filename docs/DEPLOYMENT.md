@@ -1,6 +1,6 @@
 # Deployment
 
-How to put the website online. **Nothing is deployed yet**, and every step here needs the owner's approval first: no account, domain or paid plan may be made without it. `LAUNCH_CHECKLIST.md` says what must be true before real learners may come in.
+How to put the website online with a domain and paid servers. **This has not been done**: only a demo on free hosting is online ([HOSTING.md](HOSTING.md)). Every step here needs the owner's approval first: no account, domain or paid plan may be made without it. `LAUNCH_CHECKLIST.md` says what must be true before real learners may come in.
 
 ## The parts
 

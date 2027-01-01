@@ -10,7 +10,7 @@ Words for a portfolio, a recruiter and an interview. Every number has its source
 
 > Coding sites check whether your program is right. Interviews also ask you to explain it. ThinkTrace records a practice session as a list of events (code, notes, speech, test runs) and connects them on one timeline: a mock interviewer asks about your own sentences, the feedback quotes the words it rests on, and you can replay the session from that moment.
 >
-> React, TypeScript, FastAPI, PostgreSQL, Python in the browser through WebAssembly. Version 0.9.0; not online yet.
+> React, TypeScript, FastAPI, PostgreSQL, Python in the browser through WebAssembly. Version 0.9.0; a demo is online at https://thinktrace-x34g.onrender.com.
 
 ## For a recruiter, 30 seconds
 

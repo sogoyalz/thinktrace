@@ -2,7 +2,7 @@
 
 What must be true before learners come in. Nothing here is ticked by a program: the owner ticks a line after doing it. `DEPLOYMENT.md` says how each technical step is done.
 
-**Where it stands (23 December 2026):** the files for a deployment exist and work in a rehearsal on one Mac. Nothing is deployed, bought or signed up for.
+**Where it stands (31 December 2026):** a demo is online on free hosting ([HOSTING.md](HOSTING.md)). The launch this list is about, for real learners, has not happened, and nothing has been bought.
 
 ## 1. Decide
 

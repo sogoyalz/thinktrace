@@ -24,7 +24,7 @@ Test only on your own copy, with accounts and data you made yourself.
 
 ## Versions
 
-Only the newest commit on the default branch is maintained. ThinkTrace has not been deployed for the public.
+Only the newest commit on the default branch is maintained. A demo of it is online; it has not been launched for real learners.
 
 ## How learners are protected
 
