@@ -430,6 +430,20 @@ describe('changes', () => {
     expect(sent(mock, 'PATCH')[0]?.body).toEqual({ key: 'MAINTENANCE', enabled: true });
   });
 
+  it('do not show an old error beside another question', async () => {
+    const { user } = open('/admin/flags', {
+      [`PATCH ${API}/flags`]: () => apiError(503, 'unavailable', 'Try again in a moment.'),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Turn on Maintenance mode' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, change it' }));
+    const dialog = screen.getByRole('dialog');
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Try again in a moment.');
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(screen.getByRole('button', { name: 'Turn on Maintenance mode' }));
+    expect(within(dialog).getByRole('button', { name: 'Yes, change it' })).toBeVisible();
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('make a staged release active, with what changes in it', async () => {
     const { mock, user } = open('/admin/content', {
       [`POST ${API}/content/releases/${STAGED.id}/activate`]: () =>

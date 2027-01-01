@@ -120,7 +120,14 @@ export function AdminFlagsPage() {
         {(all) => (
           <div className="flex max-w-3xl flex-col gap-4">
             {all.map((flag) => (
-              <Setting key={`${flag.key}-${flag.value ?? ''}`} flag={flag} onAsk={setAsked} />
+              <Setting
+                key={`${flag.key}-${flag.value ?? ''}`}
+                flag={flag}
+                onAsk={(next) => {
+                  change.reset(); // What went wrong last time was about another question.
+                  setAsked(next);
+                }}
+              />
             ))}
           </div>
         )}
